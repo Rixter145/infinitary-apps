@@ -228,7 +228,8 @@ if (turns !== null && runsTurns) {
     process.stderr.write("no HOME\\n");
     process.exit(2);
   }
-  const configDir = join(home, ".claude");
+  // A folder the app gave this account is the one the client works in; the default login has none.
+  const configDir = process.env.CLAUDE_CONFIG_DIR || join(home, ".claude");
   const tmp = join(home, ".claude-client-tmp");
   mkdirSync(configDir, { recursive: true, mode: 0o700 });
   mkdirSync(tmp, { recursive: true });
@@ -380,7 +381,7 @@ for arg in "$@"; do
   esac
 done
 if [ "$input" = 1 ] && [ "$turn" = 1 ]; then
-  export CLAUDE_CONFIG_DIR="$HOME/.claude"
+  export CLAUDE_CONFIG_DIR="\${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
   export TMPDIR="$HOME/.claude-client-tmp"
   mkdir -p "$CLAUDE_CONFIG_DIR" "$TMPDIR" || exit 2
   chmod 700 "$CLAUDE_CONFIG_DIR" || exit 2

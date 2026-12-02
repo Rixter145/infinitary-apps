@@ -323,6 +323,15 @@ describe("claudeEnvFor", () => {
     },
   );
 
+  it("names the folder only for an account bound to its own (SCR-46 part 1)", () => {
+    const base = { PATH: "/usr/bin", CLAUDE_CONFIG_DIR: "/ambient" };
+    expect(claudeEnvFor(base, { via: "config-dir", configDir: "/accounts/work" })).toMatchObject({
+      CLAUDE_CONFIG_DIR: "/accounts/work",
+    });
+    expect(claudeEnvFor(base, { via: "default-login" }).CLAUDE_CONFIG_DIR).toBeUndefined();
+    expect(claudeEnvFor(base).CLAUDE_CONFIG_DIR).toBeUndefined();
+  });
+
   it("leaves CLAUDE_CONFIG_DIR unset so the client uses the machine login, and strips ambient credentials", () => {
     const env = claudeEnvFor({
       PATH: "/usr/bin",

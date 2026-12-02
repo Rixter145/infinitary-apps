@@ -24,7 +24,7 @@ import { AntigravityHome } from "./antigravity/antigravityHome";
 import { initAttachmentsDir } from "./attachments";
 import { recoverAtBoot } from "./bootRecovery";
 import { openTaskChannel, startTaskBrowsers } from "./browser/homeTaskBrowsers";
-import { accessFlagSettings, readClaudeAccess } from "./claude/claudeAccess";
+import { accessFlagSettings, readClaudeAccess, resolveSettingsIn } from "./claude/claudeAccess";
 import { ClaudeAuthBackend } from "./claude/claudeAuth";
 import { primeClaudeExecutable } from "./claude/claudeCli";
 import { claudeReportingDeps } from "./claude/claudeCostPolicy";
@@ -595,7 +595,7 @@ export async function createServices(
    * (the session contract): a crewmate's, the question's one-shots and the
    * Firstmate seat's rolling session alike, each its role's preset. Pi's in
    * process, a crewmate's bash the host's own event-driven one (R2); Claude's
-   * on the machine's own client and default login, a rolling session's record
+   * on the machine's own client and the account's login (the default, or its own folder), a rolling session's record
    * in the app's own store. One watcher holds every session of both to its
    * spec's time bounds on the one clock (`session/bounds.ts`). The admission
    * gate is each factory's: a role states the steer it needs, and a backend
@@ -616,6 +616,7 @@ export async function createServices(
     claude: bounds.factory(
       createClaudeSessionFactory({
         configDir: defaultClaudeConfigDir(),
+        boundFolder: (accountId) => vault.claudeConfigDirOf(accountId),
         clock: ticker,
         onRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
         onServed: (accountId) => vault.noteAccepted(accountId),
@@ -627,7 +628,12 @@ export async function createServices(
           supervisor.cards.hostCards.addClaudeBypassCard();
         },
         log: (line) => console.warn(`[claude-session] ${line}`),
-        accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
+        accessSettings: async (accountId) => {
+          const own = vault.claudeConfigDirOf(accountId);
+          return accessFlagSettings(
+            await readClaudeAccess(own ? resolveSettingsIn(own) : undefined),
+          );
+        },
         ...claudeReportingDeps(),
       }),
     ),
@@ -1374,6 +1380,14 @@ export async function createServices(
     kept: () => integrations.kept(),
     legacy: () => integrations.legacyCalls(),
     claudeConfigDir: () => defaultClaudeConfigDir(),
+    claudeOtherConfigDirs: () => [
+      ...new Set(
+        vault
+          .list()
+          .map((account) => vault.claudeConfigDirOf(account.id))
+          .filter((folder): folder is string => folder !== undefined),
+      ),
+    ],
     firstmateClaudeSessions: () => {
       const current = settings.getFirstmateClaudeSession();
       return current ? [current] : [];

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "claude-account-folders",
+      "reason": "Each Claude account can carry its own config folder, but nothing assigns one yet, so no person sees a difference."
+    }
+  ]
+}

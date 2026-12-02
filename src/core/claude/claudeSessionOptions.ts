@@ -3,6 +3,7 @@ import {
   type Options,
   SYSTEM_PROMPT_DYNAMIC_BOUNDARY,
 } from "@anthropic-ai/claude-agent-sdk";
+import type { AccountBinding } from "../accounts/accountBackend";
 import { hostPlatform } from "../platform";
 import { compactionNow, SESSION_COMPACTION } from "../session/compaction";
 import type { SessionCompaction, SessionSpec } from "../session/session";
@@ -104,8 +105,8 @@ export function claudeCompactionSettings(compaction: SessionCompaction | undefin
 }
 
 /** A person's client switches must not disable or enlarge the app's compaction budget. */
-function claudeSessionEnv(base?: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
-  const env = claudeEnvFor(base);
+function claudeSessionEnv(base?: NodeJS.ProcessEnv, binding?: AccountBinding): NodeJS.ProcessEnv {
+  const env = claudeEnvFor(base, binding);
   for (const key of [
     "DISABLE_COMPACT",
     "DISABLE_AUTO_COMPACT",
@@ -159,6 +160,8 @@ type ClaudeSessionOptionsInput = {
   env: NodeJS.ProcessEnv;
   executable: string | undefined;
   stderr: (data: string) => void;
+  /** The account's binding: a folder-bound account runs in its own config folder. */
+  binding?: AccountBinding;
   /**
    * Where the session learns when the client this query spawns has exited:
    * its stream can end before then (`claudeClientProcess.ts`).
@@ -285,12 +288,13 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         ...(coding && hostPlatform() !== "win32" ? { owner: spec.owner } : {}),
         ...(input.exit ? { exit: input.exit } : {}),
       }),
-      // The machine's default login and nothing ambient, none of the
+      // The account's login (the machine's default, or a folder-bound
+      // account's own folder) and nothing ambient, none of the
       // person's Claude notes, plus the session state events the settle rule
       // reads, the output bound, for the seat none of the client's per-turn
       // extras, and for a coding session the longest command time limit.
       env: {
-        ...claudeSessionEnv(input.env),
+        ...claudeSessionEnv(input.env, input.binding),
         ...CLAUDE_SESSION_ENV,
         ...CLAUDE_ROLLING_ENV,
         ...(coding ? CLAUDE_CODING_ENV : CLAUDE_SEAT_ENV),
@@ -412,10 +416,11 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       stderr: input.stderr,
       ...(input.exit ? { exit: input.exit } : {}),
     }),
-    // The machine's default login and nothing ambient, none of the person's
+    // The account's login (the machine's default, or a folder-bound account's
+    // own folder) and nothing ambient, none of the person's
     // Claude notes, plus the output bound.
     env: {
-      ...claudeSessionEnv(input.env),
+      ...claudeSessionEnv(input.env, input.binding),
       ...CLAUDE_SESSION_ENV,
       // A one-shot without an explicit bound uses the client's allowance,
       // never an answer-only cap inherited from the shell (INF-1451).

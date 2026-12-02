@@ -27,7 +27,7 @@ describe("the Claude read", () => {
 
   it("reads the client's catalog as one row per model", async () => {
     const reader = claudeListReader({
-      configDir: () => "/claude-home",
+      configDir: () => ({ folder: "/claude-home", bound: false }),
       clientVersion: async () => "2.1.293",
       read: async () => [
         {
@@ -50,7 +50,7 @@ describe("the Claude read", () => {
 
   it("rejects a successful older catalog instead of losing the new starter", async () => {
     const reader = claudeListReader({
-      configDir: () => "/claude-home",
+      configDir: () => ({ folder: "/claude-home", bound: false }),
       clientVersion: async () => "2.1.290",
       read: async () => [{ value: "haiku", resolvedModel: "claude-haiku-4-5-20251001" }],
     });
@@ -59,7 +59,7 @@ describe("the Claude read", () => {
 
   it("trusts a current client's omissions rather than injecting a shipped account row", async () => {
     const reader = claudeListReader({
-      configDir: () => "/claude-home",
+      configDir: () => ({ folder: "/claude-home", bound: false }),
       clientVersion: async () => "2.1.293",
       read: async () => [
         { value: "claude-haiku-4-5", resolvedModel: "claude-haiku-4-5", displayName: "Haiku 4.5" },
@@ -77,7 +77,7 @@ describe("the Claude read", () => {
     // Fable alias still on 5.1. Served, it hid the Fable 5.2 starter from the
     // catalog and the premium level for the rest of the day (INF-4110).
     const reader = claudeListReader({
-      configDir: () => "/claude-home",
+      configDir: () => ({ folder: "/claude-home", bound: false }),
       clientVersion: async () => "2.1.322",
       read: async () => [
         {
@@ -97,7 +97,7 @@ describe("the Claude read", () => {
     let reads = 0;
     const release = await acquireSessionLease("/claude-home");
     const reader = claudeListReader({
-      configDir: () => "/claude-home",
+      configDir: () => ({ folder: "/claude-home", bound: false }),
       clientVersion: async () => "2.1.293",
       read: async () => {
         reads += 1;
@@ -111,7 +111,7 @@ describe("the Claude read", () => {
 
   it("names a missing client", async () => {
     const reader = claudeListReader({
-      configDir: () => "/claude-home",
+      configDir: () => ({ folder: "/claude-home", bound: false }),
       clientVersion: async () => "2.1.293",
       read: async () => {
         throw new Error(CLAUDE_CLIENT_MISSING_TEXT);

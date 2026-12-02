@@ -1,5 +1,6 @@
 import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
-import { accessFlagSettings, readClaudeAccess } from "../claude/claudeAccess";
+import type { AccountBinding } from "../accounts/accountBackend";
+import { accessFlagSettings, readClaudeAccess, resolveSettingsIn } from "../claude/claudeAccess";
 import { claudeClientVersion, resolveClaudeExecutable } from "../claude/claudeCli";
 import {
   type ClaudeModelRow,
@@ -24,16 +25,22 @@ import type { CatalogReader } from "./servedModels";
  * and is retried on the next pass.
  */
 export function claudeListReader(options: {
-  configDir: () => string;
-  read?: () => Promise<ClaudeModelRow[]>;
+  /** The folder an account's client works in: its own, or the default login's. */
+  configDir: (accountId: string) => { folder: string; bound: boolean };
+  read?: (binding?: AccountBinding) => Promise<ClaudeModelRow[]>;
   clientVersion?: () => Promise<string | undefined>;
 }): CatalogReader {
   const read =
     options.read ??
-    (async () =>
+    (async (binding?: AccountBinding) =>
       readClaudeModelCatalog({
         utilityQos: true,
-        settings: accessFlagSettings(await readClaudeAccess()),
+        settings: accessFlagSettings(
+          await readClaudeAccess(
+            binding?.via === "config-dir" ? resolveSettingsIn(binding.configDir) : undefined,
+          ),
+        ),
+        ...(binding ? { binding } : {}),
       }));
   const version =
     options.clientVersion ??
@@ -41,14 +48,18 @@ export function claudeListReader(options: {
       const executable = resolveClaudeExecutable();
       return executable ? claudeClientVersion(executable) : undefined;
     });
-  return async () => {
+  return async ({ accountId }) => {
+    const { folder, bound } = options.configDir(accountId);
+    const binding: AccountBinding | undefined = bound
+      ? { via: "config-dir", configDir: folder }
+      : undefined;
     const claimed = await tryExclusiveStoreTask(
-      options.configDir(),
+      folder,
       async (): Promise<
         { ok: true; rows: ClaudeModelRow[]; version?: string } | { ok: false; error: string }
       > => {
         try {
-          return { ok: true, rows: await read(), version: await version() };
+          return { ok: true, rows: await read(binding), version: await version() };
         } catch (caught) {
           return { ok: false, error: caught instanceof Error ? caught.message : String(caught) };
         }

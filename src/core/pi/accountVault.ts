@@ -61,6 +61,7 @@ import {
   type RenewReason,
   servesModels,
 } from "../accounts/credentialHealth";
+import { folderOfRow, resolvedFolder } from "../claude/claudeFolder";
 import type { AppPaths } from "../paths";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { MachineLogins } from "./machineLogins";
@@ -119,6 +120,8 @@ export type AccountRecord = {
    * that can say: a different one later is a changed login (`onLoginChange`).
    */
   login?: string;
+  /** A Claude row's config folder: absolute when adopted, else relative to its vault folder. */
+  configFolder?: string;
   /**
    * A typed cut-off standing on this account (`noteCutOff`). Absent on a row
    * written before it existed, which is simply no cut-off.
@@ -1642,11 +1645,23 @@ export class AccountVault {
   }
 
   private refFor(account: AccountRecord): AccountRef {
+    const dir = this.storeDir(account.providerId, account.id);
+    const folder = account.configFolder
+      ? resolvedFolder(folderOfRow(dir, account.configFolder))
+      : undefined;
     return {
       providerId: account.providerId,
       accountId: account.id,
-      dir: this.storeDir(account.providerId, account.id),
+      dir,
+      ...(folder ? { configDir: folder } : {}),
     };
+  }
+
+  /** The resolved config folder a Claude account carries; none for the default login. */
+  claudeConfigDirOf(accountId: string): string | undefined {
+    const account = this.registry.accounts.find((entry) => entry.id === accountId);
+    if (!account || backendForProvider(account.providerId) !== "claude") return undefined;
+    return this.refFor(account).configDir;
   }
 
   private codexHomeDir(providerId: string, accountId: string): string {

@@ -40,7 +40,28 @@ Only new processes receive the identity; running processes and saved conversatio
 The client passes the label on to every command it runs, and the account evaluation runner reads it to know a shell belongs to one of the app's own Claude crewmates (`docs/account-evaluation.md`, "The Claude crewmate's client").
 `claudeEntrypoint.integration.test.ts` checks actual request billing metadata for all three roles and persisted transcript labels for rolling sessions, including a resumed conversation and an SDK-default control, on a boxed real client with dummy credentials and a local API.
 
-`claudeEnvFor` leaves `CLAUDE_CONFIG_DIR` unset: setting it at all, even to `~/.claude`, selects a differently named Keychain item rather than the machine's default login (CD-1=B, captain, 2026-09-10).
+`claudeEnvFor(base, binding)` leaves `CLAUDE_CONFIG_DIR` unset for the default login: setting it at all, even to `~/.claude`, selects a differently named Keychain item rather than the machine's default login (CD-1=B, captain, 2026-09-10).
+Only a `config-dir` binding sets it, to that account's own folder.
+
+## One folder per account
+
+A Claude row in `registry.json` may carry a folder.
+It is absolute when the person's own folder was adopted and relative to the account's vault folder when Infinitary made it.
+`src/core/claude/claudeFolder.ts` resolves it to one canonical form (links resolved, one letter case on Windows), and `folderKey` keys every store lease, so two spellings of a folder share one lease.
+`AccountRef.configDir` carries the resolved folder; `AccountBinding` gains `{via: "config-dir"; configDir}`.
+
+On Windows and Linux a folder-bound account keeps its login in `<folder>/.credentials.json`, its identity in `<folder>/.claude.json` and its user settings in `<folder>/settings.json`, and the Keychain is not used for it.
+On macOS the client keeps that login in a suffixed Keychain item, which the store read does not yet look for, so a folder-bound account reads signed out there.
+These follow the account, not the default folder:
+
+- sign-in, status, sign-out, health and renew, and the model catalog read
+- the allowance read, the session's transcript copy and discovery, and the store lease
+- the account identity (`readAccountIdentityRecord`) and the token-command or gateway settings (`resolveSettingsIn`, because the SDK's settings resolver takes no folder)
+- the outside-words cleanup, which searches every account's folder
+
+These stay on the default folder: personal instructions, skills and plugins, the folder move, the home move, standby and hand-over.
+First mate usage words, company usage reports and the helper computer's account path also stay on the default login until an account owns a folder by default.
+The mock Claude client in `tests/e2e/mockClaudeClient.ts` honours a given `CLAUDE_CONFIG_DIR`.
 
 `runClaude` uses piped stdin, stdout and stderr, with no terminal or PTY.
 For sign-in, `claudeAuth.ts` lets the client open the browser.
@@ -89,7 +110,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     Any future vendored binary needs the same treatment.
   - **The machine's default Claude login is the authority on whether it is signed in, not the client probe.**
     Every way a spawned third-party binary can fail looks identical to `loggedIn: false`, and the vault turns that into a red badge, a sign-in card AND the removal of every one of the provider's models from the routing pool (`availableModelsByAccount` gates non-Pi backends on `connected === true`).
-    `ClaudeAuthBackend.status` and the allowance use the same `readClaudeStore` result (`claudeQuota.ts`): the file in `~/.claude` or the bare Keychain item `Claude Code-credentials`, with its token, advisory expiry and current config identity.
+    `ClaudeAuthBackend.status` and the allowance use the same `readClaudeStore` result (`claudeQuota.ts`): the file in `~/.claude` or the bare Keychain item `Claude Code-credentials` (for an account that carries its own folder, that folder's files instead), with its token, advisory expiry and current config identity.
     Health reads silently and shares the modification-date cache with allowance; it has no client status poll, proactive renewal, separate evidence, expiry peek or stamp read.
     Only an absent credential is a sign-out; saved access and refresh expiry dates never establish one.
     A file that cannot be read is not absent, but a file that parses and holds no login is, and so is a Keychain item that parses and holds none: Claude Code leaves one behind when its sign-out keeps other entries or a refused renewal blanks its tokens.
@@ -310,7 +331,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `createClaudeSessionFactory` (`src/core/claude/session.ts`) is Claude's `SessionFactory` on the one session contract (`src/core/session/`), and for the question it serves the one-shot shape: the question's session (`questionSessionSpec`), the adapted decision model's session for a Claude-served model (`docs/decision-models.md`).
   A machine with only Claude signed in classifies work on it.
   Since the contract's step 3 it also serves the rolling shape, the seat's (above), and since step 5 the crewmate's coding session on that same rolling shape (above); a one-shot spec that asks for the coding built-ins is refused.
-  It stands on the same core and makes ONE query, its options one pinned function read off the spec (`claudeSessionOptions`): the default login, or the token command, address and gateway headers set up for Claude Code as flag settings ("Access a company set up"), and nothing ambient (`claudeEnvFor`), `settingSources: []` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, the question's instruction as the only system prompt the app supplies (the client adds its identity line and a date reminder), `tools: []` and `strictMcpConfig`, the allow rule `mcp__infinitary`, `maxTurns: 1`, `effort: "low"` from its thinking level, `persistSession: false` (no transcript), partial messages, the bound model.
+  It stands on the same core and makes ONE query, its options one pinned function read off the spec (`claudeSessionOptions`): the account's login (the default, or its own folder for a folder-bound account), or the token command, address and gateway headers set up for Claude Code as flag settings ("Access a company set up"), and nothing ambient (`claudeEnvFor`), `settingSources: []` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, the question's instruction as the only system prompt the app supplies (the client adds its identity line and a date reminder), `tools: []` and `strictMcpConfig`, the allow rule `mcp__infinitary`, `maxTurns: 1`, `effort: "low"` from its thinking level, `persistSession: false` (no transcript), partial messages, the bound model.
   The question preset leaves Claude's output allowance to its client, and a one-shot clears an ambient `CLAUDE_CODE_MAX_OUTPUT_TOKENS` before applying any explicit request bound.
   Claude counts hidden thinking inside output, so Pi's 64-token answer cap can stop Sonnet 5.5 before any text exists even with `thinking: { type: "disabled" }` requested (INF-1451).
   There is no universal off switch: [Anthropic's thinking reference](https://platform.claude.com/docs/en/build-with-claude/thinking#configuring-thinking) says Sonnet 5.5 uses `between_tools` to skip thinking without tools, while Opus 5.5 and Fable 5.2 cannot disable thinking; the installed client's supported modes do not include `between_tools`.

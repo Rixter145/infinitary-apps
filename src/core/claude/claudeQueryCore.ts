@@ -59,6 +59,12 @@ export type ClaudeSessionDeps = {
    * and where the client keeps a rolling session's own transcript.
    */
   configDir: string;
+  /**
+   * The config folder an account carries, when it has its own: its sessions
+   * run in it, hold its lease and keep their transcripts there. The default
+   * login has none and uses `configDir`.
+   */
+  boundFolder?: (accountId: string) => string | undefined;
   /** Whether managed settings permit app-local cost exports; absence keeps terminal accounting. */
   costReportingAllowed?: () => Promise<boolean>;
   /**
@@ -104,7 +110,7 @@ export type ClaudeSessionDeps = {
    * (`claudeAccess.ts`). Production reads them with the client library's
    * settings reader; tests that leave it out hand the client none.
    */
-  accessSettings?: () => Promise<ClaudeAccessSettings>;
+  accessSettings?: (accountId: string) => Promise<ClaudeAccessSettings>;
   resolveWorkSettings?: ResolveClaudeSettings;
 };
 
