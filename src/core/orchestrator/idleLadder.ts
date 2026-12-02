@@ -221,6 +221,8 @@ export type IdleLadderHost = {
   dispatchQueuedTask(taskId: string): Promise<unknown>;
   /** Accounts' serveability; absent = every account serves (no cut-off watch). */
   serveability?: AccountServeability;
+  /** Whether a task on a spent account has another to go on, and its move there. */
+  spareAccount?: { has(taskId: string): boolean; move(taskId: string): Promise<boolean> };
   /**
    * The account a task on a computer that runs work is served by there, as
    * `serveability` keys it (`CrewMachines.accountOf`); absent = none is.
@@ -1050,7 +1052,8 @@ export class IdleLadder {
    * the second: a cut-off heard about and not yet over is read back from
    * those names. The end makes the lanes' kept rows due at once and
    * delivers them. Nothing here changes a crewmate's model - the Firstmate
-   * decides that with its own tools.
+   * decides that with its own tools. A task on a spent account with a spare
+   * one moves there (`leaveSpent`) and is not named in the wake.
    *
    * Runs on the tick, at boot, when a turn meets a cut-off, and when the
    * vault records or clears one; every run is idempotent.
@@ -1065,14 +1068,16 @@ export class IdleLadder {
         this.checkModelHolds(accountId, tasks);
         continue;
       }
+      const staying = cutOff.class === "no_headroom" ? this.leaveSpent(tasks) : tasks;
+      if (staying.length === 0) continue;
       if (this.host.inbox.woken(ACCOUNT_WAKE_REF, cutOffOnce(accountId, cutOff.since))) continue;
       const wake = providerCutOffWake(
         { id: accountId, provider: serveability.providerName(accountId) },
         cutOff,
-        tasks,
+        staying,
       );
       this.recordAccountWake(
-        tasks,
+        staying,
         wake,
         `its account stopped serving (${cutOff.class}), so its lane holds with its guidance kept; the first mate heard it once for the account.`,
         "provider-cut-off",
@@ -1131,21 +1136,55 @@ export class IdleLadder {
     for (const [model, onModel] of byModel) {
       const held = serveability.modelHeld(accountId, model);
       if (!held) continue;
+      const staying = this.leaveSpent(onModel);
+      if (staying.length === 0) continue;
       const once = cutOffOnce(modelHoldKey(accountId, model), held.since);
       if (this.host.inbox.woken(ACCOUNT_WAKE_REF, once)) continue;
       const wake = providerCutOffWake(
         { id: accountId, provider: serveability.providerName(accountId), model },
         { class: "no_headroom", since: held.since, resetsAt: held.resetsAt },
-        onModel,
+        staying,
       );
       this.recordAccountWake(
-        onModel,
+        staying,
         wake,
         // i18n-exempt: the decision ledger's reason, read by no person
         `its model ${model} needs usage credits that are used up, so its lane holds with its guidance kept; the first mate heard it once for the model.`,
         "provider-cut-off",
       );
     }
+  }
+
+  /** Whether a task's cut-off holds it only until it moves to another account (`leaveSpent`). */
+  movesOff(task: TaskAccount): boolean {
+    return (
+      this.heldBy(task)?.cutOff.class === "no_headroom" &&
+      this.host.spareAccount?.has(task.id) === true
+    );
+  }
+
+  /** The tasks a spent allowance goes on holding: one with a spare account moves there instead. */
+  private leaveSpent(tasks: readonly WakeTask[]): readonly WakeTask[] {
+    const spare = this.host.spareAccount;
+    if (!spare) return tasks;
+    return tasks.filter((task) => {
+      if (!spare.has(task.id)) return true;
+      // Deferred: this runs inside the vault's record of a cut-off and inside
+      // the failed turn's own end, before its rows are back on the lane.
+      queueMicrotask(() => {
+        void spare
+          .move(task.id)
+          .then((moved) => {
+            if (!moved) return;
+            this.host.inbox.endOutage(task.id);
+            this.host.deliverLane(task.id);
+          })
+          .catch((caught: unknown) => {
+            console.warn(`[crew] ${task.id} could not leave its spent account:`, caught);
+          });
+      });
+      return false;
+    });
   }
 
   accountOf(taskId: string): string | undefined {

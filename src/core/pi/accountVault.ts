@@ -679,6 +679,24 @@ export class AccountVault {
   async remove(accountId: string): Promise<LogoutOutcome | undefined> {
     const account = this.requireAccount(accountId);
     const backend = this.requireBackend(account.providerId);
+    // A sign-in still running in the account's own folder would write a login
+    // back into it after the removal deleted it.
+    const folder = this.refFor(account).configDir;
+    const releaseFolder = folder
+      ? this.machineLogins.claim(account.providerId, folderKey(folder))
+      : undefined;
+    try {
+      return await this.removeAccount(account, backend);
+    } finally {
+      releaseFolder?.();
+    }
+  }
+
+  private async removeAccount(
+    account: AccountRecord,
+    backend: AccountBackend,
+  ): Promise<LogoutOutcome | undefined> {
+    const accountId = account.id;
     const release = await this.options.holdSeat?.(accountId);
     let outcome: LogoutOutcome | undefined;
     try {

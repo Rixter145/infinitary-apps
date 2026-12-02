@@ -200,6 +200,13 @@ export type AccountAttachment = {
     taskId: string,
     accountId: string | null,
   ): ResumeAccount | Promise<ResumeAccount>;
+  /** Whether a task on a spent Claude account has another to go on (`AccountSelector.hasSpare`). */
+  hasSpare?(accountId: string, model: { provider: string; id: string }): boolean;
+  pickSpare?(
+    taskId: string,
+    accountId: string,
+    model: { provider: string; id: string },
+  ): Promise<{ accountId: string; record(): void; selected(): void } | undefined>;
   labelOf(accountId: string): string | undefined;
   /** Where a Claude account's access comes from when it is not a subscription. */
   accessOf?(accountId: string): ClaudeAccessSource | undefined;

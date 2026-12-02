@@ -28,6 +28,7 @@ function world({ offered = true } = {}) {
   let nextSignIn: { email: string } | "cancel" | { email: string; alsoChangeDefault: string } = {
     email: "first@example.com",
   };
+  let held: Promise<void> = Promise.resolve();
   const folderOf = (ref: AccountRef) => ref.configDir ?? defaultFolder;
   const writeDefaultEmail = (email: string) =>
     writeFileSync(
@@ -44,6 +45,7 @@ function world({ offered = true } = {}) {
     id: "claude",
     authTypes: () => ["oauth"],
     login: async (request) => {
+      await held;
       const step = nextSignIn;
       if (step === "cancel") throw new Error("The sign-in was cancelled.");
       logins.set(resolvedFolder(folderOf(request)), step.email);
@@ -77,6 +79,10 @@ function world({ offered = true } = {}) {
     paths,
     vault,
     logins,
+    /** Keeps the next sign-ins open until `until` resolves. */
+    holdSignIn: (until: Promise<void>) => {
+      held = until;
+    },
     signInNext: (step: typeof nextSignIn) => {
       nextSignIn = step;
     },
@@ -326,6 +332,37 @@ describe("removing an added account", () => {
     await w.vault.remove(second.id);
 
     expect(existsSync(folder)).toBe(false);
+  });
+});
+
+describe("removing an account whose folder is signing in", () => {
+  // The captain's plan for part 2: removal deletes only the folder the app
+  // made, and each folder runs one sign-in at a time.
+  it("is refused until the sign-in ends, then leaves no folder behind", async () => {
+    const w = world();
+    await withFirstAccount(w);
+    w.signInNext({ email: "made@example.com" });
+    const made = await w.vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge, {
+      claudeFolder: { make: true },
+    });
+    const folder = w.vault.claudeConfigDirOf(made.id) as string;
+    let finish = () => {};
+    w.holdSignIn(
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+    );
+    const signing = w.vault.signIn(made.id, bridge);
+
+    await expect(w.vault.remove(made.id)).rejects.toThrow(
+      "A Claude sign-in is already in progress",
+    );
+    finish();
+    await signing;
+    await w.vault.remove(made.id);
+
+    expect(existsSync(folder)).toBe(false);
+    expect(w.vault.list(CLAUDE_PROVIDER_ID).map((account) => account.id)).not.toContain(made.id);
   });
 });
 

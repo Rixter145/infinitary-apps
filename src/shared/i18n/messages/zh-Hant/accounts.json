@@ -350,5 +350,6 @@
   },
   "accountsSavedResetUsedAutoChecking": "為讓等待中的工作繼續，Infinitary 使用了 {account} 的一次已儲存的重設。它正在重新檢查額度。",
   "accountsSavedResetUsedChecking": "已使用 {account} 的一次已儲存的重設。Infinitary 正在重新檢查它的額度。",
+  "accountsTaskMovedSpent": "任務「{task}」已轉到 {account}，因為先前帳號的額度已用完。",
   "accountsUseSavedResetsSignInFirst": "Codex 尚未登入 {account}，因此「自動使用已儲存的重設」保持關閉。請在設定中該帳號那一列開啟它，讓 Codex 登入。"
 }

@@ -1023,13 +1023,17 @@ export class CrewTurns {
       // Firstmate hears it once for all the crewmates it pauses, never once
       // per failed turn (the cut-off contract).
       if (cutOff) this.core.ladder.checkCutOffs();
+      const holder = {
+        id: task.id,
+        accountId: task.accountId ?? null,
+        deviceId: this.core.options.tasks.get(task.id)?.deviceId ?? null,
+      };
+      // A task moving to a spare account retries the guidance it kept there;
+      // one with none to retry still reports its failed turn.
       const accountTells =
         cutOff !== undefined &&
-        this.core.ladder.cutOffHolds({
-          id: task.id,
-          accountId: task.accountId ?? null,
-          deviceId: this.core.options.tasks.get(task.id)?.deviceId ?? null,
-        });
+        this.core.ladder.cutOffHolds(holder) &&
+        (retrying || !this.core.ladder.movesOff(holder));
       const failedOp: TypedWake = retrying
         ? outageFailedWake(task, error, keptReport, sameAccount)
         : {

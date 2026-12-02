@@ -33,6 +33,9 @@ import {
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { PI_CONTROL_PROFILE } from "../pi/controlProfile";
 import { type ModelHold, ModelHoldBook } from "../pi/modelHolds";
+import { AccountSelector } from "../routing/accountRouter";
+import { openInMemoryDatabase } from "../storage/db";
+import { DecisionStore } from "../storage/decisionStore";
 import {
   FIRSTMATE_RECIPIENT,
   INBOX_DEDUPE_WINDOW_MS,
@@ -774,6 +777,120 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
       await settle();
       expect(cards().filter((card) => card.id === `card-auth-${taskId}`)).toEqual([]);
       expect(crewmate.promptCalls.slice(prompts)).toEqual(["use the other library"]);
+    });
+
+    /**
+     * The login beside a second Claude account the crew may or may not use,
+     * with the app's own account router choosing between them.
+     */
+    function twoLogins(spare: { crewMayUse: boolean }) {
+      const login = claudeLogin();
+      const { serveability, accounts } = login.extras;
+      const rows = [
+        { id: CLAUDE_ACCOUNT, label: "Personal", crewMayUse: true },
+        { id: "acct_work", label: "Work", crewMayUse: spare.crewMayUse },
+      ].map((row) => ({ ...row, providerId: CLAUDE_PROVIDER_ID, enabled: true }));
+      const selector = new AccountSelector({
+        pool: {
+          list: () => rows,
+          pinnedAccount: () => undefined,
+          connectedSync: () => true,
+          withheldReason: (id) => serveability.cutOff(id)?.class,
+          cutOff: serveability.cutOff,
+          modelHolds: login.modelHolds,
+          markSelected: () => {},
+        },
+        quota: { latest: () => ({ generatedAt: "", fetchedAt: 0, providers: [] }) },
+        flagshipAccountId: () => null,
+        decisions: new DecisionStore(openInMemoryDatabase()),
+      });
+      return {
+        ...login,
+        extras: {
+          ...login.extras,
+          accounts: {
+            ...accounts,
+            labelOf: (id: string) => rows.find((row) => row.id === id)?.label,
+            hasSpare: (id, model) => selector.hasSpare(id, model),
+            pickSpare: (taskId, id, model) => selector.pickSpare(taskId, id, model),
+          } satisfies AccountAttachment,
+        },
+      };
+    }
+
+    /** A Claude session names its own model, which the task's record keeps. */
+    const onClaude = (): FakeCrewmate => ({
+      ...fakeCrewmate({ model: { provider: CLAUDE_PROVIDER_ID, id: "claude-opus" } }),
+      controlProfile: claudeCrewmate().controlProfile,
+    });
+
+    const boundAccount = (spec: { binding?: unknown } | undefined) =>
+      (spec?.binding as { accountId?: string } | undefined)?.accountId;
+
+    // The captain's choice for an account that runs out: "It moves, only among
+    // accounts its project allows, carrying its conversation".
+    it("a task on a spent Claude account moves to one the crew may use and its kept guidance goes on there", async () => {
+      const login = twoLogins({ crewMayUse: true });
+      const next = onClaude();
+      const harness = await stopped({ ...login.extras, crewmates: [next] }, onClaude());
+      const { supervisor, crewmate, taskId, tasks, ops, sessionSpecs, events, inbox } = harness;
+      await supervisor.steer.steerCrewmate(taskId, "use the other library");
+      await settle();
+      const prompts = crewmate.promptCalls.length;
+      await cutOffTurn(crewmate, taskId, {
+        class: "no_headroom",
+        resetsAt: clock.now + minutes(120),
+      });
+      await settle();
+
+      expect(tasks.get(taskId)?.accountId).toBe("acct_work");
+      expect(sessionSpecs.map(boundAccount)).toEqual([CLAUDE_ACCOUNT, "acct_work"]);
+      expect(crewmate.promptCalls).toHaveLength(prompts);
+      expect(next.promptCalls).toEqual([expect.stringContaining("use the other library")]);
+      expect(cutOffWakes(ops)).toEqual([]);
+      expect(turnWakes(ops)).toEqual([]);
+      expect(
+        events.flatMap((event) => (event.type === "firstmate_note" ? [event.text] : [])),
+      ).toContain('Task "Job" moved to Work - its previous account ran out of allowance.');
+      await endTurn(next, taskId);
+      expect(inbox.allFor(taskId)).toEqual([]);
+    });
+
+    it("a task on a spent Claude account waits while the other account is switched off for the crew", async () => {
+      const login = twoLogins({ crewMayUse: false });
+      const harness = await stopped(login.extras, onClaude());
+      const { supervisor, crewmate, taskId, tasks, ops, sessionSpecs } = harness;
+      await supervisor.steer.steerCrewmate(taskId, "use the other library");
+      await settle();
+      await cutOffTurn(crewmate, taskId, {
+        class: "no_headroom",
+        resetsAt: clock.now + minutes(120),
+      });
+      await settle();
+
+      expect(tasks.get(taskId)?.accountId).toBe(CLAUDE_ACCOUNT);
+      expect(sessionSpecs).toHaveLength(1);
+      expect(cutOffWakes(ops)).toHaveLength(1);
+    });
+
+    it("a task moved off a spent account with no guidance to retry still reports its failed turn", async () => {
+      const login = twoLogins({ crewMayUse: true });
+      const harness = await stopped(login.extras, onClaude());
+      const { crewmate, taskId, tasks, ops } = harness;
+      // The client carries on by itself after background work: no message is
+      // behind that turn to send again.
+      crewmate.emit({ type: "continuation_started" });
+      await settle();
+      crewmate.emit({
+        type: "continuation_ended",
+        error: "Claude said no.",
+        cutOff: { class: "no_headroom", resetsAt: clock.now + minutes(120) },
+      });
+      await settle();
+
+      expect(tasks.get(taskId)?.accountId).toBe("acct_work");
+      expect(turnWakes(ops)).toEqual([expect.stringContaining("failed: Claude said no.")]);
+      expect(cutOffWakes(ops)).toEqual([]);
     });
 
     it("a cut-off with nothing held behind it is still one failed turn, as before", async () => {

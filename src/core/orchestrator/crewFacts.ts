@@ -174,7 +174,8 @@ export class CrewFacts {
    * cut-off contract, docs/inbox.md; `IdleLadder.cutOffHolds`, the one
    * predicate the wakes read too): its rows are not attempted at all - no
    * attempt spent, no backoff advanced, no session resumed - until the
-   * cut-off ends. A resumed task keeps its account even so
+   * cut-off ends or the task moves to a spare account
+   * (`leaveSpentAccount`). A resumed task keeps its account even so
    * (`reselectForResume`), so the record's account is read too. The idle
    * ladder reads the hold as the task moving. A lane whose computer that
    * runs work is out of reach, or back and not yet caught up, is held the

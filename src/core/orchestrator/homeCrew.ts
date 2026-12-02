@@ -269,6 +269,8 @@ export function startHomeCrew({
       selectForSpawn: (taskId, provider, crew) => accounts.selectForSpawn(taskId, provider, crew),
       pickForSpawn: (taskId, provider, crew) => accounts.pickForSpawn(taskId, provider, crew),
       reselectForResume: (taskId, accountId) => accounts.reselectForResume(taskId, accountId),
+      hasSpare: (accountId, model) => accounts.hasSpare(accountId, model),
+      pickSpare: (taskId, accountId, model) => accounts.pickSpare(taskId, accountId, model),
       labelOf: (accountId) => accounts.labelOf(accountId),
       accessOf: (accountId) => vault.accessSync(accountId),
       servingState: () => accounts.servingState(),
