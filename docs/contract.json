@@ -37060,6 +37060,11 @@
                   "type": "string",
                   "maxLength": 2048
                 },
+                "runsRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -37332,6 +37337,30 @@
                 "actions"
               ]
             }
+          },
+          "refreshPending": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "revision"
+            ]
           },
           "addable": {
             "maxItems": 16,
@@ -37551,35 +37580,58 @@
             "pattern": "^[a-z][a-z0-9-]{0,47}$"
           },
           {
-            "type": "object",
-            "properties": {
-              "name": {
-                "anyOf": [
-                  {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "paused": {
+                    "type": "boolean"
+                  },
+                  "actions": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]{0,47}$"
+                    },
+                    "additionalProperties": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "runs": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 64
+                    "maxLength": 2048
                   },
-                  {
-                    "type": "null"
+                  "expected": {
+                    "type": "string",
+                    "minLength": 64,
+                    "maxLength": 64
                   }
-                ]
-              },
-              "paused": {
-                "type": "boolean"
-              },
-              "actions": {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string",
-                  "pattern": "^[a-z][a-z0-9_]{0,47}$"
                 },
-                "additionalProperties": {
-                  "type": "boolean"
-                }
+                "required": [
+                  "runs"
+                ],
+                "additionalProperties": false
               }
-            },
-            "additionalProperties": false
+            ]
           }
         ],
         "items": false,
@@ -37665,6 +37717,11 @@
                 "runs": {
                   "type": "string",
                   "maxLength": 2048
+                },
+                "runsRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
                 },
                 "actions": {
                   "type": "array",
@@ -37938,6 +37995,30 @@
                 "actions"
               ]
             }
+          },
+          "refreshPending": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "revision"
+            ]
           },
           "addable": {
             "maxItems": 16,
@@ -38162,11 +38243,16 @@
           },
           {
             "type": "boolean"
+          },
+          {
+            "type": "string",
+            "minLength": 64,
+            "maxLength": 64
           }
         ],
         "items": false,
         "minItems": 3,
-        "maxItems": 3
+        "maxItems": 4
       },
       "response": {
         "type": "object",
@@ -38247,6 +38333,11 @@
                 "runs": {
                   "type": "string",
                   "maxLength": 2048
+                },
+                "runsRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
                 },
                 "actions": {
                   "type": "array",
@@ -38520,6 +38611,30 @@
                 "actions"
               ]
             }
+          },
+          "refreshPending": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "revision"
+            ]
           },
           "addable": {
             "maxItems": 16,
@@ -39170,6 +39285,11 @@
                   "type": "string",
                   "maxLength": 2048
                 },
+                "runsRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -39442,6 +39562,30 @@
                 "actions"
               ]
             }
+          },
+          "refreshPending": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "revision"
+            ]
           },
           "addable": {
             "maxItems": 16,
@@ -39745,6 +39889,11 @@
                   "type": "string",
                   "maxLength": 2048
                 },
+                "runsRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -40017,6 +40166,30 @@
                 "actions"
               ]
             }
+          },
+          "refreshPending": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "revision"
+            ]
           },
           "addable": {
             "maxItems": 16,
@@ -40336,6 +40509,11 @@
                   "type": "string",
                   "maxLength": 2048
                 },
+                "runsRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -40608,6 +40786,30 @@
                 "actions"
               ]
             }
+          },
+          "refreshPending": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "revision"
+            ]
           },
           "addable": {
             "maxItems": 16,
@@ -40925,6 +41127,11 @@
                   "type": "string",
                   "maxLength": 2048
                 },
+                "runsRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -41197,6 +41404,30 @@
                 "actions"
               ]
             }
+          },
+          "refreshPending": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "revision"
+            ]
           },
           "addable": {
             "maxItems": 16,
@@ -41536,6 +41767,11 @@
                       "type": "string",
                       "maxLength": 2048
                     },
+                    "runsRevision": {
+                      "type": "string",
+                      "minLength": 64,
+                      "maxLength": 64
+                    },
                     "actions": {
                       "type": "array",
                       "items": {
@@ -41808,6 +42044,30 @@
                     "actions"
                   ]
                 }
+              },
+              "refreshPending": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "revision": {
+                    "type": "string",
+                    "minLength": 64,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "revision"
+                ]
               },
               "addable": {
                 "maxItems": 16,
@@ -42117,6 +42377,11 @@
                   "type": "string",
                   "maxLength": 2048
                 },
+                "runsRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -42389,6 +42654,30 @@
                 "actions"
               ]
             }
+          },
+          "refreshPending": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "revision"
+            ]
           },
           "addable": {
             "maxItems": 16,
@@ -42685,6 +42974,11 @@
                   "type": "string",
                   "maxLength": 2048
                 },
+                "runsRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -42957,6 +43251,30 @@
                 "actions"
               ]
             }
+          },
+          "refreshPending": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "revision"
+            ]
           },
           "addable": {
             "maxItems": 16,
@@ -43289,6 +43607,11 @@
                       "type": "string",
                       "maxLength": 2048
                     },
+                    "runsRevision": {
+                      "type": "string",
+                      "minLength": 64,
+                      "maxLength": 64
+                    },
                     "actions": {
                       "type": "array",
                       "items": {
@@ -43561,6 +43884,30 @@
                     "actions"
                   ]
                 }
+              },
+              "refreshPending": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "revision": {
+                    "type": "string",
+                    "minLength": 64,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "revision"
+                ]
               },
               "addable": {
                 "maxItems": 16,
@@ -43913,6 +44260,11 @@
                   "type": "string",
                   "maxLength": 2048
                 },
+                "runsRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -44185,6 +44537,30 @@
                 "actions"
               ]
             }
+          },
+          "refreshPending": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "revision"
+            ]
           },
           "addable": {
             "maxItems": 16,
@@ -44481,6 +44857,11 @@
                   "type": "string",
                   "maxLength": 2048
                 },
+                "runsRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -44753,6 +45134,30 @@
                 "actions"
               ]
             }
+          },
+          "refreshPending": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "revision"
+            ]
           },
           "addable": {
             "maxItems": 16,
@@ -124540,6 +124945,11 @@
                   "type": "string",
                   "maxLength": 2048
                 },
+                "runsRevision": {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
                 "actions": {
                   "type": "array",
                   "items": {
@@ -124812,6 +125222,30 @@
                 "actions"
               ]
             }
+          },
+          "refreshPending": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,47}$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "revision": {
+                "type": "string",
+                "minLength": 64,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "revision"
+            ]
           },
           "addable": {
             "maxItems": 16,
