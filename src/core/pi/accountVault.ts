@@ -75,6 +75,7 @@ import {
   ClaudeFolders,
   type FoundClaudeFolder,
   readClaudeFoldersFile,
+  splitAddedClaudeAccounts,
   writeClaudeFoldersFile,
 } from "./claudeFolderAccounts";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
@@ -1754,24 +1755,10 @@ export class AccountVault {
 
   private saveRegistry(): void {
     this.registryUnread = false;
-    const added = this.registry.accounts.filter((account) => account.configFolder);
-    const pinned = this.registry.pins[CLAUDE_PROVIDER_ID];
-    const pinIsAdded = added.some((account) => account.id === pinned);
-    const own: Registry = {
-      ...this.registry,
-      accounts: this.registry.accounts.filter((account) => !account.configFolder),
-      pins: Object.fromEntries(
-        Object.entries(this.registry.pins).filter(
-          ([provider]) => provider !== CLAUDE_PROVIDER_ID || !pinIsAdded,
-        ),
-      ),
-    };
+    const { own, added } = splitAddedClaudeAccounts(this.registry);
     writeFileSync(this.registryPath(), `${JSON.stringify(own, null, 2)}\n`, { mode: 0o600 });
     chmodSync(this.registryPath(), 0o600);
-    writeClaudeFoldersFile(this.paths.accountsDir, {
-      accounts: added,
-      ...(pinIsAdded && pinned ? { pin: pinned } : {}),
-    });
+    writeClaudeFoldersFile(this.paths.accountsDir, added);
   }
 }
 

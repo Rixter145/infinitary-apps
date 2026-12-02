@@ -49,6 +49,12 @@ import { type IdleRule, type IdleTurn, idleTurn, type Witnesses } from "./report
 import { wakeBuiltOn } from "./reportWakes";
 import { asksAbout } from "./reviewCard";
 import { proofAwaitingReaderOf } from "./reviewCarry";
+import {
+  type AccountServeability,
+  leaveSpentAccounts,
+  type SpareAccount,
+  type TaskAccount,
+} from "./servingAccounts";
 import { carryWaitsOn } from "./startWakes";
 import { waitingGuidance } from "./waitingGuidance";
 import type { TypedWake, WakeFacts, WakeTask } from "./wakes";
@@ -134,32 +140,7 @@ const FIRSTMATE_ACTS: ReadonlySet<string> = new Set([
 
 export type { RunningJob } from "./jobWakes";
 
-/** What says which account serves a task: this Mac's own on its record, or where it runs. */
-export type TaskAccount = Pick<TaskRecord, "id" | "accountId" | "deviceId">;
-
-/**
- * What crew delivery reads of an account's serveability (the cut-off
- * contract, docs/quota.md "Typed cut-offs"): the typed cut-off standing on
- * it - the one predicate the hold and the wakes read - from the vault.
- */
-export type AccountServeability = {
-  /** The cut-off standing on the account, if any (`AccountVault.cutOff`). */
-  cutOff(accountId: string): { class: CutOffClass; since: number; resetsAt?: number } | undefined;
-  /**
-   * A hold on one model of the account, for usage credits the plan does not
-   * cover (`AccountVault.modelHolds`); absent, none.
-   */
-  modelHeld?(accountId: string, model: string): { since: number; resetsAt: number } | undefined;
-  /** The account's provider as the captain names it. */
-  providerName(accountId: string): string;
-  /**
-   * Whether what stands on the account can be read now; absent, always. A
-   * computer that runs work that has said nothing of its sign-ins since
-   * this Mac started is not known yet, so a cut-off it told of is neither
-   * held nor called over.
-   */
-  known?(accountId: string): boolean;
-};
+export type { AccountServeability, TaskAccount };
 
 /**
  * The ref an account's cut-off wakes go out under: none, since they are
@@ -222,7 +203,7 @@ export type IdleLadderHost = {
   /** Accounts' serveability; absent = every account serves (no cut-off watch). */
   serveability?: AccountServeability;
   /** Whether a task on a spent account has another to go on, and its move there. */
-  spareAccount?: { has(taskId: string): boolean; move(taskId: string): Promise<boolean> };
+  spareAccount?: SpareAccount;
   /**
    * The account a task on a computer that runs work is served by there, as
    * `serveability` keys it (`CrewMachines.accountOf`); absent = none is.
@@ -1053,7 +1034,7 @@ export class IdleLadder {
    * those names. The end makes the lanes' kept rows due at once and
    * delivers them. Nothing here changes a crewmate's model - the Firstmate
    * decides that with its own tools. A task on a spent account with a spare
-   * one moves there (`leaveSpent`) and is not named in the wake.
+   * one moves there (`leaveSpentAccounts`) and is not named in the wake.
    *
    * Runs on the tick, at boot, when a turn meets a cut-off, and when the
    * vault records or clears one; every run is idempotent.
@@ -1068,7 +1049,7 @@ export class IdleLadder {
         this.checkModelHolds(accountId, tasks);
         continue;
       }
-      const staying = cutOff.class === "no_headroom" ? this.leaveSpent(tasks) : tasks;
+      const staying = cutOff.class === "no_headroom" ? leaveSpentAccounts(this.host, tasks) : tasks;
       if (staying.length === 0) continue;
       if (this.host.inbox.woken(ACCOUNT_WAKE_REF, cutOffOnce(accountId, cutOff.since))) continue;
       const wake = providerCutOffWake(
@@ -1136,7 +1117,7 @@ export class IdleLadder {
     for (const [model, onModel] of byModel) {
       const held = serveability.modelHeld(accountId, model);
       if (!held) continue;
-      const staying = this.leaveSpent(onModel);
+      const staying = leaveSpentAccounts(this.host, onModel);
       if (staying.length === 0) continue;
       const once = cutOffOnce(modelHoldKey(accountId, model), held.since);
       if (this.host.inbox.woken(ACCOUNT_WAKE_REF, once)) continue;
@@ -1155,36 +1136,12 @@ export class IdleLadder {
     }
   }
 
-  /** Whether a task's cut-off holds it only until it moves to another account (`leaveSpent`). */
+  /** Whether a task's cut-off holds it only until it moves to another account (`leaveSpentAccounts`). */
   movesOff(task: TaskAccount): boolean {
     return (
       this.heldBy(task)?.cutOff.class === "no_headroom" &&
       this.host.spareAccount?.has(task.id) === true
     );
-  }
-
-  /** The tasks a spent allowance goes on holding: one with a spare account moves there instead. */
-  private leaveSpent(tasks: readonly WakeTask[]): readonly WakeTask[] {
-    const spare = this.host.spareAccount;
-    if (!spare) return tasks;
-    return tasks.filter((task) => {
-      if (!spare.has(task.id)) return true;
-      // Deferred: this runs inside the vault's record of a cut-off and inside
-      // the failed turn's own end, before its rows are back on the lane.
-      queueMicrotask(() => {
-        void spare
-          .move(task.id)
-          .then((moved) => {
-            if (!moved) return;
-            this.host.inbox.endOutage(task.id);
-            this.host.deliverLane(task.id);
-          })
-          .catch((caught: unknown) => {
-            console.warn(`[crew] ${task.id} could not leave its spent account:`, caught);
-          });
-      });
-      return false;
-    });
   }
 
   accountOf(taskId: string): string | undefined {

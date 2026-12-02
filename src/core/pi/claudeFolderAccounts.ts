@@ -196,6 +196,23 @@ export class ClaudeFolders {
 /** The added accounts' saved rows and the pin on one of them. */
 export type AddedClaudeAccounts = { accounts: AccountRecord[]; pin?: string };
 
+/** Parts a registry into what the registry file keeps and the added accounts, each with its pin. */
+export function splitAddedClaudeAccounts<
+  R extends { accounts: AccountRecord[]; pins: Record<string, string> },
+>(registry: R): { own: R; added: AddedClaudeAccounts } {
+  const accounts = registry.accounts.filter((account) => account.configFolder);
+  const pinned = registry.pins[CLAUDE_PROVIDER_ID];
+  const pin = accounts.some((account) => account.id === pinned) ? pinned : undefined;
+  const own: R = {
+    ...registry,
+    accounts: registry.accounts.filter((account) => !account.configFolder),
+    pins: Object.fromEntries(
+      Object.entries(registry.pins).filter(([provider]) => provider !== CLAUDE_PROVIDER_ID || !pin),
+    ),
+  };
+  return { own, added: { accounts, ...(pin ? { pin } : {}) } };
+}
+
 /** Reads the added accounts' file; `unread` is a file that is there but could not be read. */
 export function readClaudeFoldersFile(accountsDir: string): {
   added?: AddedClaudeAccounts;
