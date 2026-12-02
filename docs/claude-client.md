@@ -47,10 +47,11 @@ Only a `config-dir` binding sets it, to that account's own folder.
 
 A Claude row in `registry.json` may carry a folder.
 It is absolute when the person's own folder was adopted and relative to the account's vault folder when Infinitary made it.
-`src/core/claude/claudeFolder.ts` resolves it to one canonical form (links resolved, one letter case on Windows), and `folderKey` keys every store lease and cache, so two spellings of a folder share one lease.
+`src/core/claude/claudeFolder.ts` resolves it to one canonical form (links resolved, one letter case on Windows), and `folderKey` keys every store lease, so two spellings of a folder share one lease.
 `AccountRef.configDir` carries the resolved folder; `AccountBinding` gains `{via: "config-dir"; configDir}`.
 
-A folder-bound account keeps its login in `<folder>/.credentials.json`, its identity in `<folder>/.claude.json` and its user settings in `<folder>/settings.json`; the Keychain is not used for it.
+On Windows and Linux a folder-bound account keeps its login in `<folder>/.credentials.json`, its identity in `<folder>/.claude.json` and its user settings in `<folder>/settings.json`, and the Keychain is not used for it.
+On macOS the client keeps that login in a suffixed Keychain item, which the store read does not yet look for, so a folder-bound account reads signed out there.
 These follow the account, not the default folder:
 
 - sign-in, status, sign-out, health and renew, and the model catalog read

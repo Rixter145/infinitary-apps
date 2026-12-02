@@ -12,14 +12,14 @@ describe("a Claude config folder's canonical form", () => {
     expect(resolvedFolder(join(root, "later", "work")).endsWith(join("later", "work"))).toBe(true);
   });
 
-  it("gives a link and its target one key", () => {
+  it("gives a link and its target one key", (ctx) => {
     const root = scratchDir("infinitary-claude-folder-");
     const real = join(root, "real");
     mkdirSync(real);
     try {
       symlinkSync(real, join(root, "link"), "junction");
     } catch {
-      return; // no link permission on this computer: nothing to compare
+      ctx.skip(); // no link permission on this computer
     }
     expect(folderKey(join(root, "link"))).toBe(folderKey(real));
     expect(folderKey(join(root, "link", "sub"))).toBe(folderKey(join(real, "sub")));

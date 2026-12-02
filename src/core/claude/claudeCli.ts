@@ -26,9 +26,10 @@ import { hostPlatform, hostPlatformProfile } from "../platform";
  * Everything Claude-specific stays behind src/core/claude/ the way every Pi
  * touchpoint stays behind src/core/pi/ (Biome noRestrictedImports enforces
  * both). Nothing in THIS module reads a credential: the vendor's own client
- * owns the machine's default login, Infinitary only reads it. The one sanctioned
- * read is the in-process quota sensor (claudeQuota.ts). Claude runs leave
- * CLAUDE_CONFIG_DIR unset so the client uses the bare Keychain item.
+ * owns the login, Infinitary only reads it. The one sanctioned read is the
+ * in-process quota sensor (claudeQuota.ts). Claude runs for the default login
+ * leave CLAUDE_CONFIG_DIR unset so the client uses the bare Keychain item; a
+ * folder-bound account's runs set it to that folder (`claudeEnvFor`).
  */
 
 /** How long a status read may take before we treat the store as unreadable. */

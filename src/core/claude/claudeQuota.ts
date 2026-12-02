@@ -645,8 +645,10 @@ async function readStore(
     file.kind === "auth"
       ? { state: "present", auth: file.auth, identity, written: `file:${file.modifiedAt}` }
       : { state: file.kind };
-  // The bare Keychain item is the default login's. A folder of its own keeps
-  // its login in its own file, so that item never stands in for it.
+  // The bare Keychain item is the default login's and never stands in for a
+  // folder's. On Windows and Linux a folder of its own keeps its login in its
+  // own file; on macOS the client keeps it in a suffixed Keychain item this
+  // read does not yet look for, so there a folder-bound account reads signed out.
   if (options.ownFolder === true) return presentFile();
   const fromFile = file.kind === "auth" ? file.auth : undefined;
   const fileMayBeCurrent =

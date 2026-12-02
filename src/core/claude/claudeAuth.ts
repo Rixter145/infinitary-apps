@@ -53,12 +53,13 @@ import {
 import { runExclusiveStoreTask, tryExclusiveStoreTask } from "./claudeStoreLease";
 
 /**
- * The Claude account backend (account-broker phase 7, CD-1=B). One Claude
- * account, ever: Infinitary reads the machine's default `claude login` and never
- * mints or refreshes Anthropic OAuth. The vault still keeps a bookkeeping
- * directory per account row; that directory is not CLAUDE_CONFIG_DIR and is
- * not a credential store. Login, status, quota and crewmate runs all target
- * the vendor's own default store (`~/.claude` + the bare Keychain item).
+ * The Claude account backend (account-broker phase 7, CD-1=B). Infinitary
+ * reads the vendor's own login and never mints or refreshes Anthropic OAuth.
+ * A row without a folder is the machine's default `claude login`
+ * (`~/.claude` + the bare Keychain item), runs with CLAUDE_CONFIG_DIR unset
+ * and is the only login there is until a row carries a folder; a row with one
+ * runs the client with CLAUDE_CONFIG_DIR set to it. The vault's bookkeeping
+ * directory per row is neither a config folder nor a credential store.
  *
  * The client those runs spawn is the one installed on the machine (F14):
  * Infinitary ships none. A missing or too-old client is a fact about the
@@ -270,8 +271,9 @@ export class ClaudeAuthBackend implements AccountBackend {
    *
    * A first connect (`AccountVault.add`) uses a login already here, with no
    * browser bounce. Otherwise it runs the vendor's own `claude auth login`
-   * with CLAUDE_CONFIG_DIR unset, so it writes the everyday item - not a
-   * private Infinitary store. That sign-in starts only from current,
+   * with CLAUDE_CONFIG_DIR unset for the default login (set to the row's
+   * folder for a folder-bound account), so it writes the everyday item - not
+   * a private Infinitary store. That sign-in starts only from current,
    * consistent evidence that a new login is needed, decided under the store
    * lease after any wait. A lookup miss is not a sign-out until the client
    * says it is signed out. A store we cannot read, or one that becomes
