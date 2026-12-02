@@ -1,5 +1,5 @@
 ---
-source: 06ba66629c286e00
+source: c510680ed469c7c8
 title: Abonnements et allocation
 description: Comment ajouter vos abonnements d’IA, voir ce qui reste de l’allocation de votre forfait, et ce que fait votre équipage quand elle est épuisée.
 ---
@@ -27,6 +27,12 @@ Pour le changer plus tard, ouvrez le menu du compte et choisissez **Renommer**.
 Un compte Claude est différent.
 Il suit la connexion de Claude Code sur votre ordinateur, donc sa ligne affiche la personne qui y est connectée en ce moment.
 Il n’a pas de **Renommer**, et si vous changez la connexion de Claude Code, la ligne suit.
+
+Sous Windows, vous pouvez ajouter d’autres comptes Claude.
+Sous **Ajouter un compte**, choisissez Claude, puis un dossier Claude déjà connecté sur votre ordinateur, ou connectez ici un autre compte.
+Chaque compte ajouté affiche son propre e-mail, et son menu contient **L’équipage peut l’utiliser**, désactivé tant que vous ne l’activez pas.
+Quand une tâche n’a plus de quota sur un compte, elle ne passe que parmi les comptes où **L’équipage peut l’utiliser** est activé, et garde sa conversation.
+Ajouter ou retirer un compte ne modifie jamais votre connexion à Claude Code et ne la déconnecte pas.
 
 ## Votre forfait Google AI via Antigravity {#your-google-ai-plan-through-antigravity}
 

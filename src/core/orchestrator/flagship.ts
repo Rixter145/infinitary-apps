@@ -43,7 +43,7 @@ import {
  * quietly widen it: the provider's catalog entry must list the firstmate
  * role, its backend must have a seat (`SEAT_BINDINGS`), and the vault
  * binding it produces must be the one that seat stands on - `pi-runtime`
- * for Pi, the machine's `default-login` for Claude (W1, 2026-09-26). A
+ * for Pi, the machine's `default-login` or a folder of its own for Claude. A
  * single vendor cutting the seat off is a designed path, not a reason to
  * refuse it: a typed cut-off pauses the seat and asks (`pause`, and the
  * agent's ladder).
@@ -55,9 +55,11 @@ import {
  * accounts is eligible whatever the catalog says. Antigravity has none yet
  * (docs/antigravity-client.md).
  */
-export const SEAT_BINDINGS: Readonly<Partial<Record<BackendId, string>>> = {
-  pi: "pi-runtime",
-  claude: "default-login",
+export const SEAT_BINDINGS: Readonly<Partial<Record<BackendId, readonly string[]>>> = {
+  pi: ["pi-runtime"],
+  // A Claude account on its own folder seats the first mate too; the seat
+  // stays on the account it is on until that one is cut off.
+  claude: ["default-login", "config-dir"],
 };
 
 export type FlagshipVaultView = {
@@ -66,6 +68,7 @@ export type FlagshipVaultView = {
     providerId: string;
     label: string;
     enabled: boolean;
+    crewMayUse?: boolean;
   }[];
   get(
     accountId: string,
@@ -218,7 +221,7 @@ export class Flagship {
   deriveForProvider(providerId: string): string | undefined {
     const candidates = this.options.vault
       .list(providerId)
-      .filter((account) => this.isEligible(account.id));
+      .filter((account) => account.crewMayUse !== false && this.isEligible(account.id));
     if (candidates.length === 0) return undefined;
     const measured = candidates
       .map((account) => ({ account, headroom: this.headroom(account.id) }))
@@ -252,7 +255,7 @@ export class Flagship {
     const seat = SEAT_BINDINGS[backendForProvider(account.providerId)];
     if (!seat) return false;
     try {
-      return this.options.vault.binding(accountId).via === seat;
+      return seat.includes(this.options.vault.binding(accountId).via);
     } catch {
       return false;
     }
@@ -531,7 +534,10 @@ export class Flagship {
     if (!account) return undefined;
     const siblings = this.options.vault
       .list(account.providerId)
-      .filter((entry) => entry.id !== accountId && this.isEligible(entry.id));
+      .filter(
+        (entry) =>
+          entry.id !== accountId && entry.crewMayUse !== false && this.isEligible(entry.id),
+      );
     const measured = siblings.find((entry) => {
       const headroom = this.headroom(entry.id);
       return typeof headroom === "number" && headroom > 0;

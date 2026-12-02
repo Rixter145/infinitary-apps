@@ -771,6 +771,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
             ? invoke("inf:accounts:set-enabled", accountId, enabled, deviceId)
             : invoke("inf:accounts:set-enabled", accountId, enabled),
         ),
+      claudeFolders: () =>
+        readableRequest("inf:accounts:claude-folders", () => invoke("inf:accounts:claude-folders")),
+      setCrew: (accountId, on) =>
+        readableRequest("inf:accounts:set-crew", () =>
+          invoke("inf:accounts:set-crew", accountId, on),
+        ),
       pin: (providerId, accountId, deviceId) =>
         readableRequest("inf:accounts:pin", () =>
           deviceId

@@ -26,6 +26,8 @@ export type AccountPool = {
     providerId: string;
     label: string;
     enabled: boolean;
+    /** False on a Claude account the crew may not use (docs/claude-client.md); absent serves. */
+    crewMayUse?: boolean;
     lastSelectedAt?: number;
   }[];
   pinnedAccount(providerId: string): string | undefined;
@@ -79,6 +81,7 @@ export class AccountSelector {
           account.id,
           account.providerId,
           account.enabled,
+          account.crewMayUse !== false,
           pool.connectedSync(account.id) ?? null,
           pool.withheldReason(account.id) ?? null,
           rows
@@ -154,7 +157,11 @@ export class AccountSelector {
   ): Promise<{ accountId?: string; changed: boolean; record?(): void; selected?(): void }> {
     if (accountId) {
       const account = this.options.pool.list().find((row) => row.id === accountId);
-      if (account?.enabled && this.options.pool.connectedSync(accountId) !== false)
+      if (
+        account?.enabled &&
+        account.crewMayUse !== false &&
+        this.options.pool.connectedSync(accountId) !== false
+      )
         return { accountId, changed: false };
     }
     const routed = this.options.decisions.latestRouting(taskId);
@@ -274,7 +281,10 @@ export class AccountSelector {
       if (!listed || listed.length === 0) return undefined;
       return listed.some((entry) => entry.provider === piProviderId && entry.id === model);
     };
-    const accounts = this.options.pool.list(piProviderId);
+    // Crew work stays off a Claude account its switch leaves out.
+    const accounts = this.options.pool
+      .list(piProviderId)
+      .filter((account) => account.crewMayUse !== false);
     const confirmed = accounts.filter((account) => serving(account.id) === true);
     const pool =
       confirmed.length > 0

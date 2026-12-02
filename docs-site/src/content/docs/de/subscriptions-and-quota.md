@@ -1,5 +1,5 @@
 ---
-source: 06ba66629c286e00
+source: c510680ed469c7c8
 title: Abos und Kontingent
 description: Wie du deine KI-Abos hinzufügst, das Kontingent deines Tarifs ablesen kannst und was deine Crew tut, wenn es aufgebraucht ist.
 ---
@@ -27,6 +27,12 @@ Um ihn später zu ändern, öffne das Menü des Kontos und wähl **Umbenennen**.
 Ein Claude-Konto ist anders.
 Es folgt der Claude-Code-Anmeldung auf deinem Computer, daher zeigt seine Zeile, wer dort gerade angemeldet ist.
 Es hat kein **Umbenennen**, und wenn du die Claude-Code-Anmeldung wechselst, folgt die Zeile.
+
+Unter Windows kannst du weitere Claude-Konten hinzufügen.
+Wähl unter **Konto hinzufügen** Claude und dann einen Claude-Ordner, in dem du auf deinem Computer schon angemeldet bist, oder melde hier ein weiteres Konto an.
+Jedes hinzugefügte Konto zeigt seine eigene E-Mail-Adresse, und sein Menü enthält **Crew darf nutzen**, zunächst aus.
+Wenn eine Aufgabe auf einem Konto nicht weiterkommt, wechselt sie nur zwischen Konten mit **Crew darf nutzen** und behält ihr Gespräch.
+Deine Claude-Code-Anmeldung wird durch Hinzufügen oder Entfernen weder geändert noch abgemeldet.
 
 ## Dein Google-AI-Tarif über Antigravity {#your-google-ai-plan-through-antigravity}
 

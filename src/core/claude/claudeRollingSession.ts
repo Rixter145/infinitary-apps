@@ -689,6 +689,9 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       this.stillServing(mine);
       // A session the client has recorded resumes; one it has not (no turn
       // yet) starts under the same id.
+      // An account on its own folder holds none of a conversation another
+      // account's folder began: the app's copy is put there first.
+      this.record.carryHere(this.id);
       const recorded = this.record.clientTranscript(this.id) !== null;
       // A resume that names no model would get back the model the client
       // swapped in (it restores its transcript's last one): ask for the one

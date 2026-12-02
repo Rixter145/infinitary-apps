@@ -194,6 +194,16 @@ export const REQUEST_COPY = {
     fallback: "Could not rename this account. Please try again.",
     prefix: "Could not rename this account: ",
   },
+  // i18n-exempt: the preload has no catalog or active language; the table beside it is typed in the same way.
+  "inf:accounts:claude-folders": {
+    fallback: "Could not look for Claude accounts on this computer. Please try again.",
+    prefix: "Could not look for Claude accounts on this computer: ",
+  },
+  // i18n-exempt: the preload has no catalog or active language; the table beside it is typed in the same way.
+  "inf:accounts:set-crew": {
+    fallback: "Could not change whether crew work may use this account. Please try again.",
+    prefix: "Could not change whether crew work may use this account: ",
+  },
   "inf:accounts:pin": {
     fallback: "Could not change which account crew work prefers. Please try again.",
     prefix: "Could not change which account crew work prefers: ",

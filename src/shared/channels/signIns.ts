@@ -188,9 +188,45 @@ export const signInChannels = {
     request: z.tuple([
       z.string(),
       z.enum(["oauth", "api_key"]),
-      z.strictObject({ enterpriseHost: z.string().min(1).max(253) }).optional(),
+      z
+        .strictObject({
+          enterpriseHost: z.string().min(1).max(253).optional(),
+          // Where Claude accounts can be added beside the default login: a
+          // folder already signed in on this computer, or a new one to sign
+          // in to (docs/claude-client.md, "Several accounts").
+          claudeFolder: z
+            .union([
+              z.strictObject({ adopt: z.string().min(1).max(4096) }),
+              z.strictObject({ make: z.literal(true) }),
+            ])
+            .optional(),
+        })
+        .optional(),
     ]),
     response: accountViewSchema,
+  },
+  // The signed-in Claude folders on this computer not yet added, each with
+  // the email and plan its login reports.
+  "inf:accounts:claude-folders": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.array(
+      z.strictObject({
+        folder: z.string(),
+        identity: z.string().optional(),
+        plan: z.string().optional(),
+      }),
+    ),
+  },
+  // Whether the crew may run work on a Claude account added beside the default login.
+  "inf:accounts:set-crew": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string(), z.boolean()]),
+    response: okSchema,
   },
   "inf:accounts:sign-in": {
     effect: "change",

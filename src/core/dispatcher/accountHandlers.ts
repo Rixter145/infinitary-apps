@@ -11,6 +11,8 @@ type AccountHandlers = {
     | "inf:accounts:set-enabled"
     | "inf:accounts:keep-going"
     | "inf:accounts:pin"
+    | "inf:accounts:set-crew"
+    | "inf:accounts:claude-folders"
   >]: (...args: InvokeRequest<C>) => Promise<InvokeResponse<C>> | InvokeResponse<C>;
 };
 
@@ -93,6 +95,15 @@ export function accountHandlers(services: CoreServices, emit: CoreEventSink): Ac
 
     "inf:accounts:keep-going": async (accountId, on, deviceId) => {
       await services.setKeepGoingOnCredits(accountId, on, deviceId);
+      return { ok: true as const };
+    },
+
+    "inf:accounts:claude-folders": () => services.vault.foundClaudeFolders(),
+
+    "inf:accounts:set-crew": async (accountId, on) => {
+      services.vault.setCrewMayUse(accountId, on);
+      services.slots.reconcile();
+      emit("inf:models:changed", { ok: true });
       return { ok: true as const };
     },
 

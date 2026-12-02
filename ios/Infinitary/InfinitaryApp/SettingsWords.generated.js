@@ -16796,6 +16796,17 @@ ${events}` : prompt;
      */
     sentThrough: string().optional(),
     /**
+     * Whether the crew may run work on this Claude account ("Crew may use"):
+     * set only where several Claude accounts can be connected. Absent where
+     * the account stands on the one login, which serves the crew as before.
+     */
+    crewMayUse: boolean().optional(),
+    /**
+     * The folder a Claude account on its own folder signs in from, shown as a
+     * detail line next to its email. Absent for the default login.
+     */
+    folder: string().optional(),
+    /**
      * Why this account cannot serve right now although its credential is
      * fine, in the backend's own sentence: a Claude account whose machine has
      * no Claude Code, or one too old (`src/shared/claudeClient.ts`). Rendered

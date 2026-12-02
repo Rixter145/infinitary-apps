@@ -628,6 +628,8 @@ A Claude subscription is reachable only through Claude's own client - its OAuth 
   `AccountBackend` (`src/core/accounts/accountBackend.ts`) owns what happens *inside* one store (login, logout, `health()`, `renew()`, `status()` as a projection of health, `binding()`); the vault still owns the matrix.
   The `SessionBinder` (`src/core/session/binding.ts`) turns an account into a binding by its provider's backend, and the binding's backend picks the session factory out of the one `sessionFactories` pair.
   Adding a backend is a `SessionFactory` registered in `src/core/services.ts` plus a `PROVIDER_CATALOG` entry - no call site changes.
+- **Several Claude accounts.**
+  Where `claudeFoldersOffered` holds, an added Claude account binds to its own config folder and a `crewMayUse` flag that the router and the flagship choice honor; `docs/claude-client.md` "Several accounts" owns the rest.
 - **The catalog carries the routing.**
   `PROVIDER_CATALOG` entries name their `backend` and the `roles` they may serve (`src/shared/providers.ts`).
   Claude is `backend: "claude"`, `roles: ["firstmate", "crewmate"]` (rev-9; `["crewmate"]` before it).

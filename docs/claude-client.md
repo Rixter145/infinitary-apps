@@ -346,6 +346,21 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The same file runs `pnpm score:kinds --provider anthropic-claude` on that boxed client.
   The session contract's shared suite (`tests/helpers/sessionContract.ts`) runs the question's cases on Claude twice, scripted (`claudeSession.contract.test.ts`) and on the same boxed client (`claudeSession.contract.integration.test.ts`), and on real Pi against the same stub API (`pi/piSession.contract.test.ts`), with identical assertions.
 
+## Several accounts
+
+Windows (`claudeFoldersOffered`, or `INFINITARY_CLAUDE_FOLDERS=1` for a journey on another system) lets the person add Claude accounts beyond the default login (SCR-46 part 2).
+The first Claude account always stays on the default login; each added one is bound to its own config folder (`accountVault.addClaudeFolder`).
+The picker (`ClaudeFolderChoice`) lists the signed-in `.claude-*` folders in the home folder and the one `CLAUDE_CONFIG_DIR` names (`foundClaudeFolders`), or makes a folder and signs in there.
+`refuseFolder` turns away a relative path, a network share, the default folder, a connected one and any folder nested in either, and each sign-in is guarded per folder.
+Adding never changes the default login: its email must read the same after the add.
+A folder the person had is adopted, and removing the account only unbinds it; a folder Infinitary made lives in the account's vault folder and goes with the account.
+Added accounts persist in `claude-folders.json` beside `registry.json`, so an older build that rewrites `registry.json` does not drop them.
+
+Each Claude account carries `crewMayUse`, false for an added account until the person turns on "Crew may use" in its menu (`setCrewMayUse`); the default login keeps the old behavior.
+`accountRouter` and the first mate's flagship choice skip an account whose `crewMayUse` is false; a pick the person makes for the first mate by name still works.
+A task that moves to another account's folder carries its conversation: `ClaudeSessionRecord.carryHere` copies the app's transcript copy into that folder's `projects/<encoded working folder>` when the client has none there (`restoreClaudeTranscript`, never overwriting), and a failed copy is noted in the session's log and the task starts the conversation anew.
+Tests: `accountVault.claudeFolders.test.ts`, `claudeTranscript.restore.test.ts`, `claudeFolder.test.ts` and the router tests.
+
 ## App-owned automatic compaction
 
 Every Claude session enables auto-compaction through the app's flag settings, including one reopened from a saved conversation.

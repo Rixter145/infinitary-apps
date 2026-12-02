@@ -350,6 +350,67 @@ describe("an account withheld from serving", () => {
   });
 });
 
+// SCR-46 part 2 (INA-5): crew work moves only among the Claude accounts whose "Crew may use" is on.
+describe("Claude accounts the crew may use", () => {
+  const claudeAccount = (id: string, crewMayUse?: boolean) => ({
+    id,
+    providerId: "anthropic-claude",
+    label: id,
+    enabled: true,
+    ...(crewMayUse === undefined ? {} : { crewMayUse }),
+  });
+  const selectorOver = (
+    accounts: ReturnType<typeof claudeAccount>[],
+    pinned?: string,
+    db = openInMemoryDatabase(),
+  ) =>
+    new AccountSelector({
+      pool: {
+        list: (providerId?: string) =>
+          accounts.filter((row) => providerId === undefined || providerId === row.providerId),
+        pinnedAccount: () => pinned,
+        connectedSync: () => true,
+        withheldReason: () => undefined,
+        markSelected: () => {},
+      },
+      quota: { latest: () => ({ ...snapshot([]), providers: [] }) },
+      flagshipAccountId: () => null,
+      decisions: new DecisionStore(db),
+    });
+
+  it("never picks a spawn's account among those switched off", async () => {
+    const selector = selectorOver([claudeAccount("acct_off", false), claudeAccount("acct_on")]);
+    for (let spawn = 0; spawn < 4; spawn += 1)
+      expect(await selector.selectForSpawn(`task-${spawn}`, "anthropic-claude")).toBe("acct_on");
+  });
+
+  it("picks none when every account is switched off", async () => {
+    const selector = selectorOver([claudeAccount("acct_off", false)]);
+    expect(await selector.selectForSpawn("task-1", "anthropic-claude")).toBeUndefined();
+  });
+
+  it("moves a task whose account was switched off to one still on", async () => {
+    const db = openInMemoryDatabase();
+    db.prepare(
+      "INSERT INTO decisions (kind, task_id, provider, model, bucket, reasons_json, at) VALUES ('routing', ?, ?, ?, ?, ?, ?)",
+    ).run("task-1", "anthropic-claude", "claude-opus-5-5", "medium", "[]", Date.now());
+    const selector = selectorOver(
+      [claudeAccount("acct_off", false), claudeAccount("acct_on")],
+      undefined,
+      db,
+    );
+    const resumed = await selector.reselectForResume("task-1", "acct_off");
+    expect(resumed.accountId).toBe("acct_on");
+    expect(resumed.changed).toBe(true);
+  });
+
+  it("reads a switch change as a change in what routing sees", () => {
+    const on = selectorOver([claudeAccount("acct_a", true)]).servingState();
+    const off = selectorOver([claudeAccount("acct_a", false)]).servingState();
+    expect(on).not.toBe(off);
+  });
+});
+
 /**
  * A subscription with no quota reading anywhere must still be selectable.
  * Unknown quota is not zero quota - reading it as empty would bench a whole

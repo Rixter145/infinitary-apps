@@ -2,7 +2,15 @@ import { mkdirSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { folderKey, folderOfRow, resolvedFolder, sameFolder } from "./claudeFolder";
+import {
+  candidateClaudeFolders,
+  folderKey,
+  folderOfRow,
+  isNetworkFolder,
+  refuseFolder,
+  resolvedFolder,
+  sameFolder,
+} from "./claudeFolder";
 
 // SCR-46 part 1: a folder is stored canonical and every lease and cache is keyed by that form.
 describe("a Claude config folder's canonical form", () => {
@@ -35,5 +43,41 @@ describe("a Claude config folder's canonical form", () => {
     const adopted = scratchDir("infinitary-claude-adopted-");
     expect(folderOfRow(vault, "claude")).toBe(join(vault, "claude"));
     expect(folderOfRow(vault, adopted)).toBe(adopted);
+  });
+});
+
+// SCR-46 part 2 (INA-5): which folders cannot become another account.
+describe("a folder refused as another account", () => {
+  it("names a folder on another computer, written with either slash", () => {
+    expect(isNetworkFolder("\\\\server\\share\\claude")).toBe(true);
+    expect(isNetworkFolder("//server/share/claude")).toBe(true);
+    expect(isNetworkFolder(join(scratchDir("infinitary-claude-folder-"), "claude"))).toBe(false);
+  });
+
+  it("refuses a relative path before any other reason", () => {
+    expect(refuseFolder("claude", "/default", [])).toBe("relative");
+  });
+
+  it("refuses the default folder, a connected one and one nested inside either", () => {
+    const root = scratchDir("infinitary-claude-folder-");
+    const defaultFolder = join(root, ".claude");
+    const other = join(root, ".claude-work");
+    expect(refuseFolder(defaultFolder, defaultFolder, [])).toBe("default");
+    expect(refuseFolder(other, defaultFolder, [other])).toBe("connected");
+    expect(refuseFolder(join(defaultFolder, "sub"), defaultFolder, [])).toBe("overlap");
+    expect(refuseFolder(join(other, "sub"), defaultFolder, [other])).toBe("overlap");
+    expect(refuseFolder(join(root, ".claude-new"), defaultFolder, [other])).toBeUndefined();
+  });
+
+  it("offers each .claude-* folder in the home folder and the one the environment names", () => {
+    const home = scratchDir("infinitary-claude-folder-");
+    mkdirSync(join(home, ".claude-work"));
+    mkdirSync(join(home, ".claude"));
+    mkdirSync(join(home, "documents"));
+    const named = scratchDir("infinitary-claude-named-");
+    expect(candidateClaudeFolders(home, { CLAUDE_CONFIG_DIR: named })).toEqual([
+      join(home, ".claude-work"),
+      named,
+    ]);
   });
 });

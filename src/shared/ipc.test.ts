@@ -409,6 +409,7 @@ describe("ipc contract", () => {
       expect("reach" in invokeContract[channel], channel).toBe(false);
     expect([...VIEW_INVOKE_CHANNELS].sort()).toEqual([
       "inf:accounts:add",
+      "inf:accounts:claude-folders",
       "inf:accounts:custom:address",
       "inf:accounts:custom:cancel",
       "inf:accounts:custom:check",
@@ -427,6 +428,7 @@ describe("ipc contract", () => {
       "inf:accounts:pin",
       "inf:accounts:remove",
       "inf:accounts:rename",
+      "inf:accounts:set-crew",
       "inf:accounts:set-enabled",
       "inf:accounts:sign-in",
       "inf:accounts:use-saved-reset",

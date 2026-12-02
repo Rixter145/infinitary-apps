@@ -27,6 +27,12 @@ A Claude account is different.
 It follows the Claude Code sign-in on your computer, so its row shows whoever is signed in there now.
 It has no **Rename**, and if you switch the Claude Code sign-in, the row follows.
 
+On Windows you can add more Claude accounts.
+Under **Add account**, choose Claude, then pick a Claude folder that is already signed in on your computer, or sign in another account here.
+Each added account shows its own email, and its menu holds **Crew may use**, off until you turn it on.
+When a task runs out on one account, it moves only among the accounts that have **Crew may use** on, and keeps its conversation.
+Your Claude Code sign-in is never changed or signed out by adding or removing one.
+
 ## Your Google AI plan through Antigravity
 
 If Google's Antigravity is installed on your computer, **Add account** also offers **Antigravity**, so your crewmates can work on the Gemini models in your Google AI plan.

@@ -1,5 +1,5 @@
 ---
-source: 06ba66629c286e00
+source: c510680ed469c7c8
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
@@ -27,6 +27,12 @@ Para cambiarlo más adelante, abre el menú de la cuenta y elige **Cambiar nombr
 Una cuenta de Claude es distinta.
 Sigue el inicio de sesión de Claude Code en tu computadora, así que su fila muestra a quien tenga la sesión iniciada ahí ahora.
 No tiene **Cambiar nombre**, y si cambias el inicio de sesión de Claude Code, la fila lo sigue.
+
+En Windows puedes agregar más cuentas de Claude.
+En **Agregar cuenta** elige Claude, y luego una carpeta de Claude donde ya iniciaste sesión en tu ordenador, o inicia sesión aquí con otra cuenta.
+Cada cuenta agregada muestra su propio correo, y su menú incluye **La tripulación puede usarla**, desactivado hasta que lo actives.
+Cuando una tarea se queda sin cupo en una cuenta, pasa solo entre las cuentas con **La tripulación puede usarla** activado y conserva su conversación.
+Agregar o quitar una cuenta nunca cambia ni cierra tu sesión de Claude Code.
 
 ## Tu plan de Google AI con Antigravity {#your-google-ai-plan-through-antigravity}
 

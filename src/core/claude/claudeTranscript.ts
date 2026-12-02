@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { access, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { FILE_TIME_SLACK_MS, SIDECAR_SUFFIX, sessionFilesIn } from "../storage/sessionReader";
@@ -46,6 +46,32 @@ export function locateClaudeTranscript(input: {
   return null;
 }
 
+/**
+ * Puts the app's copy of a conversation where this folder's client reads it,
+ * so a task that moved to another account's folder resumes the same
+ * conversation. Written under the folder the client names for the working
+ * copy as the system resolves it and, where a link leads there, as written.
+ * Never overwrites a transcript the client already keeps.
+ */
+export function restoreClaudeTranscript(input: {
+  configDir: string;
+  cwd: string;
+  sessionId: string;
+  copy: string;
+}): void {
+  let resolved = input.cwd;
+  try {
+    resolved = realpathSync(input.cwd);
+  } catch {}
+  for (const dir of new Set([input.cwd, resolved])) {
+    const folder = join(input.configDir, "projects", encodeClaudeProjectDir(dir));
+    const target = join(folder, `${input.sessionId}.jsonl`);
+    if (existsSync(target)) continue;
+    mkdirSync(folder, { recursive: true });
+    copyFileSync(input.copy, target);
+  }
+}
+
 /** A rolling session's lookup: fast known paths, with no project walk on the main thread. */
 export class ClaudeTranscriptLookup {
   private readonly located = new Map<string, string>();
@@ -55,6 +81,11 @@ export class ClaudeTranscriptLookup {
     private readonly configDir: string,
     private readonly cwd: string,
   ) {}
+
+  /** Restores the app's copy into this folder (`restoreClaudeTranscript`). */
+  restore(sessionId: string, copy: string): void {
+    restoreClaudeTranscript({ configDir: this.configDir, cwd: this.cwd, sessionId, copy });
+  }
 
   /** The client can write after an earlier miss; misses are never cached. */
   read(sessionId: string): string | null {
