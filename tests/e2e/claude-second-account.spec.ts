@@ -5,10 +5,10 @@ import { launchSignedInClaude } from "./claudeAccount";
 import { twoClaudeLoginsHome } from "./mockClaudeClient";
 
 /**
- * The captain's approved plan for several Claude accounts, one config folder
- * each: a signed-in folder on this computer can be added beside the default
- * login, and each account shows its own email. `INFINITARY_CLAUDE_FOLDERS=1`
- * offers the Windows path on the system the journey runs on.
+ * Several Claude accounts, one config folder each: a signed-in folder on this
+ * computer can be added beside the default login, and each account shows its
+ * own email. `INFINITARY_CLAUDE_FOLDERS=1` offers the Windows path on the
+ * system the journey runs on.
  */
 
 const FIRST = "acct_claude_first";

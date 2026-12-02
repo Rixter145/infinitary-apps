@@ -2,8 +2,9 @@ import { describe, expect, it, vi } from "vitest";
 import { joined } from "../../../tests/helpers/helperSignIns";
 
 describe("Claude on a computer that runs work", () => {
-  // The approved plan adds accounts in this computer's own Settings only: the
-  // home offers no folder to pick, so a row there must not invite another.
+  // Claude accounts are added only in the home's own Settings: it has no folder
+  // to pick on the computer that runs work, so a row from there must not invite
+  // another.
   it("keeps the one login, even where that computer could hold several", async () => {
     vi.stubEnv("INFINITARY_CLAUDE_FOLDERS", "1");
     const world = await joined({ claudeLogin: "live" });
