@@ -2833,6 +2833,7 @@
 "placeOnOther" = "在另一台電腦上";
 "placeOther" = "另一台電腦";
 "placePremiumModelWait" = "等待中：為此任務指定的模型 %1$@ 現在位於頂級，但沒有要求頂級。現有的工作留在開始的地方。";
+"placeProjectAccountsWait" = "等待中：在 %1$@ 的「可在此工作的帳號」中選定的帳號目前都無法接手此任務。不會使用其他帳號。";
 "placeRunningAs" = "以 %1$@ 身分執行";
 "placeTaskWait" = "「%1$@」：%2$@";
 "placeThisComputer" = "這台電腦";
@@ -4085,6 +4086,13 @@
 "settingsPhoneStoppedThere" = "%2$@請在 %1$@ 上的「設定 → 自動化」重新選擇它的整合。";
 "settingsPhoneTodayPartial" = "今天尚未結束";
 "settingsPhoneUsageThere" = "最近的任務和各模型的詳細資料在 %1$@ 上的「設定 → 用量」。";
+"settingsProjectsAccountsDescription" = "如果一個都不選，任務會使用船員可使用的所有帳號。選定帳號後，任務只在這些帳號上開始。此時任務在這台電腦上執行。";
+"settingsProjectsAccountsEveryCrew" = "船員可使用的所有帳號";
+"settingsProjectsAccountsMoveRefused" = "%2$@ 只允許為它選定的帳號在其上工作，而這些帳號不在 %1$@ 上。";
+"settingsProjectsAccountsNoneLeft" = "這裡選定的帳號已一個不剩。此專案的任務會等到你重新選擇。";
+"settingsProjectsAccountsRemoved" = "%1$@ 已移除，因此這裡不再使用它。";
+"settingsProjectsAccountsTitle" = "可在此工作的帳號";
+"settingsProjectsAccountsUseEvery" = "使用所有帳號";
 "settingsProjectsAutonomyOff" = "完成的工作會等你同意。";
 "settingsProjectsAutonomyOn" = "通過檢查的工作可以不問你就合併。";
 "settingsProjectsAutonomyPersonal" = "就地建置。通過檢查的工作一完成就會寫入。";

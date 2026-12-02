@@ -1,5 +1,5 @@
 ---
-source: 53724ddadd9eadf2
+source: e7655b2e6ba2c973
 title: Projekte
 description: Wie du ein Projekt zu Infinitary hinzufügst, mehrere Repositorys in einem zusammenfasst, ihm Tags gibst, das Fenster auf eines konzentrierst, wählst, wie seine Änderungen zusammengeführt werden, und es entfernst.
 ---
@@ -148,6 +148,20 @@ Auf deinem iPhone oder iPad tippst du rechts in der oberen Leiste auf **Filter**
 Das Telefon behält für jeden Computer seinen eigenen Fokus, getrennt von dem auf deinem Computer.
 Solange er an ist, nennt eine Zeile unter der oberen Leiste das Projekt; tipp auf ihr **×**, um wieder alle Projekte zu sehen.
 Wie auf deinem Computer warten Karten zu anderen Projekten außerhalb von **Übersicht**, bis du ihr Projekt oder **Alle Projekte** wählst; tipp auf die Mitteilung einer Karte, um sie trotzdem zu sehen.
+
+## Konten, die hier arbeiten dürfen {#accounts-that-may-work-here}
+
+Ist mehr als ein Konto verbunden, kannst du festlegen, welche davon ein Projekt nutzt.
+Öffne das Projekt unter **Einstellungen → Projekte** und wähle unter **Konten, die hier arbeiten dürfen** ein oder mehrere Konten aus.
+Ist keines ausgewählt, nutzt das Projekt jedes Konto, das die Crew nutzen darf.
+
+Mit einer Auswahl starten die Aufgaben des Projekts nur auf diesen Konten, auch ihre Reviews.
+Ein ausgewähltes Konto arbeitet für dieses Projekt auch dann, wenn sein Schalter **Crew darf nutzen** aus ist.
+Kann keines davon eine Aufgabe übernehmen, etwa weil das Kontingent aufgebraucht ist oder sie pausiert sind, wartet die Aufgabe und sagt warum.
+Sie nutzt nie ein anderes Konto.
+Aufgaben eines Projekts mit Auswahl laufen auf diesem Computer, und eine schon offene Unterhaltung behält ihr Konto, bis sie neu startet.
+Entfernst du ein ausgewähltes Konto, sagt das Projekt das und behält die übrigen.
+Ist keines mehr da, warten seine Aufgaben, bis du neu auswählst oder **Jedes Konto nutzen** drückst.
 
 ## Wie Änderungen in dein Projekt kommen {#how-changes-reach-your-project}
 

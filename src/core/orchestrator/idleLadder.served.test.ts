@@ -811,7 +811,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
           accounts: {
             ...accounts,
             labelOf: (id: string) => rows.find((row) => row.id === id)?.label,
-            hasSpare: (id, model) => selector.hasSpare(id, model),
+            hasSpare: (taskId, id, model) => selector.hasSpare(taskId, id, model),
             pickSpare: (taskId, id, model) => selector.pickSpare(taskId, id, model),
           } satisfies AccountAttachment,
         },

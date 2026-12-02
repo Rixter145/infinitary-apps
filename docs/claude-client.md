@@ -362,7 +362,7 @@ Added accounts persist in `claude-folders.json` beside `registry.json`, so an ol
 Each Claude account carries `crewMayUse`, false for an added account until the person turns on "Crew may use" in its menu (`setCrewMayUse`); the default login keeps the old behavior.
 `accountRouter` and the first mate's flagship choice skip an account whose `crewMayUse` is false; a pick the person makes for the first mate by name still works.
 A task that moves to another account's folder carries its conversation.
-A crewmate's task on this computer whose Claude account runs out moves once its turn ends, while another Claude account the crew may use has allowance for its model (`AccountSelector.hasSpare`, `CrewSessions.leaveSpentAccount`).
+A crewmate's task on this computer whose Claude account runs out moves once its turn ends, while another Claude account the task may use has allowance for its model (`AccountSelector.hasSpare`, `CrewSessions.leaveSpentAccount`): one the crew may use, or under a project's account rule one it picked (`docs/fleet.md`, "A project's own accounts").
 The idle ladder lets its conversation go, binds the task to that account, says so on its feed and delivers what its lane kept; a turn with nothing kept to send again still reports its failure.
 With no such account the task waits where it is (`docs/inbox.md`, "A lane on a withheld account").
 An account whose own folder is signing in cannot be removed until that sign-in ends (`AccountVault.remove`).

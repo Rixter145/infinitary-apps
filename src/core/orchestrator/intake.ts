@@ -570,7 +570,7 @@ export class TaskIntake {
     // The builder's pictures ride the review's brief (its basis), so it
     // routes only to a model that reads them.
     const images = briefCarriesPictures(this.options.tasks, taskId, asked);
-    const route = { ...(avoidProvider ? { avoidProvider } : {}), images };
+    const route = { ...(avoidProvider ? { avoidProvider } : {}), images, project: builder.repoId };
     // With no model named, the decision model reads the standing directions
     // and answers usual or a model one calls for (INF-5021).
     const pick = input.named

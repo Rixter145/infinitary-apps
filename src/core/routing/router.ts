@@ -20,6 +20,7 @@ import {
 import type { ModelSlots } from "./modelSlots";
 import type { PlacedWorkData, PlacedWorkScores, RankedModel } from "./placedWork";
 import { tierFor } from "./policy";
+import type { AllowedAccounts } from "./projectAccounts";
 import {
   allowanceless,
   fallbackRank,
@@ -154,6 +155,12 @@ export type RouteOptions = {
    * at its first prompt.
    */
   images?: boolean;
+  /**
+   * The project the work belongs to: under its account rule only a model one
+   * of those accounts serves is routed among. The rule names this computer's
+   * accounts, so another computer's `pool` serves none.
+   */
+  project?: string | null;
 };
 
 export type PreparedRouteOptions = RouteOptions & { placed: PlacedWorkData };
@@ -199,7 +206,10 @@ export class Router {
         piProviderId: string,
         model: string,
         placed: PlacedWorkData,
+        allowed?: AllowedAccounts,
       ) => string | undefined;
+      /** A project's account rule, if it has one (`ProjectAccounts.of`). */
+      allowedAccounts?: (repoId: string | null | undefined) => AllowedAccounts | undefined;
       /**
        * A committed decision dropped a level or waits because these
        * providers' allowance is spent at the asked level: the crew's
@@ -334,11 +344,20 @@ export class Router {
     const without = options.withoutProvider;
     const only = options.only;
     const reader = shape.unsafe_data_reader === true;
+    const pool = options.pool;
+    const crewAccount = this.options.crewAccount;
+    const allowed = this.options.allowedAccounts?.(options.project);
+    const servable = (model: { provider: string; id: string }) =>
+      !allowed ||
+      (!pool &&
+        crewAccount?.(servedProviderOf(model.provider), model.id, options.placed, allowed) !==
+          undefined);
     const kept = <T extends { provider: string; id: string }>(models: T[]): T[] =>
       models.filter(
         (model) =>
           (!without || model.provider !== without) &&
           (!only || only(model)) &&
+          servable(model) &&
           (!reader || providerFencesReaders(servedProviderOf(model.provider))),
       );
     const rawCatalog = options.pool
@@ -346,15 +365,13 @@ export class Router {
       : (this.options.quota.latestModels()?.models ?? []);
     // Each model is ranked by the account that would serve it: a computer's
     // own binding there, or this Mac's crew account pick.
-    const pool = options.pool;
-    const crewAccount = this.options.crewAccount;
     const bound = pool
       ? (model: CatalogModelView) =>
           pool.modelAccounts?.get(servedModelKey(model)) ??
           pool.accounts?.get(servedProviderOf(model.provider))
       : crewAccount
         ? (model: CatalogModelView, placed: PlacedWorkData) =>
-            crewAccount(servedProviderOf(model.provider), model.id, placed)
+            crewAccount(servedProviderOf(model.provider), model.id, placed, allowed)
         : undefined;
     const catalog =
       this.options.placedWork?.catalog(
@@ -373,7 +390,12 @@ export class Router {
     // never lets the starter map stand in; `only` then narrows what they hold.
     const levels = this.options.slots?.routable(pooled);
     const routable =
-      levels && only ? { ...levels, models: levels.models.filter((model) => only(model)) } : levels;
+      levels && (only || allowed)
+        ? {
+            ...levels,
+            models: levels.models.filter((model) => (!only || only(model)) && servable(model)),
+          }
+        : levels;
     const tier = tierFor(shape);
     const modelId = tier.pin;
     const askPin = modelId
@@ -429,12 +451,13 @@ export class Router {
       modelId,
       askPin,
       without,
+      ruled: allowed !== undefined,
       preferMissing: Boolean(shape.review_model && !prefer),
     };
   }
 
   private evaluate(prompt: string, shape: WorkShape, options: PreparedRouteOptions): RoutePreview {
-    const { input, pins, catalog, pool, tier, modelId, askPin, without, preferMissing } =
+    const { input, pins, catalog, pool, tier, modelId, askPin, without, ruled, preferMissing } =
       this.inputFor(prompt, shape, options);
     const decision = route(input);
     if (preferMissing) {
@@ -445,7 +468,10 @@ export class Router {
     }
     // This Mac's own withheld accounts; a computer's pool says nothing of its own.
     const withheld =
-      !options.pool && decision.servedBucket && isDowngrade(decision.bucket, decision.servedBucket)
+      !options.pool &&
+      !ruled &&
+      decision.servedBucket &&
+      isDowngrade(decision.bucket, decision.servedBucket)
         ? this.withheldCause(input)
         : undefined;
     if (withheld) {
@@ -476,6 +502,8 @@ export class Router {
         ? `rule R9: reviewer placement away from ${options.avoidProvider}; tier from ${tier.reason}`
         : tier.reason,
       ...(options.pool ? [`routed among ${options.pool.note}`] : []),
+      // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
+      ...(ruled ? ["routed among the accounts this project allows"] : []),
       ...(without ? [`left out ${without}, the provider the task moved off`] : []),
     );
     const result: RouteResult = {

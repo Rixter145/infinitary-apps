@@ -4,7 +4,7 @@ import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
 import { preparedPublicationRemote } from "@shared/contributions";
 import { isCustomApiProvider } from "@shared/customApi";
 import { HERE } from "@shared/deviceNames";
-import { englishOf, type SaidPart, said } from "@shared/i18n/said";
+import { englishOf, type SaidPart, said, saidPart } from "@shared/i18n/said";
 import { offeringKey, parseOfferingKey, type Slot } from "@shared/modelSlots";
 import { AUTOMATIC_COMPUTER, type ComputerMove } from "@shared/placement";
 import { PROVIDER_CATALOG } from "@shared/providers";
@@ -34,6 +34,7 @@ import { briefCarriesPictures } from "./crewBrief";
 import type { MoveAsk, MoveTarget, TaskRuntime } from "./crewRuntime";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { modelWaitState, sayModelWait } from "./modelWaitFacts";
 import { describeStatus } from "./settleService";
 import type { TaskPlacement } from "./taskPlacement";
 
@@ -329,7 +330,11 @@ export class TaskMoves {
       taskId,
       source.record.shape ?? undefined,
     );
-    const prepared = await this.options.router?.prepare({ ...(pool ? { pool } : {}), images });
+    const prepared = await this.options.router?.prepare({
+      ...(pool ? { pool } : {}),
+      images,
+      project: source.record.repoId,
+    });
     return this.preparedMove(taskId, model, prepared);
   }
 
@@ -726,6 +731,7 @@ export class TaskMoves {
           ...(serving ? { pool: ranked(serving) } : {}),
           ...(avoidProvider ? { avoidProvider } : {}),
           images,
+          project: record.repoId,
         });
       const prepared = await prepare(pool);
       // A replacement no account there serves is passed over for the next,
@@ -773,8 +779,12 @@ export class TaskMoves {
         // Here, the account picked must serve the model now, or it would open on another.
         const servesHere = () =>
           accountId !== undefined
-            ? this.options.accounts?.serves?.(accountId, to) !== false
-            : custom || !this.options.accounts || this.options.accountlessServes?.(to) === true;
+            ? this.options.accounts?.serves?.(accountId, to, taskId) !== false
+            : custom ||
+              !this.options.accounts ||
+              // The runtime default is no account a project's rule picked.
+              (!(record.repoId && this.options.repos.get(record.repoId)?.allowedAccounts) &&
+                this.options.accountlessServes?.(to) === true);
         const serves = pool
           ? binding !== undefined
           : servesHere() && (accountId === undefined || failed?.has(pair(accountId)) !== true);
@@ -927,42 +937,35 @@ export class TaskMoves {
         })
       : said("crewmateWaitsForModel", { left: this.host.modelName(from) });
     this.waitWords.set(taskId, fact);
-    const last = this.options.tasks
-      .timeline(taskId)
-      .findLast(
-        (event) => event.data?.rerouted !== undefined || event.data?.modelWait !== undefined,
-      );
-    if (last?.data?.modelWait === key) return;
-    this.options.tasks.note(taskId, englishOf(fact), {
-      news: true,
-      feed: true,
-      data: { feedLine: true, said: fact, modelWait: key },
-    });
+    sayModelWait(this.options.tasks, taskId, key, fact);
   }
 
   /**
-   * What a wait for a model compares: where it opens, the task's newest
-   * routing choice (a move writes a newer one), the routing settings, slot
-   * record, levels, models and spent allowance here, and the accounts of
-   * where it opens - this Mac's, or what that computer last said it serves,
-   * whether it opens only what it holds, and whether it holds the task's
-   * conversation open.
+   * Holds a reopen its project's account rule does not cover, and says why
+   * once: the account it would open on is not one the project picked, or it
+   * opens on another computer, whose accounts a rule never names. Returns
+   * what it said, or nothing when the open is covered.
    */
+  waitForProjectAccounts(
+    record: TaskRecord,
+    machine: string,
+    accountId: string | undefined,
+  ): SaidPart | undefined {
+    const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
+    const rule = repo?.allowedAccounts;
+    if (!repo || !rule) return undefined;
+    if (machine === LOCAL_MACHINE_ID && rule.some((account) => account.id === accountId))
+      return undefined;
+    this.modelWaits.set(record.id, this.modelsNow(record.id, machine));
+    this.waitCauses.set(record.id, "none");
+    const fact = saidPart("placeProjectAccountsWait", { project: repo.name });
+    this.waitWords.set(record.id, fact);
+    sayModelWait(this.options.tasks, record.id, "project-accounts", fact);
+    return fact;
+  }
+
   private modelsNow(taskId: string, machine: string): string {
-    const routed = this.options.router?.servedChoice(taskId);
-    return [
-      machine,
-      routed ? offeringKey(routed.model) : "",
-      this.options.router?.routingState() ?? "",
-      machine === LOCAL_MACHINE_ID
-        ? (this.options.accounts?.servingState?.() ?? "")
-        : [
-            this.options.machines?.servedState?.(machine) ?? "",
-            this.options.machines?.reattachOnly?.(machine) === true,
-            this.options.machines?.conversationOpen?.(machine, taskId) === true,
-            this.refusedThere(taskId),
-          ].join("\n"),
-    ].join("\n");
+    return modelWaitState(this.options, taskId, machine, this.refusedThere(taskId));
   }
 
   /**

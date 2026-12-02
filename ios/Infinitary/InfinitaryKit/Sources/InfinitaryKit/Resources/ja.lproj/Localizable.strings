@@ -2833,6 +2833,7 @@
 "placeOnOther" = "別のコンピューターで";
 "placeOther" = "別のコンピューター";
 "placePremiumModelWait" = "待機中: このタスクに指定されたモデル %1$@ が今はプレミアムに置かれていますが、プレミアムは頼まれていません。既存の作業は始まった場所に残ります。";
+"placeProjectAccountsWait" = "待機中: %1$@ の「ここで作業できるアカウント」で選ばれたアカウントは、どれも今このタスクを引き受けられません。ほかのアカウントは使いません。";
 "placeRunningAs" = "%1$@ として実行";
 "placeTaskWait" = "「%1$@」: %2$@";
 "placeThisComputer" = "このコンピューター";
@@ -4085,6 +4086,13 @@
 "settingsPhoneStoppedThere" = "%2$@連携は、%1$@ の「設定 → 自動化」で選び直してください。";
 "settingsPhoneTodayPartial" = "今日はまだ途中です";
 "settingsPhoneUsageThere" = "最近のタスクと各モデルの詳細は、%1$@ の「設定 → 使用量」にあります。";
+"settingsProjectsAccountsDescription" = "何も選ばなければ、タスクは乗組員が使えるすべてのアカウントを使います。アカウントを選ぶと、タスクはそのアカウントでのみ始まります。その場合、タスクはこのコンピューターで実行されます。";
+"settingsProjectsAccountsEveryCrew" = "乗組員が使えるすべてのアカウント";
+"settingsProjectsAccountsMoveRefused" = "%2$@ で作業できるのは選んだアカウントだけで、それらは %1$@ にありません。";
+"settingsProjectsAccountsNoneLeft" = "ここで選んだアカウントは残っていません。このプロジェクトのタスクは、選び直すまで待ちます。";
+"settingsProjectsAccountsRemoved" = "%1$@ は削除されたため、ここでは使われません。";
+"settingsProjectsAccountsTitle" = "ここで作業できるアカウント";
+"settingsProjectsAccountsUseEvery" = "すべてのアカウントを使う";
 "settingsProjectsAutonomyOff" = "完了した作業はあなたの承認を待ちます。";
 "settingsProjectsAutonomyOn" = "チェックに合格した作業は、確認なしでマージされることがあります。";
 "settingsProjectsAutonomyPersonal" = "その場で作成。チェックに合格した作業は、終わりしだい書き込まれます。";

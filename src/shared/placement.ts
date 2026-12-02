@@ -243,6 +243,15 @@ export function placementNamedModelWait(model: string): string {
   return `Waiting for a computer whose sign-ins serve ${model}, the model you asked for. ${STAYS}`;
 }
 /**
+ * The wait of a task whose project allows only accounts that cannot take it
+ * now (docs/fleet.md, "A project's own accounts"), saved as a fact
+ * beside its English. A model wait, so the line saying it is said as a fact.
+ */
+export function placementProjectAccountsWait(project: string): PlacementWait {
+  const fact = saidPart("placeProjectAccountsWait", { project });
+  return { kind: "model", words: englishOf(fact), said: fact };
+}
+/**
  * A program part's named model the captain placed at premium without its
  * program's premium ask (INF-7694), saved as a fact beside its English.
  */

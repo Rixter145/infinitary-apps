@@ -19,6 +19,7 @@ import { AccountSelector } from "./accountRouter";
 import { computerBoardModels } from "./computerPool";
 import { ModelSlots } from "./modelSlots";
 import type { PlacedWorkScores } from "./placedWork";
+import type { ProjectAccounts } from "./projectAccounts";
 import { Router } from "./router";
 
 /**
@@ -54,6 +55,8 @@ export function startHomeRouting(options: {
   placedWork: PlacedWorkScores;
   /** The one decision ledger (P6). */
   ledger: DecisionStore;
+  /** Each project's account rule. */
+  projects: ProjectAccounts;
   ticker: Ticker;
   /** A committed crew decision dropped a level or waits on these providers' spent allowance. */
   onSpentAt?: (piProviders: string[], deviceId?: string) => void;
@@ -204,6 +207,7 @@ export function startHomeRouting(options: {
     flagshipAccountId: () => settings.getFirstmateAccount(),
     decisions: ledger,
     accountModels: () => vault.availableModelsByAccount(),
+    projects: options.projects,
   });
   const router = new Router({
     quota,
@@ -215,7 +219,9 @@ export function startHomeRouting(options: {
     slots,
     capabilityFor,
     withheldModels: () => vault.withheldModels(),
-    crewAccount: (provider, model, placed) => accounts.crewAccount(provider, model, placed),
+    crewAccount: (provider, model, placed, allowed) =>
+      accounts.crewAccount(provider, model, placed, allowed),
+    allowedAccounts: (repoId) => options.projects.of(repoId),
     ...(options.onSpentAt ? { onSpentAt: options.onSpentAt } : {}),
     ...(options.onCreditsAt ? { onCreditsAt: options.onCreditsAt } : {}),
   });

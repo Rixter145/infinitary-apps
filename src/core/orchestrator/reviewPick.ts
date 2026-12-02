@@ -34,7 +34,7 @@ export function reviewPick(
     reviewId: string;
     brief: string;
     shape: WorkShape;
-    route: Pick<RouteOptions, "avoidProvider" | "images">;
+    route: Pick<RouteOptions, "avoidProvider" | "images" | "project">;
     started: ReviewStart;
   },
 ): Promise<ReviewPick | undefined> {

@@ -60,6 +60,7 @@ import {
   releaseTrackingSchema,
   UNKNOWN_RELEASE_TRACKING,
 } from "@shared/releaseTracking";
+import { type ProjectAccount, projectAccountSchema } from "@shared/repos";
 import { DEFAULT_SHARING, type Sharing, sharingSchema } from "@shared/sharing";
 import { DEFAULT_SUMMARY_POINT, type SummaryPoint, summaryPointSchema } from "@shared/summaryPoint";
 import { tagCheckReachSchema } from "@shared/tagCheck";
@@ -71,6 +72,8 @@ import type { AppDatabase } from "./db";
 const personalSeenSchema = z.object({ version: z.string(), since: z.number() });
 
 const dockSchema = z.object({ showInDock: z.boolean() });
+
+const projectAccountsSchema = z.array(projectAccountSchema).min(1);
 
 const projectsFolderSchema = z.object({ path: z.string().min(1) });
 
@@ -680,6 +683,19 @@ export class SettingsStore {
 
   setTaskCostLimit(limit: CostLimit): void {
     this.set("task-cost-limit", costLimitSchema.parse(limit));
+  }
+
+  /** A project's account rule (docs/fleet.md, "A project's own accounts"). */
+  getProjectAccounts(repoId: string): ProjectAccount[] | undefined {
+    const parsed = projectAccountsSchema.safeParse(this.get(`project-accounts:${repoId}`));
+    return parsed.success ? parsed.data : undefined;
+  }
+
+  /** An empty list ends the rule. */
+  setProjectAccounts(repoId: string, accounts: readonly ProjectAccount[]): void {
+    if (accounts.length)
+      this.set(`project-accounts:${repoId}`, projectAccountsSchema.parse(accounts));
+    else this.remove(`project-accounts:${repoId}`);
   }
 
   /**

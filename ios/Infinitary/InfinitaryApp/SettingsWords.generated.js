@@ -18018,6 +18018,10 @@ ${events}` : prompt;
     );
   }
   const batchGapSchema = number().int().positive();
+  const projectAccountSchema = object({
+    id: string().min(1).max(200),
+    label: string().max(400)
+  });
   object({
     contributionDestination: contributionDestinationSchema.optional(),
     placementRequirements: placementRequirementsSchema.nullable().optional(),
@@ -18047,9 +18051,15 @@ ${events}` : prompt;
      * outside contributor, an empty string to post none, or null for the
      * default line.
      */
-    contributorDisclosure: contributorDisclosureSchema.nullable().optional()
+    contributorDisclosure: contributorDisclosureSchema.nullable().optional(),
+    /**
+     * Settings → Projects' Accounts that may work here (docs/fleet.md, "A
+     * project's own accounts"): the ids of the only accounts the project's
+     * tasks may use, or an empty list to use every account the crew may use.
+     */
+    allowedAccounts: array(projectAccountSchema.shape.id).max(64).optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
-    message: "pass delivery, autonomy, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, or several"
+    message: "pass delivery, autonomy, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, allowedAccounts, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
@@ -18125,7 +18135,9 @@ ${events}` : prompt;
      * so the project may newly choose them (`deliveryChoices`); absent from an
      * older home, which offers them by host alone.
      */
-    batchesOffered: boolean().optional()
+    batchesOffered: boolean().optional(),
+    /** The project's account rule; absent, its tasks use every account the crew may use. */
+    allowedAccounts: array(projectAccountSchema).min(1).optional()
   });
   object({
     repo: repoViewSchema,

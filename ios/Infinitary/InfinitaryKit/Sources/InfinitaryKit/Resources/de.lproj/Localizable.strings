@@ -2833,6 +2833,7 @@
 "placeOnOther" = "auf dem anderen Computer";
 "placeOther" = "Der andere Computer";
 "placePremiumModelWait" = "Wartet: %1$@, das für diese Aufgabe genannte Modell, liegt jetzt auf Premium, und Premium wurde nicht angefragt. Bestehende Arbeit bleibt, wo sie begonnen hat.";
+"placeProjectAccountsWait" = "Wartet: Keines der unter „Konten, die hier arbeiten dürfen“ für %1$@ ausgewählten Konten kann diese Aufgabe jetzt übernehmen. Sie nutzt kein anderes Konto.";
 "placeRunningAs" = "Läuft als %1$@";
 "placeTaskWait" = "„%1$@“: %2$@";
 "placeThisComputer" = "diesem Computer";
@@ -4085,6 +4086,13 @@
 "settingsPhoneStoppedThere" = "%2$@ Wähl ihre Integration unter Einstellungen → Automatisierung auf %1$@ erneut aus.";
 "settingsPhoneTodayPartial" = "Heute ist unvollständig";
 "settingsPhoneUsageThere" = "Letzte Aufgaben und die Details zu jedem Modell stehen unter Einstellungen → Nutzung auf %1$@.";
+"settingsProjectsAccountsDescription" = "Ist keines ausgewählt, nutzen Aufgaben jedes Konto, das die Crew nutzen darf. Wählst du Konten aus, starten Aufgaben nur auf diesen. Aufgaben laufen dann auf diesem Computer.";
+"settingsProjectsAccountsEveryCrew" = "Jedes Konto, das die Crew nutzen darf";
+"settingsProjectsAccountsMoveRefused" = "An %2$@ dürfen nur die dafür ausgewählten Konten arbeiten, und die sind nicht auf %1$@.";
+"settingsProjectsAccountsNoneLeft" = "Keines der hier ausgewählten Konten ist noch da. Aufgaben dieses Projekts warten, bis du neu auswählst.";
+"settingsProjectsAccountsRemoved" = "%1$@ wurde entfernt und wird hier nicht mehr genutzt.";
+"settingsProjectsAccountsTitle" = "Konten, die hier arbeiten dürfen";
+"settingsProjectsAccountsUseEvery" = "Jedes Konto nutzen";
 "settingsProjectsAutonomyOff" = "Fertige Arbeit wartet auf dein Wort.";
 "settingsProjectsAutonomyOn" = "Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.";
 "settingsProjectsAutonomyPersonal" = "Baut direkt im Ordner. Arbeit, die die Überprüfungen besteht, wird geschrieben, sobald sie fertig ist.";

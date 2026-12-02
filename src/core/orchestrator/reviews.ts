@@ -379,7 +379,7 @@ export class Reviews {
             reviewId: assessorId,
             brief,
             shape: asked,
-            route: { ...(avoidProvider ? { avoidProvider } : {}), images },
+            route: { ...(avoidProvider ? { avoidProvider } : {}), images, project: builder.repoId },
             started: "repair",
           },
         );
@@ -392,6 +392,7 @@ export class Reviews {
           const prepared = await router?.prepare({
             ...(avoidProvider ? { avoidProvider } : {}),
             images,
+            project: builder.repoId,
           });
           const current = this.options.tasks.get(builder.id);
           if (

@@ -20,6 +20,7 @@ import { offeringKey } from "@shared/modelSlots";
 import {
   AUTOMATIC_COMPUTER,
   AUTOMATIC_WORD,
+  type PlacementWait,
   placementCandidateLines,
   placementReason,
   UNCOMPARED_WAIT,
@@ -191,7 +192,7 @@ export class TaskPlacement {
     prompt: string,
     shape: WorkShape,
     machine: string | null,
-    route: Pick<RouteOptions, "avoidProvider" | "images"> = {},
+    route: Pick<RouteOptions, "avoidProvider" | "images" | "project"> = {},
     publish?: (routed: RouteResult | undefined) => void,
   ): Promise<RouteResult | undefined> {
     const router = this.options.router;
@@ -205,7 +206,8 @@ export class TaskPlacement {
       return undefined;
     }
     return router.inOrder(async () => {
-      const options = await router.prepare({ ...route, ...(pool ? { pool } : {}) });
+      const project = this.options.tasks.get(taskId)?.repoId;
+      const options = await router.prepare({ project, ...route, ...(pool ? { pool } : {}) });
       const routed = router.decide(taskId, prompt, shape, options);
       // A review created after routing becomes visible before the next work read.
       publish?.(routed);
@@ -224,7 +226,7 @@ export class TaskPlacement {
     prompt: string,
     shape: WorkShape,
     machine: string | null,
-    route: Pick<RouteOptions, "avoidProvider" | "images"> = {},
+    route: Pick<RouteOptions, "avoidProvider" | "images" | "project"> = {},
   ): Promise<ReturnType<Router["reviewerModels"]> | undefined> {
     const router = this.options.router;
     if (!router) return undefined;
@@ -325,6 +327,17 @@ export class TaskPlacement {
         ? { said: said("placeTaskWait", { title: record.title, wait: wait.said }) }
         : {}),
     });
+  }
+
+  /** Holds a routed start that nothing it may use can serve, saying why once. */
+  waitOnRoute(record: TaskRecord, ignoreAsk: boolean, wait: PlacementWait): void {
+    const { placement } = this.options.tasks;
+    placement.waitForPlacement(record.id, ignoreAsk, wait.words, wait.said);
+    // The top of this attempt cleared the saved wait off Automatic, so the
+    // record read before it says whether this wait was already said.
+    if (record.shape?.placement_wait?.words === wait.words)
+      placement.setPlacementWait(record.id, record.shape.placement_wait);
+    else this.sayAutomaticWait(record, wait);
   }
 
   /** A current runtime/remote continuation, never a saved activity flag alone. */

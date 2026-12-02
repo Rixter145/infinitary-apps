@@ -1,5 +1,5 @@
 ---
-source: 53724ddadd9eadf2
+source: e7655b2e6ba2c973
 title: Proyectos
 description: Cómo agregar un proyecto a Infinitary, reunir varios repositorios en uno, darle etiquetas, centrar la ventana en uno, elegir cómo se fusionan sus cambios y quitarlo.
 ---
@@ -148,6 +148,20 @@ En tu iPhone o iPad, toca **Filtro** a la derecha de la barra superior para cent
 El teléfono guarda su propio enfoque para cada computadora, aparte del de tu computadora.
 Mientras está activo, una fila bajo la barra superior nombra el proyecto; toca su **×** para volver a ver todos los proyectos.
 Como en tu computadora, las tarjetas de otros proyectos esperan fuera de **Inicio** hasta que eliges su proyecto o **Todos los proyectos**; toca la notificación de una tarjeta para verla de todos modos.
+
+## Cuentas que pueden trabajar aquí {#accounts-that-may-work-here}
+
+Con más de una cuenta conectada, puedes indicar cuáles usa un proyecto.
+Abre el proyecto en **Ajustes → Proyectos** y elige una o varias cuentas en **Cuentas que pueden trabajar aquí**.
+Si no eliges ninguna, el proyecto usa todas las cuentas que la tripulación puede usar.
+
+Con una elección, las tareas del proyecto empiezan solo en esas cuentas, incluidas sus revisiones.
+Una cuenta elegida trabaja para este proyecto aunque su interruptor **La tripulación puede usarla** esté desactivado.
+Cuando ninguna puede encargarse de una tarea, por ejemplo porque se agotó su cupo o están en pausa, la tarea espera y dice por qué.
+Nunca usa otra cuenta.
+Las tareas de un proyecto con cuentas elegidas se ejecutan en este ordenador, y una conversación ya abierta conserva su cuenta hasta que vuelva a empezar.
+Si quitas una cuenta elegida, el proyecto lo indica y conserva las demás.
+Si no queda ninguna, sus tareas esperan hasta que vuelvas a elegir o pulses **Usar todas las cuentas**.
 
 ## Cómo llegan los cambios a tu proyecto {#how-changes-reach-your-project}
 

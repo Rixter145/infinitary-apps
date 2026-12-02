@@ -117,6 +117,26 @@ A project with no approved address cannot choose Pull requests in Settings or th
 The expanded Settings row offers Name, Scope, Folder and Where it lives with Save details, using the same dispatcher; its hosting field accepts the address the folder already points at rather than editing git configuration.
 How a project joined, its key and its workspace kind are provenance, not editable settings.
 
+## A project's own accounts
+
+A project's settings offer Accounts that may work here: a pick among the connected accounts of every provider.
+It is saved in this computer's settings per project (`RepoPolicyPatch.allowedAccounts`, `SettingsStore.setProjectAccounts`), and `project-settings` sets it too.
+With none picked, the project uses every account the crew may use.
+With a pick, every pick of an account or a model for that project's work keeps to it (`projectAccounts`, `src/core/routing/projectAccounts.ts`): starts, resumes, reviews, repair assessments, the reviewer question, a task's decision questions and the move off a spent account.
+Routing considers only models a picked account serves now, and the rule stands in for the "Crew may use" switch, so a picked account works for the project even switched off for the crew.
+The first mate is no project's work and keeps its own accounts.
+
+Nothing falls back past a rule.
+With no picked account able to take it, because each is cut off, paused, signed out or removed, a start or a reopen waits and its feed line names the project's setting (`placeProjectAccountsWait`), and neither another account nor the runtime default serves it.
+A review that finds none fails with the reason instead of waiting.
+A decision question that would go to an unmanaged sign-in is not asked there.
+A rule names accounts of this computer, so a project with a pick runs its tasks here: another computer is not offered for them, and a task already placed on one waits when it reopens.
+A conversation already open keeps its account until it next starts or reopens.
+
+A removed account stays in the rule under the name it had (`ProjectAccount`), so the rule never widens on its own.
+The project's settings say which one went and, when none of the pick is left, that its tasks wait, with Use every account to drop the rule.
+Tests: `projectAccounts.test.ts` and `tests/e2e/project-accounts.spec.ts`.
+
 ## Notes
 
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.

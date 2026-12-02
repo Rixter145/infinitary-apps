@@ -5,7 +5,11 @@ import { isClientIssueReason } from "@shared/claudeClient";
 import { preparedPublicationRemote } from "@shared/contributions";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import { levelModel, levelModels, levelName } from "@shared/levelWords";
-import { placementNamedModelWait, UNCOMPARED_WAIT } from "@shared/placement";
+import {
+  placementNamedModelWait,
+  placementProjectAccountsWait,
+  UNCOMPARED_WAIT,
+} from "@shared/placement";
 import { TASK_CARD_VIA } from "@shared/provenance";
 import { catalogEntry } from "@shared/providers";
 import { opensPullRequest } from "@shared/repos";
@@ -23,6 +27,7 @@ import { crewmateReaderDir } from "../paths";
 import { type PlacedCopy, PreparationUnknown } from "../placed/placedCopies";
 import { KIND_SOURCE, kindEstablished } from "../routing/kindClassifier";
 import { legacyShapeFromDifficulty, tierFor } from "../routing/policy";
+import { RULE_REFUSED } from "../routing/projectAccounts";
 import { type RouteResult, requiresReasoningWait } from "../routing/router";
 import { isDowngrade } from "../routing/routingEngine";
 import { OpenReads } from "../session/openReads";
@@ -445,6 +450,10 @@ export class CrewStarts {
           `${who} has no subscription of its own that can take this task now. Sign it in to one in Settings → Intelligence.`,
         );
       }
+      const rule = spec.repoId
+        ? this.core.options.repos.get(spec.repoId)?.allowedAccounts
+        : undefined;
+      if (rule && (placed || (spec.routed && !spec.routed.choice))) throw new Error(RULE_REFUSED);
       if (placed) {
         const machines = this.core.options.machines;
         if (!machines?.folders(machine, taskId))
@@ -606,6 +615,8 @@ export class CrewStarts {
           "No eligible account can serve the selected model now. Check your accounts and their allowance in Settings → Intelligence.",
         );
       }
+      // The runtime default is no account the project picked.
+      if (rule && this.core.options.accounts && !accountId) throw new Error(RULE_REFUSED);
       if (accountId) task.accountId = accountId;
       // Care must be stamped before opening the session: its first request
       // already carries the model's chosen effort.
@@ -1288,7 +1299,9 @@ export class CrewStarts {
         // A wait whose computers were compared says why; another keeps what was said.
         const waiting = choice && "wait" in choice ? choice : undefined;
         const wait =
-          waiting?.wait ??
+          (waiting?.wait.kind === "model" && repo?.allowedAccounts
+            ? placementProjectAccountsWait(repo.name)
+            : waiting?.wait) ??
           this.core.options.tasks.get(taskId)?.shape?.placement_wait ??
           UNCOMPARED_WAIT;
         this.core.options.tasks.placement.waitForPlacement(taskId, ignoreAsk, wait.words);
@@ -1364,14 +1377,16 @@ export class CrewStarts {
       // another model in silence: the task waits, on this computer or the
       // one it runs on as on Automatic, and the first mate hears it once.
       const named = shape.override_model_id?.trim();
+      // No account its project allows can take it: it waits on that rule, and
+      // starts on no other account, the runtime default included.
+      if (repo?.allowedAccounts && routed && !routed.choice) {
+        this.core.placement.waitOnRoute(record, ignoreAsk, placementProjectAccountsWait(repo.name));
+        this.core.facts.broadcastCrewCounts();
+        return;
+      }
       if (routed && named && !this.core.placement.servesNamed(named, target, routed)) {
         const wait = { kind: "model", words: placementNamedModelWait(named) } as const;
-        this.core.options.tasks.placement.waitForPlacement(taskId, ignoreAsk, wait.words);
-        // The top of this attempt cleared the saved wait off Automatic, so the
-        // record read before it says whether this wait was already said.
-        if (record.shape?.placement_wait?.words === wait.words)
-          this.core.options.tasks.placement.setPlacementWait(taskId, record.shape.placement_wait);
-        else this.core.placement.sayAutomaticWait(record, wait);
+        this.core.placement.waitOnRoute(record, ignoreAsk, wait);
         this.core
           .hooks()
           .notifyOp(

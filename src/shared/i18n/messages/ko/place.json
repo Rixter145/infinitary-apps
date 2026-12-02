@@ -5,6 +5,7 @@
   "placeOnOther": "다른 컴퓨터에서",
   "placeOther": "다른 컴퓨터",
   "placePremiumModelWait": "대기 중: 이 작업에 지정된 모델 {model}이(가) 지금 프리미엄에 있지만, 프리미엄은 요청되지 않았어요. 기존 작업은 시작한 곳에 그대로 있어요.",
+  "placeProjectAccountsWait": "대기 중: {project}의 '여기에서 작업할 수 있는 계정'에서 고른 계정 중 지금 이 작업을 맡을 수 있는 계정이 없어요. 다른 계정은 쓰지 않아요.",
   "placeRunningAs": "{user}(으)로 실행",
   "placeTaskWait": "\"{title}\": {wait}",
   "placeThisComputer": "이 컴퓨터"

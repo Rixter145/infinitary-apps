@@ -219,11 +219,19 @@ export function startHomeCrew({
     network: webReadNetwork(host.app.packaged),
     now: ticker.now,
   });
+  const reviewers = reviewerChooser(decisions, knowledge.directions);
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
     commitName: resolveCommitName,
     readerCheck: cardReader(decisions),
-    reviewerChooser: reviewerChooser(decisions, knowledge.directions),
+    reviewerChooser: {
+      // The review is asked about before it is saved, and its question runs
+      // on an account its project allows too.
+      pick: (taskId, repoId, input) => {
+        accounts.expect(taskId, repoId);
+        return reviewers.pick(taskId, repoId, input);
+      },
+    },
     prepareContribution: (taskId) => later.projectContributions().prepareTask(taskId, tasks, false),
     automaticPlacement,
     // A program's script runs in a process of its own; its ask() is one typed read.
@@ -269,12 +277,12 @@ export function startHomeCrew({
       selectForSpawn: (taskId, provider, crew) => accounts.selectForSpawn(taskId, provider, crew),
       pickForSpawn: (taskId, provider, crew) => accounts.pickForSpawn(taskId, provider, crew),
       reselectForResume: (taskId, accountId) => accounts.reselectForResume(taskId, accountId),
-      hasSpare: (accountId, model) => accounts.hasSpare(accountId, model),
+      hasSpare: (taskId, accountId, model) => accounts.hasSpare(taskId, accountId, model),
       pickSpare: (taskId, accountId, model) => accounts.pickSpare(taskId, accountId, model),
       labelOf: (accountId) => accounts.labelOf(accountId),
       accessOf: (accountId) => vault.accessSync(accountId),
       servingState: () => accounts.servingState(),
-      serves: (accountId, model) => accounts.servesNow(accountId, model),
+      serves: (accountId, model, taskId) => accounts.servesNow(accountId, model, taskId),
     },
     taskSelection: host.recordProcess ? (input) => recordReader.tasks(input) : undefined,
     // Whoever observes a typed cut-off records it on the account.

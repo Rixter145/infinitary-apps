@@ -5,6 +5,7 @@ import { effectiveFromProvider, spentScopes } from "../quota/catalog";
 import type { DecisionStore } from "../storage/decisionStore";
 import { type AccountCandidate, isExhausted, selectAccount } from "./accountPolicy";
 import type { PlacedWorkData, PlacedWorkScores } from "./placedWork";
+import type { AllowedAccounts, ProjectAccounts } from "./projectAccounts";
 
 /**
  * Binds the pure account-selection policy to live inputs (the vault's
@@ -57,6 +58,8 @@ export type AccountSelectorOptions = {
    * sibling's list names the model.
    */
   accountModels?: () => { accountId: string; models: { provider: string; id: string }[] }[];
+  /** Each project's account rule, which every pick for that project's work keeps to. */
+  projects?: Pick<ProjectAccounts, "expect" | "ofTask" | "state">;
 };
 
 export class AccountSelector {
@@ -93,6 +96,7 @@ export class AccountSelector {
             .map((row) => [row.provider, spentScopes(row, now)]),
         ]),
       this.options.accountModels?.() ?? null,
+      this.options.projects?.state() ?? null,
     ]);
   }
 
@@ -129,7 +133,8 @@ export class AccountSelector {
     const placed = await this.options.placedWork?.prepare(
       this.options.quota.latest()?.providers ?? [],
     );
-    const decision = this.decide(piProviderId, crew, placed);
+    const allowed = this.options.projects?.ofTask(taskId);
+    const decision = this.decide(piProviderId, crew, placed, allowed);
     if (!decision) return { record: () => {}, selected: () => {} };
     const record = () => {
       this.options.decisions.recordAccount({
@@ -161,9 +166,10 @@ export class AccountSelector {
   ): Promise<{ accountId?: string; changed: boolean; record?(): void; selected?(): void }> {
     if (accountId) {
       const account = this.options.pool.list().find((row) => row.id === accountId);
+      const allowed = this.options.projects?.ofTask(taskId);
       if (
         account?.enabled &&
-        account.crewMayUse !== false &&
+        (allowed ? allowed.has(accountId) : account.crewMayUse !== false) &&
         this.options.pool.connectedSync(accountId) !== false
       )
         return { accountId, changed: false };
@@ -183,9 +189,14 @@ export class AccountSelector {
     };
   }
 
+  /** Names the project of an id picked for before its task is saved (`ProjectAccounts.expect`). */
+  expect(taskId: string, repoId: string): void {
+    this.options.projects?.expect(taskId, repoId);
+  }
+
   /** Whether a task whose Claude account ran out has another to go on (`spares`). */
-  hasSpare(accountId: string, model: { provider: string; id: string }): boolean {
-    return this.spares(accountId, model).length > 0;
+  hasSpare(taskId: string, accountId: string, model: { provider: string; id: string }): boolean {
+    return this.spares(taskId, accountId, model).length > 0;
   }
 
   /** The spare account such a task moves to, its writes kept apart as `pickForSpawn` keeps them. */
@@ -194,7 +205,7 @@ export class AccountSelector {
     accountId: string,
     model: { provider: string; id: string },
   ): Promise<{ accountId: string; record(): void; selected(): void } | undefined> {
-    const spares = this.spares(accountId, model);
+    const spares = this.spares(taskId, accountId, model);
     if (spares.length === 0) return undefined;
     const pick = await this.pickForSpawn(taskId, model.provider, {
       model: model.id,
@@ -207,14 +218,19 @@ export class AccountSelector {
   }
 
   /**
-   * The other Claude accounts the crew may use that serve `model` with
-   * allowance left. Claude's only: another provider's task never moves while
-   * its conversation is open (docs/claude-client.md, "Several accounts").
+   * The task's other Claude accounts that serve `model` with allowance left.
+   * Claude's only: another provider's task never moves while its conversation
+   * is open (docs/claude-client.md, "Several accounts").
    */
-  private spares(accountId: string, model: { provider: string; id: string }): string[] {
+  private spares(
+    taskId: string,
+    accountId: string,
+    model: { provider: string; id: string },
+  ): string[] {
     if (model.provider !== CLAUDE_PROVIDER_ID) return [];
     const pool = this.options.pool;
-    return this.candidatesFor(model.provider, model.id, undefined)
+    const allowed = this.options.projects?.ofTask(taskId);
+    return this.candidatesFor(model.provider, model.id, undefined, allowed)
       .filter(
         (row) =>
           row.accountId !== accountId &&
@@ -234,17 +250,23 @@ export class AccountSelector {
    * model and the account that serves it are judged on the same facts.
    * `placed` is the work the routing evaluation already read.
    */
-  crewAccount(piProviderId: string, model: string, placed: PlacedWorkData): string | undefined {
-    return this.decide(piProviderId, { model }, placed)?.accountId;
+  crewAccount(
+    piProviderId: string,
+    model: string,
+    placed: PlacedWorkData,
+    allowed?: AllowedAccounts,
+  ): string | undefined {
+    return this.decide(piProviderId, { model }, placed, allowed)?.accountId;
   }
 
   private decide(
     piProviderId: string,
     crew: { model: string; passing?: readonly string[] } | undefined,
     placed: PlacedWorkData | undefined,
+    allowed: AllowedAccounts | undefined,
   ) {
     // An account that already failed to open the model is passed over.
-    const candidates = this.candidatesFor(piProviderId, crew?.model, placed).filter(
+    const candidates = this.candidatesFor(piProviderId, crew?.model, placed, allowed).filter(
       (row) => !crew?.passing?.includes(row.accountId),
     );
     if (candidates.length === 0) return undefined;
@@ -266,8 +288,9 @@ export class AccountSelector {
    * connected, withheld by nothing, with allowance left, and listing the
    * model - or listing nothing while no sibling's list names it.
    */
-  servesNow(accountId: string, model: { provider: string; id: string }): boolean {
-    const candidate = this.candidatesFor(model.provider, model.id, undefined).find(
+  servesNow(accountId: string, model: { provider: string; id: string }, taskId?: string): boolean {
+    const allowed = taskId === undefined ? undefined : this.options.projects?.ofTask(taskId);
+    const candidate = this.candidatesFor(model.provider, model.id, undefined, allowed).find(
       (row) => row.accountId === accountId,
     );
     return (
@@ -314,6 +337,7 @@ export class AccountSelector {
     piProviderId: string,
     model: string | undefined,
     placed: PlacedWorkData | undefined,
+    allowed: AllowedAccounts | undefined,
   ): AccountCandidate[] {
     const snapshot = this.options.quota.latest();
     const rows = placed?.readings ?? snapshot?.providers;
@@ -330,10 +354,11 @@ export class AccountSelector {
       if (!listed || listed.length === 0) return undefined;
       return listed.some((entry) => entry.provider === piProviderId && entry.id === model);
     };
-    // Crew work stays off a Claude account its switch leaves out.
+    // Crew work stays off a Claude account its switch leaves out. A project's
+    // rule names its accounts itself, switched off or not.
     const accounts = this.options.pool
       .list(piProviderId)
-      .filter((account) => account.crewMayUse !== false);
+      .filter((account) => (allowed ? allowed.has(account.id) : account.crewMayUse !== false));
     const confirmed = accounts.filter((account) => serving(account.id) === true);
     const pool =
       confirmed.length > 0
@@ -346,7 +371,11 @@ export class AccountSelector {
       const effective = effectiveFromProvider(row, now, model);
       const score = row && data ? placedWork?.score(row, now, model, data) : undefined;
       const connected = this.options.pool.connectedSync(account.id);
-      const withheld = this.options.pool.withheldReason(account.id);
+      // A rule may leave no other account to fall back on, so a ruled pick reads
+      // a standing cut-off itself rather than wait for the allowance reading.
+      const withheld =
+        this.options.pool.withheldReason(account.id) ??
+        (allowed && this.options.pool.cutOff?.(account.id) ? "cut_off" : undefined);
       return {
         accountId: account.id,
         label: account.label,

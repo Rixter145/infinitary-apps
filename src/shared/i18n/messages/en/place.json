@@ -5,6 +5,7 @@
   "placeOnOther": "on the other computer",
   "placeOther": "The other computer",
   "placePremiumModelWait": "Waiting: {model}, the model named for this task, is now at Premium, and premium was not asked for. Existing work stays where it started.",
+  "placeProjectAccountsWait": "Waiting: none of the accounts picked under \"Accounts that may work here\" for {project} can take this task now. It will not use another account.",
   "placeRunningAs": "Running as {user}",
   "placeTaskWait": "\"{title}\": {wait}",
   "placeThisComputer": "this computer"

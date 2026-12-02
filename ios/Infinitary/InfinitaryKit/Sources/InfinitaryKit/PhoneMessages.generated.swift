@@ -2956,6 +2956,7 @@ public enum PhoneMessages {
     public static func `placeOnOther`() -> String { PhoneWords.format("placeOnOther", []) }
     public static func `placeOther`() -> String { PhoneWords.format("placeOther", []) }
     public static func `placePremiumModelWait`(`model`: String) -> String { PhoneWords.format("placePremiumModelWait", [`model`]) }
+    public static func `placeProjectAccountsWait`(`project`: String) -> String { PhoneWords.format("placeProjectAccountsWait", [`project`]) }
     public static func `placeRunningAs`(`user`: String) -> String { PhoneWords.format("placeRunningAs", [`user`]) }
     public static func `placeTaskWait`(`title`: String, `wait`: String) -> String { PhoneWords.format("placeTaskWait", [`title`, `wait`]) }
     public static func `placeThisComputer`() -> String { PhoneWords.format("placeThisComputer", []) }
@@ -4254,6 +4255,13 @@ public enum PhoneMessages {
     public static func `settingsPhoneStoppedThere`(`home`: String, `reason`: String) -> String { PhoneWords.format("settingsPhoneStoppedThere", [`home`, `reason`]) }
     public static func `settingsPhoneTodayPartial`() -> String { PhoneWords.format("settingsPhoneTodayPartial", []) }
     public static func `settingsPhoneUsageThere`(`home`: String) -> String { PhoneWords.format("settingsPhoneUsageThere", [`home`]) }
+    public static func `settingsProjectsAccountsDescription`() -> String { PhoneWords.format("settingsProjectsAccountsDescription", []) }
+    public static func `settingsProjectsAccountsEveryCrew`() -> String { PhoneWords.format("settingsProjectsAccountsEveryCrew", []) }
+    public static func `settingsProjectsAccountsMoveRefused`(`computer`: String, `project`: String) -> String { PhoneWords.format("settingsProjectsAccountsMoveRefused", [`computer`, `project`]) }
+    public static func `settingsProjectsAccountsNoneLeft`() -> String { PhoneWords.format("settingsProjectsAccountsNoneLeft", []) }
+    public static func `settingsProjectsAccountsRemoved`(`account`: String) -> String { PhoneWords.format("settingsProjectsAccountsRemoved", [`account`]) }
+    public static func `settingsProjectsAccountsTitle`() -> String { PhoneWords.format("settingsProjectsAccountsTitle", []) }
+    public static func `settingsProjectsAccountsUseEvery`() -> String { PhoneWords.format("settingsProjectsAccountsUseEvery", []) }
     public static func `settingsProjectsAutonomyOff`() -> String { PhoneWords.format("settingsProjectsAutonomyOff", []) }
     public static func `settingsProjectsAutonomyOn`() -> String { PhoneWords.format("settingsProjectsAutonomyOn", []) }
     public static func `settingsProjectsAutonomyPersonal`() -> String { PhoneWords.format("settingsProjectsAutonomyPersonal", []) }
@@ -8354,6 +8362,7 @@ extension PhoneWords {
         "placeOnOther": [],
         "placeOther": [],
         "placePremiumModelWait": ["model"],
+        "placeProjectAccountsWait": ["project"],
         "placeRunningAs": ["user"],
         "placeTaskWait": ["title", "wait"],
         "placeThisComputer": [],
@@ -9652,6 +9661,13 @@ extension PhoneWords {
         "settingsPhoneStoppedThere": ["home", "reason"],
         "settingsPhoneTodayPartial": [],
         "settingsPhoneUsageThere": ["home"],
+        "settingsProjectsAccountsDescription": [],
+        "settingsProjectsAccountsEveryCrew": [],
+        "settingsProjectsAccountsMoveRefused": ["computer", "project"],
+        "settingsProjectsAccountsNoneLeft": [],
+        "settingsProjectsAccountsRemoved": ["account"],
+        "settingsProjectsAccountsTitle": [],
+        "settingsProjectsAccountsUseEvery": [],
         "settingsProjectsAutonomyOff": [],
         "settingsProjectsAutonomyOn": [],
         "settingsProjectsAutonomyPersonal": [],
