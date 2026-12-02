@@ -273,8 +273,9 @@ export class ClaudeAuthBackend implements AccountBackend {
    * browser bounce. Otherwise it runs the vendor's own `claude auth login`
    * with CLAUDE_CONFIG_DIR unset for the default login (set to the row's
    * folder for a folder-bound account), so it writes the everyday item for the
-   * default login, or that account's own folder for a folder-bound one. That
-   * sign-in starts only from current,
+   * default login, or that account's own folder for a folder-bound one (on macOS
+   * the client keeps a folder's login in a suffixed Keychain item, which the
+   * store read does not yet look for). That sign-in starts only from current,
    * consistent evidence that a new login is needed, decided under the store
    * lease after any wait. A lookup miss is not a sign-out until the client
    * says it is signed out. A store we cannot read, or one that becomes

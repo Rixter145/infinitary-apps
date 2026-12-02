@@ -595,7 +595,7 @@ export async function createServices(
    * (the session contract): a crewmate's, the question's one-shots and the
    * Firstmate seat's rolling session alike, each its role's preset. Pi's in
    * process, a crewmate's bash the host's own event-driven one (R2); Claude's
-   * on the machine's own client and default login, a rolling session's record
+   * on the machine's own client and the account's login (the default, or its own folder), a rolling session's record
    * in the app's own store. One watcher holds every session of both to its
    * spec's time bounds on the one clock (`session/bounds.ts`). The admission
    * gate is each factory's: a role states the steer it needs, and a backend

@@ -33,7 +33,9 @@ import { ClaudeTranscriptLookup } from "./claudeTranscript";
  * built-ins (W1 S6), the crewmate's with the client's own coding set - and
  * the adapted decision model's one-shot question (W1 S10).
  *
- * Every Claude session runs the machine's default login, or the token
+ * Every Claude session runs the account's login - the machine's default, or
+ * its own folder for a folder-bound crewmate or question account (the
+ * Firstmate seat stays on the default login) - or the token
  * command an organization or the person set up for Claude Code with its
  * address (`claudeAccess.ts`, as flag settings), and nothing ambient
  * (`claudeEnvFor`), nothing else of the person's own Claude setup
