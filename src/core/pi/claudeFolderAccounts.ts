@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
@@ -16,15 +15,13 @@ import {
 } from "../claude/claudeFolder";
 import { claudeLoginEmail, defaultClaudeConfigDir } from "../claude/claudeQuota";
 import type { AccountRecord } from "./accountVaultTypes";
-import type { MachineLogins } from "./machineLogins";
-import type { AuthInteractionBridge } from "./piAuth";
 
 /**
  * Claude accounts beyond the default login, each on its own config folder
- * (docs/claude-client.md, "Several accounts"). The vault owns the registry
- * and the stores; this module owns what is special about a folder: which
- * folders may be offered, the checks an add must pass, and the file the rows
- * are saved in.
+ * (docs/claude-client.md, "Several accounts"). The vault adds them the way it
+ * adds every provider's account; this module owns what is special about a
+ * folder: which folders may be offered, the checks an add must pass, and the
+ * file the rows are saved in.
  */
 
 /** Where Claude accounts beyond the default login may come from; absent is this computer's own. */
@@ -67,14 +64,19 @@ export type ClaudeFolderHost = {
   refFor: (account: AccountRecord) => AccountRef;
   status: (accountId: string) => Promise<AccountStatus>;
   backend: () => AccountBackend | undefined;
-  storeDir: (accountId: string) => string;
-  machineLogins: MachineLogins;
-  suggestedLabel: (backend: AccountBackend, ref: AccountRef) => Promise<string>;
-  healthOf: (accountId: string) => CredentialHealth | undefined;
-  /** Forgets everything an add that failed made: its store folder, caches and client state. */
-  abandon: (accountId: string) => void;
-  /** Saves a new row. */
-  commit: (record: AccountRecord) => void;
+};
+
+/** What is Claude's own in the vault's add when the new account takes a folder. */
+export type ClaudeFolderPlan = {
+  configDir: string;
+  /** One sign-in at a time holds the folder, not the whole provider. */
+  claimKey: string;
+  /** Gets the folder its login: an adopted one must have it, a new one is signed in. */
+  signIn: (backend: AccountBackend, ref: AccountRef, login: () => Promise<void>) => Promise<void>;
+  /** Refuses a sign-in that cannot become an account, else answers the row's own fields. */
+  accept: (
+    signedIn: CredentialHealth | undefined,
+  ) => Promise<Pick<AccountRecord, "configFolder" | "crewMayUse">>;
 };
 
 export class ClaudeFolders {
@@ -148,16 +150,13 @@ export class ClaudeFolders {
   }
 
   /**
-   * Adds a Claude account beyond the default login, on its own folder: one
-   * the person already has signed in (adopted, never signed out or deleted
-   * here), or a new one inside the account's vault folder that the client's
-   * own sign-in fills. The account starts switched off for crew work.
+   * A Claude account beyond the default login, on its own folder: one the
+   * person already has signed in (adopted, never signed out or deleted
+   * here), or a new one inside the account's vault folder `dir` that the
+   * client's own sign-in fills. It starts switched off for crew work.
+   * Refuses a folder that cannot be one before anything is made.
    */
-  async add(choice: ClaudeFolderChoice, bridge: AuthInteractionBridge): Promise<AccountRecord> {
-    const backend = this.host.backend();
-    if (!backend) throw new Error("This provider is not available to connect.");
-    const id = `acct_${randomBytes(4).toString("hex")}`;
-    const dir = this.host.storeDir(id);
+  plan(choice: ClaudeFolderChoice, dir: string): ClaudeFolderPlan {
     const adopted = "adopt" in choice;
     const asGiven = adopted ? choice.adopt : join(dir, MADE_CLAUDE_FOLDER);
     const folder = adopted ? resolvedFolder(choice.adopt) : asGiven;
@@ -165,54 +164,32 @@ export class ClaudeFolders {
     // Judged as given: resolving a relative path first would make it absolute and pass.
     const refusal = refuseFolder(asGiven, defaultFolder, this.taken());
     if (refusal) throw new Error(FOLDER_REFUSALS[refusal]());
-    // One sign-in per folder at a time; a made folder is new, so none runs there yet.
-    const releaseLogin = this.host.machineLogins.claim(CLAUDE_PROVIDER_ID, folderKey(folder));
-    const ref: AccountRef = {
-      providerId: CLAUDE_PROVIDER_ID,
-      accountId: id,
-      dir,
-      configDir: folder,
-    };
     const env = this.host.options()?.env?.() ?? process.env;
-    try {
-      mkdirSync(dir, { recursive: true, mode: 0o700 });
-      const defaultBefore = await claudeLoginEmail(defaultFolder, env);
-      if (adopted) {
-        const health = await backend.health(ref);
-        if (health.state === "unsigned" || !health.identity?.label)
-          throw new Error(m.accountsFolderNoLogin());
-      } else {
-        mkdirSync(folder, { recursive: true, mode: 0o700 });
-        await backend.login({ ...ref, type: "oauth", bridge });
-      }
-      const label = await this.host.suggestedLabel(backend, ref);
-      const signedIn = this.host.healthOf(id);
-      if (!signedIn || signedIn.state === "unsigned" || !signedIn.identity?.label)
-        throw new Error(m.accountsFolderUnfinished());
-      if ((await this.connectedIdentities()).has(signedIn.identity.label.toLowerCase()))
-        throw new Error(m.accountsFolderAccountConnected());
-      if ((await claudeLoginEmail(defaultFolder, env)) !== defaultBefore)
-        throw new Error(m.accountsFolderDefaultChanged({ here: m.placeThisComputer() }));
-      const record: AccountRecord = {
-        id,
-        providerId: CLAUDE_PROVIDER_ID,
-        kind: "subscription_oauth",
-        label,
-        enabled: true,
-        createdAt: Date.now(),
-        lastConnectedAt: Date.now(),
-        configFolder: adopted ? folder : MADE_CLAUDE_FOLDER,
-        crewMayUse: false,
-      };
-      this.host.commit(record);
-      return { ...record };
-    } catch (caught) {
-      // Deletes only what this call made: the vault folder, which holds a made Claude folder.
-      this.host.abandon(id);
-      throw caught;
-    } finally {
-      releaseLogin?.();
-    }
+    let defaultBefore: string | undefined;
+    return {
+      configDir: folder,
+      claimKey: folderKey(folder),
+      signIn: async (backend, ref, login) => {
+        defaultBefore = await claudeLoginEmail(defaultFolder, env);
+        if (adopted) {
+          const health = await backend.health(ref);
+          if (health.state === "unsigned" || !health.identity?.label)
+            throw new Error(m.accountsFolderNoLogin());
+        } else {
+          mkdirSync(folder, { recursive: true, mode: 0o700 });
+          await login();
+        }
+      },
+      accept: async (signedIn) => {
+        if (!signedIn || signedIn.state === "unsigned" || !signedIn.identity?.label)
+          throw new Error(m.accountsFolderUnfinished());
+        if ((await this.connectedIdentities()).has(signedIn.identity.label.toLowerCase()))
+          throw new Error(m.accountsFolderAccountConnected());
+        if ((await claudeLoginEmail(defaultFolder, env)) !== defaultBefore)
+          throw new Error(m.accountsFolderDefaultChanged({ here: m.placeThisComputer() }));
+        return { configFolder: adopted ? folder : MADE_CLAUDE_FOLDER, crewMayUse: false };
+      },
+    };
   }
 }
 

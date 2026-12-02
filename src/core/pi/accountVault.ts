@@ -176,20 +176,6 @@ export class AccountVault {
     refFor: (account) => this.refFor(account),
     status: (accountId) => this.status(accountId),
     backend: () => this.backends.get("claude"),
-    storeDir: (accountId) => this.storeDir(CLAUDE_PROVIDER_ID, accountId),
-    machineLogins: this.machineLogins,
-    suggestedLabel: (backend, ref) => this.suggestedLabel(CLAUDE_PROVIDER_ID, backend, ref),
-    healthOf: (accountId) => this.lastHealth.get(accountId),
-    abandon: (accountId) => {
-      this.backends.get("claude")?.forget?.(accountId);
-      this.lastHealth.delete(accountId);
-      this.lastStatus.delete(accountId);
-      this.removeStoreDir(CLAUDE_PROVIDER_ID, accountId);
-    },
-    commit: (record) => {
-      this.registry.accounts.push(record);
-      this.saveRegistry();
-    },
   });
   /** The registry file is there but could not be read (`mayHoldAccounts`). */
   private registryUnread = false;
@@ -326,47 +312,61 @@ export class AccountVault {
     if (!isOfferedProvider(providerId)) {
       throw new Error("This provider is not available to connect.");
     }
-    if (providerId === CLAUDE_PROVIDER_ID && this.claudeFoldersOffered()) {
-      if (options.claudeFolder && this.list(providerId).length > 0)
-        return this.claudeFolders.add(options.claudeFolder, bridge);
-      if (this.list(providerId).length > 0) throw new Error(m.accountsFolderChoose());
-    } else if (options.claudeFolder) {
+    const claudeFolders = providerId === CLAUDE_PROVIDER_ID && this.claudeFoldersOffered();
+    if (!claudeFolders && options.claudeFolder)
       throw new Error(m.accountsFolderOneLogin({ here: m.placeThisComputer() }));
-    }
+    // The first Claude account is the default login; each one after it takes a folder.
+    const another = claudeFolders && this.list(providerId).length > 0;
+    if (another && !options.claudeFolder) throw new Error(m.accountsFolderChoose());
     const enterpriseHost =
       options.enterpriseHost === undefined
         ? undefined
         : githubEnterpriseHost(options.enterpriseHost);
     if (options.enterpriseHost !== undefined && !enterpriseHost)
       throw new Error(CODE_STEP_WORDS.badEnterprise);
-    if (!(providerId === CLAUDE_PROVIDER_ID && this.claudeFoldersOffered()))
-      this.machineLogins.refuseSecond(providerId, this.list(providerId).length);
+    if (!claudeFolders) this.machineLogins.refuseSecond(providerId, this.list(providerId).length);
+    const id = `acct_${randomBytes(4).toString("hex")}`;
+    const dir = this.storeDir(providerId, id);
+    const folder =
+      another && options.claudeFolder
+        ? this.claudeFolders.plan(options.claudeFolder, dir)
+        : undefined;
+    // A folder takes the client's own sign-in, whatever was asked.
+    const method = folder ? "oauth" : type;
     // Set before any await, so a second click cannot start another login
     // while this one still holds the client. The button's own busy flag
     // lives in the mounted tab and does not survive leaving it.
-    const releaseLogin = this.machineLogins.claim(providerId);
+    const releaseLogin = this.machineLogins.claim(providerId, folder?.claimKey);
     let backend: AccountBackend | undefined;
-    let id: string | undefined;
     try {
-      backend = this.requireBackend(providerId);
-      id = `acct_${randomBytes(4).toString("hex")}`;
-      const dir = this.storeDir(providerId, id);
+      const owner = this.requireBackend(providerId);
+      backend = owner;
       mkdirSync(dir, { recursive: true, mode: 0o700 });
-      const ref: AccountRef = { providerId, accountId: id, dir };
-      await backend.login({
-        ...ref,
-        type,
-        bridge,
-        ...(enterpriseHost ? { enterpriseHost } : {}),
-      });
+      const ref: AccountRef = {
+        providerId,
+        accountId: id,
+        dir,
+        ...(folder ? { configDir: folder.configDir } : {}),
+      };
+      const login = () =>
+        owner.login({
+          ...ref,
+          type: method,
+          bridge,
+          ...(enterpriseHost ? { enterpriseHost } : {}),
+        });
+      if (folder) await folder.signIn(owner, ref, login);
+      else await login();
+      const label = await this.suggestedLabel(providerId, owner, ref);
       const record: AccountRecord = {
         id,
         providerId,
-        kind: type === "oauth" ? "subscription_oauth" : "api_key",
-        label: await this.suggestedLabel(providerId, backend, ref),
+        kind: method === "oauth" ? "subscription_oauth" : "api_key",
+        label,
         enabled: true,
         createdAt: Date.now(),
         lastConnectedAt: Date.now(),
+        ...(folder ? await folder.accept(this.lastHealth.get(id)) : {}),
       };
       this.registry.accounts.push(record);
       this.saveRegistry();
@@ -376,15 +376,18 @@ export class AccountVault {
       // aborted login rejects while its runtime creation is still running,
       // and that work re-creates the store dir after a lone immediate
       // sweep - the orphan-store leak (fm3000-devmode-auth-message-s1).
-      if (backend && id) {
-        const accountId = id;
+      if (backend) {
         const owner = backend;
         const sweep = () => {
-          owner.forget?.(accountId);
-          this.removeStoreDir(providerId, accountId);
+          owner.forget?.(id);
+          this.lastHealth.delete(id);
+          this.lastStatus.delete(id);
+          // Deletes only what this call made: the store folder, which holds a
+          // made Claude folder; an adopted folder lies elsewhere.
+          this.removeStoreDir(providerId, id);
         };
         sweep();
-        const settled = owner.settled?.(accountId);
+        const settled = owner.settled?.(id);
         if (settled) {
           const swept = settled.then(sweep, sweep);
           this.sweeping.add(swept);
@@ -1614,6 +1617,11 @@ export class AccountVault {
       dir,
       ...(folder ? { configDir: folder } : {}),
     };
+  }
+
+  /** Whether any Claude account carries a folder of its own. */
+  hasClaudeFolderAccounts(): boolean {
+    return this.registry.accounts.some((account) => account.configFolder !== undefined);
   }
 
   /** The resolved config folder a Claude account carries; none for the default login. */

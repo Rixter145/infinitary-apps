@@ -14857,6 +14857,469 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Use ${name} ${on}`;
   }
+  function accountsFolderAccountConnected() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حساب Claude هذا متصل بالفعل.`;
+      case "de":
+        return `Dieses Claude-Konto ist schon verbunden.`;
+      case "es":
+        return `Esa cuenta de Claude ya está conectada.`;
+      case "fr":
+        return `Ce compte Claude est déjà connecté.`;
+      case "ja":
+        return `その Claude アカウントはすでに接続されています。`;
+      case "ko":
+        return `그 Claude 계정은 이미 연결되어 있어요.`;
+      case "pt-BR":
+        return `Essa conta do Claude já está conectada.`;
+      case "zh-Hans":
+        return `该 Claude 账户已连接。`;
+      case "zh-Hant":
+        return `該 Claude 帳號已連接。`;
+      case "en-XA":
+        return `[Ţĥáţ Çļáûðé áççöûñţ îš áļŕéáðý çöññéçţéð. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That Claude account is already connected.‬`;
+    }
+    return `That Claude account is already connected.`;
+  }
+  function accountsFolderChoose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر مجلدًا مسجَّل الدخول فيه، أو سجّل الدخول بحساب Claude آخر.`;
+      case "de":
+        return `Wähle einen angemeldeten Ordner oder melde ein weiteres Claude-Konto an.`;
+      case "es":
+        return `Elige una carpeta con sesión iniciada o inicia sesión con otra cuenta de Claude.`;
+      case "fr":
+        return `Choisissez un dossier déjà connecté, ou connectez un autre compte Claude.`;
+      case "ja":
+        return `ログイン済みのフォルダーを選ぶか、別の Claude アカウントでログインしてください。`;
+      case "ko":
+        return `로그인된 폴더를 선택하거나 다른 Claude 계정으로 로그인해 주세요.`;
+      case "pt-BR":
+        return `Escolha uma pasta com login feito ou entre com outra conta do Claude.`;
+      case "zh-Hans":
+        return `请选择一个已登录的文件夹，或登录另一个 Claude 账户。`;
+      case "zh-Hant":
+        return `請選擇一個已登入的資料夾，或登入另一個 Claude 帳號。`;
+      case "en-XA":
+        return `[Çĥööšé á šîĝñéð-îñ ƒöļðéŕ, öŕ šîĝñ îñ áñöţĥéŕ Çļáûðé áççöûñţ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Choose a signed-in folder, or sign in another Claude account.‬`;
+    }
+    return `Choose a signed-in folder, or sign in another Claude account.`;
+  }
+  function accountsFolderConnected() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا المجلد متصل بالفعل.`;
+      case "de":
+        return `Dieser Ordner ist schon verbunden.`;
+      case "es":
+        return `Esa carpeta ya está conectada.`;
+      case "fr":
+        return `Ce dossier est déjà connecté.`;
+      case "ja":
+        return `そのフォルダーはすでに接続されています。`;
+      case "ko":
+        return `그 폴더는 이미 연결되어 있어요.`;
+      case "pt-BR":
+        return `Essa pasta já está conectada.`;
+      case "zh-Hans":
+        return `该文件夹已连接。`;
+      case "zh-Hant":
+        return `該資料夾已連接。`;
+      case "en-XA":
+        return `[Ţĥáţ ƒöļðéŕ îš áļŕéáðý çöññéçţéð. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That folder is already connected.‬`;
+    }
+    return `That folder is already connected.`;
+  }
+  function accountsFolderDefault(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا المجلد هو تسجيل الدخول الذي يستخدمه ${here} بالفعل.`;
+      case "de":
+        return `Dieser Ordner ist die Anmeldung, die ${here} schon nutzt.`;
+      case "es":
+        return `Esa carpeta es el inicio de sesión que ${here} ya usa.`;
+      case "fr":
+        return `Ce dossier est la connexion que ${here} utilise déjà.`;
+      case "ja":
+        return `そのフォルダーは、${here} がすでに使っているログインです。`;
+      case "ko":
+        return `그 폴더는 ${here}에서 이미 쓰고 있는 로그인이에요.`;
+      case "pt-BR":
+        return `Essa pasta é o login que ${here} já usa.`;
+      case "zh-Hans":
+        return `该文件夹是 ${here} 已在使用的登录。`;
+      case "zh-Hant":
+        return `該資料夾是 ${here} 已在使用的登入。`;
+      case "en-XA":
+        return `[Ţĥáţ ƒöļðéŕ îš ţĥé šîĝñ-îñ ${here} áļŕéáðý ûšéš. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That folder is the sign-in ‬${here}‮ already uses.‬`;
+    }
+    return `That folder is the sign-in ${here} already uses.`;
+  }
+  function accountsFolderDefaultChanged(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `غيّر تسجيل الدخول تسجيل دخول Claude الذي يستخدمه ${here} بالفعل، لذا لم تتم إضافة أي حساب.`;
+      case "de":
+        return `Die Anmeldung hat die Claude-Anmeldung geändert, die ${here} schon nutzt, daher wurde kein Konto hinzugefügt.`;
+      case "es":
+        return `El inicio de sesión cambió el acceso a Claude que ${here} ya usa, así que no se agregó ninguna cuenta.`;
+      case "fr":
+        return `La connexion a modifié celle de Claude que ${here} utilise déjà, aucun compte n’a donc été ajouté.`;
+      case "ja":
+        return `ログインにより、${here} がすでに使っている Claude のログインが変わったため、アカウントは追加されませんでした。`;
+      case "ko":
+        return `로그인하면서 ${here}에서 이미 쓰고 있는 Claude 로그인이 바뀌어 계정을 추가하지 않았어요.`;
+      case "pt-BR":
+        return `O login mudou o acesso ao Claude que ${here} já usa, então nenhuma conta foi adicionada.`;
+      case "zh-Hans":
+        return `这次登录改变了 ${here} 已在使用的 Claude 登录，因此没有添加账户。`;
+      case "zh-Hant":
+        return `這次登入改變了 ${here} 已在使用的 Claude 登入，因此沒有加入帳號。`;
+      case "en-XA":
+        return `[Ţĥé šîĝñ-îñ çĥáñĝéð ţĥé Çļáûðé ļöĝîñ ${here} áļŕéáðý ûšéš, šö ñö áççöûñţ ŵáš áððéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The sign-in changed the Claude login ‬${here}‮ already uses, so no account was added.‬`;
+    }
+    return `The sign-in changed the Claude login ${here} already uses, so no account was added.`;
+  }
+  function accountsFolderFound(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مسجَّل الدخول بالفعل على ${here}`;
+      case "de":
+        return `Auf ${here} schon angemeldet`;
+      case "es":
+        return `Ya con sesión iniciada en ${here}`;
+      case "fr":
+        return `Déjà connecté sur ${here}`;
+      case "ja":
+        return `${here} でログイン済み`;
+      case "ko":
+        return `${here}에서 이미 로그인됨`;
+      case "pt-BR":
+        return `Já com login feito em ${here}`;
+      case "zh-Hans":
+        return `已在 ${here} 上登录`;
+      case "zh-Hant":
+        return `已在 ${here} 上登入`;
+      case "en-XA":
+        return `[Åļŕéáðý šîĝñéð îñ öñ ${here} ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Already signed in on ‬${here}`;
+    }
+    return `Already signed in on ${here}`;
+  }
+  function accountsFolderNetwork() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا المجلد على كمبيوتر آخر. اختر مجلدًا على هذا الكمبيوتر.`;
+      case "de":
+        return `Dieser Ordner liegt auf einem anderen Computer. Wähle einen auf diesem Computer.`;
+      case "es":
+        return `Esa carpeta está en otro equipo. Elige una de este equipo.`;
+      case "fr":
+        return `Ce dossier se trouve sur un autre ordinateur. Choisissez-en un sur cet ordinateur.`;
+      case "ja":
+        return `そのフォルダーは別のコンピューターにあります。このコンピューター上のフォルダーを選んでください。`;
+      case "ko":
+        return `그 폴더는 다른 컴퓨터에 있어요. 이 컴퓨터의 폴더를 선택해 주세요.`;
+      case "pt-BR":
+        return `Essa pasta está em outro computador. Escolha uma deste computador.`;
+      case "zh-Hans":
+        return `该文件夹在另一台电脑上。请选择这台电脑上的文件夹。`;
+      case "zh-Hant":
+        return `該資料夾在另一台電腦上。請選擇這台電腦上的資料夾。`;
+      case "en-XA":
+        return `[Ţĥáţ ƒöļðéŕ îš öñ áñöţĥéŕ çöɱþûţéŕ. Çĥööšé öñé öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That folder is on another computer. Choose one on this computer.‬`;
+    }
+    return `That folder is on another computer. Choose one on this computer.`;
+  }
+  function accountsFolderNoLogin() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد في هذا المجلد حساب Claude مسجَّل الدخول.`;
+      case "de":
+        return `In diesem Ordner ist kein Claude-Konto angemeldet.`;
+      case "es":
+        return `Esa carpeta no tiene ninguna cuenta de Claude con sesión iniciada.`;
+      case "fr":
+        return `Ce dossier ne contient aucun compte Claude connecté.`;
+      case "ja":
+        return `そのフォルダーには、ログイン済みの Claude アカウントがありません。`;
+      case "ko":
+        return `그 폴더에는 로그인된 Claude 계정이 없어요.`;
+      case "pt-BR":
+        return `Essa pasta não tem nenhuma conta do Claude com login feito.`;
+      case "zh-Hans":
+        return `该文件夹里没有已登录的 Claude 账户。`;
+      case "zh-Hant":
+        return `該資料夾裡沒有已登入的 Claude 帳號。`;
+      case "en-XA":
+        return `[Ţĥáţ ƒöļðéŕ ĥáš ñö šîĝñéð-îñ Çļáûðé áççöûñţ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That folder has no signed-in Claude account.‬`;
+    }
+    return `That folder has no signed-in Claude account.`;
+  }
+  function accountsFolderNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُعثر على مجلد Claude آخر مسجَّل الدخول فيه.`;
+      case "de":
+        return `Es wurde kein weiterer angemeldeter Claude-Ordner gefunden.`;
+      case "es":
+        return `No se encontró otra carpeta de Claude con sesión iniciada.`;
+      case "fr":
+        return `Aucun autre dossier Claude connecté n’a été trouvé.`;
+      case "ja":
+        return `ログイン済みの Claude フォルダーはほかに見つかりませんでした。`;
+      case "ko":
+        return `로그인된 다른 Claude 폴더를 찾지 못했어요.`;
+      case "pt-BR":
+        return `Nenhuma outra pasta do Claude com login feito foi encontrada.`;
+      case "zh-Hans":
+        return `没有找到其他已登录的 Claude 文件夹。`;
+      case "zh-Hant":
+        return `沒有找到其他已登入的 Claude 資料夾。`;
+      case "en-XA":
+        return `[Ñö öţĥéŕ šîĝñéð-îñ Çļáûðé ƒöļðéŕ ŵáš ƒöûñð. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No other signed-in Claude folder was found.‬`;
+    }
+    return `No other signed-in Claude folder was found.`;
+  }
+  function accountsFolderOneLogin(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستخدم ${here} تسجيل دخول Claude الوحيد الموجود لديه.`;
+      case "de":
+        return `${here} nutzt die eine Claude-Anmeldung, die schon da ist.`;
+      case "es":
+        return `${here} usa el único inicio de sesión de Claude que ya tiene.`;
+      case "fr":
+        return `${here} utilise l’unique connexion Claude qu’il a déjà.`;
+      case "ja":
+        return `${here} は、すでにある 1 つの Claude ログインを使います。`;
+      case "ko":
+        return `${here}는 이미 있는 하나의 Claude 로그인을 사용해요.`;
+      case "pt-BR":
+        return `${here} usa o único login do Claude que já tem.`;
+      case "zh-Hans":
+        return `${here} 使用它已有的那一个 Claude 登录。`;
+      case "zh-Hant":
+        return `${here} 使用它已有的那一個 Claude 登入。`;
+      case "en-XA":
+        return `[${here} ûšéš ţĥé öñé Çļáûðé šîĝñ-îñ îţ áļŕéáðý ĥáš. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${here}‮ uses the one Claude sign-in it already has.‬`;
+    }
+    return `${here} uses the one Claude sign-in it already has.`;
+  }
+  function accountsFolderOnlyClaude() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا المفتاح لحساب Claude فقط.`;
+      case "de":
+        return `Nur ein Claude-Konto hat diesen Schalter.`;
+      case "es":
+        return `Solo una cuenta de Claude tiene este interruptor.`;
+      case "fr":
+        return `Seul un compte Claude a cet interrupteur.`;
+      case "ja":
+        return `このスイッチがあるのは Claude アカウントだけです。`;
+      case "ko":
+        return `이 스위치는 Claude 계정에만 있어요.`;
+      case "pt-BR":
+        return `Só uma conta do Claude tem este interruptor.`;
+      case "zh-Hans":
+        return `只有 Claude 账户有这个开关。`;
+      case "zh-Hant":
+        return `只有 Claude 帳號有這個開關。`;
+      case "en-XA":
+        return `[Öñļý á Çļáûðé áççöûñţ ĥáš ţĥîš šŵîţçĥ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only a Claude account has this switch.‬`;
+    }
+    return `Only a Claude account has this switch.`;
+  }
+  function accountsFolderOverlap() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا المجلد داخل مجلد متصل بالفعل أو يحتويه.`;
+      case "de":
+        return `Dieser Ordner liegt in oder um einen Ordner, der schon verbunden ist.`;
+      case "es":
+        return `Esa carpeta está dentro de otra carpeta ya conectada, o la contiene.`;
+      case "fr":
+        return `Ce dossier est dans un dossier déjà connecté, ou le contient.`;
+      case "ja":
+        return `そのフォルダーは、接続済みのフォルダーの中にあるか、それを含んでいます。`;
+      case "ko":
+        return `그 폴더는 이미 연결된 폴더 안에 있거나 그 폴더를 포함해요.`;
+      case "pt-BR":
+        return `Essa pasta está dentro de uma pasta já conectada, ou a contém.`;
+      case "zh-Hans":
+        return `该文件夹位于已连接的文件夹之内，或包含它。`;
+      case "zh-Hant":
+        return `該資料夾位於已連接的資料夾之內，或包含它。`;
+      case "en-XA":
+        return `[Ţĥáţ ƒöļðéŕ îš îñšîðé, öŕ áŕöûñð, á ƒöļðéŕ ţĥáţ îš áļŕéáðý çöññéçţéð. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That folder is inside, or around, a folder that is already connected.‬`;
+    }
+    return `That folder is inside, or around, a folder that is already connected.`;
+  }
+  function accountsFolderPreferNeedsCrew() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فعّل هذا الحساب لعمل الطاقم قبل تفضيله.`;
+      case "de":
+        return `Schalte dieses Konto für Crew-Arbeit ein, bevor du es bevorzugst.`;
+      case "es":
+        return `Activa esta cuenta para el trabajo de la tripulación antes de preferirla.`;
+      case "fr":
+        return `Activez ce compte pour le travail de l’équipage avant de le privilégier.`;
+      case "ja":
+        return `優先する前に、このアカウントを乗組員の作業用にオンにしてください。`;
+      case "ko":
+        return `우선 사용하기 전에 이 계정을 선원 작업용으로 켜 주세요.`;
+      case "pt-BR":
+        return `Ative esta conta para o trabalho da tripulação antes de preferi-la.`;
+      case "zh-Hans":
+        return `优先使用前，请先为船员工作打开此账户。`;
+      case "zh-Hant":
+        return `優先使用前，請先為船員工作開啟此帳號。`;
+      case "en-XA":
+        return `[Šŵîţçĥ ţĥîš áççöûñţ öñ ƒöŕ çŕéŵ ŵöŕķ ƀéƒöŕé þŕéƒéŕŕîñĝ îţ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Switch this account on for crew work before preferring it.‬`;
+    }
+    return `Switch this account on for crew work before preferring it.`;
+  }
+  function accountsFolderRelative() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر مجلدًا بمساره الكامل.`;
+      case "de":
+        return `Wähle einen Ordner mit vollständigem Pfad.`;
+      case "es":
+        return `Elige una carpeta con su ruta completa.`;
+      case "fr":
+        return `Choisissez un dossier par son chemin complet.`;
+      case "ja":
+        return `フォルダーはフルパスで選んでください。`;
+      case "ko":
+        return `폴더는 전체 경로로 선택해 주세요.`;
+      case "pt-BR":
+        return `Escolha uma pasta pelo caminho completo.`;
+      case "zh-Hans":
+        return `请用完整路径选择文件夹。`;
+      case "zh-Hant":
+        return `請用完整路徑選擇資料夾。`;
+      case "en-XA":
+        return `[Çĥööšé á ƒöļðéŕ ƀý îţš ƒûļļ þáţĥ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Choose a folder by its full path.‬`;
+    }
+    return `Choose a folder by its full path.`;
+  }
+  function accountsFolderSignInAnother() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل الدخول بحساب آخر`;
+      case "de":
+        return `Weiteres Konto anmelden`;
+      case "es":
+        return `Iniciar sesión con otra cuenta`;
+      case "fr":
+        return `Connecter un autre compte`;
+      case "ja":
+        return `別のアカウントでログイン`;
+      case "ko":
+        return `다른 계정으로 로그인`;
+      case "pt-BR":
+        return `Entrar com outra conta`;
+      case "zh-Hans":
+        return `登录另一个账户`;
+      case "zh-Hant":
+        return `登入另一個帳號`;
+      case "en-XA":
+        return `[Šîĝñ îñ áñöţĥéŕ áççöûñţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sign in another account‬`;
+    }
+    return `Sign in another account`;
+  }
+  function accountsFolderTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة حساب Claude`;
+      case "de":
+        return `Claude-Konto hinzufügen`;
+      case "es":
+        return `Agregar una cuenta de Claude`;
+      case "fr":
+        return `Ajouter un compte Claude`;
+      case "ja":
+        return `Claude アカウントを追加`;
+      case "ko":
+        return `Claude 계정 추가`;
+      case "pt-BR":
+        return `Adicionar uma conta do Claude`;
+      case "zh-Hans":
+        return `添加 Claude 账户`;
+      case "zh-Hant":
+        return `加入 Claude 帳號`;
+      case "en-XA":
+        return `[Åðð á Çļáûðé áççöûñţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Add a Claude account‬`;
+    }
+    return `Add a Claude account`;
+  }
+  function accountsFolderUnfinished() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يكتمل تسجيل الدخول، لذا لم تتم إضافة أي حساب.`;
+      case "de":
+        return `Die Anmeldung wurde nicht abgeschlossen, daher wurde kein Konto hinzugefügt.`;
+      case "es":
+        return `El inicio de sesión no terminó, así que no se agregó ninguna cuenta.`;
+      case "fr":
+        return `La connexion ne s’est pas terminée, aucun compte n’a donc été ajouté.`;
+      case "ja":
+        return `ログインが完了しなかったため、アカウントは追加されませんでした。`;
+      case "ko":
+        return `로그인이 끝나지 않아 계정을 추가하지 않았어요.`;
+      case "pt-BR":
+        return `O login não terminou, então nenhuma conta foi adicionada.`;
+      case "zh-Hans":
+        return `登录没有完成，因此没有添加账户。`;
+      case "zh-Hant":
+        return `登入沒有完成，因此沒有加入帳號。`;
+      case "en-XA":
+        return `[Ţĥé šîĝñ-îñ ðîð ñöţ ƒîñîšĥ, šö ñö áççöûñţ ŵáš áððéð. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The sign-in did not finish, so no account was added.‬`;
+    }
+    return `The sign-in did not finish, so no account was added.`;
+  }
   function accountsQuotaOpenCodeGoNoPlan() {
     switch (currentLanguage()) {
       case "ar":
@@ -108265,6 +108728,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `subscription`;
   }
+  function settingsSubscriptionsMenuCrew() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجوز للطاقم استخدامه`;
+      case "de":
+        return `Crew darf nutzen`;
+      case "es":
+        return `La tripulación puede usarla`;
+      case "fr":
+        return `L’équipage peut l’utiliser`;
+      case "ja":
+        return `乗組員が使える`;
+      case "ko":
+        return `선원이 사용 가능`;
+      case "pt-BR":
+        return `A tripulação pode usar`;
+      case "zh-Hans":
+        return `船员可使用`;
+      case "zh-Hant":
+        return `船員可使用`;
+      case "en-XA":
+        return `[Çŕéŵ ɱáý ûšé ~~~~]`;
+      case "ar-XB":
+        return `‮Crew may use‬`;
+    }
+    return `Crew may use`;
+  }
   function settingsSubscriptionsMenuDisconnect() {
     switch (currentLanguage()) {
       case "ar":
@@ -129727,6 +130217,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiUseModel,
     accountsCustomApiUseOn,
     accountsCustomApiUseTitle,
+    accountsFolderAccountConnected,
+    accountsFolderChoose,
+    accountsFolderConnected,
+    accountsFolderDefault,
+    accountsFolderDefaultChanged,
+    accountsFolderFound,
+    accountsFolderNetwork,
+    accountsFolderNoLogin,
+    accountsFolderNone,
+    accountsFolderOneLogin,
+    accountsFolderOnlyClaude,
+    accountsFolderOverlap,
+    accountsFolderPreferNeedsCrew,
+    accountsFolderRelative,
+    accountsFolderSignInAnother,
+    accountsFolderTitle,
+    accountsFolderUnfinished,
     accountsQuotaOpenCodeGoNoPlan,
     accountsSavedResetBusy,
     accountsSavedResetCodexStopped,
@@ -132870,6 +133377,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsFirstmateAccountTagTitle,
     settingsSubscriptionsHeading,
     settingsSubscriptionsKindSubscription,
+    settingsSubscriptionsMenuCrew,
     settingsSubscriptionsMenuDisconnect,
     settingsSubscriptionsMenuKeepGoing,
     settingsSubscriptionsMenuKeepGoingDetail,
@@ -133905,6 +134413,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiUseModel": ["model"],
     "accountsCustomApiUseOn": ["on"],
     "accountsCustomApiUseTitle": ["name", "on"],
+    "accountsFolderAccountConnected": [],
+    "accountsFolderChoose": [],
+    "accountsFolderConnected": [],
+    "accountsFolderDefault": ["here"],
+    "accountsFolderDefaultChanged": ["here"],
+    "accountsFolderFound": ["here"],
+    "accountsFolderNetwork": [],
+    "accountsFolderNoLogin": [],
+    "accountsFolderNone": [],
+    "accountsFolderOneLogin": ["here"],
+    "accountsFolderOnlyClaude": [],
+    "accountsFolderOverlap": [],
+    "accountsFolderPreferNeedsCrew": [],
+    "accountsFolderRelative": [],
+    "accountsFolderSignInAnother": [],
+    "accountsFolderTitle": [],
+    "accountsFolderUnfinished": [],
     "accountsQuotaOpenCodeGoNoPlan": [],
     "accountsSavedResetBusy": ["account"],
     "accountsSavedResetCodexStopped": [],
@@ -137048,6 +137573,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsFirstmateAccountTagTitle": [],
     "settingsSubscriptionsHeading": [],
     "settingsSubscriptionsKindSubscription": [],
+    "settingsSubscriptionsMenuCrew": [],
     "settingsSubscriptionsMenuDisconnect": [],
     "settingsSubscriptionsMenuKeepGoing": [],
     "settingsSubscriptionsMenuKeepGoingDetail": [],
@@ -149715,10 +150241,7 @@ ${startersHtml()}`;
      * the account stands on the one login, which serves the crew as before.
      */
     crewMayUse: boolean().optional(),
-    /**
-     * The folder a Claude account on its own folder signs in from, shown as a
-     * detail line next to its email. Absent for the default login.
-     */
+    /** The folder a Claude account on its own folder signs in from. Absent for the default login. */
     folder: string().optional(),
     /**
      * Why this account cannot serve right now although its credential is

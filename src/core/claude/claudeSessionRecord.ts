@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
 import type { ServedMessage, ServedState } from "../orchestrator/seat";
 import type { SessionClock } from "../session/bounds";
 import type { PersonalResourceDigests } from "../session/personalResources";
@@ -46,24 +45,6 @@ export class ClaudeSessionRecord {
   /** Where the client keeps a session's transcript, or null when it has none. */
   clientTranscript(sessionId: string): string | null {
     return this.transcripts.read(sessionId);
-  }
-
-  /**
-   * A session that moved to an account whose folder holds no transcript of it
-   * gets the app's copy there, so the move keeps the conversation. A copy that
-   * cannot be put there is said in the log, and the session starts anew as
-   * before.
-   */
-  carryHere(sessionId: string): void {
-    if (this.clientTranscript(sessionId) !== null) return;
-    const copy = this.store.transcriptPath(sessionId);
-    if (!existsSync(copy)) return;
-    try {
-      this.transcripts.restore(sessionId, copy);
-    } catch (caught) {
-      // i18n-exempt: a line in the session's own log, for a developer.
-      this.note(`the conversation could not follow this account's folder: ${String(caught)}`);
-    }
   }
 
   /**

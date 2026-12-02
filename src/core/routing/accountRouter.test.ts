@@ -350,7 +350,6 @@ describe("an account withheld from serving", () => {
   });
 });
 
-// SCR-46 part 2 (INA-5): crew work moves only among the Claude accounts whose "Crew may use" is on.
 describe("Claude accounts the crew may use", () => {
   const claudeAccount = (id: string, crewMayUse?: boolean) => ({
     id,

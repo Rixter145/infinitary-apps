@@ -477,6 +477,27 @@ export function claudeIdentityHome(accountUuid: string, emailAddress: string) {
   return (homeDir: string) => writeClaudeIdentity(homeDir, accountUuid, emailAddress);
 }
 
+/**
+ * Two signed-in Claude logins in one HOME: the default one, and a second
+ * config folder `folderName` that keeps its identity and its credential file
+ * inside itself, as the client does for a CLAUDE_CONFIG_DIR.
+ */
+export function twoClaudeLoginsHome(defaultEmail: string, folderName: string, folderEmail: string) {
+  return (homeDir: string): void => {
+    writeClaudeIdentity(homeDir, "e2e-default-uuid", defaultEmail);
+    const folder = join(homeDir, folderName);
+    seedSignedInClaudeStore(folder);
+    seedClaudeCredentialFile(folder, {
+      accessToken: "fake-second-access",
+      refreshToken: "fake-second-refresh",
+      expiresAt: 4_000_000_000_000,
+      refreshTokenExpiresAt: 4_000_000_000_000,
+      subscriptionType: "max",
+    });
+    writeClaudeIdentity(folder, "e2e-folder-uuid", folderEmail);
+  };
+}
+
 /** A new external sign-in rewrites the credential stamp while the app is closed. */
 export function rewrittenClaudeHome(homeDir: string): void {
   signedInClaudeHome(homeDir);

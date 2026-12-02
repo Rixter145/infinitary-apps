@@ -1,6 +1,6 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync, realpathSync, statSync } from "node:fs";
-import { access, readdir } from "node:fs/promises";
-import { join } from "node:path";
+import { existsSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { access, copyFile, mkdir, readdir, readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { FILE_TIME_SLACK_MS, SIDECAR_SUFFIX, sessionFilesIn } from "../storage/sessionReader";
 
 /**
@@ -50,25 +50,45 @@ export function locateClaudeTranscript(input: {
  * Puts the app's copy of a conversation where this folder's client reads it,
  * so a task that moved to another account's folder resumes the same
  * conversation. Written under the folder the client names for the working
- * copy as the system resolves it and, where a link leads there, as written.
- * Never overwrites a transcript the client already keeps.
+ * copy as the system resolves it and, where a link leads there, as written;
+ * a transcript found elsewhere is brought up to date where it is. One the
+ * folder already keeps is replaced only while the copy holds all of it and
+ * more, as after a task moved away and back: anything else the client wrote
+ * stays.
  */
-export function restoreClaudeTranscript(input: {
+export async function restoreClaudeTranscript(input: {
   configDir: string;
   cwd: string;
   sessionId: string;
   copy: string;
-}): void {
+  found?: string | null;
+}): Promise<void> {
+  const kept = await contentsOf(input.copy);
+  if (!kept?.length) return;
   let resolved = input.cwd;
   try {
     resolved = realpathSync(input.cwd);
   } catch {}
-  for (const dir of new Set([input.cwd, resolved])) {
-    const folder = join(input.configDir, "projects", encodeClaudeProjectDir(dir));
-    const target = join(folder, `${input.sessionId}.jsonl`);
-    if (existsSync(target)) continue;
-    mkdirSync(folder, { recursive: true });
-    copyFileSync(input.copy, target);
+  const file = `${input.sessionId}.jsonl`;
+  const named = [...new Set([input.cwd, resolved])].map((dir) =>
+    join(input.configDir, "projects", encodeClaudeProjectDir(dir), file),
+  );
+  const targets = input.found && !named.includes(input.found) ? [input.found] : named;
+  for (const target of targets) {
+    const own = await contentsOf(target);
+    if (own && !(own.length < kept.length && kept.subarray(0, own.length).equals(own))) continue;
+    await mkdir(dirname(target), { recursive: true });
+    await copyFile(input.copy, target);
+  }
+}
+
+async function contentsOf(path: string): Promise<Buffer | undefined> {
+  try {
+    return await readFile(path);
+  } catch (error) {
+    const { code } = error as NodeJS.ErrnoException;
+    if (code === "ENOENT" || code === "ENOTDIR") return undefined;
+    throw error;
   }
 }
 
@@ -82,9 +102,12 @@ export class ClaudeTranscriptLookup {
     private readonly cwd: string,
   ) {}
 
-  /** Restores the app's copy into this folder (`restoreClaudeTranscript`). */
-  restore(sessionId: string, copy: string): void {
-    restoreClaudeTranscript({ configDir: this.configDir, cwd: this.cwd, sessionId, copy });
+  /** Brings this folder up to the app's copy (`restoreClaudeTranscript`), then finds it. */
+  async carry(sessionId: string, copy: string): Promise<string | null> {
+    const { configDir, cwd } = this;
+    const found = await this.find(sessionId);
+    await restoreClaudeTranscript({ configDir, cwd, sessionId, copy, found });
+    return this.find(sessionId);
   }
 
   /** The client can write after an earlier miss; misses are never cached. */

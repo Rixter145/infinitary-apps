@@ -80,10 +80,7 @@ export const accountViewSchema = z.object({
    * the account stands on the one login, which serves the crew as before.
    */
   crewMayUse: z.boolean().optional(),
-  /**
-   * The folder a Claude account on its own folder signs in from, shown as a
-   * detail line next to its email. Absent for the default login.
-   */
+  /** The folder a Claude account on its own folder signs in from. Absent for the default login. */
   folder: z.string().optional(),
   /**
    * Why this account cannot serve right now although its credential is

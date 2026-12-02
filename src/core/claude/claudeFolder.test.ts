@@ -46,7 +46,6 @@ describe("a Claude config folder's canonical form", () => {
   });
 });
 
-// SCR-46 part 2 (INA-5): which folders cannot become another account.
 describe("a folder refused as another account", () => {
   it("names a folder on another computer, written with either slash", () => {
     expect(isNetworkFolder("\\\\server\\share\\claude")).toBe(true);
@@ -67,6 +66,14 @@ describe("a folder refused as another account", () => {
     expect(refuseFolder(join(defaultFolder, "sub"), defaultFolder, [])).toBe("overlap");
     expect(refuseFolder(join(other, "sub"), defaultFolder, [other])).toBe("overlap");
     expect(refuseFolder(join(root, ".claude-new"), defaultFolder, [other])).toBeUndefined();
+  });
+
+  it("refuses a folder that holds the default folder or a connected one", () => {
+    const root = scratchDir("infinitary-claude-folder-");
+    const defaultFolder = join(root, "home", ".claude");
+    const connected = join(root, "accounts", "work");
+    expect(refuseFolder(join(root, "home"), defaultFolder, [connected])).toBe("overlap");
+    expect(refuseFolder(join(root, "accounts"), defaultFolder, [connected])).toBe("overlap");
   });
 
   it("offers each .claude-* folder in the home folder and the one the environment names", () => {

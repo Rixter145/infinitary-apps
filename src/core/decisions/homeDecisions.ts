@@ -25,7 +25,7 @@ import { ProviderDecisionModel } from "./providerDecisionModel";
  * a typed, bounded question of. Its default answerer is the ADAPTER - one
  * bounded call on the cheapest slotted model, with the same
  * non-flagship-first account walk S3 shipped - served by Pi in process or,
- * since W1 S10, by the machine's own Claude client on its default login.
+ * since W1 S10, by the machine's own Claude client on the account's login.
  */
 export function startHomeDecisions(options: {
   paths: Pick<AppPaths, "firstmateHomeDir" | "userData">;

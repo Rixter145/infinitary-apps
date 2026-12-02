@@ -483,7 +483,6 @@ describe("a Claude account seats the Firstmate on the machine's login (W1 S12)",
     ).toBe(false);
   });
 
-  // SCR-46 part 2 (INA-5): an added account the person has not opened to the crew is never chosen on its own.
   it("seats an account on its own folder, but derives only one the crew may use", () => {
     const folder = (id: string, crewMayUse: boolean): FakeAccount =>
       claude({ id, label: id, via: "config-dir", crewMayUse });

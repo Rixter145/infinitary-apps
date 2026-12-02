@@ -1,104 +1,110 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import type { SessionRecordStore } from "../storage/sessionRecordStore";
-import { ClaudeSessionRecord } from "./claudeSessionRecord";
 import {
-  ClaudeTranscriptLookup,
-  encodeClaudeProjectDir,
-  restoreClaudeTranscript,
-} from "./claudeTranscript";
+  scriptedClaudeFactory,
+  scriptedClaudeQuery,
+  scriptedRecordsFlushed,
+} from "../../../tests/helpers/scriptedClaudeQuery";
+import type { ClaudeSessionDeps } from "./claudeQueryCore";
+import { resetStoreLeasesForTest } from "./claudeStoreLease";
+import { encodeClaudeProjectDir, restoreClaudeTranscript } from "./claudeTranscript";
 
-// SCR-46 part 2 (INA-5): a task that moves to another account's folder carries its conversation.
-const conversation = `${JSON.stringify({ type: "user", uuid: "u1", message: { role: "user", content: "hello" } })}\n`;
+const line = (uuid: string) =>
+  `${JSON.stringify({ type: "user", uuid, message: { role: "user", content: uuid } })}\n`;
+const conversation = `${line("u1")}${line("u2")}`;
 
+beforeEach(() => {
+  resetStoreLeasesForTest();
+});
+
+afterEach(scriptedRecordsFlushed);
+
+/** A task whose conversation `session-1` the app has copied, and two account folders. */
 function oneConversation() {
   const root = scratchDir("infinitary-claude-carry-");
   const cwd = join(root, "work");
+  const recordDir = join(root, "record");
   mkdirSync(cwd);
-  const copy = join(root, "app-copy", "session-1.jsonl");
-  mkdirSync(join(root, "app-copy"));
+  mkdirSync(recordDir);
+  const copy = join(recordDir, "session-1.jsonl");
   writeFileSync(copy, conversation);
-  return { root, cwd, copy };
+  const first = join(root, "default-account");
+  const second = join(root, "second-account");
+  const at = (folder: string) =>
+    join(folder, "projects", encodeClaudeProjectDir(cwd), "session-1.jsonl");
+  const keep = (folder: string, content: string) => {
+    mkdirSync(join(folder, "projects", encodeClaudeProjectDir(cwd)), { recursive: true });
+    writeFileSync(at(folder), content);
+  };
+  const open = async (accountId: string, deps: Partial<ClaudeSessionDeps> = {}) => {
+    const session = await scriptedClaudeFactory({
+      configDir: first,
+      boundFolder: (id) => (id === "acct_work" ? second : undefined),
+      query: scriptedClaudeQuery({ onInput: () => {} }).factory,
+      ...deps,
+    }).open(
+      codingSpec({
+        binding: { backend: "claude", accountId },
+        cwd,
+        recordDir,
+        resume: { backend: "claude", sessionId: "session-1" },
+      }),
+    );
+    const id = session.sessionId;
+    session.dispose();
+    await session.closed();
+    return id;
+  };
+  return { cwd, copy, first, second, at, keep, open };
 }
 
 describe("a conversation that follows its task to another account's folder", () => {
-  it("is put where the new folder's client reads it, the same bytes", () => {
-    const { root, cwd, copy } = oneConversation();
-    const folder = join(root, "second-account");
-    const lookup = new ClaudeTranscriptLookup(folder, cwd);
-    expect(lookup.read("session-1")).toBeNull();
+  it("opens the same conversation on an account whose folder never held it", async () => {
+    const w = oneConversation();
 
-    lookup.restore("session-1", copy);
+    expect(await w.open("acct_work")).toBe("session-1");
 
-    const placed = lookup.read("session-1");
-    expect(placed).toBe(join(folder, "projects", encodeClaudeProjectDir(cwd), "session-1.jsonl"));
-    expect(readFileSync(placed as string, "utf8")).toBe(conversation);
+    expect(readFileSync(w.at(w.second), "utf8")).toBe(conversation);
   });
 
-  it("never overwrites a transcript the client already keeps there", () => {
-    const { root, cwd, copy } = oneConversation();
-    const folder = join(root, "second-account");
-    const own = join(folder, "projects", encodeClaudeProjectDir(cwd));
-    mkdirSync(own, { recursive: true });
-    writeFileSync(join(own, "session-1.jsonl"), "the client's own\n");
+  it("brings the default folder's earlier transcript up to date on the way back", async () => {
+    const w = oneConversation();
+    w.keep(w.first, line("u1"));
 
-    restoreClaudeTranscript({ configDir: folder, cwd, sessionId: "session-1", copy });
+    expect(await w.open("acct_default", { severalFolders: () => true })).toBe("session-1");
 
-    expect(readFileSync(join(own, "session-1.jsonl"), "utf8")).toBe("the client's own\n");
+    expect(readFileSync(w.at(w.first), "utf8")).toBe(conversation);
   });
 
-  it("is carried by the session record only when the folder holds none and the app has a copy", () => {
-    const { root, cwd, copy } = oneConversation();
-    const folder = join(root, "second-account");
-    const notes: string[] = [];
-    const record = new ClaudeSessionRecord(
-      { transcriptPath: () => copy } as unknown as SessionRecordStore,
-      new ClaudeTranscriptLookup(folder, cwd),
-      {} as never,
-      (line) => notes.push(line),
-    );
-
-    record.carryHere("session-1");
-
-    expect(record.clientTranscript("session-1")).not.toBeNull();
-    expect(notes).toEqual([]);
-  });
-
-  it("starts anew, and says so, when the copy cannot be put there", () => {
-    const { root, cwd, copy } = oneConversation();
+  it("starts a new conversation when the copy cannot be put in the folder", async () => {
+    const w = oneConversation();
     // A file where the folder's `projects` directory must go.
-    const folder = join(root, "second-account");
-    mkdirSync(folder);
-    writeFileSync(join(folder, "projects"), "in the way");
-    const notes: string[] = [];
-    const record = new ClaudeSessionRecord(
-      { transcriptPath: () => copy } as unknown as SessionRecordStore,
-      new ClaudeTranscriptLookup(folder, cwd),
-      {} as never,
-      (line) => notes.push(line),
-    );
+    mkdirSync(w.second);
+    writeFileSync(join(w.second, "projects"), "in the way");
 
-    record.carryHere("session-1");
-
-    expect(record.clientTranscript("session-1")).toBeNull();
-    expect(notes).toHaveLength(1);
-    expect(notes[0]).toContain("could not follow");
+    expect(await w.open("acct_work")).not.toBe("session-1");
   });
 
-  it("does nothing for a session the app has no copy of", () => {
-    const { root, cwd } = oneConversation();
-    const folder = join(root, "second-account");
-    const record = new ClaudeSessionRecord(
-      { transcriptPath: () => join(root, "none.jsonl") } as unknown as SessionRecordStore,
-      new ClaudeTranscriptLookup(folder, cwd),
-      {} as never,
-      () => {},
-    );
+  it("leaves a computer with one Claude folder to start anew when its client keeps nothing", async () => {
+    const w = oneConversation();
 
-    record.carryHere("session-1");
+    expect(await w.open("acct_default")).not.toBe("session-1");
+  });
 
-    expect(existsSync(join(folder, "projects"))).toBe(false);
+  it("never overwrites what the client wrote that the app's copy does not hold", async () => {
+    const w = oneConversation();
+    w.keep(w.second, line("its-own"));
+
+    await restoreClaudeTranscript({
+      configDir: w.second,
+      cwd: w.cwd,
+      sessionId: "session-1",
+      copy: w.copy,
+    });
+
+    expect(readFileSync(w.at(w.second), "utf8")).toBe(line("its-own"));
   });
 });

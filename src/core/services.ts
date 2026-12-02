@@ -617,6 +617,7 @@ export async function createServices(
       createClaudeSessionFactory({
         configDir: defaultClaudeConfigDir(),
         boundFolder: (accountId) => vault.claudeConfigDirOf(accountId),
+        severalFolders: () => vault.hasClaudeFolderAccounts(),
         clock: ticker,
         onRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
         onServed: (accountId) => vault.noteAccepted(accountId),

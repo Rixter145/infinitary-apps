@@ -65,6 +65,11 @@ export type ClaudeSessionDeps = {
    * login has none and uses `configDir`.
    */
   boundFolder?: (accountId: string) => string | undefined;
+  /**
+   * Whether any Claude account carries its own folder, so a conversation may
+   * resume in a folder other than the one it last ran in, the default one too.
+   */
+  severalFolders?: () => boolean;
   /** Whether managed settings permit app-local cost exports; absence keeps terminal accounting. */
   costReportingAllowed?: () => Promise<boolean>;
   /**

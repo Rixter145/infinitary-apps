@@ -442,6 +442,7 @@ export function ClaudeFolderChoice({
   framed?: boolean;
 }) {
   const home = useFirstMatePlace();
+  const detailId = useId();
   const body = (
     <div
       className="fm-connect-aside"
@@ -451,22 +452,7 @@ export function ClaudeFolderChoice({
       <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-1)" }}>
         {m.accountsFolderTitle()}
       </div>
-      <div style={{ fontSize: "var(--text-xs)", color: "var(--fg-2)" }}>
-        {folders.length > 0 ? m.accountsFolderFound({ here: home.this }) : m.accountsFolderNone()}
-      </div>
-      {folders.map((entry) => (
-        <Button
-          key={entry.folder}
-          variant="secondary"
-          size="sm"
-          data-claude-folder={entry.folder}
-          title={entry.folder}
-          onClick={() => onAdopt(entry.folder)}
-        >
-          {[entry.identity, entry.plan].filter(Boolean).join(" · ") || entry.folder}
-        </Button>
-      ))}
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <div>
         <Button
           variant="secondary"
           size="sm"
@@ -475,6 +461,36 @@ export function ClaudeFolderChoice({
         >
           {m.accountsFolderSignInAnother()}
         </Button>
+      </div>
+      <div style={{ fontSize: "var(--text-xs)", color: "var(--fg-2)" }}>
+        {folders.length > 0 ? m.accountsFolderFound({ here: home.this }) : m.accountsFolderNone()}
+      </div>
+      {folders.map((entry, index) => (
+        <div key={entry.folder} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <Button
+            variant="secondary"
+            size="sm"
+            data-claude-folder={entry.folder}
+            aria-describedby={`${detailId}-${index}`}
+            onClick={() => onAdopt(entry.folder)}
+          >
+            {[entry.identity, entry.plan].filter(Boolean).join(" · ") || entry.folder}
+          </Button>
+          <div
+            id={`${detailId}-${index}`}
+            data-claude-folder-detail=""
+            style={{
+              fontSize: "var(--text-xs)",
+              fontFamily: "var(--font-mono)",
+              color: "var(--fg-2)",
+              overflowWrap: "anywhere",
+            }}
+          >
+            {entry.folder}
+          </div>
+        </div>
+      ))}
+      <div>
         <Button variant="ghost" size="sm" onClick={onCancel}>
           {m.accountsConnectCancel()}
         </Button>

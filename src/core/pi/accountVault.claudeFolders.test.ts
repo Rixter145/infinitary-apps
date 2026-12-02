@@ -12,8 +12,6 @@ import { appPathsFor } from "../paths";
 import { AccountVault } from "./accountVault";
 import type { AuthInteractionBridge } from "./piAuth";
 
-// SCR-46 part 2 (INA-5): added Claude accounts on their own folders, each with a "Crew may use" switch.
-
 const bridge: AuthInteractionBridge = {
   prompt: async () => "answer",
   notify: () => {},
@@ -21,7 +19,7 @@ const bridge: AuthInteractionBridge = {
 };
 
 /** A home folder as Windows keeps it: `<home>/.claude` is the default login, `<home>/.claude-*` may hold others. */
-function world() {
+function world({ offered = true } = {}) {
   const home = scratchDir("infinitary-claude-home-");
   const defaultFolder = join(home, ".claude");
   mkdirSync(defaultFolder, { recursive: true });
@@ -65,7 +63,7 @@ function world() {
   const vault = AccountVault.create(paths, {
     backends: [backend],
     claudeFolders: {
-      offered: () => true,
+      offered: () => offered,
       home: () => home,
       env: () => ({ HOME: home }),
       defaultFolder: () => defaultFolder,
@@ -184,15 +182,12 @@ describe("adding a second Claude account", () => {
   });
 
   it("refuses a second Claude account where the computer keeps one login", async () => {
-    const w = world();
-    const single = AccountVault.create(appPathsFor(scratchDir("infinitary-vault-")), {
-      backends: [],
-      claudeFolders: { offered: () => false },
-    });
+    const single = world({ offered: false });
+    await withFirstAccount(single);
     await expect(
-      single.add(CLAUDE_PROVIDER_ID, "oauth", bridge, { claudeFolder: { make: true } }),
+      single.vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge, { claudeFolder: { make: true } }),
     ).rejects.toThrow(m.accountsFolderOneLogin({ here: m.placeThisComputer() }));
-    expect(w.vault.list(CLAUDE_PROVIDER_ID)).toHaveLength(0);
+    expect(single.vault.list(CLAUDE_PROVIDER_ID)).toHaveLength(1);
   });
 });
 
