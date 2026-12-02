@@ -83,6 +83,7 @@ const isolatedUnit = [
   "src/core/helper/sessionHostRestarts.test.ts",
   "src/core/helper/sessionHostUpdateSave.test.ts",
   "src/core/helper/stoppingLink.test.ts",
+  "src/core/helper/signIns.claude.test.ts",
   "src/core/helper/signIns.forges.test.ts",
   "src/core/helper/signIns.test.ts",
   "src/core/models/accountStore.test.ts",

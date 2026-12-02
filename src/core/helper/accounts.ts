@@ -157,6 +157,9 @@ export async function startComputerAccounts(
       now,
       packaged: options.packaged ?? false,
       claudeConfigDir: claudeDir,
+      // Claude accounts are added in the app's own Settings alone: a home's
+      // sign-ins here offer no folder to pick, so this computer keeps one login.
+      claudeFolders: { offered: () => false },
       ...(options.claudeList ? { claudeList: options.claudeList } : {}),
       http: options.http,
       rail: "home",

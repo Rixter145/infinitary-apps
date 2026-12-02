@@ -351,6 +351,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 Windows (`claudeFoldersOffered`, or `INFINITARY_CLAUDE_FOLDERS=1` for a journey on another system) lets the person add Claude accounts beyond the default login.
 The first Claude account always stays on the default login; each added one is bound to its own config folder.
+Accounts are added in the app's own Settings alone: a computer that runs work for another keeps its one login (`startComputerAccounts` offers no folders), since the home's sign-ins there have no folder to pick.
 It is added the way every provider's account is (`AccountVault.add`) and lives in the same list, quota, routing and moves; `ClaudeFolders.plan` (`claudeFolderAccounts.ts`) holds only what is special about the folder.
 The picker (`ClaudeFolderChoice`) lists the signed-in `.claude-*` folders in the home folder and the one `CLAUDE_CONFIG_DIR` names (`foundClaudeFolders`), or makes a folder and signs in there.
 `refuseFolder` turns away a relative path, a network share, the default folder, a connected one and any folder nested in either, and each sign-in is guarded per folder.
@@ -364,7 +365,7 @@ A task that moves to another account's folder carries its conversation.
 Once any account has its own folder, a resume puts the app's transcript copy into the opening folder's `projects/<encoded working folder>` before it asks whether the client has the conversation (`ClaudeTranscriptLookup.carry`).
 There it replaces only a transcript that is a strict prefix of the copy, one left behind when the conversation moved on elsewhere, and leaves any other as it is (`restoreClaudeTranscript`).
 A copy that fails is noted in the session's log, and the session takes the restart under a new id, which a crewmate's task shows on its feed.
-Tests: `accountVault.claudeFolders.test.ts`, `claudeTranscript.restore.test.ts`, `claudeFolder.test.ts` and the router tests.
+Tests: `accountVault.claudeFolders.test.ts`, `claudeTranscript.restore.test.ts`, `claudeFolder.test.ts`, `signIns.claude.test.ts` and the router tests.
 
 ## App-owned automatic compaction
 
