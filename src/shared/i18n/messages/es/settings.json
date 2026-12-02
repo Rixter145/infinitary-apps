@@ -986,6 +986,8 @@
   "settingsPhoneTodayPartial": "Hoy está incompleto",
   "settingsPhoneUsageThere": "Las tareas recientes y el detalle de cada modelo están en Configuración → Uso en {home}.",
   "settingsProjectsAccountsDescription": "Si no eliges ninguna, las tareas usan todas las cuentas que la tripulación puede usar. Elige cuentas y las tareas empezarán solo en ellas. Entonces las tareas se ejecutan en este ordenador.",
+  "settingsProjectsAccountsEveryCrew": "Todas las cuentas que la tripulación puede usar",
+  "settingsProjectsAccountsMoveRefused": "En {project} solo pueden trabajar las cuentas elegidas para él, y no están en {computer}.",
   "settingsProjectsAccountsNoneLeft": "No queda ninguna de las cuentas elegidas aquí. Las tareas de este proyecto esperan hasta que vuelvas a elegir.",
   "settingsProjectsAccountsRemoved": "Se quitó {account}, así que ya no se usa aquí.",
   "settingsProjectsAccountsTitle": "Cuentas que pueden trabajar aquí",

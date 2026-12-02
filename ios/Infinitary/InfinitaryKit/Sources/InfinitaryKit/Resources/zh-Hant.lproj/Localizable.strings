@@ -4087,6 +4087,8 @@
 "settingsPhoneTodayPartial" = "今天尚未結束";
 "settingsPhoneUsageThere" = "最近的任務和各模型的詳細資料在 %1$@ 上的「設定 → 用量」。";
 "settingsProjectsAccountsDescription" = "如果一個都不選，任務會使用船員可使用的所有帳號。選定帳號後，任務只在這些帳號上開始。此時任務在這台電腦上執行。";
+"settingsProjectsAccountsEveryCrew" = "船員可使用的所有帳號";
+"settingsProjectsAccountsMoveRefused" = "%2$@ 只允許為它選定的帳號在其上工作，而這些帳號不在 %1$@ 上。";
 "settingsProjectsAccountsNoneLeft" = "這裡選定的帳號已一個不剩。此專案的任務會等到你重新選擇。";
 "settingsProjectsAccountsRemoved" = "%1$@ 已移除，因此這裡不再使用它。";
 "settingsProjectsAccountsTitle" = "可在此工作的帳號";

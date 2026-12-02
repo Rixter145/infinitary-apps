@@ -968,6 +968,8 @@
   "settingsPhoneTodayPartial": "Heute ist unvollständig",
   "settingsPhoneUsageThere": "Letzte Aufgaben und die Details zu jedem Modell stehen unter Einstellungen → Nutzung auf {home}.",
   "settingsProjectsAccountsDescription": "Ist keines ausgewählt, nutzen Aufgaben jedes Konto, das die Crew nutzen darf. Wählst du Konten aus, starten Aufgaben nur auf diesen. Aufgaben laufen dann auf diesem Computer.",
+  "settingsProjectsAccountsEveryCrew": "Jedes Konto, das die Crew nutzen darf",
+  "settingsProjectsAccountsMoveRefused": "An {project} dürfen nur die dafür ausgewählten Konten arbeiten, und die sind nicht auf {computer}.",
   "settingsProjectsAccountsNoneLeft": "Keines der hier ausgewählten Konten ist noch da. Aufgaben dieses Projekts warten, bis du neu auswählst.",
   "settingsProjectsAccountsRemoved": "{account} wurde entfernt und wird hier nicht mehr genutzt.",
   "settingsProjectsAccountsTitle": "Konten, die hier arbeiten dürfen",

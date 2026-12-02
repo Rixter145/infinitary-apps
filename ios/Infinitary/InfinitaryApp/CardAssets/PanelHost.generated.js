@@ -16247,6 +16247,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Used a saved reset on ${account}. Infinitary is checking its allowance again.`;
   }
+  function accountsTaskMovedSpent(input2) {
+    const account = input2.account;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتقلت المهمة «${task}» إلى ${account}، فقد نفدت حصة حسابها السابق.`;
+      case "de":
+        return `Aufgabe „${task}“ ist zu ${account} gewechselt: Das Kontingent ihres bisherigen Kontos ist aufgebraucht.`;
+      case "es":
+        return `La tarea «${task}» pasó a ${account}: se agotó la cuota de su cuenta anterior.`;
+      case "fr":
+        return `La tâche « ${task} » est passée sur ${account} : le quota de son compte précédent est épuisé.`;
+      case "ja":
+        return `タスク「${task}」は ${account} に移りました。以前のアカウントの利用枠を使い切ったためです。`;
+      case "ko":
+        return `이전 계정의 사용 한도를 다 써서 “${task}” 작업을 ${account} 계정으로 옮겼어요.`;
+      case "pt-BR":
+        return `A tarefa “${task}” passou para ${account}: a cota da conta anterior acabou.`;
+      case "zh-Hans":
+        return `任务“${task}”已转到 ${account}，因为之前账户的额度已用完。`;
+      case "zh-Hant":
+        return `任務「${task}」已轉到 ${account}，因為先前帳號的額度已用完。`;
+      case "en-XA":
+        return `[Ţášķ "${task}" ɱöṽéð ţö ${account} - îţš þŕéṽîöûš áççöûñţ ŕáñ öûţ öƒ áļļöŵáñçé. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Task "‬${task}‮" moved to ‬${account}‮ - its previous account ran out of allowance.‬`;
+    }
+    return `Task "${task}" moved to ${account} - its previous account ran out of allowance.`;
+  }
   function accountsUseSavedResetsSignInFirst(input2) {
     const account = input2.account;
     switch (currentLanguage()) {
@@ -58365,6 +58394,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting: ${model}, the model named for this task, is now at Premium, and premium was not asked for. Existing work stays where it started.`;
   }
+  function placeProjectAccountsWait(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الانتظار: لا يستطيع أي من الحسابات المختارة في «الحسابات المسموح لها بالعمل هنا» لمشروع ${project} تولي هذه المهمة الآن. ولن تستخدم حسابًا آخر.`;
+      case "de":
+        return `Wartet: Keines der unter „Konten, die hier arbeiten dürfen“ für ${project} ausgewählten Konten kann diese Aufgabe jetzt übernehmen. Sie nutzt kein anderes Konto.`;
+      case "es":
+        return `Esperando: ninguna de las cuentas elegidas en «Cuentas que pueden trabajar aquí» para ${project} puede encargarse ahora de esta tarea. No usará otra cuenta.`;
+      case "fr":
+        return `En attente : aucun des comptes choisis sous « Comptes autorisés à travailler ici » pour ${project} ne peut prendre cette tâche pour le moment. Elle n’utilisera aucun autre compte.`;
+      case "ja":
+        return `待機中: ${project} の「ここで作業できるアカウント」で選ばれたアカウントは、どれも今このタスクを引き受けられません。ほかのアカウントは使いません。`;
+      case "ko":
+        return `대기 중: ${project}의 '여기에서 작업할 수 있는 계정'에서 고른 계정 중 지금 이 작업을 맡을 수 있는 계정이 없어요. 다른 계정은 쓰지 않아요.`;
+      case "pt-BR":
+        return `Aguardando: nenhuma das contas escolhidas em “Contas que podem trabalhar aqui” para ${project} pode assumir esta tarefa agora. Ela não usará outra conta.`;
+      case "zh-Hans":
+        return `等待中：在 ${project} 的“可在此工作的账户”中选定的账户目前都无法接手此任务。不会使用其他账户。`;
+      case "zh-Hant":
+        return `等待中：在 ${project} 的「可在此工作的帳號」中選定的帳號目前都無法接手此任務。不會使用其他帳號。`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ: ñöñé öƒ ţĥé áççöûñţš þîçķéð ûñðéŕ "Åççöûñţš ţĥáţ ɱáý ŵöŕķ ĥéŕé" ƒöŕ ${project} çáñ ţáķé ţĥîš ţášķ ñöŵ. Îţ ŵîļļ ñöţ ûšé áñöţĥéŕ áççöûñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting: none of the accounts picked under "Accounts that may work here" for ‬${project}‮ can take this task now. It will not use another account.‬`;
+    }
+    return `Waiting: none of the accounts picked under "Accounts that may work here" for ${project} can take this task now. It will not use another account.`;
+  }
   function placeRunningAs(input2) {
     const user = input2.user;
     switch (currentLanguage()) {
@@ -96955,6 +97012,198 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Recent tasks and each model's detail are in Settings → Usage on ${home}.`;
   }
+  function settingsProjectsAccountsDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إن لم تختر أي حساب، تستخدم المهام كل حساب يجوز للطاقم استخدامه. اختر حسابات فلا تبدأ المهام إلا عليها. وتعمل المهام عندئذٍ على هذا الحاسوب.`;
+      case "de":
+        return `Ist keines ausgewählt, nutzen Aufgaben jedes Konto, das die Crew nutzen darf. Wählst du Konten aus, starten Aufgaben nur auf diesen. Aufgaben laufen dann auf diesem Computer.`;
+      case "es":
+        return `Si no eliges ninguna, las tareas usan todas las cuentas que la tripulación puede usar. Elige cuentas y las tareas empezarán solo en ellas. Entonces las tareas se ejecutan en este ordenador.`;
+      case "fr":
+        return `Sans choix, les tâches utilisent tous les comptes que l’équipage peut utiliser. Choisissez des comptes et les tâches ne démarrent que sur ceux-là. Les tâches s’exécutent alors sur cet ordinateur.`;
+      case "ja":
+        return `何も選ばなければ、タスクは乗組員が使えるすべてのアカウントを使います。アカウントを選ぶと、タスクはそのアカウントでのみ始まります。その場合、タスクはこのコンピューターで実行されます。`;
+      case "ko":
+        return `아무것도 고르지 않으면 작업은 선원이 사용할 수 있는 모든 계정을 써요. 계정을 고르면 작업은 그 계정에서만 시작해요. 그러면 작업은 이 컴퓨터에서 실행돼요.`;
+      case "pt-BR":
+        return `Sem nenhuma escolhida, as tarefas usam todas as contas que a tripulação pode usar. Escolha contas e as tarefas começam somente nelas. As tarefas então rodam neste computador.`;
+      case "zh-Hans":
+        return `如果一个都不选，任务会使用船员可使用的所有账户。选定账户后，任务只在这些账户上开始。此时任务在这台电脑上运行。`;
+      case "zh-Hant":
+        return `如果一個都不選，任務會使用船員可使用的所有帳號。選定帳號後，任務只在這些帳號上開始。此時任務在這台電腦上執行。`;
+      case "en-XA":
+        return `[Ŵîţĥ ñöñé þîçķéð, ţášķš ûšé éṽéŕý áççöûñţ ţĥé çŕéŵ ɱáý ûšé. Þîçķ áççöûñţš áñð ţášķš šţáŕţ öñļý öñ ţĥöšé. Ţášķš ţĥéñ ŕûñ öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮With none picked, tasks use every account the crew may use. Pick accounts and tasks start only on those. Tasks then run on this computer.‬`;
+    }
+    return `With none picked, tasks use every account the crew may use. Pick accounts and tasks start only on those. Tasks then run on this computer.`;
+  }
+  function settingsProjectsAccountsEveryCrew() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل حساب يجوز للطاقم استخدامه`;
+      case "de":
+        return `Jedes Konto, das die Crew nutzen darf`;
+      case "es":
+        return `Todas las cuentas que la tripulación puede usar`;
+      case "fr":
+        return `Tous les comptes que l’équipage peut utiliser`;
+      case "ja":
+        return `乗組員が使えるすべてのアカウント`;
+      case "ko":
+        return `선원이 사용할 수 있는 모든 계정`;
+      case "pt-BR":
+        return `Todas as contas que a tripulação pode usar`;
+      case "zh-Hans":
+        return `船员可使用的所有账户`;
+      case "zh-Hant":
+        return `船員可使用的所有帳號`;
+      case "en-XA":
+        return `[Éṽéŕý áççöûñţ ţĥé çŕéŵ ɱáý ûšé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Every account the crew may use‬`;
+    }
+    return `Every account the crew may use`;
+  }
+  function settingsProjectsAccountsMoveRefused(input2) {
+    const computer = input2.computer;
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يسمح ${project} بالعمل عليه إلا للحسابات المختارة له، وهي ليست على ${computer}.`;
+      case "de":
+        return `An ${project} dürfen nur die dafür ausgewählten Konten arbeiten, und die sind nicht auf ${computer}.`;
+      case "es":
+        return `En ${project} solo pueden trabajar las cuentas elegidas para él, y no están en ${computer}.`;
+      case "fr":
+        return `Seuls les comptes choisis pour ${project} peuvent y travailler, et ils ne sont pas sur ${computer}.`;
+      case "ja":
+        return `${project} で作業できるのは選んだアカウントだけで、それらは ${computer} にありません。`;
+      case "ko":
+        return `${project}에서는 이 프로젝트에 고른 계정만 작업할 수 있는데, 그 계정은 ${computer}에 없어요.`;
+      case "pt-BR":
+        return `Em ${project} só trabalham as contas escolhidas para ele, e elas não estão em ${computer}.`;
+      case "zh-Hans":
+        return `${project} 只允许为它选定的账户在其上工作，而这些账户不在 ${computer} 上。`;
+      case "zh-Hant":
+        return `${project} 只允許為它選定的帳號在其上工作，而這些帳號不在 ${computer} 上。`;
+      case "en-XA":
+        return `[${project} ļéţš öñļý ţĥé áççöûñţš þîçķéð ƒöŕ îţ ŵöŕķ öñ îţ, áñð ţĥéý áŕé ñöţ öñ ${computer}. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${project}‮ lets only the accounts picked for it work on it, and they are not on ‬${computer}‮.‬`;
+    }
+    return `${project} lets only the accounts picked for it work on it, and they are not on ${computer}.`;
+  }
+  function settingsProjectsAccountsNoneLeft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يبقَ أي من الحسابات المختارة هنا. تنتظر مهام هذا المشروع حتى تختار من جديد.`;
+      case "de":
+        return `Keines der hier ausgewählten Konten ist noch da. Aufgaben dieses Projekts warten, bis du neu auswählst.`;
+      case "es":
+        return `No queda ninguna de las cuentas elegidas aquí. Las tareas de este proyecto esperan hasta que vuelvas a elegir.`;
+      case "fr":
+        return `Il ne reste aucun des comptes choisis ici. Les tâches de ce projet attendent que vous choisissiez à nouveau.`;
+      case "ja":
+        return `ここで選んだアカウントは残っていません。このプロジェクトのタスクは、選び直すまで待ちます。`;
+      case "ko":
+        return `여기에서 고른 계정이 하나도 남지 않았어요. 이 프로젝트의 작업은 다시 고를 때까지 기다려요.`;
+      case "pt-BR":
+        return `Não resta nenhuma das contas escolhidas aqui. As tarefas deste projeto aguardam até você escolher de novo.`;
+      case "zh-Hans":
+        return `这里选定的账户已一个不剩。此项目的任务会等到你重新选择。`;
+      case "zh-Hant":
+        return `這裡選定的帳號已一個不剩。此專案的任務會等到你重新選擇。`;
+      case "en-XA":
+        return `[Ñö áççöûñţ þîçķéð ĥéŕé îš ļéƒţ. Ţášķš öƒ ţĥîš þŕöĵéçţ ŵáîţ ûñţîļ ýöû þîçķ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No account picked here is left. Tasks of this project wait until you pick again.‬`;
+    }
+    return `No account picked here is left. Tasks of this project wait until you pick again.`;
+  }
+  function settingsProjectsAccountsRemoved(input2) {
+    const account = input2.account;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تمت إزالة ${account}، فلم يعد مستخدمًا هنا.`;
+      case "de":
+        return `${account} wurde entfernt und wird hier nicht mehr genutzt.`;
+      case "es":
+        return `Se quitó ${account}, así que ya no se usa aquí.`;
+      case "fr":
+        return `${account} a été retiré et n’est donc plus utilisé ici.`;
+      case "ja":
+        return `${account} は削除されたため、ここでは使われません。`;
+      case "ko":
+        return `${account} 계정이 삭제되어 여기에서 더는 쓰지 않아요.`;
+      case "pt-BR":
+        return `${account} foi removida e não é mais usada aqui.`;
+      case "zh-Hans":
+        return `${account} 已移除，因此这里不再使用它。`;
+      case "zh-Hant":
+        return `${account} 已移除，因此這裡不再使用它。`;
+      case "en-XA":
+        return `[${account} ŵáš ŕéɱöṽéð, šö îţ îš ñö ļöñĝéŕ ûšéð ĥéŕé. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${account}‮ was removed, so it is no longer used here.‬`;
+    }
+    return `${account} was removed, so it is no longer used here.`;
+  }
+  function settingsProjectsAccountsTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحسابات المسموح لها بالعمل هنا`;
+      case "de":
+        return `Konten, die hier arbeiten dürfen`;
+      case "es":
+        return `Cuentas que pueden trabajar aquí`;
+      case "fr":
+        return `Comptes autorisés à travailler ici`;
+      case "ja":
+        return `ここで作業できるアカウント`;
+      case "ko":
+        return `여기에서 작업할 수 있는 계정`;
+      case "pt-BR":
+        return `Contas que podem trabalhar aqui`;
+      case "zh-Hans":
+        return `可在此工作的账户`;
+      case "zh-Hant":
+        return `可在此工作的帳號`;
+      case "en-XA":
+        return `[Åççöûñţš ţĥáţ ɱáý ŵöŕķ ĥéŕé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Accounts that may work here‬`;
+    }
+    return `Accounts that may work here`;
+  }
+  function settingsProjectsAccountsUseEvery() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدم كل الحسابات`;
+      case "de":
+        return `Jedes Konto nutzen`;
+      case "es":
+        return `Usar todas las cuentas`;
+      case "fr":
+        return `Utiliser tous les comptes`;
+      case "ja":
+        return `すべてのアカウントを使う`;
+      case "ko":
+        return `모든 계정 사용`;
+      case "pt-BR":
+        return `Usar todas as contas`;
+      case "zh-Hans":
+        return `使用所有账户`;
+      case "zh-Hant":
+        return `使用所有帳號`;
+      case "en-XA":
+        return `[Ûšé éṽéŕý áççöûñţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Use every account‬`;
+    }
+    return `Use every account`;
+  }
   function settingsProjectsAutonomyOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -130463,6 +130712,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsSavedResetUsedAuto,
     accountsSavedResetUsedAutoChecking,
     accountsSavedResetUsedChecking,
+    accountsTaskMovedSpent,
     accountsUseSavedResetsSignInFirst,
     attachCancelled,
     automationEventsSkipped,
@@ -131877,6 +132127,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     placeOnOther,
     placeOther,
     placePremiumModelWait,
+    placeProjectAccountsWait,
     placeRunningAs,
     placeTaskWait,
     placeThisComputer,
@@ -133175,6 +133426,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPhoneStoppedThere,
     settingsPhoneTodayPartial,
     settingsPhoneUsageThere,
+    settingsProjectsAccountsDescription,
+    settingsProjectsAccountsEveryCrew,
+    settingsProjectsAccountsMoveRefused,
+    settingsProjectsAccountsNoneLeft,
+    settingsProjectsAccountsRemoved,
+    settingsProjectsAccountsTitle,
+    settingsProjectsAccountsUseEvery,
     settingsProjectsAutonomyOff,
     settingsProjectsAutonomyOn,
     settingsProjectsAutonomyPersonal,
@@ -134659,6 +134917,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsSavedResetUsedAuto": ["account", "count"],
     "accountsSavedResetUsedAutoChecking": ["account"],
     "accountsSavedResetUsedChecking": ["account"],
+    "accountsTaskMovedSpent": ["account", "task"],
     "accountsUseSavedResetsSignInFirst": ["account"],
     "attachCancelled": ["name"],
     "automationEventsSkipped": [],
@@ -136073,6 +136332,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "placeOnOther": [],
     "placeOther": [],
     "placePremiumModelWait": ["model"],
+    "placeProjectAccountsWait": ["project"],
     "placeRunningAs": ["user"],
     "placeTaskWait": ["title", "wait"],
     "placeThisComputer": [],
@@ -137371,6 +137631,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPhoneStoppedThere": ["home", "reason"],
     "settingsPhoneTodayPartial": [],
     "settingsPhoneUsageThere": ["home"],
+    "settingsProjectsAccountsDescription": [],
+    "settingsProjectsAccountsEveryCrew": [],
+    "settingsProjectsAccountsMoveRefused": ["computer", "project"],
+    "settingsProjectsAccountsNoneLeft": [],
+    "settingsProjectsAccountsRemoved": ["account"],
+    "settingsProjectsAccountsTitle": [],
+    "settingsProjectsAccountsUseEvery": [],
     "settingsProjectsAutonomyOff": [],
     "settingsProjectsAutonomyOn": [],
     "settingsProjectsAutonomyPersonal": [],
@@ -149395,6 +149662,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     name: string().nullable()
   }).nullable();
   const batchGapSchema = number().int().positive();
+  const projectAccountSchema = object({
+    id: string().min(1).max(200),
+    label: string().max(400)
+  });
   object({
     contributionDestination: contributionDestinationSchema.optional(),
     placementRequirements: placementRequirementsSchema.nullable().optional(),
@@ -149424,9 +149695,15 @@ ${FRAME_KEYBOARD_SCRIPT}
      * outside contributor, an empty string to post none, or null for the
      * default line.
      */
-    contributorDisclosure: contributorDisclosureSchema.nullable().optional()
+    contributorDisclosure: contributorDisclosureSchema.nullable().optional(),
+    /**
+     * Settings → Projects' Accounts that may work here (docs/fleet.md, "A
+     * project's own accounts"): the ids of the only accounts the project's
+     * tasks may use, or an empty list to use every account the crew may use.
+     */
+    allowedAccounts: array(projectAccountSchema.shape.id).max(64).optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
-    message: "pass delivery, autonomy, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, or several"
+    message: "pass delivery, autonomy, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, allowedAccounts, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
@@ -149502,7 +149779,9 @@ ${FRAME_KEYBOARD_SCRIPT}
      * so the project may newly choose them (`deliveryChoices`); absent from an
      * older home, which offers them by host alone.
      */
-    batchesOffered: boolean().optional()
+    batchesOffered: boolean().optional(),
+    /** The project's account rule; absent, its tasks use every account the crew may use. */
+    allowedAccounts: array(projectAccountSchema).min(1).optional()
   });
   object({
     repo: repoViewSchema,

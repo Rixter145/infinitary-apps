@@ -442,7 +442,7 @@ function changeRows(
                 : pick.label,
             )
             .join(", ")
-        : "Every account the crew may use";
+        : m.settingsProjectsAccountsEveryCrew();
     }
     if (key === "scope") return value == null || value === "" ? "Not set" : String(value);
     if (key === "delivery") return PROJECT_DELIVERY_WORDS[value as RepoView["delivery"]];

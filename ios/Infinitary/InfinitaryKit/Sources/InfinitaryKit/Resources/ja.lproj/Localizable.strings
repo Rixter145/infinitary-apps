@@ -4087,6 +4087,8 @@
 "settingsPhoneTodayPartial" = "今日はまだ途中です";
 "settingsPhoneUsageThere" = "最近のタスクと各モデルの詳細は、%1$@ の「設定 → 使用量」にあります。";
 "settingsProjectsAccountsDescription" = "何も選ばなければ、タスクは乗組員が使えるすべてのアカウントを使います。アカウントを選ぶと、タスクはそのアカウントでのみ始まります。その場合、タスクはこのコンピューターで実行されます。";
+"settingsProjectsAccountsEveryCrew" = "乗組員が使えるすべてのアカウント";
+"settingsProjectsAccountsMoveRefused" = "%2$@ で作業できるのは選んだアカウントだけで、それらは %1$@ にありません。";
 "settingsProjectsAccountsNoneLeft" = "ここで選んだアカウントは残っていません。このプロジェクトのタスクは、選び直すまで待ちます。";
 "settingsProjectsAccountsRemoved" = "%1$@ は削除されたため、ここでは使われません。";
 "settingsProjectsAccountsTitle" = "ここで作業できるアカウント";

@@ -1,5 +1,5 @@
 ---
-source: 53724ddadd9eadf2
+source: e7655b2e6ba2c973
 title: Projets
 description: Comment ajouter un projet à Infinitary, y réunir plusieurs dépôts, lui donner des étiquettes, concentrer la fenêtre sur un seul projet, choisir comment ses changements sont fusionnés et le retirer.
 ---

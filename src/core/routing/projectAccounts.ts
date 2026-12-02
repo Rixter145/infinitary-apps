@@ -7,6 +7,7 @@
 export type AllowedAccounts = ReadonlySet<string>;
 
 /** Why a start that cannot wait, such as a review, opens on no account. */
+// i18n-exempt: thrown as a refused start's Error, as every other refusal in starts.ts is.
 export const RULE_REFUSED =
   'No account picked under "Accounts that may work here" for this project can take this task now, and it uses no other account. Check those accounts in Settings → Intelligence, or change the pick on the project\'s settings page.';
 

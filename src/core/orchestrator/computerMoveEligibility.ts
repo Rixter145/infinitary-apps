@@ -1,4 +1,5 @@
 import { COMPUTER, HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import { offeringKey, parseOfferingKey } from "@shared/modelSlots";
 import type { ComputerMove } from "@shared/placement";
 import { leftBehindLine, moveOutOfReach } from "@shared/recordBar";
@@ -181,7 +182,7 @@ export class ComputerMoveEligibility {
     if (to === RUNS_ON_THIS_MAC) return eligible();
     if (repo?.allowedAccounts)
       return {
-        text: `${repo.name} lets only the accounts picked for it work on it, and they are not on ${name}.`,
+        text: m.settingsProjectsAccountsMoveRefused({ project: repo.name, computer: name }),
       };
     const machines = this.options.machines;
     if (!machines?.computers().includes(to))

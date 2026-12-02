@@ -1,5 +1,5 @@
 ---
-source: 53724ddadd9eadf2
+source: e7655b2e6ba2c973
 title: Projekte
 description: Wie du ein Projekt zu Infinitary hinzufügst, mehrere Repositorys in einem zusammenfasst, ihm Tags gibst, das Fenster auf eines konzentrierst, wählst, wie seine Änderungen zusammengeführt werden, und es entfernst.
 ---

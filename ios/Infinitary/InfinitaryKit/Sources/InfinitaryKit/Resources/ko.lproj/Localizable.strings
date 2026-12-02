@@ -4087,6 +4087,8 @@
 "settingsPhoneTodayPartial" = "오늘은 아직 진행 중";
 "settingsPhoneUsageThere" = "최근 작업과 모델별 세부 정보는 %1$@의 설정 → 사용량에 있어요.";
 "settingsProjectsAccountsDescription" = "아무것도 고르지 않으면 작업은 선원이 사용할 수 있는 모든 계정을 써요. 계정을 고르면 작업은 그 계정에서만 시작해요. 그러면 작업은 이 컴퓨터에서 실행돼요.";
+"settingsProjectsAccountsEveryCrew" = "선원이 사용할 수 있는 모든 계정";
+"settingsProjectsAccountsMoveRefused" = "%2$@에서는 이 프로젝트에 고른 계정만 작업할 수 있는데, 그 계정은 %1$@에 없어요.";
 "settingsProjectsAccountsNoneLeft" = "여기에서 고른 계정이 하나도 남지 않았어요. 이 프로젝트의 작업은 다시 고를 때까지 기다려요.";
 "settingsProjectsAccountsRemoved" = "%1$@ 계정이 삭제되어 여기에서 더는 쓰지 않아요.";
 "settingsProjectsAccountsTitle" = "여기에서 작업할 수 있는 계정";

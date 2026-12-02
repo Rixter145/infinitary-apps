@@ -502,6 +502,7 @@ export class Router {
         ? `rule R9: reviewer placement away from ${options.avoidProvider}; tier from ${tier.reason}`
         : tier.reason,
       ...(options.pool ? [`routed among ${options.pool.note}`] : []),
+      // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
       ...(ruled ? ["routed among the accounts this project allows"] : []),
       ...(without ? [`left out ${without}, the provider the task moved off`] : []),
     );

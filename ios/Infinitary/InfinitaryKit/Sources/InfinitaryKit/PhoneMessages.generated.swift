@@ -4256,6 +4256,8 @@ public enum PhoneMessages {
     public static func `settingsPhoneTodayPartial`() -> String { PhoneWords.format("settingsPhoneTodayPartial", []) }
     public static func `settingsPhoneUsageThere`(`home`: String) -> String { PhoneWords.format("settingsPhoneUsageThere", [`home`]) }
     public static func `settingsProjectsAccountsDescription`() -> String { PhoneWords.format("settingsProjectsAccountsDescription", []) }
+    public static func `settingsProjectsAccountsEveryCrew`() -> String { PhoneWords.format("settingsProjectsAccountsEveryCrew", []) }
+    public static func `settingsProjectsAccountsMoveRefused`(`computer`: String, `project`: String) -> String { PhoneWords.format("settingsProjectsAccountsMoveRefused", [`computer`, `project`]) }
     public static func `settingsProjectsAccountsNoneLeft`() -> String { PhoneWords.format("settingsProjectsAccountsNoneLeft", []) }
     public static func `settingsProjectsAccountsRemoved`(`account`: String) -> String { PhoneWords.format("settingsProjectsAccountsRemoved", [`account`]) }
     public static func `settingsProjectsAccountsTitle`() -> String { PhoneWords.format("settingsProjectsAccountsTitle", []) }
@@ -9660,6 +9662,8 @@ extension PhoneWords {
         "settingsPhoneTodayPartial": [],
         "settingsPhoneUsageThere": ["home"],
         "settingsProjectsAccountsDescription": [],
+        "settingsProjectsAccountsEveryCrew": [],
+        "settingsProjectsAccountsMoveRefused": ["computer", "project"],
         "settingsProjectsAccountsNoneLeft": [],
         "settingsProjectsAccountsRemoved": ["account"],
         "settingsProjectsAccountsTitle": [],
