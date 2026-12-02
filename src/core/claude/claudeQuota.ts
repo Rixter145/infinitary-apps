@@ -12,8 +12,9 @@ import {
 } from "../host";
 
 /**
- * The machine's default Claude login, as Infinitary is allowed to read it
- * (captain CD-1=B): the access token behind the same read-only usage
+ * A Claude login, as Infinitary is allowed to read it (captain CD-1=B for the
+ * machine's default login; an account's own folder is the exception below):
+ * the access token behind the same read-only usage
  * request the client itself makes, its advisory expiry and its current
  * identity in one present/absent/unreadable result.
  *
@@ -23,8 +24,10 @@ import {
  * login-Keychain item `Claude Code-credentials` (no per-account suffix),
  * under whatever account the client keyed it on (findClaudeKeychainItem).
  * Setting CLAUDE_CONFIG_DIR would hash a suffix onto that name and miss the
- * everyday login - the login probe measured that, which is why Claude runs
- * leave the variable unset. One Claude account, ever.
+ * everyday login - the login probe measured that, which is why the default
+ * login's runs leave the variable unset. An account that carries its own
+ * folder runs with the variable set to it and is read from that folder
+ * (`ownFolder`); only a row with no folder is the default login.
  *
  * macOS may ask before the Keychain item can be read. On a Claude Code item
  * with an apple-tool partition, even Always Allow for Infinitary's decrypt ACL
@@ -536,9 +539,11 @@ export function isKeychainLocked(configDir: string): boolean {
 
 export type ReadClaudeStoreOptions = {
   /**
-   * The folder is an account's own, not the default login's. Its login and
-   * its account record are files inside it: the bare Keychain item and the
-   * home root's record belong to the default login and never stand in.
+   * The folder is an account's own, not the default login's. Its account
+   * record is a file inside it, and on Windows and Linux so is its login; the
+   * bare Keychain item and the home root's record belong to the default login
+   * and never stand in (on macOS the client keeps a folder's login in a
+   * suffixed Keychain item this read does not yet look for).
    */
   ownFolder?: boolean;
   /** Host Keychain seam. Tests inject a fake; production passes `host.keychain`. */

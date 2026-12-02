@@ -156,8 +156,9 @@ export function startHomeQuota(options: {
     ...servedCatalogModels(ANTIGRAVITY_PROVIDER_ID, ANTIGRAVITY_MODELS),
   ];
   const resolveQuotaAuth = async (accountId: string, resolve?: { allowPrompt?: boolean }) => {
-    // A Claude account's usage credential is the machine's default
-    // login (bare Keychain item / ~/.claude). Every other sensed account
+    // A Claude account's usage credential is the machine's default login
+    // (bare Keychain item / ~/.claude), or its own folder when it carries
+    // one (claudeStoreDirOf). Every other sensed account
     // resolves through its Pi runtime. Infinitary never mints Anthropic OAuth.
     const claudeDir = claudeStoreDirOf(vault, accountId);
     if (claudeDir !== undefined) {

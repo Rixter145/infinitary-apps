@@ -8,9 +8,10 @@ import { FILE_TIME_SLACK_MS, SIDECAR_SUFFIX, sessionFilesIn } from "../storage/s
  *
  * A Claude crewmate's `tasks.session_file` is the session id Infinitary minted
  * for the resume token (session.ts), not a file. The client writes
- * the transcript itself, as JSONL, under the machine's default config root:
- * `~/.claude/projects/<encoded cwd>/<session id>.jsonl` (CD-1=B leaves
- * CLAUDE_CONFIG_DIR unset so the client uses that store). Measured against the vendored client
+ * the transcript itself, as JSONL, under the account's config root:
+ * `~/.claude/projects/<encoded cwd>/<session id>.jsonl` for the default login
+ * (CD-1=B leaves CLAUDE_CONFIG_DIR unset so the client uses that store), or
+ * the same path inside the account's own folder when it carries one. Measured against the vendored client
  * (2026-09-05): the file appears with the first user line, before the
  * first API call.
  *
