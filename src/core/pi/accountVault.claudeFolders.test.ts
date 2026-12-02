@@ -336,8 +336,8 @@ describe("removing an added account", () => {
 });
 
 describe("removing an account whose folder is signing in", () => {
-  // The captain's plan for part 2: removal deletes only the folder the app
-  // made, and each folder runs one sign-in at a time.
+  // Removal deletes only a folder the app made, and each folder runs one
+  // sign-in at a time.
   it("is refused until the sign-in ends, then leaves no folder behind", async () => {
     const w = world();
     await withFirstAccount(w);

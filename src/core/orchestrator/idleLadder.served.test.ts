@@ -827,8 +827,8 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     const boundAccount = (spec: { binding?: unknown } | undefined) =>
       (spec?.binding as { accountId?: string } | undefined)?.accountId;
 
-    // The captain's choice for an account that runs out: "It moves, only among
-    // accounts its project allows, carrying its conversation".
+    // A task whose account runs out moves to another account the crew may use,
+    // carrying its conversation.
     it("a task on a spent Claude account moves to one the crew may use and its kept guidance goes on there", async () => {
       const login = twoLogins({ crewMayUse: true });
       const next = onClaude();
