@@ -942,6 +942,39 @@ describe("the Claude crewmate's coding session", () => {
     expect(hasActiveSession(store)).toBe(false);
   });
 
+  // SCR-46 part 1: an account that carries a folder runs, leases and records there.
+  it("runs an account bound to its own folder in that folder, leased apart from the default login's", async () => {
+    const store = scratchDir("infinitary-claude-default-");
+    const own = scratchDir("infinitary-claude-own-");
+    const { factory: query, harness } = scriptedQuery({
+      onInput: answering(() => [result({ cost: 0.01, input: 10, output: 2 })]),
+    });
+    const factory = scriptedClaudeFactory({
+      configDir: store,
+      boundFolder: (accountId) => (accountId === "acct_work" ? own : undefined),
+      query,
+    });
+    const session = await factory.open(
+      codingSpec({ binding: { backend: "claude", accountId: "acct_work" }, cwd: "/tmp/wt" }),
+    );
+    await session.prompt("go");
+    expect(harness().options.env?.CLAUDE_CONFIG_DIR).toBe(own);
+    expect(hasActiveSession(own)).toBe(true);
+    expect(hasActiveSession(store)).toBe(false);
+    session.dispose();
+    await session.closed();
+    expect(hasActiveSession(own)).toBe(false);
+
+    const other = await factory.open(
+      codingSpec({ binding: { backend: "claude", accountId: "acct_default" }, cwd: "/tmp/wt" }),
+    );
+    await other.prompt("go");
+    expect(harness().options.env?.CLAUDE_CONFIG_DIR).toBeUndefined();
+    expect(hasActiveSession(store)).toBe(true);
+    other.dispose();
+    await other.closed();
+  });
+
   it("ends the client when the crewmate is dismissed, and takes no prompt after", async () => {
     const { factory, harness } = scriptedQuery({
       onInput: answering(() => [result({ cost: 0.01, input: 10, output: 2 })]),

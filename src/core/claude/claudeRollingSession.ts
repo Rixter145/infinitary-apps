@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { type Query, query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
 import { PROGRESS_TOOL_NAMES } from "@shared/events";
 import type { Reasoning } from "@shared/reasoning";
+import type { AccountBinding } from "../accounts/accountBackend";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { TICK_PERIOD_MS } from "../orchestrator/ticker";
 import { hostPlatform } from "../platform";
@@ -131,6 +132,10 @@ type OpeningInstructions = {
 type RollingConfig = {
   accountId: string;
   env: NodeJS.ProcessEnv;
+  /** The config folder this account's client works in: the lease and the transcript are its. */
+  configDir: string;
+  /** Set for an account bound to its own folder; the default login has none. */
+  binding?: AccountBinding;
   /** The app's own record of the session, in the spec's record dir. */
   store: SessionRecordStore;
   stamp: ContractStamp | undefined;
@@ -672,7 +677,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     // This client holds the account's store for as long as it runs: it
     // refreshes its own login inside the run, and the refresh token behind
     // it is single use. A sign-in in progress is waited out first.
-    const release = await acquireSessionLease(this.deps.configDir);
+    const release = await acquireSessionLease(this.config.configDir);
     // Every exit before the connection holds the lease hands it back: a
     // resume reads its transcript copy here, and that read can fail.
     const input = new MessageQueue();
@@ -692,7 +697,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       const project = await this.projectResources();
       const folder = recorded ? this.shellFolder() : undefined;
       await assertClaudeWorkSettings(this.deps.resolveWorkSettings);
-      const access = await this.deps.accessSettings?.().catch(() => undefined);
+      const access = await this.deps.accessSettings?.(this.config.accountId).catch(() => undefined);
       // A company's reporting keys in the launch environment are a setup the
       // receiver passes records on to (`claudeReporting.ts`), not a reason
       // to step aside; any other reporting choice there still is.
@@ -719,6 +724,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       const options = claudeSessionOptions({
         spec: this.spec,
         env,
+        ...(this.config.binding ? { binding: this.config.binding } : {}),
         executable: resolveClaudeExecutable(env),
         stderr: (data) => this.note((costReports?.redact(data) ?? data).trimEnd()),
         exit,

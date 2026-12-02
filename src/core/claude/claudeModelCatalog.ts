@@ -10,6 +10,7 @@ import {
 } from "@anthropic-ai/claude-agent-sdk";
 import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
 import { modelLine } from "@shared/modelListing";
+import type { AccountBinding } from "../accounts/accountBackend";
 import { atUtilityQos } from "../utilityQos";
 import type { ClaudeAccessSettings } from "./claudeAccess";
 import { claudeEnvFor, compareVersions, resolveClaudeExecutable } from "./claudeCli";
@@ -215,6 +216,8 @@ export async function readClaudeModelCatalog(
     utilityQos?: boolean;
     /** The person's own token command, address and gateway headers, as a session is handed them (`claudeAccess.ts`). */
     settings?: ClaudeAccessSettings;
+    /** The account's binding: a folder-bound account is read from its own folder. */
+    binding?: AccountBinding;
   } = {},
 ): Promise<ClaudeModelRow[]> {
   const executable = resolveClaudeExecutable();
@@ -227,9 +230,10 @@ export async function readClaudeModelCatalog(
     prompt: input,
     options: {
       cwd: options.cwd ?? process.cwd(),
-      // The machine's default login, and nothing ambient - the same
-      // boundary a crewmate session runs under (claudeCli.ts).
-      env: claudeEnvFor(),
+      // The account's login (the machine's default, or its own folder), and
+      // nothing ambient - the same boundary a crewmate session runs under
+      // (claudeCli.ts).
+      env: claudeEnvFor(undefined, options.binding),
       // The user's own machine-wide Claude configuration is theirs: the
       // catalog under test is the one a crewmate run would see.
       settingSources: [],

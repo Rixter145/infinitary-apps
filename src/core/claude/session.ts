@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { AccountBinding } from "../accounts/accountBackend";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import { TICK_PERIOD_MS } from "../orchestrator/ticker";
 import type { SessionClock } from "../session/bounds";
@@ -182,13 +183,15 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
     accountId: string,
     clock: SessionClock,
     env: NodeJS.ProcessEnv,
+    folder: string,
+    bound: AccountBinding | undefined,
   ): Promise<ModelSession> => {
     // The client resumes what it has recorded. An id it has no transcript
     // for (a crash before its first turn, or the client's own sweep) cannot
     // resume, so the session starts fresh under a new id rather than failing
     // every attach on a stale one; the app's copy of the old one stays.
     const requested = record.resume?.backend === "claude" ? record.resume.sessionId : undefined;
-    const transcripts = new ClaudeTranscriptLookup(deps.configDir, spec.cwd);
+    const transcripts = new ClaudeTranscriptLookup(folder, spec.cwd);
     const recorded = requested !== undefined && (await transcripts.find(requested)) !== null;
     if (requested !== undefined && !recorded) {
       noteTo(deps)(`the client has no transcript for session ${requested}; starting fresh`);
@@ -203,6 +206,8 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
       {
         accountId,
         env,
+        configDir: folder,
+        ...(bound ? { binding: bound } : {}),
         store: records(record.dir),
         stamp: record.stamp,
         clock,
@@ -254,14 +259,20 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
       // old fails its open with the client's sentence, as any attach does.
       await refuseMissingClient(deps, env);
       await assertClaudeWorkSettings(deps.resolveWorkSettings);
+      // An account that carries its own folder runs, leases and records there.
+      const own = deps.boundFolder?.(binding.accountId);
+      const folder = own ?? deps.configDir;
+      const bound: AccountBinding | undefined = own
+        ? { via: "config-dir", configDir: own }
+        : undefined;
       if (spec.shape.turns === "rolling" && clock) {
-        return openRolling(spec, spec.shape.record, binding.accountId, clock, env);
+        return openRolling(spec, spec.shape.record, binding.accountId, clock, env, folder, bound);
       }
       // Held for the session's life: the client refreshes its own login
       // inside the run, and the refresh token behind it is single use.
-      const release = await acquireSessionLease(deps.configDir);
-      const access = await deps.accessSettings?.().catch(() => undefined);
-      return new ClaudeOneShotSession(spec, binding.accountId, env, deps, release, access);
+      const release = await acquireSessionLease(folder);
+      const access = await deps.accessSettings?.(binding.accountId).catch(() => undefined);
+      return new ClaudeOneShotSession(spec, binding.accountId, env, deps, release, access, bound);
     },
   };
 }

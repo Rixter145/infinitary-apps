@@ -138,7 +138,13 @@ export function createAccountStore(
   const resolveAuth = (id: string) => vault.resolveForQuota(id);
   served = new ServedModels({
     readers: {
-      [CLAUDE_PROVIDER_ID]: claudeListReader({ configDir: claudeConfigDir, ...claudeList }),
+      [CLAUDE_PROVIDER_ID]: claudeListReader({
+        configDir: (accountId) => {
+          const own = vault.claudeConfigDirOf(accountId);
+          return own ? { folder: own, bound: true } : { folder: claudeConfigDir(), bound: false };
+        },
+        ...claudeList,
+      }),
       ...(antigravityOffers ? { [ANTIGRAVITY_PROVIDER_ID]: antigravityOffers.reader() } : {}),
       "openai-codex": codexListReader({
         resolveAuth,

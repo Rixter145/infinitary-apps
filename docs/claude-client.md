@@ -40,7 +40,27 @@ Only new processes receive the identity; running processes and saved conversatio
 The client passes the label on to every command it runs, and the account evaluation runner reads it to know a shell belongs to one of the app's own Claude crewmates (`docs/account-evaluation.md`, "The Claude crewmate's client").
 `claudeEntrypoint.integration.test.ts` checks actual request billing metadata for all three roles and persisted transcript labels for rolling sessions, including a resumed conversation and an SDK-default control, on a boxed real client with dummy credentials and a local API.
 
-`claudeEnvFor` leaves `CLAUDE_CONFIG_DIR` unset: setting it at all, even to `~/.claude`, selects a differently named Keychain item rather than the machine's default login (CD-1=B, captain, 2026-09-10).
+`claudeEnvFor(base, binding)` leaves `CLAUDE_CONFIG_DIR` unset for the default login: setting it at all, even to `~/.claude`, selects a differently named Keychain item rather than the machine's default login (CD-1=B, captain, 2026-09-10).
+Only a `config-dir` binding sets it, to that account's own folder.
+
+## One folder per account
+
+A Claude row in `registry.json` may carry a folder.
+It is absolute when the person's own folder was adopted and relative to the account's vault folder when Infinitary made it.
+`src/core/claude/claudeFolder.ts` resolves it to one canonical form (links resolved, one letter case on Windows), and `folderKey` keys every store lease and cache, so two spellings of a folder share one lease.
+`AccountRef.configDir` carries the resolved folder; `AccountBinding` gains `{via: "config-dir"; configDir}`.
+
+A folder-bound account keeps its login in `<folder>/.credentials.json`, its identity in `<folder>/.claude.json` and its user settings in `<folder>/settings.json`; the Keychain is not used for it.
+These follow the account, not the default folder:
+
+- sign-in, status, sign-out, health and renew, and the model catalog read
+- the allowance read, the session's transcript copy and discovery, and the store lease
+- the account identity (`readAccountIdentityRecord`) and the token-command or gateway settings (`resolveSettingsIn`, because the SDK's settings resolver takes no folder)
+- the outside-words cleanup, which searches every account's folder
+
+These stay on the default folder: personal instructions, skills and plugins, the folder move, the home move, standby and hand-over.
+First mate usage words, company usage reports and the helper computer's account path also stay on the default login until an account owns a folder by default.
+The mock Claude client in `tests/e2e/mockClaudeClient.ts` honours a given `CLAUDE_CONFIG_DIR`.
 
 `runClaude` uses piped stdin, stdout and stderr, with no terminal or PTY.
 For sign-in, `claudeAuth.ts` lets the client open the browser.

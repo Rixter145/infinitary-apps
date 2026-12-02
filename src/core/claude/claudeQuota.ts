@@ -535,6 +535,12 @@ export function isKeychainLocked(configDir: string): boolean {
 }
 
 export type ReadClaudeStoreOptions = {
+  /**
+   * The folder is an account's own, not the default login's. Its login and
+   * its account record are files inside it: the bare Keychain item and the
+   * home root's record belong to the default login and never stand in.
+   */
+  ownFolder?: boolean;
   /** Host Keychain seam. Tests inject a fake; production passes `host.keychain`. */
   keychain?: HostKeychain;
   env?: NodeJS.ProcessEnv;
@@ -611,6 +617,7 @@ export function readClaudeStore(
     options.preferKeychain === true,
     options.bypassCache === true,
     options.persistLock !== false,
+    options.ownFolder === true,
   ]);
   const current = pending.get(key);
   if (current) return current;
@@ -627,13 +634,20 @@ async function readStore(
   const env = options.env ?? process.env;
   const at = (options.now ?? Date.now)();
   const allowPrompt = options.allowPrompt === true;
-  const accountIdentity = await readAccountIdentityRecord(configDir, env);
+  const accountIdentity = await readAccountIdentityRecord(
+    configDir,
+    env,
+    options.ownFolder === true,
+  );
   const identity = accountIdentity?.identity ?? {};
   const file = await readCredentialsFile(configDir, options.bypassCache === true || allowPrompt);
   const presentFile = (): ClaudeStoreRead =>
     file.kind === "auth"
       ? { state: "present", auth: file.auth, identity, written: `file:${file.modifiedAt}` }
       : { state: file.kind };
+  // The bare Keychain item is the default login's. A folder of its own keeps
+  // its login in its own file, so that item never stands in for it.
+  if (options.ownFolder === true) return presentFile();
   const fromFile = file.kind === "auth" ? file.auth : undefined;
   const fileMayBeCurrent =
     fromFile !== undefined && (fromFile.expiresAt === undefined || fromFile.expiresAt > at);
@@ -699,9 +713,15 @@ type AccountIdentityRecord = {
 async function readAccountIdentityRecord(
   configDir: string,
   env: NodeJS.ProcessEnv = process.env,
+  ownFolder = false,
 ): Promise<AccountIdentityRecord | undefined> {
   const legacyPath = join(configDir, ".config.json");
-  const home = env.CLAUDE_CONFIG_DIR?.trim() || env.HOME?.trim() || safeHomedir();
+  // The default login's account record sits at the home root, beside its
+  // config folder; a folder of its own keeps `.claude.json` inside itself, as
+  // the client does when CLAUDE_CONFIG_DIR names it.
+  const home = ownFolder
+    ? configDir
+    : env.CLAUDE_CONFIG_DIR?.trim() || env.HOME?.trim() || safeHomedir();
   let identityPath = legacyPath;
   try {
     const info = await stat(identityPath);
@@ -763,8 +783,9 @@ async function readAccountIdentityRecord(
 export async function claudeLoginEmail(
   configDir: string,
   env: NodeJS.ProcessEnv,
+  ownFolder = false,
 ): Promise<string | undefined> {
-  return (await readAccountIdentityRecord(configDir, env))?.identity.label;
+  return (await readAccountIdentityRecord(configDir, env, ownFolder))?.identity.label;
 }
 
 /**

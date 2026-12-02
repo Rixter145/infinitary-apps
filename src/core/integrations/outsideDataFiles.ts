@@ -83,35 +83,35 @@ export function conversationFiles(
  * searching them for each session.
  */
 export class ClaudeFiles {
-  private index: Map<string, string> | undefined;
+  private readonly indexes = new Map<string, Map<string, string>>();
 
   constructor(
     private readonly configDir: string,
     private readonly listAll: boolean,
+    /** The config folders accounts carry besides the default login's: a session may be in any of them. */
+    private readonly others: readonly string[] = [],
   ) {}
 
   filesOf(sessionId: string, cwd: string): string[] {
-    const transcript = this.locate(sessionId, cwd);
-    if (!transcript) return [];
-    return [transcript, ...textFilesUnder(join(dirname(transcript), sessionId))];
+    for (const folder of [this.configDir, ...this.others]) {
+      const transcript = this.locate(folder, sessionId, cwd);
+      if (transcript) return [transcript, ...textFilesUnder(join(dirname(transcript), sessionId))];
+    }
+    return [];
   }
 
-  private locate(sessionId: string, cwd: string): string | null {
-    if (!this.listAll) return locateClaudeTranscript({ configDir: this.configDir, cwd, sessionId });
-    const direct = join(
-      this.configDir,
-      "projects",
-      encodeClaudeProjectDir(cwd),
-      `${sessionId}.jsonl`,
-    );
+  private locate(folder: string, sessionId: string, cwd: string): string | null {
+    if (!this.listAll) return locateClaudeTranscript({ configDir: folder, cwd, sessionId });
+    const direct = join(folder, "projects", encodeClaudeProjectDir(cwd), `${sessionId}.jsonl`);
     if (isFile(direct)) return direct;
-    this.index ??= this.list();
-    return this.index.get(sessionId) ?? null;
+    const index = this.indexes.get(folder) ?? this.list(folder);
+    this.indexes.set(folder, index);
+    return index.get(sessionId) ?? null;
   }
 
-  private list(): Map<string, string> {
+  private list(folder: string): Map<string, string> {
     const index = new Map<string, string>();
-    const projects = join(this.configDir, "projects");
+    const projects = join(folder, "projects");
     for (const dir of entriesOf(projects)) {
       for (const name of entriesOf(join(projects, dir))) {
         if (name.endsWith(".jsonl"))

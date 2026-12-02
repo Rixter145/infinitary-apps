@@ -24,7 +24,7 @@ import { AntigravityHome } from "./antigravity/antigravityHome";
 import { initAttachmentsDir } from "./attachments";
 import { recoverAtBoot } from "./bootRecovery";
 import { openTaskChannel, startTaskBrowsers } from "./browser/homeTaskBrowsers";
-import { accessFlagSettings, readClaudeAccess } from "./claude/claudeAccess";
+import { accessFlagSettings, readClaudeAccess, resolveSettingsIn } from "./claude/claudeAccess";
 import { ClaudeAuthBackend } from "./claude/claudeAuth";
 import { primeClaudeExecutable } from "./claude/claudeCli";
 import { claudeReportingDeps } from "./claude/claudeCostPolicy";
@@ -616,6 +616,7 @@ export async function createServices(
     claude: bounds.factory(
       createClaudeSessionFactory({
         configDir: defaultClaudeConfigDir(),
+        boundFolder: (accountId) => vault.claudeConfigDirOf(accountId),
         clock: ticker,
         onRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
         onServed: (accountId) => vault.noteAccepted(accountId),
@@ -627,7 +628,12 @@ export async function createServices(
           supervisor.cards.hostCards.addClaudeBypassCard();
         },
         log: (line) => console.warn(`[claude-session] ${line}`),
-        accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
+        accessSettings: async (accountId) => {
+          const own = vault.claudeConfigDirOf(accountId);
+          return accessFlagSettings(
+            await readClaudeAccess(own ? resolveSettingsIn(own) : undefined),
+          );
+        },
         ...claudeReportingDeps(),
       }),
     ),
@@ -1374,6 +1380,14 @@ export async function createServices(
     kept: () => integrations.kept(),
     legacy: () => integrations.legacyCalls(),
     claudeConfigDir: () => defaultClaudeConfigDir(),
+    claudeOtherConfigDirs: () => [
+      ...new Set(
+        vault
+          .list()
+          .map((account) => vault.claudeConfigDirOf(account.id))
+          .filter((folder): folder is string => folder !== undefined),
+      ),
+    ],
     firstmateClaudeSessions: () => {
       const current = settings.getFirstmateClaudeSession();
       return current ? [current] : [];

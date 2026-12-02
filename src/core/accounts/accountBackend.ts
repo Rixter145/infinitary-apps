@@ -28,12 +28,15 @@ import type { CredentialHealth, RenewalOutcome, RenewReason } from "./credential
  * `pi-runtime` is in-process (one ModelRuntime per account's auth file);
  * `default-login` is Claude's machine-default login (CD-1=B) - no
  * per-account store, CLAUDE_CONFIG_DIR left unset so the client uses the
- * bare Keychain item. `antigravity-login` is the sign-in the installed
+ * bare Keychain item. `config-dir` is a Claude account that carries its own
+ * config folder: the client runs with CLAUDE_CONFIG_DIR set to it, so its
+ * login, conversations and account details all live there. `antigravity-login` is the sign-in the installed
  * Antigravity program keeps for this user, which only the program reads.
  */
 export type AccountBinding =
   | { via: "pi-runtime"; authPath: string; modelsPath: string }
   | { via: "default-login" }
+  | { via: "config-dir"; configDir: string }
   | { via: "antigravity-login" };
 
 export type AccountStatus = {
@@ -73,6 +76,11 @@ export type AccountRef = {
   accountId: string;
   /** The account's isolated store directory (already created, 0700). */
   dir: string;
+  /**
+   * The Claude config folder this account carries, resolved and absolute.
+   * Absent is the machine's default login (CD-1=B). Only Claude has one.
+   */
+  configDir?: string;
 };
 
 /** What signing an account out did to the login its vendor's client keeps for the whole macOS user. */

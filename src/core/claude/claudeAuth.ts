@@ -20,7 +20,12 @@ import type { CredentialHealth, RenewalOutcome, RenewReason } from "../accounts/
 import { askedFromAView } from "../askedFromAView";
 import { absentKeychain, type HostKeychain } from "../host";
 import { hostPlatform } from "../platform";
-import { type ClaudeAccess, type ClaudeAccessRead, readClaudeAccess } from "./claudeAccess";
+import {
+  type ClaudeAccess,
+  type ClaudeAccessRead,
+  readClaudeAccess,
+  resolveSettingsIn,
+} from "./claudeAccess";
 import {
   CLAUDE_AUTH_STATUS_ARGS,
   type ClaudeClientCheck,
@@ -34,6 +39,7 @@ import {
   resolveClaudeExecutable,
   runClaude,
 } from "./claudeCli";
+import { sameFolder } from "./claudeFolder";
 import {
   type ClaudeStoreRead,
   claudeCredentialStamp,
@@ -192,11 +198,19 @@ export class ClaudeAuthBackend implements AccountBackend {
   private readonly configDir: () => string;
   private readonly now: () => number;
   private readonly pasteCode: boolean;
-  private readonly readAccess: () => Promise<ClaudeAccessRead>;
+  private readonly readAccess: (folder?: string) => Promise<ClaudeAccessRead>;
 
   constructor(options: ClaudeAuthBackendOptions = {}) {
     const keychain = options.keychain ?? absentKeychain;
-    this.run = options.run ?? runClaude;
+    const run = options.run ?? runClaude;
+    // A folder-bound account's client runs with its own folder; the default
+    // login's run is handed no binding, as before.
+    this.run = (args, dir, runOptions) => {
+      const binding = this.bindingForFolder(dir);
+      if (binding.via !== "config-dir")
+        return runOptions === undefined ? run(args, dir) : run(args, dir, runOptions);
+      return run(args, dir, { ...runOptions, binding });
+    };
     this.available = options.available ?? (() => resolveClaudeExecutable() !== undefined);
     // An injected `available` is a test's stand-in for the client PROBE, not
     // for the install: with it and no `client`, the client counts as fine so
@@ -209,13 +223,20 @@ export class ClaudeAuthBackend implements AccountBackend {
         : () => checkClaudeClient());
     this.readStore =
       options.readStore ??
-      ((dir, readOptions) => readClaudeStore(dir, { ...readOptions, keychain }));
+      ((dir, readOptions) =>
+        readClaudeStore(dir, {
+          ...readOptions,
+          keychain,
+          ...(sameFolder(dir, this.configDir()) ? {} : { ownFolder: true }),
+        }));
     this.configDir = options.configDir ?? defaultClaudeConfigDir;
     this.now = options.now ?? Date.now;
     this.pasteCode = options.pasteCode ?? false;
     this.readAccess =
       options.access ??
-      (options.readStore || options.available ? async () => ({}) : () => readClaudeAccess());
+      (options.readStore || options.available
+        ? async () => ({})
+        : (folder) => readClaudeAccess(folder ? resolveSettingsIn(folder) : undefined));
   }
 
   /**
@@ -223,8 +244,8 @@ export class ClaudeAuthBackend implements AccountBackend {
    * or the person set one up for Claude Code. It comes ahead of a
    * subscription sign-in, as it does in the client.
    */
-  async access(): Promise<ClaudeAccess | undefined> {
-    return (await this.readAccess()).access;
+  async access(folder?: string): Promise<ClaudeAccess | undefined> {
+    return (await this.readAccess(folder)).access;
   }
 
   /**
@@ -277,7 +298,7 @@ export class ClaudeAuthBackend implements AccountBackend {
     // The access an organization or the person set up for Claude Code is
     // what the client signs in with: nothing to sign in to here, no browser,
     // on Connect and on the row's Try again alike.
-    const access = await this.access();
+    const access = await this.access(request.configDir);
     if (access) {
       request.bridge.notify({
         providerId: request.providerId,
@@ -287,7 +308,7 @@ export class ClaudeAuthBackend implements AccountBackend {
       });
       return;
     }
-    const dir = this.configDir();
+    const dir = this.folderOf(request);
     mkdirSync(dir, { recursive: true, mode: 0o700 });
     if (this.pasteCode) {
       await this.loginWithPastedCode(request, dir);
@@ -561,9 +582,10 @@ export class ClaudeAuthBackend implements AccountBackend {
    * logout` over it would sign them out of Claude Code.
    */
   async logout(account: AccountRef): Promise<LogoutOutcome> {
-    const login = await this.signOutMadeLogin(join(account.dir, MADE_LOGIN_FILE));
-    clearKeychainLock(this.configDir());
-    clearClaudeCredentialCache(this.configDir());
+    const folder = this.folderOf(account);
+    const login = await this.signOutMadeLogin(join(account.dir, MADE_LOGIN_FILE), folder);
+    clearKeychainLock(folder);
+    clearClaudeCredentialCache(folder);
     return { login };
   }
 
@@ -578,10 +600,10 @@ export class ClaudeAuthBackend implements AccountBackend {
    * session, since the client keeps the login in that session's Keychain
    * (docs/helper.md, "Removed").
    */
-  async signOutMadeLogin(file: string): Promise<MachineLoginOutcome> {
+  async signOutMadeLogin(file: string, folder?: string): Promise<MachineLoginOutcome> {
     const made = readMadeLogin(file);
     if (!made) return "kept";
-    const dir = this.configDir();
+    const dir = folder ?? this.configDir();
     return runExclusiveStoreTask(dir, async (): Promise<MachineLoginOutcome> => {
       // Gone already: signed out by hand, or by an earlier try.
       if ((await this.statusNow(dir))?.connected === false) return "signed-out";
@@ -604,12 +626,12 @@ export class ClaudeAuthBackend implements AccountBackend {
    * once and observe its store; no proactive refresh, command ladder or wait.
    * This keeps AccountBackend.renew as the one recovery seam for every provider.
    */
-  async renew(_account: AccountRef, reason: RenewReason): Promise<RenewalOutcome> {
+  async renew(account: AccountRef, reason: RenewReason): Promise<RenewalOutcome> {
     if (reason !== "vendor_rejected") return { outcome: "unsupported" };
     // The client runs the token command again itself after a refusal; the
     // app has nothing of its own to renew.
-    if (await this.access()) return { outcome: "unsupported" };
-    const dir = this.configDir();
+    if (await this.access(account.configDir)) return { outcome: "unsupported" };
+    const dir = this.folderOf(account);
     const claimed = await tryExclusiveStoreTask(dir, async (): Promise<RenewalOutcome> => {
       const options = { preferKeychain: true, bypassCache: true };
       const before = await this.readStore(dir, options);
@@ -635,15 +657,14 @@ export class ClaudeAuthBackend implements AccountBackend {
   }
 
   /**
-   * Health reads the default store, never a refreshing client status poll.
+   * Health reads the account's own folder (the default login's, unless it is bound), never a refreshing client status poll.
    * Its modification-date cache follows the live client's writes. Saved expiry
    * remains advisory; only an absent store is unsigned, unreadable is degraded.
    */
-  async health(_account: AccountRef): Promise<CredentialHealth> {
-    void _account;
+  async health(account: AccountRef): Promise<CredentialHealth> {
     const client = await this.client();
     const version = client.state === "missing" ? undefined : client.version;
-    const { access, gateway } = await this.readAccess();
+    const { access, gateway } = await this.readAccess(account.configDir);
     // A token command set up for Claude Code is what the client signs in
     // with, ahead of any subscription in the store: the store is not read,
     // and the access's digest is the login a refusal is recorded under. An
@@ -655,7 +676,10 @@ export class ClaudeAuthBackend implements AccountBackend {
           access: access.source,
           stamp: { login: `access:${access.digest}`, ...(version ? { client: version } : {}) },
         }
-      : { ...(await this.storeHealth(version)), ...(gateway ? { gateway } : {}) };
+      : {
+          ...(await this.storeHealth(version, this.folderOf(account))),
+          ...(gateway ? { gateway } : {}),
+        };
     // The client is a fact beside the credential (F14): a live login with
     // no client to run it is degraded with the sentence, never a sign-out,
     // and a sign-out stays a sign-out whatever the client's state.
@@ -668,8 +692,8 @@ export class ClaudeAuthBackend implements AccountBackend {
   }
 
   /** Health, identity and the real-refusal stamp from one silent read of the store. */
-  private async storeHealth(version: string | undefined): Promise<CredentialHealth> {
-    const read = await this.readStore(this.configDir());
+  private async storeHealth(version: string | undefined, dir: string): Promise<CredentialHealth> {
+    const read = await this.readStore(dir);
     const credential = this.credentialHealth(read);
     const stamp = { ...claudeCredentialStamp(read), ...(version ? { client: version } : {}) };
     return Object.keys(stamp).length > 0 ? { ...credential, stamp } : credential;
@@ -707,8 +731,21 @@ export class ClaudeAuthBackend implements AccountBackend {
     }
   }
 
-  binding(_account: AccountRef): AccountBinding {
-    return { via: "default-login" };
+  binding(account: AccountRef): AccountBinding {
+    return account.configDir
+      ? { via: "config-dir", configDir: account.configDir }
+      : { via: "default-login" };
+  }
+
+  /** The folder an account's client works in: its own, or the machine's default login. */
+  private folderOf(account: AccountRef): string {
+    return account.configDir ?? this.configDir();
+  }
+
+  private bindingForFolder(dir: string): AccountBinding {
+    return sameFolder(dir, this.configDir())
+      ? { via: "default-login" }
+      : { via: "config-dir", configDir: dir };
   }
 }
 

@@ -1,3 +1,5 @@
+import { folderKey } from "./claudeFolder";
+
 /**
  * One live-session count and one slot for client operations on the default
  * Claude store. Sessions renew themselves; an idle rejection may ask status
@@ -18,11 +20,14 @@ type LeaseState = {
 
 const leases = new Map<string, LeaseState>();
 
+// One lease per folder, however it is spelled: a link or a letter case must
+// not give one store two leases, which would let a renewal race a session.
 function stateFor(configDir: string): LeaseState {
-  let state = leases.get(configDir);
+  const key = folderKey(configDir);
+  let state = leases.get(key);
   if (!state) {
     state = { readers: 0, writer: false, waiting: [] };
-    leases.set(configDir, state);
+    leases.set(key, state);
   }
   return state;
 }
@@ -61,7 +66,7 @@ export async function acquireSessionLease(configDir: string): Promise<() => void
 
 /** Whether a live client session currently holds this account's store. */
 export function hasActiveSession(configDir: string): boolean {
-  return (leases.get(configDir)?.readers ?? 0) > 0;
+  return (leases.get(folderKey(configDir))?.readers ?? 0) > 0;
 }
 
 /**

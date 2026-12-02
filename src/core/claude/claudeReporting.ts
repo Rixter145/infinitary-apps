@@ -9,7 +9,7 @@ import type { ResolvedSettings } from "@anthropic-ai/claude-agent-sdk";
 import type { UsageReporting, UsageReportingRefusalReason } from "@shared/usage";
 import { loginPathCapture } from "../hostEnv";
 import { collectorFailureOf, computerRoots } from "../trustedRoots";
-import { type ResolveClaudeSettings, resolveSettings } from "./claudeAccess";
+import { type ResolveClaudeSettings, resolveSettings, resolveSettingsIn } from "./claudeAccess";
 import { type ClaudeReportForward, hasClaudeReporting } from "./claudeCostReports";
 
 /**
@@ -254,7 +254,10 @@ export async function readClaudeCompanyReporting(
   let fromSettings: ReturnType<typeof settingsKeys> = { keys: {} };
   try {
     fromSettings = settingsKeys(
-      await (options.resolve ?? resolveSettings)({ settingSources: ["user"] }),
+      await (
+        options.resolve ??
+        (launch.CLAUDE_CONFIG_DIR ? resolveSettingsIn(launch.CLAUDE_CONFIG_DIR) : resolveSettings)
+      )({ settingSources: ["user"] }),
     );
   } catch {
     // No settings keys; the environment's still count.

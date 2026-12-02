@@ -1214,3 +1214,56 @@ describe("claudeCredentialStamp", () => {
     ).toEqual({});
   });
 });
+
+// SCR-46 part 1: two folders of two accounts answer separately, each from its own files.
+describe("a folder an account carries", () => {
+  beforeEach(() => {
+    clearKeychainLock();
+    clearClaudeCredentialCache();
+  });
+
+  function accountFolder(email: string, token: string): string {
+    const dir = scratchDir("infinitary-claude-own-");
+    writeFileSync(join(dir, ".credentials.json"), credentialJson(token, 9e15));
+    writeFileSync(
+      join(dir, ".claude.json"),
+      JSON.stringify({ oauthAccount: { accountUuid: `uuid-${email}`, emailAddress: email } }),
+    );
+    return dir;
+  }
+
+  it("reads each folder's own login and email, never the other's", async () => {
+    const work = accountFolder("work@example.test", "tok-work");
+    const home = accountFolder("home@example.test", "tok-home");
+    const env = { HOME: scratchDir("infinitary-claude-own-home-"), USER: "kun" };
+    const [a, b] = await Promise.all([
+      readClaudeStore(work, { env, ownFolder: true }),
+      readClaudeStore(home, { env, ownFolder: true }),
+    ]);
+    expect(a).toMatchObject({
+      state: "present",
+      auth: { accessToken: "tok-work" },
+      identity: { label: "work@example.test" },
+    });
+    expect(b).toMatchObject({
+      state: "present",
+      auth: { accessToken: "tok-home" },
+      identity: { label: "home@example.test" },
+    });
+  });
+
+  it("never asks the Keychain for a folder of its own, whose login is its file", async () => {
+    const dir = scratchDir("infinitary-claude-own-");
+    const keychain = fakeKeychain({
+      find: { kind: "found", modifiedAt: "20261028213000Z", locked: false, account: "kun" },
+    });
+    const read = await readClaudeStore(dir, {
+      keychain,
+      env: { HOME: scratchDir("infinitary-claude-own-home-"), USER: "kun" },
+      ownFolder: true,
+    });
+    expect(read).toEqual({ state: "absent" });
+    expect(keychain.finds).toEqual([]);
+    expect(keychain.reads).toEqual([]);
+  });
+});

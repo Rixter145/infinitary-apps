@@ -7,6 +7,7 @@ import { withoutAwsEnvironment } from "@shared/awsEnvironment";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeClientOutdatedText } from "@shared/claudeClient";
 import { settingFrom } from "@shared/envSettings";
 import { returnsToLoopback } from "@shared/signIns";
+import type { AccountBinding } from "../accounts/accountBackend";
 import { hostEnv, loginPathCapture } from "../hostEnv";
 import { hostPlatform, hostPlatformProfile } from "../platform";
 
@@ -404,15 +405,22 @@ export const INFINITARY_ENTRYPOINT = "infinitary";
  * and nothing ambient, on the host search path (`hostEnv.ts`) so every
  * shell the client runs for a crewmate sees what the person installed.
  * Setting the variable even to ~/.claude would suffix the service name and
- * miss the everyday login (docs/claude-client.md).
+ * miss the everyday login (docs/claude-client.md), so it is set only for an
+ * account bound to its own folder (`binding`).
  */
-export function claudeEnvFor(base: NodeJS.ProcessEnv = hostEnv()): NodeJS.ProcessEnv {
+export function claudeEnvFor(
+  base: NodeJS.ProcessEnv = hostEnv(),
+  binding?: AccountBinding,
+): NodeJS.ProcessEnv {
   const env = withoutAwsEnvironment(base);
   // Identify our own app, never an inherited SDK or first-party client.
   // Claude Code issue 97074's workaround requires an explicit overwrite.
   env.CLAUDE_CODE_ENTRYPOINT = INFINITARY_ENTRYPOINT;
-  // CD-1=B: the vendor's own default login, never a per-account store.
-  delete env.CLAUDE_CONFIG_DIR;
+  // CD-1=B: the default login never sets the variable. An account that
+  // carries its own folder is the one case that does, and its folder is the
+  // only value ever put there.
+  if (binding?.via === "config-dir") env.CLAUDE_CONFIG_DIR = binding.configDir;
+  else delete env.CLAUDE_CONFIG_DIR;
   // Ambient credentials would silently serve a key the user never connected
   // here. The machine login, and a token command an organization or the
   // person set up for Claude Code with the address it is sent to
@@ -442,6 +450,8 @@ export type RunClaude = (
     paste?: Promise<string>;
     /** Laid over the client's environment for this run alone. */
     env?: NodeJS.ProcessEnv;
+    /** The account's binding: a folder-bound account runs with its own config folder. */
+    binding?: AccountBinding;
   },
 ) => Promise<ClaudeRunResult>;
 
@@ -461,7 +471,8 @@ export const NO_BROWSER = "/usr/bin/true";
  * so no PTY is needed on the happy path.
  */
 export const runClaude: RunClaude = (args, configDir, options = {}) => {
-  // Lease identity for callers; production spawn leaves CLAUDE_CONFIG_DIR unset.
+  // The folder is the caller's lease identity; only a bound account puts it
+  // in the client's environment (`claudeEnvFor`).
   void configDir;
   const executable = resolveClaudeExecutable();
   if (!executable) {
@@ -470,7 +481,7 @@ export const runClaude: RunClaude = (args, configDir, options = {}) => {
   return new Promise<ClaudeRunResult>((resolve, reject) => {
     const child = spawn(executable, args, {
       stdio: ["pipe", "pipe", "pipe"],
-      env: withoutAwsEnvironment({ ...claudeEnvFor(), ...options.env }),
+      env: withoutAwsEnvironment({ ...claudeEnvFor(hostEnv(), options.binding), ...options.env }),
     });
     let stdout = "";
     let stderr = "";

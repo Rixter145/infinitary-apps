@@ -98,8 +98,9 @@ export type HomeQuota = {
 };
 
 /**
- * The machine's default Claude config root when this account is Claude,
- * or nothing. Locations only - never a credential. CD-1=B: not the vault
+ * The Claude config folder this account reads: its own when it carries one,
+ * else the machine's default config root; nothing for an account that is not
+ * Claude. Locations only - never a credential. CD-1=B: not the vault
  * account directory, which is bookkeeping only.
  */
 export function claudeStoreDirOf(vault: AccountVault, accountId: string): string | undefined {
@@ -107,7 +108,7 @@ export function claudeStoreDirOf(vault: AccountVault, accountId: string): string
   if (!account || quotaEntryForPiProvider(account.providerId)?.quotaId !== "claude") {
     return undefined;
   }
-  return defaultClaudeConfigDir();
+  return vault.claudeConfigDirOf(accountId) ?? defaultClaudeConfigDir();
 }
 
 export function startHomeQuota(options: {
@@ -170,6 +171,7 @@ export function startHomeQuota(options: {
       const read = await readClaudeStore(claudeDir, {
         keychain: host.keychain,
         allowPrompt: resolve?.allowPrompt,
+        ...(vault.claudeConfigDirOf(accountId) ? { ownFolder: true } : {}),
       });
       vault.noteCredentialRead(
         accountId,
