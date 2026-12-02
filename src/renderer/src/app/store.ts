@@ -695,3 +695,5 @@ export const useShellStore = create<ShellState>()((set, get) => ({
 useShellStore.subscribe((state, previous) =>
   mirrorCardAnswers(state.cardAnswers, previous.cardAnswers),
 );
+// DIAGNOSTIC ONLY (tmp branch): the journey reads the shell store.
+(globalThis as Record<string, unknown>).__infShellStore = useShellStore;
