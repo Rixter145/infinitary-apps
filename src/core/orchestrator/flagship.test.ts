@@ -20,6 +20,7 @@ type FakeAccount = {
   /** Simulates a non-Pi store (the Claude backend, phase 7). */
   via?: string;
   keepGoingOnCredits?: boolean;
+  crewMayUse?: boolean;
 };
 
 const baseRuntime = { kind: "base" } as unknown as ModelRuntime;
@@ -480,6 +481,15 @@ describe("a Claude account seats the Firstmate on the machine's login (W1 S12)",
     expect(
       flagshipOver([claude({ withheld: "client_missing" })]).flagship.isEligible("acct_claude"),
     ).toBe(false);
+  });
+
+  it("seats an account on its own folder, but derives only one the crew may use", () => {
+    const folder = (id: string, crewMayUse: boolean): FakeAccount =>
+      claude({ id, label: id, via: "config-dir", crewMayUse });
+    const { flagship } = flagshipOver([folder("acct_closed", false), folder("acct_open", true)]);
+
+    expect(flagship.isEligible("acct_closed")).toBe(true);
+    expect(flagship.deriveForProvider("anthropic-claude")).toBe("acct_open");
   });
 
   it("binds the Claude seat on its login, never reaching for a runtime", async () => {

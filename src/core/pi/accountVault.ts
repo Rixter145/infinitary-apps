@@ -10,7 +10,7 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
-import type { AccountView, CredentialKind } from "@shared/accounts";
+import type { AccountView } from "@shared/accounts";
 import {
   CUT_OFF_CLASSES,
   type CutOff,
@@ -30,6 +30,7 @@ import type {
   CustomFileDefinition,
   CustomHomeDefinition,
 } from "@shared/customApiFile";
+import * as m from "@shared/i18n/messages.generated";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
 import type { BackendId } from "@shared/providers";
 import {
@@ -61,11 +62,25 @@ import {
   type RenewReason,
   servesModels,
 } from "../accounts/credentialHealth";
-import { folderOfRow, resolvedFolder } from "../claude/claudeFolder";
+import { folderKey, folderOfRow, resolvedFolder } from "../claude/claudeFolder";
 import type { AppPaths } from "../paths";
+import type {
+  AccountCutOff,
+  AccountRecord,
+  AccountVaultOptions,
+  HoldSeen,
+} from "./accountVaultTypes";
+import {
+  type ClaudeFolderChoice,
+  ClaudeFolders,
+  type FoundClaudeFolder,
+  readClaudeFoldersFile,
+  splitAddedClaudeAccounts,
+  writeClaudeFoldersFile,
+} from "./claudeFolderAccounts";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { MachineLogins } from "./machineLogins";
-import { type ModelHold, ModelHoldBook } from "./modelHolds";
+import { ModelHoldBook } from "./modelHolds";
 import { modelLookup } from "./modelRuntime";
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
 import type { AuthInteractionBridge, ResolvedProviderAuth } from "./piAuth";
@@ -105,96 +120,12 @@ const REGISTRY_VERSION = 1;
  */
 const STATUS_TTL_MS = 30_000;
 
-export type AccountRecord = {
-  id: string;
-  providerId: string;
-  kind: CredentialKind;
-  label: string;
-  enabled: boolean;
-  createdAt: number;
-  lastConnectedAt?: number;
-  /** Round-robin cursor for selection among unknown-quota accounts. */
-  lastSelectedAt?: number;
-  /**
-   * The login its store last named (`CredentialStamp.login`), for a backend
-   * that can say: a different one later is a changed login (`onLoginChange`).
-   */
-  login?: string;
-  /** A Claude row's config folder: absolute when adopted, else relative to its vault folder. */
-  configFolder?: string;
-  /**
-   * A typed cut-off standing on this account (`noteCutOff`). Absent on a row
-   * written before it existed, which is simply no cut-off.
-   */
-  cutOff?: AccountCutOff;
-  /** One model's spent allowances (`./modelHolds`); absent is none, as on an older row. */
-  modelHolds?: Record<string, ModelHold>;
-  /**
-   * Keep going on credits (docs/quota.md): once the allowance is spent, the
-   * account keeps serving on its provider's credits. Absent is off, as on a
-   * row written before it existed.
-   */
-  keepGoingOnCredits?: boolean;
-  /**
-   * Use saved resets on their own (docs/quota.md "Saved resets on their
-   * own"): with work waiting on the account's spent Codex allowance,
-   * Infinitary may use one of its saved resets without a click. Absent is
-   * off, as on a row written before it existed.
-   */
-  useSavedResets?: boolean;
-  /**
-   * The captain tried a spent allowance anyway (`tryPastSpent`): the
-   * account goes by its provider's answers, not its allowance reading,
-   * until the provider refuses it again or the store names another login.
-   * The client can answer on a login the store does not name, such as a
-   * token its launcher passes, and only the provider sees that one.
-   */
-  goesByAnswers?: boolean;
-  /**
-   * The attempt to use one of the account's saved Codex resets that Codex
-   * has not answered clearly yet (docs/codex-client.md): its key is sent
-   * again on the next try, so a lost answer never uses a second reset.
-   */
-  savedResetAttempt?: { key: string; creditId?: string };
-};
-
-/**
- * A cut-off recorded on an account (the cut-off contract, docs/quota.md
- * "Typed cut-offs"): the class a session observed, when, and the stamp -
- * the login and client it was seen under - so it clears only when a fact
- * changes, never on a timer:
- *
- * - `no_headroom` at `resetsAt`;
- * - `signed_out` when the store's credential is written again (a new
- *   sign-in; a dead login cannot renew itself), names another login, or the
- *   provider accepts that same login again (`noteAccepted`: a good allowance
- *   reading, a turn that succeeded, or the row's Sign in);
- * - `refused` when the store names another login, the client's version
- *   changes, or the captain says "Try Claude again" (`tryAgain`). A live
- *   credential renews itself routinely, so a rewrite alone is not a changed
- *   login for a refusal.
- *
- * A stamp part the note could not see is adopted from the next read that
- * does, never counted as a change.
- */
-export type AccountCutOff = {
-  class: CutOffClass;
-  /** When it was observed, epoch ms. */
-  since: number;
-  /** When a spent allowance returns, epoch ms (`no_headroom` only). */
-  resetsAt?: number;
-  /**
-   * The lowest percent left the sensor read since a spent allowance was
-   * observed (`noteCutOff`, then `noteReading`): a later reading that shows
-   * more ends the hold early, as after a top-up or a reset the vendor gave
-   * back before the one it named.
-   */
-  leftPercent?: number;
-  stamp: CredentialStamp;
-};
-
-/** What the sensor showed when a spent allowance was held (`noteCutOff`). */
-export type HoldSeen = { leftPercent?: number; creditsLeft?: number };
+export type {
+  AccountCutOff,
+  AccountRecord,
+  AccountVaultOptions,
+  HoldSeen,
+} from "./accountVaultTypes";
 
 type Registry = {
   version: number;
@@ -204,45 +135,6 @@ type Registry = {
 };
 
 export type { AccountBinding, AccountStatus };
-
-export type AccountVaultOptions = {
-  /** The Pi backend, named because in-process Pi has extra reach (runtimes). */
-  pi?: PiAccountBackend;
-  /** Every other registered backend. Pi alone is the phases 1-6 shape. */
-  backends?: AccountBackend[];
-  /**
-   * The models a non-Pi account serves. Pi accounts report their own
-   * availability from their runtime; Claude has no in-process catalog, so
-   * its models come from the account's last successful catalog read, else
-   * its module's shipped list (docs/model-lists.md). Each carries the name
-   * that list gives it, which the Models board shows until the quota
-   * catalog names it.
-   */
-  modelsForAccount?: (account: {
-    accountId: string;
-    providerId: string;
-  }) => { provider: string; id: string; name?: string }[];
-  /**
-   * The account's own model list, when a successful read of it is in hand:
-   * a Pi account then serves only the catalog ids it names. Undefined means
-   * no filter - the Pi catalog as it is (docs/model-lists.md).
-   */
-  piModelFilter?: (accountId: string) => ReadonlySet<string> | undefined;
-  /** The clock a cut-off is stamped and cleared by; production is `Date.now`. */
-  now?: () => number;
-  /**
-   * Called before a sign-in or sign-out rewrites an account's store: the
-   * Firstmate's seat stays off that account, and lets go of a client that
-   * holds its store, until the returned release (W1 S9).
-   */
-  holdSeat?: (accountId: string) => Promise<() => void>;
-  /**
-   * Signs the Codex CLI out of an account's Codex home before the account
-   * is removed (docs/codex-client.md); best effort, since removing the
-   * folder is the guarantee.
-   */
-  signOutCodex?: (home: string) => Promise<void>;
-};
 
 export class AccountVault {
   private registry: Registry;
@@ -279,6 +171,13 @@ export class AccountVault {
   private readonly sweeping = new Set<Promise<void>>();
   /** The sign-in running now for each provider that keeps one login. */
   private readonly machineLogins = new MachineLogins();
+  private readonly claudeFolders = new ClaudeFolders({
+    options: () => this.options.claudeFolders,
+    claudeAccounts: () => this.list(CLAUDE_PROVIDER_ID),
+    refFor: (account) => this.refFor(account),
+    status: (accountId) => this.status(accountId),
+    backend: () => this.backends.get("claude"),
+  });
   /** The registry file is there but could not be read (`mayHoldAccounts`). */
   private registryUnread = false;
   /** Each connection's checks a connection file edit asked for, in order. */
@@ -372,6 +271,10 @@ export class AccountVault {
           enabled: account.enabled,
           connected: status.connected,
           pinned: this.registry.pins[account.providerId] === account.id,
+          ...(backendForProvider(account.providerId) === "claude" && this.claudeFoldersOffered()
+            ? { crewMayUse: account.crewMayUse !== false }
+            : {}),
+          ...(account.configFolder ? { folder: this.refFor(account).configDir } : {}),
           ...(account.keepGoingOnCredits === true ? { keepGoingOnCredits: true } : {}),
           ...(account.useSavedResets === true ? { useSavedResets: true } : {}),
           createdAt: account.createdAt,
@@ -405,44 +308,66 @@ export class AccountVault {
     providerId: string,
     type: "oauth" | "api_key",
     bridge: AuthInteractionBridge,
-    options: { enterpriseHost?: string } = {},
+    options: { enterpriseHost?: string; claudeFolder?: ClaudeFolderChoice } = {},
   ): Promise<AccountRecord> {
     if (!isOfferedProvider(providerId)) {
       throw new Error("This provider is not available to connect.");
     }
+    const claudeFolders = providerId === CLAUDE_PROVIDER_ID && this.claudeFoldersOffered();
+    if (!claudeFolders && options.claudeFolder)
+      throw new Error(m.accountsFolderOneLogin({ here: m.placeThisComputer() }));
+    // The first Claude account is the default login; each one after it takes a folder.
+    const another = claudeFolders && this.list(providerId).length > 0;
+    if (another && !options.claudeFolder) throw new Error(m.accountsFolderChoose());
     const enterpriseHost =
       options.enterpriseHost === undefined
         ? undefined
         : githubEnterpriseHost(options.enterpriseHost);
     if (options.enterpriseHost !== undefined && !enterpriseHost)
       throw new Error(CODE_STEP_WORDS.badEnterprise);
-    this.machineLogins.refuseSecond(providerId, this.list(providerId).length);
+    if (!claudeFolders) this.machineLogins.refuseSecond(providerId, this.list(providerId).length);
+    const id = `acct_${randomBytes(4).toString("hex")}`;
+    const dir = this.storeDir(providerId, id);
+    const folder =
+      another && options.claudeFolder
+        ? this.claudeFolders.plan(options.claudeFolder, dir)
+        : undefined;
+    // A folder takes the client's own sign-in, whatever was asked.
+    const method = folder ? "oauth" : type;
     // Set before any await, so a second click cannot start another login
     // while this one still holds the client. The button's own busy flag
     // lives in the mounted tab and does not survive leaving it.
-    const releaseLogin = this.machineLogins.claim(providerId);
+    const releaseLogin = this.machineLogins.claim(providerId, folder?.claimKey);
     let backend: AccountBackend | undefined;
-    let id: string | undefined;
     try {
-      backend = this.requireBackend(providerId);
-      id = `acct_${randomBytes(4).toString("hex")}`;
-      const dir = this.storeDir(providerId, id);
+      const owner = this.requireBackend(providerId);
+      backend = owner;
       mkdirSync(dir, { recursive: true, mode: 0o700 });
-      const ref: AccountRef = { providerId, accountId: id, dir };
-      await backend.login({
-        ...ref,
-        type,
-        bridge,
-        ...(enterpriseHost ? { enterpriseHost } : {}),
-      });
+      const ref: AccountRef = {
+        providerId,
+        accountId: id,
+        dir,
+        ...(folder ? { configDir: folder.configDir } : {}),
+      };
+      const login = () =>
+        owner.login({
+          ...ref,
+          type: method,
+          bridge,
+          ...(enterpriseHost ? { enterpriseHost } : {}),
+        });
+      if (folder) await folder.signIn(owner, ref, login);
+      else await login();
+      const label = await this.suggestedLabel(providerId, owner, ref);
       const record: AccountRecord = {
         id,
         providerId,
-        kind: type === "oauth" ? "subscription_oauth" : "api_key",
-        label: await this.suggestedLabel(providerId, backend, ref),
+        kind: method === "oauth" ? "subscription_oauth" : "api_key",
+        label,
         enabled: true,
         createdAt: Date.now(),
         lastConnectedAt: Date.now(),
+        ...(folder ? await folder.accept(this.lastHealth.get(id)) : {}),
       };
       this.registry.accounts.push(record);
       this.saveRegistry();
@@ -452,15 +377,18 @@ export class AccountVault {
       // aborted login rejects while its runtime creation is still running,
       // and that work re-creates the store dir after a lone immediate
       // sweep - the orphan-store leak (fm3000-devmode-auth-message-s1).
-      if (backend && id) {
-        const accountId = id;
+      if (backend) {
         const owner = backend;
         const sweep = () => {
-          owner.forget?.(accountId);
-          this.removeStoreDir(providerId, accountId);
+          owner.forget?.(id);
+          this.lastHealth.delete(id);
+          this.lastStatus.delete(id);
+          // Deletes only what this call made: the store folder, which holds a
+          // made Claude folder; an adopted folder lies elsewhere.
+          this.removeStoreDir(providerId, id);
         };
         sweep();
-        const settled = owner.settled?.(accountId);
+        const settled = owner.settled?.(id);
         if (settled) {
           const swept = settled.then(sweep, sweep);
           this.sweeping.add(swept);
@@ -696,7 +624,10 @@ export class AccountVault {
     const type = account.kind === "api_key" ? "api_key" : "oauth";
     // Sign in runs the vendor's own login over the one it holds, so a
     // second press while the first is open would start a second login.
-    const releaseLogin = this.machineLogins.claim(account.providerId);
+    const releaseLogin = this.machineLogins.claim(
+      account.providerId,
+      this.refFor(account).configDir && folderKey(this.refFor(account).configDir as string),
+    );
     let release: (() => void) | undefined;
     try {
       // The seat is released once the fresh read is in, so its next turn
@@ -749,6 +680,24 @@ export class AccountVault {
   async remove(accountId: string): Promise<LogoutOutcome | undefined> {
     const account = this.requireAccount(accountId);
     const backend = this.requireBackend(account.providerId);
+    // A sign-in still running in the account's own folder would write a login
+    // back into it after the removal deleted it.
+    const folder = this.refFor(account).configDir;
+    const releaseFolder = folder
+      ? this.machineLogins.claim(account.providerId, folderKey(folder))
+      : undefined;
+    try {
+      return await this.removeAccount(account, backend);
+    } finally {
+      releaseFolder?.();
+    }
+  }
+
+  private async removeAccount(
+    account: AccountRecord,
+    backend: AccountBackend,
+  ): Promise<LogoutOutcome | undefined> {
+    const accountId = account.id;
     const release = await this.options.holdSeat?.(accountId);
     let outcome: LogoutOutcome | undefined;
     try {
@@ -773,6 +722,37 @@ export class AccountVault {
     }
     this.saveRegistry();
     return outcome;
+  }
+
+  /** Whether this computer may hold more than one Claude account (`claudeFoldersOffered`). */
+  claudeFoldersOffered(): boolean {
+    return this.claudeFolders.offered();
+  }
+
+  /** Signed-in Claude folders that could be added (`ClaudeFolders.found`). */
+  foundClaudeFolders(): Promise<FoundClaudeFolder[]> {
+    return this.claudeFolders.found();
+  }
+
+  /** Whether crew work may use the account; true unless it was switched off. */
+  crewMayUse(accountId: string): boolean {
+    return this.get(accountId)?.crewMayUse !== false;
+  }
+
+  /**
+   * Switches an account on or off for crew work. Only Claude accounts have
+   * the switch; switching one off also ends its "prefer for crew work" pin.
+   */
+  setCrewMayUse(accountId: string, on: boolean): void {
+    const account = this.requireAccount(accountId);
+    if (backendForProvider(account.providerId) !== "claude")
+      throw new Error(m.accountsFolderOnlyClaude());
+    const row = this.requireRegistryAccount(accountId);
+    if (on) delete row.crewMayUse;
+    else row.crewMayUse = false;
+    if (!on && this.registry.pins[row.providerId] === accountId)
+      delete this.registry.pins[row.providerId];
+    this.saveRegistry();
   }
 
   /**
@@ -1505,6 +1485,7 @@ export class AccountVault {
       if (account.providerId !== providerId) {
         throw new Error("The pinned account must belong to the provider.");
       }
+      if (account.crewMayUse === false) throw new Error(m.accountsFolderPreferNeedsCrew());
       this.registry.pins[providerId] = accountId;
     }
     this.saveRegistry();
@@ -1657,6 +1638,11 @@ export class AccountVault {
     };
   }
 
+  /** Whether any Claude account carries a folder of its own. */
+  hasClaudeFolderAccounts(): boolean {
+    return this.registry.accounts.some((account) => account.configFolder !== undefined);
+  }
+
   /** The resolved config folder a Claude account carries; none for the default login. */
   claudeConfigDirOf(accountId: string): string | undefined {
     const account = this.registry.accounts.find((entry) => entry.id === accountId);
@@ -1737,6 +1723,17 @@ export class AccountVault {
 
   private loadRegistry(): Registry {
     this.registryUnread = false;
+    const registry = this.readRegistryFile();
+    const { added, unread } = readClaudeFoldersFile(this.paths.accountsDir);
+    if (unread) this.registryUnread = true;
+    if (!added) return registry;
+    // The added accounts' own file is the one writer of their rows and pin.
+    registry.accounts.push(...added.accounts.map(withReadableCutOff));
+    if (added.pin) registry.pins[CLAUDE_PROVIDER_ID] = added.pin;
+    return registry;
+  }
+
+  private readRegistryFile(): Registry {
     try {
       const raw = JSON.parse(readFileSync(this.registryPath(), "utf8")) as Partial<Registry>;
       if (raw && typeof raw === "object" && Array.isArray(raw.accounts)) {
@@ -1758,10 +1755,10 @@ export class AccountVault {
 
   private saveRegistry(): void {
     this.registryUnread = false;
-    writeFileSync(this.registryPath(), `${JSON.stringify(this.registry, null, 2)}\n`, {
-      mode: 0o600,
-    });
+    const { own, added } = splitAddedClaudeAccounts(this.registry);
+    writeFileSync(this.registryPath(), `${JSON.stringify(own, null, 2)}\n`, { mode: 0o600 });
     chmodSync(this.registryPath(), 0o600);
+    writeClaudeFoldersFile(this.paths.accountsDir, added);
   }
 }
 

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "claude-accounts-windows",
+      "kind": "feature",
+      "title": "Add more Claude accounts on Windows",
+      "body": "On Windows, Settings → Intelligence now adds more Claude accounts. Choose Claude under Add account, then pick a Claude folder that is already signed in on your computer, or sign in another account. Each added account has a Crew may use switch, off until you turn it on. When a task runs out on one account, it moves to another account the crew may use, if one has allowance left, and keeps its conversation. Adding or removing an account never changes your Claude Code sign-in.",
+      "area": "subscriptions",
+      "noPicture": "The add-account choice and the Crew may use switch need a signed-in Claude folder on a Windows computer, which a captured picture cannot use.",
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

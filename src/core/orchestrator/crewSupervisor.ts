@@ -768,6 +768,10 @@ export class CrewSupervisor {
       answerOwed: (id) => this.cards.answerOwed(id),
       dispatchQueuedTask: (taskId) => this.starts.dispatchQueuedTask(taskId),
       ...(serveability ? { serveability } : {}),
+      spareAccount: {
+        has: (taskId) => this.sessions.hasSpareAccount(taskId),
+        move: (taskId) => this.sessions.leaveSpentAccount(taskId),
+      },
       placedAccount: (deviceId, taskId) => options.machines?.accountOf(deviceId, taskId),
       outOfReach: (taskId) => this.facts.outOfReach(taskId),
       waitsForUpdate: (taskId) => this.updates.waitsForUpdateThere(taskId),

@@ -45,7 +45,7 @@ Only a `config-dir` binding sets it, to that account's own folder.
 
 ## One folder per account
 
-A Claude row in `registry.json` may carry a folder.
+A Claude account's row may carry a folder (an added account's row is saved in `claude-folders.json`, "Several accounts").
 It is absolute when the person's own folder was adopted and relative to the account's vault folder when Infinitary made it.
 `src/core/claude/claudeFolder.ts` resolves it to one canonical form (links resolved, one letter case on Windows), and `folderKey` keys every store lease, so two spellings of a folder share one lease.
 `AccountRef.configDir` carries the resolved folder; `AccountBinding` gains `{via: "config-dir"; configDir}`.
@@ -221,6 +221,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     Known-path copies remain immediate; attachment, explicit refresh and retirement wait for discovery, so a new task never walks all Claude project folders on the main thread.
     Beside it, `<id>.served.jsonl` stamps the contract (version, prompt, instructions, tools shas) and each prompt's acknowledged uuids (`docs/provenance-capture.md`).
     A resume reads the client's own transcript; an id it has none for (a crash before the first turn, or the client's 30-day sweep) starts fresh under a new id, and the app's copy of the old session stays.
+    With accounts on several folders, the app's copy first goes into the folder the session opens in ("Several accounts").
     A crewmate's session that opens under another id than the one it was asked to resume, with no renewal to say why, is carried as one that could not be reopened (`CrewSessions.openCrewmate`).
     The Settings purge removes that copy with the rest of the first mate's transcripts (`docs/task-retention.md`); the client's own file is not the app's to delete.
   - **Not the SDK's session store.**
@@ -345,6 +346,30 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A cancel and a 401 or 403 refusal on that client are the session contract's question cases below, and `decisionKindClassifier.test.ts` owns how a cut-off reaches the account.
   The same file runs `pnpm score:kinds --provider anthropic-claude` on that boxed client.
   The session contract's shared suite (`tests/helpers/sessionContract.ts`) runs the question's cases on Claude twice, scripted (`claudeSession.contract.test.ts`) and on the same boxed client (`claudeSession.contract.integration.test.ts`), and on real Pi against the same stub API (`pi/piSession.contract.test.ts`), with identical assertions.
+
+## Several accounts
+
+Windows (`claudeFoldersOffered`, or `INFINITARY_CLAUDE_FOLDERS=1` for a journey on another system) lets the person add Claude accounts beyond the default login.
+The first Claude account always stays on the default login; each added one is bound to its own config folder.
+Accounts are added in the app's own Settings alone: a computer that runs work for another keeps its one login (`startComputerAccounts` offers no folders), since the home's sign-ins there have no folder to pick.
+It is added the way every provider's account is (`AccountVault.add`) and lives in the same list, quota, routing and moves; `ClaudeFolders.plan` (`claudeFolderAccounts.ts`) holds only what is special about the folder.
+The picker (`ClaudeFolderChoice`) lists the signed-in `.claude-*` folders in the home folder and the one `CLAUDE_CONFIG_DIR` names (`foundClaudeFolders`), or makes a folder and signs in there.
+`refuseFolder` turns away a relative path, a network share, the default folder, a connected one and any folder nested in either, and each sign-in is guarded per folder.
+Adding never changes the default login: its email must read the same after the add.
+A folder the person had is adopted, and removing the account only unbinds it; a folder Infinitary made lives in the account's vault folder and goes with the account.
+Added accounts persist in `claude-folders.json` beside `registry.json`, so an older build that rewrites `registry.json` does not drop them.
+
+Each Claude account carries `crewMayUse`, false for an added account until the person turns on "Crew may use" in its menu (`setCrewMayUse`); the default login keeps the old behavior.
+`accountRouter` and the first mate's flagship choice skip an account whose `crewMayUse` is false; a pick the person makes for the first mate by name still works.
+A task that moves to another account's folder carries its conversation.
+A crewmate's task on this computer whose Claude account runs out moves once its turn ends, while another Claude account the crew may use has allowance for its model (`AccountSelector.hasSpare`, `CrewSessions.leaveSpentAccount`).
+The idle ladder lets its conversation go, binds the task to that account, says so on its feed and delivers what its lane kept; a turn with nothing kept to send again still reports its failure.
+With no such account the task waits where it is (`docs/inbox.md`, "A lane on a withheld account").
+An account whose own folder is signing in cannot be removed until that sign-in ends (`AccountVault.remove`).
+Once any account has its own folder, a resume puts the app's transcript copy into the opening folder's `projects/<encoded working folder>` before it asks whether the client has the conversation (`ClaudeTranscriptLookup.carry`).
+There it replaces only a transcript that is a strict prefix of the copy, one left behind when the conversation moved on elsewhere, and leaves any other as it is (`restoreClaudeTranscript`).
+A copy that fails is noted in the session's log, and the session takes the restart under a new id, which a crewmate's task shows on its feed.
+Tests: `accountVault.claudeFolders.test.ts`, `claudeTranscript.restore.test.ts`, `claudeFolder.test.ts`, `signIns.claude.test.ts` and the router tests.
 
 ## App-owned automatic compaction
 

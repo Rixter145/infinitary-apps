@@ -1,5 +1,5 @@
 ---
-source: 06ba66629c286e00
+source: c510680ed469c7c8
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
@@ -27,6 +27,12 @@ Para mudá-lo depois, abra o menu da conta e escolha **Renomear**.
 Uma conta do Claude é diferente.
 Ela segue o login do Claude Code no seu computador, então a linha dela mostra quem estiver com login feito ali no momento.
 Ela não tem **Renomear**, e se você trocar o login do Claude Code, a linha acompanha.
+
+No Windows, você pode adicionar mais contas do Claude.
+Em **Adicionar conta**, escolha Claude e depois uma pasta do Claude em que você já entrou neste computador, ou entre aqui com outra conta.
+Cada conta adicionada mostra seu próprio e-mail, e o menu dela tem **A tripulação pode usar**, desligado até você ligar.
+Quando uma tarefa fica sem cota em uma conta, ela passa só entre as contas com **A tripulação pode usar** ligado e mantém a conversa.
+Adicionar ou remover uma conta nunca altera nem encerra seu login do Claude Code.
 
 ## Seu plano do Google AI pelo Antigravity {#your-google-ai-plan-through-antigravity}
 

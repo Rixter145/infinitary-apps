@@ -18,6 +18,7 @@ import {
   AuthAside,
   AuthMethodChoice,
   asksFirst,
+  ClaudeFolderChoice,
   CodeExpired,
   connectMethods,
   ProviderChips,
@@ -309,11 +310,29 @@ export function accountSettingItems(
     onTogglePin: () => void;
     onStartRename: () => void;
     onSetEnabled: (enabled: boolean) => void;
+    /** Turns "Crew may use" (docs/claude-client.md, "Several accounts"); absent where there is none. */
+    onSetCrew?: (on: boolean) => void;
   },
   off?: string,
-): { prefer: RowMenuItem; paused: RowMenuItem; rename: RowMenuItem | null } {
+): {
+  prefer: RowMenuItem;
+  paused: RowMenuItem;
+  rename: RowMenuItem | null;
+  crew: RowMenuItem | null;
+} {
   const dim = off ? { detail: off, disabled: true } : {};
+  const crewOff = account.crewMayUse === false;
   return {
+    crew:
+      account.crewMayUse !== undefined && on.onSetCrew
+        ? {
+            id: "crew",
+            label: m.settingsSubscriptionsMenuCrew(),
+            checked: account.crewMayUse,
+            onSelect: () => on.onSetCrew?.(!account.crewMayUse),
+            ...dim,
+          }
+        : null,
     prefer: {
       id: "prefer",
       label: m.settingsSubscriptionsMenuPrefer(),
@@ -324,6 +343,8 @@ export function accountSettingItems(
         </span>
       ),
       onSelect: on.onTogglePin,
+      // A crew switch that is off leaves nothing to prefer.
+      ...(crewOff ? { detail: m.accountsFolderPreferNeedsCrew(), disabled: true } : {}),
       ...dim,
     },
     paused: {
@@ -380,6 +401,7 @@ export function AccountRow({
   onUseSavedReset,
   onUseSavedResets,
   onSetEnabled,
+  onSetCrew,
   onDisconnect,
   onSignIn,
   onRetry,
@@ -408,6 +430,8 @@ export function AccountRow({
   /** Turns its Use saved resets on their own switch (docs/quota.md); absent where the row offers none. */
   onUseSavedResets?: () => void;
   onSetEnabled: (enabled: boolean) => void;
+  /** Turns its Crew may use switch; absent where the row has none. */
+  onSetCrew?: (on: boolean) => void;
   onDisconnect: () => void;
   onSignIn: () => void;
   /**
@@ -449,11 +473,17 @@ export function AccountRow({
         : undefined;
   const repeatedFit = useOverflowTitle(repeated);
 
-  const own = accountSettingItems(account, { onTogglePin, onStartRename, onSetEnabled });
+  const own = accountSettingItems(account, {
+    onTogglePin,
+    onStartRename,
+    onSetEnabled,
+    ...(onSetCrew ? { onSetCrew } : {}),
+  });
   const items: RowMenuItem[] =
     menu ??
     accountMenu(
       [
+        own.crew,
         own.prefer,
         onKeepGoing ? keepGoingItem(account, quotaRow, onKeepGoing) : null,
         onUseSavedResets ? autoResetsItem(account, onUseSavedResets) : null,
@@ -821,9 +851,27 @@ export function SubscriptionsTab() {
   // A provider that signs in either way asks which first (the same choice
   // the first-launch gate offers); one way goes at once.
   const [methodChoice, setMethodChoice] = useState<ProviderView | null>(null);
+  // Another Claude account where several can be added: the folders already
+  // signed in here, or a new sign-in.
+  const [folderChoice, setFolderChoice] = useState<{
+    provider: ProviderView;
+    folders: { folder: string; identity?: string; plan?: string }[];
+  } | null>(null);
   const addAccount = (provider: ProviderView) => {
     const methods = connectMethods(provider);
     setSignInEnded(null);
+    if (
+      provider.id === CLAUDE_PROVIDER_ID &&
+      accounts.some(
+        (account) => account.providerId === provider.id && account.crewMayUse !== undefined,
+      )
+    ) {
+      void window.infinitary.accounts
+        .claudeFolders()
+        .then((folders) => setFolderChoice({ provider, folders }))
+        .catch((caught) => ended({ foot: provider.id }, provider.id, caught));
+      return;
+    }
     if (asksFirst(provider)) {
       setMethodChoice(provider);
       return;
@@ -847,8 +895,14 @@ export function SubscriptionsTab() {
     },
     [],
   );
-  const startAdd = (provider: ProviderView, type: "oauth" | "api_key", host?: string) => {
+  const startAdd = (
+    provider: ProviderView,
+    type: "oauth" | "api_key",
+    host?: string,
+    claudeFolder?: { adopt: string } | { make: true },
+  ) => {
     setMethodChoice(null);
+    setFolderChoice(null);
     setBusyProvider(provider.id);
     setSignInEnded(null);
     setEnterpriseHost(host);
@@ -857,7 +911,9 @@ export function SubscriptionsTab() {
       window.infinitary.accounts.add(
         provider.id,
         type,
-        host ? { enterpriseHost: host } : undefined,
+        host || claudeFolder
+          ? { ...(host ? { enterpriseHost: host } : {}), ...(claudeFolder ? { claudeFolder } : {}) }
+          : undefined,
       ),
     )
       .then((added) => {
@@ -1050,6 +1106,10 @@ export function SubscriptionsTab() {
     void editAccount(account.id, () =>
       window.infinitary.accounts.keepGoing(account.id, !account.keepGoingOnCredits),
     );
+  };
+
+  const setCrew = (account: AccountView, on: boolean) => {
+    void editAccount(account.id, () => window.infinitary.accounts.setCrew(account.id, on));
   };
 
   const setEnabled = (account: AccountView, enabled: boolean) => {
@@ -1276,6 +1336,9 @@ export function SubscriptionsTab() {
                     ? { onUseSavedResets: () => toggleAutoResets(account) }
                     : {})}
                   onSetEnabled={(enabled) => setEnabled(account, enabled)}
+                  {...(account.crewMayUse !== undefined
+                    ? { onSetCrew: (on: boolean) => setCrew(account, on) }
+                    : {})}
                   onDisconnect={() => disconnect(account)}
                   onSignIn={() => signIn(account)}
                   onRetry={refreshQuota}
@@ -1308,6 +1371,18 @@ export function SubscriptionsTab() {
             variant="foot"
           />
         </div>
+        {folderChoice && (
+          <ClaudeFolderChoice
+            folders={folderChoice.folders}
+            onAdopt={(folder) =>
+              startAdd(folderChoice.provider, "oauth", undefined, { adopt: folder })
+            }
+            onSignInAnother={() =>
+              startAdd(folderChoice.provider, "oauth", undefined, { make: true })
+            }
+            onCancel={() => setFolderChoice(null)}
+          />
+        )}
         {methodChoice && (
           <AuthMethodChoice
             provider={methodChoice}

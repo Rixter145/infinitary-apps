@@ -222,7 +222,12 @@ export function ProviderChips({
     }
     // Claude and Antigravity each run on the one login their program keeps
     // on the computer, so a second account of either cannot be added.
-    const loginTaken = ONE_LOGIN_PROVIDERS.has(provider.id) && account !== undefined;
+    // Where several Claude accounts can be added, the vault says so on each
+    // account (`crewMayUse`), and the chip offers another instead.
+    const loginTaken =
+      ONE_LOGIN_PROVIDERS.has(provider.id) &&
+      account !== undefined &&
+      !(provider.id === CLAUDE_PROVIDER_ID && account.crewMayUse !== undefined);
     const note =
       unavailable && provider.id === CLAUDE_PROVIDER_ID && place === "there"
         ? CONNECT_CHIP_NOTES.installClaudeThere
@@ -403,6 +408,89 @@ export function AuthMethodChoice({
         <Button variant="secondary" size="sm" onClick={() => onPick("api_key")}>
           {API_KEY_LABEL}
         </Button>
+        <Button variant="ghost" size="sm" onClick={onCancel}>
+          {m.accountsConnectCancel()}
+        </Button>
+      </div>
+    </div>
+  );
+  return framed ? (
+    <div className="fm-connect-aside-frame" data-connect-aside="">
+      {body}
+    </div>
+  ) : (
+    body
+  );
+}
+
+/**
+ * Adding another Claude account where several can be connected: the folders
+ * already signed in on this computer, each added in one press, and a new
+ * sign-in beside them.
+ */
+export function ClaudeFolderChoice({
+  folders,
+  onAdopt,
+  onSignInAnother,
+  onCancel,
+  framed = false,
+}: {
+  folders: readonly { folder: string; identity?: string; plan?: string }[];
+  onAdopt: (folder: string) => void;
+  onSignInAnother: () => void;
+  onCancel: () => void;
+  framed?: boolean;
+}) {
+  const home = useFirstMatePlace();
+  const detailId = useId();
+  const body = (
+    <div
+      className="fm-connect-aside"
+      data-connect-folders=""
+      style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 4 }}
+    >
+      <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-1)" }}>
+        {m.accountsFolderTitle()}
+      </div>
+      <div>
+        <Button
+          variant="secondary"
+          size="sm"
+          data-claude-sign-in-another=""
+          onClick={onSignInAnother}
+        >
+          {m.accountsFolderSignInAnother()}
+        </Button>
+      </div>
+      <div style={{ fontSize: "var(--text-xs)", color: "var(--fg-2)" }}>
+        {folders.length > 0 ? m.accountsFolderFound({ here: home.this }) : m.accountsFolderNone()}
+      </div>
+      {folders.map((entry, index) => (
+        <div key={entry.folder} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <Button
+            variant="secondary"
+            size="sm"
+            data-claude-folder={entry.folder}
+            aria-describedby={`${detailId}-${index}`}
+            onClick={() => onAdopt(entry.folder)}
+          >
+            {[entry.identity, entry.plan].filter(Boolean).join(" · ") || entry.folder}
+          </Button>
+          <div
+            id={`${detailId}-${index}`}
+            data-claude-folder-detail=""
+            style={{
+              fontSize: "var(--text-xs)",
+              fontFamily: "var(--font-mono)",
+              color: "var(--fg-2)",
+              overflowWrap: "anywhere",
+            }}
+          >
+            {entry.folder}
+          </div>
+        </div>
+      ))}
+      <div>
         <Button variant="ghost" size="sm" onClick={onCancel}>
           {m.accountsConnectCancel()}
         </Button>

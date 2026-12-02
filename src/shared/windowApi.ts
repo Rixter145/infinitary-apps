@@ -1136,8 +1136,16 @@ export type FirstmateApi = {
     add: (
       providerId: string,
       type: "oauth" | "api_key",
-      options?: { enterpriseHost: string },
+      options?: {
+        enterpriseHost?: string;
+        /** A Claude account beside the default login: a folder already signed in, or a new one. */
+        claudeFolder?: { adopt: string } | { make: true };
+      },
     ) => Promise<AccountView>;
+    /** The signed-in Claude folders on this computer that are not accounts yet. */
+    claudeFolders: () => Promise<Array<{ folder: string; identity?: string; plan?: string }>>;
+    /** Whether the crew may run work on this Claude account. */
+    setCrew: (accountId: string, on: boolean) => Promise<{ ok: true }>;
     /** Sign an existing account in again, into its own store; nothing else moves. */
     signIn: (accountId: string) => Promise<AccountView>;
     remove: (accountId: string) => Promise<{ ok: true }>;

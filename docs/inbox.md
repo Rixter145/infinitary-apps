@@ -198,6 +198,9 @@ The cut-off contract on crew lanes (W1 S8; `docs/quota.md`, "Typed cut-offs"): a
   No new gate kind: the `quota-reset` gate clears only queued rows, and the lane predicate needs no sweep branch.
 - **A model held for usage credits holds the lanes on that model.**
   While a hold on one model stands on the account (`docs/quota.md`, "A hold on one model"), the same predicate holds each of this Mac's task lanes whose routed model is that one (`AccountServeability.modelHeld`, over `AccountVault.modelHolds`), as a spent allowance until its reset, on every path above; lanes on the account's other models go on.
+- **A spent Claude account with a spare moves the task instead.**
+  Where another Claude account the crew may use has allowance for the task's model, a lane held by a spent allowance or a model hold moves there (`docs/claude-client.md`, "Several accounts") and its kept rows are due at once.
+  The cut-off wake names only the tasks that stay.
 - **A computer out of reach holds its lanes the same way.**
   A task whose crewmate runs on a computer that runs work is held while that computer is out of reach or back and not yet caught up (`CrewFacts.outOfReach`, read inside the same `laneHeld`), on every path above; a steer to its running turn answers `recorded-held` too, and goes into that turn once it is back (`docs/helper.md`, "The home's side").
   The boot's `resetInFlight` leaves such a task's in-flight rows in flight, because its turn went on there; once that computer is back and caught up, a row no turn there took goes back on the lane.

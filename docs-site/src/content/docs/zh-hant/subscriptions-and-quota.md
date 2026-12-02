@@ -1,5 +1,5 @@
 ---
-source: 06ba66629c286e00
+source: c510680ed469c7c8
 title: 訂閱方案與額度
 description: 如何加入你的 AI 訂閱方案、查看方案額度還剩多少，以及額度用完時船員會怎麼做。
 ---
@@ -27,6 +27,12 @@ description: 如何加入你的 AI 訂閱方案、查看方案額度還剩多少
 Claude 帳號不太一樣。
 它會跟隨你電腦上 Claude Code 的登入，所以它那一列會顯示目前在那裡登入的人。
 它沒有 **重新命名**，如果你切換 Claude Code 的登入，那一列也會跟著改變。
+
+在 Windows 上，你可以新增更多 Claude 帳號。
+在**新增帳號**下選擇 Claude，然後選這台電腦上已登入的 Claude 資料夾，或在這裡登入另一個帳號。
+每個新增的帳號都會顯示自己的電子郵件，它的選單裡有**船員可使用**，開啟前預設關閉。
+任務在某個帳號上用完額度時，只會在已開啟**船員可使用**的帳號之間轉移，並保留它的對話。
+新增或移除帳號，都不會變更或登出你的 Claude Code 登入。
 
 ## 透過 Antigravity 使用 Google AI 方案 {#your-google-ai-plan-through-antigravity}
 

@@ -1,5 +1,5 @@
 ---
-source: 06ba66629c286e00
+source: c510680ed469c7c8
 title: 订阅和额度
 description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少，以及额度用完时你的船员们会怎么做。
 ---
@@ -27,6 +27,12 @@ description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少
 Claude 账户有所不同。
 它跟随你电脑上的 Claude Code 登录，所以它的行显示的是当前在那里登录的人。
 它没有 **重命名**，如果你切换 Claude Code 的登录，这一行也会随之改变。
+
+在 Windows 上，你可以添加更多 Claude 账户。
+在**添加账户**下选择 Claude，然后选一个这台电脑上已登录的 Claude 文件夹，或在这里登录另一个账户。
+每个添加的账户都会显示自己的邮箱，它的菜单里有**船员可使用**，开启前默认关闭。
+任务在某个账户上用完额度时，只会在已开启**船员可使用**的账户之间转移，并保留它的对话。
+添加或移除账户，都不会更改或退出你的 Claude Code 登录。
 
 ## 通过 Antigravity 使用 Google AI 套餐 {#your-google-ai-plan-through-antigravity}
 

@@ -15,6 +15,12 @@ A task captures its selected route and the host's contribution state on its deli
 Saved story destinations may additionally carry `media: card-only`, retaining the pictures on the card while publishing the contribution as text.
 The migration history guard refuses a build that predates the new column before it can write these records.
 
+## Added Claude accounts
+
+A Claude account added beyond the default login is saved in `claude-folders.json` in the accounts folder, not in `registry.json`, so an older build that rewrites `registry.json` leaves it intact.
+The file holds each account's folder, written absolute for an adopted folder and relative to its vault folder for one Infinitary made, and its `crewMayUse` switch.
+An older build ignores the file and the accounts it names.
+
 ## Before services start
 
 `createServices` first calls `assertSavedDataCompatible` in `src/core/storage/db.ts`, before overflow initialization, shell probes, account vault warming, database writes, launch/crash counters, agents or derived views.

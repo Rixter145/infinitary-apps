@@ -15790,6 +15790,12 @@
                           "sentThrough": {
                             "type": "string"
                           },
+                          "crewMayUse": {
+                            "type": "boolean"
+                          },
+                          "folder": {
+                            "type": "string"
+                          },
                           "detail": {
                             "type": "string"
                           },
@@ -35066,6 +35072,12 @@
             "sentThrough": {
               "type": "string"
             },
+            "crewMayUse": {
+              "type": "boolean"
+            },
+            "folder": {
+              "type": "string"
+            },
             "detail": {
               "type": "string"
             },
@@ -35129,11 +35141,39 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 253
+              },
+              "claudeFolder": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "adopt": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 4096
+                      }
+                    },
+                    "required": [
+                      "adopt"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "make": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "make"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
               }
             },
-            "required": [
-              "enterpriseHost"
-            ],
             "additionalProperties": false
           }
         ],
@@ -35207,6 +35247,12 @@
           "sentThrough": {
             "type": "string"
           },
+          "crewMayUse": {
+            "type": "boolean"
+          },
+          "folder": {
+            "type": "string"
+          },
           "detail": {
             "type": "string"
           },
@@ -35243,6 +35289,65 @@
           "connected",
           "pinned",
           "createdAt"
+        ]
+      }
+    },
+    "inf:accounts:claude-folders": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "folder": {
+              "type": "string"
+            },
+            "identity": {
+              "type": "string"
+            },
+            "plan": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "folder"
+          ]
+        }
+      }
+    },
+    "inf:accounts:set-crew": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "boolean"
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "ok"
         ]
       }
     },
@@ -35324,6 +35429,12 @@
             ]
           },
           "sentThrough": {
+            "type": "string"
+          },
+          "crewMayUse": {
+            "type": "boolean"
+          },
+          "folder": {
             "type": "string"
           },
           "detail": {
@@ -109332,6 +109443,12 @@
                     "sentThrough": {
                       "type": "string"
                     },
+                    "crewMayUse": {
+                      "type": "boolean"
+                    },
+                    "folder": {
+                      "type": "string"
+                    },
                     "detail": {
                       "type": "string"
                     },
@@ -126422,6 +126539,12 @@
                           "sentThrough": {
                             "type": "string"
                           },
+                          "crewMayUse": {
+                            "type": "boolean"
+                          },
+                          "folder": {
+                            "type": "string"
+                          },
                           "detail": {
                             "type": "string"
                           },
@@ -128261,6 +128384,12 @@
                             ]
                           },
                           "sentThrough": {
+                            "type": "string"
+                          },
+                          "crewMayUse": {
+                            "type": "boolean"
+                          },
+                          "folder": {
                             "type": "string"
                           },
                           "detail": {
@@ -132628,6 +132757,12 @@
                     ]
                   },
                   "sentThrough": {
+                    "type": "string"
+                  },
+                  "crewMayUse": {
+                    "type": "boolean"
+                  },
+                  "folder": {
                     "type": "string"
                   },
                   "detail": {

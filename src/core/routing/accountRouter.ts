@@ -1,3 +1,4 @@
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { quotaEntryForPiProvider } from "../quota/auth";
 import { effectiveFromProvider, spentScopes } from "../quota/catalog";
@@ -12,8 +13,8 @@ import type { PlacedWorkData, PlacedWorkScores } from "./placedWork";
  * reasons in the decision ledger (`account` rows) - the "why this account"
  * surface, beside the `routing` rows.
  *
- * Selection happens only at attachment points: spawn and resume. A running
- * turn is never re-bound.
+ * Selection happens only at attachment points: spawn, resume, and an idle
+ * Claude task leaving a spent account. A running turn is never re-bound.
  */
 
 /** The flagship keeps this much headroom in reserve from crewmate burn. */
@@ -26,6 +27,8 @@ export type AccountPool = {
     providerId: string;
     label: string;
     enabled: boolean;
+    /** False on a Claude account the crew may not use (docs/claude-client.md); absent serves. */
+    crewMayUse?: boolean;
     lastSelectedAt?: number;
   }[];
   pinnedAccount(providerId: string): string | undefined;
@@ -33,6 +36,9 @@ export type AccountPool = {
   /** Why a connected account serves nothing right now, if it does not. */
   withheldReason(accountId: string): string | undefined;
   markSelected(accountId: string): void;
+  /** The typed cut-off standing on an account, and a hold on one of its models. */
+  cutOff?(accountId: string): unknown;
+  modelHolds?: { held(accountId: string, model: string): unknown };
 };
 
 export type AccountSelectorOptions = {
@@ -79,6 +85,7 @@ export class AccountSelector {
           account.id,
           account.providerId,
           account.enabled,
+          account.crewMayUse !== false,
           pool.connectedSync(account.id) ?? null,
           pool.withheldReason(account.id) ?? null,
           rows
@@ -154,7 +161,11 @@ export class AccountSelector {
   ): Promise<{ accountId?: string; changed: boolean; record?(): void; selected?(): void }> {
     if (accountId) {
       const account = this.options.pool.list().find((row) => row.id === accountId);
-      if (account?.enabled && this.options.pool.connectedSync(accountId) !== false)
+      if (
+        account?.enabled &&
+        account.crewMayUse !== false &&
+        this.options.pool.connectedSync(accountId) !== false
+      )
         return { accountId, changed: false };
     }
     const routed = this.options.decisions.latestRouting(taskId);
@@ -170,6 +181,51 @@ export class AccountSelector {
       record: pick.record,
       selected: pick.selected,
     };
+  }
+
+  /** Whether a task whose Claude account ran out has another to go on (`spares`). */
+  hasSpare(accountId: string, model: { provider: string; id: string }): boolean {
+    return this.spares(accountId, model).length > 0;
+  }
+
+  /** The spare account such a task moves to, its writes kept apart as `pickForSpawn` keeps them. */
+  async pickSpare(
+    taskId: string,
+    accountId: string,
+    model: { provider: string; id: string },
+  ): Promise<{ accountId: string; record(): void; selected(): void } | undefined> {
+    const spares = this.spares(accountId, model);
+    if (spares.length === 0) return undefined;
+    const pick = await this.pickForSpawn(taskId, model.provider, {
+      model: model.id,
+      passing: this.options.pool
+        .list(model.provider)
+        .map((account) => account.id)
+        .filter((id) => !spares.includes(id)),
+    });
+    return pick.accountId ? { ...pick, accountId: pick.accountId } : undefined;
+  }
+
+  /**
+   * The other Claude accounts the crew may use that serve `model` with
+   * allowance left. Claude's only: another provider's task never moves while
+   * its conversation is open (docs/claude-client.md, "Several accounts").
+   */
+  private spares(accountId: string, model: { provider: string; id: string }): string[] {
+    if (model.provider !== CLAUDE_PROVIDER_ID) return [];
+    const pool = this.options.pool;
+    return this.candidatesFor(model.provider, model.id, undefined)
+      .filter(
+        (row) =>
+          row.accountId !== accountId &&
+          row.enabled &&
+          row.connected !== false &&
+          row.withheld === undefined &&
+          !isExhausted(row) &&
+          !pool.cutOff?.(row.accountId) &&
+          !pool.modelHolds?.held(row.accountId, model.id),
+      )
+      .map((row) => row.accountId);
   }
 
   /**
@@ -274,7 +330,10 @@ export class AccountSelector {
       if (!listed || listed.length === 0) return undefined;
       return listed.some((entry) => entry.provider === piProviderId && entry.id === model);
     };
-    const accounts = this.options.pool.list(piProviderId);
+    // Crew work stays off a Claude account its switch leaves out.
+    const accounts = this.options.pool
+      .list(piProviderId)
+      .filter((account) => account.crewMayUse !== false);
     const confirmed = accounts.filter((account) => serving(account.id) === true);
     const pool =
       confirmed.length > 0

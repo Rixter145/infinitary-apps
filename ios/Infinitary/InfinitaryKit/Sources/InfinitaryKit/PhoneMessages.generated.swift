@@ -305,6 +305,23 @@ public enum PhoneMessages {
     public static func `accountsCustomApiUseModel`(`model`: String) -> String { PhoneWords.format("accountsCustomApiUseModel", [`model`]) }
     public static func `accountsCustomApiUseOn`(`on`: String) -> String { PhoneWords.format("accountsCustomApiUseOn", [`on`]) }
     public static func `accountsCustomApiUseTitle`(`name`: String, `on`: String) -> String { PhoneWords.format("accountsCustomApiUseTitle", [`name`, `on`]) }
+    public static func `accountsFolderAccountConnected`() -> String { PhoneWords.format("accountsFolderAccountConnected", []) }
+    public static func `accountsFolderChoose`() -> String { PhoneWords.format("accountsFolderChoose", []) }
+    public static func `accountsFolderConnected`() -> String { PhoneWords.format("accountsFolderConnected", []) }
+    public static func `accountsFolderDefault`(`here`: String) -> String { PhoneWords.format("accountsFolderDefault", [`here`]) }
+    public static func `accountsFolderDefaultChanged`(`here`: String) -> String { PhoneWords.format("accountsFolderDefaultChanged", [`here`]) }
+    public static func `accountsFolderFound`(`here`: String) -> String { PhoneWords.format("accountsFolderFound", [`here`]) }
+    public static func `accountsFolderNetwork`() -> String { PhoneWords.format("accountsFolderNetwork", []) }
+    public static func `accountsFolderNoLogin`() -> String { PhoneWords.format("accountsFolderNoLogin", []) }
+    public static func `accountsFolderNone`() -> String { PhoneWords.format("accountsFolderNone", []) }
+    public static func `accountsFolderOneLogin`(`here`: String) -> String { PhoneWords.format("accountsFolderOneLogin", [`here`]) }
+    public static func `accountsFolderOnlyClaude`() -> String { PhoneWords.format("accountsFolderOnlyClaude", []) }
+    public static func `accountsFolderOverlap`() -> String { PhoneWords.format("accountsFolderOverlap", []) }
+    public static func `accountsFolderPreferNeedsCrew`() -> String { PhoneWords.format("accountsFolderPreferNeedsCrew", []) }
+    public static func `accountsFolderRelative`() -> String { PhoneWords.format("accountsFolderRelative", []) }
+    public static func `accountsFolderSignInAnother`() -> String { PhoneWords.format("accountsFolderSignInAnother", []) }
+    public static func `accountsFolderTitle`() -> String { PhoneWords.format("accountsFolderTitle", []) }
+    public static func `accountsFolderUnfinished`() -> String { PhoneWords.format("accountsFolderUnfinished", []) }
     public static func `accountsQuotaOpenCodeGoNoPlan`() -> String { PhoneWords.format("accountsQuotaOpenCodeGoNoPlan", []) }
     public static func `accountsSavedResetBusy`(`account`: String) -> String { PhoneWords.format("accountsSavedResetBusy", [`account`]) }
     public static func `accountsSavedResetCodexStopped`() -> String { PhoneWords.format("accountsSavedResetCodexStopped", []) }
@@ -326,6 +343,7 @@ public enum PhoneMessages {
     public static func `accountsSavedResetUsedAuto`(`account`: String, `count`: Int) -> String { PhoneWords.format("accountsSavedResetUsedAuto", [`account`, `count`]) }
     public static func `accountsSavedResetUsedAutoChecking`(`account`: String) -> String { PhoneWords.format("accountsSavedResetUsedAutoChecking", [`account`]) }
     public static func `accountsSavedResetUsedChecking`(`account`: String) -> String { PhoneWords.format("accountsSavedResetUsedChecking", [`account`]) }
+    public static func `accountsTaskMovedSpent`(`account`: String, `task`: String) -> String { PhoneWords.format("accountsTaskMovedSpent", [`account`, `task`]) }
     public static func `accountsUseSavedResetsSignInFirst`(`account`: String) -> String { PhoneWords.format("accountsUseSavedResetsSignInFirst", [`account`]) }
     public static func `activityPanelLinesLabel`() -> String { PhoneWords.format("activityPanelLinesLabel", []) }
     public static func `attachCancelled`(`name`: String) -> String { PhoneWords.format("attachCancelled", [`name`]) }
@@ -4646,6 +4664,7 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsFirstmateAccountTagTitle`() -> String { PhoneWords.format("settingsSubscriptionsFirstmateAccountTagTitle", []) }
     public static func `settingsSubscriptionsHeading`() -> String { PhoneWords.format("settingsSubscriptionsHeading", []) }
     public static func `settingsSubscriptionsKindSubscription`() -> String { PhoneWords.format("settingsSubscriptionsKindSubscription", []) }
+    public static func `settingsSubscriptionsMenuCrew`() -> String { PhoneWords.format("settingsSubscriptionsMenuCrew", []) }
     public static func `settingsSubscriptionsMenuDisconnect`() -> String { PhoneWords.format("settingsSubscriptionsMenuDisconnect", []) }
     public static func `settingsSubscriptionsMenuKeepGoing`() -> String { PhoneWords.format("settingsSubscriptionsMenuKeepGoing", []) }
     public static func `settingsSubscriptionsMenuKeepGoingDetail`() -> String { PhoneWords.format("settingsSubscriptionsMenuKeepGoingDetail", []) }
@@ -5684,6 +5703,23 @@ extension PhoneWords {
         "accountsCustomApiUseModel": ["model"],
         "accountsCustomApiUseOn": ["on"],
         "accountsCustomApiUseTitle": ["name", "on"],
+        "accountsFolderAccountConnected": [],
+        "accountsFolderChoose": [],
+        "accountsFolderConnected": [],
+        "accountsFolderDefault": ["here"],
+        "accountsFolderDefaultChanged": ["here"],
+        "accountsFolderFound": ["here"],
+        "accountsFolderNetwork": [],
+        "accountsFolderNoLogin": [],
+        "accountsFolderNone": [],
+        "accountsFolderOneLogin": ["here"],
+        "accountsFolderOnlyClaude": [],
+        "accountsFolderOverlap": [],
+        "accountsFolderPreferNeedsCrew": [],
+        "accountsFolderRelative": [],
+        "accountsFolderSignInAnother": [],
+        "accountsFolderTitle": [],
+        "accountsFolderUnfinished": [],
         "accountsQuotaOpenCodeGoNoPlan": [],
         "accountsSavedResetBusy": ["account"],
         "accountsSavedResetCodexStopped": [],
@@ -5705,6 +5741,7 @@ extension PhoneWords {
         "accountsSavedResetUsedAuto": ["account", "count"],
         "accountsSavedResetUsedAutoChecking": ["account"],
         "accountsSavedResetUsedChecking": ["account"],
+        "accountsTaskMovedSpent": ["account", "task"],
         "accountsUseSavedResetsSignInFirst": ["account"],
         "activityPanelLinesLabel": [],
         "attachCancelled": ["name"],
@@ -10025,6 +10062,7 @@ extension PhoneWords {
         "settingsSubscriptionsFirstmateAccountTagTitle": [],
         "settingsSubscriptionsHeading": [],
         "settingsSubscriptionsKindSubscription": [],
+        "settingsSubscriptionsMenuCrew": [],
         "settingsSubscriptionsMenuDisconnect": [],
         "settingsSubscriptionsMenuKeepGoing": [],
         "settingsSubscriptionsMenuKeepGoingDetail": [],
