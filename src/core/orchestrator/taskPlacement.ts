@@ -20,6 +20,7 @@ import { offeringKey } from "@shared/modelSlots";
 import {
   AUTOMATIC_COMPUTER,
   AUTOMATIC_WORD,
+  type PlacementWait,
   placementCandidateLines,
   placementReason,
   UNCOMPARED_WAIT,
@@ -326,6 +327,17 @@ export class TaskPlacement {
         ? { said: said("placeTaskWait", { title: record.title, wait: wait.said }) }
         : {}),
     });
+  }
+
+  /** Holds a routed start that nothing it may use can serve, saying why once. */
+  waitOnRoute(record: TaskRecord, ignoreAsk: boolean, wait: PlacementWait): void {
+    const { placement } = this.options.tasks;
+    placement.waitForPlacement(record.id, ignoreAsk, wait.words, wait.said);
+    // The top of this attempt cleared the saved wait off Automatic, so the
+    // record read before it says whether this wait was already said.
+    if (record.shape?.placement_wait?.words === wait.words)
+      placement.setPlacementWait(record.id, record.shape.placement_wait);
+    else this.sayAutomaticWait(record, wait);
   }
 
   /** A current runtime/remote continuation, never a saved activity flag alone. */

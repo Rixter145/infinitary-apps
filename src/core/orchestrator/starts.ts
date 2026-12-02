@@ -6,7 +6,6 @@ import { preparedPublicationRemote } from "@shared/contributions";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import { levelModel, levelModels, levelName } from "@shared/levelWords";
 import {
-  type PlacementWait,
   placementNamedModelWait,
   placementProjectAccountsWait,
   UNCOMPARED_WAIT,
@@ -28,6 +27,7 @@ import { crewmateReaderDir } from "../paths";
 import { type PlacedCopy, PreparationUnknown } from "../placed/placedCopies";
 import { KIND_SOURCE, kindEstablished } from "../routing/kindClassifier";
 import { legacyShapeFromDifficulty, tierFor } from "../routing/policy";
+import { RULE_REFUSED } from "../routing/projectAccounts";
 import { type RouteResult, requiresReasoningWait } from "../routing/router";
 import { isDowngrade } from "../routing/routingEngine";
 import { OpenReads } from "../session/openReads";
@@ -159,9 +159,6 @@ type DispatchOptions = {
   };
   message?: { attachments: readonly AttachmentRef[]; files: readonly MessageFile[] };
 };
-
-const RULE_REFUSED =
-  'No account picked under "Accounts that may work here" for this project can take this task now, and it uses no other account. Check those accounts in Settings → Intelligence, or change the pick on the project\'s settings page.';
 
 /**
  * Starting a task (docs/task-graph.md, docs/inbox.md): classifying a queued
@@ -1191,18 +1188,6 @@ export class CrewStarts {
     );
   }
 
-  /** Holds a routed start that nothing it may use can serve, saying why once. */
-  private waitOnRoute(record: TaskRecord, ignoreAsk: boolean, wait: PlacementWait): void {
-    const { placement } = this.core.options.tasks;
-    placement.waitForPlacement(record.id, ignoreAsk, wait.words, wait.said);
-    // The top of this attempt cleared the saved wait off Automatic, so the
-    // record read before it says whether this wait was already said.
-    if (record.shape?.placement_wait?.words === wait.words)
-      placement.setPlacementWait(record.id, record.shape.placement_wait);
-    else this.core.placement.sayAutomaticWait(record, wait);
-    this.core.facts.broadcastCrewCounts();
-  }
-
   private async dispatchOnce(
     taskId: string,
     options: DispatchOptions,
@@ -1395,12 +1380,13 @@ export class CrewStarts {
       // No account its project allows can take it: it waits on that rule, and
       // starts on no other account, the runtime default included.
       if (repo?.allowedAccounts && routed && !routed.choice) {
-        this.waitOnRoute(record, ignoreAsk, placementProjectAccountsWait(repo.name));
+        this.core.placement.waitOnRoute(record, ignoreAsk, placementProjectAccountsWait(repo.name));
+        this.core.facts.broadcastCrewCounts();
         return;
       }
       if (routed && named && !this.core.placement.servesNamed(named, target, routed)) {
         const wait = { kind: "model", words: placementNamedModelWait(named) } as const;
-        this.waitOnRoute(record, ignoreAsk, wait);
+        this.core.placement.waitOnRoute(record, ignoreAsk, wait);
         this.core
           .hooks()
           .notifyOp(
@@ -1411,6 +1397,7 @@ export class CrewStarts {
             "agent",
             taskId,
           );
+        this.core.facts.broadcastCrewCounts();
         return;
       }
       // A wait it said before, such as for the named model, is over.

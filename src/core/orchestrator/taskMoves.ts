@@ -34,6 +34,7 @@ import { briefCarriesPictures } from "./crewBrief";
 import type { MoveAsk, MoveTarget, TaskRuntime } from "./crewRuntime";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { modelWaitState, sayModelWait } from "./modelWaitFacts";
 import { describeStatus } from "./settleService";
 import type { TaskPlacement } from "./taskPlacement";
 
@@ -935,7 +936,8 @@ export class TaskMoves {
           computer: this.computerName(machine),
         })
       : said("crewmateWaitsForModel", { left: this.host.modelName(from) });
-    this.sayModelWait(taskId, key, fact);
+    this.waitWords.set(taskId, fact);
+    sayModelWait(this.options.tasks, taskId, key, fact);
   }
 
   /**
@@ -957,51 +959,13 @@ export class TaskMoves {
     this.modelWaits.set(record.id, this.modelsNow(record.id, machine));
     this.waitCauses.set(record.id, "none");
     const fact = saidPart("placeProjectAccountsWait", { project: repo.name });
-    this.sayModelWait(record.id, "project-accounts", fact);
+    this.waitWords.set(record.id, fact);
+    sayModelWait(this.options.tasks, record.id, "project-accounts", fact);
     return fact;
   }
 
-  /** Keeps a wait's words, and says them once until the task routes again or waits for another thing. */
-  private sayModelWait(taskId: string, key: string, fact: ReturnType<typeof said>): void {
-    this.waitWords.set(taskId, fact);
-    const last = this.options.tasks
-      .timeline(taskId)
-      .findLast(
-        (event) => event.data?.rerouted !== undefined || event.data?.modelWait !== undefined,
-      );
-    if (last?.data?.modelWait === key) return;
-    this.options.tasks.note(taskId, englishOf(fact), {
-      news: true,
-      feed: true,
-      data: { feedLine: true, said: fact, modelWait: key },
-    });
-  }
-
-  /**
-   * What a wait for a model compares: where it opens, the task's newest
-   * routing choice (a move writes a newer one), the routing settings, slot
-   * record, levels, models and spent allowance here, and the accounts of
-   * where it opens - this Mac's, or what that computer last said it serves,
-   * whether it opens only what it holds, and whether it holds the task's
-   * conversation open.
-   */
   private modelsNow(taskId: string, machine: string): string {
-    const routed = this.options.router?.servedChoice(taskId);
-    const repoId = this.options.tasks.get(taskId)?.repoId;
-    return [
-      machine,
-      JSON.stringify((repoId && this.options.repos.get(repoId)?.allowedAccounts) || null),
-      routed ? offeringKey(routed.model) : "",
-      this.options.router?.routingState() ?? "",
-      machine === LOCAL_MACHINE_ID
-        ? (this.options.accounts?.servingState?.() ?? "")
-        : [
-            this.options.machines?.servedState?.(machine) ?? "",
-            this.options.machines?.reattachOnly?.(machine) === true,
-            this.options.machines?.conversationOpen?.(machine, taskId) === true,
-            this.refusedThere(taskId),
-          ].join("\n"),
-    ].join("\n");
+    return modelWaitState(this.options, taskId, machine, this.refusedThere(taskId));
   }
 
   /**

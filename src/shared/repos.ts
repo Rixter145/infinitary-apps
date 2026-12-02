@@ -656,6 +656,45 @@ export function repoConfiguredEvent(repo: RepoView): {
   };
 }
 
+/** A project's settings as the first mate reads them before changing one. */
+export function projectSettingsReading({
+  id,
+  name,
+  scope,
+  path,
+  origin,
+  host,
+  kind,
+  delivery,
+  autonomy,
+  rigor,
+  costLimit,
+  placementRequirements,
+  noChecks,
+  batchGap,
+  contributorDisclosure,
+  allowedAccounts,
+}: RepoView) {
+  return {
+    id,
+    name,
+    scope,
+    path,
+    origin,
+    host,
+    kind,
+    delivery,
+    autonomy,
+    rigor,
+    costLimit,
+    placementRequirements,
+    requireChecks: !noChecks,
+    batchGap: batchGap ?? null,
+    contributorDisclosure: contributorDisclosure ?? null,
+    allowedAccounts: allowedAccounts ?? [],
+  };
+}
+
 /** The one outcome line Settings and `app_change project-settings` write. */
 export function repoPolicyOutcome(repo: RepoView): string {
   return `${repo.name} now ships ${repo.delivery} with autonomy ${

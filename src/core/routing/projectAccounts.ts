@@ -6,6 +6,10 @@
  */
 export type AllowedAccounts = ReadonlySet<string>;
 
+/** Why a start that cannot wait, such as a review, opens on no account. */
+export const RULE_REFUSED =
+  'No account picked under "Accounts that may work here" for this project can take this task now, and it uses no other account. Check those accounts in Settings → Intelligence, or change the pick on the project\'s settings page.';
+
 export type ProjectAccounts = {
   of(repoId: string | null | undefined): AllowedAccounts | undefined;
   /** The rule over work under this id: a saved task's, or one named with `expect`. */
