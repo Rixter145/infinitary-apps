@@ -62,6 +62,11 @@ export type QuestionTurnsOptions = {
     taskId: string,
     piProviderId: string,
   ) => string | undefined | Promise<string | undefined>;
+  /**
+   * Whether the project of this attribution names the accounts its work may
+   * use, so a question about it never rides the runtime no account manages.
+   */
+  ruled?: (taskId: string) => boolean;
   /** The flagship account answers only as a last resort. */
   flagshipAccountId: () => string | null;
   runtimeFor: (accountId: string) => Promise<ModelRuntime>;
@@ -272,7 +277,7 @@ export class QuestionTurns {
       const selecting = this.options.selectAccount(attribution, model.provider);
       const accountId = selecting instanceof Promise ? await selecting : selecting;
       if (!accountId) {
-        const unmanaged = this.unmanaged(model);
+        const unmanaged = this.unmanaged(model, attribution);
         if (unmanaged) return unmanaged;
         continue;
       }
@@ -324,7 +329,7 @@ export class QuestionTurns {
     if (!this.canBind(model)) return undefined;
     const selecting = this.options.selectAccount(attribution, model.provider);
     const accountId = selecting instanceof Promise ? await selecting : selecting;
-    if (!accountId) return this.unmanaged(model);
+    if (!accountId) return this.unmanaged(model, attribution);
     try {
       return await this.bindAccount(model, accountId);
     } catch {
@@ -347,8 +352,12 @@ export class QuestionTurns {
    * rides the base runtime. A client-served provider has no such runtime -
    * its login IS the account - so without one it cannot answer.
    */
-  private unmanaged(model: { provider: string; id: string }): BoundCandidate | undefined {
+  private unmanaged(
+    model: { provider: string; id: string },
+    attribution: string,
+  ): BoundCandidate | undefined {
     if (backendForProvider(model.provider) !== "pi" || !this.options.baseRuntime) return undefined;
+    if (this.options.ruled?.(attribution)) return undefined;
     return { model, binding: this.binder.base() };
   }
 

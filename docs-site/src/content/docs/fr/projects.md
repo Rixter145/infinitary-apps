@@ -149,6 +149,20 @@ Le téléphone garde son propre focus pour chaque ordinateur, à part de celui d
 Tant qu’il est actif, une ligne sous la barre du haut nomme le projet ; touchez son **×** pour revoir tous les projets.
 Comme sur votre ordinateur, les cartes sur d’autres projets attendent hors de **Accueil** jusqu’à ce que vous choisissiez leur projet ou **Tous les projets** ; touchez la notification d’une carte pour la voir quand même.
 
+## Comptes autorisés à travailler ici {#accounts-that-may-work-here}
+
+Avec plusieurs comptes connectés, vous pouvez dire lesquels un projet utilise.
+Ouvrez le projet dans **Réglages → Projets** et choisissez un ou plusieurs comptes sous **Comptes autorisés à travailler ici**.
+Sans choix, le projet utilise tous les comptes que l’équipage peut utiliser.
+
+Avec un choix, les tâches du projet ne démarrent que sur ces comptes, revues comprises.
+Un compte choisi travaille pour ce projet même quand son interrupteur **L’équipage peut l’utiliser** est désactivé.
+Quand aucun d’eux ne peut prendre une tâche, par exemple parce que leur quota est épuisé ou qu’ils sont en pause, la tâche attend et dit pourquoi.
+Elle n’utilise jamais un autre compte.
+Les tâches d’un projet avec un choix s’exécutent sur cet ordinateur, et une conversation déjà ouverte garde son compte jusqu’à son prochain démarrage.
+Si vous retirez un compte choisi, le projet le signale et garde les autres.
+S’il n’en reste aucun, ses tâches attendent que vous choisissiez à nouveau ou que vous appuyiez sur **Utiliser tous les comptes**.
+
 ## Comment les changements arrivent dans votre projet {#how-changes-reach-your-project}
 
 Ouvrez un projet dans **Réglages → Projets** pour choisir comment son travail terminé est fusionné.

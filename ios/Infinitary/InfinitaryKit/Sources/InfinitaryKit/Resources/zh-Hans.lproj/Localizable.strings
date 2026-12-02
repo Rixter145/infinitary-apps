@@ -2833,6 +2833,7 @@
 "placeOnOther" = "在另一台电脑上";
 "placeOther" = "另一台电脑";
 "placePremiumModelWait" = "等待中：为此任务指定的模型 %1$@ 现在位于顶级，但没有请求顶级。已有的工作留在开始的地方。";
+"placeProjectAccountsWait" = "等待中：在 %1$@ 的“可在此工作的账户”中选定的账户目前都无法接手此任务。不会使用其他账户。";
 "placeRunningAs" = "以 %1$@ 身份运行";
 "placeTaskWait" = "“%1$@”：%2$@";
 "placeThisComputer" = "这台电脑";
@@ -4085,6 +4086,11 @@
 "settingsPhoneStoppedThere" = "%2$@ 请在 %1$@ 上的“设置” → “自动化”中重新选择它的集成。";
 "settingsPhoneTodayPartial" = "今天尚未结束";
 "settingsPhoneUsageThere" = "最近的任务和各模型的明细在 %1$@ 上的“设置” → “用量”中。";
+"settingsProjectsAccountsDescription" = "如果一个都不选，任务会使用船员可使用的所有账户。选定账户后，任务只在这些账户上开始。此时任务在这台电脑上运行。";
+"settingsProjectsAccountsNoneLeft" = "这里选定的账户已一个不剩。此项目的任务会等到你重新选择。";
+"settingsProjectsAccountsRemoved" = "%1$@ 已移除，因此这里不再使用它。";
+"settingsProjectsAccountsTitle" = "可在此工作的账户";
+"settingsProjectsAccountsUseEvery" = "使用所有账户";
 "settingsProjectsAutonomyOff" = "完成的工作会等你确认。";
 "settingsProjectsAutonomyOn" = "通过检查的工作可以不经询问直接合并。";
 "settingsProjectsAutonomyPersonal" = "就地构建。通过检查的工作一完成就会写入。";

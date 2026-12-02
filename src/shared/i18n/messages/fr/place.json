@@ -5,6 +5,7 @@
   "placeOnOther": "sur l’autre ordinateur",
   "placeOther": "L’autre ordinateur",
   "placePremiumModelWait": "En attente : {model}, le modèle indiqué pour cette tâche, est désormais en Premium, et Premium n’a pas été demandé. Le travail existant reste là où il a commencé.",
+  "placeProjectAccountsWait": "En attente : aucun des comptes choisis sous « Comptes autorisés à travailler ici » pour {project} ne peut prendre cette tâche pour le moment. Elle n’utilisera aucun autre compte.",
   "placeRunningAs": "Sous l’utilisateur {user}",
   "placeTaskWait": "« {title} » : {wait}",
   "placeThisComputer": "cet ordinateur"

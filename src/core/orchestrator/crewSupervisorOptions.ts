@@ -201,7 +201,7 @@ export type AccountAttachment = {
     accountId: string | null,
   ): ResumeAccount | Promise<ResumeAccount>;
   /** Whether a task on a spent Claude account has another to go on (`AccountSelector.hasSpare`). */
-  hasSpare?(accountId: string, model: { provider: string; id: string }): boolean;
+  hasSpare?(taskId: string, accountId: string, model: { provider: string; id: string }): boolean;
   pickSpare?(
     taskId: string,
     accountId: string,
@@ -221,7 +221,7 @@ export type AccountAttachment = {
    * nothing, and listing it, or listing nothing while no sibling's list
    * names it - so a conversation bound to it opens on that model.
    */
-  serves?(accountId: string, model: { provider: string; id: string }): boolean;
+  serves?(accountId: string, model: { provider: string; id: string }, taskId?: string): boolean;
 };
 
 export type CrewSupervisorOptions = {

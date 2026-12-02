@@ -29,6 +29,7 @@ import {
   type NoChecksChange,
   type NoChecksRecord,
   noChecksRecordSchema,
+  type ProjectAccount,
   type ProjectsFolderView,
   type RepoDelivery,
   type RepoKind,
@@ -86,7 +87,15 @@ export type RepoRegistryOptions = {
    * Where the person's choice of projects folder is kept. Without it every
    * new project goes in the fleet root and the choice is refused.
    */
-  settings?: Pick<SettingsStore, "getProjectsFolder" | "setProjectsFolder">;
+  settings?: Pick<
+    SettingsStore,
+    "getProjectsFolder" | "setProjectsFolder" | "getProjectAccounts" | "setProjectAccounts"
+  >;
+  /**
+   * The connected account's label, or undefined when no account has the id.
+   * Without it no project can take an account rule.
+   */
+  accountLabel?: (accountId: string) => string | undefined;
   /**
    * The app's own data folder (userData). A projects folder is never inside
    * it: its working copies, sessions and fleet entries are the app's.
@@ -462,8 +471,11 @@ export class RepoRegistry {
 
   private viewOf(row: Row, offered: boolean | undefined): RepoView {
     const limit = row.kind === "personal" ? null : this.costLimits.limitOf("project", row.id);
+    const allowed =
+      row.kind === "personal" ? undefined : this.options.settings?.getProjectAccounts(row.id);
     return {
       ...fromRow(row, (json) => this.parsedBatch(row.id, json)),
+      ...(allowed ? { allowedAccounts: allowed } : {}),
       ...(row.kind === "personal" ? {} : { costLimit: limit }),
       ...(offered !== undefined && row.kind !== "personal" ? { batchesOffered: offered } : {}),
     };
@@ -757,6 +769,11 @@ export class RepoRegistry {
           this.db.prepare("UPDATE repos SET contribution_json = NULL WHERE id = ?").run(id);
         if (changes.costLimit !== undefined)
           this.costLimits.setLimit("project", id, changes.costLimit, Date.now());
+        if (changes.allowedAccounts !== undefined)
+          this.options.settings?.setProjectAccounts(
+            id,
+            this.pickedAccounts(repo, changes.allowedAccounts),
+          );
         // Off keeps a record already there, with the task and evidence that started it.
         if (changes.requireChecks !== undefined && changes.requireChecks === !!repo.noChecks)
           this.db
@@ -800,6 +817,26 @@ export class RepoRegistry {
       : null;
   }
 
+  /**
+   * A removed account stays in the rule under the label it had, so a rule can
+   * be saved again without it silently dropping; only a connected account can
+   * be added.
+   */
+  private pickedAccounts(repo: RepoView, ids: readonly string[]): ProjectAccount[] {
+    return [...new Set(ids)].map((id) => {
+      const label =
+        this.options.accountLabel?.(id) ??
+        repo.allowedAccounts?.find((account) => account.id === id)?.label;
+      if (label === undefined) throw new Error(`No connected account has the id "${id}".`);
+      return { id, label };
+    });
+  }
+
+  /** The name of a connected account, or undefined when none has the id. */
+  accountName(accountId: string): string | undefined {
+    return this.options.accountLabel?.(accountId);
+  }
+
   /** Check a patch without changing the registry, links, or git configuration. */
   checkConfigure(id: string, changes: RepoPolicyPatch): RepoView {
     const repo = this.get(id);
@@ -811,6 +848,7 @@ export class RepoRegistry {
           : "The personal workspace builds in place; its delivery, autonomy and rigor cannot change.",
       );
     const name = changes.name ?? repo.name;
+    if (changes.allowedAccounts) this.pickedAccounts(repo, changes.allowedAccounts);
     let ownFolder = repo.path;
     if (changes.path !== undefined) {
       let path: string;

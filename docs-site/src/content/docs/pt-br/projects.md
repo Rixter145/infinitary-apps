@@ -149,6 +149,20 @@ O celular guarda o próprio foco para cada computador, separado do foco no seu c
 Enquanto ele está ativo, uma linha abaixo da barra superior diz o nome do projeto; toque no **×** dela para ver todos os projetos de novo.
 Como no seu computador, os cartões sobre outros projetos esperam fora do **Início** até você escolher o projeto deles ou **Todos os projetos**; toque na notificação de um cartão para vê-lo mesmo assim.
 
+## Contas que podem trabalhar aqui {#accounts-that-may-work-here}
+
+Com mais de uma conta conectada, você pode dizer quais delas um projeto usa.
+Abra o projeto em **Ajustes → Projetos** e escolha uma ou mais contas em **Contas que podem trabalhar aqui**.
+Sem nenhuma escolhida, o projeto usa todas as contas que a tripulação pode usar.
+
+Com uma escolha, as tarefas do projeto começam somente nessas contas, inclusive as revisões.
+Uma conta escolhida trabalha para este projeto mesmo com a chave **A tripulação pode usar** desligada.
+Quando nenhuma delas pode assumir uma tarefa, como quando a cota acabou ou estão pausadas, a tarefa aguarda e diz por quê.
+Ela nunca usa outra conta.
+As tarefas de um projeto com contas escolhidas rodam neste computador, e uma conversa já aberta mantém a conta até começar de novo.
+Se você remover uma conta escolhida, o projeto avisa e mantém as demais.
+Se não restar nenhuma, as tarefas aguardam até você escolher de novo ou pressionar **Usar todas as contas**.
+
 ## Como as mudanças chegam ao seu projeto {#how-changes-reach-your-project}
 
 Abra um projeto em **Ajustes → Projetos** para escolher como o trabalho terminado dele é mesclado.

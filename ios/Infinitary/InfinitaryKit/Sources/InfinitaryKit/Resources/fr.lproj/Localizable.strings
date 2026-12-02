@@ -2833,6 +2833,7 @@
 "placeOnOther" = "sur l’autre ordinateur";
 "placeOther" = "L’autre ordinateur";
 "placePremiumModelWait" = "En attente : %1$@, le modèle indiqué pour cette tâche, est désormais en Premium, et Premium n’a pas été demandé. Le travail existant reste là où il a commencé.";
+"placeProjectAccountsWait" = "En attente : aucun des comptes choisis sous « Comptes autorisés à travailler ici » pour %1$@ ne peut prendre cette tâche pour le moment. Elle n’utilisera aucun autre compte.";
 "placeRunningAs" = "Sous l’utilisateur %1$@";
 "placeTaskWait" = "« %1$@ » : %2$@";
 "placeThisComputer" = "cet ordinateur";
@@ -4085,6 +4086,11 @@
 "settingsPhoneStoppedThere" = "%2$@ Choisissez de nouveau son intégration dans Réglages → Automatisation sur %1$@.";
 "settingsPhoneTodayPartial" = "Aujourd’hui est incomplet";
 "settingsPhoneUsageThere" = "Les tâches récentes et le détail de chaque modèle se trouvent dans Réglages → Utilisation sur %1$@.";
+"settingsProjectsAccountsDescription" = "Sans choix, les tâches utilisent tous les comptes que l’équipage peut utiliser. Choisissez des comptes et les tâches ne démarrent que sur ceux-là. Les tâches s’exécutent alors sur cet ordinateur.";
+"settingsProjectsAccountsNoneLeft" = "Il ne reste aucun des comptes choisis ici. Les tâches de ce projet attendent que vous choisissiez à nouveau.";
+"settingsProjectsAccountsRemoved" = "%1$@ a été retiré et n’est donc plus utilisé ici.";
+"settingsProjectsAccountsTitle" = "Comptes autorisés à travailler ici";
+"settingsProjectsAccountsUseEvery" = "Utiliser tous les comptes";
 "settingsProjectsAutonomyOff" = "Le travail terminé attend votre accord.";
 "settingsProjectsAutonomyOn" = "Le travail qui passe les vérifications peut être fusionné sans vous demander.";
 "settingsProjectsAutonomyPersonal" = "Construit sur place. Le travail qui passe les vérifications est écrit dès qu’il est terminé.";

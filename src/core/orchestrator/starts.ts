@@ -5,7 +5,12 @@ import { isClientIssueReason } from "@shared/claudeClient";
 import { preparedPublicationRemote } from "@shared/contributions";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import { levelModel, levelModels, levelName } from "@shared/levelWords";
-import { placementNamedModelWait, UNCOMPARED_WAIT } from "@shared/placement";
+import {
+  type PlacementWait,
+  placementNamedModelWait,
+  placementProjectAccountsWait,
+  UNCOMPARED_WAIT,
+} from "@shared/placement";
 import { TASK_CARD_VIA } from "@shared/provenance";
 import { catalogEntry } from "@shared/providers";
 import { opensPullRequest } from "@shared/repos";
@@ -154,6 +159,9 @@ type DispatchOptions = {
   };
   message?: { attachments: readonly AttachmentRef[]; files: readonly MessageFile[] };
 };
+
+const RULE_REFUSED =
+  'No account picked under "Accounts that may work here" for this project can take this task now, and it uses no other account. Check those accounts in Settings → Intelligence, or change the pick on the project\'s settings page.';
 
 /**
  * Starting a task (docs/task-graph.md, docs/inbox.md): classifying a queued
@@ -445,6 +453,10 @@ export class CrewStarts {
           `${who} has no subscription of its own that can take this task now. Sign it in to one in Settings → Intelligence.`,
         );
       }
+      const rule = spec.repoId
+        ? this.core.options.repos.get(spec.repoId)?.allowedAccounts
+        : undefined;
+      if (rule && (placed || (spec.routed && !spec.routed.choice))) throw new Error(RULE_REFUSED);
       if (placed) {
         const machines = this.core.options.machines;
         if (!machines?.folders(machine, taskId))
@@ -606,6 +618,8 @@ export class CrewStarts {
           "No eligible account can serve the selected model now. Check your accounts and their allowance in Settings → Intelligence.",
         );
       }
+      // The runtime default is no account the project picked.
+      if (rule && this.core.options.accounts && !accountId) throw new Error(RULE_REFUSED);
       if (accountId) task.accountId = accountId;
       // Care must be stamped before opening the session: its first request
       // already carries the model's chosen effort.
@@ -1177,6 +1191,18 @@ export class CrewStarts {
     );
   }
 
+  /** Holds a routed start that nothing it may use can serve, saying why once. */
+  private waitOnRoute(record: TaskRecord, ignoreAsk: boolean, wait: PlacementWait): void {
+    const { placement } = this.core.options.tasks;
+    placement.waitForPlacement(record.id, ignoreAsk, wait.words, wait.said);
+    // The top of this attempt cleared the saved wait off Automatic, so the
+    // record read before it says whether this wait was already said.
+    if (record.shape?.placement_wait?.words === wait.words)
+      placement.setPlacementWait(record.id, record.shape.placement_wait);
+    else this.core.placement.sayAutomaticWait(record, wait);
+    this.core.facts.broadcastCrewCounts();
+  }
+
   private async dispatchOnce(
     taskId: string,
     options: DispatchOptions,
@@ -1288,7 +1314,9 @@ export class CrewStarts {
         // A wait whose computers were compared says why; another keeps what was said.
         const waiting = choice && "wait" in choice ? choice : undefined;
         const wait =
-          waiting?.wait ??
+          (waiting?.wait.kind === "model" && repo?.allowedAccounts
+            ? placementProjectAccountsWait(repo.name)
+            : waiting?.wait) ??
           this.core.options.tasks.get(taskId)?.shape?.placement_wait ??
           UNCOMPARED_WAIT;
         this.core.options.tasks.placement.waitForPlacement(taskId, ignoreAsk, wait.words);
@@ -1364,14 +1392,15 @@ export class CrewStarts {
       // another model in silence: the task waits, on this computer or the
       // one it runs on as on Automatic, and the first mate hears it once.
       const named = shape.override_model_id?.trim();
+      // No account its project allows can take it: it waits on that rule, and
+      // starts on no other account, the runtime default included.
+      if (repo?.allowedAccounts && routed && !routed.choice) {
+        this.waitOnRoute(record, ignoreAsk, placementProjectAccountsWait(repo.name));
+        return;
+      }
       if (routed && named && !this.core.placement.servesNamed(named, target, routed)) {
         const wait = { kind: "model", words: placementNamedModelWait(named) } as const;
-        this.core.options.tasks.placement.waitForPlacement(taskId, ignoreAsk, wait.words);
-        // The top of this attempt cleared the saved wait off Automatic, so the
-        // record read before it says whether this wait was already said.
-        if (record.shape?.placement_wait?.words === wait.words)
-          this.core.options.tasks.placement.setPlacementWait(taskId, record.shape.placement_wait);
-        else this.core.placement.sayAutomaticWait(record, wait);
+        this.waitOnRoute(record, ignoreAsk, wait);
         this.core
           .hooks()
           .notifyOp(
@@ -1382,7 +1411,6 @@ export class CrewStarts {
             "agent",
             taskId,
           );
-        this.core.facts.broadcastCrewCounts();
         return;
       }
       // A wait it said before, such as for the named model, is over.

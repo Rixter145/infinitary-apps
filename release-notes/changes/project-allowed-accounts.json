@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "project-allowed-accounts",
+      "kind": "feature",
+      "title": "Choose which accounts may work on a project",
+      "body": "A project's settings now have Accounts that may work here. Pick one or more of your connected accounts, and that project's tasks start only on them, reviews included. With none picked, the project uses every account the crew may use. A project with a pick runs its tasks on this computer. When the picked accounts are out of allowance or paused, a task waits and says why instead of using another account.",
+      "area": "projects",
+      "picture": {
+        "dark": "project-allowed-accounts-dark.webp",
+        "light": "project-allowed-accounts-light.webp",
+        "alt": "A project's settings with Accounts that may work here, where one of two connected accounts is picked"
+      },
+      "docsSite": ["projects"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -231,6 +231,7 @@ export class AutomaticPlacement {
       return this.options.router.inOrder(async () => {
         const prepared = await this.options.router.prepare({
           ...needs,
+          project: record.repoId,
           ...(facts.pool ? { pool: facts.pool } : {}),
         });
         if (
@@ -249,10 +250,11 @@ export class AutomaticPlacement {
             wait: { kind: "model", words: placementNamedModelWait(preview.named.model) },
             namedUnserved: preview.named.model,
           } satisfies AutomaticWait;
-        // Only the home starts on its runtime default when routing names no model.
+        // Only the home starts on its runtime default when routing names no model,
+        // and never for a project that names its accounts.
         if (
           !preview ||
-          (!preview.result.choice && id !== null) ||
+          (!preview.result.choice && (id !== null || repo.allowedAccounts !== undefined)) ||
           (preview.requiresReasoningWait && !options.ignoreAsk)
         )
           return undefined;
@@ -323,7 +325,11 @@ export class AutomaticPlacement {
     const result = await this.options.router.inOrder(async () => {
       const routingOptions = await Promise.all(
         facts.map((read) =>
-          this.options.router.prepare({ ...needs, ...(read?.pool ? { pool: read.pool } : {}) }),
+          this.options.router.prepare({
+            ...needs,
+            project: record.repoId,
+            ...(read?.pool ? { pool: read.pool } : {}),
+          }),
         ),
       );
       if (!this.stillCurrent(record, repo)) return undefined;
@@ -365,8 +371,9 @@ export class AutomaticPlacement {
             ?.reading ?? { status: "unknown", reason: "missing" },
           model,
           // The home starts a task with no routed model on its runtime default;
-          // a computer that runs work refuses one (`CrewStarts.startTask`).
-          runtimeDefault: computer.computerId === null,
+          // a computer that runs work refuses one (`CrewStarts.startTask`), and
+          // so does a project that names its accounts.
+          runtimeDefault: computer.computerId === null && repo.allowedAccounts === undefined,
         };
       });
       const pick = saved?.reach === reach ? saved.pick : undefined;

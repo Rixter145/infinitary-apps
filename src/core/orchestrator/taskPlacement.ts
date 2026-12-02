@@ -191,7 +191,7 @@ export class TaskPlacement {
     prompt: string,
     shape: WorkShape,
     machine: string | null,
-    route: Pick<RouteOptions, "avoidProvider" | "images"> = {},
+    route: Pick<RouteOptions, "avoidProvider" | "images" | "project"> = {},
     publish?: (routed: RouteResult | undefined) => void,
   ): Promise<RouteResult | undefined> {
     const router = this.options.router;
@@ -205,7 +205,8 @@ export class TaskPlacement {
       return undefined;
     }
     return router.inOrder(async () => {
-      const options = await router.prepare({ ...route, ...(pool ? { pool } : {}) });
+      const project = this.options.tasks.get(taskId)?.repoId;
+      const options = await router.prepare({ project, ...route, ...(pool ? { pool } : {}) });
       const routed = router.decide(taskId, prompt, shape, options);
       // A review created after routing becomes visible before the next work read.
       publish?.(routed);
@@ -224,7 +225,7 @@ export class TaskPlacement {
     prompt: string,
     shape: WorkShape,
     machine: string | null,
-    route: Pick<RouteOptions, "avoidProvider" | "images"> = {},
+    route: Pick<RouteOptions, "avoidProvider" | "images" | "project"> = {},
   ): Promise<ReturnType<Router["reviewerModels"]> | undefined> {
     const router = this.options.router;
     if (!router) return undefined;

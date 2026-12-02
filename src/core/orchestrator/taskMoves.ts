@@ -4,7 +4,7 @@ import { basename, dirname, isAbsolute, join, normalize, sep } from "node:path";
 import { preparedPublicationRemote } from "@shared/contributions";
 import { isCustomApiProvider } from "@shared/customApi";
 import { HERE } from "@shared/deviceNames";
-import { englishOf, type SaidPart, said } from "@shared/i18n/said";
+import { englishOf, type SaidPart, said, saidPart } from "@shared/i18n/said";
 import { offeringKey, parseOfferingKey, type Slot } from "@shared/modelSlots";
 import { AUTOMATIC_COMPUTER, type ComputerMove } from "@shared/placement";
 import { PROVIDER_CATALOG } from "@shared/providers";
@@ -329,7 +329,11 @@ export class TaskMoves {
       taskId,
       source.record.shape ?? undefined,
     );
-    const prepared = await this.options.router?.prepare({ ...(pool ? { pool } : {}), images });
+    const prepared = await this.options.router?.prepare({
+      ...(pool ? { pool } : {}),
+      images,
+      project: source.record.repoId,
+    });
     return this.preparedMove(taskId, model, prepared);
   }
 
@@ -726,6 +730,7 @@ export class TaskMoves {
           ...(serving ? { pool: ranked(serving) } : {}),
           ...(avoidProvider ? { avoidProvider } : {}),
           images,
+          project: record.repoId,
         });
       const prepared = await prepare(pool);
       // A replacement no account there serves is passed over for the next,
@@ -773,8 +778,12 @@ export class TaskMoves {
         // Here, the account picked must serve the model now, or it would open on another.
         const servesHere = () =>
           accountId !== undefined
-            ? this.options.accounts?.serves?.(accountId, to) !== false
-            : custom || !this.options.accounts || this.options.accountlessServes?.(to) === true;
+            ? this.options.accounts?.serves?.(accountId, to, taskId) !== false
+            : custom ||
+              !this.options.accounts ||
+              // The runtime default is no account a project's rule picked.
+              (!(record.repoId && this.options.repos.get(record.repoId)?.allowedAccounts) &&
+                this.options.accountlessServes?.(to) === true);
         const serves = pool
           ? binding !== undefined
           : servesHere() && (accountId === undefined || failed?.has(pair(accountId)) !== true);
@@ -926,6 +935,34 @@ export class TaskMoves {
           computer: this.computerName(machine),
         })
       : said("crewmateWaitsForModel", { left: this.host.modelName(from) });
+    this.sayModelWait(taskId, key, fact);
+  }
+
+  /**
+   * Holds a reopen its project's account rule does not cover, and says why
+   * once: the account it would open on is not one the project picked, or it
+   * opens on another computer, whose accounts a rule never names. Returns
+   * what it said, or nothing when the open is covered.
+   */
+  waitForProjectAccounts(
+    record: TaskRecord,
+    machine: string,
+    accountId: string | undefined,
+  ): SaidPart | undefined {
+    const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
+    const rule = repo?.allowedAccounts;
+    if (!repo || !rule) return undefined;
+    if (machine === LOCAL_MACHINE_ID && rule.some((account) => account.id === accountId))
+      return undefined;
+    this.modelWaits.set(record.id, this.modelsNow(record.id, machine));
+    this.waitCauses.set(record.id, "none");
+    const fact = saidPart("placeProjectAccountsWait", { project: repo.name });
+    this.sayModelWait(record.id, "project-accounts", fact);
+    return fact;
+  }
+
+  /** Keeps a wait's words, and says them once until the task routes again or waits for another thing. */
+  private sayModelWait(taskId: string, key: string, fact: ReturnType<typeof said>): void {
     this.waitWords.set(taskId, fact);
     const last = this.options.tasks
       .timeline(taskId)
@@ -950,8 +987,10 @@ export class TaskMoves {
    */
   private modelsNow(taskId: string, machine: string): string {
     const routed = this.options.router?.servedChoice(taskId);
+    const repoId = this.options.tasks.get(taskId)?.repoId;
     return [
       machine,
+      JSON.stringify((repoId && this.options.repos.get(repoId)?.allowedAccounts) || null),
       routed ? offeringKey(routed.model) : "",
       this.options.router?.routingState() ?? "",
       machine === LOCAL_MACHINE_ID

@@ -179,6 +179,10 @@ export class ComputerMoveEligibility {
         name,
       );
     if (to === RUNS_ON_THIS_MAC) return eligible();
+    if (repo?.allowedAccounts)
+      return {
+        text: `${repo.name} lets only the accounts picked for it work on it, and they are not on ${name}.`,
+      };
     const machines = this.options.machines;
     if (!machines?.computers().includes(to))
       return { text: "No computer that runs work has that deviceId. Look with app_state." };

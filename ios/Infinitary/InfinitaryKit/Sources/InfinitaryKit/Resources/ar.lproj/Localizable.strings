@@ -2833,6 +2833,7 @@
 "placeOnOther" = "على الحاسوب الآخر";
 "placeOther" = "الحاسوب الآخر";
 "placePremiumModelWait" = "في الانتظار: %1$@، النموذج المسمّى لهذه المهمة، صار الآن في مستوى ممتاز، ولم يُطلب ممتاز. يبقى العمل الحالي حيث بدأ.";
+"placeProjectAccountsWait" = "في الانتظار: لا يستطيع أي من الحسابات المختارة في «الحسابات المسموح لها بالعمل هنا» لمشروع %1$@ تولي هذه المهمة الآن. ولن تستخدم حسابًا آخر.";
 "placeRunningAs" = "التشغيل باسم %1$@";
 "placeTaskWait" = "«%1$@»: %2$@";
 "placeThisComputer" = "هذا الحاسوب";
@@ -4085,6 +4086,11 @@
 "settingsPhoneStoppedThere" = "%2$@ اختر تكاملها مجددًا في الإعدادات ← الأتمتة على %1$@.";
 "settingsPhoneTodayPartial" = "اليوم غير مكتمل";
 "settingsPhoneUsageThere" = "المهام الأخيرة وتفاصيل كل نموذج موجودة في الإعدادات ← الاستخدام على %1$@.";
+"settingsProjectsAccountsDescription" = "إن لم تختر أي حساب، تستخدم المهام كل حساب يجوز للطاقم استخدامه. اختر حسابات فلا تبدأ المهام إلا عليها. وتعمل المهام عندئذٍ على هذا الحاسوب.";
+"settingsProjectsAccountsNoneLeft" = "لم يبقَ أي من الحسابات المختارة هنا. تنتظر مهام هذا المشروع حتى تختار من جديد.";
+"settingsProjectsAccountsRemoved" = "تمت إزالة %1$@، فلم يعد مستخدمًا هنا.";
+"settingsProjectsAccountsTitle" = "الحسابات المسموح لها بالعمل هنا";
+"settingsProjectsAccountsUseEvery" = "استخدم كل الحسابات";
 "settingsProjectsAutonomyOff" = "العمل المنتهي ينتظر كلمتك.";
 "settingsProjectsAutonomyOn" = "العمل الذي يجتاز الفحوصات قد يُدمج دون سؤالك.";
 "settingsProjectsAutonomyPersonal" = "يُبنى في مكانه. العمل الذي يجتاز الفحوصات يُكتب فور انتهائه.";

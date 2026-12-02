@@ -316,6 +316,16 @@ export function repoHostFrom(where: { kind: ForgeKind; host: string | null }): R
 /** A project's batch gap in whole minutes (`RepoView.batchGap`). */
 export const batchGapSchema = z.number().int().positive();
 
+/**
+ * One account of a project's rule, with the label it had when picked, which
+ * names it after it is removed.
+ */
+export const projectAccountSchema = z.object({
+  id: z.string().min(1).max(200),
+  label: z.string().max(400),
+});
+export type ProjectAccount = z.infer<typeof projectAccountSchema>;
+
 export const repoPolicyPatchSchema = z
   .object({
     contributionDestination: contributionDestinationSchema.optional(),
@@ -347,11 +357,17 @@ export const repoPolicyPatchSchema = z
      * default line.
      */
     contributorDisclosure: contributorDisclosureSchema.nullable().optional(),
+    /**
+     * Settings → Projects' Accounts that may work here (docs/fleet.md, "A
+     * project's own accounts"): the ids of the only accounts the project's
+     * tasks may use, or an empty list to use every account the crew may use.
+     */
+    allowedAccounts: z.array(projectAccountSchema.shape.id).max(64).optional(),
   })
   .strict()
   .refine((patch) => Object.values(patch).some((value) => value !== undefined), {
     message:
-      "pass delivery, autonomy, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, or several",
+      "pass delivery, autonomy, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, allowedAccounts, or several",
   });
 export type RepoPolicyPatch = z.infer<typeof repoPolicyPatchSchema>;
 
@@ -451,6 +467,8 @@ export const repoViewSchema = z.object({
    * older home, which offers them by host alone.
    */
   batchesOffered: z.boolean().optional(),
+  /** The project's account rule; absent, its tasks use every account the crew may use. */
+  allowedAccounts: z.array(projectAccountSchema).min(1).optional(),
 });
 export type RepoView = z.infer<typeof repoViewSchema>;
 

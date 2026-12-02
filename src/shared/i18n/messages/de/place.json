@@ -5,6 +5,7 @@
   "placeOnOther": "auf dem anderen Computer",
   "placeOther": "Der andere Computer",
   "placePremiumModelWait": "Wartet: {model}, das für diese Aufgabe genannte Modell, liegt jetzt auf Premium, und Premium wurde nicht angefragt. Bestehende Arbeit bleibt, wo sie begonnen hat.",
+  "placeProjectAccountsWait": "Wartet: Keines der unter „Konten, die hier arbeiten dürfen“ für {project} ausgewählten Konten kann diese Aufgabe jetzt übernehmen. Sie nutzt kein anderes Konto.",
   "placeRunningAs": "Läuft als {user}",
   "placeTaskWait": "„{title}“: {wait}",
   "placeThisComputer": "diesem Computer"

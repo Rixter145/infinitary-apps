@@ -7,6 +7,7 @@ import { fileSizeWords } from "@shared/attachments";
 import { isCustomApiProvider } from "@shared/customApi";
 import { COMPUTER, HERE, HOME } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
+import { englishOf } from "@shared/i18n/said";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { PERSONAL_READ_FIELD, type PersonalRead, personalReadOf } from "@shared/personalSet";
 import { type PlacementWait, placementPremiumModelWait } from "@shared/placement";
@@ -823,6 +824,8 @@ export class CrewSessions {
     const attachment: ResumeAccount = selecting instanceof Promise ? await selecting : selecting;
     if (superseded())
       throw new Error("This task's crewmate was let go while its conversation opened.");
+    const refused = this.core.moves.waitForProjectAccounts(record, machine, attachment.accountId);
+    if (refused) throw new ModelWaitError(englishOf(refused), refused);
     // On a computer that runs work, its working copy is there; this Mac holds none.
     // A folder repair that started above its missing folder resumes there (INF-572).
     const startedIn = isFolderRepair(record.shape?.in_place)
@@ -1529,7 +1532,7 @@ export class CrewSessions {
   hasSpareAccount(taskId: string): boolean {
     const held = this.spendingTask(taskId);
     if (!held) return false;
-    return this.core.options.accounts?.hasSpare?.(held.accountId, held.model) === true;
+    return this.core.options.accounts?.hasSpare?.(taskId, held.accountId, held.model) === true;
   }
 
   private spendingTask(

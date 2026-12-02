@@ -2833,6 +2833,7 @@
 "placeOnOther" = "on the other computer";
 "placeOther" = "The other computer";
 "placePremiumModelWait" = "Waiting: %1$@, the model named for this task, is now at Premium, and premium was not asked for. Existing work stays where it started.";
+"placeProjectAccountsWait" = "Waiting: none of the accounts picked under \"Accounts that may work here\" for %1$@ can take this task now. It will not use another account.";
 "placeRunningAs" = "Running as %1$@";
 "placeTaskWait" = "\"%1$@\": %2$@";
 "placeThisComputer" = "this computer";
@@ -4085,6 +4086,11 @@
 "settingsPhoneStoppedThere" = "%2$@ Pick its integration again in Settings → Automation on %1$@.";
 "settingsPhoneTodayPartial" = "Today is partial";
 "settingsPhoneUsageThere" = "Recent tasks and each model's detail are in Settings → Usage on %1$@.";
+"settingsProjectsAccountsDescription" = "With none picked, tasks use every account the crew may use. Pick accounts and tasks start only on those. Tasks then run on this computer.";
+"settingsProjectsAccountsNoneLeft" = "No account picked here is left. Tasks of this project wait until you pick again.";
+"settingsProjectsAccountsRemoved" = "%1$@ was removed, so it is no longer used here.";
+"settingsProjectsAccountsTitle" = "Accounts that may work here";
+"settingsProjectsAccountsUseEvery" = "Use every account";
 "settingsProjectsAutonomyOff" = "Finished work waits for your word.";
 "settingsProjectsAutonomyOn" = "Work that passes the checks may merge without asking you.";
 "settingsProjectsAutonomyPersonal" = "Builds in place. Work that passes the checks is written as soon as it is done.";

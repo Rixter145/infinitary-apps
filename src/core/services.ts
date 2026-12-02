@@ -105,6 +105,7 @@ import { modelChoiceOf } from "./routing/modelChoice";
 import { reconcileModelNews } from "./routing/modelNews";
 import { modelReasonOf } from "./routing/modelReason";
 import { PlacedWorkScores } from "./routing/placedWork";
+import { projectAccounts } from "./routing/projectAccounts";
 import { servedSlots } from "./routing/router";
 import { Runbooks } from "./runbooks/runbooks";
 import type { SecretBroker } from "./secrets/brokers";
@@ -270,6 +271,7 @@ export async function createServices(
     knownHosts,
     namingRule,
     batchesOffered: () => runbooks.offers().has(BATCHED_PULL_REQUESTS_OFFER),
+    accountLabel: (id) => vault.list().find((account) => account.id === id)?.label,
   });
   // Before the runbook is kept on below: that start reads the project list,
   // and the registry would keep the answer it read before the runbook went on.
@@ -567,7 +569,13 @@ export async function createServices(
   let savedResets: SavedResets | undefined;
   // A computer that runs work said its sign-ins: its accounts' credits lines and offers.
   let onDeviceCredits: (deviceId: string) => void = () => {};
+  const projects = projectAccounts({
+    repoOfTask: (taskId) => tasks.get(taskId)?.repoId,
+    saved: (repoId) => repos.get(repoId)?.allowedAccounts,
+    repoIds: () => repos.list().map((repo) => repo.id),
+  });
   const homeRouting = startHomeRouting({
+    projects,
     onSpentAt: (piProviders, deviceId) => onSpentAt(piProviders, deviceId),
     onCreditsAt: (piProviders, deviceId) => onCreditsAt(piProviders, deviceId),
     standIns,
@@ -900,6 +908,7 @@ export async function createServices(
     sessions: sessionFactories,
     // Whoever observes a typed cut-off records it on the account.
     noteCutOff,
+    ruled: (taskId: string) => projects.ofTask(taskId) !== undefined,
   };
   const selectQuestionAccount = (taskId: string, piProviderId: string) =>
     accounts.selectForSpawn(taskId, piProviderId);
