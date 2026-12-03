@@ -764,6 +764,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     takeOver?.dispose();
     crewCap?.dispose();
     loadLine.dispose();
+    resources.dispose();
     peers.stop();
     downloading?.abort();
     stopUpdating.abort();

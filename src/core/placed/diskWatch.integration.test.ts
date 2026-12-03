@@ -12,15 +12,15 @@ import { diskFolders, readDiskFolderSizes } from "./diskFolders";
 import { folderGrowth, openFileGrowth, ownedDiskFiles } from "./diskGrowth";
 import { readDiskOpenFiles } from "./diskOpenFiles";
 import { READ_VOLUME } from "./diskVolumeProbe";
-import { type DiskDiscovery, DiskVolumeReader, type PathReading } from "./diskVolumes";
+import { type DiskDiscovery, DiskVolumeReader, type PathReading, readPath } from "./diskVolumes";
 import { DiskWatch } from "./diskWatch";
 import { ProcessAttribution, readProcesses } from "./processResources";
-import { ResourceSampler } from "./resourceSampler";
+import { DISK_INTERVAL_MS, ResourceSampler } from "./resourceSampler";
 import { folderOwners, readWorkingFolders } from "./workingFolders";
 
 /**
- * The reader stops waiting for a path at its 150 ms round deadline, and a busy runner can start a
- * probe worker slower than that. These cases test what the reader and the watch do with real
+ * The reader stops waiting for a path at its round deadline, and a busy runner can start a probe
+ * worker late. These cases test what the reader and the watch do with real
  * mount readings, not how fast a worker starts, so each reading comes from the reader's own probe,
  * awaited to its answer, and reaches the reader through its discovery seam.
  */
@@ -76,6 +76,7 @@ it.skipIf(process.platform !== "darwin")(
       .mockResolvedValueOnce({ ...space, volumes: [{ ...volume, freeBytes: 20 * gib }] })
       .mockResolvedValueOnce({ ...space, volumes: [{ ...volume, freeBytes: 19.75 * gib }] });
     let at = 0;
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const processes = vi.fn(readProcesses);
     let fullReads = 0;
     const sampler = new ResourceSampler({
@@ -94,17 +95,87 @@ it.skipIf(process.platform !== "darwin")(
     try {
       await sampler.readDisk();
       expect(processes).not.toHaveBeenCalled();
-      at = 5_000;
+      at = DISK_INTERVAL_MS;
+      await vi.advanceTimersByTimeAsync(DISK_INTERVAL_MS);
       const low = await sampler.readDisk();
       expect(low?.disk.volumes[0]).toMatchObject({ state: "low", diagnosing: true });
       expect(processes).toHaveBeenCalledTimes(1);
       expect(fullReads).toBe(0);
     } finally {
+      sampler.dispose();
+      vi.useRealTimers();
       replay.mockRestore();
       await Promise.allSettled(processes.mock.results.map(({ value }) => value));
     }
   },
 );
+
+it("maps more than 32 task folders to their disk once, missing ones included, then reads one", async () => {
+  // The ask to cut lag: with about 21 open tasks, watching disks must not ask for each folder on every round.
+  const root = scratchDir("infinitary-disk-tasks-");
+  const tasks = await Promise.all(
+    Array.from({ length: 21 }, async (_, index) => {
+      const task = join(root, `task-${index}`);
+      const temp = join(task, "temp");
+      const work = join(task, "worktree");
+      await Promise.all([mkdir(temp, { recursive: true }), mkdir(work, { recursive: true })]);
+      // A task has no evidence folder until it saves its first picture.
+      return { taskId: `task-${index}`, root: task, temp, work, evidence: join(task, "evidence") };
+    }),
+  );
+  const discovery = vi.fn(readPath);
+  const watch = new DiskWatch({
+    roots: [{ path: root, location: { kind: "app-data" } }],
+    discovery,
+    tasks: () => tasks,
+  });
+  const oneDisk = { incomplete: false, volumes: [{ location: { kind: "app-data" } }] };
+  expect(await watch.space(tasks)).toMatchObject(oneDisk);
+  expect(discovery).toHaveBeenCalledTimes(1 + 21 * 4);
+  discovery.mockClear();
+  expect(await watch.space(tasks)).toMatchObject(oneDisk);
+  expect(discovery.mock.calls).toEqual([[root]]);
+});
+
+it("reads a missing folder's disk through the nearest folder above it", async () => {
+  // The ask to cut lag: a task with no evidence folder yet still names the disk that folder will land on.
+  const root = scratchDir("infinitary-disk-missing-");
+  const { blocks, bsize } = await statfs(root, { bigint: true });
+  const actual = await new DiskVolumeReader().read([
+    { path: join(root, "task", "evidence"), location: { kind: "app-data" } },
+  ]);
+  expect(actual).toMatchObject({
+    incomplete: false,
+    volumes: [
+      { device: (await stat(root, { bigint: true })).dev, totalBytes: Number(blocks * bsize) },
+    ],
+  });
+});
+
+it("reads disks on their own ten-second clock however often readings are asked for", async () => {
+  // The ask to cut lag: the 2-second resource and 5-second idle readings answer from the last disk reading.
+  const root = scratchDir("infinitary-disk-clock-");
+  const discovery = vi.fn(readPath);
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+  const sampler = new ResourceSampler({
+    cpus: () => [],
+    memory: () => null,
+    disk: { roots: [{ path: root, location: { kind: "app-data" } }], discovery, tasks: () => [] },
+  });
+  try {
+    const volumes = [{ location: { kind: "app-data" } }];
+    expect((await sampler.readDisk())?.disk).toMatchObject({ volumes });
+    await sampler.read();
+    expect((await sampler.readDisk())?.disk).toMatchObject({ volumes });
+    vi.advanceTimersByTime(DISK_INTERVAL_MS - 1);
+    expect(discovery).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(1);
+    expect(discovery).toHaveBeenCalledTimes(2);
+  } finally {
+    sampler.dispose();
+    vi.useRealTimers();
+  }
+});
 
 it("reports work locations on the same real filesystem once, in bytes", async () => {
   // INF-7973: paths on the same device are one observation, regardless of the folder's role.
@@ -143,8 +214,8 @@ it("reports work locations on the same real filesystem once, in bytes", async ()
 });
 
 it("delivers a real mount reading from the reader's own worker when its first answer misses the round", async () => {
-  // INF-8438: the reader's worker can answer after its round's 150 ms deadline on a busy runner;
-  // the next round still delivers that late answer.
+  // INF-8438: the reader's worker can answer after its round's deadline on a busy runner;
+  // the next round still delivers the reading.
   const root = scratchDir("infinitary-disk-late-answer-");
   const roots = [{ path: root, location: { kind: "app-data" as const } }];
   const metadata = await stat(root, { bigint: true });
@@ -154,10 +225,6 @@ it("delivers a real mount reading from the reader's own worker when its first an
   const workers: Worker[] = [];
   const started = (message: unknown) => workers.push((message as { worker: Worker }).worker);
   const reader = new DiskVolumeReader();
-  // A late answer stays collectable for 150 ms by performance.now. Holding that clock, and only
-  // that clock, keeps a runner's pause between the answer and the next round from ageing it out,
-  // while the round's own deadline still runs on real time.
-  vi.useFakeTimers({ toFake: ["performance"] });
   try {
     subscribe("worker_threads", started);
     const round = reader.read(roots);
@@ -175,7 +242,6 @@ it("delivers a real mount reading from the reader's own worker when its first an
     });
   } finally {
     unsubscribe("worker_threads", started);
-    vi.useRealTimers();
   }
 });
 

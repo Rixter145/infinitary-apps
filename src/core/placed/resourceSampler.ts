@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { type CpuInfo, cpus } from "node:os";
 import { setTimeout as wait } from "node:timers/promises";
-import type { DiskObservation, DiskReceipt } from "@shared/diskResources";
+import type { DiskObservation, DiskReceipt, DiskResources } from "@shared/diskResources";
 import {
   type FseventsdReading,
   RESOURCE_MAX_SAMPLE_MS,
@@ -12,12 +12,16 @@ import {
 } from "@shared/resources";
 import { hostPlatform } from "../platform";
 import { DiskBrake } from "./diskBrake";
+import type { DiskProcessSource } from "./diskDiagnosis";
 import type { DiskTaskFolders } from "./diskFolders";
 import { DiskVolumeReader, type VolumeRead } from "./diskVolumes";
 import { DiskWatch, type DiskWatchOptions, diskPaths } from "./diskWatch";
 import { ProcessAttribution, type ProcessReading, processResources } from "./processResources";
 import { processRoots } from "./processRoots";
 import { folderOwners, readWorkingFolders } from "./workingFolders";
+
+/** Disks are read on this clock of their own; every reading served in between answers from the last. */
+export const DISK_INTERVAL_MS = 10_000;
 
 export type CpuWindow = { epoch: string; start: number; end: number };
 
@@ -95,10 +99,6 @@ export class ResourceSampler {
     }
   }
 
-  dispose(): void {
-    this.brake?.dispose();
-  }
-
   /**
    * Simultaneous readers share one bounded window, not independent CPU baselines.
    * `fseventsd: false` neither reads the file change service nor reports its last reading.
@@ -108,7 +108,7 @@ export class ResourceSampler {
     this.daemonWatched = only?.fseventsd !== false;
     if (!this.daemonWatched) this.daemon = undefined;
     if (this.pending) return this.pending;
-    const started = (this.options.now ?? (() => performance.now()))();
+    const started = this.now();
     const pending = this.sample()
       .then((observation) => {
         this.options.observed?.(
@@ -129,18 +129,14 @@ export class ResourceSampler {
 
   async readDisk(receipt?: DiskReceipt): Promise<DiskObservation | null> {
     if (receipt?.epoch === this.epoch) this.disk?.acknowledge(receipt);
-    if (!this.disk || this.pending || this.diskPending) return null;
-    const tasks = this.diskTasks();
-    const pending = this.refreshDisk(tasks);
-    await pending;
+    if (!this.disk || this.pending) return null;
+    this.startDiskClock();
+    if (!this.diskObserved && !this.diskReading) await this.diskRound;
     // If a full resource window started meanwhile, it owns this reading.
     if (this.pending) return null;
-    const space = this.diskReading;
-    this.diskReading = undefined;
-    if (!space) return null;
     const sequence = ++this.sequence;
-    const at = (this.options.now ?? (() => performance.now()))();
-    const disk = this.disk.observe(space, tasks, at, sequence, async () => {
+    const tasks = this.diskTasks();
+    const disk = this.diskFacts(sequence, async () => {
       const platform = hostPlatform();
       const processes =
         platform === "darwin" || platform === "linux" || tasks.length
@@ -156,7 +152,13 @@ export class ResourceSampler {
         : new Map<number, string>();
       return { processes, owners };
     });
-    return { epoch: this.epoch, sequence, disk };
+    return disk ? { epoch: this.epoch, sequence, disk } : null;
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    clearInterval(this.diskClock);
+    this.brake?.dispose();
   }
 
   /** No open task here, or an unreadable listing, attributes nothing by folder. */
@@ -182,22 +184,36 @@ export class ResourceSampler {
     }
   }
 
-  private diskReading?: VolumeRead;
-  private diskPending = false;
+  /** A reading the history has not taken in yet. */
+  private diskReading: { space: VolumeRead; tasks: readonly DiskTaskFolders[]; at: number } | null =
+    null;
+  private diskObserved = false;
+  private diskRound: Promise<void> | undefined;
+  private diskClock: ReturnType<typeof setInterval> | undefined;
+  private disposed = false;
 
-  private refreshDisk(tasks: readonly DiskTaskFolders[]): Promise<void> | undefined {
-    if (!this.disk || this.diskPending) return;
-    this.diskPending = true;
-    return this.disk
+  private startDiskClock(): void {
+    if (!this.disk || this.diskClock || this.disposed) return;
+    this.refreshDisk(this.disk);
+    this.diskClock = setInterval(() => this.disk && this.refreshDisk(this.disk), DISK_INTERVAL_MS);
+    this.diskClock.unref();
+  }
+
+  private refreshDisk(disk: DiskWatch): void {
+    if (this.diskRound) return;
+    const tasks = this.diskTasks();
+    this.diskRound = disk
       .space(tasks)
-      .then((reading) => {
-        this.diskReading = reading;
+      .then((space) => {
+        this.diskReading = { space, tasks, at: this.now() };
       })
       .catch(() => {
-        this.diskReading = undefined;
+        // A failed round leaves the disk unknown until the next one.
+        this.diskReading = null;
+        this.diskObserved = false;
       })
       .finally(() => {
-        this.diskPending = false;
+        this.diskRound = undefined;
       });
   }
 
@@ -224,6 +240,19 @@ export class ResourceSampler {
       });
   }
 
+  /** Each disk reading enters the history once, at the time it was taken. */
+  private diskFacts(sequence: number, processes: DiskProcessSource): DiskResources | undefined {
+    const reading = this.diskReading;
+    if (!reading) return this.diskObserved ? this.disk?.report(this.now(), sequence) : undefined;
+    this.diskReading = null;
+    this.diskObserved = true;
+    return this.disk?.observe(reading.space, reading.tasks, reading.at, sequence, processes);
+  }
+
+  private now(): number {
+    return (this.options.now ?? (() => performance.now()))();
+  }
+
   private async sample(): Promise<ResourceObservation> {
     this.lastProcesses = null;
     this.processWindow = undefined;
@@ -237,10 +266,10 @@ export class ResourceSampler {
     if (!this.options.memory) return unknown("unavailable");
     try {
       const diskTasks = this.diskTasks();
-      void this.refreshDisk(diskTasks);
+      this.startDiskClock();
       this.readDaemon();
       const readCpus = this.options.cpus ?? cpus;
-      const now = this.options.now ?? (() => performance.now());
+      const now = () => this.now();
       const readProcess = this.options.processes;
       const wallNow = this.options.wallNow ?? Date.now;
       const previous = this.baseline;
@@ -295,14 +324,10 @@ export class ResourceSampler {
           : { status: "unknown" as const };
       const memory = await this.options.memory();
       if (!memory || !validResourceMemory(memory)) return unknown("unavailable");
-      const space = this.diskReading;
-      this.diskReading = undefined;
-      const disk =
-        space &&
-        this.disk?.observe(space, diskTasks, now(), stamp.sequence, {
-          processes: lastProcesses ?? [],
-          owners: diskAndProcessOwners,
-        });
+      const disk = this.diskFacts(stamp.sequence, {
+        processes: lastProcesses ?? [],
+        owners: diskAndProcessOwners,
+      });
       let total = 0;
       let idle = 0;
       for (let index = 0; index < last.length; index++) {
