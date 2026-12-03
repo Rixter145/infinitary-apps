@@ -49,6 +49,7 @@
   gap: var(--space-3);
   color: var(--fg-3);
   font: var(--text-xs) / var(--leading-body) var(--font-mono);
+  white-space: nowrap;
   pointer-events: auto;
 }
 .fm-computer-pages button {
