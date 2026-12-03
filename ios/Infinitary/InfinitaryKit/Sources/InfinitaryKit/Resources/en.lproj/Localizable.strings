@@ -1005,6 +1005,8 @@
 "composerTooLongShorten" = "Too long to send. Shorten it first.";
 "composerWordsOnly" = "Only words can go until Infinitary is updated. Remove the pictures and files to send this.";
 "crewAPart" = "A part";
+"crewActivePage" = "Active · %1$@ / %2$@";
+"crewBacklogPage" = "Backlog · %1$@ / %2$@";
 "crewFirstmateLabel" = "First mate - %1$@";
 "crewModelNames" = "Crew model names";
 "crewNextComputers" = "Next computers";

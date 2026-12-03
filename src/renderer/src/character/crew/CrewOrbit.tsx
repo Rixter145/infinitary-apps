@@ -25,6 +25,7 @@ import { onPixelRatioChange } from "../pixelRatio";
 import { prefersReducedMotion } from "../reducedMotion";
 import { stageClock, stageRateTarget } from "../stageClock";
 import { CLUSTER_LAYOUT, ComputerOrbits, HOME_COMPUTER } from "./computers";
+import type { QuietLine } from "./crewGroups";
 import "./computers.css";
 import { drawMeteorSky, type MeteorFrame } from "../meteors";
 import { drawSupernovaBlast, type SupernovaFrame } from "../supernova";
@@ -1322,6 +1323,9 @@ export function CrewOrbit({
             style={{ left: 0, top: 0, transform: clusterNameTransform(cluster, extent) }}
           >
             <span>{cluster.name}</span>
+            {cluster.quiet && (
+              <span className="fm-computer-quiet">{quietWords(cluster.quiet)}</span>
+            )}
             {!cluster.reachable &&
               (cluster.away ? (
                 <span className="fm-computer-away">
@@ -1368,9 +1372,7 @@ export function CrewOrbit({
           >
             {byProject ? m.crewPreviousProjects() : m.crewPreviousComputers()}
           </ComputerPageButton>
-          <span>
-            {computers.page + 1} / {computers.pages}
-          </span>
+          <span>{pageWords(computers)}</span>
           <ComputerPageButton
             command="computers.next"
             disabled={computers.page + 1 === computers.pages || !interactive}
@@ -1402,6 +1404,20 @@ export function CrewOrbit({
       {summaryLayer && summaryHost ? createPortal(summaryLayer, summaryHost) : null}
     </div>
   );
+}
+
+/** The count under a project group with no crew. */
+function quietWords({ kind, count }: QuietLine): string {
+  if (kind === "backlog") return m.crewQuietBacklog({ count });
+  return kind === "queued" ? m.crewQuietQueued({ count }) : m.crewQuietWaiting({ count });
+}
+
+/** The page number between the arrows, named while the page holds project groups. */
+function pageWords({ page, pages, pageName }: ComputerOrbits): string {
+  const numbers = { page: formatNumber(page + 1), pages: formatNumber(pages) };
+  if (pageName === "active") return m.crewActivePage(numbers);
+  if (pageName === "backlog") return m.crewBacklogPage(numbers);
+  return `${numbers.page} / ${numbers.pages}`;
 }
 
 /**
