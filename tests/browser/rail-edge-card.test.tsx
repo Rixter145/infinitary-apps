@@ -9,7 +9,8 @@ import { openSize, openWindow } from "./window";
  * Side rail edges under a card (design skill Panel.prompt.md "Rail width"). A
  * bug: a card reaching over a rail of collapsed headers lost the presses on the
  * strip where that rail's edge stands, so words dragged across there selected
- * nothing and resized the rail.
+ * nothing and resized the rail. Another: the right rail's edge, which stands
+ * apart from its rail in the page, must not ease where the rail does not.
  */
 
 const TITLE = "What each model costs per turn";
@@ -55,5 +56,14 @@ test("a card reaching over a rail keeps the presses where that rail's edge stand
     // Under the card the edge is still there to press.
     expect(at(card.bottom + 24)).toBe(edge());
   }
+
+  // With a card up the rails take a new width at once, and the right edge with them.
+  document.documentElement.style.setProperty("--dur-med", "100s");
+  const edge = one<HTMLElement>('[data-rail-edge="right"]') as HTMLElement;
+  const rail = one<HTMLElement>('[data-rail="right"]') as HTMLElement;
+  edge.focus();
+  await userEvent.keyboard("{ArrowLeft}");
+  await expect.poll(() => rail.getBoundingClientRect().width).toBeCloseTo(304, 0);
+  expect(edge.getBoundingClientRect().x).toBeCloseTo(rail.getBoundingClientRect().x, 0);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

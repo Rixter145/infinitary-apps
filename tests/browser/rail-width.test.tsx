@@ -10,15 +10,25 @@ import { openWindow } from "./window";
  * approved plan: each rail's inner edge drags or takes arrow keys, from
  * 300 px to half of the window less 592 px, the width is saved as a share of
  * the window, and a double click or Enter takes it back to a fifth. The range
- * math is `railWidth.test.ts`'s.
+ * math is `railWidth.test.ts`'s. A bug: the right rail's edge, which stands
+ * apart from its rail in the page, jumped to a new width ahead of the easing
+ * rail.
  */
 
 const one = <T extends Element>(selector: string) => document.querySelector<T>(selector);
 const rail = (side: "left" | "right") => one<HTMLElement>(`[data-rail="${side}"]`) as HTMLElement;
 const edge = () => one<HTMLElement>('[data-rail-edge="left"]') as HTMLElement;
+const rightEdge = () => one<HTMLElement>('[data-rail-edge="right"]') as HTMLElement;
+/** How far the right edge stands from the right rail's inner edge. */
+const rightEdgeGap = () =>
+  rightEdge().getBoundingClientRect().x - rail("right").getBoundingClientRect().x;
 
 async function expectRailWidth(width: number): Promise<void> {
   await expect.poll(() => rail("left").getBoundingClientRect().width).toBeCloseTo(width, 0);
+}
+
+async function expectRightRailWidth(width: number): Promise<void> {
+  await expect.poll(() => rail("right").getBoundingClientRect().width).toBeCloseTo(width, 0);
 }
 
 /** Drags the left rail's edge to `dx` px right of where it stands. */
@@ -105,5 +115,39 @@ test("a rail's edge sets that rail's width, which follows the window until reset
   await expect.poll(() => edge().getAttribute("aria-valuemax")).toBe("300");
   pointer("pointerup", 884);
   await expect.poll(() => saved()?.left).toBeCloseTo(300 / 1000, 3);
+
+  // The right edge travels with its rail: partway through a key's easing, and under the hand.
+  await page.viewport(1920, 1080);
+  one<HTMLElement>('[data-side-panel="activity"] [aria-expanded]')?.focus();
+  await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
+  await expect.poll(() => rightEdge().checkVisibility({ visibilityProperty: true })).toBe(true);
+  await expect.poll(() => rail("right").getBoundingClientRect().width).toBeCloseTo(384, 0);
+  // Long enough that the width is read while it still eases.
+  document.documentElement.style.setProperty("--dur-med", "100s");
+  rightEdge().focus();
+  await userEvent.keyboard("{ArrowLeft}");
+  await expect.poll(() => rail("right").getAnimations().length).toBeGreaterThan(0);
+  for (const animation of document.getAnimations()) {
+    animation.pause();
+    animation.currentTime = 10_000;
+  }
+  const midway = rail("right").getBoundingClientRect().width;
+  expect(midway).toBeGreaterThan(385);
+  expect(midway).toBeLessThan(399);
+  expect(rightEdgeGap()).toBeCloseTo(0, 0);
+  for (const animation of rail("right").getAnimations()) animation.finish();
+  await expectRightRailWidth(400);
+  await userEvent.hover(rightEdge());
+  const x = rightEdge().getBoundingClientRect().x;
+  const drag = (type: string, clientX: number) =>
+    rightEdge().dispatchEvent(
+      new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, clientX }),
+    );
+  drag("pointerdown", x);
+  drag("pointermove", x - 100);
+  await expectRightRailWidth(500);
+  expect(rightEdgeGap()).toBeCloseTo(0, 0);
+  drag("pointerup", x - 100);
+  await expect.poll(() => saved()?.right).toBeCloseTo(500 / 1920, 3);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

@@ -239,8 +239,9 @@ html[data-rails-folded]
     width var(--dur-med) var(--ease-out),
     padding var(--dur-med) var(--ease-out);
 }
-/* Under the hand the rail follows the pointer: an eased width would trail it. */
-html[data-rail-resizing] [data-rail] {
+/* Under the hand the rail and its edge follow the pointer: eased, they would
+   trail it. */
+html[data-rail-resizing] :is([data-rail], [data-rail-edge-slot="right"]) {
   transition: none;
 }
 [data-rail]:not(
@@ -253,14 +254,15 @@ html[data-rail-resizing] [data-rail] {
    zero-wide slot beside the rail, so an empty rail's element stays empty,
    with a --space-3 hit area over the rail's own padding. Its line shows only
    under the pointer, held or focused. A slot takes no z-index: painted in
-   document order, it is over its rail and under a card from the stage that
-   follows it. */
+   document order, it is under a card from the stage that follows it. The
+   left slot follows its rail and so paints over it. The right slot precedes
+   its rail, and is over it only because [data-rail] is not positioned. */
 [data-rail-edge-slot="left"] {
   position: relative;
   flex: 0 0 0;
 }
 /* The right rail follows the stage, so its slot is placed at that rail's
-   edge from before the stage. */
+   edge from before the stage, and eases there as the rail's width does. */
 [data-rail-edge-slot="right"] {
   position: absolute;
   top: 0;
@@ -268,6 +270,7 @@ html[data-rail-resizing] [data-rail] {
   /* physical: a rail stays where it is docked in a right-to-left language */
   right: var(--rail-width-right);
   width: 0;
+  transition: right var(--dur-med) var(--ease-out);
 }
 [data-rail-edge] {
   position: absolute;
@@ -481,7 +484,7 @@ html[data-card-maximized] [data-prompt-notices] {
 
 /* A destination-width measurement must not see rails halfway through their
    fold. Empty-stage docking keeps its existing easing. */
-html[data-card-stack-open] [data-rail] {
+html[data-card-stack-open] :is([data-rail], [data-rail-edge-slot="right"]) {
   transition: none;
 }
 /* The shell holds the shown entry's displayed height; natural measurement
