@@ -35,9 +35,11 @@ test("a card reaching over a rail keeps the presses where that rail's edge stand
   // The one docked panel, a collapsed header, on each rail in turn.
   for (const side of ["left", "right"] as const) {
     if (side === "right") {
-      (panel()?.querySelector("[aria-expanded]") as HTMLElement).focus();
+      one<HTMLElement>(`[data-side-panel="activity"] [aria-expanded]`)?.focus();
       await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
-      await expect.poll(() => panel()?.closest("[data-rail]")?.getAttribute("data-rail")).toBe(side);
+      await expect
+        .poll(() => panel()?.closest("[data-rail]")?.getAttribute("data-rail"))
+        .toBe(side);
     }
     expect(panel()?.hasAttribute("data-side-panel-collapsed")).toBe(true);
     await stageAtRest();
