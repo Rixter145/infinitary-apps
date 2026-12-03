@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "claude-transcript-restore-isolated",
+      "reason": "Internal: the Claude transcript restore tests move to the isolated unit cohort, because importing the Claude SDK writes a process environment variable that the shared cohort's leak guard refuses. No app behavior changes."
+    }
+  ]
+}
