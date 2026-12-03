@@ -1216,6 +1216,8 @@
 "composerTooLongShorten" = "Demasiado largo para enviar. Acórtalo primero.";
 "composerWordsOnly" = "Solo se pueden enviar palabras hasta que se actualice Infinitary. Quita las imágenes y los archivos para enviar esto.";
 "crewAPart" = "Una parte";
+"crewActivePage" = "Activos · %1$@ / %2$@";
+"crewBacklogPage" = "Pendientes · %1$@ / %2$@";
 "crewFirstmateLabel" = "Primer oficial - %1$@";
 "crewModelNames" = "Nombres de los modelos de la tripulación";
 "crewNextComputers" = "Computadoras siguientes";

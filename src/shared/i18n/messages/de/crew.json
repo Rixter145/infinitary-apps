@@ -1,5 +1,7 @@
 {
   "crewAPart": "Ein Teil",
+  "crewActivePage": "Aktiv · {page} / {pages}",
+  "crewBacklogPage": "Backlog · {page} / {pages}",
   "crewFirstmateLabel": "Erster Offizier – {state}",
   "crewModelNames": "Modellnamen der Crew",
   "crewNextComputers": "Nächste Computer",
@@ -11,6 +13,21 @@
   "crewPreviousProjects": "Vorherige Projekte",
   "crewProgramsAndParts": "Programme und ihre Teile",
   "crewProjectGroups": "Projektgruppen",
+  "crewQuietBacklog": {
+    "plural": "count",
+    "one": "{count} im Backlog",
+    "other": "{count} im Backlog"
+  },
+  "crewQuietQueued": {
+    "plural": "count",
+    "one": "{count} eingereiht",
+    "other": "{count} eingereiht"
+  },
+  "crewQuietWaiting": {
+    "plural": "count",
+    "one": "{count} wartet auf dich",
+    "other": "{count} warten auf dich"
+  },
   "crewStateIdle": "Frei",
   "crewStateWorking": "Arbeitet",
   "crewSummaryAnotherTask": "eine andere Aufgabe",

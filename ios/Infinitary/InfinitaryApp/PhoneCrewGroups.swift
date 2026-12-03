@@ -6,40 +6,112 @@ import InfinitaryKit
 ///
 /// - A crewmate whose computer is away (out of reach, or not known to be in reach) stays in that computer's frozen group.
 /// - The built-in projects, Scratch and the app's own workspace, always sit with the first mate.
-/// - So does the middle project: the only project of the person's own with crew, else the phone's project focus
-///   (`PhoneProjectFocus`), else none.
+/// - A project of the person's own is active while one of its crewmates is working, and for `holdSeconds` after the
+///   last one stops. Every other one with live tasks is backlog. Active groups come first, then backlog ones, each in
+///   the board's order; the phone pans across them where the desktop pages.
+/// - A project with live tasks and no crew has a group of its own: its name and one count of those tasks.
+/// - The middle project sits with the first mate too: the only active project of the person's own, else the phone's
+///   project focus (`PhoneProjectFocus`), else none.
 /// - Every other crewmate sits in its project's group.
 /// - A crewmate whose project the board does not name yet keeps its computer's group.
 enum PhoneCrewGroups {
     static let home = "home"
     /// A project group's id is this, then the project's id: never a computer's id.
     static let prefix = "project:"
+    /// How long a project stays active after its last working crewmate stops.
+    static let holdSeconds = 5.0 * 60
 
-    struct Project: Equatable { let id: String; let name: String; let builtIn: Bool }
-    struct Crew: Equatable { let id: String; let computer: String; let away: Bool }
-    struct Group: Equatable { let id: String; let name: String }
+    /// A project's live tasks that put no crewmate on the stage, by their Tasks group.
+    struct QuietWork: Equatable { var backlog = 0, queued = 0, waiting = 0 }
+    /// The one count a group with no crew shows under its name.
+    struct QuietLine: Equatable {
+        enum Kind: String { case backlog, queued, waiting }
+        let kind: Kind
+        let count: Int
+        var words: String {
+            switch kind {
+            case .backlog: PhoneMessages.crewQuietBacklog(count: count)
+            case .queued: PhoneMessages.crewQuietQueued(count: count)
+            case .waiting: PhoneMessages.crewQuietWaiting(count: count)
+            }
+        }
+    }
+    struct Project: Equatable { let id: String; let name: String; let builtIn: Bool; var quiet: QuietWork? = nil }
+    struct Crew: Equatable { let id: String; let computer: String; let away: Bool; let working: Bool }
+    struct Group: Equatable { let id: String; let name: String; let backlog: Bool; let quiet: QuietLine? }
     struct Plan: Equatable {
         /// The project that orbits the first mate at full size, or none.
         let middle: String?
-        /// The project groups that hold crew, in the board's order.
+        /// The projects working now or held so, in the board's order.
+        let active: [String]
+        /// The project groups: active ones first, each part in the board's order.
         let groups: [Group]
+    }
+    /// The five-minute holds, as the desktop's stage keeps them. A new scene has no history, so it holds nothing.
+    struct Holds {
+        private var working: Set<String> = []
+        private var ends: [String: Double] = [:]
+        var projects: Set<String> { Set(ends.keys) }
+        /// When the next held project turns backlog; nil while none is held.
+        var next: Double? { ends.values.min() }
+        /// Starts a hold for each project that stopped working, and ends the ones worked again or run out.
+        mutating func settle(_ now: Set<String>, at time: Double) {
+            for project in working.subtracting(now) { ends[project] = time + PhoneCrewGroups.holdSeconds }
+            ends = ends.filter { !now.contains($0.key) && $0.value > time }
+            working = now
+        }
     }
 
     /// Scratch (no repository) or the app's own workspace (a `personal` repository), as the desktop's `builtInProject`.
     static func builtIn(_ project: PhoneBoard.Project) -> Bool { project.repo == nil || project.repo?.kind == "personal" }
 
-    /// The plan for this roster, or nil for grouping by computer: the switch is off, or the board names no projects.
-    static func plan(grouping: String, projects: [Project], projectOf: (String) -> String?, focus: String?, crew: [Crew]) -> Plan? {
-        guard grouping == "project", !projects.isEmpty else { return nil }
-        let byID = Dictionary(projects.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        var own = Set<String>()
-        for member in crew where !member.away {
-            if let project = byID[projectOf(member.id) ?? ""], !project.builtIn { own.insert(project.id) }
+    /// Counts each project's live tasks that put no crewmate on the stage (the stage's crew are the active `work`
+    /// tasks), by the Tasks list's own groups.
+    static func quietWork(_ tasks: [PhoneTask]) -> [String: QuietWork] {
+        var out: [String: QuietWork] = [:]
+        for task in tasks where (task.status == "open" || task.status == "active") && !(task.kind == "work" && task.status == "active") {
+            switch task.group {
+            case .backlog?: out[task.projectId, default: QuietWork()].backlog += 1
+            case .queued?: out[task.projectId, default: QuietWork()].queued += 1
+            case .waiting?: out[task.projectId, default: QuietWork()].waiting += 1
+            default: break
+            }
         }
-        let focused = focus.flatMap { byID[$0] }
-        let middle = own.count == 1 ? own.first : focused.flatMap { $0.builtIn ? nil : $0.id }
-        return Plan(middle: middle, groups: projects.filter { own.contains($0.id) && $0.id != middle }
-            .map { Group(id: prefix + $0.id, name: $0.name) })
+        return out
+    }
+
+    /// The page is the backlog's, so backlog is counted first; queued, then waiting, stand in for none.
+    private static func quietLine(_ quiet: QuietWork?) -> QuietLine? {
+        guard let quiet else { return nil }
+        if quiet.backlog > 0 { return QuietLine(kind: .backlog, count: quiet.backlog) }
+        if quiet.queued > 0 { return QuietLine(kind: .queued, count: quiet.queued) }
+        return quiet.waiting > 0 ? QuietLine(kind: .waiting, count: quiet.waiting) : nil
+    }
+
+    /// The person's own projects with a crewmate working now on a computer in reach.
+    static func workingProjects(projects: [Project], projectOf: (String) -> String?, crew: [Crew]) -> Set<String> {
+        let own = Set(projects.filter { !$0.builtIn }.map(\.id))
+        return Set(crew.filter { $0.working && !$0.away }.compactMap { projectOf($0.id) }).intersection(own)
+    }
+
+    /// The plan for this roster, or nil for grouping by computer: the switch is off, or the board names no projects.
+    /// `held` names the projects whose last working crewmate stopped less than `holdSeconds` ago.
+    static func plan(grouping: String, projects: [Project], projectOf: (String) -> String?, focus: String?, crew: [Crew],
+                     held: Set<String> = []) -> Plan? {
+        guard grouping == "project", !projects.isEmpty else { return nil }
+        let own = projects.filter { !$0.builtIn }
+        let working = workingProjects(projects: projects, projectOf: projectOf, crew: crew)
+        let active = own.map(\.id).filter { working.contains($0) || held.contains($0) }
+        let crewed = Set(crew.filter { !$0.away }.compactMap { projectOf($0.id) })
+        let shown = own.filter { crewed.contains($0.id) || quietLine($0.quiet) != nil }
+        let busy = shown.filter { active.contains($0.id) }
+        let middle = (busy.count == 1 ? busy.first : own.first { $0.id == focus })?.id
+        // The middle project's crew are on the first mate's ring; with none it still needs a group to name it.
+        let groups = shown.filter { $0.id != middle || !crewed.contains($0.id) }.map { project in
+            Group(id: prefix + project.id, name: project.name, backlog: !active.contains(project.id),
+                  quiet: crewed.contains(project.id) ? nil : quietLine(project.quiet))
+        }
+        return Plan(middle: middle, active: active, groups: groups.filter { !$0.backlog } + groups.filter(\.backlog))
     }
 
     /// The group a crewmate sits in under `plan`; a project the board does not name keeps its computer.
@@ -49,19 +121,39 @@ enum PhoneCrewGroups {
         return project.builtIn || project.id == plan.middle ? home : prefix + project.id
     }
 
-    /// Each active crewmate's group on this board, by task id, and the plan; nil groups everyone by computer.
-    static func read(board: PhoneBoard?, tasks: [PhoneTask], presence: [PhoneComputerPresence], grouping: String,
-                     focus: String? = nil)
-        -> (plan: Plan, groups: [String: String])? {
-        guard let board else { return nil }
-        let projects = board.projects.map { Project(id: $0.id, name: $0.name, builtIn: builtIn($0)) }
+    /// The board's projects and these crewmates as the rule reads them.
+    private static func inputs(board: PhoneBoard, tasks: [PhoneTask], presence: [PhoneComputerPresence])
+        -> (projects: [Project], projectOf: [String: String], crew: [Crew]) {
+        let quiet = quietWork(board.tasks)
+        // An archived project's leftover tasks are not a backlog to show.
+        let projects = board.projects.map {
+            Project(id: $0.id, name: $0.name, builtIn: builtIn($0), quiet: $0.archived == true ? nil : quiet[$0.id])
+        }
         let projectOf = Dictionary(tasks.map { ($0.id, $0.projectId) }, uniquingKeysWith: { first, _ in first })
         let crew = tasks.map { task -> Crew in
             let computer = PhoneSceneRoster.computerID(task)
             return Crew(id: task.id, computer: computer,
-                        away: computer != home && presence.first { $0.id == computer }?.inReach != true)
+                        away: computer != home && presence.first { $0.id == computer }?.inReach != true,
+                        working: PhoneSceneRoster.working(task))
         }
-        guard let plan = plan(grouping: grouping, projects: projects, projectOf: { projectOf[$0] }, focus: focus, crew: crew)
+        return (projects, projectOf, crew)
+    }
+
+    /// The projects working now on this board, for the holds.
+    static func working(board: PhoneBoard?, tasks: [PhoneTask], presence: [PhoneComputerPresence]) -> Set<String> {
+        guard let board else { return [] }
+        let read = inputs(board: board, tasks: tasks, presence: presence)
+        return workingProjects(projects: read.projects, projectOf: { read.projectOf[$0] }, crew: read.crew)
+    }
+
+    /// Each active crewmate's group on this board, by task id, and the plan; nil groups everyone by computer.
+    static func read(board: PhoneBoard?, tasks: [PhoneTask], presence: [PhoneComputerPresence], grouping: String,
+                     focus: String? = nil, held: Set<String> = [])
+        -> (plan: Plan, groups: [String: String])? {
+        guard let board else { return nil }
+        let (projects, projectOf, crew) = inputs(board: board, tasks: tasks, presence: presence)
+        guard let plan = plan(grouping: grouping, projects: projects, projectOf: { projectOf[$0] }, focus: focus, crew: crew,
+                              held: held)
         else { return nil }
         return (plan, Dictionary(crew.map { ($0.id, group(plan, projects: projects, projectOf: { projectOf[$0] }, $0)) },
                                  uniquingKeysWith: { first, _ in first }))

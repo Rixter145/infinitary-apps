@@ -1,5 +1,7 @@
 {
   "crewAPart": "جزء",
+  "crewActivePage": "النشطة · {page} / {pages}",
+  "crewBacklogPage": "المؤجلة · {page} / {pages}",
   "crewFirstmateLabel": "نائب القبطان - {state}",
   "crewModelNames": "أسماء نماذج الطاقم",
   "crewNextComputers": "الحواسيب التالية",
@@ -11,6 +13,33 @@
   "crewPreviousProjects": "المشاريع السابقة",
   "crewProgramsAndParts": "البرامج وأجزاؤها",
   "crewProjectGroups": "مجموعات المشاريع",
+  "crewQuietBacklog": {
+    "plural": "count",
+    "zero": "{count} في المؤجلة",
+    "one": "{count} في المؤجلة",
+    "two": "{count} في المؤجلة",
+    "few": "{count} في المؤجلة",
+    "many": "{count} في المؤجلة",
+    "other": "{count} في المؤجلة"
+  },
+  "crewQuietQueued": {
+    "plural": "count",
+    "zero": "{count} في قائمة الانتظار",
+    "one": "{count} في قائمة الانتظار",
+    "two": "{count} في قائمة الانتظار",
+    "few": "{count} في قائمة الانتظار",
+    "many": "{count} في قائمة الانتظار",
+    "other": "{count} في قائمة الانتظار"
+  },
+  "crewQuietWaiting": {
+    "plural": "count",
+    "zero": "{count} بانتظارك",
+    "one": "{count} بانتظارك",
+    "two": "{count} بانتظارك",
+    "few": "{count} بانتظارك",
+    "many": "{count} بانتظارك",
+    "other": "{count} بانتظارك"
+  },
   "crewStateIdle": "خامل",
   "crewStateWorking": "يعمل",
   "crewSummaryAnotherTask": "مهمة أخرى",

@@ -1,5 +1,7 @@
 {
   "crewAPart": "부분",
+  "crewActivePage": "활성 · {page} / {pages}",
+  "crewBacklogPage": "백로그 · {page} / {pages}",
   "crewFirstmateLabel": "일등항해사 - {state}",
   "crewModelNames": "선원 모델 이름",
   "crewNextComputers": "다음 컴퓨터",
@@ -11,6 +13,18 @@
   "crewPreviousProjects": "이전 프로젝트",
   "crewProgramsAndParts": "프로그램과 그 부분",
   "crewProjectGroups": "프로젝트 그룹",
+  "crewQuietBacklog": {
+    "plural": "count",
+    "other": "백로그 {count}개"
+  },
+  "crewQuietQueued": {
+    "plural": "count",
+    "other": "대기열 {count}개"
+  },
+  "crewQuietWaiting": {
+    "plural": "count",
+    "other": "선장님을 기다림 {count}개"
+  },
   "crewStateIdle": "대기",
   "crewStateWorking": "작업 중",
   "crewSummaryAnotherTask": "다른 작업",

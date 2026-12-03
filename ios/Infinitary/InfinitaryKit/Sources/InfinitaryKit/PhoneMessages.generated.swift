@@ -1275,6 +1275,8 @@ public enum PhoneMessages {
     public static func `composerTooLongShorten`() -> String { PhoneWords.format("composerTooLongShorten", []) }
     public static func `composerWordsOnly`() -> String { PhoneWords.format("composerWordsOnly", []) }
     public static func `crewAPart`() -> String { PhoneWords.format("crewAPart", []) }
+    public static func `crewActivePage`(`page`: String, `pages`: String) -> String { PhoneWords.format("crewActivePage", [`page`, `pages`]) }
+    public static func `crewBacklogPage`(`page`: String, `pages`: String) -> String { PhoneWords.format("crewBacklogPage", [`page`, `pages`]) }
     public static func `crewFirstmateLabel`(`state`: String) -> String { PhoneWords.format("crewFirstmateLabel", [`state`]) }
     public static func `crewModelNames`() -> String { PhoneWords.format("crewModelNames", []) }
     public static func `crewNextComputers`() -> String { PhoneWords.format("crewNextComputers", []) }
@@ -1286,6 +1288,9 @@ public enum PhoneMessages {
     public static func `crewPreviousProjects`() -> String { PhoneWords.format("crewPreviousProjects", []) }
     public static func `crewProgramsAndParts`() -> String { PhoneWords.format("crewProgramsAndParts", []) }
     public static func `crewProjectGroups`() -> String { PhoneWords.format("crewProjectGroups", []) }
+    public static func `crewQuietBacklog`(`count`: Int) -> String { PhoneWords.format("crewQuietBacklog", [`count`]) }
+    public static func `crewQuietQueued`(`count`: Int) -> String { PhoneWords.format("crewQuietQueued", [`count`]) }
+    public static func `crewQuietWaiting`(`count`: Int) -> String { PhoneWords.format("crewQuietWaiting", [`count`]) }
     public static func `crewStateIdle`() -> String { PhoneWords.format("crewStateIdle", []) }
     public static func `crewStateWorking`() -> String { PhoneWords.format("crewStateWorking", []) }
     public static func `crewSummaryAnotherTask`() -> String { PhoneWords.format("crewSummaryAnotherTask", []) }
@@ -7887,6 +7892,8 @@ extension PhoneWords {
         "composerTooLongShorten": [],
         "composerWordsOnly": [],
         "crewAPart": [],
+        "crewActivePage": ["page", "pages"],
+        "crewBacklogPage": ["page", "pages"],
         "crewFirstmateLabel": ["state"],
         "crewModelNames": [],
         "crewNextComputers": [],
@@ -7898,6 +7905,9 @@ extension PhoneWords {
         "crewPreviousProjects": [],
         "crewProgramsAndParts": [],
         "crewProjectGroups": [],
+        "crewQuietBacklog": ["count"],
+        "crewQuietQueued": ["count"],
+        "crewQuietWaiting": ["count"],
         "crewStateIdle": [],
         "crewStateWorking": [],
         "crewSummaryAnotherTask": [],
@@ -13281,6 +13291,9 @@ extension PhoneWords {
         "cardThreadMessageCount": "count",
         "cardThreadSettingsCount": "count",
         "composerLines": "count",
+        "crewQuietBacklog": "count",
+        "crewQuietQueued": "count",
+        "crewQuietWaiting": "count",
         "crewmateCut": "count",
         "crewmateEarlier": "count",
         "crewmateMoreLines": "count",

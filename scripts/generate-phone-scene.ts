@@ -259,8 +259,9 @@ try {
   }
   /**
    * Grouping the crew animation by project (docs/crew-orbits.md, "Grouping by project"): the desktop's own groups for
-   * rosters across the captain's answers - one project of the person's own with crew sits with the first mate, the
-   * built-in projects always do, an away computer's crew stay in its frozen group - for the phone's port to replay.
+   * rosters across the captain's answers - the only active project of the person's own sits with the first mate, the
+   * built-in projects always do, an away computer's crew stay in its frozen group, active groups come before backlog
+   * ones, and a project with only tasks keeps a group with one count - for the phone's port to replay.
    */
   function crewGroupReadings() {
     const projects = [
@@ -273,9 +274,19 @@ try {
       "web-home": "website", "web-studio": "website", "shop-home": "shop", "shop-studio": "shop",
       "scratch-studio": "scratch", "workspace-home": "workspace", "web-away": "website", "shop-away": "shop",
     };
-    type Crew = { id: string; computer: string; away: boolean };
-    const at = (id: string): Crew => ({ id, computer: id.endsWith("-home") ? "home" : id.endsWith("-studio") ? "studio" : "away-mac", away: id.endsWith("-away") });
-    const rosters: Array<{ name: string; grouping: "computer" | "project"; focus: string | null; crew: string[]; unknown?: string }> = [
+    type Crew = { id: string; computer: string; away: boolean; working: boolean };
+    const at = (id: string, working: boolean): Crew => ({ id, computer: id.endsWith("-home") ? "home" : id.endsWith("-studio") ? "studio" : "away-mac", away: id.endsWith("-away"), working });
+    type Quiet = { backlog: number; queued: number; waiting: number };
+    type Roster = {
+      name: string; grouping: "computer" | "project"; focus: string | null; crew: string[]; unknown?: string;
+      /** Crewmates on the roster that are not working. */
+      idle?: string[];
+      held?: string[];
+      /** Live tasks with no crewmate, by project. */
+      quiet?: Record<string, Quiet>;
+    };
+    const tasks = (backlog: number, queued = 0, waiting = 0): Quiet => ({ backlog, queued, waiting });
+    const rosters: Roster[] = [
       { name: "by computer", grouping: "computer", focus: null, crew: ["web-home", "shop-studio"] },
       { name: "one project of the person's own", grouping: "project", focus: null, crew: ["web-home", "web-studio", "scratch-studio", "workspace-home"] },
       { name: "two projects, nothing focused", grouping: "project", focus: null, crew: ["web-home", "web-studio", "shop-home", "shop-studio", "scratch-studio"] },
@@ -283,14 +294,21 @@ try {
       { name: "a built-in project focused", grouping: "project", focus: "scratch", crew: ["web-home", "shop-studio", "scratch-studio"] },
       { name: "an away computer's crew", grouping: "project", focus: null, crew: ["web-home", "shop-studio", "web-away", "shop-away"] },
       { name: "a project the board does not name yet", grouping: "project", focus: null, crew: ["web-home", "shop-home", "shop-studio"], unknown: "shop-studio" },
+      { name: "an idle project after a working one", grouping: "project", focus: null, crew: ["web-home", "shop-home"], idle: ["web-home"] },
+      { name: "a stopped project still held", grouping: "project", focus: null, crew: ["web-home", "shop-home"], idle: ["web-home"], held: ["website"] },
+      { name: "nothing working, one focused", grouping: "project", focus: "shop", crew: ["web-home", "shop-home"], idle: ["web-home", "shop-home"] },
+      { name: "a project with only backlog tasks", grouping: "project", focus: null, crew: ["web-home"], quiet: { shop: tasks(4, 2, 1) } },
+      { name: "only queued and waiting tasks", grouping: "project", focus: null, crew: [], quiet: { website: tasks(0, 2, 1), shop: tasks(0, 0, 1) } },
+      { name: "an away crewmate makes nothing active", grouping: "project", focus: null, crew: ["web-away", "shop-home"], quiet: { website: tasks(3) } },
     ];
-    return { projects, rosters: rosters.map((roster) => {
+    return { rosters: rosters.map((roster) => {
       const projectOf = (id: string) => (id === roster.unknown ? "gone" : ofTask[id]);
-      const input = { grouping: roster.grouping, projects, projectOf, focus: roster.focus };
-      const crew = roster.crew.map(at);
-      const plan = groupPlanOf(input, crew);
+      const named = projects.map((project) => ({ ...project, quiet: roster.quiet?.[project.id] }));
+      const input = { grouping: roster.grouping, projects: named, projectOf, focus: roster.focus };
+      const crew = roster.crew.map((id) => at(id, !roster.idle?.includes(id)));
+      const plan = groupPlanOf(input, crew, new Set(roster.held));
       return {
-        name: roster.name, grouping: roster.grouping, focus: roster.focus,
+        name: roster.name, grouping: roster.grouping, focus: roster.focus, held: roster.held ?? [], projects: named,
         crew: crew.map((cm) => ({ ...cm, project: projectOf(cm.id) })),
         plan, groups: plan ? Object.fromEntries(crew.map((cm) => [cm.id, groupOf(plan, input, cm)])) : null,
       };

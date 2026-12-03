@@ -15,6 +15,7 @@ import { launchApp } from "./launch";
 import { expectClearOf, intersects, type Rect, resizeWindow, within } from "./layout";
 import { promptInput } from "./prompt";
 import { expandDock, expectRecordBody, hideRecord, recordCard } from "./rails";
+import { ACTIVE_PROJECT_MARKER, activeProjectTurn } from "./scenarios/activeProjectTurn";
 import { settingRow } from "./settings";
 import { focusOn, pressKey, runFromSearch } from "./windowKeys";
 
@@ -437,6 +438,71 @@ test("grouping the crew animation by project seats each project's crew together 
     } finally {
       if (connected) await connection.close();
     }
+  } finally {
+    await app.close();
+  }
+});
+
+/** The website with a crewmate that can be set working, and docs with only backlog tasks. */
+function activeAndBacklogFixture(): string {
+  const dir = clusterFixture([0]);
+  const db = openDatabase(dir);
+  seedProject(db, { id: "repo-web", name: "website", path: join(dir, "website"), addedAt: 1 });
+  seedProject(db, { id: "repo-docs", name: "docs", path: join(dir, "docs"), addedAt: 2 });
+  const tasks = new TaskService({ db, strict: true });
+  const worktreeDir = join(dir, "crew", "web-home");
+  mkdirSync(worktreeDir, { recursive: true });
+  seedTask(tasks, {
+    id: "web-home",
+    title: "Build the gallery",
+    status: "idle",
+    repoId: "repo-web",
+    worktreeDir,
+    sessionFile: join(dir, "crew", "web-home.jsonl"),
+    outcome: "Waiting for the captain.",
+  });
+  for (let i = 0; i < 4; i++)
+    seedTask(tasks, {
+      id: `docs-${i}`,
+      title: `Docs page ${i}`,
+      status: "queued",
+      repoId: "repo-docs",
+      startPolicy: "on-request",
+    });
+  db.close();
+  return dir;
+}
+
+// The approved plan for active and backlog pages: a project with a crewmate
+// working now is on the first page, a backlog-only one starts the second,
+// shown by its name and a quiet line, and the page number says which it is.
+test("grouped by project, a working project fills the active page and a backlog-only one the backlog page", async () => {
+  const app = await launchApp({
+    userDataDir: activeAndBacklogFixture(),
+    withMockProvider: true,
+    scenarios: [activeProjectTurn],
+  });
+  try {
+    const { page } = app;
+    await runFromSearch(app.app, page, "crew-grouping.toggle");
+    const docs = page.locator('.fm-computer-name:has-text("docs")');
+    const pages = page.locator(".fm-computer-pages");
+    // Nothing works yet, so the first page is the backlog's, and the only one.
+    await expect(docs).toContainText("4 in backlog");
+    await expect(pages).toHaveCount(0);
+
+    await page.evaluate(
+      (words) => window.infinitary.task.steer("web-home", words),
+      ACTIVE_PROJECT_MARKER,
+    );
+    await expect(pages).toContainText("Active · 1 / 2");
+    await expect(docs).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Next projects" }).click();
+    await expect(pages).toContainText("Backlog · 2 / 2");
+    await expect(docs).toContainText("4 in backlog");
+    await page.getByRole("button", { name: "Previous projects" }).click();
+    await expect(pages).toContainText("Active · 1 / 2");
   } finally {
     await app.close();
   }

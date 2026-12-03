@@ -1,5 +1,7 @@
 {
   "crewAPart": "Une partie",
+  "crewActivePage": "Actifs · {page} / {pages}",
+  "crewBacklogPage": "Réserve · {page} / {pages}",
   "crewFirstmateLabel": "Second – {state}",
   "crewModelNames": "Noms des modèles de l’équipage",
   "crewNextComputers": "Ordinateurs suivants",
@@ -11,6 +13,24 @@
   "crewPreviousProjects": "Projets précédents",
   "crewProgramsAndParts": "Programmes et leurs parties",
   "crewProjectGroups": "Groupes de projets",
+  "crewQuietBacklog": {
+    "plural": "count",
+    "one": "{count} en réserve",
+    "many": "{count} en réserve",
+    "other": "{count} en réserve"
+  },
+  "crewQuietQueued": {
+    "plural": "count",
+    "one": "{count} en attente",
+    "many": "{count} en attente",
+    "other": "{count} en attente"
+  },
+  "crewQuietWaiting": {
+    "plural": "count",
+    "one": "{count} en attente de vous",
+    "many": "{count} en attente de vous",
+    "other": "{count} en attente de vous"
+  },
   "crewStateIdle": "Au repos",
   "crewStateWorking": "Au travail",
   "crewSummaryAnotherTask": "une autre tâche",
