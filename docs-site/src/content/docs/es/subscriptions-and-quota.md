@@ -1,5 +1,5 @@
 ---
-source: c510680ed469c7c8
+source: 45e1c159cdb2ccfd
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
@@ -82,6 +82,7 @@ Sus ajustes van primero, cada uno con un interruptor que muestra si está activa
   Un ✱ la marca.
 - **En pausa** detiene todo el trabajo en esta cuenta mientras su interruptor está activado.
 - **Desconectar** quita la cuenta de Infinitary.
+  Una cuenta de Claude que vuelves a añadir con el mismo correo recupera sus ajustes anteriores, y los proyectos limitados a ella la vuelven a usar.
 
 Cuando tienes dos o más cuentas del proveedor que usa tu primer oficial, Configuración te deja elegir en cuál responde tu primer oficial.
 Una etiqueta **primer oficial** marca esa cuenta.

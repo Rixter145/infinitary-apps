@@ -1,5 +1,5 @@
 ---
-source: c510680ed469c7c8
+source: 45e1c159cdb2ccfd
 title: Assinaturas e franquia
 description: Como adicionar suas assinaturas de IA, ver quanto ainda resta da franquia do seu plano e o que sua tripulação faz quando ela acaba.
 ---
@@ -82,6 +82,7 @@ As configurações vêm primeiro, cada uma com um interruptor que mostra se est�
   Um ✱ a marca.
 - **Pausada** para todo o trabalho nesta conta enquanto o interruptor estiver ligado.
 - **Desconectar** remove a conta do Infinitary.
+  Uma conta Claude que você adiciona de novo com o mesmo e-mail volta com os ajustes anteriores, e os projetos limitados a ela voltam a usá-la.
 
 Quando você tem duas ou mais contas do provedor que seu imediato usa, os Ajustes deixam você escolher em qual delas seu imediato responde.
 Uma etiqueta **imediato** marca essa conta.

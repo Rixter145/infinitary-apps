@@ -1,5 +1,5 @@
 ---
-source: c510680ed469c7c8
+source: 45e1c159cdb2ccfd
 title: Abos und Kontingent
 description: Wie du deine KI-Abos hinzufügst, das Kontingent deines Tarifs ablesen kannst und was deine Crew tut, wenn es aufgebraucht ist.
 ---
@@ -82,6 +82,7 @@ Seine Einstellungen stehen oben, jede mit einem Schalter, der zeigt, ob sie an i
   Ein ✱ markiert es.
 - **Pausiert** hält alle Arbeit auf diesem Konto an, solange sein Schalter an ist.
 - **Trennen** entfernt das Konto aus Infinitary.
+  Ein Claude-Konto, das du mit derselben E-Mail-Adresse erneut hinzufügst, kommt mit seinen früheren Einstellungen zurück, und Projekte, die darauf beschränkt sind, nutzen es wieder.
 
 Wenn du zwei oder mehr Konten des Anbieters hast, den dein erster Offizier nutzt, lässt dich Einstellungen wählen, auf welchem dein erster Offizier antwortet.
 Ein Etikett **Offizier** markiert dieses Konto.

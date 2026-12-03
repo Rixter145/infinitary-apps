@@ -3,7 +3,7 @@
     {
       "id": "claude-account-keeps-id",
       "kind": "fix",
-      "area": "Subscriptions",
+      "area": "subscriptions",
       "title": "A Claude account you disconnect and add again keeps its settings",
       "body": "Adding a Claude account again with the same email now brings it back as it was: its Crew may use, Prefer for crew work, Paused and Keep going on credits choices, its place as your first mate's account, and the projects limited to it. This works for accounts disconnected from now on.",
       "noPicture": "The same account rows show the settings they had before.",
