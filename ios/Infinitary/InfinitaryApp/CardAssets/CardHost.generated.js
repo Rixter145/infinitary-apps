@@ -31069,6 +31069,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Previous work computers`;
   }
+  function commandCrewActiveFirstToggle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار المشاريع النشطة أولًا في رسوم الطاقم المتحركة أو لا`;
+      case "de":
+        return `Aktive Projekte in der Crew-Animation zuerst zeigen oder nicht`;
+      case "es":
+        return `Mostrar primero los proyectos activos en la animación de la tripulación, o no`;
+      case "fr":
+        return `Afficher ou non les projets actifs en premier dans l’animation de l’équipage`;
+      case "ja":
+        return `乗組員のアニメーションでアクティブなプロジェクトを先に表示するか切り替える`;
+      case "ko":
+        return `선원 애니메이션에서 활성 프로젝트를 먼저 보여줄지 전환`;
+      case "pt-BR":
+        return `Mostrar ou não os projetos ativos primeiro na animação da tripulação`;
+      case "zh-Hans":
+        return `切换船员动画是否优先显示进行中的项目`;
+      case "zh-Hant":
+        return `切換船員動畫是否優先顯示進行中的專案`;
+      case "en-XA":
+        return `[Šĥöŵ áçţîṽé þŕöĵéçţš ƒîŕšţ îñ ţĥé çŕéŵ áñîɱáţîöñ, öŕ ñöţ ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show active projects first in the crew animation, or not‬`;
+    }
+    return `Show active projects first in the crew animation, or not`;
+  }
+  function commandCrewActiveFirstToggleWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طاقم, رسوم متحركة, مدار, مشروع, نشط, مؤجل, صفحة, ترتيب`;
+      case "de":
+        return `Crew, Animation, Umlaufbahn, Projekt, aktiv, Backlog, Seite, Reihenfolge`;
+      case "es":
+        return `tripulación, animación, órbita, proyecto, activo, pendientes, página, orden`;
+      case "fr":
+        return `équipage, animation, orbite, projet, actif, réserve, page, ordre`;
+      case "ja":
+        return `乗組員, アニメーション, 軌道, プロジェクト, アクティブ, バックログ, ページ, 順番`;
+      case "ko":
+        return `선원, 애니메이션, 궤도, 프로젝트, 활성, 백로그, 페이지, 순서`;
+      case "pt-BR":
+        return `tripulação, animação, órbita, projeto, ativo, backlog, página, ordem`;
+      case "zh-Hans":
+        return `船员, 动画, 轨道, 项目, 进行中, 待办, 页面, 顺序`;
+      case "zh-Hant":
+        return `船員, 動畫, 軌道, 專案, 進行中, 待辦清單, 頁面, 順序`;
+      case "en-XA":
+        return `[çŕéŵ, áñîɱáţîöñ, öŕƀîţ, þŕöĵéçţ, áçţîṽé, ƀáçķļöĝ, þáĝé, öŕðéŕ ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮crew, animation, orbit, project, active, backlog, page, order‬`;
+    }
+    return `crew, animation, orbit, project, active, backlog, page, order`;
+  }
   function commandCrewGroupingToggle() {
     switch (currentLanguage()) {
       case "ar":
@@ -55069,6 +55123,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `When a task asks before it spends more`;
   }
+  function panelChangeCrewActiveFirst() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إظهار المشاريع النشطة أولًا في رسوم الطاقم المتحركة`;
+      case "de":
+        return `Aktive Projekte in der Crew-Animation zuerst zeigen`;
+      case "es":
+        return `Mostrar primero los proyectos activos en la animación de la tripulación`;
+      case "fr":
+        return `Afficher les projets actifs en premier dans l’animation de l’équipage`;
+      case "ja":
+        return `乗組員のアニメーションでアクティブなプロジェクトを先に表示する`;
+      case "ko":
+        return `선원 애니메이션에서 활성 프로젝트를 먼저 보여주기`;
+      case "pt-BR":
+        return `Mostrar os projetos ativos primeiro na animação da tripulação`;
+      case "zh-Hans":
+        return `在船员动画中优先显示进行中的项目`;
+      case "zh-Hant":
+        return `在船員動畫中優先顯示進行中的專案`;
+      case "en-XA":
+        return `[Šĥöŵ áçţîṽé þŕöĵéçţš ƒîŕšţ îñ ţĥé çŕéŵ áñîɱáţîöñ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show active projects first in the crew animation‬`;
+    }
+    return `Show active projects first in the crew animation`;
+  }
   function panelChangeCrewGrouping() {
     switch (currentLanguage()) {
       case "ar":
@@ -64978,6 +65059,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Command search is open`;
   }
+  function refuseCrewNotGroupedByProject() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رسوم الطاقم المتحركة غير مجمّعة حسب المشروع`;
+      case "de":
+        return `Die Crew-Animation ist nicht nach Projekt gruppiert`;
+      case "es":
+        return `La animación de la tripulación no está agrupada por proyecto`;
+      case "fr":
+        return `L’animation de l’équipage n’est pas groupée par projet`;
+      case "ja":
+        return `乗組員のアニメーションはプロジェクトごとにまとめられていません`;
+      case "ko":
+        return `선원 애니메이션이 프로젝트별로 묶여 있지 않아요`;
+      case "pt-BR":
+        return `A animação da tripulação não está agrupada por projeto`;
+      case "zh-Hans":
+        return `船员动画未按项目分组`;
+      case "zh-Hant":
+        return `船員動畫未按專案分組`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵ áñîɱáţîöñ îš ñöţ ĝŕöûþéð ƀý þŕöĵéçţ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crew animation is not grouped by project‬`;
+    }
+    return `The crew animation is not grouped by project`;
+  }
   function refuseDevicesOn(input2) {
     const home = input2.home;
     switch (currentLanguage()) {
@@ -73061,6 +73169,114 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Wide‬`;
     }
     return `Wide`;
+  }
+  function settingsAppearanceCrewActiveFirst() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشاريع النشطة أولًا`;
+      case "de":
+        return `Aktive Projekte zuerst`;
+      case "es":
+        return `Proyectos activos primero`;
+      case "fr":
+        return `Projets actifs en premier`;
+      case "ja":
+        return `アクティブなプロジェクトを先に`;
+      case "ko":
+        return `활성 프로젝트 먼저`;
+      case "pt-BR":
+        return `Projetos ativos primeiro`;
+      case "zh-Hans":
+        return `进行中的项目优先`;
+      case "zh-Hant":
+        return `進行中的專案優先`;
+      case "en-XA":
+        return `[Åçţîṽé þŕöĵéçţš ƒîŕšţ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Active projects first‬`;
+    }
+    return `Active projects first`;
+  }
+  function settingsAppearanceCrewActiveFirstDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تأتي أولًا المشاريع التي يعمل فيها أحد أفراد الطاقم الآن، وتبدأ الخاملة في الصفحة التالية.`;
+      case "de":
+        return `Projekte, in denen gerade ein Crewmitglied arbeitet, kommen zuerst; ruhende beginnen auf der nächsten Seite.`;
+      case "es":
+        return `Los proyectos con un tripulante trabajando ahora van primero; los inactivos empiezan en la página siguiente.`;
+      case "fr":
+        return `Les projets où un équipier travaille en ce moment viennent en premier ; les projets inactifs commencent à la page suivante.`;
+      case "ja":
+        return `いま乗組員が作業しているプロジェクトを先に表示し、動きのないプロジェクトは次のページから始めます。`;
+      case "ko":
+        return `지금 선원이 일하고 있는 프로젝트가 먼저 나오고, 쉬는 프로젝트는 다음 페이지부터 시작해요.`;
+      case "pt-BR":
+        return `Os projetos com um tripulante trabalhando agora vêm primeiro; os parados começam na página seguinte.`;
+      case "zh-Hans":
+        return `当前有船员在工作的项目排在前面；空闲项目从下一页开始。`;
+      case "zh-Hant":
+        return `目前有船員在工作的專案排在前面；閒置專案從下一頁開始。`;
+      case "en-XA":
+        return `[Þŕöĵéçţš ŵîţĥ á çŕéŵɱáţé ŵöŕķîñĝ ñöŵ çöɱé ƒîŕšţ; îðļé öñéš šţáŕţ ţĥé ñéẋţ þáĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Projects with a crewmate working now come first; idle ones start the next page.‬`;
+    }
+    return `Projects with a crewmate working now come first; idle ones start the next page.`;
+  }
+  function settingsAppearanceCrewActiveFirstOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُبقي رسوم الطاقم المتحركة المشاريع بترتيبها المعتاد`;
+      case "de":
+        return `Crew-Animation behält die gewohnte Reihenfolge der Projekte`;
+      case "es":
+        return `La animación de la tripulación mantiene el orden habitual de los proyectos`;
+      case "fr":
+        return `L’animation de l’équipage garde les projets dans leur ordre habituel`;
+      case "ja":
+        return `乗組員のアニメーションはプロジェクトを通常の順番で表示します`;
+      case "ko":
+        return `선원 애니메이션이 프로젝트를 원래 순서대로 보여줘요`;
+      case "pt-BR":
+        return `A animação da tripulação mantém os projetos na ordem de sempre`;
+      case "zh-Hans":
+        return `船员动画按通常顺序显示项目`;
+      case "zh-Hant":
+        return `船員動畫按通常順序顯示專案`;
+      case "en-XA":
+        return `[Çŕéŵ áñîɱáţîöñ ķééþš þŕöĵéçţš îñ ţĥéîŕ ûšûáļ öŕðéŕ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crew animation keeps projects in their usual order‬`;
+    }
+    return `Crew animation keeps projects in their usual order`;
+  }
+  function settingsAppearanceCrewActiveFirstOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعرض رسوم الطاقم المتحركة المشاريع النشطة أولًا`;
+      case "de":
+        return `Crew-Animation zeigt aktive Projekte zuerst`;
+      case "es":
+        return `La animación de la tripulación muestra primero los proyectos activos`;
+      case "fr":
+        return `L’animation de l’équipage affiche les projets actifs en premier`;
+      case "ja":
+        return `乗組員のアニメーションはアクティブなプロジェクトを先に表示します`;
+      case "ko":
+        return `선원 애니메이션이 활성 프로젝트를 먼저 보여줘요`;
+      case "pt-BR":
+        return `A animação da tripulação mostra os projetos ativos primeiro`;
+      case "zh-Hans":
+        return `船员动画优先显示进行中的项目`;
+      case "zh-Hant":
+        return `船員動畫優先顯示進行中的專案`;
+      case "en-XA":
+        return `[Çŕéŵ áñîɱáţîöñ šĥöŵš áçţîṽé þŕöĵéçţš ƒîŕšţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crew animation shows active projects first‬`;
+    }
+    return `Crew animation shows active projects first`;
   }
   function settingsAppearanceCrewGroupedByComputer() {
     switch (currentLanguage()) {
@@ -131590,6 +131806,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCommandsSearch,
     commandComputersNext,
     commandComputersPrevious,
+    commandCrewActiveFirstToggle,
+    commandCrewActiveFirstToggleWords,
     commandCrewGroupingToggle,
     commandCrewGroupingToggleWords,
     commandDevicesTryAgain,
@@ -132414,6 +132632,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeCardSize,
     panelChangeCopyStop,
     panelChangeCostLimit,
+    panelChangeCrewActiveFirst,
     panelChangeCrewGrouping,
     panelChangeCrewModelNames,
     panelChangeCrewReasoning,
@@ -132718,6 +132937,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseBrowserTabCannotBeFound,
     refuseCloseTheOpenDialogFirst,
     refuseCommandSearchIsOpen,
+    refuseCrewNotGroupedByProject,
     refuseDevicesOn,
     refuseEveryProjectIsShown,
     refuseInfinitaryCouldNotConfirmHowThisCopy,
@@ -132995,6 +133215,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceCardSizeDescription,
     settingsAppearanceCardUsual,
     settingsAppearanceCardWide,
+    settingsAppearanceCrewActiveFirst,
+    settingsAppearanceCrewActiveFirstDescription,
+    settingsAppearanceCrewActiveFirstOff,
+    settingsAppearanceCrewActiveFirstOn,
     settingsAppearanceCrewGroupedByComputer,
     settingsAppearanceCrewGroupedByProject,
     settingsAppearanceCrewGrouping,
@@ -135810,6 +136034,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCommandsSearch": [],
     "commandComputersNext": [],
     "commandComputersPrevious": [],
+    "commandCrewActiveFirstToggle": [],
+    "commandCrewActiveFirstToggleWords": [],
     "commandCrewGroupingToggle": [],
     "commandCrewGroupingToggleWords": [],
     "commandDevicesTryAgain": [],
@@ -136634,6 +136860,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeCardSize": [],
     "panelChangeCopyStop": [],
     "panelChangeCostLimit": [],
+    "panelChangeCrewActiveFirst": [],
     "panelChangeCrewGrouping": [],
     "panelChangeCrewModelNames": [],
     "panelChangeCrewReasoning": [],
@@ -136938,6 +137165,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseBrowserTabCannotBeFound": [],
     "refuseCloseTheOpenDialogFirst": [],
     "refuseCommandSearchIsOpen": [],
+    "refuseCrewNotGroupedByProject": [],
     "refuseDevicesOn": ["home"],
     "refuseEveryProjectIsShown": [],
     "refuseInfinitaryCouldNotConfirmHowThisCopy": [],
@@ -137215,6 +137443,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceCardSizeDescription": [],
     "settingsAppearanceCardUsual": [],
     "settingsAppearanceCardWide": [],
+    "settingsAppearanceCrewActiveFirst": [],
+    "settingsAppearanceCrewActiveFirstDescription": [],
+    "settingsAppearanceCrewActiveFirstOff": [],
+    "settingsAppearanceCrewActiveFirstOn": [],
     "settingsAppearanceCrewGroupedByComputer": [],
     "settingsAppearanceCrewGroupedByProject": [],
     "settingsAppearanceCrewGrouping": [],
@@ -145623,6 +145855,20 @@ ${FRAME_KEYBOARD_SCRIPT}
         return searchWords(commandCrewGroupingToggleWords());
       }
     },
+    // The switch under it, Active projects first, flipped. No default key.
+    "crew-active-first.toggle": {
+      get label() {
+        return commandCrewActiveFirstToggle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCrewActiveFirstToggleWords());
+      }
+    },
     // Tokens or estimated dollars, everywhere in Usage at once; it opens
     // Usage, so the switch is seen, and the core remembers the choice.
     "usage.unit": {
@@ -146048,6 +146294,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "window-size": true,
     "crew-model-names": true,
     "crew-grouping": true,
+    "crew-active-first": true,
     "ambient-music": true,
     // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.
     "ambient-own-style": true,
