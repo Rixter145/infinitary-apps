@@ -37,8 +37,8 @@ export class Spring {
     this.x = x;
   }
   step(target: number, dt: number): number {
-    // Semi-implicit Euler is only stable while w*dt stays small; a dropped
-    // frame (callers clamp dt at 50ms) with a quick spring breaks that and
+    // Semi-implicit Euler is only stable while w*dt stays small; a long
+    // frame (up to MAX_STEP_SECONDS, ./frameRate.ts) with a quick spring breaks that and
     // the position runs away. Sub-stepping keeps every spring stable at any
     // tuned response, and is a no-op at a normal frame time.
     const w = TAU * this.freq;

@@ -4,6 +4,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { Slot } from "@shared/modelSlots";
 import { HERE } from "../../../../shared/deviceNames";
 import { Spring } from "../face";
+import { MAX_STEP_SECONDS } from "../frameRate";
 import type { MeteorFrame } from "../meteors";
 import type { SupernovaFrame } from "../supernova";
 import type { WarpFrame } from "../warp";
@@ -826,7 +827,7 @@ export class ComputerOrbits extends CrewOrbit {
     supernova: SupernovaFrame | null = null,
     meteors: MeteorFrame | null = null,
   ): OrbitFrame {
-    const dt = Math.min(Math.max(0, now - this.clock) / 1000, 0.05);
+    const dt = Math.min(Math.max(0, now - this.clock) / 1000, MAX_STEP_SECONDS);
     this.clock = now;
     // A crewmate arriving or gone, or a hold running out, can change the
     // middle project, and with it others' groups.

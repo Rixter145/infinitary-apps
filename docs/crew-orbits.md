@@ -91,8 +91,11 @@ A computer with no crew keeps no seat, so the others close up; its first crewmat
 A seat glides on a spring when the formations around it grow or shrink (each of home's first 24 crew moves both wings about 4.6 px out), a new seat appears in place, and reduced motion settles seats at once.
 The machine name sits 20 px under the cluster's edge and follows its seat.
 
-**The crew layer is the window.**
-With one computer or several, the two crew canvases grow to the window's width and to its height less the room the activity line and the input keep (`sceneBox` in `CrewOrbit.tsx`), centered on the first mate and never smaller than the home formation's 560 px square or than the scene reaches; they already lie under the rails, their panels, the cards and the message box, and nothing in the app moves or resizes for them.
+**The crew may ride anywhere in the window.**
+With one computer or several, the crew may be drawn as far as the window's width and its height less the room the activity line and the input keep (`sceneBox` in `CrewOrbit.tsx`), centered on the first mate and never smaller than the home formation's 560 px square or than the scene reaches; the two crew canvases lie under the rails, their panels, the cards and the message box, and nothing in the app moves or resizes for them.
+The canvases are only as large as what is drawn needs (`CanvasFit`, `crew/canvasBox.ts`), because the window composites their whole area on every frame: never under the 560 px square or past that room, a side moves in 64 px steps, grows at once and shrinks after four seconds without needing its size.
+A warp, a supernova and a meteor sky paint far past the crew, so they take the whole room.
+Anything new the painter draws beside a crewmate, a packet or a program belongs in `paintedReach`, or it is cut off at the canvas's edge.
 A cluster may sit under an open panel; a crewmate under a panel or a card takes no pointer and no hover, since the pointer counts only on the stage itself.
 No box holds a crewmate in (captain, INF-5726: "why can't we just let the crewmates render anywhere without being bounded? two computers' animations can totally overlap"): a companion's circle and a task's moons keep their full size wherever they ride, so they may pass beyond the window's edge, under the top bar or the input, or over another computer's cluster or the first mate, and no cluster's seat moves apart for them.
 The whole scene, the first mate included, shrinks only when the window is shorter than the home formation (the existing fit) or narrower or shorter than the wings, never below 30 percent (`sceneFit`, written to the stylesheet as `sceneFitCss` so a still frame keeps fitting as the window changes); the model publishes how far the scene reaches as `OrbitFrame.scene`.
@@ -413,6 +416,12 @@ No private prototype code is imported.
 
 Captain's ask (FI3-398, plan accepted 2026-10-01): "when user mouse move close to the main view's character + crew animations, the whole animation should slow down drastically, and allow user to mouse hover on each crewmate to see a small HUD-style summary for what the task is and what it's doing"; then "when mouse actually hover on a crewmate, let's pause the animation completely. also, avoid text wrapping in the small popover if possible. we can ellipsis".
 It replaces the earlier rule that inspecting never pauses or changes the animation.
+
+**While another app has focus.**
+The crew's loop and the first mate's draw 20 times a second (`UNFOCUSED_FPS`, `character/frameRate.ts`; the captain's answer on the plan: "Keep moving, drawn 20 times a second") and return to every frame on focus.
+Both pick their frames from the frame's own time, so they draw on the same display frames and the window composites once for the two.
+One drawn frame moves a painter's model on by at most `MAX_STEP_SECONDS`, which is past the gap between two such frames, so motion keeps its speed.
+Reduced motion still draws one still frame, and a hidden window draws none.
 
 **One stage clock.**
 `character/stageClock.ts` is the one time source for the character and the crew: stage time advances by real time times an eased rate, both animation loops read it (asking twice for one frame answers the same), and every stamp the stage animates is taken from it (`stageNow()`: the boot roster, crew events, the orbit's creation, the character's sim and a tap).

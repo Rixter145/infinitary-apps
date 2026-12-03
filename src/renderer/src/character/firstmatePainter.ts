@@ -48,6 +48,7 @@ import {
   TAU,
 } from "./face";
 import { FLICKER_TUNING, filamentWaver, flickerEnvelope } from "./flicker";
+import { MAX_STEP_SECONDS } from "./frameRate";
 import { drawGalaxyUnder, GALAXY, placeGalaxyVertices } from "./galaxy";
 import {
   compositeNeonHalo,
@@ -650,9 +651,9 @@ export function drawFrame(
     sim.bgRgb = fmRgb(sim.bg || "#05070d");
     sim.lastRead = real;
   }
-  const dt = Math.min((now - sim.last) / 1000, 0.05);
+  const dt = Math.min((now - sim.last) / 1000, MAX_STEP_SECONDS);
   sim.last = now;
-  const eyeDt = Math.min(Math.max(0, real - sim.lastReal) / 1000, 0.05);
+  const eyeDt = Math.min(Math.max(0, real - sim.lastReal) / 1000, MAX_STEP_SECONDS);
   sim.lastReal = real;
   const tSec = now / 1000;
   const state = snap.state;

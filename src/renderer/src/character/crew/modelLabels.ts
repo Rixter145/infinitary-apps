@@ -28,7 +28,7 @@ export function crewModelLabelPlacement(
   frame: Pick<CrewmateFrame, "x" | "y" | "size">,
   extent: number,
   scale: number,
-  /** Half the crew canvas's width, px: the formation's square, or the window-wide scene's. */
+  /** Half the room a name may take, px: the formation's square, or the window-wide scene's. */
   halfWidth: number = extent / 2,
 ) {
   return {

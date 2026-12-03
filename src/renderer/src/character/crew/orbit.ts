@@ -51,6 +51,7 @@ import type { CenterCue } from "@shared/dependencyVisual";
 import type { Slot } from "@shared/modelSlots";
 import { clamp01, easeInOut, easeOut, Spring, TAU } from "../face";
 import { flickerEnvelope, flickerMerge } from "../flicker";
+import { MAX_STEP_SECONDS } from "../frameRate";
 import type { MeteorFrame } from "../meteors";
 import type { SupernovaFrame } from "../supernova";
 import { type WarpFrame, warpCrewTravel } from "../warp";
@@ -1196,7 +1197,7 @@ export class CrewOrbit {
     supernova: SupernovaFrame | null,
     meteors: MeteorFrame | null,
   ): OrbitFrame {
-    const dt = Math.min(Math.max(0, now - this.last) / 1000, 0.05);
+    const dt = Math.min(Math.max(0, now - this.last) / 1000, MAX_STEP_SECONDS);
     this.last = now;
     // A crewmate whose close waited on its spark leaves once the spark has
     // landed; a settled frame lands every spark at once.

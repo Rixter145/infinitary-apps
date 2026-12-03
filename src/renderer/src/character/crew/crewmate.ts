@@ -492,6 +492,25 @@ function drawStreak(
 }
 
 /**
+ * How far from a point each other mark here paints, CSS px: a line's own
+ * width, a packet's halo, and a program mark's widest light round its gem.
+ */
+export const CREW_REACH_PX = {
+  line: 2,
+  packet: 9,
+  programMark: Math.max(CONSTELLATION.rootMarkPx * 3, CONSTELLATION.gemPx * 2.6) + 2,
+} as const;
+
+/**
+ * How far from its position, trail or streak anything `drawCrewmate` paints
+ * lies, CSS px. A fixed star's long rays reach furthest; the slack holds a
+ * nudge's jitter and a small spark's halo.
+ */
+export function crewmateReach(size: number): number {
+  return FIXED_STARS.rays * (1 + FIXED_STARS.twinkleLength / 2) * size + 8;
+}
+
+/**
  * Paint one crewmate at its frame position, relative to (cx, cy) - the
  * Firstmate's center on this canvas.
  */
@@ -715,12 +734,12 @@ export function drawPacket(
 ): void {
   const x = cx + p.x;
   const y = cy + p.y;
-  const halo = ctx.createRadialGradient(x, y, 0, x, y, 9);
+  const halo = ctx.createRadialGradient(x, y, 0, x, y, CREW_REACH_PX.packet);
   halo.addColorStop(0, rgba(colors.accent, 0.3 * p.alpha));
   halo.addColorStop(1, rgba(colors.accent, 0));
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(x, y, 9, 0, TAU);
+  ctx.arc(x, y, CREW_REACH_PX.packet, 0, TAU);
   ctx.fill();
   ctx.fillStyle = rgba(sparkColor(colors), 0.95 * p.alpha);
   ctx.beginPath();

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "cheaper-crew-scene",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "The crew animation asks much less of your computer",
+      "body": "The animation now draws only the area your crew is in, not the whole window. While another app has focus, the crew and your first mate keep moving at 20 frames a second, and return to full speed when you come back.",
+      "noPicture": "The scene looks the same; the change is in how much processor and graphics work it takes.",
+      "noDocsSite": "No docs site page describes how the crew animation is drawn or how fast it moves.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { unfocusedSlot } from "./frameRate";
 import { onReducedMotionChange, prefersReducedMotion } from "./reducedMotion";
 
 /**
@@ -7,9 +8,14 @@ import { onReducedMotionChange, prefersReducedMotion } from "./reducedMotion";
  * ran a bare requestAnimationFrame loop; production adds these two behaviors
  * (docs/architecture.md) without touching the drawing math.
  * The preference is read through ./reducedMotion so a review page can
- * simulate it.
+ * simulate it. A loop that `slowsUnfocused` draws at `UNFOCUSED_FPS`
+ * (./frameRate.ts) while another app has focus.
  */
-export function useAnimationLoop(frame: (now: number) => void, resetKey: unknown): void {
+export function useAnimationLoop(
+  frame: (now: number) => void,
+  resetKey: unknown,
+  { slowsUnfocused = false }: { slowsUnfocused?: boolean } = {},
+): void {
   const frameRef = useRef(frame);
   frameRef.current = frame;
 
@@ -17,9 +23,12 @@ export function useAnimationLoop(frame: (now: number) => void, resetKey: unknown
   useEffect(() => {
     let raf = 0;
     let running = false;
+    let drawnSlot: number | null = null;
 
     const tick = (now: number) => {
-      frameRef.current(now);
+      const slot = slowsUnfocused && !document.hasFocus() ? unfocusedSlot(now) : null;
+      if (slot === null || slot !== drawnSlot) frameRef.current(now);
+      drawnSlot = slot;
       if (running && !prefersReducedMotion()) {
         raf = requestAnimationFrame(tick);
       }
@@ -28,6 +37,8 @@ export function useAnimationLoop(frame: (now: number) => void, resetKey: unknown
     const start = () => {
       if (running) return;
       running = true;
+      // A run draws its first frame: under reduced motion it is the only one.
+      drawnSlot = null;
       raf = requestAnimationFrame(tick);
     };
 
@@ -60,5 +71,5 @@ export function useAnimationLoop(frame: (now: number) => void, resetKey: unknown
       document.removeEventListener("visibilitychange", onVisibility);
       unbindMotion();
     };
-  }, [resetKey]);
+  }, [resetKey, slowsUnfocused]);
 }

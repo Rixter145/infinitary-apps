@@ -31,6 +31,7 @@ import { drawMeteorSky, type MeteorFrame } from "../meteors";
 import { drawSupernovaBlast, type SupernovaFrame } from "../supernova";
 import { drawWarpBackdrop, type WarpFrame } from "../warp";
 import { CrewSummary } from "./CrewSummary";
+import { type CanvasBox, CanvasFit, paintedReach } from "./canvasBox";
 import {
   type CrewColors,
   drawConstellation,
@@ -89,11 +90,11 @@ import "./stateWords.css";
 // the emotes - never through React state. Model names are a separate DOM
 // layer following these exact frames.
 //
-// With more than one work computer (./computers.ts) the crew canvases grow
-// to the window - they already lie under the rails, their panels, the cards
-// and the input, and nothing in the app moves for them - and the whole
-// scene, Firstmate included, shrinks only when the window is narrower or
-// shorter than it. The single-computer stage is the 560 px square it was.
+// The crew canvases cover the area the crew is drawn in (./canvasBox.ts),
+// from the 560 px square up to the window - they lie under the rails, their
+// panels, the cards and the input, and nothing in the app moves for them.
+// With more than one work computer (./computers.ts) the whole scene,
+// Firstmate included, shrinks when the window is narrower or shorter than it.
 //
 // Both loops read the one stage clock (../stageClock.ts), and this component
 // is what watches the pointer for it (FI3-398): over an occupied orbit
@@ -158,9 +159,7 @@ function parseRgb(color: string, fallback: Rgb): Rgb {
   return m && m.length >= 3 ? [Number(m[0]), Number(m[1]), Number(m[2])] : fallback;
 }
 
-type Layer = { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D };
-/** A crew canvas's size, CSS px, centered on the Firstmate. */
-type CanvasBox = { width: number; height: number };
+export type Layer = { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D };
 
 function layerOf(canvas: HTMLCanvasElement | null, box: CanvasBox): Layer | null {
   if (!canvas) return null;
@@ -178,7 +177,7 @@ function layerOf(canvas: HTMLCanvasElement | null, box: CanvasBox): Layer | null
 }
 
 /** Clear both layers and paint a frame's crew and packets on them. */
-function paintFrame(
+export function paintFrame(
   near: Layer,
   far: Layer,
   box: CanvasBox,
@@ -307,11 +306,11 @@ export function sceneFitCss(
 }
 
 /**
- * The crew canvases' size: the window - under the rails and the input - and
- * never less than the formation's square or, with several computers, than
- * the scene itself reaches, so a wing is never clipped. One computer's crew
- * get the same room: no box holds a crewmate in, so one circling or a moon
- * past the formation's square is still drawn whole.
+ * The most the crew canvases may paint on: the window - under the rails and
+ * the input - and never less than the formation's square or, with several
+ * computers, than the scene itself reaches, so a wing is never clipped. One
+ * computer's crew get the same room: no box holds a crewmate in, so one
+ * circling or a moon past the formation's square is still drawn whole.
  */
 export function sceneBox(
   need: { halfWidth: number; halfHeight: number } | undefined,
@@ -534,6 +533,7 @@ export function CrewOrbit({
   const paintedRef = useRef(true);
   /** Whether the layers hold a frame, so a ring that mounted behind the stack draws once. */
   const pictureRef = useRef(false);
+  const canvasFitRef = useRef(new CanvasFit());
 
   // The summary, its brackets and its hairline follow the painted crewmate.
   // Every write compares first, so unchanged geometry touches no DOM.
@@ -860,7 +860,15 @@ export function CrewOrbit({
         return;
       }
       const viewport = { width: viewportWidth, height: viewportHeight };
-      const box = sceneBox(frame.scene, viewport, extent);
+      const room = sceneBox(frame.scene, viewport, extent);
+      // A warp, a supernova and a meteor sky paint far past the crew.
+      const box = canvasFitRef.current.fit(
+        warp || supernova || meteors ? null : paintedReach(frame),
+        room,
+        extent,
+        real,
+        reducedMotion,
+      );
       for (const canvas of [nearRef.current, farRef.current]) {
         if (!canvas) continue;
         writeStyle(canvas, "width", `${box.width}px`);
@@ -954,7 +962,7 @@ export function CrewOrbit({
         if (element.parentElement && !element.parentElement.hasAttribute("data-painted"))
           element.parentElement.setAttribute("data-painted", "");
         present.add(cm.id);
-        const placement = crewModelLabelPlacement(cm, extent, scale, box.width / 2);
+        const placement = crewModelLabelPlacement(cm, extent, scale, room.width / 2);
         const transform = `translate(${placement.x}px, ${placement.y}px)`;
         if (element.parentElement?.style.transform !== transform)
           element.parentElement?.style.setProperty("transform", transform);
@@ -1112,6 +1120,7 @@ export function CrewOrbit({
       );
     },
     `${extent}:${version}:${viewportWidth}:${viewportHeight}:${nameKey}:${shownColors}:${lit.project ?? ""}`,
+    { slowsUnfocused: true },
   );
 
   // A move to another display, or the size control's zoom, changes the pixel
@@ -1150,7 +1159,7 @@ export function CrewOrbit({
     };
   }, []);
 
-  // The loop sizes and places the canvases (sceneBox); the formation's
+  // The loop sizes and places the canvases (./canvasBox.ts); the formation's
   // square until its first frame.
   const layerStyle: React.CSSProperties = {
     position: "absolute",
