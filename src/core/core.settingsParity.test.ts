@@ -177,6 +177,19 @@ describe("the first mate's Settings actions, driven through the whole core", () 
         .map((task) => task.title),
     ).toEqual(["right rail set to 28% of the window"]);
     await asked("panel", { reset: true });
+
+    // The approved plan's range: no window draws a rail at half its width, so none is saved.
+    const unset = await layout();
+    const wide = await tool("app_change").run({
+      action: "rail-width",
+      value: { rail: "left", share: 0.5 },
+      evidence: "Please.",
+    });
+    expect(wide.text).toContain("share");
+    await expect(
+      core.dispatch("inf:settings:layout:set", [{ ...unset, railWidths: { left: 0.9 } }]),
+    ).rejects.toThrow();
+    expect(await layout()).toEqual(unset);
   });
 
   it("switches Pause when you're away off and on, as its Settings switch does", async () => {

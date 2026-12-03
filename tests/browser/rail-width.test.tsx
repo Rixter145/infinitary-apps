@@ -88,5 +88,22 @@ test("a rail's edge sets that rail's width, which follows the window until reset
   expect(writes()).toBe(before);
   await page.viewport(1920, 1080);
   await expectRailWidth(664);
+
+  // The window shrinks under a held drag: the release saves a width the smaller window draws.
+  edge().focus();
+  await userEvent.keyboard("{Enter}");
+  await expectRailWidth(384);
+  await userEvent.hover(edge());
+  const pointer = (type: string, clientX: number) =>
+    edge().dispatchEvent(
+      new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, clientX }),
+    );
+  pointer("pointerdown", 384);
+  pointer("pointermove", 884);
+  await expectRailWidth(664);
+  await page.viewport(1000, 800);
+  await expect.poll(() => edge().getAttribute("aria-valuemax")).toBe("300");
+  pointer("pointerup", 884);
+  await expect.poll(() => saved()?.left).toBeCloseTo(300 / 1000, 3);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

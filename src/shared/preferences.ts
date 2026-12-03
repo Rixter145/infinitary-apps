@@ -257,7 +257,8 @@ export const panelArrangementSchema = z.strictObject({
 });
 export type PanelArrangement = z.infer<typeof panelArrangementSchema>;
 
-const railShareSchema = z.number().gt(0).max(1);
+// No window draws a rail at half its width or more, so no such share is saved.
+export const railShareSchema = z.number().gt(0).lt(0.5);
 export const railWidthsSchema = z.strictObject({
   left: railShareSchema.optional(),
   right: railShareSchema.optional(),

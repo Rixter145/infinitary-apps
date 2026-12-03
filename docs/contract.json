@@ -76335,12 +76335,12 @@
               "left": {
                 "type": "number",
                 "exclusiveMinimum": 0,
-                "maximum": 1
+                "exclusiveMaximum": 0.5
               },
               "right": {
                 "type": "number",
                 "exclusiveMinimum": 0,
-                "maximum": 1
+                "exclusiveMaximum": 0.5
               }
             }
           },
@@ -76503,12 +76503,12 @@
                   "left": {
                     "type": "number",
                     "exclusiveMinimum": 0,
-                    "maximum": 1
+                    "exclusiveMaximum": 0.5
                   },
                   "right": {
                     "type": "number",
                     "exclusiveMinimum": 0,
-                    "maximum": 1
+                    "exclusiveMaximum": 0.5
                   }
                 },
                 "additionalProperties": false
@@ -76679,12 +76679,12 @@
               "left": {
                 "type": "number",
                 "exclusiveMinimum": 0,
-                "maximum": 1
+                "exclusiveMaximum": 0.5
               },
               "right": {
                 "type": "number",
                 "exclusiveMinimum": 0,
-                "maximum": 1
+                "exclusiveMaximum": 0.5
               }
             }
           },
@@ -78816,12 +78816,12 @@
                   "left": {
                     "type": "number",
                     "exclusiveMinimum": 0,
-                    "maximum": 1
+                    "exclusiveMaximum": 0.5
                   },
                   "right": {
                     "type": "number",
                     "exclusiveMinimum": 0,
-                    "maximum": 1
+                    "exclusiveMaximum": 0.5
                   }
                 }
               },
@@ -124060,12 +124060,12 @@
                   "left": {
                     "type": "number",
                     "exclusiveMinimum": 0,
-                    "maximum": 1
+                    "exclusiveMaximum": 0.5
                   },
                   "right": {
                     "type": "number",
                     "exclusiveMinimum": 0,
-                    "maximum": 1
+                    "exclusiveMaximum": 0.5
                   }
                 }
               },

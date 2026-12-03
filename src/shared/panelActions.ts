@@ -8,7 +8,7 @@ import {
   pickToEdge,
   resetLayout,
 } from "./panelArrangement";
-import type { Layout } from "./preferences";
+import { type Layout, railShareSchema } from "./preferences";
 
 /**
  * Settings → Panels' move, hide, show, More pick and reset of one panel: one
@@ -167,7 +167,7 @@ export const panelLines = {
     value: z
       .strictObject({
         rail: z.enum(["left", "right"]),
-        share: z.number().gt(0).max(1).optional(),
+        share: railShareSchema.optional(),
         reset: z.literal(true).optional(),
       })
       .refine((v) => (v.share === undefined) !== (v.reset === undefined), {
@@ -175,7 +175,7 @@ export const panelLines = {
         message: "rail-width takes share or reset, one of them",
       }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Set or reset a side rail's width when asked: share is its part of the window's width, such as 0.25, and reset puts that rail back to its default, a fifth. A rail is drawn no narrower than 300 px and no wider than half the window less 592 px. current lists only the rails set from their default.",
+    line: "Set or reset a side rail's width when asked: share is its part of the window's width, below 0.5, such as 0.25, and reset puts that rail back to its default, a fifth. A rail is drawn no narrower than 300 px and no wider than half the window less 592 px. current lists only the rails set from their default.",
     toRequest: (v, current) => {
       const layout = current as Layout;
       const railWidths = { ...layout.railWidths };

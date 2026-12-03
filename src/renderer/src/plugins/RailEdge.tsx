@@ -52,7 +52,8 @@ export function RailEdge({ side }: { side: RailSide }) {
   // A width the window cannot show differently saves nothing: in a window
   // too narrow to widen a rail, a key must not overwrite a wider saved share.
   const commit = (from: number, to: number) => {
-    if (to !== from) railStore.setRailWidth(side, to / windowWidth);
+    // Clamped again: the window may have shrunk under a held pointer.
+    if (to !== from) railStore.setRailWidth(side, clampRailWidth(to, windowWidth) / windowWidth);
   };
   const reset = () => {
     if (saved !== undefined) railStore.setRailWidth(side, undefined);
