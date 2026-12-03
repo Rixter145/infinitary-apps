@@ -5,6 +5,7 @@ import type { SavedOwnTheme } from "@shared/ownColorThemes";
 import {
   type Appearance,
   type CrewGrouping,
+  type CustomCardWidth,
   DEFAULT_AMBIENT_STYLE,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
@@ -40,6 +41,10 @@ export type AppearanceSlice = {
   removeOwnColorTheme: (id: string) => void;
   defaultCardSize: DefaultCardSize;
   setDefaultCardSize: (size: DefaultCardSize) => void;
+  /** The captain's saved dragged card size (docs/card-authoring.md "Card width"). */
+  customCardWidth: CustomCardWidth | null;
+  /** Saves a dragged size, or turns the saved one on or off. */
+  saveCustomCardWidth: (custom: CustomCardWidth) => void;
   /** Keep cards maximized: a maximize or restore carries to every card (docs/renderer.md). */
   keepCardsMaximized: boolean;
   setKeepCardsMaximized: (on: boolean) => void;
@@ -110,6 +115,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     colorTheme: appearance.colorTheme ?? null,
     ownColorThemes: appearance.ownColorThemes ?? NO_OWN_THEMES,
     defaultCardSize: appearance.defaultCardSize ?? "usual",
+    customCardWidth: appearance.customCardWidth ?? null,
     keepCardsMaximized: appearance.keepCardsMaximized ?? false,
     cardsMaximized: appearance.cardsMaximized ?? false,
     size: appearance.size ?? 100,
@@ -127,7 +133,10 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
   } satisfies Partial<ShellState>;
   return Object.fromEntries(
     Object.entries(look).filter(([key, value]) =>
-      key === "fonts" || key === "ambientOwnStyles" || key === "ownColorThemes"
+      key === "fonts" ||
+      key === "ambientOwnStyles" ||
+      key === "ownColorThemes" ||
+      key === "customCardWidth"
         ? JSON.stringify(s[key]) !== JSON.stringify(value)
         : s[key as keyof typeof look] !== value,
     ),
@@ -186,6 +195,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         ...(s.colorTheme ? { colorTheme: s.colorTheme } : {}),
         ownColorThemes: s.ownColorThemes,
         defaultCardSize: s.defaultCardSize,
+        ...(s.customCardWidth ? { customCardWidth: s.customCardWidth } : {}),
         keepCardsMaximized: s.keepCardsMaximized,
         cardsMaximized: s.cardsMaximized,
         size: s.size,
@@ -212,6 +222,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     colorTheme: null,
     ownColorThemes: NO_OWN_THEMES,
     defaultCardSize: "usual",
+    customCardWidth: null,
     keepCardsMaximized: false,
     cardsMaximized: false,
     size: 100,
@@ -237,9 +248,16 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
       set({ size });
       saveAppearance("size", { size });
     },
+    // A size picked in Settings is how every card opens, those already dragged too.
     setDefaultCardSize: (defaultCardSize) => {
-      set({ defaultCardSize });
-      saveAppearance("defaultCardSize", { defaultCardSize });
+      const saved = get().customCardWidth;
+      const custom = saved ? { customCardWidth: { ...saved, on: false } } : {};
+      set({ defaultCardSize, ...custom, cardDrags: {} });
+      saveAppearance("defaultCardSize", { defaultCardSize, ...custom });
+    },
+    saveCustomCardWidth: (customCardWidth) => {
+      set({ customCardWidth });
+      saveAppearance("defaultCardSize", { customCardWidth });
     },
     // Turning it either way starts from restored, so it never maximizes a card on its own.
     setKeepCardsMaximized: (keepCardsMaximized) => {

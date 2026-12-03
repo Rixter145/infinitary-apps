@@ -732,18 +732,29 @@ An author's wide/full hint can only widen.
 One host note sets its own: the welcome is regular, the width its 520-unit picture was drawn for (`addRecordedFirstmateNote`, `docs/first-launch.md` "The welcome").
 Each paged card keeps its own width.
 
-Settings → Appearance → Default card size offers Usual, Wide, Full and Maximized (`appearance.defaultCardSize`, optional for older saved records).
+Settings → Appearance → Default card size offers Usual, Wide, Full and Maximized (`appearance.defaultCardSize`, optional for older saved records), and Custom once a drag has saved a size.
 Usual is the initial choice and preserves the content-based rule above.
 Wide and Full set a minimum opening width, without narrowing a card that needs more room; the window and thread still bound the space available.
-The captain's edge drag wins over either minimum, and resetting the drag returns to the saved opening size.
+The saved dragged size and a card's own drag win over either minimum.
 Maximized opens every newly shown entry in the existing maximized view, including task records, past cards and panel cards.
 Restore, Escape and Go to the main message restore the current visit without changing the setting; revisions preserve that override, while paging, reopening Settings and restarting use the saved choice again.
 This is a presentation choice of the computer showing the cards, persisted through the existing appearance writer and kept local by `ViewLook` when controlling another first mate.
 
+A drag let go on a card's edge, or an arrow, Home or End key on it, saves the width as the size every card opens at (`appearance.customCardWidth`, the captain's INO-10 plan), and Default card size shows Custom.
+The saved value is a share of the room between the side panels, so it follows the window: the share times that room, from 480 px to the smaller of 1,040 px and the room (`sizedCard` and `dragRoom`, `cardGeometry.ts`).
+Where the panels leave under 480 px, the room is the whole window and they fold.
+A drag past the room, on a card the panels had folded for, keeps that card at its dragged width and saves all of the room.
+A body that needs wide or full stays that wide where the saved size is narrower; a browser's page takes the saved size.
+Every entry with an edge drag opens at it: cards, task records, past cards, panel cards, a browser's page, the card overlay, and the conversation in place of its 720 px; a thread beside a card keeps its own width rules.
+The dragged card keeps its own width while it is up, and every other card gives up a drag of its own.
+A double click on an edge, or Enter on it, turns the saved size off, so every card opens at the Default card size chosen before Custom.
+Picking Custom turns it on again, and picking another size leaves it saved but unused; the first mate picks the same sizes.
+While Default card size is Maximized a drag stays on its own card and saves nothing, and Restore returns cards to a size saved earlier.
+
 Settings → Appearance → Keep cards maximized, a switch after Default card size, is off on a fresh install (`appearance.keepCardsMaximized`).
 With it on, a maximize or restore of any entry carries to every entry, including cards already in the stack and the prepared next card: after a maximize each one comes forward maximized until one is restored (`appearance.cardsMaximized`).
-Restore and Escape count; Go to the main message restores only the current visit, and an edge drag stays on its own card.
-After a restore, entries open at Default card size, which still decides the restored width; with Default card size at Maximized, every entry opens maximized whatever the switch says.
+Restore and Escape count; Go to the main message restores only the current visit, and an edge drag neither maximizes nor restores.
+After a restore, entries open at Default card size or the saved dragged size, which still decides the restored width; with Default card size at Maximized, every entry opens maximized whatever the switch says.
 The state survives a restart, and turning the switch either way starts from restored.
 The host's stored width and the author's width hints do not change.
 
@@ -753,7 +764,7 @@ Regular cards now fold panels when they cannot retain their requested width (FI3
 The fold is temporary and restores the saved panel choices when the card leaves.
 A lone card offers Show panels edge tabs only when returning it to regular would unfold the panels, using the same placement rule and measured docked clearance.
 At narrower widths, including the minimum window with expanded panels, the tabs are absent rather than offering a click that leaves the panels folded.
-Dragging from 480px to full and double-click reset are unchanged.
+An edge drags from 480px to full.
 Full is capped at 1,040px.
 The prompt stays 560px.
 Reply threads retain their current shared-space ladder and 400px threshold; 750-unit labels can shrink below 11px beside a reply or in a short window.

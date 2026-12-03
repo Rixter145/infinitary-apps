@@ -3246,10 +3246,11 @@
 "settingsAddRepositoryNew" = "새 저장소";
 "settingsAddRepositoryNext" = "여기서 추가한 저장소는 %2$@에 들어가고, 그 작업은 작업 키 %1$@를 써요.";
 "settingsAddRepositoryTitle" = "저장소 추가";
+"settingsAppearanceCardCustom" = "사용자 지정";
 "settingsAppearanceCardFull" = "전체";
 "settingsAppearanceCardMaximized" = "최대화";
 "settingsAppearanceCardSize" = "기본 카드 크기";
-"settingsAppearanceCardSizeDescription" = "카드가 열릴 때의 크기를 골라요. 카드마다 크기를 따로 바꿀 수도 있어요.";
+"settingsAppearanceCardSizeDescription" = "카드가 열릴 때의 크기를 골라요. 카드 가장자리를 끌면 ‘사용자 지정’이 돼요. ‘최대화’일 때는 예외예요.";
 "settingsAppearanceCardUsual" = "보통";
 "settingsAppearanceCardWide" = "넓게";
 "settingsAppearanceCrewGroupedByComputer" = "선원 애니메이션을 컴퓨터별로 묶었어요";

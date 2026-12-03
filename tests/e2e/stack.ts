@@ -316,8 +316,8 @@ export const cardScroller = (page: Page) => page.locator(`${SHOWN_ENTRY} [data-c
  * The captain's drag on the shown lone card's right edge, to `width` px. The
  * card grows from its centre by twice the pointer's travel (design skill
  * ResponseCard, widths), so the pointer travels half the difference. The
- * drag holds while the card is up; a double click on an edge gives back the
- * width the host decided.
+ * drag is saved as the size every card opens at; a double click on an edge
+ * goes back to the Default card size.
  */
 export async function dragCardTo(page: Page, width: number): Promise<void> {
   const edge = page.locator('[data-card-layer] [data-card-edge="right"]');

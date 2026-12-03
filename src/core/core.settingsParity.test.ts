@@ -121,6 +121,33 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     expect(unit.lines).toEqual(["usage shown in tokens"]);
   });
 
+  // The approved INO-10 plan: Settings' Default card size gains Custom once a
+  // drag has saved a size, and the first mate picks what Settings picks.
+  it("picks the captain's dragged card size as Settings' Custom does, once one is saved", async () => {
+    const none = await tool("app_change").run({
+      action: "card-size",
+      value: { size: "custom" },
+      evidence: "Open cards at my dragged size.",
+    });
+    expect(none.text).toContain("No dragged card size is saved yet");
+    const was = await appearance();
+    expect(was.customCardWidth).toBeUndefined();
+    // As the window saves a drag, here left off by a double click.
+    await core.dispatch("inf:settings:appearance:set", [
+      { ...was, customCardWidth: { share: 0.75, on: false } },
+    ]);
+    const dragged = await appearance();
+    const custom = await asked("card-size", { size: "custom" });
+    expect(await appearance()).toEqual({ ...dragged, customCardWidth: { share: 0.75, on: true } });
+    expect(custom.lines).toEqual([expect.stringContaining("cards open custom")]);
+    await asked("card-size", { size: "usual" });
+    expect(await appearance()).toEqual({
+      ...dragged,
+      defaultCardSize: "usual",
+      customCardWidth: { share: 0.75, on: false },
+    });
+  });
+
   it("switches Pause when you're away off and on, as its Settings switch does", async () => {
     const was = await appearance();
     const kept = await asked("ambient-away", { pause: false });

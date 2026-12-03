@@ -440,7 +440,7 @@ A focused field keeps the focus in its new place (`ReplyRow` carries it across t
 Collapsing gives up what folded the docks, so in a narrow window they come back, and the folded docks' edge tabs collapse the thread the same way.
 A thread push that holds a message the window did not have opens the thread again (`applyThread`): the author's answer, a host line, or the captain's own reply sent from the collapsed row, so nothing written goes unseen.
 A read that brings nothing new, such as a window catching up, keeps the collapse.
-The collapse is shell state for the card while it is up, like a dragged width: `applyCards` drops it with the card, and nothing is saved or sent to the author.
+The collapse is shell state for the card while it is up: `applyCards` drops it with the card, and nothing is saved or sent to the author.
 
 `threadGeometry.test.ts` is the binding evidence: the R3.1 table at 960 / 1200 / 1440 / 1728 with both docks, one dock and none, and `card-threads.spec.ts` measures the real shell against it - folded at the default 1200 (expanded docks reserve a 600px centered stage) and beside the docks at 1728, clear of the rail.
 The collapse's rules are `stackActions.test.ts`'s, its controls `CardThread.test.tsx`'s, and `card-threads.spec.ts` drives it by keys, its own controls and a new line.

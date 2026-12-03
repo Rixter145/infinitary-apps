@@ -95,14 +95,15 @@ export function FocusEdge({ onFocus }: { onFocus: () => void }) {
 
 /** How far one arrow key moves a card's edge. */
 export const EDGE_KEY_STEP = 16;
+/** Pointer travel that is a click's jitter, not a drag: a double click must not save a size. */
+const DRAG_SLOP = 3;
 
 /**
  * The captain's drag on a lone card's edges (his Q5 A: facts, then the
  * author's hint, then his own hand). The card is centred, so one edge moved
- * by a pixel moves the other the same way and the card grows by two. It
- * holds while the card is up and through its revisions; a double click, or
- * Enter on an edge the keyboard reached, gives the card back the width the
- * host decided. Never a setting.
+ * by a pixel moves the other the same way and the card grows by two. A drag
+ * let go, or a key's step, saves the size; a double click, or Enter on an
+ * edge the keyboard reached, goes back from it (`resetCardWidth`).
  */
 export function CardEdges({
   width,
@@ -110,6 +111,7 @@ export function CardEdges({
   onDragging,
   onInteract,
   onDrag,
+  onCommit,
   onReset,
 }: {
   /** The card's shown width, in px. */
@@ -118,9 +120,17 @@ export function CardEdges({
   onDragging: (dragging: boolean) => void;
   onInteract: () => void;
   onDrag: (width: number) => void;
+  /** The width last given to `onDrag` is where the captain left the edge. */
+  onCommit: () => void;
   onReset: () => void;
 }) {
-  const held = useRef<{ pointer: number; x: number; width: number; grow: 1 | -1 } | null>(null);
+  const held = useRef<{
+    pointer: number;
+    x: number;
+    width: number;
+    grow: 1 | -1;
+    moved: boolean;
+  } | null>(null);
   const [lit, setLit] = useState<"left" | "right" | null>(null);
   const clamp = (next: number) => Math.round(Math.min(max, Math.max(CARD_DRAG_MIN, next)));
   const edge = (side: "left" | "right") => {
@@ -152,21 +162,26 @@ export function CardEdges({
           if (event.button !== 0) return;
           event.preventDefault();
           event.currentTarget.setPointerCapture(event.pointerId);
-          held.current = { pointer: event.pointerId, x: event.clientX, width, grow };
+          held.current = { pointer: event.pointerId, x: event.clientX, width, grow, moved: false };
           onDragging(true);
         }}
         onPointerMove={(event) => {
           const start = held.current;
           if (!start || start.pointer !== event.pointerId) return;
+          if (!start.moved && Math.abs(event.clientX - start.x) < DRAG_SLOP) return;
+          start.moved = true;
           onDrag(clamp(start.width + 2 * start.grow * (event.clientX - start.x)));
         }}
         onPointerUp={(event) => {
-          if (held.current?.pointer !== event.pointerId) return;
+          const start = held.current;
+          if (start?.pointer !== event.pointerId) return;
           held.current = null;
+          if (start.moved) onCommit();
           onDragging(false);
           setLit(null);
         }}
         onPointerCancel={() => {
+          if (held.current?.moved) onCommit();
           held.current = null;
           onDragging(false);
           setLit(null);
@@ -184,6 +199,7 @@ export function CardEdges({
           else if (event.key === "End") onDrag(clamp(max));
           else if (event.key === "Enter" && !event.repeat) onReset();
           else return;
+          if (event.key !== "Enter") onCommit();
           event.preventDefault();
         }}
         style={{

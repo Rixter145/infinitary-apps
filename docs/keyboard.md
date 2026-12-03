@@ -523,7 +523,7 @@ The shown card is one of the window's parts, and inside it a person reads its bo
   They work from inside the card's one field too, which Tab reaches after the body's last control and before the buttons, so its words go with the choice; Enter there sends them as a reply instead.
   Chat, after the choices, takes no number key: it shows ⏎, which does the same from the field.
 - A held key presses a control once: the window drops a held Enter's repeats on its buttons and links (`guardHeldPresses`), and a message field's held Enter sends once (`enterAction`), so an Enter held on a button that closes its card never sends the main message focus goes back to.
-- Enter on a card's edge, once Tab has reached it, gives the card back the width the host chose, as a double click does; the arrows, Home and End move it.
+- Enter on a card's edge, once Tab has reached it, goes back from a dragged width, saved or the card's own, as a double click does; the arrows, Home and End move it and save it as a drag does.
 - The size control, Maximize card, sits right before the card's put-away control, and the keyboard's focus lands on it after each change of size, by click, command or Escape.
   While the card is maximized the side panels and the main message are hidden, so F6 finds the card alone, and Tab and ⇧Tab go round the card, its thread and its pager: a focus guard at each end of the card layer (`FocusEdge` in `stage/CardEdges.tsx`) passes focus to the other end.
   An Escape nothing in the card used restores it (`App.tsx`): the picture viewer, command search and a card's own controls take theirs first, an Escape in its body leaves the body for the card first, and a task's record or a panel's card restores before a later Escape hides it.

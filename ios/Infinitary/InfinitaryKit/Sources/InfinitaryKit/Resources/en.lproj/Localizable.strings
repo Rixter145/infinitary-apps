@@ -3246,10 +3246,11 @@
 "settingsAddRepositoryNew" = "New repository";
 "settingsAddRepositoryNext" = "A repository added here joins %2$@, and its tasks take the task key %1$@.";
 "settingsAddRepositoryTitle" = "Add a repository";
+"settingsAppearanceCardCustom" = "Custom";
 "settingsAppearanceCardFull" = "Full";
 "settingsAppearanceCardMaximized" = "Maximized";
 "settingsAppearanceCardSize" = "Default card size";
-"settingsAppearanceCardSizeDescription" = "Choose how cards open. You can still resize each card.";
+"settingsAppearanceCardSizeDescription" = "Choose how cards open. Dragging a card's edge sets Custom, except under Maximized.";
 "settingsAppearanceCardUsual" = "Usual";
 "settingsAppearanceCardWide" = "Wide";
 "settingsAppearanceCrewGroupedByComputer" = "Crew animation grouped by computer";

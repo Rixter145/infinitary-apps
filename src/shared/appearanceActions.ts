@@ -93,9 +93,9 @@ export const appearanceLines = {
   },
   "card-size": {
     // Keep cards maximized turned on or off forgets the last maximize (cardsMaximized).
-    fields: ["defaultCardSize", "keepCardsMaximized", "cardsMaximized"],
+    fields: ["defaultCardSize", "customCardWidth", "keepCardsMaximized", "cardsMaximized"],
     sets: (v) => [
-      ...(v.size === undefined ? [] : ["defaultCardSize"]),
+      ...(v.size === undefined ? [] : ["defaultCardSize", "customCardWidth"]),
       ...(v.keepMaximized === undefined ? [] : ["keepCardsMaximized", "cardsMaximized"]),
     ],
     area: "appearance",
@@ -104,7 +104,7 @@ export const appearanceLines = {
     current: "inf:settings:appearance:get",
     value: z
       .strictObject({
-        size: defaultCardSizeSchema.optional(),
+        size: z.enum([...defaultCardSizeSchema.options, "custom"]).optional(),
         keepMaximized: z.boolean().optional(),
       })
       .refine((v) => v.size !== undefined || v.keepMaximized !== undefined, {
@@ -112,21 +112,36 @@ export const appearanceLines = {
         message: "Name size, keepMaximized or both.",
       }),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "The size a card opens at (usual, wide, full or maximized) and Keep cards maximized, when asked: with it on, every card shows maximized after one is maximized, until one is restored.",
-    // As the Settings switch: turning Keep cards maximized on or off forgets the last maximize.
-    toRequest: (v, current) => [
-      {
-        ...(current as Appearance),
-        ...(v.size === undefined ? {} : { defaultCardSize: v.size }),
-        ...(v.keepMaximized === undefined
-          ? {}
-          : { keepCardsMaximized: v.keepMaximized, cardsMaximized: false }),
-      },
-    ],
-    readValue: (current) => ({
-      size: (current as Appearance).defaultCardSize ?? "usual",
-      keepMaximized: (current as Appearance).keepCardsMaximized ?? false,
-    }),
+    line: "The size a card opens at (usual, wide, full, maximized or custom) and Keep cards maximized, when asked. Custom is the width the captain last dragged a card's edge to, a share of the room between the side panels; it exists only after a drag. With Keep cards maximized on, every card shows maximized after one is maximized, until one is restored.",
+    // As Settings: picking a named size leaves the dragged one saved but unused,
+    // and turning Keep cards maximized on or off forgets the last maximize.
+    toRequest: (v, current) => {
+      const was = current as Appearance;
+      const saved = was.customCardWidth;
+      if (v.size === "custom" && !saved) {
+        // i18n-exempt: served to the first mate, a model, never shown
+        throw new Error("No dragged card size is saved yet: dragging a card's edge saves one.");
+      }
+      return [
+        {
+          ...was,
+          ...(v.size === undefined || v.size === "custom" ? {} : { defaultCardSize: v.size }),
+          ...(v.size === undefined || !saved
+            ? {}
+            : { customCardWidth: { ...saved, on: v.size === "custom" } }),
+          ...(v.keepMaximized === undefined
+            ? {}
+            : { keepCardsMaximized: v.keepMaximized, cardsMaximized: false }),
+        },
+      ];
+    },
+    readValue: (current) => {
+      const look = current as Appearance;
+      return {
+        size: look.customCardWidth?.on ? ("custom" as const) : (look.defaultCardSize ?? "usual"),
+        keepMaximized: look.keepCardsMaximized ?? false,
+      };
+    },
     done: (v) => `cards open ${v.size}, keep maximized ${v.keepMaximized ? "on" : "off"}`,
   },
   language: {

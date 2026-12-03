@@ -273,7 +273,7 @@ The key rides the card so a window joined to another computer reads nothing else
 Each verified picture in a past card's body declares the size the host read from its file (`withPictureSizes`), so its box stands from the first drawing and the body does not grow when its bytes arrive.
 Nothing is stored, no effect is reachable, and a past card never becomes a card.
 
-The conversation (INF-6337, `docs/composer.md` "The conversation") is one more shell-held entry: `records` holds at most one `{ conversation }`, the round it opens at, the view it shows and the live card it opened (`opened`), projected as `conversation` and drawn by `ConversationCard.tsx` through `ResponseCard` as a note with no actions or reply row, 720 px wide until dragged (`CONVERSATION_WIDTH`).
+The conversation (INF-6337, `docs/composer.md` "The conversation") is one more shell-held entry: `records` holds at most one `{ conversation }`, the round it opens at, the view it shows and the live card it opened (`opened`), projected as `conversation` and drawn by `ConversationCard.tsx` through `ResponseCard` as a note with no actions or reply row, 720 px wide (`CONVERSATION_WIDTH`) until a dragged card size is saved.
 `openConversation` is its one opener, from a press on a round above the message box and the `firstmate.reply` command, and Hide/Esc closes it through `closeRecord`; it supplies no turn hint, and nothing about it is stored or sent.
 A past card opened from it carries `from` naming it, so that card's Hide returns to it, as a task's tab returns to the card it was opened from.
 A live card opened from it is named by `opened`: when that card leaves the stage, by Hide or an answer, `reconcileStack` brings the conversation up ahead of other cards, once, and clears the mark.

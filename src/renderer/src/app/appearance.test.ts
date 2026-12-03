@@ -103,6 +103,48 @@ describe("appearance saves", () => {
     expect(wash.at(-1)).toBe("40%");
   });
 
+  // The captain's ask "allow me to dynamically resize it and save it next time i
+  // open", by the approved INO-10 plan: every drag saves one size for every
+  // card, a double click goes back, and Settings picks it again or another.
+  it("saves a drag let go as every card's size, and turns it off and on again", async () => {
+    const { sent } = arrange(async (look) => look);
+    const shell = () => useShellStore.getState();
+    shell().dragCard("other", { share: 0.5, whole: false, saves: 0.5 });
+    shell().dragCard("dragged", { share: 0.6, whole: true, saves: 0.75 });
+    shell().keepCardDrag("dragged");
+    await vi.waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]?.customCardWidth).toEqual({ share: 0.75, on: true });
+    expect(shell().cardDrags).toEqual({ dragged: { share: 0.6, whole: true, saves: 0.75 } });
+    shell().resetCardWidth("dragged");
+    await vi.waitFor(() => expect(sent).toHaveLength(2));
+    expect(sent[1]?.customCardWidth).toEqual({ share: 0.75, on: false });
+    expect(shell().cardDrags).toEqual({});
+    shell().chooseCustomCardWidth();
+    await vi.waitFor(() => expect(sent).toHaveLength(3));
+    expect(sent[2]?.customCardWidth).toEqual({ share: 0.75, on: true });
+    shell().setDefaultCardSize("full");
+    await vi.waitFor(() => expect(sent).toHaveLength(4));
+    expect(sent[3]).toMatchObject({
+      defaultCardSize: "full",
+      customCardWidth: { share: 0.75, on: false },
+    });
+  });
+
+  it("keeps a drag under Maximized to its own card, saving nothing", async () => {
+    const { sent } = arrange(async (look) => look);
+    const shell = () => useShellStore.getState();
+    shell().applyAppearance({ ...SAVED, defaultCardSize: "maximized" });
+    shell().dragCard("dragged", { share: 0.75, whole: false, saves: 0.75 });
+    shell().keepCardDrag("dragged");
+    expect(shell().cardDrags).toEqual({ dragged: { share: 0.75, whole: false, saves: 0.75 } });
+    shell().resetCardWidth("dragged");
+    expect(shell().cardDrags).toEqual({});
+    // The next write is the first: neither the drag nor the reset sent one.
+    shell().setWashStrength(40);
+    await vi.waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).not.toHaveProperty("customCardWidth");
+  });
+
   it("lets a push behind the window's own write give way to that write's answer", async () => {
     let answer!: (appearance: unknown) => void;
     arrange(

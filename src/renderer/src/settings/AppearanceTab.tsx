@@ -146,6 +146,8 @@ export function AppearanceTab() {
   const size = useShellStore((s) => s.size);
   const setSize = useShellStore((s) => s.setSize);
   const defaultCardSize = useShellStore((s) => s.defaultCardSize);
+  const customCardWidth = useShellStore((s) => s.customCardWidth);
+  const chooseCustomCardWidth = useShellStore((s) => s.chooseCustomCardWidth);
   const setDefaultCardSize = useShellStore((s) => s.setDefaultCardSize);
   const keepCardsMaximized = useShellStore((s) => s.keepCardsMaximized);
   const setKeepCardsMaximized = useShellStore((s) => s.setKeepCardsMaximized);
@@ -207,14 +209,19 @@ export function AppearanceTab() {
             <GroupedPills
               name={m.settingsAppearanceCardSize()}
               htmlName="default-card-size"
-              value={defaultCardSize}
+              value={customCardWidth?.on ? "custom" : defaultCardSize}
               options={[
-                { value: "usual", label: m.settingsAppearanceCardUsual() },
-                { value: "wide", label: m.settingsAppearanceCardWide() },
-                { value: "full", label: m.settingsAppearanceCardFull() },
-                { value: "maximized", label: m.settingsAppearanceCardMaximized() },
+                { value: "usual" as const, label: m.settingsAppearanceCardUsual() },
+                { value: "wide" as const, label: m.settingsAppearanceCardWide() },
+                { value: "full" as const, label: m.settingsAppearanceCardFull() },
+                { value: "maximized" as const, label: m.settingsAppearanceCardMaximized() },
+                ...(customCardWidth
+                  ? [{ value: "custom" as const, label: m.settingsAppearanceCardCustom() }]
+                  : []),
               ]}
-              onChange={setDefaultCardSize}
+              onChange={(value) =>
+                value === "custom" ? chooseCustomCardWidth() : setDefaultCardSize(value)
+              }
             />
           }
         />

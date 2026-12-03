@@ -6,10 +6,12 @@ import {
   cardPlacement,
   cardWidthFor,
   centeredRailsWidth,
+  draggedShare,
   maximizedPlacement,
   requestedCardWidth,
   requestPlacement,
   shownCardSize,
+  sizedCard,
 } from "./cardGeometry";
 import {
   CARD_MIN,
@@ -449,5 +451,105 @@ describe("where a browser's docked request goes", () => {
       page: 700,
       column: 360,
     });
+  });
+});
+
+/**
+ * The captain's ask, "allow me to dynamically resize it and save it next time i
+ * open. It should still respect the other modules or the size of the outer
+ * window - meaning if outer window gets resized, it should dynamically resize
+ * with it", by the approved INO-10 plan: the saved size is a share of the room
+ * between the side panels, from 480px to 1040px, and a body that needs wide or
+ * full still gets it.
+ */
+describe("the captain's saved dragged card size", () => {
+  // A card dragged to 700px at 1440, where the panels leave 1440 - 600 - 32 = 808.
+  const saved = { share: 700 / 808, on: true };
+  const placed = (
+    window: number,
+    entry: Parameters<typeof sizedCard>[0] = {},
+    facts: Partial<Parameters<typeof sizedCard>[1]> = { customCardWidth: saved },
+  ) => {
+    const sized = sizedCard(entry, {
+      windowWidth: window,
+      railsWidth: BOTH(window),
+      defaultCardSize: "usual",
+      ...facts,
+    });
+    return cardPlacement(window, BOTH(window), sized);
+  };
+
+  it("is the share a drag measured in the room the card sat in", () => {
+    expect(draggedShare(700, 1440, BOTH(1440), false)).toEqual({
+      share: 700 / 808,
+      whole: false,
+      saves: 700 / 808,
+    });
+    // At 960 the panels leave less than the narrowest card: the whole window is the room.
+    expect(draggedShare(700, 960, BOTH(960), true)).toEqual({
+      share: 700 / 928,
+      whole: true,
+      saves: 700 / 928,
+    });
+  });
+
+  // A Wide card at 1200 folds the panels, which leave 568px between them. Its
+  // drag to 700 keeps it there and opens every other card at all 568, not at a
+  // 700/1168 part of 568.
+  it("saves a drag over folded panels as no less than the room between them", () => {
+    const drag = draggedShare(700, 1200, BOTH(1200), true);
+    expect(drag).toEqual({ share: 700 / 1168, whole: true, saves: 1 });
+    expect(placed(1200, {}, { drag })).toEqual({ folded: true, card: 700 });
+    expect(placed(1200, {}, { customCardWidth: { share: 1, on: true } })).toEqual({
+      folded: false,
+      card: 568,
+    });
+  });
+
+  it.each([
+    // The panels leave 328px at 960, under the narrowest card: they fold, and
+    // the share is of the window's 928.
+    { window: 960, folded: true, card: 804 },
+    { window: 1200, folded: false, card: 492 },
+    { window: 1440, folded: false, card: 700 },
+    { window: 1920, folded: false, card: 970 },
+  ])("follows a $window px window: $card px", ({ window, folded, card }) => {
+    expect(placed(window)).toEqual({ folded, card });
+  });
+
+  it("stays between the narrowest card and the widest", () => {
+    expect(placed(1440, {}, { customCardWidth: { share: 0.2, on: true } }).card).toBe(480);
+    expect(placed(1920, {}, { customCardWidth: { share: 1, on: true } }).card).toBe(1040);
+  });
+
+  it("widens for a body that needs more, never narrows for one that needs less", () => {
+    // Full at 1440 sits between the panels at their 808; at 1200 they fold for it.
+    expect(placed(1440, { width: "full" })).toEqual({ folded: false, card: 808 });
+    expect(placed(1200, { width: "full" })).toEqual({ folded: true, card: 1040 });
+    expect(placed(1920, { width: "wide" })).toEqual({ folded: false, card: 970 });
+    expect(placed(1440, { width: "regular" })).toEqual({ folded: false, card: 700 });
+  });
+
+  it("opens the conversation and a browser's page at it, over their own opening widths", () => {
+    expect(placed(1440, { conversation: true }).card).toBe(700);
+    expect(placed(1440, { conversation: true }, {}).card).toBe(720);
+    expect(placed(1440, { width: "full", browserTaskId: "t1" })).toEqual({
+      folded: false,
+      card: 700,
+    });
+  });
+
+  it("is left unused while off, and is what Restore returns to behind Maximized", () => {
+    const off = { share: saved.share, on: false };
+    expect(placed(1440, {}, { customCardWidth: off, defaultCardSize: "wide" }).card).toBe(800);
+    expect(placed(1440, {}, { customCardWidth: off, defaultCardSize: "maximized" }).card).toBe(700);
+  });
+
+  it("gives one card's own drag its share of the window as it is now", () => {
+    const drag = { share: 700 / 808, whole: false, saves: 700 / 808 };
+    expect(placed(1920, {}, { customCardWidth: saved, drag }).card).toBe(970);
+    expect(placed(1200, {}, { drag }).card).toBe(492);
+    // Dragged over folded panels, it stays a share of the whole window.
+    expect(placed(1440, {}, { drag: { share: 0.5, whole: true, saves: 0.87 } }).card).toBe(704);
   });
 });

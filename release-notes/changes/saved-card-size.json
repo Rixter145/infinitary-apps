@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "saved-card-size",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Cards open at the size you last dragged one to",
+      "body": "Drag either edge of a card and every card opens at that width from then on, even after you restart. The width grows and shrinks with the window and stays between the side panels, and a card with a wide table or a large picture still opens wide enough. Double-click an edge to go back to your Default card size.",
+      "picture": {
+        "dark": "saved-card-size-dark.webp",
+        "light": "saved-card-size-light.webp",
+        "alt": "Settings, Appearance: the Default card size row with Custom chosen after a card's edge was dragged."
+      },
+      "docsSite": [
+        "settings"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
