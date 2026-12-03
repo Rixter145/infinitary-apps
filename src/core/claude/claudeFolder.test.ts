@@ -53,7 +53,7 @@ describe("a folder refused as another account", () => {
     expect(isNetworkFolder(join(scratchDir("infinitary-claude-folder-"), "claude"))).toBe(false);
   });
 
-  it("refuses a relative path before any other reason", () => {
+  it("refuses a relative path before comparing it with any folder", () => {
     expect(refuseFolder("claude", "/default", [])).toBe("relative");
   });
 
