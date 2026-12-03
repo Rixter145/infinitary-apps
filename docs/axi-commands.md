@@ -226,11 +226,11 @@ The account stays the only boundary on the computer (`docs/connection.md`, "Read
 - a program a crewmate hands to the system to start, such as through launchd or another app;
 - a program left running from before the app last started, whose shell's group the app no longer keeps;
 - on Windows, a program a shell started when Windows had given the shell a number whose earlier job still held a program, since the app makes no second job under that number (`docs/heavy-runs.md`, "On Windows");
-- a program a Claude crewmate's shell left running when the person set their own `CLAUDE_CODE_SHELL_PREFIX`, which the app keeps, or when the program could not tell the app in time, since the command runs either way;
+- a program a Claude crewmate's shell left running when the person set their own `CLAUDE_CODE_SHELL_PREFIX`, which the app keeps, when the program could not tell the app in time, since the command runs either way, or, on Windows, from its PowerShell tool, which runs commands outside the prefix, when the person set `CLAUDE_CODE_USE_POWERSHELL_TOOL` to keep it;
 - the local door's connection path, which the window uses and which admits by the door's key alone.
 
 The first two and the last take a deliberate way round.
-The other three can happen in ordinary work: a program still running when the app restarted, a Windows number given again while its earlier job still runs, or a Claude crewmate's command on a computer whose own Claude setup names a prefix.
+The other three can happen in ordinary work: a program still running when the app restarted, a Windows number given again while its earlier job still runs, or a Claude crewmate's command on a computer whose own Claude setup names a prefix or keeps the PowerShell tool.
 Nothing a crewmate is given points it at the command (`docs/personal-resources.md`), and the door refuses it from a crewmate's own shell, through another script, by hand or with a cleared variable.
 
 ## The Secrets foundation command

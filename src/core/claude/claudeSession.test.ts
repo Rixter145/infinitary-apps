@@ -25,6 +25,7 @@ import {
 } from "../../../tests/helpers/scriptedClaudeQuery";
 import { CREW_SHELL_PROGRAM } from "../axi/names";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
+import * as platform from "../platform";
 import type { SessionEvent } from "../session/session";
 import { bindTools, type CrewmateToolDelegate } from "../session/tools";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
@@ -206,6 +207,44 @@ describe("the Claude crewmate's coding session", () => {
     });
     expect(person?.CLAUDE_CODE_SHELL_PREFIX).toBe(own);
     expect(person?.CLAUDE_CODE_SHELL).toBeUndefined();
+  });
+
+  it("turns off the client's PowerShell tool for a crewmate on Windows, unless the person set it", async () => {
+    // The captain's report that Windows kept asking which app opens
+    // infinitary-stops-axi: that tool runs outside the crew shell and hands
+    // the app's commands, which have no Windows ending, to Windows to open.
+    const opened = async (platformName: NodeJS.Platform, env: NodeJS.ProcessEnv) => {
+      const { factory, harness } = scriptedQuery({
+        onInput: answering(() => [result({ cost: 0.01, input: 10, output: 2 })]),
+      });
+      const host = vi.spyOn(platform, "hostPlatform").mockReturnValue(platformName);
+      try {
+        const session = await scriptedClaudeFactory({
+          configDir: baseSpec.configDir,
+          query: factory,
+          env: () => ({ PATH: "/usr/bin", HOME: baseSpec.configDir, ...env }),
+        }).open(
+          codingSpec({
+            binding: { backend: "claude", accountId: "acct_claude" },
+            cwd: baseSpec.cwd,
+            shell: { env: {}, path: [resolve(__dirname, "../../../resources/axi-bin")] },
+          }),
+        );
+        await session.prompt("go");
+        session.dispose();
+        return harness().options.env;
+      } finally {
+        host.mockRestore();
+      }
+    };
+
+    expect((await opened("win32", {}))?.CLAUDE_CODE_USE_POWERSHELL_TOOL).toBe("0");
+    // A person's own prefix leaves the commands on the search path, so the tool stays off.
+    const audited = await opened("win32", { CLAUDE_CODE_SHELL_PREFIX: "/opt/audit/log-command" });
+    expect(audited?.CLAUDE_CODE_USE_POWERSHELL_TOOL).toBe("0");
+    const person = await opened("win32", { CLAUDE_CODE_USE_POWERSHELL_TOOL: "1" });
+    expect(person?.CLAUDE_CODE_USE_POWERSHELL_TOOL).toBe("1");
+    expect((await opened("linux", {}))?.CLAUDE_CODE_USE_POWERSHELL_TOOL).toBeUndefined();
   });
 
   it("opens Quick one rung below the served level, omits effort on legacy Haiku, and says what it opened at", async () => {
