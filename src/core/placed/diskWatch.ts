@@ -11,6 +11,20 @@ import {
   type VolumeSpace,
 } from "./diskVolumes";
 
+type Episode = {
+  start: VolumeSpace;
+  state: "low" | "filling";
+  rate: number;
+  sentAt?: number;
+  delivered?: boolean;
+};
+type ObservedVolume = Omit<DiskResources["volumes"][number], "diagnosing" | "growth"> & {
+  device: bigint;
+  needsBaseline: boolean;
+  present: boolean;
+  episode: Episode | undefined;
+};
+
 export type DiskWatchOptions = {
   roots: readonly DiskPath[];
   discovery?: DiskDiscovery | undefined;
@@ -25,16 +39,8 @@ export class DiskWatch {
   private mountedByDevice = new Map<bigint, string>();
   private readonly diagnosis = new DiskDiagnosis();
   private readonly reader: DiskVolumeReader;
-  private readonly qualifying = new Map<
-    string,
-    {
-      start: VolumeSpace;
-      state: "low" | "filling";
-      rate: number;
-      sentAt?: number;
-      delivered?: boolean;
-    }
-  >();
+  private readonly qualifying = new Map<string, Episode>();
+  private observed: { incomplete: boolean; volumes: ObservedVolume[] } | undefined;
 
   constructor(private readonly options: DiskWatchOptions) {
     this.reader = new DiskVolumeReader(options.discovery);
@@ -59,6 +65,7 @@ export class DiskWatch {
     }
   }
 
+  /** Takes one disk reading into the history and answers what it shows. */
   observe(
     space: VolumeRead,
     tasks: readonly DiskTaskFolders[],
@@ -143,29 +150,46 @@ export class DiskWatch {
     }
     this.mountedByDevice = mounted;
     this.diagnosis.sample(at, falling, tasks, processes);
+    this.observed = { incomplete, volumes: reading };
+    return this.answer(this.observed, at, sequence);
+  }
+
+  /** The last observed reading, with what has been diagnosed or delivered since; no new history. */
+  report(at: number, sequence: number): DiskResources | undefined {
+    return this.observed && this.answer(this.observed, at, sequence);
+  }
+
+  private answer(
+    { incomplete, volumes }: { incomplete: boolean; volumes: ObservedVolume[] },
+    at: number,
+    sequence: number,
+  ): DiskResources {
     const paused = this.options.pauses?.observed();
     return {
       incomplete,
       ...(paused?.length ? { paused } : {}),
-      volumes: reading.map(({ device, needsBaseline, present, episode, ...volume }) => {
-        const { ready, growth } = present
-          ? this.diagnosis.read(device, at)
-          : { ready: true, growth: [] };
-        const diagnosing = needsBaseline || !ready;
-        if (episode && !diagnosing) episode.sentAt ??= sequence;
-        return {
-          ...volume,
-          ...(episode && !episode.delivered
-            ? {
-                location: episode.start.location,
-                volumeIdentity: episode.start.volumeIdentity,
-                qualifying: { state: episode.state, freeBytes: episode.start.freeBytes },
-              }
-            : {}),
-          diagnosing,
-          growth,
-        };
-      }),
+      volumes: volumes
+        // A disk that is gone is only named until its warning has arrived.
+        .filter(({ present, episode }) => present || !episode?.delivered)
+        .map(({ device, needsBaseline, present, episode, ...volume }) => {
+          const { ready, growth } = present
+            ? this.diagnosis.read(device, at)
+            : { ready: true, growth: [] };
+          const diagnosing = needsBaseline || !ready;
+          if (episode && !diagnosing) episode.sentAt ??= sequence;
+          return {
+            ...volume,
+            ...(episode && !episode.delivered
+              ? {
+                  location: episode.start.location,
+                  volumeIdentity: episode.start.volumeIdentity,
+                  qualifying: { state: episode.state, freeBytes: episode.start.freeBytes },
+                }
+              : {}),
+            diagnosing,
+            growth,
+          };
+        }),
     };
   }
 }

@@ -135,9 +135,13 @@ The registered soft hold `load-line` passes only through the existing recorded c
 
 ### A disk filling
 
-When a disk reading is ready, the resource sampler adds free and total space on the distinct volumes that hold the app's data, work and task folders.
+The resource sampler reads free and total space on the distinct volumes that hold the app's data, work and task folders every ten seconds, on a clock of its own.
+Once a disk reading is ready, every resource reading carries the last one, and the rate history takes each disk reading in once.
 While the crew and resource views are idle, the home asks for disk facts alone every five seconds, including on paired computers that support the disk-only order.
-The disk watch terminates stalled discovery processes and reuses their slots after they exit; previously readable roots retain separate slots.
+The watch maps each folder to its disk once, reading a missing folder through the nearest folder above it that exists, and then reads one folder on each disk.
+It maps a disk's folders again when that folder no longer answers for the same disk, so a disk newly mounted over one of its other folders goes unseen until then.
+One discovery helper answers every read and stays running; one that misses an answer for two seconds is ended, and a later read starts another once it has exited.
+Folders not yet mapped share a bounded number of waiting reads, and each mapped disk keeps a read of its own.
 A volume is filling when both the five-minute and one-minute rates would fill it within two hours and at least 1 GiB disappeared in five minutes.
 A volume under 20 GiB is low even when it is steady.
 A missing reading is unknown, not clear.

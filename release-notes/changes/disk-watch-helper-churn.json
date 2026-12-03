@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "disk-watch-helper-churn",
+      "kind": "fix",
+      "area": "other",
+      "title": "Watching disk space no longer keeps starting helper programs",
+      "body": "With many open tasks, Infinitary started more than a hundred short-lived helper programs a minute to check free disk space. It now keeps one running and checks every 10 seconds, so your computer has less to do.",
+      "noPicture": "Nothing on screen changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
