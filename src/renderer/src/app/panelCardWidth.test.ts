@@ -1,10 +1,14 @@
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import type { Appearance } from "../../../shared/preferences";
 import { panelCardEntryId } from "./stack";
 import { useShellStore } from "./store";
 import { card, DECIDE, resetShell } from "./storeTestKit";
 
 const shell = () => useShellStore.getState();
-afterEach(resetShell);
+afterEach(() => {
+  vi.unstubAllGlobals();
+  resetShell();
+});
 
 // The ask to make a board bigger or smaller, by its approved plan: a drag
 // saves a width for that panel's view alone, and the edge's double click or
@@ -29,12 +33,33 @@ it("keeps a panel card's dragged width apart from the size other cards open at",
   shell().keepCardDrag(first);
   expect(shell().panelCardWidths).toEqual({ "notes/reader": 0.5, "now/board": 1 });
   expect(shell().customCardWidth).toEqual({ share: 0.75, on: true });
-  // Both board cards show the saved width; the other card keeps its own drag.
-  expect(Object.keys(shell().cardDrags)).toEqual(["decision"]);
+  // The other board card shows the saved width; the dragged one stays put, and
+  // the card that is no board keeps its own drag.
+  expect(Object.keys(shell().cardDrags).sort()).toEqual(["decision", first].sort());
 
   shell().dragCard(second, { share: 0.9, whole: false, saves: 0.9 });
   shell().resetCardWidth(first);
   expect(shell().panelCardWidths).toEqual({ "notes/reader": 0.5 });
   expect(shell().customCardWidth).toEqual({ share: 0.75, on: true });
   expect(Object.keys(shell().cardDrags)).toEqual(["decision"]);
+});
+
+// A save made before the saved look has loaded holds no widths yet, and sent
+// as an empty record it would remove the ones this computer saved.
+it("leaves saved panel widths out of a save made before the look has loaded", async () => {
+  const sent: Partial<Appearance>[] = [];
+  vi.stubGlobal("document", { documentElement: { style: { setProperty: () => undefined } } });
+  vi.stubGlobal("window", {
+    infinitary: {
+      settings: {
+        setAppearance: async (look: Appearance) => {
+          sent.push(look);
+          return look;
+        },
+      },
+    },
+  });
+  shell().saveCustomCardWidth({ share: 0.5, on: true });
+  await vi.waitFor(() => expect(sent).toHaveLength(1));
+  expect(sent[0]).not.toHaveProperty("panelCardWidths");
 });

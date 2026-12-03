@@ -137,15 +137,16 @@ export function sizedCard(
   const { windowWidth, railsWidth, defaultCardSize, customCardWidth: custom, drag } = facts;
   const width = openingCardWidth(entry.width, defaultCardSize);
   if (entry.panelCard) {
-    const room = dragRoom(windowWidth, railsWidth);
-    const own = (share: number): SizedCard => ({
-      width: entry.width,
-      dragged: shareWidth(share, room, room),
-      own: true,
-    });
-    if (drag) return "width" in drag ? { width, dragged: drag.width } : own(drag.saves);
+    const own = (share: number, rails: number): SizedCard => {
+      const room = dragRoom(windowWidth, rails);
+      return { width: entry.width, dragged: shareWidth(share, room, room), own: true };
+    };
+    if (drag) {
+      if ("width" in drag) return { width, dragged: drag.width };
+      return own(drag.share, drag.whole ? 0 : railsWidth);
+    }
     const saved = facts.panelCardWidths?.[panelCardWidthKey(entry.panelCard)];
-    return saved === undefined ? { width } : own(saved);
+    return saved === undefined ? { width } : own(saved, railsWidth);
   }
   if (drag) {
     if ("width" in drag) return { width, dragged: drag.width };

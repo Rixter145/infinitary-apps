@@ -692,7 +692,9 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       if (!drag || !("share" in drag)) return;
       const panel = panelWidthOf(s, cardId);
       if (panel) {
-        set({ cardDrags: panel.cardDrags });
+        // The dragged card keeps its own drag: over folded panels it is wider
+        // than the room the saved share can hold.
+        set({ cardDrags: { ...panel.cardDrags, [cardId]: drag } });
         s.savePanelCardWidths({ ...s.panelCardWidths, [panel.key]: drag.saves });
         return;
       }

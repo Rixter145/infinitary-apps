@@ -558,8 +558,9 @@ describe("the captain's saved dragged card size", () => {
 // card keeps its own dragged width, from 480px up to the room between the side
 // panels, apart from the size other cards open at.
 describe("a panel card's own dragged width", () => {
-  // The Tasks panel's board, whose card asks the full width.
-  const board = { width: "full" as const, panelCard: { panel: "now", view: "board" } };
+  // The Tasks panel's board, whose card asks the wide width: its stack entry
+  // names none (`stack.ts`), so it yields to the side panels down to 560px.
+  const board: Parameters<typeof sizedCard>[0] = { panelCard: { panel: "now", view: "board" } };
   // At 1920 the side panels leave 1920 - 768 - 32 = 1120.
   const placed = (
     widths: Record<string, number>,
@@ -595,7 +596,7 @@ describe("a panel card's own dragged width", () => {
   it("leaves the size other cards open at to them, and takes none of it", () => {
     const facts = { customCardWidth: { share: 0.5, on: true } };
     // With no width of its own the board opens as wide as its panel asks.
-    expect(placed({}, board, 1920, facts).card).toBe(1040);
+    expect(placed({}, board, 1920, facts).card).toBe(800);
     expect(placed({ "now/board": 1 }, board, 1920, facts).card).toBe(1120);
     // Another card takes none of the board's width; another panel's view
     // takes neither it nor the saved size, and opens as it would with none.
@@ -607,5 +608,15 @@ describe("a panel card's own dragged width", () => {
   it("draws a live drag past the widest named size, over the saved width", () => {
     const drag = draggedShare(1100, 1920, BOTH(1920), false);
     expect(placed({ "now/board": 0.5 }, board, 1920, { drag }).card).toBe(1100);
+  });
+
+  it("drags across the window where it folded the panels, and reopens within them", () => {
+    // At 1150 the panels leave 518, so the wide board folds them.
+    expect(placed({}, board, 1150)).toEqual({ folded: true, card: 800 });
+    const drag = draggedShare(1000, 1150, BOTH(1150), true);
+    expect(placed({}, board, 1150, { drag })).toEqual({ folded: true, card: 1000 });
+    // What that drag saves is all of the room between the panels.
+    expect(drag).toMatchObject({ saves: 1 });
+    expect(placed({ "now/board": 1 }, board, 1150)).toEqual({ folded: false, card: 518 });
   });
 });

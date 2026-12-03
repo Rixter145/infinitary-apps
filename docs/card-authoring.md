@@ -753,6 +753,7 @@ While Default card size is Maximized a drag stays on its own card and saves noth
 
 A panel's card, such as the task board, keeps its own width (`appearance.panelCardWidths`), because it is a surface a person reopens rather than a message.
 The width is saved for the panel's view (`panelCardWidthKey`), so every open card of that view shares it, as a share of the room between the side panels, from 480 px up to all of that room: the 1,040 px cap does not apply, and the width the panel asks for is not a minimum.
+On a card the panels had folded for, its edge ranges over the whole window and the card keeps that width while it is up; the width saved is at most all of the room between the panels.
 A panel card takes nothing from the saved size, Custom included, and its drag changes no other card's width.
 With no width of its own it opens as wide as its panel asks, or Default card size's Wide or Full where that is wider.
 A double click on its edge, or Enter on it, removes its saved width.

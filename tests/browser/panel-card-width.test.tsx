@@ -34,16 +34,19 @@ test("the board's drag is its own, up to the room between the side panels", asyn
   // Wide enough that the room between the side panels passes the full size.
   await page.viewport(1920, 1080);
   await openWindow(bridge);
+  // A dock to make room between: a fresh window opens them collapsed.
+  await userEvent.click(page.getByRole("button", { name: "Expand Activity", exact: true }));
   await showCard(NOTE);
   await expectWidth(560);
 
   const { useShellStore } = await import("../../src/renderer/src/app/store");
   useShellStore
     .getState()
-    .emitPanelCard("now", { view: "board", title: "Task board", width: "full" }, true);
-  await expectWidth(1040);
-  const room = Number(edge().getAttribute("aria-valuemax"));
-  expect(room).toBeGreaterThan(1040);
+    .emitPanelCard("now", { view: "board", title: "Task board", width: "wide" }, true);
+  await expectWidth(800);
+  // 1,920 less a 384 px dock's clearance on both sides and the stage's margin.
+  const room = 1120;
+  await expect.poll(() => edge().getAttribute("aria-valuemax")).toBe(String(room));
 
   const from = edge().getBoundingClientRect();
   await userEvent.dragAndDrop(edge(), document.body, {
@@ -62,7 +65,22 @@ test("the board's drag is its own, up to the room between the side panels", asyn
 
   edge().focus();
   await userEvent.keyboard("{Enter}");
-  await expectWidth(1040);
+  await expectWidth(800);
+  await expect.poll(() => looks.at(-1)?.panelCardWidths).toEqual({});
+
+  // A window whose side panels leave less than the board asks: the board
+  // folds them, and its edge still ranges over the whole window.
+  await page.viewport(1150, 1080);
+  await expectWidth(800);
+  await expect.poll(() => edge().getAttribute("aria-valuemax")).toBe("1118");
+  edge().focus();
+  await userEvent.keyboard("{ArrowRight}");
+  await expectWidth(832);
+  await userEvent.keyboard("{End}");
+  await expectWidth(1118);
+  await expect.poll(() => looks.at(-1)?.panelCardWidths).toEqual({ "now/board": 1 });
+  await userEvent.keyboard("{Enter}");
+  await expectWidth(800);
   await expect.poll(() => looks.at(-1)?.panelCardWidths).toEqual({});
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

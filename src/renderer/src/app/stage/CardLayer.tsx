@@ -23,7 +23,6 @@ import {
   cardPlacement,
   defaultsToMaximized,
   draggedShare,
-  dragRoom,
   shownCardSize,
 } from "../../cards/cardGeometry";
 import {
@@ -1035,16 +1034,14 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const lone = layerView.home === "none";
   // The drag's upper bound is the room the stage gives now: a drag never
   // folds the docks, and a card they folded for can still be narrowed. A
-  // panel's card has no full-size ceiling, only the room between the docks.
-  const dragMax = card?.panelCard
-    ? dragRoom(layout.windowWidth, layout.railsWidth)
-    : Math.max(
-        CARD_DRAG_MIN,
-        cardWidth(
-          folded ? layout.windowWidth : layout.windowWidth - layout.railsWidth,
-          CARD_SIZES.full,
-        ),
-      );
+  // panel's card has no full-size ceiling, only that room.
+  const dragMax = Math.max(
+    CARD_DRAG_MIN,
+    cardWidth(
+      folded ? layout.windowWidth : layout.windowWidth - layout.railsWidth,
+      card?.panelCard ? Number.POSITIVE_INFINITY : CARD_SIZES.full,
+    ),
+  );
   // The lone-card tab returns the card to regular. Offer it only when that
   // exact placement unfolds the docks; a narrow window still needs them folded.
   const canRestoreLonePanels = !cardPlacement(layout.windowWidth, layout.railsWidth, {

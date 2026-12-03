@@ -204,7 +204,9 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         ownColorThemes: s.ownColorThemes,
         defaultCardSize: s.defaultCardSize,
         ...(s.customCardWidth ? { customCardWidth: s.customCardWidth } : {}),
-        panelCardWidths: s.panelCardWidths,
+        ...(Object.keys(s.panelCardWidths).length > 0
+          ? { panelCardWidths: s.panelCardWidths }
+          : {}),
         keepCardsMaximized: s.keepCardsMaximized,
         cardsMaximized: s.cardsMaximized,
         size: s.size,
