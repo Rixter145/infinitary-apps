@@ -15,6 +15,8 @@ struct PhoneCrewScene: View {
     /// INF-2566: the scene's motion and drawing live on their own render thread; this view only hands it inputs.
     @State private var renderer = PhoneSceneRenderer()
     @State private var rosters = PhoneSceneRoster.Cache()
+    /// Counts the holds that ran out, so the scene reads its roster again though the board said nothing.
+    @State private var holdsEnded = 0
     @State private var visible = false
     @State private var preview: PhoneTask?
     @State private var computerPreview: String?
@@ -25,6 +27,7 @@ struct PhoneCrewScene: View {
     @State private var selectedCrew: String?
 
     var body: some View {
+        let _ = holdsEnded
         let roster = rosters.read(board: session.board, presence: session.computers, homeName: session.mac.name,
                                   inReach: session.contact == "in-reach", generation: session.sceneGeneration, revision: session.workRevision,
                                   grouping: session.crewGrouping, focus: session.projectFocus)
@@ -90,6 +93,11 @@ struct PhoneCrewScene: View {
                         .padding(PhoneTheme.space3)
                 }
             }
+        }
+        .task(id: roster.holdEnd) {
+            guard let end = roster.holdEnd else { return }
+            try? await Task.sleep(for: .seconds(max(0, end - Date.timeIntervalSinceReferenceDate)))
+            if !Task.isCancelled { holdsEnded += 1 }
         }
         .onAppear { visible = true; syncClock() }
         .onDisappear { visible = false; stopBrowsing(); syncClock(); CharacterCues.left(renderer.character) }
@@ -222,6 +230,7 @@ struct PhoneCrewScene: View {
                     .accessibilityLabel(PhoneMessages.phoneSceneCloseComputerPreview())
             }
             if !computer.reachable { Text(PhoneMessages.phoneSceneActivityUnknown()).foregroundStyle(PhoneTheme.secondary) }
+            if let quiet = computer.quiet { Text(quiet.words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary) }
             ForEach(computer.tasks) { task in
                 Button { preview = task; previewComputer = computer.id; computerPreview = nil } label: {
                     VStack(alignment: .leading, spacing: 4) {
@@ -267,8 +276,11 @@ struct PhoneSceneControls: View {
                         Button(computer.name) { preview = nil; computerPreview = computer.id }
                             .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).frame(minWidth: 44, minHeight: 44)
                             .accessibilityIdentifier("crew-computer-" + computer.id)
+                        if let quiet = computer.quiet { Text(quiet.words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted) }
                         if !computer.reachable { Text(PhoneMessages.phoneSceneActivityUnknown()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted) }
-                    }.position(x: computer.x + offset.width, y: roster.height / 2 + computer.radius + 24 + offset.height)
+                    }.position(x: computer.x + offset.width,
+                               // With no orbits to sit under, a quiet group's words take its center.
+                               y: roster.height / 2 + (computer.quiet == nil ? computer.radius + 24 : 0) + offset.height)
                 }
             }
         }

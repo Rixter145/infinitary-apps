@@ -1,5 +1,5 @@
 ---
-source: 1998df7152844b81
+source: 54ae1d8401155abd
 title: Configuración
 description: Lo que contiene cada sección de Configuración, con General y Apariencia explicadas aquí y un enlace para el resto.
 ---
@@ -70,6 +70,7 @@ En la computadora donde vive tu primer oficial, están en **Sitios con sesión i
 - **Mantener las tarjetas maximizadas** mantiene maximizada cada tarjeta después de que maximizas una, hasta que restauras una.
 - **Nombres de los modelos de la tripulación** muestra los nombres de los modelos mientras tus tripulantes usan una sola órbita.
 - **Agrupar la animación de la tripulación por proyecto** junta a los tripulantes de cada proyecto en la animación de la tripulación, sea cual sea la computadora que los ejecuta.
+  Los proyectos con un tripulante trabajando ahora, o que paró en los últimos cinco minutos, llenan la primera página, marcada como **Activos**; los demás empiezan la siguiente, marcada como **Pendientes**, donde un proyecto sin tripulantes muestra su nombre y un recuento de sus tareas.
   Viene desactivado y aparece mientras tengas dos proyectos o más.
   También puedes cambiarlo desde la búsqueda de comandos o pedírselo a tu primer oficial.
 - **Velo de la ventana**, en una Mac, define cuánto del color del tema cubre el fondo difuminado.

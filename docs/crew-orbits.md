@@ -149,20 +149,32 @@ The rule is `groupPlanOf` and `groupOf` in `character/crew/crewGroups.ts`, pure 
 
 - A crewmate whose computer is away (out of reach, updating, connecting or removed) stays in that computer's frozen group, as above.
 - The built-in projects, Scratch and the app's own workspace (`builtInProject`: no repository, or a `personal` one), always sit with the first mate (the captain: "the default built-in projects should always stay with first mate").
-- So does the middle project: the only project of the person's own with crew outside an away computer's frozen group, else the window's focused project, else none (the captain's written-in answer).
+- So does the middle project: the only active project (below) of the person's own, else the window's focused project, else none.
+- A project of the person's own is active while one of its crewmates on a computer in reach is working (a turn, a job or checks running), and for five minutes of the stage clock after the last one stops (`ACTIVE_HOLD_MS`), so it does not hop pages between turns; every other one with live tasks is backlog.
+  A window that just opened has no history, so an idle project starts in the backlog.
+- A project with live tasks and no crew has a group of its own: its name over one count of those tasks, the backlog ones, else the queued ones, else the ones waiting on you (`quietWorkOf`, by the Tasks panel's groups).
+  A project with no live task has none, and neither does an archived or built-in one.
 - A starting crewmate takes its project's group from its first frame: its start's change (`task_changed`'s `projectId`) names its project ahead of the board, which is pushed after it, and the stage prefers the change's word (`ComputerOrbits.setProject`).
 - A crewmate whose project nothing names yet, as when an older core's change carries no project and its spawn arrives before its board row, keeps its computer's group until the row arrives; the others keep theirs.
 - A crewmate the board has named a project for keeps the group it sits in, a project group or the first mate's ring, when the board stops naming it, as when a closing task's row goes before its fall home starts, so it falls home from there (`ComputerOrbits.groupOf`); one the board has never named still follows its computer's group, so a late placement moves it.
-- Every other crewmate sits in its project's group, `project:` and the project's id, named for the project and seated in the board's order.
+- Every other crewmate sits in its project's group, `project:` and the project's id, named for the project; active groups come first, then backlog ones, each in the board's order.
 - The first mate's ring, which now holds crew from every computer, is named for the middle project while that project's crew sit there, and has no name otherwise (the captain's choice; `ComputerOrbits.computers`, `labeled`).
 
-A group is a cluster as above: the same wings, seats, half-size formation, paging, names, sparks and falls home, and a program whose parts run on two computers draws once in its project's group.
+A group is a cluster as above: the same wings, seats, half-size formation, names, sparks and falls home, and a program whose parts run on two computers draws once in its project's group.
+A group with no crew draws no orbit: its name and count, in the name's quiet color, take a seat of their own (`CLUSTER_LAYOUT.quietRadiusPx`).
 A spark still flies from the first mate; the page controls and their commands in command search read Previous projects and Next projects.
+
+**Pages.**
+Active groups fill pages of five, and the first backlog group starts a fresh page, with away computers' frozen groups after the last project's (`ComputerOrbits.pageList`).
+While the middle project is the only active one, the first page is the first mate's ring alone; while nothing is active, the first page is the backlog's.
+The page number is named for what the page holds, Active · 1 / 2 or Backlog · 2 / 2, and a page of away computers alone carries the numbers only; one page shows no page controls.
+A group whose project changes sides glides with the regroup motion, and the stage stays on the page being viewed.
+A stage that draws no frames, as under reduced motion, ends a run-out hold on a timer (`ComputerOrbits.holdEnd`, `crewSignal.ts`).
 A project group whose last crewmate is leaving stays on the stage until its fall home lands, so its cue reaches the first mate (`ComputerOrbits.computers`).
-With one group of the person's own and nothing away, everyone sits on the first mate's ring and the stage is the single-computer one.
+With one group of the person's own, its crew on the first mate's ring, and nothing away, everyone sits on that ring and the stage is the single-computer one.
 Until the board names any project, as before the first board or with an older home, the stage stays grouped by computer.
 While a crewmate's summary is open, the light falls on its computer's crew across every group (the captain's answer: "Its computer's crew, across every group"; `restedLight` with the stage's `computerOf`), in place of its project's.
-`crewGroups.test.ts` holds the rule and the stage: one project across two computers in one group, an away computer's frozen group, a starting crewmate seated in its project's group from its start's change, a crewmate whose project is not named yet and its late placement, one the board stops naming as it closes in a project group or on the first mate's ring, a stage of one group, a program drawn once, a leaving group's fall home, switching off, and the rest light.
+`crewGroups.test.ts` holds the rule and the stage: one project across two computers in one group, an away computer's frozen group, a starting crewmate seated in its project's group from its start's change, a crewmate whose project is not named yet and its late placement, one the board stops naming as it closes in a project group or on the first mate's ring, a stage of one group, a program drawn once, a leaving group's fall home, switching off, the rest light, the active and backlog order, a crewless group's count and the five-minute hold; `computers.test.ts` holds the page break, and `tests/e2e/computer-clusters.spec.ts` drives a backlog-only project to the second page.
 
 ## Visible seats
 

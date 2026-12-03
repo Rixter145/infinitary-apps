@@ -9,12 +9,16 @@ import type { SupernovaFrame } from "../supernova";
 import type { WarpFrame } from "../warp";
 import { type Program, programShare } from "./constellation";
 import {
+  ACTIVE_HOLD_MS,
   type CrewGroupingInput,
+  type GroupCrew,
   type GroupPlan,
   groupOf,
   groupPlanOf,
   HOME_GROUP,
   PROJECT_GROUP,
+  type QuietLine,
+  workingProjectsOf,
 } from "./crewGroups";
 import {
   CrewOrbit,
@@ -54,6 +58,10 @@ export const CLUSTER_LAYOUT = {
   labelPx: 20,
   /** Room for that name between stacked clusters, on top of the gap, px. */
   stackPx: 22,
+  /** The room a project group with no crew keeps: half its widest name, px... */
+  quietRadiusPx: 68,
+  /** ...and how far above its center that name and its count line start, px. */
+  quietLabelPx: 18,
   /** Clear air the scene keeps from the window's sides, px... */
   sideMarginPx: 24,
   /** ...and from the top bar and the input, px. */
@@ -82,7 +90,14 @@ export type ComputerCluster = {
   labelY: number;
   /** The cluster's outer orbit as painted, px. */
   radius: number;
+  /** A project group on the backlog pages; false on an active one, absent on a computer's. */
+  backlog?: boolean;
+  /** A project group with no crew: the count under its name. */
+  quiet?: QuietLine;
 };
+type StageGroup = Pick<ComputerCluster, "id" | "name" | "reachable" | "away" | "backlog" | "quiet">;
+/** Which kind of project page is showing (docs/crew-orbits.md, "Grouping by project"). */
+export type PageName = "active" | "backlog";
 /** Where a cluster is headed, and its springs that carry it there. */
 type Seat = { x: Spring; y: Spring; radius: number };
 type LocalOrbit = {
@@ -124,9 +139,15 @@ export class ComputerOrbits extends CrewOrbit {
   private boardProjectOf: CrewGroupingInput["projectOf"] = () => undefined;
   private plan: GroupPlan | null = null;
   private rosterKey = "";
-  constructor(now: number, random: () => number = Math.random) {
+  /** The projects with a crewmate working at the last plan. */
+  private working = new Set<string>();
+  /** When each project that stopped working turns backlog, in stage time. */
+  private holds = new Map<string, number>();
+  private readonly stageTime: () => number;
+  constructor(now: number, random: () => number = Math.random, stageTime?: () => number) {
     super(now, undefined, random, "adaptive");
     this.clock = now;
+    this.stageTime = stageTime ?? (() => this.clock);
   }
   get multiple(): boolean {
     return this.computers().length > 1 && this.present().every((id) => this.placement.has(id));
@@ -163,7 +184,27 @@ export class ComputerOrbits extends CrewOrbit {
     return this.pageIndex;
   }
   get pages(): number {
-    return Math.max(1, Math.ceil((this.computers().length - 1) / (COMPUTERS_PER_PAGE - 1)));
+    return this.pageList().length;
+  }
+  /** The name beside the page number while grouped by project; none on a page of away computers alone. */
+  get pageName(): PageName | null {
+    if (!this.plan) return null;
+    const peers = this.pagePeers();
+    if (peers.some((peer) => peer.backlog === true)) return "backlog";
+    const active = peers.some((peer) => peer.backlog === false);
+    return active || (this.pageIndex === 0 && this.middleActive()) ? "active" : null;
+  }
+  /** When the next held project turns backlog, in stage time; null while none is held. */
+  holdEnd(): number | null {
+    return this.holds.size > 0 ? Math.min(...this.holds.values()) : null;
+  }
+  /** Moves each project whose hold has run out; a stage that renders no frames calls this on a timer. */
+  settleHolds(): void {
+    if (this.holdDue()) this.regroup();
+  }
+  private holdDue(): boolean {
+    const end = this.holdEnd();
+    return end !== null && end <= this.stageTime();
   }
   setPage(page: number): void {
     const next = Math.max(0, Math.min(this.pages - 1, page));
@@ -250,7 +291,7 @@ export class ComputerOrbits extends CrewOrbit {
    */
   groupOf(id: string): string {
     if (!this.plan || !this.grouping) return this.computerOf(id);
-    const crew = this.groupCrew(id);
+    const crew = this.crewPlace(id);
     // A closing task's board row goes before its fall home starts, so a
     // crewmate the board named once and stops naming keeps the group it sits
     // in, the first mate's ring included, and falls home from there instead of
@@ -272,15 +313,36 @@ export class ComputerOrbits extends CrewOrbit {
     if (computer === HOME_COMPUTER) return false;
     return this.devices.find((d) => d.id === computer)?.inReach !== true;
   }
-  private groupCrew(id: string): { id: string; computer: string; away: boolean } {
+  private crewPlace(id: string): Omit<GroupCrew, "working"> {
     const computer = this.computerOf(id);
     return { id, computer, away: this.away(computer) };
   }
+  /** Reads the orbit that holds the crewmate now: `statusOf` reads the group this plan decides. */
+  private groupCrew(id: string): GroupCrew {
+    const owner = this.owners.get(id);
+    const status =
+      owner === HOME_COMPUTER
+        ? super.statusOf(id)
+        : this.locals.get(owner ?? "")?.model.statusOf(id);
+    return { ...this.crewPlace(id), working: status === "working" };
+  }
   private planFor(ids: readonly string[]): GroupPlan | null {
-    return groupPlanOf(
-      this.grouping,
-      ids.map((id) => this.groupCrew(id)),
-    );
+    const crew = ids.map((id) => this.groupCrew(id));
+    if (this.grouping?.grouping === "project") this.hold(workingProjectsOf(this.grouping, crew));
+    else {
+      this.working.clear();
+      this.holds.clear();
+    }
+    return groupPlanOf(this.grouping, crew, new Set(this.holds.keys()));
+  }
+  /** Starts a hold for each project that stopped working, and ends the ones worked again or run out. */
+  private hold(working: Set<string>): void {
+    const now = this.stageTime();
+    for (const project of this.working)
+      if (!working.has(project)) this.holds.set(project, now + ACTIVE_HOLD_MS);
+    for (const [project, end] of this.holds)
+      if (working.has(project) || end <= now) this.holds.delete(project);
+    this.working = working;
   }
   /**
    * Settles the plan for the roster as it stands and moves each crewmate
@@ -298,7 +360,7 @@ export class ComputerOrbits extends CrewOrbit {
     this.bump();
   }
   /** The groups on the stage, the first mate's first: by computer, or by project (`groupOf`). */
-  private computers(): Array<Pick<ComputerCluster, "id" | "name" | "reachable" | "away">> {
+  private computers(): StageGroup[] {
     if (this.plan) {
       // A computer keeps its group while it holds crew: away ones, and ones
       // whose project the board does not name yet.
@@ -311,9 +373,21 @@ export class ComputerOrbits extends CrewOrbit {
       for (const [id, group] of this.owners)
         if (group.startsWith(PROJECT_GROUP) && this.locals.get(group)?.model.has(id))
           listed.add(group);
+      const planned = new Map(this.plan.groups.map((group) => [group.id, group]));
+      const active = new Set(this.plan.active);
       const groups = (this.grouping?.projects ?? [])
         .filter((project) => listed.has(PROJECT_GROUP + project.id))
-        .map((project) => ({ id: PROJECT_GROUP + project.id, name: project.name }));
+        .map((project): StageGroup => {
+          const quiet = planned.get(PROJECT_GROUP + project.id)?.quiet;
+          return {
+            id: PROJECT_GROUP + project.id,
+            name: project.name,
+            reachable: true,
+            backlog: !active.has(project.id),
+            ...(quiet ? { quiet } : {}),
+          };
+        })
+        .sort((a, b) => Number(a.backlog) - Number(b.backlog));
       // The first mate's ring holds crew from every computer now, so it takes
       // the name of the middle project sitting there, or none (the captain's
       // answer on the review of INF-6955's build).
@@ -324,16 +398,12 @@ export class ComputerOrbits extends CrewOrbit {
       const middle = seated
         ? this.grouping?.projects.find((project) => project.id === this.plan?.middle)
         : undefined;
-      return [
-        { id: HOME_COMPUTER, name: middle?.name ?? "", reachable: true },
-        ...groups.map((group) => ({ ...group, reachable: true })),
-        ...held,
-      ];
+      return [{ id: HOME_COMPUTER, name: middle?.name ?? "", reachable: true }, ...groups, ...held];
     }
     return [{ id: HOME_COMPUTER, name: this.homeName, reachable: true }, ...this.machines()];
   }
   /** The other computers, in pairing order, and any removed one whose crew are still here. */
-  private machines(): Array<Pick<ComputerCluster, "id" | "name" | "reachable" | "away">> {
+  private machines(): StageGroup[] {
     const list = this.devices
       .filter((d) => deviceRunsWork(d.kind) && !d.onThisMac)
       .slice()
@@ -356,14 +426,40 @@ export class ComputerOrbits extends CrewOrbit {
     }
     return list;
   }
-  /** The other groups on this page, in order. */
-  private pagePeers(): Array<Pick<ComputerCluster, "id" | "name" | "reachable" | "away">> {
-    return this.computers().slice(1 + this.pageIndex * 5, 1 + (this.pageIndex + 1) * 5);
+  /** Whether the first mate's ring holds the crew of an active middle project. */
+  private middleActive(): boolean {
+    const middle = this.plan?.middle;
+    if (!middle || !this.plan?.active.includes(middle)) return false;
+    return this.present().some(
+      (id) => this.groupOf(id) === HOME_COMPUTER && this.grouping?.projectOf(id) === middle,
+    );
   }
   /**
-   * Where each crewed computer on the page is headed: the wings. The first
+   * The other groups, page by page. By project, the first backlog group starts
+   * a fresh page, and an active middle project with no other active group
+   * keeps a first page of its own.
+   */
+  private pageList(): StageGroup[][] {
+    const peers = this.computers().slice(1);
+    const chunk = (list: StageGroup[]) =>
+      Array.from({ length: Math.ceil(list.length / (COMPUTERS_PER_PAGE - 1)) }, (_, page) =>
+        list.slice(page * (COMPUTERS_PER_PAGE - 1), (page + 1) * (COMPUTERS_PER_PAGE - 1)),
+      );
+    if (!peers.some((peer) => peer.backlog)) return peers.length > 0 ? chunk(peers) : [[]];
+    const active = chunk(peers.filter((peer) => peer.backlog === false));
+    if (active.length === 0 && this.middleActive()) active.push([]);
+    // Away computers keep their frozen groups after every project's.
+    return [...active, ...chunk(peers.filter((peer) => peer.backlog !== false))];
+  }
+  /** The other groups on this page, in order. */
+  private pagePeers(): StageGroup[] {
+    return this.pageList()[this.pageIndex] ?? [];
+  }
+  /**
+   * Where each crewed group on the page is headed: the wings. The first
    * sits right of the home formation, the second left, then they stack top
-   * to bottom within a wing; a computer with no crew keeps no seat. Every
+   * to bottom within a wing; a group with no crew keeps a seat only for its
+   * quiet line. Every
    * seat clears the home formation's edge by the gap, and a wing's seats
    * stand as far out as its widest cluster needs.
    */
@@ -374,9 +470,13 @@ export class ComputerOrbits extends CrewOrbit {
       crewed.set(computer, (crewed.get(computer) ?? 0) + 1);
     }
     const homeEdge = outerPlaneRadius(crewed.get(HOME_COMPUTER) ?? 0) + CLUSTER_LAYOUT.glyphPx;
-    const radiusOf = (id: string) =>
-      outerPlaneRadius(crewed.get(id) ?? 0) * CLUSTER_LAYOUT.sizeShare;
-    const seated = this.pagePeers().filter((peer) => (crewed.get(peer.id) ?? 0) > 0);
+    const radiusOf = (id: string) => {
+      const count = crewed.get(id);
+      return count
+        ? outerPlaneRadius(count) * CLUSTER_LAYOUT.sizeShare
+        : CLUSTER_LAYOUT.quietRadiusPx;
+    };
+    const seated = this.pagePeers().filter((peer) => crewed.has(peer.id) || peer.quiet);
     const targets = new Map<string, { x: number; y: number; radius: number }>();
     const wing = (list: typeof seated, side: 1 | -1) => {
       if (list.length === 0) return;
@@ -450,17 +550,21 @@ export class ComputerOrbits extends CrewOrbit {
         ...peer,
         x,
         y,
-        labelY: y + seat.radius + CLUSTER_LAYOUT.labelPx,
+        labelY: peer.quiet
+          ? y - CLUSTER_LAYOUT.quietLabelPx
+          : y + seat.radius + CLUSTER_LAYOUT.labelPx,
         radius: seat.radius,
       });
     }
     return out;
   }
-  /** The clusters that show their name: only those with crew on this page
-   * and a name, and none while home's are the only crew. */
+  /** The clusters that show their name: those on this page with a name and
+   * crew or a count, and none while home's are the only ones. */
   labeled(): ComputerCluster[] {
     const crewed = new Set(this.present().map((id) => this.groupOf(id)));
-    const named = this.clusters().filter((cluster) => crewed.has(cluster.id) && cluster.name);
+    const named = this.clusters().filter(
+      (cluster) => cluster.name && (crewed.has(cluster.id) || cluster.quiet),
+    );
     return named.some((cluster) => cluster.id !== HOME_COMPUTER) ? named : [];
   }
   /**
@@ -631,6 +735,14 @@ export class ComputerOrbits extends CrewOrbit {
   override setStatus(id: string, status: CrewStatus): void {
     if (this.isHome(id)) super.setStatus(id, status);
     else this.local(this.groupOf(id)).model.setStatus(id, status);
+    if (this.grouping?.grouping !== "project") return;
+    const working = workingProjectsOf(
+      this.grouping,
+      this.present().map((each) => this.groupCrew(each)),
+    );
+    // A project that starts or stops working changes pages, and can change the middle.
+    if (working.size !== this.working.size || [...working].some((each) => !this.working.has(each)))
+      this.regroup();
   }
   private captainIds: string[] = [];
   /** Every orbit hears the whole set; each paints only the crew it holds. */
@@ -716,8 +828,12 @@ export class ComputerOrbits extends CrewOrbit {
   ): OrbitFrame {
     const dt = Math.min(Math.max(0, now - this.clock) / 1000, 0.05);
     this.clock = now;
-    // A crewmate arriving or gone can change the middle project, and with it others' groups.
-    if (this.grouping?.grouping === "project" && this.present().join() !== this.rosterKey)
+    // A crewmate arriving or gone, or a hold running out, can change the
+    // middle project, and with it others' groups.
+    if (
+      this.grouping?.grouping === "project" &&
+      (this.present().join() !== this.rosterKey || this.holdDue())
+    )
       this.regroup();
     const legacy = super.update(now, settled, rush, warp, supernova, meteors);
     this.settleSeats(dt, settled);

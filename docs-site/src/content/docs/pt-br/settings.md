@@ -1,5 +1,5 @@
 ---
-source: 1998df7152844b81
+source: 54ae1d8401155abd
 title: Ajustes
 description: O que cada seção dos Ajustes contém, com Geral e Aparência explicadas aqui e um link para as demais.
 ---
@@ -70,6 +70,7 @@ No computador em que seu imediato vive, eles ficam em **Sites com login** em **S
 - **Manter os cartões maximizados** mantém todos os cartões maximizados depois que você maximiza um, até você restaurar um.
 - **Nomes dos modelos da tripulação** mostra os nomes dos modelos enquanto seus tripulantes usam só uma órbita.
 - **Agrupar a animação da tripulação por projeto** reúne os tripulantes de cada projeto na animação da tripulação, seja qual for o computador que os executa.
+  Os projetos com um tripulante trabalhando agora, ou que parou nos últimos cinco minutos, preenchem a primeira página, marcada como **Ativos**; os demais começam a seguinte, marcada como **Backlog**, onde um projeto sem tripulantes mostra o nome e uma contagem das tarefas.
   Vem desligado e aparece enquanto você tiver dois projetos ou mais.
   A busca de comandos e o seu imediato também podem alterá-lo.
 - **Véu da janela**, no Mac, define quanto da cor do tema cobre o fundo desfocado.

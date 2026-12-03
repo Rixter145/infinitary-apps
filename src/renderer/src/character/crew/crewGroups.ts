@@ -1,3 +1,4 @@
+import { type NowGroupInput, nowGroupOf } from "@shared/nowPanel";
 import type { CrewGrouping } from "@shared/preferences";
 
 /**
@@ -11,8 +12,14 @@ import type { CrewGrouping } from "@shared/preferences";
  *   or removed) stays in that computer's frozen group.
  * - The built-in projects, Scratch and the app's own workspace, always sit
  *   with the first mate.
- * - So does the middle project: the only project of the person's own with
- *   crew, else the focused one, else none.
+ * - A project of the person's own is active while one of its crewmates is
+ *   working, and for `ACTIVE_HOLD_MS` after the last one stops, so it does
+ *   not hop pages between turns. Every other one with live tasks is backlog.
+ *   Active groups come first, then backlog ones, each in the board's order.
+ * - A project with live tasks and no crew has a group of its own: its name
+ *   and one count of those tasks. One with no live tasks has none.
+ * - The middle project, which sits with the first mate too: the only active
+ *   project of the person's own, else the focused one, else none.
  * - Every other crewmate sits in its project's group.
  * - A crewmate whose project nothing names yet keeps its computer's group.
  *   The stage names a starting crewmate's project from its start's change,
@@ -23,12 +30,21 @@ import type { CrewGrouping } from "@shared/preferences";
 export const HOME_GROUP = "home";
 /** A project group's id is this, then the project's id: never a computer's id. */
 export const PROJECT_GROUP = "project:";
+/** How long a project stays active after its last working crewmate stops, ms of stage time. */
+export const ACTIVE_HOLD_MS = 5 * 60_000;
+
+/** A project's live tasks that put no crewmate on the stage, by their Tasks group. */
+export type QuietWork = { backlog: number; queued: number; waiting: number };
+/** The one count a group with no crew shows under its name. */
+export type QuietLine = { kind: keyof QuietWork; count: number };
 
 export type GroupProject = {
   id: string;
   name: string;
   /** Scratch (no repository) or the app's own workspace (a `personal` repository). */
   builtIn: boolean;
+  /** Its live tasks with no crewmate (`quietWorkOf`); absent when it has none. */
+  quiet?: QuietWork;
 };
 
 export type CrewGroupingInput = {
@@ -40,15 +56,17 @@ export type CrewGroupingInput = {
   focus: string | null;
 };
 
-/** A crewmate on the stage: the computer it runs on, and whether that computer is away. */
-export type GroupCrew = { id: string; computer: string; away: boolean };
+/** A crewmate on the stage: its computer, whether that computer is away, and whether it is working. */
+export type GroupCrew = { id: string; computer: string; away: boolean; working: boolean };
 
 /** What grouping by project settled for one roster. */
 export type GroupPlan = {
   /** The project that orbits the first mate at full size, or none. */
   middle: string | null;
-  /** The project groups that hold crew, in the board's order. */
-  groups: Array<{ id: string; name: string }>;
+  /** The projects working now or held so, in the board's order. */
+  active: string[];
+  /** The project groups: active ones first, each part in the board's order. */
+  groups: Array<{ id: string; name: string; backlog: boolean; quiet?: QuietLine }>;
 };
 
 /** Whether a project from the board is one of the built-in ones. */
@@ -57,35 +75,91 @@ export function builtInProject(project: { repo: { kind?: string } | null }): boo
 }
 
 /**
+ * Counts each project's live tasks that put no crewmate on the stage (the
+ * stage's crew are the active `work` tasks), by the Tasks panel's own groups.
+ */
+export function quietWorkOf(
+  tasks: readonly (NowGroupInput & { projectId: string })[],
+): ReadonlyMap<string, QuietWork> {
+  const out = new Map<string, QuietWork>();
+  for (const task of tasks) {
+    if (task.status !== "open" && task.status !== "active") continue;
+    if (task.kind === "work" && task.status === "active") continue;
+    const group = nowGroupOf(task);
+    if (group !== "backlog" && group !== "queued" && group !== "waiting") continue;
+    const quiet = out.get(task.projectId) ?? { backlog: 0, queued: 0, waiting: 0 };
+    quiet[group] += 1;
+    out.set(task.projectId, quiet);
+  }
+  return out;
+}
+
+/** The page is the backlog's, so backlog is counted first; queued, then waiting, stand in for none. */
+function quietLineOf(quiet: QuietWork | undefined): QuietLine | undefined {
+  if (!quiet) return undefined;
+  const kind = (["backlog", "queued", "waiting"] as const).find((each) => quiet[each] > 0);
+  return kind && { kind, count: quiet[kind] };
+}
+
+/** The person's own projects with a crewmate working now on a computer in reach. */
+export function workingProjectsOf(
+  input: CrewGroupingInput,
+  crew: readonly GroupCrew[],
+): Set<string> {
+  const own = new Set(input.projects.filter((p) => !p.builtIn).map((p) => p.id));
+  const working = new Set<string>();
+  for (const cm of crew) {
+    const projectId = input.projectOf(cm.id);
+    if (cm.working && !cm.away && projectId !== undefined && own.has(projectId))
+      working.add(projectId);
+  }
+  return working;
+}
+
+/**
  * The plan for this roster, or null for grouping by computer: the switch is
  * off, or the board names no projects yet (an older home, or before the first
- * board arrives).
+ * board arrives). `held` names the projects whose last working crewmate
+ * stopped less than `ACTIVE_HOLD_MS` ago.
  */
 export function groupPlanOf(
   input: CrewGroupingInput | null,
   crew: readonly GroupCrew[],
+  held: ReadonlySet<string> = new Set(),
 ): GroupPlan | null {
   if (input?.grouping !== "project" || input.projects.length === 0) return null;
-  const byId = new Map(input.projects.map((project) => [project.id, project]));
-  const placed = crew.filter((cm) => !cm.away);
-  const own = new Set<string>();
-  for (const cm of placed) {
-    const project = byId.get(input.projectOf(cm.id) ?? "");
-    if (project && !project.builtIn) own.add(project.id);
-  }
-  const focused = input.focus === null ? undefined : byId.get(input.focus);
-  const middle =
-    own.size === 1 ? ([...own][0] ?? null) : focused && !focused.builtIn ? focused.id : null;
-  return {
-    middle,
-    groups: input.projects
-      .filter((project) => own.has(project.id) && project.id !== middle)
-      .map((project) => ({ id: PROJECT_GROUP + project.id, name: project.name })),
-  };
+  const own = input.projects.filter((project) => !project.builtIn);
+  const working = workingProjectsOf(input, crew);
+  const active = own
+    .filter((project) => working.has(project.id) || held.has(project.id))
+    .map((project) => project.id);
+  const crewed = new Set(crew.filter((cm) => !cm.away).map((cm) => input.projectOf(cm.id)));
+  const shown = own.filter((project) => crewed.has(project.id) || quietLineOf(project.quiet));
+  const busy = shown.filter((project) => active.includes(project.id));
+  const focused = own.find((project) => project.id === input.focus);
+  const middle = (busy.length === 1 ? busy[0]?.id : focused?.id) ?? null;
+  const groups = shown
+    // The middle project's crew are on the first mate's ring; with none it still needs a group to name it.
+    .filter((project) => project.id !== middle || !crewed.has(project.id))
+    .map((project) => {
+      const quiet = crewed.has(project.id) ? undefined : quietLineOf(project.quiet);
+      return {
+        id: PROJECT_GROUP + project.id,
+        name: project.name,
+        backlog: !active.includes(project.id),
+        ...(quiet ? { quiet } : {}),
+      };
+    })
+    .sort((a, b) => Number(a.backlog) - Number(b.backlog));
+  return { middle, active, groups };
 }
 
 /** The group a crewmate sits in under `plan`; a project the board does not name keeps its computer. */
-export function groupOf(plan: GroupPlan, input: CrewGroupingInput, cm: GroupCrew): string {
+export function groupOf(
+  plan: GroupPlan,
+  input: CrewGroupingInput,
+  cm: Pick<GroupCrew, "id" | "computer" | "away">,
+): string {
   if (cm.away) return cm.computer;
   const projectId = input.projectOf(cm.id);
   const project = input.projects.find((p) => p.id === projectId);
