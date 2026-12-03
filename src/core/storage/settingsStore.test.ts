@@ -140,6 +140,42 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().crewGrouping).toBeUndefined();
   });
 
+  // The captain's ask "save it next time i open", by the approved INO-10 plan:
+  // the dragged size is a row of its own that an older build never reads, and
+  // another Default card size picked anywhere turns it off.
+  it("keeps the dragged card size in its own row, off once another Default card size is picked", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const saved = () => new SettingsStore(db).getAppearance().customCardWidth;
+    const readRow = () =>
+      JSON.parse(
+        (
+          db.prepare("SELECT value FROM settings WHERE key = ?").get("appearance") as {
+            value: string;
+          }
+        ).value,
+      );
+    const dragged = { share: 0.75, on: true };
+    settings.setAppearance({ theme: "light", defaultCardSize: "wide" });
+    expect(saved()).toBeUndefined();
+    settings.setAppearance({ theme: "light", defaultCardSize: "wide", customCardWidth: dragged });
+    expect(saved()).toEqual({ share: 0.75, on: true });
+    expect(readRow()).not.toHaveProperty("customCardWidth");
+    // A later write without it, such as a theme change, keeps it.
+    settings.setAppearance({ theme: "dark", defaultCardSize: "wide" });
+    expect(saved()).toEqual({ share: 0.75, on: true });
+    // A view that cannot read it picks another size.
+    settings.setAppearance({ theme: "dark", defaultCardSize: "full" });
+    expect(saved()).toEqual({ share: 0.75, on: false });
+    // An older build writes only the appearance row.
+    settings.setAppearance({ theme: "dark", defaultCardSize: "full", customCardWidth: dragged });
+    db.prepare("UPDATE settings SET value = ? WHERE key = ?").run(
+      JSON.stringify({ ...readRow(), defaultCardSize: "usual" }),
+      "appearance",
+    );
+    expect(saved()).toEqual({ share: 0.75, on: false });
+  });
+
   it("persists an OpenRouter decision pick and versioned consent without a credential", () => {
     const settings = store();
     const decisions = {

@@ -1,3 +1,4 @@
+import type { Appearance } from "@shared/preferences";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
@@ -7,12 +8,13 @@ import { showCard } from "./stack";
 import { openSize, openWindow } from "./window";
 
 /**
- * Card width (the captain's Q5 to Q7 A of 2026-09-28; docs/card-authoring.md
- * "Card width"), moved from `tests/e2e/card-width.spec.ts`: the captain's
- * drag resizes a card and holds while it is up, the keyboard widens it too,
- * and a double click gives back the width the host decided. The widths
- * themselves are `cardGeometry.test.ts`'s. One window with the crewmate's
- * four notes and the activity dock open, so the wide card folds it.
+ * Card width (docs/card-authoring.md "Card width"). The captain's ask "allow me
+ * to dynamically resize it and save it next time i open", by the approved INO-10
+ * plan: a drag on one card's edge is the size every card opens at, a body that
+ * needs more still gets it, the keyboard drags too, and a double click goes
+ * back to the widths the host decides. The widths themselves are
+ * `threadGeometry.test.ts`'s. One window with the crewmate's four notes and the
+ * activity dock open, so the wide card folds it.
  */
 
 const TITLES = {
@@ -96,13 +98,20 @@ async function expandDock(dock: string, title: string): Promise<void> {
   await expect.poll(() => panel()?.hasAttribute("data-side-panel-collapsed")).toBe(false);
 }
 
-test("the captain's drag resizes a card and holds while it is up", async () => {
+test("the captain's drag sizes every card until a double click", async () => {
   const bridge = fakeBridge(subscribed(await seededHome({ notes: NOTES })));
   bridge.answer("inf:cards:seen-update", { ok: true });
   // The core keeps the layout the window sends, here the dock the captain opens.
   bridge.answer("inf:settings:layout:set", (layout) => layout);
   // The activity dock's frame asks whether the main process runs; here it does.
   bridge.answer("inf:frames:alive", { ok: true });
+  // The core answers a look it saved with that look.
+  const looks: Appearance[] = [];
+  bridge.answer("inf:settings:appearance:set", (look) => {
+    looks.push(look as Appearance);
+    return look;
+  });
+  const savedOn = () => looks.at(-1)?.customCardWidth?.on;
   await openSize();
   await openWindow(bridge);
   await expect.poll(() => one('[data-card-pager][data-pager-count="4"]')).not.toBeNull();
@@ -110,6 +119,8 @@ test("the captain's drag resizes a card and holds while it is up", async () => {
 
   await showCard(TITLES.regular);
   const regular = await cardWidth();
+  await showCard(TITLES.full);
+  const full = await cardWidth();
   await showCard(TITLES.wide);
   const decided = await cardWidth();
   const edge = () => one<HTMLElement>('[data-card-edge="right"]') as HTMLElement;
@@ -129,18 +140,28 @@ test("the captain's drag resizes a card and holds while it is up", async () => {
   });
   await expect.poll(() => box(layer()).width).toBeLessThan(decided);
   const dragged = await cardWidth();
+  await expect.poll(savedOn).toBe(true);
 
   await showCard(TITLES.regular);
-  await expectCardWidth(regular);
+  await expectCardWidth(dragged);
+  await showCard(TITLES.full);
+  await expectCardWidth(full);
   await showCard(TITLES.wide);
   await expectCardWidth(dragged);
 
   edge().focus();
   await userEvent.keyboard("{ArrowRight}");
   await expect.poll(() => box(layer()).width).toBeGreaterThan(dragged);
+  const keyed = await cardWidth();
+  await showCard(TITLES.regular);
+  await expectCardWidth(keyed);
+  await showCard(TITLES.wide);
 
   await userEvent.dblClick(one('[data-card-edge="left"]') as HTMLElement);
   await expectCardWidth(decided);
+  await expect.poll(savedOn).toBe(false);
   await expect.poll(() => one('[data-rail-tab="left"]')?.checkVisibility()).toBe(true);
+  await showCard(TITLES.regular);
+  await expectCardWidth(regular);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

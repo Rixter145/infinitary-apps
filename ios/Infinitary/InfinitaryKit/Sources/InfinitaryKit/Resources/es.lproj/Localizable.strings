@@ -3246,10 +3246,11 @@
 "settingsAddRepositoryNew" = "Nuevo repositorio";
 "settingsAddRepositoryNext" = "Un repositorio agregado aquí se une a %2$@, y sus tareas llevan la clave de tareas %1$@.";
 "settingsAddRepositoryTitle" = "Agregar un repositorio";
+"settingsAppearanceCardCustom" = "Personalizada";
 "settingsAppearanceCardFull" = "Completa";
 "settingsAppearanceCardMaximized" = "Maximizada";
 "settingsAppearanceCardSize" = "Tamaño predeterminado de las tarjetas";
-"settingsAppearanceCardSizeDescription" = "Elige cómo se abren las tarjetas. Igual puedes cambiar el tamaño de cada una.";
+"settingsAppearanceCardSizeDescription" = "Elige cómo se abren las tarjetas. Arrastrar el borde de una tarjeta activa «Personalizada», salvo con «Maximizada».";
 "settingsAppearanceCardUsual" = "Habitual";
 "settingsAppearanceCardWide" = "Ancha";
 "settingsAppearanceCrewGroupedByComputer" = "Animación de la tripulación agrupada por computadora";

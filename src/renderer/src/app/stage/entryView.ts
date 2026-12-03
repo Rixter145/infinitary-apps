@@ -6,16 +6,16 @@ import {
   splitSettleFacts,
   takesTaskFacts,
 } from "@shared/cards";
-import type { DefaultCardSize } from "@shared/preferences";
+import type { CustomCardWidth, DefaultCardSize } from "@shared/preferences";
 import { secretKeepFields } from "@shared/secrets";
 import { dockedCardOf } from "../../cards/browserRequest";
 import {
-  CONVERSATION_WIDTH,
+  type CardDrag,
   cardPlacement,
   maximizedPlacement,
-  openingCardWidth,
   requestedCardWidth,
   requestPlacement,
+  sizedCard,
 } from "../../cards/cardGeometry";
 import type { PastRead } from "../../cards/PastCard";
 import type { Unprepared } from "../../cards/stageMarks";
@@ -80,8 +80,10 @@ export type ViewFacts = {
   closedThreadIds: string[];
   /** Cards whose thread the captain opened, which a Chat-first card opens before any message. */
   openedThreadIds?: string[];
-  cardDrags: Record<string, number>;
+  cardDrags: Record<string, CardDrag>;
   defaultCardSize: DefaultCardSize;
+  /** The captain's saved dragged size; none until a drag saved one. */
+  customCardWidth?: CustomCardWidth | null | undefined;
   /** The stack's cards, where a browser view finds the request it docks. */
   cards?: readonly Card[];
   /** The captain's open or folded choice for each docked request. */
@@ -91,8 +93,7 @@ export type ViewFacts = {
 /**
  * An entry's place on the stage, the same arithmetic for the shown entry
  * and the successor the stage prepares: the thread ladder when its thread
- * is open, else the card's own width (the captain's Q5 A: the host's size
- * from the body's facts and the author's hint, the saved minimum, then his drag).
+ * is open, else the card's own width (`sizedCard`).
  */
 export function entryView(
   entry: StackEntry,
@@ -118,11 +119,17 @@ export function entryView(
   const collapsed =
     !pastCard && !ended && replyable && there && facts.closedThreadIds.includes(entry.id);
   const threadOpen = pastCard ? pastCard.messages.length > 0 : replyable && there && !collapsed;
-  const sized = {
-    width: openingCardWidth(pastCard?.width ?? entry.width, facts.defaultCardSize),
-    dragged: facts.cardDrags[entry.id] ?? (entry.conversation ? CONVERSATION_WIDTH : undefined),
-  };
   const { windowWidth, railsWidth } = facts.layout;
+  const sized = sizedCard(
+    { ...entry, width: pastCard?.width ?? entry.width },
+    {
+      windowWidth,
+      railsWidth,
+      defaultCardSize: facts.defaultCardSize,
+      customCardWidth: facts.customCardWidth,
+      drag: facts.cardDrags[entry.id],
+    },
+  );
   const request = facts.cards ? dockedCardOf(facts.cards, entry)?.card : undefined;
   if (request || entry.browserTaskId) {
     const at = requestPlacement(

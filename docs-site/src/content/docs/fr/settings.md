@@ -1,5 +1,5 @@
 ---
-source: f07505723c04a6f8
+source: 1998df7152844b81
 title: Réglages
 description: Ce que contient chaque section des Réglages, avec Général et Apparence expliqués ici et un lien pour le reste.
 ---
@@ -63,7 +63,10 @@ Sur l’ordinateur où vit votre second, ils se trouvent sous **Sites connectés
 
 - **Taille** agrandit le texte et tout ce qui l’entoure, à 100, 110, 125 ou 150 %.
 - **Taille des cartes par défaut** choisit comment les cartes s’ouvrent : **Habituelle**, **Large**, **Pleine** ou **Agrandie**.
-  Vous pouvez toujours redimensionner chaque carte.
+  Faites glisser l’un des bords d’une carte pour la redimensionner : chaque carte s’ouvre ensuite à cette largeur, et **Personnalisée** apparaît ici, choisie.
+  La largeur est une part de la place entre les panneaux latéraux, elle grandit et rétrécit donc avec la fenêtre, et une carte avec un large tableau ou une grande image s’ouvre toujours assez large.
+  Double-cliquez sur un bord, ou appuyez sur Enter dessus, pour revenir à la taille choisie auparavant.
+  Avec **Agrandie**, un glissement ne redimensionne que cette carte.
 - **Garder les cartes agrandies** garde chaque carte agrandie après que vous en avez agrandi une, jusqu’à ce que vous en restauriez une.
 - **Noms des modèles de l’équipage** affiche le nom des modèles tant que vos équipiers n’utilisent qu’une seule orbite.
 - **Grouper l’animation de l’équipage par projet** réunit les équipiers de chaque projet dans l’animation de l’équipage, quel que soit l’ordinateur qui les exécute.

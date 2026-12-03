@@ -579,6 +579,15 @@ Keep cards maximized and whether cards are maximized now live in a settings row 
 An older build reads `appearance` strictly, so neither goes in it, and it still reads theme, size and wash; it ignores the new row and opens cards at Default card size.
 A look written without them keeps the saved row.
 
+## The dragged card size
+
+The captain's saved dragged card size is the `card-width` settings row beside the `appearance` row, written only once a drag has saved a size, so a profile without one needs no migration.
+It holds the share of the room between the side panels, whether it is on, and the Default card size it was chosen over.
+An older build reads `appearance` strictly, so it never goes in it; that build ignores the row and opens cards at Default card size.
+A Default card size such a build changes leaves the saved size off, since the row's size no longer matches.
+A look written without it keeps the row, and turns it off when it changes Default card size.
+The appearance a view receives carries `customCardWidth` only when its hello lists the `card-custom-width` change (`unreadLook`).
+
 ## The language choice
 
 The language the captain chose in Settings → Appearance lives in a settings row of its own, `language`, beside the `appearance` row (`SettingsStore.getAppearance` and `setAppearance`).

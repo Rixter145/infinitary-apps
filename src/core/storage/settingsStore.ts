@@ -36,10 +36,12 @@ import {
   ambientStyleSchema,
   ambientVolumeSchema,
   appearanceSchema,
+  customCardWidthSchema,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   DEFAULT_LAYOUT,
   DEFAULT_PERSONAL_PANELS,
+  defaultCardSizeSchema,
   foldAmbientPause,
   type Layout,
   languageChoiceSchema,
@@ -122,6 +124,17 @@ const panelArrangementRowSchema = z.strictObject({
 const cardMaximizeRowSchema = z.strictObject({
   keep: z.boolean(),
   maximized: z.boolean(),
+});
+
+/**
+ * The `card-width` row: the captain's dragged card size and the Default card
+ * size it was chosen over. An older build writes only the `appearance` row: a
+ * base that no longer matches is its switch away from Custom.
+ */
+const cardWidthRowSchema = z.strictObject({
+  share: customCardWidthSchema.shape.share,
+  on: z.boolean(),
+  base: defaultCardSizeSchema,
 });
 
 /** The `language` row: the language the captain chose (docs/i18n.md, "The language choice"). */
@@ -364,6 +377,7 @@ export class SettingsStore {
       this.set("wash-default-forty-v1", true);
     }
     const maximize = cardMaximizeRowSchema.safeParse(this.get("card-maximize"));
+    const width = cardWidthRowSchema.safeParse(this.get("card-width"));
     const language = languageRowSchema.safeParse(this.get("language"));
     const fonts = fontsRowSchema.safeParse(this.get("fonts"));
     const ambient = ambientMusicRowSchema.safeParse(this.get("ambient-music"));
@@ -376,6 +390,14 @@ export class SettingsStore {
       ...appearance,
       ...(maximize.success
         ? { keepCardsMaximized: maximize.data.keep, cardsMaximized: maximize.data.maximized }
+        : {}),
+      ...(width.success
+        ? {
+            customCardWidth: {
+              share: width.data.share,
+              on: width.data.on && width.data.base === (appearance.defaultCardSize ?? "usual"),
+            },
+          }
         : {}),
       ...(language.success ? { language: language.data.language } : {}),
       ...(fonts.success && Object.keys(fonts.data.fonts).length > 0
@@ -419,7 +441,9 @@ export class SettingsStore {
    * empty list removes the row. The color theme goes to `color-theme` with
    * its base, and a look without one removes the row, as the language does:
    * picking Dark or Light is a look with no color theme. The person's own
-   * color themes go to `own-color-themes` as own styles go to theirs.
+   * color themes go to `own-color-themes` as own styles go to theirs. The
+   * dragged card size goes to `card-width`; a look without it keeps the saved
+   * one, turned off if the look changes Default card size.
    */
   setAppearance(appearance: Appearance): void {
     const {
@@ -428,6 +452,11 @@ export class SettingsStore {
       colorTheme: _savedColorTheme,
       ...was
     } = this.getAppearance();
+    // A view that cannot read the dragged size still switches away from it.
+    const switched =
+      appearance.customCardWidth === undefined &&
+      appearance.defaultCardSize !== undefined &&
+      appearance.defaultCardSize !== (was.defaultCardSize ?? "usual");
     const {
       keepCardsMaximized,
       cardsMaximized,
@@ -442,6 +471,7 @@ export class SettingsStore {
       colorTheme,
       ownColorThemes,
       crewGrouping,
+      customCardWidth,
       ...look
     } = foldAmbientPause({
       ...was,
@@ -473,6 +503,12 @@ export class SettingsStore {
     if (fonts === undefined || Object.keys(fonts).length === 0) this.remove("fonts");
     else this.set("fonts", { fonts });
     this.set("appearance", look);
+    if (customCardWidth !== undefined)
+      this.set("card-width", {
+        share: customCardWidth.share,
+        on: customCardWidth.on && !switched,
+        base: look.defaultCardSize ?? "usual",
+      });
     this.set("wash-opacity-v2", true);
     if (keepCardsMaximized !== undefined || cardsMaximized !== undefined)
       this.set("card-maximize", {

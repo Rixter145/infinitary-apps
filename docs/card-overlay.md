@@ -62,7 +62,7 @@ Unpressed, it is destroyed five minutes after the newest notification (`WARM_LIM
 With no notification waiting, no overlay page, timer or poll runs while it is hidden.
 It is frameless, clear, shadowless and floating above full-screen apps on every Space, at the trailing edge of the display the pointer is on (a game holds the pointer on its own display), the full height of its work area (`overlayBounds`).
 The panel is half the display's width, never narrower than a regular 560-point card and its air at the Size setting, nor wider than the display.
-Inside it every width rule of the window holds unchanged - the width the host decided, the saved Default card size, a drag, the thread beside the card where the panel has room - so a card opens at its window width up to that half.
+Inside it every width rule of the window holds unchanged - the width the host decided, the saved Default card size, the saved dragged size, a drag, the thread beside the card where the panel has room - so a card opens at its window width up to that half.
 The card hugs the panel's trailing edge, 24 points from the display's edge, centred in the display's height and no taller than it, and the panel's spare width on its leading side is clear area (`overlay.css`).
 The panel's page follows the Size setting as the window does (`followWindowSize`), and the panel grows with it, so a card keeps its own pixel width at every Size.
 In a right-to-left language it sits at the left edge.

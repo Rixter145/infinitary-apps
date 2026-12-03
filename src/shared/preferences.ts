@@ -49,6 +49,17 @@ export const defaultCardSizeSchema = z.enum(["usual", "wide", "full", "maximized
 export type DefaultCardSize = z.infer<typeof defaultCardSizeSchema>;
 
 /**
+ * The size the captain last dragged a card to, as a part of the room between
+ * the side panels, so it follows the window. `on` is Default card size reading
+ * Custom; off, `defaultCardSize` applies and the share waits.
+ */
+export const customCardWidthSchema = z.strictObject({
+  share: z.number().gt(0).max(1),
+  on: z.boolean(),
+});
+export type CustomCardWidth = z.infer<typeof customCardWidthSchema>;
+
+/**
  * The language the captain chose for the app's words (docs/i18n.md, "The
  * language choice"): a catalog language's tag, such as `zh-Hans`. A tag the
  * catalog does not have, such as one a newer build wrote, reads as following
@@ -114,6 +125,12 @@ export const appearanceSchema = z.strictObject({
   ownColorThemes: ownColorThemesSchema.optional(),
   /** Missing on older installs keeps content-based sizing. */
   defaultCardSize: defaultCardSizeSchema.optional(),
+  /**
+   * Missing until a drag saves a size. `defaultCardSize` keeps the size chosen
+   * before Custom. Not a member of that closed set, which an older view reads
+   * strictly; the core keeps it in a row of its own (`card-width`).
+   */
+  customCardWidth: customCardWidthSchema.optional(),
   /**
    * Keep cards maximized: after a maximize, every card shows maximized until
    * one is restored. Missing means off. The core keeps it and

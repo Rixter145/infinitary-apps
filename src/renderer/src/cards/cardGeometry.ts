@@ -1,5 +1,5 @@
 import type { CardWidth } from "@shared/cards";
-import type { DefaultCardSize } from "@shared/preferences";
+import type { CustomCardWidth, DefaultCardSize } from "@shared/preferences";
 import {
   cardWidth,
   THREAD_CARD_MAX,
@@ -16,10 +16,10 @@ import {
  * walks it at the window sizes the captain reviewed.
  *
  * Who decides, in order: the host at emit (`Card.width`, from the body's
- * facts and the author's hint), widened by the saved opening size, then the
- * captain's drag on either edge, which holds while the card is up and through its revisions and is never
- * a setting. Every width is clamped to the stage less its margin, as 560
- * always was.
+ * facts and the author's hint), widened by the saved opening size or replaced
+ * by the captain's saved dragged size, then this card's own drag on either
+ * edge, which holds while the card is up and through its revisions. Every
+ * width is clamped to the stage less its margin, as 560 always was.
  */
 
 /** Each size's design width; `full` is the stage itself, up to this. */
@@ -47,14 +47,102 @@ export const CONVERSATION_WIDTH = 720;
  */
 export const WIDE_CARD_ROOM = 720;
 
-/** What the width rules read off a card: the host's size and the captain's drag. */
+/** What the width rules read off a card: its named size, or a width in px that replaces it. */
 export type SizedCard = {
   width?: CardWidth | undefined;
-  /** The captain's drag, in px, while the card is up. */
+  /** A drag, the saved size or the app's own opening width, in px. */
   dragged?: number | undefined;
 };
 
-/** What a card asks for, in px, before any stage: the captain's drag, else its size. */
+/**
+ * One card's own width while it is up: a part of the room it was dragged in,
+ * so it follows the window, or the app's own fixed px. `whole` is a card the
+ * docks had folded for, dragged in the whole window. `saves` is the share
+ * every other card takes from the same drag.
+ */
+export type CardDrag = { share: number; whole: boolean; saves: number } | { width: number };
+
+/**
+ * The room a dragged size is a part of: the stage between the side panels,
+ * or the whole window where that is under the narrowest card.
+ */
+export function dragRoom(windowWidth: number, railsWidth: number): number {
+  const docked = windowWidth - railsWidth - THREAD_STAGE_MARGIN;
+  return docked >= CARD_DRAG_MIN ? docked : windowWidth - THREAD_STAGE_MARGIN;
+}
+
+/**
+ * A card dragged to `width` px. The saved share is always of `dragRoom`, so a
+ * drag past the room between the panels, on a card they had folded for, saves
+ * all of that room: measured in the whole window it would open the next card
+ * far narrower than the drag.
+ */
+export function draggedShare(
+  width: number,
+  windowWidth: number,
+  railsWidth: number,
+  folded: boolean,
+): CardDrag {
+  const room = windowWidth - (folded ? 0 : railsWidth) - THREAD_STAGE_MARGIN;
+  return {
+    share: Math.min(1, width / room),
+    whole: folded,
+    saves: Math.min(1, width / dragRoom(windowWidth, railsWidth)),
+  };
+}
+
+function shareWidth(share: number, room: number): number {
+  return Math.round(Math.min(CARD_SIZES.full, room, Math.max(CARD_DRAG_MIN, share * room)));
+}
+
+/** Whether Maximized is the Default card size in force: a saved size turned on takes its place. */
+export function defaultsToMaximized(
+  size: DefaultCardSize,
+  custom: CustomCardWidth | null | undefined,
+): boolean {
+  return size === "maximized" && custom?.on !== true;
+}
+
+/**
+ * What one entry asks of the width rules: its own drag, else the saved
+ * dragged size, else its size under the Default card size. The saved size
+ * also applies behind Maximized, where Restore returns to it. A card whose
+ * body needs wide or full stays that wide where the saved size is narrower;
+ * a browser's page is given the saved size all the same.
+ */
+export function sizedCard(
+  entry: {
+    width?: CardWidth | undefined;
+    conversation?: unknown;
+    browserTaskId?: string | undefined;
+  },
+  facts: {
+    windowWidth: number;
+    railsWidth: number;
+    defaultCardSize: DefaultCardSize;
+    customCardWidth?: CustomCardWidth | null | undefined;
+    drag?: CardDrag | undefined;
+  },
+): SizedCard {
+  const { windowWidth, railsWidth, defaultCardSize, customCardWidth: custom, drag } = facts;
+  const width = openingCardWidth(entry.width, defaultCardSize);
+  if (drag) {
+    if ("width" in drag) return { width, dragged: drag.width };
+    const room = dragRoom(windowWidth, drag.whole ? 0 : railsWidth);
+    return { width, dragged: shareWidth(drag.share, room) };
+  }
+  if (!custom || !(custom.on || defaultCardSize === "maximized")) {
+    return { width, dragged: entry.conversation ? CONVERSATION_WIDTH : undefined };
+  }
+  const saved = shareWidth(custom.share, dragRoom(windowWidth, railsWidth));
+  const needed = entry.browserTaskId ? undefined : entry.width;
+  if ((needed === "wide" || needed === "full") && CARD_SIZES[needed] > saved) {
+    return { width: needed };
+  }
+  return { width: entry.width, dragged: saved };
+}
+
+/** What a card asks for, in px, before any stage: its width in px, else its size. */
 export function requestedCardWidth(card: SizedCard): number {
   if (card.dragged !== undefined) {
     return Math.round(Math.min(CARD_SIZES.full, Math.max(CARD_DRAG_MIN, card.dragged)));

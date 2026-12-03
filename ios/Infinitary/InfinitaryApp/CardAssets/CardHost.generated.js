@@ -72288,6 +72288,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Add a repository`;
   }
+  function settingsAppearanceCardCustom() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مخصّص`;
+      case "de":
+        return `Eigene`;
+      case "es":
+        return `Personalizada`;
+      case "fr":
+        return `Personnalisée`;
+      case "ja":
+        return `カスタム`;
+      case "ko":
+        return `사용자 지정`;
+      case "pt-BR":
+        return `Personalizado`;
+      case "zh-Hans":
+        return `自定义`;
+      case "zh-Hant":
+        return `自訂`;
+      case "en-XA":
+        return `[Çûšţöɱ ~~]`;
+      case "ar-XB":
+        return `‮Custom‬`;
+    }
+    return `Custom`;
+  }
   function settingsAppearanceCardFull() {
     switch (currentLanguage()) {
       case "ar":
@@ -72372,29 +72399,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsAppearanceCardSizeDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `اختر كيف تُفتح البطاقات. يظل بإمكانك تغيير حجم كل بطاقة.`;
+        return `اختر كيف تُفتح البطاقات. سحب حافة بطاقة يعيّن «مخصّص»، إلا مع «مكبّر».`;
       case "de":
-        return `Wähle, wie Karten sich öffnen. Du kannst die Größe jeder Karte trotzdem ändern.`;
+        return `Wähle, wie Karten sich öffnen. Ziehst du am Rand einer Karte, gilt „Eigene“, außer bei „Maximiert“.`;
       case "es":
-        return `Elige cómo se abren las tarjetas. Igual puedes cambiar el tamaño de cada una.`;
+        return `Elige cómo se abren las tarjetas. Arrastrar el borde de una tarjeta activa «Personalizada», salvo con «Maximizada».`;
       case "fr":
-        return `Choisissez comment les cartes s’ouvrent. Vous pouvez toujours redimensionner chaque carte.`;
+        return `Choisissez comment les cartes s’ouvrent. Faire glisser le bord d’une carte active « Personnalisée », sauf avec « Agrandie ».`;
       case "ja":
-        return `カードを開くときの大きさを選びます。各カードのサイズはあとから変更できます。`;
+        return `カードを開くときの大きさを選びます。カードの端をドラッグすると「カスタム」になります（「最大化」のときを除く）。`;
       case "ko":
-        return `카드가 열릴 때의 크기를 골라요. 카드마다 크기를 따로 바꿀 수도 있어요.`;
+        return `카드가 열릴 때의 크기를 골라요. 카드 가장자리를 끌면 ‘사용자 지정’이 돼요. ‘최대화’일 때는 예외예요.`;
       case "pt-BR":
-        return `Escolha como os cartões abrem. Você ainda pode redimensionar cada cartão.`;
+        return `Escolha como os cartões abrem. Arrastar a borda de um cartão ativa “Personalizado”, exceto com “Maximizado”.`;
       case "zh-Hans":
-        return `选择卡片打开时的大小。你仍可以单独调整每张卡片的大小。`;
+        return `选择卡片打开时的大小。拖动卡片边缘会改为“自定义”，“最大化”时除外。`;
       case "zh-Hant":
-        return `選擇卡片開啟時的大小。你仍然可以調整每張卡片的大小。`;
+        return `選擇卡片開啟時的大小。拖曳卡片邊緣會改為「自訂」，「最大化」時除外。`;
       case "en-XA":
-        return `[Çĥööšé ĥöŵ çáŕðš öþéñ. Ýöû çáñ šţîļļ ŕéšîžé éáçĥ çáŕð. ~~~~~~~~~~~~~~~~~~]`;
+        return `[Çĥööšé ĥöŵ çáŕðš öþéñ. Ðŕáĝĝîñĝ á çáŕð'š éðĝé šéţš Çûšţöɱ, éẋçéþţ ûñðéŕ Ṁáẋîɱîžéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Choose how cards open. You can still resize each card.‬`;
+        return `‮Choose how cards open. Dragging a card's edge sets Custom, except under Maximized.‬`;
     }
-    return `Choose how cards open. You can still resize each card.`;
+    return `Choose how cards open. Dragging a card's edge sets Custom, except under Maximized.`;
   }
   function settingsAppearanceCardUsual() {
     switch (currentLanguage()) {
@@ -132362,6 +132389,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAddRepositoryNew,
     settingsAddRepositoryNext,
     settingsAddRepositoryTitle,
+    settingsAppearanceCardCustom,
     settingsAppearanceCardFull,
     settingsAppearanceCardMaximized,
     settingsAppearanceCardSize,
@@ -136567,6 +136595,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAddRepositoryNew": [],
     "settingsAddRepositoryNext": ["key", "project"],
     "settingsAddRepositoryTitle": [],
+    "settingsAppearanceCardCustom": [],
     "settingsAppearanceCardFull": [],
     "settingsAppearanceCardMaximized": [],
     "settingsAppearanceCardSize": [],

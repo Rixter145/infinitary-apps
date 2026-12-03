@@ -248,19 +248,22 @@ Stored `regular` means short and plain; absent width means default-wide; explici
 Existing cards with no width become default-wide until revised.
 A table of 4+ columns, a `<pre>` line over 60 characters, a picture 900 px or wider, a picture group or a preview requires wide; a picture 1,600 px or wider or a table of 6+ columns requires full.
 Author hints only widen.
-Settings → Appearance adds a Default card size row after Size, using GroupedPills: Usual, Wide, Full and Maximized.
+Settings → Appearance adds a Default card size row after Size, using GroupedPills: Usual, Wide, Full and Maximized, and Custom once a drag has saved a size.
 Usual is the initial choice and keeps the content-based sizes above.
-Wide and Full set a minimum opening width of 800 and 1040 px respectively, without narrowing content-required cards; available room still bounds them, and the captain's edge drag overrides them.
+Wide and Full set a minimum opening width of 800 and 1040 px respectively, without narrowing content-required cards; available room still bounds them, and the saved dragged size or a card's own drag overrides them.
 Maximized opens each card brought forward in the existing maximized view; Restore, Escape and Go to the main message still restore that visit, without changing the saved choice.
 A Keep cards maximized row follows it, a Switch, off by default: "After you maximize a card, every card stays maximized until you restore one."
-With it on, a maximize or restore (Restore or Escape) carries to every card brought forward, including those already in the stack, and lasts through a restart; Go to the main message still restores only that visit, and an edge drag stays on its own card.
+With it on, a maximize or restore (Restore or Escape) carries to every card brought forward, including those already in the stack, and lasts through a restart; Go to the main message still restores only that visit, and an edge drag neither maximizes nor restores.
 The setting belongs to this computer's persisted appearance, including on a computer controlling another computer's first mate.
 Each card keeps its own width while paging.
 A default-wide card gives way to docked panels, taking available room up to 800; panels fold only below 560 px of available room.
 Regular cards fold panels when the stage cannot keep their requested width, including a drag of 560 px or less (FI3-489); folding is temporary and never changes saved panel choices.
 The prompt remains 560 px.
-The captain drags either edge, 480 to full, and the card grows from its centre by twice the pointer's travel; the drag holds while the card is up and through its revisions, and a double click returns the decided width.
-Each edge is a 12 px `role="separator"` strip ("Resize card", arrow keys move 16 px, Home and End to the ends, Enter returns the decided width) whose grip - a 4 x 32 `--accent` pill, `--radius-pill` - shows only while the edge is hovered, held or focused.
+The captain drags either edge, 480 to full, and the card grows from its centre by twice the pointer's travel.
+Letting go saves that width as the size every card opens at: a share of the room between the side panels, so it follows the window, from 480 to 1040 px (`docs/card-authoring.md` "Card width").
+A body that needs wide or full stays that wide, a thread keeps its own widths, and under Default card size Maximized a drag stays on its own card.
+A double click on an edge goes back to the Default card size chosen before Custom.
+Each edge is a 12 px `role="separator"` strip ("Resize card", arrow keys move 16 px, Home and End to the ends, each saved as a drag is, and Enter does what a double click does) whose grip - a 4 x 32 `--accent` pill, `--radius-pill` - shows only while the edge is hovered, held or focused.
 A lone card stays centred on the window, reserving equal clearance on both sides from the larger expanded rail.
 Collapsed panel headers reserve no card width; one the input would stand on steps aside while a card is up (`../voice/VoiceInput.prompt.md`, "Short windows").
 When the docked stage cannot give a content-required or dragged card wider than regular 720 px (or what it asks, if less) and a dock is occupied, the docks fold as they do for a thread and unfold when the card leaves.

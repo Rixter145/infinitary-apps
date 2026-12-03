@@ -1,5 +1,5 @@
 ---
-source: f07505723c04a6f8
+source: 1998df7152844b81
 title: Configuración
 description: Lo que contiene cada sección de Configuración, con General y Apariencia explicadas aquí y un enlace para el resto.
 ---
@@ -63,7 +63,10 @@ En la computadora donde vive tu primer oficial, están en **Sitios con sesión i
 
 - **Tamaño** agranda el texto y todo lo que lo rodea, al 100, 110, 125 o 150 %.
 - **Tamaño predeterminado de las tarjetas** elige cómo se abren las tarjetas: **Habitual**, **Ancha**, **Completa** o **Maximizada**.
-  Aun así puedes cambiar el tamaño de cada tarjeta.
+  Arrastra cualquiera de los bordes de una tarjeta para cambiar su tamaño: desde entonces todas las tarjetas se abren con ese ancho, y aquí aparece **Personalizada**, elegida.
+  El ancho es una parte del espacio entre los paneles laterales, así que crece y se encoge con la ventana, y una tarjeta con una tabla ancha o una imagen grande se sigue abriendo con ancho suficiente.
+  Haz doble clic en un borde, o pulsa Enter sobre él, para volver al tamaño que elegiste antes.
+  Con **Maximizada**, arrastrar solo cambia el tamaño de esa tarjeta.
 - **Mantener las tarjetas maximizadas** mantiene maximizada cada tarjeta después de que maximizas una, hasta que restauras una.
 - **Nombres de los modelos de la tripulación** muestra los nombres de los modelos mientras tus tripulantes usan una sola órbita.
 - **Agrupar la animación de la tripulación por proyecto** junta a los tripulantes de cada proyecto en la animación de la tripulación, sea cual sea la computadora que los ejecuta.

@@ -1,5 +1,5 @@
 ---
-source: f07505723c04a6f8
+source: 1998df7152844b81
 title: Einstellungen
 description: Was jeder Bereich der Einstellungen enthält – Allgemein und Erscheinungsbild hier erklärt, für den Rest ein Link.
 ---
@@ -63,7 +63,10 @@ Auf dem Computer, auf dem dein erster Offizier lebt, stehen sie unter **Angemeld
 
 - **Größe** macht Text und alles um ihn herum größer, bei 100, 110, 125 oder 150 %.
 - **Standardgröße der Karten** legt fest, wie Karten sich öffnen: **Normal**, **Breit**, **Voll** oder **Maximiert**.
-  Du kannst jede Karte trotzdem in der Größe ändern.
+  Ziehe an einem der beiden Ränder einer Karte, um ihre Größe zu ändern: Danach öffnet sich jede Karte in dieser Breite, und hier erscheint **Eigene**, ausgewählt.
+  Die Breite ist ein Anteil des Platzes zwischen den Seitenleisten, sie wächst und schrumpft also mit dem Fenster, und eine Karte mit einer breiten Tabelle oder einem großen Bild öffnet sich weiterhin breit genug.
+  Doppelklicke auf einen Rand oder drücke darauf Enter, um zur vorher gewählten Größe zurückzukehren.
+  Bei **Maximiert** ändert das Ziehen nur die Größe dieser einen Karte.
 - **Karten maximiert lassen** hält jede Karte maximiert, nachdem du eine maximiert hast, bis du eine wiederherstellst.
 - **Modellnamen der Crew** zeigt Modellnamen, während deine Crewmitglieder nur eine Umlaufbahn nutzen.
 - **Crew-Animation nach Projekt gruppieren** setzt die Crew jedes Projekts in der Crew-Animation zusammen, egal auf welchem Computer sie läuft.

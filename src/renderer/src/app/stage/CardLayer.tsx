@@ -17,7 +17,14 @@ import type { PictureMark } from "../../cards/annotationBridge";
 import { CardFindField } from "../../cards/CardFindField";
 import { CardPictureViewer } from "../../cards/CardPictureViewer";
 import { closeCardFind, openCardFind, useCardFind, useCardFindStage } from "../../cards/cardFind";
-import { CARD_DRAG_MIN, CARD_SIZES, cardPlacement, shownCardSize } from "../../cards/cardGeometry";
+import {
+  CARD_DRAG_MIN,
+  CARD_SIZES,
+  cardPlacement,
+  defaultsToMaximized,
+  draggedShare,
+  shownCardSize,
+} from "../../cards/cardGeometry";
 import {
   holdReadingAnchor,
   isMaximized,
@@ -228,13 +235,17 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const setRequestColumn = useShellStore((s) => s.setRequestColumn);
   const cardDrags = useShellStore((s) => s.cardDrags);
   const defaultCardSize = useShellStore((s) => s.defaultCardSize);
+  const customCardWidth = useShellStore((s) => s.customCardWidth);
   const keepCardsMaximized = useShellStore((s) => s.keepCardsMaximized);
   const cardsMaximized = useShellStore((s) => s.cardsMaximized);
   const setCardsMaximized = useShellStore((s) => s.setCardsMaximized);
   // Maximized as the default, or the last size change maximized a card
   // while Keep cards maximized is on: every entry comes forward maximized.
-  const opensMaximized = defaultCardSize === "maximized" || (keepCardsMaximized && cardsMaximized);
+  const opensMaximized =
+    defaultsToMaximized(defaultCardSize, customCardWidth) || (keepCardsMaximized && cardsMaximized);
   const dragCard = useShellStore((s) => s.dragCard);
+  const keepCardDrag = useShellStore((s) => s.keepCardDrag);
+  const resetCardWidth = useShellStore((s) => s.resetCardWidth);
   // The picture viewer (card pictures, phase 3) belongs to the card that
   // opened it: renderer-only, and gone with that card from the stage.
   const [viewer, setViewer] = useState<OpenPictures | null>(null);
@@ -300,6 +311,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     openedThreadIds,
     cardDrags,
     defaultCardSize,
+    customCardWidth,
     cards,
     requestColumns,
   };
@@ -1048,7 +1060,9 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
           // The docks come back by giving up what folded them: the thread
           // collapses, or a card folded for its width returns to regular.
           onShow={() =>
-            view.threadOpen ? showThread(false, false) : dragCard(cardId, THREAD_CARD_MAX)
+            view.threadOpen
+              ? showThread(false, false)
+              : dragCard(cardId, { width: THREAD_CARD_MAX })
           }
         />
       )}
@@ -1217,11 +1231,15 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
               }}
               onDrag={(width) => {
                 presentation.cancelGeometry();
-                dragCard(cardId, width);
+                dragCard(
+                  cardId,
+                  draggedShare(width, layout.windowWidth, layout.railsWidth, folded),
+                );
               }}
+              onCommit={() => keepCardDrag(cardId)}
               onReset={() => {
                 presentation.cancelGeometry();
-                dragCard(cardId, null);
+                resetCardWidth(cardId);
               }}
             />
           )}

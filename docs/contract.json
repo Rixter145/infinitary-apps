@@ -70288,6 +70288,23 @@
               "maximized"
             ]
           },
+          "customCardWidth": {
+            "type": "object",
+            "properties": {
+              "share": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "share",
+              "on"
+            ]
+          },
           "keepCardsMaximized": {
             "type": "boolean"
           },
@@ -72251,6 +72268,24 @@
                   "maximized"
                 ]
               },
+              "customCardWidth": {
+                "type": "object",
+                "properties": {
+                  "share": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  },
+                  "on": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "share",
+                  "on"
+                ],
+                "additionalProperties": false
+              },
               "keepCardsMaximized": {
                 "type": "boolean"
               },
@@ -74178,6 +74213,23 @@
               "wide",
               "full",
               "maximized"
+            ]
+          },
+          "customCardWidth": {
+            "type": "object",
+            "properties": {
+              "share": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "share",
+              "on"
             ]
           },
           "keepCardsMaximized": {
@@ -76705,6 +76757,23 @@
                   "wide",
                   "full",
                   "maximized"
+                ]
+              },
+              "customCardWidth": {
+                "type": "object",
+                "properties": {
+                  "share": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  },
+                  "on": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "share",
+                  "on"
                 ]
               },
               "keepCardsMaximized": {
@@ -121900,6 +121969,23 @@
                   "wide",
                   "full",
                   "maximized"
+                ]
+              },
+              "customCardWidth": {
+                "type": "object",
+                "properties": {
+                  "share": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  },
+                  "on": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "share",
+                  "on"
                 ]
               },
               "keepCardsMaximized": {
