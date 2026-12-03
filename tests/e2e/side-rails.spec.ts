@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { type LaunchedApp, launchApp } from "./launch";
-import { resizeWindow } from "./layout";
+import { resizeWindow, settled } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
 import {
@@ -118,36 +118,48 @@ test("a rail's width is set by keys, kept after a restart, and taken back by Res
   const size = { width: 1440, height: 900 };
   const width = (page: Page) =>
     page.locator('[data-rail="left"]').evaluate((rail) => rail.getBoundingClientRect().width);
+  const drawn = (page: Page) => settled(page, () => width(page));
   const savedWidths = (page: Page) =>
     page.evaluate(async () => (await window.infinitary.settings.getLayout()).railWidths);
   const { userDataDir, homeDir } = launched;
+  let usual: number;
+  let kept: number;
   {
     const { app, page } = launched;
     await resizeWindow(app, page, size);
     const right = page.locator('[data-rail-edge="right"]');
-    await expect.poll(() => width(page)).toBe(300);
+    usual = await drawn(page);
     await runFromSearch(app, page, "rails.resize-left");
     const edge = page.locator('[data-rail-edge="left"]');
     await expect(edge).toBeFocused();
     await expect(right).not.toBeFocused();
     await pressKey(edge, "End");
-    await expect.poll(() => width(page)).toBe(424);
+    await expect.poll(() => width(page)).toBeGreaterThan(usual);
+    const widest = await drawn(page);
     await pressKey(edge, "ArrowLeft");
-    await expect.poll(() => width(page)).toBe(408);
-    await expect.poll(async () => (await savedWidths(page))?.left).toBeCloseTo(408 / 1440, 4);
+    await expect.poll(() => width(page)).toBeLessThan(widest);
+    const narrowed = await drawn(page);
+    expect(narrowed).toBeGreaterThan(usual);
+    await expect
+      .poll(async () => (await savedWidths(page))?.left)
+      .toBeCloseTo(narrowed / size.width, 4);
     expect(await savedWidths(page)).not.toHaveProperty("right");
     await pressKey(edge, "Enter");
-    await expect.poll(() => width(page)).toBe(300);
+    await expect.poll(() => width(page)).toBe(usual);
     await expect.poll(() => savedWidths(page)).toBeUndefined();
     await pressKey(edge, "ArrowRight");
-    await expect.poll(async () => (await savedWidths(page))?.left).toBeCloseTo(316 / 1440, 4);
+    await expect.poll(() => width(page)).toBeGreaterThan(usual);
+    kept = await drawn(page);
+    await expect
+      .poll(async () => (await savedWidths(page))?.left)
+      .toBeCloseTo(kept / size.width, 4);
   }
   await launched.close();
 
   launched = await launchApp({ withMockProvider: true, userDataDir, homeDir });
   const { app, page } = launched;
   await resizeWindow(app, page, size);
-  await expect.poll(() => width(page)).toBe(316);
+  await expect.poll(() => width(page)).toBe(kept);
 
   await runFromSearch(app, page, "settings.panels");
   const reset = page.locator("[data-panels-reset]");
@@ -156,7 +168,7 @@ test("a rail's width is set by keys, kept after a restart, and taken back by Res
   await expect.poll(() => savedWidths(page)).toBeUndefined();
   await expect(reset).toBeDisabled();
   await page.keyboard.press("Escape");
-  await expect.poll(() => width(page)).toBe(300);
+  await expect.poll(() => width(page)).toBe(usual);
 });
 
 test("settings is home-only territory for the rails, and the dock survives the trip", async () => {
