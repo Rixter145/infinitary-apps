@@ -17,24 +17,34 @@ import { hostPlatform } from "../platform";
  * names the shell the client itself chooses first: its own setting when it
  * names a bash or zsh that runs, then the person's login shell when it is
  * one, then the system's zsh or bash, in the client's order. On Windows the
- * client runs every command in Git Bash, so the variable is left alone and
- * the program runs the command in Git Bash's own bash. A prefix the person
- * set for their own client is theirs, and stays; a program path the client
- * would split at ` -` gets no prefix.
+ * client's Bash tool runs each command in Git Bash, so the variable is left
+ * alone and the program runs the command in Git Bash's own bash. A prefix
+ * the person set for their own client is theirs, and stays; a program path
+ * the client would split at ` -` gets no prefix.
+ *
+ * On Windows the client's PowerShell tool is turned off, unless the person
+ * set its variable: it runs commands outside the prefix, and PowerShell
+ * opens the app's commands, which are shell scripts with no Windows ending,
+ * as documents, so Windows asks the person which app to use and the command
+ * never runs.
  */
 export function withCrewShell(
   env: NodeJS.ProcessEnv,
   shell: { path: readonly string[] } | undefined,
   runs: (path: string) => boolean = isProgram,
 ): NodeJS.ProcessEnv {
-  if (!shell || env.CLAUDE_CODE_SHELL_PREFIX) return env;
+  if (!shell) return env;
+  const windows = hostPlatform() === "win32";
+  const crew: NodeJS.ProcessEnv = windows ? { CLAUDE_CODE_USE_POWERSHELL_TOOL: "0", ...env } : env;
+  if (crew.CLAUDE_CODE_SHELL_PREFIX) return crew;
   const program = shell.path
     .map((dir) => join(dir, CREW_SHELL_PROGRAM))
     .find((path) => !path.includes(" -") && runs(path));
-  if (program && hostPlatform() === "win32") return { ...env, CLAUDE_CODE_SHELL_PREFIX: program };
-  const clientShell = program ? crewClientShell(env, runs) : undefined;
-  if (!program || !clientShell) return env;
-  return { ...env, CLAUDE_CODE_SHELL: clientShell, CLAUDE_CODE_SHELL_PREFIX: program };
+  if (!program) return crew;
+  if (windows) return { ...crew, CLAUDE_CODE_SHELL_PREFIX: program };
+  const clientShell = crewClientShell(crew, runs);
+  if (!clientShell) return crew;
+  return { ...crew, CLAUDE_CODE_SHELL: clientShell, CLAUDE_CODE_SHELL_PREFIX: program };
 }
 
 /** The shell the Claude client picks first for its commands, in its own order. */

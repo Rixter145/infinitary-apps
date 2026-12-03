@@ -26,9 +26,10 @@ The program tells the task channel its process number with the task's key, then 
 When the app cannot be told within the program's wait, the command still runs.
 The command itself first restores the client's own search path from its shell snapshot, so a system's shell start-up files that set another do not hide the app's commands.
 With a prefix, the client also runs its command-line tool servers and command hooks through it; a crewmate's session declares neither (`settingSources: []`, `strictMcpConfig: true`, and its hooks are the app's own in-process callbacks), and those would run in the client's group, which neither they nor the client leads, so the channel would keep none of them.
-On Windows the client runs every command in Git Bash, so the app sets only the prefix, and the program runs the command in Git Bash's bash; the app makes the program lead a Windows job in place of a process group (`docs/heavy-runs.md`, "On Windows").
+On Windows the client's Bash tool runs each command in Git Bash, so of those two the app sets only the prefix, and the program runs the command in Git Bash's bash; the app makes the program lead a Windows job in place of a process group (`docs/heavy-runs.md`, "On Windows").
+There the app also turns the client's PowerShell tool off (`CLAUDE_CODE_USE_POWERSHELL_TOOL=0`), unless the person set that variable: the tool runs commands outside the prefix, and PowerShell opens the app's commands, which are shell scripts with no Windows ending, as documents, so Windows asks the person which app to use and the command never runs.
 A prefix the person set for their own client stays theirs, so a command left running from that crewmate's shell is not refused; a command folder whose path the client would split at ` -` gets no prefix.
-`claudeSession.test.ts` (and its record, upgrade and guardrail groups in `claudeSession.record.test.ts`) holds the two settings and a person's own prefix kept, and `captainCommands.test.ts` a program left running from a shell started the client's way, refused after the shell ended.
+`claudeSession.test.ts` (and its record, upgrade and guardrail groups in `claudeSession.record.test.ts`) holds the two settings, a person's own prefix kept and the PowerShell tool turned off on Windows, and `captainCommands.test.ts` a program left running from a shell started the client's way, refused after the shell ended.
 
 ## Notes
 

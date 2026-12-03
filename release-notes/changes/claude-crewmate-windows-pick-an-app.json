@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "claude-crewmate-windows-pick-an-app",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Claude crewmates on Windows no longer set off a Pick an app window",
+      "body": "On Windows, a window asking you to pick an app could appear while a Claude crewmate worked, and the command behind it never ran. Claude crewmates now run their commands in Git Bash, where those commands work.",
+      "noPicture": "The change removes a Windows system window; the app's own screens are unchanged.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
