@@ -336,7 +336,11 @@
 "accountsSavedResetUsedChecking" = "Einen gespeicherten Reset von %1$@ eingelöst. Infinitary prüft sein Kontingent erneut.";
 "accountsTaskMovedSpent" = "Aufgabe „%2$@“ ist zu %1$@ gewechselt: Das Kontingent ihres bisherigen Kontos ist aufgebraucht.";
 "accountsUseSavedResetsSignInFirst" = "Codex ist noch nicht bei %1$@ angemeldet, daher bleibt „Gespeicherte Resets selbst einlösen“ aus. Schalte es in den Einstellungen bei der Zeile des Kontos ein, um Codex anzumelden.";
+"activityLeftRailWidthReset" = "Linke Leiste wieder in Standardbreite";
+"activityLeftRailWidthSet" = "Linke Leiste auf %1$@ %% des Fensters gesetzt";
 "activityPanelLinesLabel" = "Aktivitätszeilen";
+"activityRightRailWidthReset" = "Rechte Leiste wieder in Standardbreite";
+"activityRightRailWidthSet" = "Rechte Leiste auf %1$@ %% des Fensters gesetzt";
 "attachCancelled" = "%1$@ abgebrochen";
 "automationEventsSkipped" = "Übersprungene Ereignisse";
 "automationKeptPlanLater" = "Automatisierung legt jetzt den Planungsschritt jeder Idee für später ab, ohne Karte - %1$@";

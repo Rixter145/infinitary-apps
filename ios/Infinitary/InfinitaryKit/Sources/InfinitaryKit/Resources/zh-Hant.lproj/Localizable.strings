@@ -336,7 +336,11 @@
 "accountsSavedResetUsedChecking" = "已使用 %1$@ 的一次已儲存的重設。Infinitary 正在重新檢查它的額度。";
 "accountsTaskMovedSpent" = "任務「%2$@」已轉到 %1$@，因為先前帳號的額度已用完。";
 "accountsUseSavedResetsSignInFirst" = "Codex 尚未登入 %1$@，因此「自動使用已儲存的重設」保持關閉。請在設定中該帳號那一列開啟它，讓 Codex 登入。";
+"activityLeftRailWidthReset" = "左側欄已恢復預設寬度";
+"activityLeftRailWidthSet" = "左側欄已設為視窗的 %1$@%%";
 "activityPanelLinesLabel" = "動態項目";
+"activityRightRailWidthReset" = "右側欄已恢復預設寬度";
+"activityRightRailWidthSet" = "右側欄已設為視窗的 %1$@%%";
 "attachCancelled" = "已取消 %1$@";
 "automationEventsSkipped" = "已略過的事件";
 "automationKeptPlanLater" = "自動化現在會把每個想法的規劃步驟留待以後，不出卡片 - %1$@";

@@ -336,7 +336,11 @@
 "accountsSavedResetUsedChecking" = "%1$@ の保存済みのリセットを使いました。Infinitary が利用枠を読み取り直しています。";
 "accountsTaskMovedSpent" = "タスク「%2$@」は %1$@ に移りました。以前のアカウントの利用枠を使い切ったためです。";
 "accountsUseSavedResetsSignInFirst" = "Codex はまだ %1$@ にサインインしていないため、「保存済みのリセットを自動で使う」はオフのままです。設定でこのアカウントの行からオンにすると、Codex がサインインします。";
+"activityLeftRailWidthReset" = "左のパネル列をデフォルトの幅に戻しました";
+"activityLeftRailWidthSet" = "左のパネル列をウィンドウの%1$@%%に設定しました";
 "activityPanelLinesLabel" = "アクティビティの行";
+"activityRightRailWidthReset" = "右のパネル列をデフォルトの幅に戻しました";
+"activityRightRailWidthSet" = "右のパネル列をウィンドウの%1$@%%に設定しました";
 "attachCancelled" = "%1$@ を取り消しました";
 "automationEventsSkipped" = "スキップしたイベント";
 "automationKeptPlanLater" = "自動化はこれから、すべてのアイデアの計画ステップをカードなしで後で行うとして登録します - %1$@";

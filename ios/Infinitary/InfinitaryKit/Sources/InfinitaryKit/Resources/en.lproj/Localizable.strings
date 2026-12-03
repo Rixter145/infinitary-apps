@@ -336,7 +336,11 @@
 "accountsSavedResetUsedChecking" = "Used a saved reset on %1$@. Infinitary is checking its allowance again.";
 "accountsTaskMovedSpent" = "Task \"%2$@\" moved to %1$@ - its previous account ran out of allowance.";
 "accountsUseSavedResetsSignInFirst" = "Codex is not signed in to %1$@ yet, so Use saved resets on their own stays off. Turn it on from the account's row in Settings to sign Codex in.";
+"activityLeftRailWidthReset" = "left rail back to its default width";
+"activityLeftRailWidthSet" = "left rail set to %1$@%% of the window";
 "activityPanelLinesLabel" = "Activity lines";
+"activityRightRailWidthReset" = "right rail back to its default width";
+"activityRightRailWidthSet" = "right rail set to %1$@%% of the window";
 "attachCancelled" = "Cancelled %1$@";
 "automationEventsSkipped" = "Events skipped";
 "automationKeptPlanLater" = "Automation now files every idea's plan step for later, with no card - %1$@";

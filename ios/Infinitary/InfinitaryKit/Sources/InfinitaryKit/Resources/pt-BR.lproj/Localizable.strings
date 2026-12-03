@@ -336,7 +336,11 @@
 "accountsSavedResetUsedChecking" = "Uma redefinição salva de %1$@ foi usada. O Infinitary está lendo a franquia de novo.";
 "accountsTaskMovedSpent" = "A tarefa “%2$@” passou para %1$@: a cota da conta anterior acabou.";
 "accountsUseSavedResetsSignInFirst" = "O Codex ainda não fez login em %1$@, então “Usar redefinições salvas por conta própria” continua desligado. Ligue na linha da conta nas configurações para fazer login no Codex.";
+"activityLeftRailWidthReset" = "barra lateral esquerda de volta à largura padrão";
+"activityLeftRailWidthSet" = "barra lateral esquerda ajustada para %1$@%% da janela";
 "activityPanelLinesLabel" = "Linhas de atividade";
+"activityRightRailWidthReset" = "barra lateral direita de volta à largura padrão";
+"activityRightRailWidthSet" = "barra lateral direita ajustada para %1$@%% da janela";
 "attachCancelled" = "%1$@ cancelado";
 "automationEventsSkipped" = "Eventos ignorados";
 "automationKeptPlanLater" = "A automação agora registra para depois a etapa de planejar cada ideia, sem cartão - %1$@";

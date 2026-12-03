@@ -1,3 +1,7 @@
 {
-  "activityPanelLinesLabel": "أسطر النشاط"
+  "activityLeftRailWidthReset": "عاد الشريط الأيسر إلى عرضه الافتراضي",
+  "activityLeftRailWidthSet": "ضُبط عرض الشريط الأيسر على {percent}% من النافذة",
+  "activityPanelLinesLabel": "أسطر النشاط",
+  "activityRightRailWidthReset": "عاد الشريط الأيمن إلى عرضه الافتراضي",
+  "activityRightRailWidthSet": "ضُبط عرض الشريط الأيمن على {percent}% من النافذة"
 }

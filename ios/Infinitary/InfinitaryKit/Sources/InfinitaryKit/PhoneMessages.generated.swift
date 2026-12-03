@@ -345,7 +345,11 @@ public enum PhoneMessages {
     public static func `accountsSavedResetUsedChecking`(`account`: String) -> String { PhoneWords.format("accountsSavedResetUsedChecking", [`account`]) }
     public static func `accountsTaskMovedSpent`(`account`: String, `task`: String) -> String { PhoneWords.format("accountsTaskMovedSpent", [`account`, `task`]) }
     public static func `accountsUseSavedResetsSignInFirst`(`account`: String) -> String { PhoneWords.format("accountsUseSavedResetsSignInFirst", [`account`]) }
+    public static func `activityLeftRailWidthReset`() -> String { PhoneWords.format("activityLeftRailWidthReset", []) }
+    public static func `activityLeftRailWidthSet`(`percent`: String) -> String { PhoneWords.format("activityLeftRailWidthSet", [`percent`]) }
     public static func `activityPanelLinesLabel`() -> String { PhoneWords.format("activityPanelLinesLabel", []) }
+    public static func `activityRightRailWidthReset`() -> String { PhoneWords.format("activityRightRailWidthReset", []) }
+    public static func `activityRightRailWidthSet`(`percent`: String) -> String { PhoneWords.format("activityRightRailWidthSet", [`percent`]) }
     public static func `attachCancelled`(`name`: String) -> String { PhoneWords.format("attachCancelled", [`name`]) }
     public static func `automationEventsSkipped`() -> String { PhoneWords.format("automationEventsSkipped", []) }
     public static func `automationKeptPlanLater`(`rule`: String) -> String { PhoneWords.format("automationKeptPlanLater", [`rule`]) }
@@ -5761,7 +5765,11 @@ extension PhoneWords {
         "accountsSavedResetUsedChecking": ["account"],
         "accountsTaskMovedSpent": ["account", "task"],
         "accountsUseSavedResetsSignInFirst": ["account"],
+        "activityLeftRailWidthReset": [],
+        "activityLeftRailWidthSet": ["percent"],
         "activityPanelLinesLabel": [],
+        "activityRightRailWidthReset": [],
+        "activityRightRailWidthSet": ["percent"],
         "attachCancelled": ["name"],
         "automationEventsSkipped": [],
         "automationKeptPlanLater": ["rule"],

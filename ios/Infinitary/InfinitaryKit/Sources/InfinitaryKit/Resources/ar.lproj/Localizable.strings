@@ -336,7 +336,11 @@
 "accountsSavedResetUsedChecking" = "استُخدمت إعادة تعيين محفوظة لـ %1$@. يعيد Infinitary التحقق من رصيده.";
 "accountsTaskMovedSpent" = "انتقلت المهمة «%2$@» إلى %1$@، فقد نفدت حصة حسابها السابق.";
 "accountsUseSavedResetsSignInFirst" = "لم يسجّل Codex الدخول إلى %1$@ بعد، لذا يبقى «استخدام إعادات التعيين المحفوظة تلقائيًا» متوقفًا. شغّله من صف الحساب في الإعدادات ليسجّل Codex الدخول.";
+"activityLeftRailWidthReset" = "عاد الشريط الأيسر إلى عرضه الافتراضي";
+"activityLeftRailWidthSet" = "ضُبط عرض الشريط الأيسر على %1$@%% من النافذة";
 "activityPanelLinesLabel" = "أسطر النشاط";
+"activityRightRailWidthReset" = "عاد الشريط الأيمن إلى عرضه الافتراضي";
+"activityRightRailWidthSet" = "ضُبط عرض الشريط الأيمن على %1$@%% من النافذة";
 "attachCancelled" = "أُلغي %1$@";
 "automationEventsSkipped" = "أحداث متخطاة";
 "automationKeptPlanLater" = "الأتمتة تُدرج الآن خطوة تخطيط كل فكرة لوقت لاحق، دون بطاقة - %1$@";

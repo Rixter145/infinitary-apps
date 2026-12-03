@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ActionLine } from "./actions";
+import * as m from "./i18n/messages.generated";
 import {
   type ArrangedPanel,
   arrangePanels,
@@ -183,10 +184,15 @@ export const panelLines = {
       return [{ ...layout, railWidths }];
     },
     readValue: (current) => ({ railWidths: (current as Layout).railWidths ?? {} }),
-    done: (v) =>
-      v.share === undefined
-        ? `${v.rail} rail back to its default width`
-        : `${v.rail} rail set to ${Math.round((v.share as number) * 100)}% of the window`,
+    done: (v) => {
+      const left = v.rail === "left";
+      if (v.share === undefined)
+        return left ? m.activityLeftRailWidthReset() : m.activityRightRailWidthReset();
+      const percent = String(Math.round((v.share as number) * 100));
+      return left
+        ? m.activityLeftRailWidthSet({ percent })
+        : m.activityRightRailWidthSet({ percent });
+    },
   },
 } as const satisfies Record<string, ActionLine>;
 
