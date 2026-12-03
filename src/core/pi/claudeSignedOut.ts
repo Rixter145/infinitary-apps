@@ -37,7 +37,7 @@ export function claudeSignInKey(
   return email ? `email:${email.toLowerCase()}` : undefined;
 }
 
-export function readSignedOutClaude(accountsDir: string): SignedOutClaudeAccount[] {
+function readSignedOutClaude(accountsDir: string): SignedOutClaudeAccount[] {
   try {
     const raw = JSON.parse(readFileSync(join(accountsDir, SIGNED_OUT_FILE), "utf8")) as {
       accounts?: unknown;
@@ -52,21 +52,71 @@ export function readSignedOutClaude(accountsDir: string): SignedOutClaudeAccount
   }
 }
 
-export function writeSignedOutClaude(
-  accountsDir: string,
-  accounts: SignedOutClaudeAccount[],
-): void {
+function writeSignedOutClaude(accountsDir: string, accounts: SignedOutClaudeAccount[]): void {
   const path = join(accountsDir, SIGNED_OUT_FILE);
   writeFileSync(path, `${JSON.stringify({ version: 1, accounts }, null, 2)}\n`, { mode: 0o600 });
   chmodSync(path, 0o600);
 }
 
-/** Keeps a removed account; one login keeps only the account removed last. */
-export function keepSignedOutClaude(accountsDir: string, entry: SignedOutClaudeAccount): void {
+/** The removed account this login brings back, unless its id is connected. */
+export function findSignedOutClaude(
+  accountsDir: string,
+  key: string | undefined,
+  connected: readonly AccountRecord[],
+): SignedOutClaudeAccount | undefined {
+  return readSignedOutClaude(accountsDir).find(
+    (entry) => entry.key === key && !connected.some((account) => account.id === entry.settings.id),
+  );
+}
+
+/**
+ * Keeps a removed account's id and settings, never what was observed about its
+ * sign-in, such as a cut-off. One login keeps only the account removed last.
+ */
+export function keepSignedOutClaude(
+  accountsDir: string,
+  key: string,
+  row: AccountRecord,
+  held: { pinned: boolean; firstMate?: boolean },
+): void {
+  const entry: SignedOutClaudeAccount = {
+    key,
+    settings: {
+      id: row.id,
+      createdAt: row.createdAt,
+      enabled: row.enabled,
+      ...(row.crewMayUse === false ? { crewMayUse: false } : {}),
+      ...(row.keepGoingOnCredits ? { keepGoingOnCredits: true } : {}),
+    },
+    ...(held.pinned ? { pinned: true } : {}),
+    ...(held.firstMate ? { firstMate: true } : {}),
+  };
   const others = readSignedOutClaude(accountsDir).filter(
-    (other) => other.key !== entry.key && other.settings.id !== entry.settings.id,
+    (other) => other.key !== key && other.settings.id !== row.id,
   );
   writeSignedOutClaude(accountsDir, [...others, entry]);
+}
+
+/** The kept id and settings over a fresh sign-in, whose store keeps its own name. */
+export function revivedClaudeRecord(
+  fresh: AccountRecord,
+  kept: SignedOutClaudeAccount,
+): AccountRecord {
+  const { crewMayUse: _newAccountDefault, ...login } = fresh;
+  const { crewMayUse, ...settings } = kept.settings;
+  return {
+    ...login,
+    ...settings,
+    storeId: fresh.id,
+    ...(crewMayUse === false ? { crewMayUse } : {}),
+  };
+}
+
+export function dropSignedOutClaude(accountsDir: string, key: string): void {
+  writeSignedOutClaude(
+    accountsDir,
+    readSignedOutClaude(accountsDir).filter((entry) => entry.key !== key),
+  );
 }
 
 /** Ends one remembered choice on every kept account: the person has chosen again since. */
