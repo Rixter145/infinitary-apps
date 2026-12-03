@@ -176,6 +176,28 @@ describe("SettingsStore preferences", () => {
     expect(saved()).toEqual({ share: 0.75, on: false });
   });
 
+  // The ask to make a board bigger or smaller, by its approved plan: a panel
+  // card's own width is saved on each computer, in a row an older build never
+  // reads, until the card's reset takes it away.
+  it("keeps panel cards' own widths in their own row until a look empties them", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const saved = () => new SettingsStore(db).getAppearance().panelCardWidths;
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
+        | { value: string }
+        | undefined;
+    settings.setAppearance({ theme: "light", panelCardWidths: { "now/board": 0.625 } });
+    expect(saved()).toEqual({ "now/board": 0.625 });
+    expect(readRow("appearance")?.value).not.toContain("panelCardWidths");
+    // A write without them, such as a theme change or an older view's, keeps them.
+    settings.setAppearance({ theme: "dark", defaultCardSize: "full" });
+    expect(saved()).toEqual({ "now/board": 0.625 });
+    settings.setAppearance({ theme: "dark", panelCardWidths: {} });
+    expect(saved()).toBeUndefined();
+    expect(readRow("panel-card-widths")).toBeUndefined();
+  });
+
   it("persists an OpenRouter decision pick and versioned consent without a credential", () => {
     const settings = store();
     const decisions = {

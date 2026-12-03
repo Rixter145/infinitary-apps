@@ -48,6 +48,7 @@ import {
   layoutSchema,
   type PersonalPanels,
   panelArrangementSchema,
+  panelCardWidthsSchema,
   personalPanelsSchema,
   themeSchema,
 } from "@shared/preferences";
@@ -136,6 +137,9 @@ const cardWidthRowSchema = z.strictObject({
   on: z.boolean(),
   base: defaultCardSizeSchema,
 });
+
+/** The `panel-card-widths` row: each panel card's own dragged width. */
+const panelCardWidthsRowSchema = z.strictObject({ widths: panelCardWidthsSchema });
 
 /** The `language` row: the language the captain chose (docs/i18n.md, "The language choice"). */
 const languageRowSchema = z.strictObject({ language: languageChoiceSchema });
@@ -378,6 +382,7 @@ export class SettingsStore {
     }
     const maximize = cardMaximizeRowSchema.safeParse(this.get("card-maximize"));
     const width = cardWidthRowSchema.safeParse(this.get("card-width"));
+    const panelWidths = panelCardWidthsRowSchema.safeParse(this.get("panel-card-widths"));
     const language = languageRowSchema.safeParse(this.get("language"));
     const fonts = fontsRowSchema.safeParse(this.get("fonts"));
     const ambient = ambientMusicRowSchema.safeParse(this.get("ambient-music"));
@@ -398,6 +403,9 @@ export class SettingsStore {
               on: width.data.on && width.data.base === (appearance.defaultCardSize ?? "usual"),
             },
           }
+        : {}),
+      ...(panelWidths.success && Object.keys(panelWidths.data.widths).length > 0
+        ? { panelCardWidths: panelWidths.data.widths }
         : {}),
       ...(language.success ? { language: language.data.language } : {}),
       ...(fonts.success && Object.keys(fonts.data.fonts).length > 0
@@ -443,7 +451,9 @@ export class SettingsStore {
    * picking Dark or Light is a look with no color theme. The person's own
    * color themes go to `own-color-themes` as own styles go to theirs. The
    * dragged card size goes to `card-width`; a look without it keeps the saved
-   * one, turned off if the look changes Default card size.
+   * one, turned off if the look changes Default card size. Panel cards' own
+   * widths go to `panel-card-widths`; a look without them keeps the saved
+   * ones, and an empty record removes the row.
    */
   setAppearance(appearance: Appearance): void {
     const {
@@ -472,6 +482,7 @@ export class SettingsStore {
       ownColorThemes,
       crewGrouping,
       customCardWidth,
+      panelCardWidths,
       ...look
     } = foldAmbientPause({
       ...was,
@@ -490,6 +501,10 @@ export class SettingsStore {
     if (ownColorThemes !== undefined) {
       if (ownColorThemes.length === 0) this.remove("own-color-themes");
       else this.set("own-color-themes", { themes: ownColorThemes });
+    }
+    if (panelCardWidths !== undefined) {
+      if (Object.keys(panelCardWidths).length === 0) this.remove("panel-card-widths");
+      else this.set("panel-card-widths", { widths: panelCardWidths });
     }
     this.remove("ambient-paused");
     if (ambientPlaysWhenAway) this.set("ambient-away-plays", true);

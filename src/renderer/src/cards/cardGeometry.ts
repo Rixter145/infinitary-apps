@@ -1,5 +1,5 @@
 import type { CardWidth } from "@shared/cards";
-import type { CustomCardWidth, DefaultCardSize } from "@shared/preferences";
+import type { CustomCardWidth, DefaultCardSize, PanelCardWidths } from "@shared/preferences";
 import {
   cardWidth,
   THREAD_CARD_MAX,
@@ -52,7 +52,13 @@ export type SizedCard = {
   width?: CardWidth | undefined;
   /** A drag, the saved size or the app's own opening width, in px. */
   dragged?: number | undefined;
+  /** A panel card's own dragged width, which no named size caps. */
+  own?: true;
 };
+
+/** The name a panel card's own width is saved under: every card of one view shares it. */
+export const panelCardWidthKey = (card: { panel: string; view: string }) =>
+  `${card.panel}/${card.view}`;
 
 /**
  * One card's own width while it is up: a part of the room it was dragged in,
@@ -91,8 +97,8 @@ export function draggedShare(
   };
 }
 
-function shareWidth(share: number, room: number): number {
-  return Math.round(Math.min(CARD_SIZES.full, room, Math.max(CARD_DRAG_MIN, share * room)));
+function shareWidth(share: number, room: number, most: number = CARD_SIZES.full): number {
+  return Math.round(Math.min(most, room, Math.max(CARD_DRAG_MIN, share * room)));
 }
 
 /** Whether Maximized is the Default card size in force: a saved size turned on takes its place. */
@@ -108,24 +114,39 @@ export function defaultsToMaximized(
  * dragged size, else its size under the Default card size. The saved size
  * also applies behind Maximized, where Restore returns to it. A card whose
  * body needs wide or full stays that wide where the saved size is narrower;
- * a browser's page is given the saved size all the same.
+ * a browser's page is given the saved size all the same. A panel's card
+ * takes none of the saved size: only its own width, which may pass the full
+ * size up to the room, replaces what its panel asks for.
  */
 export function sizedCard(
   entry: {
     width?: CardWidth | undefined;
     conversation?: unknown;
     browserTaskId?: string | undefined;
+    panelCard?: { panel: string; view: string } | undefined;
   },
   facts: {
     windowWidth: number;
     railsWidth: number;
     defaultCardSize: DefaultCardSize;
     customCardWidth?: CustomCardWidth | null | undefined;
+    panelCardWidths?: PanelCardWidths | undefined;
     drag?: CardDrag | undefined;
   },
 ): SizedCard {
   const { windowWidth, railsWidth, defaultCardSize, customCardWidth: custom, drag } = facts;
   const width = openingCardWidth(entry.width, defaultCardSize);
+  if (entry.panelCard) {
+    const room = dragRoom(windowWidth, railsWidth);
+    const own = (share: number): SizedCard => ({
+      width: entry.width,
+      dragged: shareWidth(share, room, room),
+      own: true,
+    });
+    if (drag) return "width" in drag ? { width, dragged: drag.width } : own(drag.saves);
+    const saved = facts.panelCardWidths?.[panelCardWidthKey(entry.panelCard)];
+    return saved === undefined ? { width } : own(saved);
+  }
   if (drag) {
     if ("width" in drag) return { width, dragged: drag.width };
     const room = dragRoom(windowWidth, drag.whole ? 0 : railsWidth);
@@ -145,7 +166,8 @@ export function sizedCard(
 /** What a card asks for, in px, before any stage: its width in px, else its size. */
 export function requestedCardWidth(card: SizedCard): number {
   if (card.dragged !== undefined) {
-    return Math.round(Math.min(CARD_SIZES.full, Math.max(CARD_DRAG_MIN, card.dragged)));
+    const most = card.own ? Number.POSITIVE_INFINITY : CARD_SIZES.full;
+    return Math.round(Math.min(most, Math.max(CARD_DRAG_MIN, card.dragged)));
   }
   return CARD_SIZES[card.width ?? "wide"];
 }

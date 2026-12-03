@@ -66,6 +66,7 @@ On the computer where your first mate lives, they are under **Signed-in sites** 
   The width is a share of the room between the side panels, so it grows and shrinks with the window, and a card with a wide table or a large picture still opens wide enough.
   Double-click an edge, or press Enter on it, to go back to the size you chose before.
   Under **Maximized**, a drag resizes only that card.
+  A panel's card, such as the task board, is the exception: it keeps a width of its own, up to all the room between the side panels, and double-click or Enter on its edge goes back to the width its panel asks for.
 - **Keep cards maximized** keeps every card maximized after you maximize one, until you restore one.
 - **Crew model names** shows model names while your crewmates use only one orbit.
 - **Group crew animation by project** seats each project's crew together in the crew animation, whichever computer runs them.

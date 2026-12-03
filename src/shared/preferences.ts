@@ -60,6 +60,17 @@ export const customCardWidthSchema = z.strictObject({
 export type CustomCardWidth = z.infer<typeof customCardWidthSchema>;
 
 /**
+ * The width the captain dragged each panel's card to, keyed `panel/view`, as
+ * a part of the room between the side panels. A card with none opens as wide
+ * as its panel asks.
+ */
+export const panelCardWidthsSchema = z.record(
+  z.string().min(1).max(100),
+  customCardWidthSchema.shape.share,
+);
+export type PanelCardWidths = z.infer<typeof panelCardWidthsSchema>;
+
+/**
  * The language the captain chose for the app's words (docs/i18n.md, "The
  * language choice"): a catalog language's tag, such as `zh-Hans`. A tag the
  * catalog does not have, such as one a newer build wrote, reads as following
@@ -131,6 +142,11 @@ export const appearanceSchema = z.strictObject({
    * strictly; the core keeps it in a row of its own (`card-width`).
    */
   customCardWidth: customCardWidthSchema.optional(),
+  /**
+   * Missing until a panel card is dragged. The core keeps them in a row of
+   * their own (`panel-card-widths`).
+   */
+  panelCardWidths: panelCardWidthsSchema.optional(),
   /**
    * Keep cards maximized: after a maximize, every card shows maximized until
    * one is restored. Missing means off. The core keeps it and

@@ -67,6 +67,7 @@ Auf dem Computer, auf dem dein erster Offizier lebt, stehen sie unter **Angemeld
   Die Breite ist ein Anteil des Platzes zwischen den Seitenleisten, sie wächst und schrumpft also mit dem Fenster, und eine Karte mit einer breiten Tabelle oder einem großen Bild öffnet sich weiterhin breit genug.
   Doppelklicke auf einen Rand oder drücke darauf Enter, um zur vorher gewählten Größe zurückzukehren.
   Bei **Maximiert** ändert das Ziehen nur die Größe dieser einen Karte.
+  Die Karte eines Panels, etwa das Aufgabenboard, ist die Ausnahme: Sie behält eine eigene Breite, bis zum ganzen Platz zwischen den Seitenleisten, und ein Doppelklick oder Enter auf ihrem Rand stellt die Breite wieder her, die ihr Panel verlangt.
 - **Karten maximiert lassen** hält jede Karte maximiert, nachdem du eine maximiert hast, bis du eine wiederherstellst.
 - **Modellnamen der Crew** zeigt Modellnamen, während deine Crewmitglieder nur eine Umlaufbahn nutzen.
 - **Crew-Animation nach Projekt gruppieren** setzt die Crew jedes Projekts in der Crew-Animation zusammen, egal auf welchem Computer sie läuft.

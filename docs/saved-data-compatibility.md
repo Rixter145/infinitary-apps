@@ -588,6 +588,11 @@ A Default card size such a build changes leaves the saved size off, since the ro
 A look written without it keeps the row, and turns it off when it changes Default card size.
 The appearance a view receives carries `customCardWidth` only when its hello lists the `card-custom-width` change (`unreadLook`).
 
+Panel cards' own widths are the `panel-card-widths` settings row, keyed by panel and view, written only once a panel card has been dragged.
+An older build ignores the row and opens each panel card as wide as its panel asks.
+A look written without `panelCardWidths` keeps the row, and one with none left removes it.
+A view receives the field only when its hello lists the `panel-card-width` change.
+
 ## The language choice
 
 The language the captain chose in Settings → Appearance lives in a settings row of its own, `language`, beside the `appearance` row (`SettingsStore.getAppearance` and `setAppearance`).

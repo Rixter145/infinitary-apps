@@ -259,10 +259,11 @@ Each card keeps its own width while paging.
 A default-wide card gives way to docked panels, taking available room up to 800; panels fold only below 560 px of available room.
 Regular cards fold panels when the stage cannot keep their requested width, including a drag of 560 px or less (FI3-489); folding is temporary and never changes saved panel choices.
 The prompt remains 560 px.
-The captain drags either edge, 480 to full, and the card grows from its centre by twice the pointer's travel.
-Letting go saves that width as the size every card opens at: a share of the room between the side panels, so it follows the window, from 480 to 1040 px (`docs/card-authoring.md` "Card width").
+The captain drags either edge, 480 to full (a panel's card to the room between the side panels), and the card grows from its centre by twice the pointer's travel.
+Letting go saves that width as the size cards open at: a share of the room between the side panels, so it follows the window, from 480 to 1040 px (`docs/card-authoring.md` "Card width").
+A panel's card, such as the task board, saves a width of its own instead, from 480 px up to all the room between the side panels, past 1040; no other card takes it and it takes no other card's size.
 A body that needs wide or full stays that wide, a thread keeps its own widths, and under Default card size Maximized a drag stays on its own card.
-A double click on an edge goes back to the Default card size chosen before Custom.
+A double click on an edge goes back to the Default card size chosen before Custom, and on a panel's card to the width its panel asks for.
 Each edge is a 12 px `role="separator"` strip ("Resize card", arrow keys move 16 px, Home and End to the ends, each saved as a drag is, and Enter does what a double click does) whose grip - a 4 x 32 `--accent` pill, `--radius-pill` - shows only while the edge is hovered, held or focused.
 A lone card stays centred on the window, reserving equal clearance on both sides from the larger expanded rail.
 Collapsed panel headers reserve no card width; one the input would stand on steps aside while a card is up (`../voice/VoiceInput.prompt.md`, "Short windows").

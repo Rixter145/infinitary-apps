@@ -10,6 +10,7 @@ import {
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
   type DefaultCardSize,
+  type PanelCardWidths,
   type Theme,
   type UiSize,
 } from "@shared/preferences";
@@ -45,6 +46,9 @@ export type AppearanceSlice = {
   customCardWidth: CustomCardWidth | null;
   /** Saves a dragged size, or turns the saved one on or off. */
   saveCustomCardWidth: (custom: CustomCardWidth) => void;
+  /** Each panel card's own dragged width (docs/card-authoring.md "Card width"). */
+  panelCardWidths: PanelCardWidths;
+  savePanelCardWidths: (widths: PanelCardWidths) => void;
   /** Keep cards maximized: a maximize or restore carries to every card (docs/renderer.md). */
   keepCardsMaximized: boolean;
   setKeepCardsMaximized: (on: boolean) => void;
@@ -116,6 +120,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     ownColorThemes: appearance.ownColorThemes ?? NO_OWN_THEMES,
     defaultCardSize: appearance.defaultCardSize ?? "usual",
     customCardWidth: appearance.customCardWidth ?? null,
+    panelCardWidths: appearance.panelCardWidths ?? NO_PANEL_WIDTHS,
     keepCardsMaximized: appearance.keepCardsMaximized ?? false,
     cardsMaximized: appearance.cardsMaximized ?? false,
     size: appearance.size ?? 100,
@@ -136,7 +141,8 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
       key === "fonts" ||
       key === "ambientOwnStyles" ||
       key === "ownColorThemes" ||
-      key === "customCardWidth"
+      key === "customCardWidth" ||
+      key === "panelCardWidths"
         ? JSON.stringify(s[key]) !== JSON.stringify(value)
         : s[key as keyof typeof look] !== value,
     ),
@@ -144,6 +150,8 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
 }
 
 const NO_FONTS: FontChoices = {};
+/** No panel card dragged. */
+const NO_PANEL_WIDTHS: PanelCardWidths = {};
 /** No own style saved. */
 const NO_OWN_STYLES: SavedOwnStyle[] = [];
 /** No own color theme saved. */
@@ -196,6 +204,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         ownColorThemes: s.ownColorThemes,
         defaultCardSize: s.defaultCardSize,
         ...(s.customCardWidth ? { customCardWidth: s.customCardWidth } : {}),
+        panelCardWidths: s.panelCardWidths,
         keepCardsMaximized: s.keepCardsMaximized,
         cardsMaximized: s.cardsMaximized,
         size: s.size,
@@ -223,6 +232,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     ownColorThemes: NO_OWN_THEMES,
     defaultCardSize: "usual",
     customCardWidth: null,
+    panelCardWidths: NO_PANEL_WIDTHS,
     keepCardsMaximized: false,
     cardsMaximized: false,
     size: 100,
@@ -258,6 +268,10 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     saveCustomCardWidth: (customCardWidth) => {
       set({ customCardWidth });
       saveAppearance("defaultCardSize", { customCardWidth });
+    },
+    savePanelCardWidths: (panelCardWidths) => {
+      set({ panelCardWidths });
+      saveAppearance("defaultCardSize", { panelCardWidths });
     },
     // Turning it either way starts from restored, so it never maximizes a card on its own.
     setKeepCardsMaximized: (keepCardsMaximized) => {

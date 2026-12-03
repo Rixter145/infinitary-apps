@@ -540,6 +540,7 @@ The plan's answers: moving tasks is asked for once and agreed when the panel is 
 `revision` counts the times the card was put up, from 1, so a card hears each press of a button or command that names it even when its data is the same: the board answers a focus ask once per revision.
 `height` is `content` (the default: the card follows its page's own height) or `fill`: the card takes the stage's height and its page scrolls inside it, for a card such as the board whose own row and foot stay while its body scrolls (`PANEL_FILL_STYLE`).
 A `wide` card gives way to the docks as a task's record does.
+The captain's drag on a card's edge is saved for the panel's view and replaces the `width` it asks for until a double click on the edge, or Enter, removes it (`docs/card-authoring.md` "Card width").
 The compiler builds every card view into the panel's own graph (`compilePersonalModule`, `CompiledModule.views`), so a panel and its cards are one version, and a panel added from elsewhere has its cards pinned with it at install.
 A panel may have 16 card views and 50 cards open at once (`PANEL_OPEN_CARDS_MAX`, the plan's assumption); data is at most 3,072 bytes of JSON, so it fits one frame message beside the title.
 

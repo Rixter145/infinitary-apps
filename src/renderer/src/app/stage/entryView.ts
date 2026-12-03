@@ -6,7 +6,7 @@ import {
   splitSettleFacts,
   takesTaskFacts,
 } from "@shared/cards";
-import type { CustomCardWidth, DefaultCardSize } from "@shared/preferences";
+import type { CustomCardWidth, DefaultCardSize, PanelCardWidths } from "@shared/preferences";
 import { secretKeepFields } from "@shared/secrets";
 import { dockedCardOf } from "../../cards/browserRequest";
 import {
@@ -84,6 +84,8 @@ export type ViewFacts = {
   defaultCardSize: DefaultCardSize;
   /** The captain's saved dragged size; none until a drag saved one. */
   customCardWidth?: CustomCardWidth | null | undefined;
+  /** Each panel card's own dragged width. */
+  panelCardWidths?: PanelCardWidths | undefined;
   /** The stack's cards, where a browser view finds the request it docks. */
   cards?: readonly Card[];
   /** The captain's open or folded choice for each docked request. */
@@ -127,6 +129,7 @@ export function entryView(
       railsWidth,
       defaultCardSize: facts.defaultCardSize,
       customCardWidth: facts.customCardWidth,
+      panelCardWidths: facts.panelCardWidths,
       drag: facts.cardDrags[entry.id],
     },
   );

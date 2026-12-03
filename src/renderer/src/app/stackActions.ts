@@ -7,7 +7,7 @@ import {
   PANEL_OPEN_CARDS_MAX,
 } from "@shared/plugins/panelCards";
 import { dockedCardOf } from "../cards/browserRequest";
-import { type CardDrag, defaultsToMaximized } from "../cards/cardGeometry";
+import { type CardDrag, defaultsToMaximized, panelCardWidthKey } from "../cards/cardGeometry";
 import {
   forgetReadingPlace,
   pastReadingPlaceId,
@@ -191,9 +191,15 @@ export type StackSlice = {
   unseeUpdate: (intent: SeenIntent) => void;
   /** The captain dragged a card's edge; null returns it to the width the host decided. */
   dragCard: (cardId: string, drag: CardDrag) => void;
-  /** The drag let go: its size is saved as the one every card opens at, unless Maximized is. */
+  /**
+   * The drag let go: a panel card saves its own width; any other card's size
+   * is saved as the one cards open at, unless Maximized is.
+   */
   keepCardDrag: (cardId: string) => void;
-  /** The edge's double click or Enter: back from the saved size, else this card back from its drag. */
+  /**
+   * The edge's double click or Enter: a panel card goes back to the width its
+   * panel asks for; any other card back from the saved size, else from its drag.
+   */
   resetCardWidth: (cardId: string) => void;
   /** Settings' Custom: cards open at the saved dragged size again. */
   chooseCustomCardWidth: () => void;
@@ -291,6 +297,27 @@ function closeHeld(s: ShellState, match: (held: OpenRecord) => boolean): Partial
       cardIndex,
     ),
   };
+}
+
+/**
+ * A panel card's saved width, for the drag or reset of `cardId`: its name, and
+ * the drags with those of every card sharing that width gone, so all of them
+ * show it. Undefined for any other card.
+ */
+function panelWidthOf(
+  s: Pick<ShellState, "records" | "cardDrags">,
+  cardId: string,
+): { key: string; cardDrags: ShellState["cardDrags"] } | undefined {
+  const panels = s.records.flatMap((held) =>
+    "panelCard" in held ? [{ id: heldEntryId(held), key: panelCardWidthKey(held.panelCard) }] : [],
+  );
+  const key = panels.find((panel) => panel.id === cardId)?.key;
+  if (key === undefined) return undefined;
+  let cardDrags = s.cardDrags;
+  for (const panel of panels) {
+    if (panel.key === key) cardDrags = withoutKey(cardDrags, panel.id);
+  }
+  return { key, cardDrags };
 }
 
 /** A fresh id for a panel's card that names none: the first `card-<n>` none of its open ones has. */
@@ -663,8 +690,14 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       const s = get();
       const drag = s.cardDrags[cardId];
       if (!drag || !("share" in drag)) return;
+      const panel = panelWidthOf(s, cardId);
+      if (panel) {
+        set({ cardDrags: panel.cardDrags });
+        s.savePanelCardWidths({ ...s.panelCardWidths, [panel.key]: drag.saves });
+        return;
+      }
       if (defaultsToMaximized(s.defaultCardSize, s.customCardWidth)) return;
-      // One size for every card: the others give up their own drags. The
+      // One size for these cards: the others give up their own drags. The
       // dragged card keeps its own, so it stays put even where its body would
       // open it wider than the saved size.
       set({ cardDrags: { [cardId]: drag } });
@@ -672,6 +705,13 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     },
     resetCardWidth: (cardId) => {
       const s = get();
+      const panel = panelWidthOf(s, cardId);
+      if (panel) {
+        set({ cardDrags: panel.cardDrags });
+        if (!(panel.key in s.panelCardWidths)) return;
+        s.savePanelCardWidths(withoutKey(s.panelCardWidths, panel.key));
+        return;
+      }
       if (!s.customCardWidth?.on) {
         set({ cardDrags: withoutKey(s.cardDrags, cardId) });
         return;

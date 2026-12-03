@@ -70305,6 +70305,19 @@
               "on"
             ]
           },
+          "panelCardWidths": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            }
+          },
           "keepCardsMaximized": {
             "type": "boolean"
           },
@@ -72286,6 +72299,19 @@
                 ],
                 "additionalProperties": false
               },
+              "panelCardWidths": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "additionalProperties": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                }
+              },
               "keepCardsMaximized": {
                 "type": "boolean"
               },
@@ -74231,6 +74257,19 @@
               "share",
               "on"
             ]
+          },
+          "panelCardWidths": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            }
           },
           "keepCardsMaximized": {
             "type": "boolean"
@@ -76775,6 +76814,19 @@
                   "share",
                   "on"
                 ]
+              },
+              "panelCardWidths": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "additionalProperties": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                }
               },
               "keepCardsMaximized": {
                 "type": "boolean"
@@ -121987,6 +122039,19 @@
                   "share",
                   "on"
                 ]
+              },
+              "panelCardWidths": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                },
+                "additionalProperties": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1
+                }
               },
               "keepCardsMaximized": {
                 "type": "boolean"

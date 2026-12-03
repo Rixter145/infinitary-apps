@@ -460,6 +460,12 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
       "Opens the server's sign-in in the captain's browser from Settings; the first mate's add never passes it, and integration-add hands the captain the form",
     ],
   },
+  "inf:settings:appearance:set": {
+    panelCardWidths: [
+      "window",
+      "A panel card's width is the captain's drag on that card's edge, and its double click or Enter puts it back; Settings has no row for it",
+    ],
+  },
   "inf:settings:layout:set": {
     moved: [
       "not-a-setting",

@@ -740,16 +740,23 @@ Maximized opens every newly shown entry in the existing maximized view, includin
 Restore, Escape and Go to the main message restore the current visit without changing the setting; revisions preserve that override, while paging, reopening Settings and restarting use the saved choice again.
 This is a presentation choice of the computer showing the cards, persisted through the existing appearance writer and kept local by `ViewLook` when controlling another first mate.
 
-A drag let go on a card's edge, or an arrow, Home or End key on it, saves the width as the size every card opens at (`appearance.customCardWidth`, the captain's INO-10 plan), and Default card size shows Custom.
+A drag let go on a card's edge, or an arrow, Home or End key on it, saves the width as the size cards open at (`appearance.customCardWidth`, the captain's INO-10 plan), and Default card size shows Custom; a panel's card saves a width of its own instead (below).
 The saved value is a share of the room between the side panels, so it follows the window: the share times that room, from 480 px to the smaller of 1,040 px and the room (`sizedCard` and `dragRoom`, `cardGeometry.ts`).
 Where the panels leave under 480 px, the room is the whole window and they fold.
 A drag past the room, on a card the panels had folded for, keeps that card at its dragged width and saves all of the room.
 A body that needs wide or full stays that wide where the saved size is narrower; a browser's page takes the saved size.
-Every entry with an edge drag opens at it: cards, task records, past cards, panel cards, a browser's page, the card overlay, and the conversation in place of its 720 px; a thread beside a card keeps its own width rules.
+Every entry with an edge drag but a panel's card opens at it: cards, task records, past cards, a browser's page, the card overlay, and the conversation in place of its 720 px; a thread beside a card keeps its own width rules.
 The dragged card keeps its own width while it is up, and every other card gives up a drag of its own.
 A double click on an edge, or Enter on it, turns the saved size off, so every card opens at the Default card size chosen before Custom.
 Picking Custom turns it on again, and picking another size leaves it saved but unused; the first mate picks the same sizes.
 While Default card size is Maximized a drag stays on its own card and saves nothing, and Restore returns cards to a size saved earlier.
+
+A panel's card, such as the task board, keeps its own width (`appearance.panelCardWidths`), because it is a surface a person reopens rather than a message.
+The width is saved for the panel's view (`panelCardWidthKey`), so every open card of that view shares it, as a share of the room between the side panels, from 480 px up to all of that room: the 1,040 px cap does not apply, and the width the panel asks for is not a minimum.
+A panel card takes nothing from the saved size, Custom included, and its drag changes no other card's width.
+With no width of its own it opens as wide as its panel asks, or Default card size's Wide or Full where that is wider.
+A double click on its edge, or Enter on it, removes its saved width.
+A drag after Restore saves the width under Maximized too, which still opens the card maximized.
 
 Settings → Appearance → Keep cards maximized, a switch after Default card size, is off on a fresh install (`appearance.keepCardsMaximized`).
 With it on, a maximize or restore of any entry carries to every entry, including cards already in the stack and the prepared next card: after a maximize each one comes forward maximized until one is restored (`appearance.cardsMaximized`).
