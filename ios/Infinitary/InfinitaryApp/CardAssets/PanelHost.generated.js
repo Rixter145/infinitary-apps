@@ -33574,6 +33574,87 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `filter, project, pill`;
   }
+  function commandRailsResizeLeft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير عرض الشريط الأيسر`;
+      case "de":
+        return `Breite der linken Leiste ändern`;
+      case "es":
+        return `Cambiar el ancho de la barra izquierda`;
+      case "fr":
+        return `Redimensionner la colonne de gauche`;
+      case "ja":
+        return `左のパネル列の幅を変更`;
+      case "ko":
+        return `왼쪽 레일 너비 조절`;
+      case "pt-BR":
+        return `Redimensionar a barra lateral esquerda`;
+      case "zh-Hans":
+        return `调整左侧栏宽度`;
+      case "zh-Hant":
+        return `調整左側欄寬度`;
+      case "en-XA":
+        return `[Ŕéšîžé ţĥé ļéƒţ ŕáîļ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Resize the left rail‬`;
+    }
+    return `Resize the left rail`;
+  }
+  function commandRailsResizeRight() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير عرض الشريط الأيمن`;
+      case "de":
+        return `Breite der rechten Leiste ändern`;
+      case "es":
+        return `Cambiar el ancho de la barra derecha`;
+      case "fr":
+        return `Redimensionner la colonne de droite`;
+      case "ja":
+        return `右のパネル列の幅を変更`;
+      case "ko":
+        return `오른쪽 레일 너비 조절`;
+      case "pt-BR":
+        return `Redimensionar a barra lateral direita`;
+      case "zh-Hans":
+        return `调整右侧栏宽度`;
+      case "zh-Hant":
+        return `調整右側欄寬度`;
+      case "en-XA":
+        return `[Ŕéšîžé ţĥé ŕîĝĥţ ŕáîļ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Resize the right rail‬`;
+    }
+    return `Resize the right rail`;
+  }
+  function commandRailsResizeWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لوحة، عرض، أوسع، أضيق، سحب`;
+      case "de":
+        return `Panel, Breite, breiter, schmaler, ziehen`;
+      case "es":
+        return `panel, ancho, ensanchar, estrechar, arrastrar`;
+      case "fr":
+        return `panneau, largeur, élargir, rétrécir, glisser`;
+      case "ja":
+        return `パネル, 幅, 広げる, 狭める, ドラッグ`;
+      case "ko":
+        return `패널, 너비, 넓게, 좁게, 끌기`;
+      case "pt-BR":
+        return `painel, largura, alargar, estreitar, arrastar`;
+      case "zh-Hans":
+        return `面板, 宽度, 加宽, 变窄, 拖动`;
+      case "zh-Hant":
+        return `面板, 寬度, 加寬, 變窄, 拖曳`;
+      case "en-XA":
+        return `[þáñéļ, ŵîðţĥ, ŵîðéŕ, ñáŕŕöŵéŕ, ðŕáĝ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮panel, width, wider, narrower, drag‬`;
+    }
+    return `panel, width, wider, narrower, drag`;
+  }
   function commandRegionsDown() {
     switch (currentLanguage()) {
       case "ar":
@@ -65838,6 +65919,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${tab}‮ is on ‬${computer}`;
     }
     return `${tab} is on ${computer}`;
+  }
+  function refuseThatRailIsNotShown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الشريط ليس على الشاشة`;
+      case "de":
+        return `Diese Leiste ist nicht zu sehen`;
+      case "es":
+        return `Esa barra no está en pantalla`;
+      case "fr":
+        return `Cette colonne n’est pas à l’écran`;
+      case "ja":
+        return `そのパネル列は表示されていません`;
+      case "ko":
+        return `그 레일은 화면에 없습니다`;
+      case "pt-BR":
+        return `Essa barra lateral não está na tela`;
+      case "zh-Hans":
+        return `该侧栏当前未显示`;
+      case "zh-Hant":
+        return `該側欄目前未顯示`;
+      case "en-XA":
+        return `[Ţĥáţ ŕáîļ îš ñöţ öñ šçŕééñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That rail is not on screen‬`;
+    }
+    return `That rail is not on screen`;
   }
   function refuseThatTabIsAlreadyShown() {
     switch (currentLanguage()) {
@@ -131749,6 +131857,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandProjectFocusClearWords,
     commandProjectFocusOpen,
     commandProjectFocusOpenWords,
+    commandRailsResizeLeft,
+    commandRailsResizeRight,
+    commandRailsResizeWords,
     commandRegionsDown,
     commandRegionsDownWords,
     commandRegionsLeft,
@@ -132816,6 +132927,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseShowAStartedTasksRecordFirst,
     refuseShowATaggableTasksRecordFirst,
     refuseTabIsOnComputer,
+    refuseThatRailIsNotShown,
     refuseThatTabIsAlreadyShown,
     refuseThereIsNoOtherTabToGo,
     refuseThereIsOnlyOneProject,
@@ -135964,6 +136076,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandProjectFocusClearWords": [],
     "commandProjectFocusOpen": [],
     "commandProjectFocusOpenWords": [],
+    "commandRailsResizeLeft": [],
+    "commandRailsResizeRight": [],
+    "commandRailsResizeWords": [],
     "commandRegionsDown": [],
     "commandRegionsDownWords": [],
     "commandRegionsLeft": [],
@@ -137031,6 +137146,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseShowAStartedTasksRecordFirst": [],
     "refuseShowATaggableTasksRecordFirst": [],
     "refuseTabIsOnComputer": ["computer", "tab"],
+    "refuseThatRailIsNotShown": [],
     "refuseThatTabIsAlreadyShown": [],
     "refuseThereIsNoOtherTabToGo": [],
     "refuseThereIsOnlyOneProject": [],
