@@ -1,5 +1,5 @@
 ---
-source: 1998df7152844b81
+source: 54ae1d8401155abd
 title: 設定
 description: 設定的每個部分裡有什麼；這裡說明「一般」和「外觀」，其他部分附上連結。
 ---
