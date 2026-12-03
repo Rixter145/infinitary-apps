@@ -73,6 +73,8 @@
   "commandComputersPrevious": "Computadores de trabalho anteriores",
   "commandCrewGroupingToggle": "Agrupar a animação da tripulação por projeto ou por computador",
   "commandCrewGroupingToggleWords": "tripulação, animação, órbita, projeto, computador, agrupar",
+  "commandDevicesCrewCap": "Limitar o trabalho da tripulação enquanto um PC está em uso",
+  "commandDevicesCrewCapWords": "dispositivos, processadores, cpu, limite, windows, lento, travando",
   "commandDevicesTryAgain": "Tentar alcançar seus computadores de novo",
   "commandDevicesTryAgainWords": "dispositivos, ssh, reconectar, conectar, computadores",
   "commandFeedbackStart": "Enviar feedback",

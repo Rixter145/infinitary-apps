@@ -1,5 +1,5 @@
-import { chmodSync, readFileSync, renameSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { mkdirSync, readFileSync, renameSync, rmdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { type LoadRun, loadRunWords } from "@shared/load";
@@ -59,7 +59,7 @@ function addWork(rows: ProcessReading[], cores: number, elapsedMs: number) {
   if (row.cpuMs === undefined) throw new Error("The recorded CPU counter is missing");
   rows[0] = { ...row, cpuMs: row.cpuMs + cores * elapsedMs };
 }
-function setup() {
+function setup(crewRoom?: () => number | undefined) {
   const rows: ProcessReading[] = identities.map((row) => ({ ...row }));
   const clock = { now: 0 };
   const line = new LoadLine({
@@ -67,6 +67,7 @@ function setup() {
     now: () => clock.now,
     processes: async () => rows,
     groupExists: () => true,
+    ...(crewRoom ? { crewRoom } : {}),
   });
   lines.push(line);
   const claim = (index: number, cpu = 4, memoryBytes = 1024 ** 3) =>
@@ -103,6 +104,38 @@ function setup() {
   };
   return { line, rows, claim, clock, receipt, sample };
 }
+
+// The approved lag plan: while a Windows PC's processor cap holds, the line's
+// capacity is the cap less what crew programs already use, however idle the
+// whole computer reads.
+describe("admission under the crew's processor cap", () => {
+  it("holds a second run to the room the cap leaves, and admits it once the cap clears", async () => {
+    let room: number | undefined = 0;
+    const f = setup(() => room);
+    f.line.observe(reading, null);
+    const first = await f.claim(0);
+    // The first run always starts, so a cap already used up cannot stall the line.
+    expect(first.state).toBe("running");
+    f.clock.now = 1;
+    await f.receipt(first.id);
+    room = 2;
+    f.sample(2, 2002, 1);
+    expect(await f.claim(1)).toMatchObject({ state: "waiting", reason: "capacity" });
+    room = undefined;
+    f.line.reconsider();
+    expect(f.line.snapshot().runs[1]?.state).toBe("running");
+  });
+
+  it("admits a second run that fits in the room the cap leaves", async () => {
+    const f = setup(() => 8);
+    f.line.observe(reading, null);
+    const first = await f.claim(0);
+    f.clock.now = 1;
+    await f.receipt(first.id);
+    f.sample(2, 2002, 1);
+    expect((await f.claim(1)).state).toBe("running");
+  });
+});
 
 // INF-2186: a posture witness needs live command ids, never a capacity sample.
 it("reads declared task ids without checking capacity or sampling resources", async () => {
@@ -1133,7 +1166,9 @@ describe("how long a run has waited", () => {
     writeFileSync(stateFile, JSON.stringify(legacy));
     const readAt = joinedAt + 20 * minute;
     wall.now = readAt;
-    chmodSync(dirname(stateFile), 0o500);
+    // A folder where the new state is written fails the save on every system;
+    // Windows ignores a folder's mode.
+    mkdirSync(`${stateFile}.new`);
     let restored: LoadLine;
     try {
       restored = waiting(stateFile, wall);
@@ -1142,7 +1177,7 @@ describe("how long a run has waited", () => {
       ]);
       expect(JSON.parse(readFileSync(stateFile, "utf8"))[0].joined).toBeUndefined();
     } finally {
-      chmodSync(dirname(stateFile), 0o700);
+      rmdirSync(`${stateFile}.new`);
     }
     wall.now = readAt + 5 * minute;
     await restored.forTask("INF-7905").claim({ ...input, pid: rowAt(identities, 1).pid });

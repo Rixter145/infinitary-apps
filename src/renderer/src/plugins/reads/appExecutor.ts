@@ -113,6 +113,9 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:devices:sign-ins": (_channel, listener) => window.infinitary.devices.onSignIns(listener),
   // Your devices (docs/devices.md): no read names it; Settings -> Devices subscribes directly.
   "inf:devices": (_channel, listener) => window.infinitary.devices.onDevices(listener),
+  // A Windows computer's processor limit: no read names it; Settings -> Devices subscribes directly.
+  "inf:devices:crew-cap-changed": (_channel, listener) =>
+    window.infinitary.devices.onCrewCaps(listener),
   "inf:computers:resources": (_channel, listener) => resourcePushes(listener),
   "inf:computers:presence": (_channel, listener) =>
     window.infinitary.devices.onDevices((list) => listener(computerPresenceOf(list))),

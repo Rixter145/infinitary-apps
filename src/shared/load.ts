@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { crewCapSettingSchema } from "./crewCap.ts";
 import { formatNumber } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 
@@ -47,11 +48,19 @@ export type ComputerLoadReading = z.infer<typeof computerLoadReadingSchema>;
 
 export const LOAD_COMMAND = "infinitary-load-axi";
 export const LOAD_ORDER = "inf:computer:load";
-/** The authenticated home carries only overrides already recorded on its tasks. */
+/**
+ * The authenticated home carries only overrides already recorded on its tasks,
+ * and a Windows computer's saved processor cap.
+ */
 export const loadOrders = {
   [LOAD_ORDER]: {
     effect: "write",
-    request: z.tuple([z.object({ overrides: z.array(z.string().min(1)) })]),
+    request: z.tuple([
+      z.object({
+        overrides: z.array(z.string().min(1)),
+        cap: crewCapSettingSchema.optional(),
+      }),
+    ]),
     response: loadSnapshotSchema,
   },
 } as const;

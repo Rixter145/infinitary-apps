@@ -125,6 +125,7 @@ describe("the command catalog", () => {
       "usage.unit",
       "allowance.recheck",
       "devices.try-again",
+      "devices.crew-cap", // The processor limit for crew work is chosen by name, with no default key.
     ]);
   });
 
@@ -238,6 +239,7 @@ describe("the command catalog", () => {
       "usage.unit",
       "allowance.recheck",
       "devices.try-again",
+      "devices.crew-cap",
     ]);
     expect(MAIN_COMMAND_IDS).toEqual([
       "move.left",

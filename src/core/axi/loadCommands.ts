@@ -30,7 +30,7 @@ export function loadAxi(
   return {
     name: LOAD_COMMAND,
     description:
-      "This task's declared heavy runs, in this computer's line. Running work is never stopped or slowed.",
+      "This task's declared heavy runs, in this computer's line. The line never stops or slows running work; on Windows, crew programs run below normal priority and may be capped while the computer is in use.",
     version,
     connect,
     home: async (connection) =>

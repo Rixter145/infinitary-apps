@@ -175,6 +175,11 @@ export class LoadLine {
       overridden?: (taskId: string) => boolean;
       changed?: () => void;
       now?: () => number;
+      /**
+       * The processors a cap on this computer's crew programs leaves for more of
+       * their work (`CrewCap.room`), or undefined while none holds.
+       */
+      crewRoom?: () => number | undefined;
       /** Wall-clock time for journal lines and join times; admission keeps its monotonic clock. */
       wallClock?: () => number;
       journalFile?: string;
@@ -626,12 +631,15 @@ export class LoadLine {
       observation.memory.memoryPressure === "critical"
     )
       return null;
-    return resourceCapacity({
+    const free = resourceCapacity({
       status: "fresh",
       observation,
       ageMs,
       memoryUsedBytes: memoryUsedBytes(observation.memory),
     });
+    // Idle processors the cap keeps from the crew are not free for its work.
+    const room = this.options.crewRoom?.();
+    return free && room !== undefined ? { ...free, cpu: Math.min(free.cpu, room) } : free;
   }
 
   private admit(): void {

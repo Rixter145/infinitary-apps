@@ -24,6 +24,7 @@ import { homeFinder } from "../devices/findHome";
 import { shellWord } from "../devices/shellWord";
 import type { HostChildSpawner, HostKeychain, HostTaskBrowser } from "../host";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
+import type { CrewPresence } from "../placed/crewCap";
 import type { DiskDiscovery } from "../placed/diskVolumes";
 import { hostPlatform } from "../platform";
 import type { StandbyLockHost } from "../standby/lock";
@@ -86,6 +87,8 @@ export type CliContext = {
   /** This computer's loader for a preview's project font; absent, a card naming one is refused here. */
   probeTypeface?: TypefaceProbe;
   resourceMemory?: () => Promise<ResourceMemory | null>;
+  /** Whether the person is at this computer (`StartHelperOptions.crewPresence`). */
+  crewPresence?: () => CrewPresence;
   /**
    * This computer's browser engine, the process a task's command runs in
    * and the launcher's folder: its tasks' own browsers run here
@@ -533,6 +536,7 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
         ...(context.probeMedia ? { probeMedia: context.probeMedia } : {}),
         ...(context.probeTypeface ? { probeTypeface: context.probeTypeface } : {}),
         ...(context.resourceMemory ? { resourceMemory: context.resourceMemory } : {}),
+        ...(context.crewPresence ? { crewPresence: context.crewPresence } : {}),
         ...(context.browser
           ? { browser: { ...context.browser, ...browserLookup(place.packaged) } }
           : {}),

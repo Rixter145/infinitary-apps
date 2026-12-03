@@ -1,5 +1,5 @@
 import { appendFileSync, existsSync, rmSync } from "node:fs";
-import { homedir, type NetworkInterfaceInfo } from "node:os";
+import { cpus, homedir, type NetworkInterfaceInfo } from "node:os";
 import { dirname, join } from "node:path";
 import type { MachineLoginOutcome } from "@shared/accounts";
 import type { BuildIdentity } from "@shared/buildIdentity";
@@ -68,11 +68,14 @@ import type { FreeBytes } from "../homeMove/space";
 import type { HostChildSpawner, HostKeychain } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
+import { CrewCap, CrewCapFile, type CrewPresence } from "../placed/crewCap";
 import type { DiskDiscovery } from "../placed/diskVolumes";
 import { LoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcesses } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import { windowsCrewJob } from "../placed/windowsCrewJob";
+import { hostPlatform } from "../platform";
 import { CopyAccess } from "../standby/copyAccess";
 import { readStandbyState, StandbyKeeper } from "../standby/keeper";
 import { type StandbyLockHost, StandbyLockKeeper } from "../standby/lock";
@@ -178,6 +181,11 @@ export type StartHelperOptions = {
   probeTypeface?: TypefaceProbe;
   /** Host memory observations, independent of accounts and conversations. */
   resourceMemory?: () => Promise<ResourceMemory | null>;
+  /**
+   * Whether the person is at this computer and how long since a key or mouse
+   * move, read by a Windows computer's processor cap; absent, nothing is capped.
+   */
+  crewPresence?: () => CrewPresence;
   /**
    * This computer's browser engine and command process, which its tasks'
    * own browsers run on (docs/task-browser.md, "On another computer");
@@ -405,10 +413,24 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   const packaged = options.packaged ?? false;
   const { placedClaudePolicy } = readStandIns(packaged, process.env);
   let loadOverrides = new Set<string>();
+  let crewCap: CrewCap | undefined;
   const loadLine = new LoadLine({
     stateFile: join(dataDir, "load", "holds.json"),
     overridden: (taskId) => loadOverrides.has(taskId),
+    crewRoom: () => crewCap?.room(),
   });
+  const crewCapSetting = new CrewCapFile(join(dataDir, "load", "crew-cap.json"));
+  const crewPresence = hostPlatform() === "win32" ? options.crewPresence?.() : undefined;
+  if (crewPresence) {
+    crewCap = new CrewCap({
+      job: windowsCrewJob,
+      presence: crewPresence,
+      processors: cpus().length,
+      setting: () => crewCapSetting.get(),
+      changed: () => loadLine.reconsider(),
+    });
+    crewCap.start();
+  }
   // What this computer's finished tasks left (docs/leftover-programs.md,
   // "What a close leaves"), which the home lists and a cleanup look acts on.
   const placedTasks = new PlacedTasks(dataDir);
@@ -656,6 +678,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     link.close();
     clearInterval(alive);
     takeOver?.dispose();
+    crewCap?.dispose();
     loadLine.dispose();
     peers.stop();
     downloading?.abort();
@@ -1066,6 +1089,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (channel === LOAD_ORDER) {
         const [request] = loadOrders[LOAD_ORDER].request.parse(args);
         loadOverrides = new Set(request.overrides);
+        if (request.cap && crewCapSetting.set(request.cap)) crewCap?.read();
         loadLine.reconsider();
         return loadLine.snapshot();
       }

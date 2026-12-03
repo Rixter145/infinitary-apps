@@ -868,6 +868,8 @@
 "commandComputersPrevious" = "Ordinateurs de travail précédents";
 "commandCrewGroupingToggle" = "Grouper l’animation de l’équipage par projet ou par ordinateur";
 "commandCrewGroupingToggleWords" = "équipage, animation, orbite, projet, ordinateur, grouper";
+"commandDevicesCrewCap" = "Limiter le travail de l’équipage pendant qu’un PC est utilisé";
+"commandDevicesCrewCapWords" = "appareils, processeurs, cpu, limite, windows, lent, latence";
 "commandDevicesTryAgain" = "Réessayer de joindre vos ordinateurs";
 "commandDevicesTryAgainWords" = "appareils, ssh, reconnecter, connecter, ordinateurs";
 "commandFeedbackStart" = "Envoyer un avis";
@@ -1112,6 +1114,10 @@
 "devicesCarriedOn" = "Les tâches d'un ordinateur hors de portée continuent sur %1$@, et cette entrée a quitté votre liste.";
 "devicesCarryNotRemoved" = "Les tâches de %1$@ ont été déplacées, mais il n'a pas pu quitter votre liste : %2$@";
 "devicesCarryRunsOn" = "Tourne sur : %2$@, où les tâches de %1$@, hors de portée, continuent maintenant";
+"devicesCrewCapNote" = "Les programmes de l’équipage s’exécutent toujours avec une priorité inférieure à la normale. La limite est levée quand ce PC est verrouillé, que son écran est éteint ou qu’aucune touche ni la souris n’ont bougé depuis 2 minutes.";
+"devicesCrewCapOption" = "%1$@ des processeurs";
+"devicesCrewCapShare" = "Part des processeurs pour le travail de l’équipage";
+"devicesCrewCapSwitch" = "Limiter le travail de l’équipage pendant que ce PC est utilisé";
 "devicesHomeAccountAsk" = "Créer là-bas un compte nommé infinitary pour votre second ?";
 "devicesHomeAccountMake" = "Le créer";
 "devicesHomeAddressHead" = "Installez-moi sur un autre ordinateur";

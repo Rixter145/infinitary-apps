@@ -1,3 +1,4 @@
+import type { CrewCapSetting } from "@shared/crewCap";
 import {
   type ComputerLoadReading,
   LOAD_ORDER,
@@ -42,6 +43,8 @@ export class ComputerLoads {
       local: Pick<LoadLine, "snapshot" | "reconsider" | "taskIds">;
       work: Pick<WorkDevices, "ask" | "inReach" | "takesCurrentWork" | "onWorkDevice">;
       overrides: (computerId: string) => string[];
+      /** That computer's processor cap setting, for a Windows computer. */
+      cap?: (computerId: string) => CrewCapSetting | undefined;
       changed?: () => void;
       now?: () => number;
     },
@@ -131,8 +134,9 @@ export class ComputerLoads {
     const at = this.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
+      const cap = this.options.cap?.(computerId);
       const request = work.ask(computerId, LOAD_ORDER, [
-        { overrides: this.options.overrides(computerId) },
+        { overrides: this.options.overrides(computerId), ...(cap ? { cap } : {}) },
       ]);
       this.asking.set(computerId, request);
       void request.then(

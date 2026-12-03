@@ -454,6 +454,9 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     useShellStore.setState({ view: "settings", settingsSection: "devices" });
     void window.infinitary.devices.tryAgain().catch(() => {});
   },
+  "devices.crew-cap": () => {
+    void openCrewCap().catch(() => openSettingsAt("devices", CREW_CAP_SWITCH));
+  },
   "ambient.toggle": () => {
     const s = useShellStore.getState();
     s.setAmbientMusic(!s.ambientMusic);
@@ -494,6 +497,28 @@ function openSettingsAt(
       if (found) enter(found);
     },
   );
+}
+
+const CREW_CAP_SWITCH = '[data-crew-cap] [role="switch"]';
+
+/**
+ * Settings → Devices with focus on a Windows computer's processor limit. One
+ * that is neither the home nor under it is drawn only while its device is
+ * selected, so its place on the map is pressed first.
+ */
+async function openCrewCap(): Promise<void> {
+  const rows = await window.infinitary.devices.crewCaps();
+  const id = rows[0]?.deviceId;
+  if (!id) {
+    openSettingsAt("devices", CREW_CAP_SWITCH);
+    return;
+  }
+  const control = `[data-crew-cap="${CSS.escape(id)}"] [role="switch"]`;
+  openSettingsAt("devices", `[data-device-select="${CSS.escape(id)}"], ${control}`, (found) => {
+    if (!found.hasAttribute("data-device-select")) return focusWithRing(found);
+    found.click();
+    openSettingsAt("devices", control);
+  });
 }
 
 /**

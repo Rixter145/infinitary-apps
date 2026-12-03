@@ -868,6 +868,8 @@
 "commandComputersPrevious" = "上一組工作電腦";
 "commandCrewGroupingToggle" = "按專案或按電腦分組船員動畫";
 "commandCrewGroupingToggleWords" = "船員, 動畫, 軌道, 專案, 電腦, 分組";
+"commandDevicesCrewCap" = "使用 PC 時限制船員的工作";
+"commandDevicesCrewCapWords" = "裝置, 處理器, cpu, 上限, windows, 慢, 卡頓";
 "commandDevicesTryAgain" = "再次嘗試連絡你的電腦";
 "commandDevicesTryAgainWords" = "裝置, 重新連線, 連線, 電腦";
 "commandFeedbackStart" = "傳送意見回饋";
@@ -1112,6 +1114,10 @@
 "devicesCarriedOn" = "一台連絡不上的電腦的任務在%1$@上繼續，那個項目已從你的清單中移除。";
 "devicesCarryNotRemoved" = "%1$@的任務已移走，但無法把它從你的清單中移除：%2$@";
 "devicesCarryRunsOn" = "執行於：%2$@，連絡不上的%1$@的任務現在在這裡繼續";
+"devicesCrewCapNote" = "船員的程式一律以低於一般的優先順序執行。當這台 PC 鎖定、螢幕關閉，或 2 分鐘沒有按鍵或移動滑鼠時，限制就會解除。";
+"devicesCrewCapOption" = "%1$@ 的處理器";
+"devicesCrewCapShare" = "船員工作可用的處理器比例";
+"devicesCrewCapSwitch" = "使用這台 PC 時限制船員的工作";
 "devicesHomeAccountAsk" = "要在那裡為你的大副建立一個名為 infinitary 的帳號嗎？";
 "devicesHomeAccountMake" = "建立";
 "devicesHomeAddressHead" = "把我設定在另一台電腦上";

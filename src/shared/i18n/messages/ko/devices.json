@@ -38,6 +38,10 @@
     "plural": "count",
     "other": "작업 {count}개가 연락 닿지 않는 {from}에 남아 있어 목록에 남습니다."
   },
+  "devicesCrewCapNote": "선원들의 프로그램은 항상 보통보다 낮은 우선순위로 실행됩니다. 이 PC가 잠기거나, 화면이 꺼지거나, 2분 동안 키나 마우스 입력이 없으면 제한이 풀립니다.",
+  "devicesCrewCapOption": "프로세서의 {percent}",
+  "devicesCrewCapShare": "선원 작업에 쓸 프로세서 비율",
+  "devicesCrewCapSwitch": "이 PC를 사용하는 동안 선원 작업 제한",
   "devicesHomeAccountAsk": "일등항해사를 위해 그곳에 infinitary라는 계정을 만들까요?",
   "devicesHomeAccountMake": "만들기",
   "devicesHomeAddressHead": "다른 컴퓨터에 나를 설정하기",

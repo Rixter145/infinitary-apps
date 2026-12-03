@@ -1,6 +1,7 @@
 import { ownStylesSchema } from "@shared/ambientOwn";
 import { colorThemeSchema } from "@shared/colorThemes";
 import { type CostLimit, costLimitSchema, DEFAULT_COST_LIMIT } from "@shared/costLimit";
+import { type CrewCapSetting, crewCapSettingSchema, DEFAULT_CREW_CAP } from "@shared/crewCap";
 import {
   DEFAULT_DECISIONS,
   type DecisionsSettings,
@@ -163,6 +164,10 @@ const ambientOwnRowSchema = z.strictObject({ styles: ownStylesSchema });
 const colorThemeRowSchema = z.strictObject({ theme: colorThemeSchema, base: themeSchema });
 /** The `own-color-themes` row: the person's own color themes (docs/themes.md, "Your own themes"). */
 const ownColorThemesRowSchema = z.strictObject({ themes: ownColorThemesSchema });
+
+function crewCapKey(deviceId: string | null): string {
+  return deviceId === null ? "crew-cap" : `crew-cap:${deviceId}`;
+}
 
 export class SettingsStore {
   private projection: Map<string, unknown> | undefined;
@@ -836,6 +841,16 @@ export class SettingsStore {
 
   setShowInDock(showInDock: boolean): void {
     this.set("dock", { showInDock });
+  }
+
+  /** A Windows computer's processor cap for crew work; null names this computer. */
+  getCrewCap(deviceId: string | null): CrewCapSetting {
+    const parsed = crewCapSettingSchema.safeParse(this.get(crewCapKey(deviceId)));
+    return parsed.success ? parsed.data : DEFAULT_CREW_CAP;
+  }
+
+  setCrewCap(deviceId: string | null, setting: CrewCapSetting): void {
+    this.set(crewCapKey(deviceId), setting);
   }
 
   getFlag(key: string): boolean {

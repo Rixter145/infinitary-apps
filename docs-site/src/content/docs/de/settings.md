@@ -1,7 +1,7 @@
 ---
-source: 18b7bdc50f01b14e
+source: 1ce2bb3fe85339ec
 title: Einstellungen
-description: Was jeder Bereich der Einstellungen enthält – Allgemein und Erscheinungsbild hier erklärt, für den Rest ein Link.
+description: Was jeder Bereich der Einstellungen enthält – Allgemein, Erscheinungsbild und die Prozessorgrenze unter Geräte hier erklärt, für den Rest ein Link.
 ---
 
 Öffne die Einstellungen mit ⌘, (Strg+, unter Linux und Windows), mit der Schaltfläche **Einstellungen** oben im Fenster oder mit **Einstellungen öffnen** in der Befehlssuche.
@@ -28,7 +28,7 @@ Du kannst deinen ersten Offizier auch bitten, eine Einstellung für dich zu änd
 | **Automatisierung** | Nachrichten, die nach Zeitplan oder bei einem Ereignis laufen, und Jobs, die laufen bleiben | [Automatisierung](/de/automation/) |
 | **Integrationen** | Deine Anmeldungen bei GitHub, GitLab und Bitbucket, Dienste, die du verbindest, etwa Google, und was jeder ohne Rückfrage darf | [Integrationen](/de/integrations/) |
 | **Geheimnisse** | Werte, die deine Crew nutzt, aber nie sieht, und die Websites, bei denen du dich im Browser einer Aufgabe angemeldet hast | [Geheimnisse](/de/secrets/) |
-| **Geräte** | Deine anderen Computer und Telefone und wie sie diesen Computer finden | [Deine anderen Computer](/de/your-other-computers/), [iPhone und iPad](/de/iphone-and-ipad/) |
+| **Geräte** | Deine anderen Computer und Telefone, wie sie diesen Computer finden und die Prozessorgrenze für die Arbeit der Crew auf einem Windows-PC | [Unten](#devices), [Deine anderen Computer](/de/your-other-computers/), [iPhone und iPad](/de/iphone-and-ipad/) |
 
 Auf einem Computer, der deinen ersten Offizier von anderswo steuert, gehören Erscheinungsbild, Tastatur und Panels zu diesem Computer, die anderen Bereiche zu dem Computer, auf dem dein erster Offizier lebt.
 Siehe [Deine anderen Computer](/de/your-other-computers/).
@@ -118,6 +118,15 @@ Ein Ton-Knopf sitzt direkt vor **Einstellungen** oben im Fenster, ob die Musik a
 Drück ihn, um die Musik ein- oder auszuschalten; der Schalter **Ambient-Musik** schaltet mit.
 Lass den Zeiger darauf ruhen, und er zeigt den Namen der Musik, die gerade spielt; lass ihn auf dem Namen ruhen oder drück ihn, um einen anderen Stil aus der Liste darunter zu wählen.
 Auch die Befehlssuche hat **Ambient-Musik abspielen oder stoppen** und **Ambient-Musik auswählen**.
+
+## Geräte {#devices}
+
+In der Zeile eines Windows-PCs steht **Arbeit der Crew begrenzen, während dieser PC benutzt wird**: Der Schalter hält die Programme deiner Crew dort auf einem Anteil seiner Prozessoren, während du ihn benutzt, nämlich 25, 50 oder 75 Prozent.
+Er ist von Anfang an eingeschaltet, mit 50 Prozent, und jeder Windows-PC hat seine eigene Einstellung.
+Den PC benutzen heißt: eine Taste oder Mausbewegung in den letzten 2 Minuten, während der PC entsperrt und sein Bildschirm an ist.
+Sperr ihn, lass seinen Bildschirm ausgehen oder lass ihn 2 Minuten in Ruhe, und die Grenze entfällt; sie kehrt zurück, sobald du eine Taste drückst oder die Maus bewegst.
+Die Programme deiner Crew laufen dort mit niedrigerer als normaler Priorität, ob die Grenze an oder aus ist.
+Die Befehlssuche hat **Arbeit der Crew begrenzen, während ein PC benutzt wird**, was dich zum Schalter bringt, und du kannst deinen ersten Offizier bitten, ihn einzustellen.
 
 ## Leitfäden {#runbooks}
 

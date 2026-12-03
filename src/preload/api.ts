@@ -335,6 +335,10 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
           invoke("inf:devices:change-address", deviceId, address),
         ),
       onDevices: (listener) => subscribe("inf:devices", listener),
+      crewCaps: () => invoke("inf:devices:crew-cap"),
+      setCrewCap: (row) =>
+        readableRequest("inf:devices:crew-cap:set", () => invoke("inf:devices:crew-cap:set", row)),
+      onCrewCaps: (listener) => subscribe("inf:devices:crew-cap-changed", listener),
       onResources: (listener) => subscribe("inf:computers:resources", listener),
       nearby: (watching) => invoke("inf:devices:nearby", watching),
       onNearby: (listener) => subscribe("inf:devices:nearby", listener),
