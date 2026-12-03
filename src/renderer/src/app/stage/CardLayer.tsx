@@ -236,6 +236,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const cardDrags = useShellStore((s) => s.cardDrags);
   const defaultCardSize = useShellStore((s) => s.defaultCardSize);
   const customCardWidth = useShellStore((s) => s.customCardWidth);
+  const panelCardWidths = useShellStore((s) => s.panelCardWidths);
   const keepCardsMaximized = useShellStore((s) => s.keepCardsMaximized);
   const cardsMaximized = useShellStore((s) => s.cardsMaximized);
   const setCardsMaximized = useShellStore((s) => s.setCardsMaximized);
@@ -312,6 +313,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     cardDrags,
     defaultCardSize,
     customCardWidth,
+    panelCardWidths,
     cards,
     requestColumns,
   };
@@ -1031,12 +1033,13 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const beside = layerView.home === "beside";
   const lone = layerView.home === "none";
   // The drag's upper bound is the room the stage gives now: a drag never
-  // folds the docks, and a card they folded for can still be narrowed.
+  // folds the docks, and a card they folded for can still be narrowed. A
+  // panel's card has no full-size ceiling, only that room.
   const dragMax = Math.max(
     CARD_DRAG_MIN,
     cardWidth(
       folded ? layout.windowWidth : layout.windowWidth - layout.railsWidth,
-      CARD_SIZES.full,
+      card?.panelCard ? Number.POSITIVE_INFINITY : CARD_SIZES.full,
     ),
   );
   // The lone-card tab returns the card to regular. Offer it only when that

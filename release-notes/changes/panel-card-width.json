@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "panel-card-width",
+      "kind": "feature",
+      "area": "cards",
+      "title": "The task board keeps a width of its own",
+      "body": "Drag either edge of a panel's card, such as the task board, up to all the room between the side panels, and it opens at that width from then on, even after you restart. Your other cards keep their own size. Double-click an edge, or press Enter on it, to go back to the width the panel asks for.",
+      "picture": {
+        "dark": "panel-card-width-dark.webp",
+        "light": "panel-card-width-light.webp",
+        "alt": "The task board dragged wide, with its Backlog, Queued and Working columns side by side."
+      },
+      "docsSite": [
+        "settings"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

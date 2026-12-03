@@ -430,3 +430,30 @@ it("leaves own color themes out of the look a view without own-color-themes is a
   await older.close();
   await current.close();
 });
+
+// The approved plan for panel cards' own widths changes no iPhone or iPad: a view
+// whose hello does not list `panel-card-width`, whose strict reading of the look
+// would refuse the field, is never sent it.
+it("leaves panel cards' own widths out of the look a view without panel-card-width is answered", async () => {
+  const appearance = {
+    ...DEFAULT_SHELL_PREFERENCES.appearance,
+    theme: "dark" as const,
+    panelCardWidths: { "now/board": 0.625 },
+  };
+  const at = await home({
+    dispatch: (async (channel) => {
+      if (channel === "inf:settings:appearance:get") return appearance;
+      throw new Error("Unexpected request");
+    }) as CoreDispatch,
+  });
+  const grant = await at.join();
+  const older = await connectClient(grant, { changes: ["ambient-music", "color-theme"] });
+  const current = await connectClient(grant, {
+    changes: ["ambient-music", "color-theme", "panel-card-width"],
+  });
+  const { panelCardWidths: _widths, ...withoutWidths } = appearance;
+  expect(await older.invoke("inf:settings:appearance:get", [])).toEqual(withoutWidths);
+  expect(await current.invoke("inf:settings:appearance:get", [])).toEqual(appearance);
+  await older.close();
+  await current.close();
+});

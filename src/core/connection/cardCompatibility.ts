@@ -18,6 +18,8 @@ export const AMBIENT_AWAY = contractChange("ambient-away");
 export const CREW_GROUPING = contractChange("crew-grouping");
 /** The captain's dragged card size in the look (`card-custom-width.md`). */
 export const CARD_CUSTOM_WIDTH = contractChange("card-custom-width");
+/** Each panel card's own width in the look (`panel-card-width.md`). */
+export const PANEL_CARD_WIDTH = contractChange("panel-card-width");
 /** A built-in color theme over Dark or Light in the look (`color-theme.md`). */
 export const COLOR_THEME = contractChange("color-theme");
 /** The person's own color themes in the look (`own-color-themes.md`). */

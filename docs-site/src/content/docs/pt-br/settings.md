@@ -1,5 +1,5 @@
 ---
-source: 54ae1d8401155abd
+source: 18b7bdc50f01b14e
 title: Ajustes
 description: O que cada seção dos Ajustes contém, com Geral e Aparência explicadas aqui e um link para as demais.
 ---
@@ -67,6 +67,7 @@ No computador em que seu imediato vive, eles ficam em **Sites com login** em **S
   A largura é uma parte do espaço entre os painéis laterais, então cresce e encolhe com a janela, e um cartão com uma tabela larga ou uma imagem grande continua abrindo largo o bastante.
   Clique duas vezes em uma borda, ou pressione Enter nela, para voltar ao tamanho que você tinha escolhido antes.
   Com **Maximizado**, arrastar redimensiona só aquele cartão.
+  O cartão de um painel, como o quadro de tarefas, é a exceção: ele mantém uma largura própria, até todo o espaço entre os painéis laterais, e um clique duplo ou Enter na borda dele volta à largura que o painel pede.
 - **Manter os cartões maximizados** mantém todos os cartões maximizados depois que você maximiza um, até você restaurar um.
 - **Nomes dos modelos da tripulação** mostra os nomes dos modelos enquanto seus tripulantes usam só uma órbita.
 - **Agrupar a animação da tripulação por projeto** reúne os tripulantes de cada projeto na animação da tripulação, seja qual for o computador que os executa.

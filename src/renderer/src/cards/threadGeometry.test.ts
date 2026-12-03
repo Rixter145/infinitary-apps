@@ -553,3 +553,70 @@ describe("the captain's saved dragged card size", () => {
     expect(placed(1440, {}, { drag: { share: 0.5, whole: true, saves: 0.87 } }).card).toBe(704);
   });
 });
+
+// The ask to make a board bigger or smaller, by its approved plan: a panel's
+// card keeps its own dragged width, from 480px up to the room between the side
+// panels, apart from the size other cards open at.
+describe("a panel card's own dragged width", () => {
+  // The Tasks panel's board, whose card asks the wide width: its stack entry
+  // names none (`stack.ts`), so it yields to the side panels down to 560px.
+  const board: Parameters<typeof sizedCard>[0] = { panelCard: { panel: "now", view: "board" } };
+  // At 1920 the side panels leave 1920 - 768 - 32 = 1120.
+  const placed = (
+    widths: Record<string, number>,
+    entry: Parameters<typeof sizedCard>[0] = board,
+    window = 1920,
+    facts: Partial<Parameters<typeof sizedCard>[1]> = {},
+  ) =>
+    cardPlacement(
+      window,
+      BOTH(window),
+      sizedCard(entry, {
+        windowWidth: window,
+        railsWidth: BOTH(window),
+        defaultCardSize: "usual",
+        panelCardWidths: widths,
+        ...facts,
+      }),
+    );
+
+  it.each([
+    { share: 1, card: 1120 },
+    { share: 0.625, card: 700 },
+    { share: 0.2, card: 480 },
+  ])("opens a share of $share of the room as $card px", ({ share, card }) => {
+    expect(placed({ "now/board": share })).toEqual({ folded: false, card });
+  });
+
+  it("follows the window as it changes", () => {
+    // At 1440 the side panels leave 808.
+    expect(placed({ "now/board": 0.625 }, board, 1440)).toEqual({ folded: false, card: 505 });
+  });
+
+  it("leaves the size other cards open at to them, and takes none of it", () => {
+    const facts = { customCardWidth: { share: 0.5, on: true } };
+    // With no width of its own the board opens as wide as its panel asks.
+    expect(placed({}, board, 1920, facts).card).toBe(800);
+    expect(placed({ "now/board": 1 }, board, 1920, facts).card).toBe(1120);
+    // Another card takes none of the board's width; another panel's view
+    // takes neither it nor the saved size, and opens as it would with none.
+    expect(placed({ "now/board": 1 }, {}, 1920, facts).card).toBe(560);
+    const other = { panelCard: { panel: "notes", view: "board" } };
+    expect(placed({ "now/board": 1 }, other, 1920, facts).card).toBe(800);
+  });
+
+  it("draws a live drag past the widest named size, over the saved width", () => {
+    const drag = draggedShare(1100, 1920, BOTH(1920), false);
+    expect(placed({ "now/board": 0.5 }, board, 1920, { drag }).card).toBe(1100);
+  });
+
+  it("drags across the window where it folded the panels, and reopens within them", () => {
+    // At 1150 the panels leave 518, so the wide board folds them.
+    expect(placed({}, board, 1150)).toEqual({ folded: true, card: 800 });
+    const drag = draggedShare(1000, 1150, BOTH(1150), true);
+    expect(placed({}, board, 1150, { drag })).toEqual({ folded: true, card: 1000 });
+    // What that drag saves is all of the room between the panels.
+    expect(drag).toMatchObject({ saves: 1 });
+    expect(placed({ "now/board": 1 }, board, 1150)).toEqual({ folded: false, card: 518 });
+  });
+});

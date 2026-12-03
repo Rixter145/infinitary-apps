@@ -1,5 +1,5 @@
 ---
-source: 54ae1d8401155abd
+source: 18b7bdc50f01b14e
 title: Réglages
 description: Ce que contient chaque section des Réglages, avec Général et Apparence expliqués ici et un lien pour le reste.
 ---
@@ -67,6 +67,7 @@ Sur l’ordinateur où vit votre second, ils se trouvent sous **Sites connectés
   La largeur est une part de la place entre les panneaux latéraux, elle grandit et rétrécit donc avec la fenêtre, et une carte avec un large tableau ou une grande image s’ouvre toujours assez large.
   Double-cliquez sur un bord, ou appuyez sur Enter dessus, pour revenir à la taille choisie auparavant.
   Avec **Agrandie**, un glissement ne redimensionne que cette carte.
+  La carte d’un panneau, comme le tableau des tâches, fait exception : elle garde sa propre largeur, jusqu’à toute la place entre les panneaux latéraux, et un double-clic ou Entrée sur son bord revient à la largeur que demande son panneau.
 - **Garder les cartes agrandies** garde chaque carte agrandie après que vous en avez agrandi une, jusqu’à ce que vous en restauriez une.
 - **Noms des modèles de l’équipage** affiche le nom des modèles tant que vos équipiers n’utilisent qu’une seule orbite.
 - **Grouper l’animation de l’équipage par projet** réunit les équipiers de chaque projet dans l’animation de l’équipage, quel que soit l’ordinateur qui les exécute.
