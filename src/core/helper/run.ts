@@ -68,7 +68,7 @@ import type { FreeBytes } from "../homeMove/space";
 import type { HostChildSpawner, HostKeychain } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
-import { CrewCap, CrewCapFile, type CrewPresence } from "../placed/crewCap";
+import { CrewCap, CrewCapFile, type CrewPresence, FollowedShare } from "../placed/crewCap";
 import type { DiskDiscovery } from "../placed/diskVolumes";
 import { LoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
@@ -421,12 +421,14 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   });
   const crewCapSetting = new CrewCapFile(join(dataDir, "load", "crew-cap.json"));
   const crewPresence = hostPlatform() === "win32" ? options.crewPresence?.() : undefined;
+  const followed = new FollowedShare();
   if (crewPresence) {
     crewCap = new CrewCap({
       job: windowsCrewJob,
       presence: crewPresence,
       processors: cpus().length,
       setting: () => crewCapSetting.get(),
+      hold: (own) => followed.hold(own),
       changed: () => loadLine.reconsider(),
     });
     crewCap.start();
@@ -1089,9 +1091,14 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (channel === LOAD_ORDER) {
         const [request] = loadOrders[LOAD_ORDER].request.parse(args);
         loadOverrides = new Set(request.overrides);
-        if (request.cap && crewCapSetting.set(request.cap)) crewCap?.read();
+        const changed = request.cap ? crewCapSetting.set(request.cap) : false;
+        if (request.follow) followed.set(request.follow.share);
+        if (changed || request.follow) crewCap?.read();
         loadLine.reconsider();
-        return loadLine.snapshot();
+        return {
+          ...loadLine.snapshot(),
+          ...(request.follow && crewCap ? { crewUsed: crewCap.used() } : {}),
+        };
       }
       if (channel === LEFT_BEHIND_ORDER) {
         leftBehindOrders[LEFT_BEHIND_ORDER].request.parse(args);

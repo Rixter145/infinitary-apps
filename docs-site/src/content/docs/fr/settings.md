@@ -1,5 +1,5 @@
 ---
-source: 1ce2bb3fe85339ec
+source: fcd6d4b85daac86c
 title: Réglages
 description: Ce que contient chaque section des Réglages, avec Général, Apparence et la limite de processeurs sous Appareils expliqués ici et un lien pour le reste.
 ---
@@ -125,6 +125,7 @@ La ligne d’un PC Windows propose **Limiter le travail de l’équipage pendant
 Ce réglage est activé dès le départ, à 50 pour cent, et chaque PC Windows a le sien.
 Utiliser le PC, c’est avoir appuyé sur une touche ou bougé la souris dans les 2 dernières minutes, avec le PC déverrouillé et l’écran allumé.
 Verrouillez-le, laissez son écran s’éteindre ou ne le touchez pas pendant 2 minutes, et la limite est levée ; elle revient dès que vous appuyez sur une touche ou bougez la souris.
+Un autre utilisateur de cet ordinateur suit lui aussi votre usage : pendant que vous l’utilisez, les équipages des deux utilisateurs restent ensemble dans la part indiquée sur la ligne de cet ordinateur.
 Les programmes de votre équipage s’y exécutent avec une priorité inférieure à la normale, que la limite soit activée ou non.
 La recherche de commandes propose **Limiter le travail de l’équipage pendant qu’un PC est utilisé**, qui vous mène à l’interrupteur, et vous pouvez demander à votre second de le régler.
 

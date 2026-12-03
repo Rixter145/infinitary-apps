@@ -1,5 +1,5 @@
 ---
-source: 1ce2bb3fe85339ec
+source: fcd6d4b85daac86c
 title: Configuración
 description: Lo que contiene cada sección de Configuración, con General, Apariencia y el límite de procesadores de Dispositivos explicados aquí y un enlace para el resto.
 ---
@@ -125,6 +125,7 @@ La fila de una PC con Windows tiene **Limitar el trabajo de la tripulación mien
 Está activado desde el principio, con 50 por ciento, y cada PC con Windows tiene el suyo.
 Usar la PC significa pulsar una tecla o mover el ratón en los últimos 2 minutos, con la PC desbloqueada y la pantalla encendida.
 Bloquéala, deja que se apague la pantalla o no la toques durante 2 minutos y el límite se quita; vuelve en cuanto pulsas una tecla o mueves el ratón.
+Otro usuario de esta computadora también sigue el uso que haces de ella: mientras la usas, las tripulaciones de ambos usuarios se quedan juntas dentro de la parte indicada en la fila de esta computadora.
 Los programas de tu tripulación se ejecutan ahí con prioridad inferior a la normal, esté el límite activado o no.
 La búsqueda de comandos tiene **Limitar el trabajo de la tripulación mientras se usa un PC**, que te lleva al interruptor, y puedes pedirle a tu primer oficial que lo ajuste.
 

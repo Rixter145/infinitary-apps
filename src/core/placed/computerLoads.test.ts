@@ -28,7 +28,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function fixture(cap?: (computerId: string) => CrewCapSetting | undefined) {
+function fixture(
+  cap?: (computerId: string) => CrewCapSetting | undefined,
+  sharing?: Pick<ConstructorParameters<typeof ComputerLoads>[0], "follow" | "followed">,
+) {
   let now = 0;
   let reachable = true;
   let version: WorkDeviceVersion = {
@@ -46,6 +49,7 @@ function fixture(cap?: (computerId: string) => CrewCapSetting | undefined) {
     local: { snapshot: localReads, taskIds, reconsider: () => {} },
     overrides: () => ["captain-approved"],
     ...(cap ? { cap } : {}),
+    ...sharing,
     work: {
       ask,
       inReach: () => reachable,
@@ -142,6 +146,19 @@ describe("a computer's declared runs at the home", () => {
       ["desk-pc", LOAD_ORDER, [{ overrides: ["captain-approved"], cap: { on: true, share: 25 } }]],
       ["mini", LOAD_ORDER, [{ overrides: ["captain-approved"] }]],
     ]);
+  });
+
+  // The captain's choice on the review of that limit: another user on this PC is sent the share.
+  it("sends another user on this PC its share with the order, and hands back what it uses", async () => {
+    const followed = vi.fn();
+    const f = fixture(undefined, { follow: () => ({ share: 25 }), followed });
+    f.ask.mockResolvedValueOnce({ ...snapshot, crewUsed: 3.5 });
+    await f.reader.refresh("mini");
+    expect(f.ask).toHaveBeenCalledExactlyOnceWith("mini", LOAD_ORDER, [
+      { overrides: ["captain-approved"], follow: { share: 25 } },
+    ]);
+    expect(followed).toHaveBeenCalledExactlyOnceWith("mini", 25, { ...snapshot, crewUsed: 3.5 });
+    expect(f.reader.read("mini")).toEqual({ status: "fresh", ...snapshot });
   });
 
   it("does not grant a load command to an older-major computer even when it lists the retired name (INF-1109)", async () => {

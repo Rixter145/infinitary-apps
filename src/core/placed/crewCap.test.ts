@@ -4,7 +4,7 @@ import type { Idle, Presence } from "@shared/channels/shell";
 import { type CrewCapSetting, DEFAULT_CREW_CAP } from "@shared/crewCap";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { CrewCap, CrewCapFile, usingComputer } from "./crewCap";
+import { CrewCap, CrewCapFile, FollowedShare, usingComputer } from "./crewCap";
 
 /**
  * The approved lag plan's processor limit: crew work is capped at the chosen
@@ -173,5 +173,32 @@ describe("a work computer's saved setting", () => {
     expect(JSON.parse(readFileSync(file, "utf8"))).toEqual({ on: false, share: 75 });
     writeFileSync(file, '{"on":true,"share":400}');
     expect(new CrewCapFile(file).get()).toEqual({ on: true, share: 50 });
+  });
+});
+
+/**
+ * The captain's choice on the review of this change: another user's helper on
+ * the same PC follows the home's reading, and says what it does once that
+ * reading stops arriving.
+ */
+describe("a share the home sends another user on the same PC", () => {
+  it("holds the tighter share and lapses 10 seconds after it was last sent", () => {
+    let now = 0;
+    const followed = new FollowedShare(() => now);
+    // This user's own session reads away: the home's share alone holds.
+    followed.set(25);
+    expect(followed.hold(null)).toBe(25);
+    // Someone is at this session too: the tighter of the two.
+    expect(followed.hold(12.5)).toBe(12.5);
+    expect(followed.hold(50)).toBe(25);
+    now = 9_999;
+    expect(followed.hold(null)).toBe(25);
+    now = 10_000;
+    expect(followed.hold(null)).toBeNull();
+    expect(followed.hold(50)).toBe(50);
+    // The home reads the person as gone: the share ends at once.
+    followed.set(25);
+    followed.set(null);
+    expect(followed.hold(null)).toBeNull();
   });
 });

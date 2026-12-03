@@ -1,5 +1,5 @@
 ---
-source: 1ce2bb3fe85339ec
+source: fcd6d4b85daac86c
 title: Ajustes
 description: O que cada seção dos Ajustes contém, com Geral, Aparência e o limite de processadores em Dispositivos explicados aqui e um link para as demais.
 ---
@@ -125,6 +125,7 @@ A linha de um PC com Windows tem **Limitar o trabalho da tripulação enquanto e
 Essa chave começa ligada, em 50 por cento, e cada PC com Windows tem a sua.
 Usar o PC significa uma tecla ou um movimento do mouse nos últimos 2 minutos, com o PC desbloqueado e a tela ligada.
 Bloqueie-o, deixe a tela desligar ou fique 2 minutos sem tocar nele, e o limite sai; ele volta assim que você pressiona uma tecla ou move o mouse.
+Outro usuário deste computador também acompanha o seu uso: enquanto você o usa, as tripulações dos dois usuários ficam juntas dentro da parte indicada na linha deste computador.
 Os programas da sua tripulação rodam ali com prioridade abaixo do normal, com o limite ligado ou desligado.
 A busca de comandos tem **Limitar o trabalho da tripulação enquanto um PC está em uso**, que leva você até a chave, e você pode pedir ao seu imediato que a ajuste.
 

@@ -215,6 +215,16 @@ Where Windows refuses to make the crew job, the app does not try again until it 
 A program Windows refuses keeps its own group and runs outside the cap: one started by a program the app did not start detached, such as a server the Claude client runs for itself.
 A computer running work with no window cannot hear its screen turn off, so there the lock and the 2 minutes without input clear the cap.
 Quitting the app clears the cap on programs that outlive it; a crash leaves it on them until they end.
+A restarted app cannot cap those runs again: they stay in the earlier crew job, below normal priority, and the load line's room leaves out what they use.
+
+Another user on the same PC runs work in a Windows session of its own, which never sees this person's input and cannot be in the same job.
+So while the person uses the PC, the first mate's computer sends that user's computer the share its crew may take, with the load order, every second.
+The share ends at once when the first mate's computer reads the person as gone, and unless sent again it lapses after 10 seconds.
+That user's computer still reads its own session as well, which caps it while someone is at that session, and the tighter share holds.
+While both rows are on, the two crews stay together within the share on the first mate's computer's row, and the other user's crew never takes more than its own row's share.
+Crews with work (a declared run, or programs using processor time) divide that share evenly, and an idle one keeps an eighth of it to start work in.
+A crew's part moves within a few seconds of its work starting or ending, and the first mate's computer takes a part back only once the other has given it up or has gone out of reach.
+With the limit off on the first mate's computer, the other user's crew is held to its own row's share while the person uses the PC.
 
 ## The journal
 

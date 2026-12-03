@@ -242,6 +242,8 @@ export async function startHomeDevices(options: {
     changed: () => tasks.invalidatePresentation(),
     overrides: (computerId) => tasks.passingOverridesForComputer(computerId, "load-line"),
     cap: (computerId) => crewCaps?.orderFor(computerId),
+    follow: (computerId) => crewCaps?.followFor(computerId),
+    followed: (computerId, sent, answer) => crewCaps?.followed(computerId, sent, answer),
   });
   // Made once the supervisor holds the stack (`attachCrew`).
   let computers: Computers | undefined;
@@ -327,6 +329,8 @@ export async function startHomeDevices(options: {
     windowsHere: hostPlatform() === "win32",
     presence: hostPlatform() === "win32" ? host.crewPresence?.() : undefined,
     devices: () => devices.list(),
+    inReach: (deviceId) => workDevices.inReach(deviceId),
+    runs: () => loadLine.taskIds().length,
     capped: () => loadLine.reconsider(),
     send: (deviceId) => void computerLoads.refresh(deviceId),
     changed: (rows) => emit("inf:devices:crew-cap-changed", rows),

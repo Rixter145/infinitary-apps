@@ -141520,6 +141520,26 @@
                     "on",
                     "share"
                   ]
+                },
+                "follow": {
+                  "type": "object",
+                  "properties": {
+                    "share": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 100
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "share"
+                  ]
                 }
               },
               "required": [
@@ -141619,6 +141639,10 @@
                   "ahead"
                 ]
               }
+            },
+            "crewUsed": {
+              "type": "number",
+              "minimum": 0
             }
           },
           "required": [

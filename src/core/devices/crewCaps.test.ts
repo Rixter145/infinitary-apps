@@ -15,13 +15,25 @@ const devices = [
   { id: "tower", system: "linux" as const },
 ];
 
+/** The same PC with another user's helper on it, beside a PC elsewhere. */
+const shared = [
+  { id: "other-user", system: "windows" as const, onThisMac: true },
+  { id: "desk-pc", system: "windows" as const },
+];
+
 const made: CrewCaps[] = [];
 afterEach(() => {
   for (const caps of made.splice(0)) caps.dispose();
 });
 
-function fixture(windowsHere: boolean, database = openInMemoryDatabase()) {
+function fixture(
+  windowsHere: boolean,
+  database = openInMemoryDatabase(),
+  list: readonly { id: string; system: "windows" | "macos" | "linux" }[] = devices,
+) {
   const send = vi.fn();
+  const input = { seconds: 1 };
+  const reading: { now?: () => void } = {};
   const changed = vi.fn();
   const held: (number | null)[] = [];
   const caps = new CrewCaps({
@@ -29,10 +41,16 @@ function fixture(windowsHere: boolean, database = openInMemoryDatabase()) {
     windowsHere,
     presence: {
       presence: () => ({ away: false, watched: true }),
-      idle: () => ({ seconds: 1 }),
-      listen: () => () => {},
+      idle: () => input,
+      listen: (read) => {
+        reading.now = () => read({ away: false, watched: true });
+        return () => {};
+      },
     },
-    devices: () => devices,
+    devices: () => list,
+    inReach: () => true,
+    runs: () => 1,
+    processors: 24,
     capped: () => {},
     send,
     changed,
@@ -45,7 +63,7 @@ function fixture(windowsHere: boolean, database = openInMemoryDatabase()) {
     },
   });
   made.push(caps);
-  return { caps, database, send, changed, held };
+  return { caps, database, send, changed, held, input, read: () => reading.now?.() };
 }
 
 describe("the home's processor limits", () => {
@@ -87,5 +105,57 @@ describe("the home's processor limits", () => {
     expect(f.changed).toHaveBeenLastCalledWith(saved);
     // A restart reads the same database.
     expect(fixture(true, f.database).caps.rows()).toEqual(saved);
+  });
+});
+
+/**
+ * The captain's choice on the review of this change: another user's limit on
+ * the same PC follows this PC's input, and both users' crews together stay
+ * within the share.
+ */
+describe("another user's crew on the same PC", () => {
+  it("holds its part of this PC's share while the person uses it, and none once they are gone", () => {
+    const f = fixture(true, openInMemoryDatabase(), shared);
+    // 24 processors at half, with work here only: the idle crew keeps an eighth of the 50.
+    expect(f.caps.followFor("other-user")).toEqual({ share: 6.25 });
+    expect(f.caps.followFor("desk-pc")).toBeUndefined();
+    expect(f.send).toHaveBeenLastCalledWith("other-user");
+    expect(f.held).toEqual([43.75]);
+    // Its programs start using 2 processors: the two working crews halve the share.
+    f.caps.followed("other-user", 6.25, { runs: [], crewUsed: 2 });
+    f.read();
+    expect(f.caps.followFor("other-user")).toEqual({ share: 25 });
+    expect(f.held.at(-1)).toBe(25);
+    // They end: this PC takes the part back only once the other crew has given it up.
+    f.caps.followed("other-user", 25, { runs: [], crewUsed: 0 });
+    f.read();
+    expect(f.caps.followFor("other-user")).toEqual({ share: 6.25 });
+    expect(f.held.at(-1)).toBe(25);
+    f.caps.followed("other-user", 6.25, { runs: [], crewUsed: 0 });
+    f.read();
+    expect(f.held.at(-1)).toBe(43.75);
+    // 2 minutes without input.
+    f.input.seconds = 120;
+    f.send.mockClear();
+    f.read();
+    expect(f.caps.followFor("other-user")).toEqual({ share: null });
+    expect(f.send).toHaveBeenCalledExactlyOnceWith("other-user");
+    expect(f.held.at(-1)).toBeNull();
+  });
+
+  it("keeps no part for a helper that answers it cannot hold one", () => {
+    const f = fixture(true, openInMemoryDatabase(), shared);
+    f.caps.followed("other-user", 6.25, { runs: [] });
+    f.read();
+    expect(f.held.at(-1)).toBe(50);
+    expect(f.caps.followFor("other-user")).toEqual({ share: null });
+  });
+
+  it("holds it to its own row's share while this PC's limit is off", () => {
+    const f = fixture(true, openInMemoryDatabase(), shared);
+    f.caps.set({ deviceId: "other-user", on: true, share: 25 });
+    f.caps.set({ deviceId: null, on: false, share: 50 });
+    expect(f.caps.followFor("other-user")).toEqual({ share: 25 });
+    expect(f.held.at(-1)).toBeNull();
   });
 });

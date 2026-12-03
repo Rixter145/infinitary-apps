@@ -15,6 +15,12 @@ export const CREW_CAP_IDLE_SECONDS = 120;
 const READ_EVERY_MS = 1_000;
 /** The span the crew's processor use is averaged over. */
 const USE_SPAN_MS = 3_000;
+/** A crew with no work keeps this part of a limit it shares, room for work it starts to show in. */
+const IDLE_PART = 1 / 8;
+/** Processors a crew's programs use before they count as work, where its idle part is not smaller. */
+const WORKING_PROCESSORS = 0.5;
+/** How long a share the home sent holds without being sent again. */
+const FOLLOWED_MS = 10_000;
 
 export type CrewPresence = {
   presence(): Presence;
@@ -31,6 +37,62 @@ export function usingComputer(presence: Presence, idle: Idle): boolean {
   return presence.watched && !presence.away && idle.seconds < CREW_CAP_IDLE_SECONDS;
 }
 
+/** The percent of all processors an idle crew keeps of a limit of `share` percent. */
+export function idleShare(share: number): number {
+  return share * IDLE_PART;
+}
+
+/** Whether a crew sharing a limit has work: a declared run, or programs using processor time. */
+export function crewWorking(
+  runs: number,
+  used: number,
+  share: number,
+  processors: number,
+): boolean {
+  // At most half the idle part, so a crew held to it on a small computer can still show work.
+  const idleProcessors = (idleShare(share) / 100) * processors;
+  return runs > 0 || used >= Math.min(WORKING_PROCESSORS, idleProcessors / 2);
+}
+
+/**
+ * The parts of one limit that other users' crews on this PC get, of `share`
+ * percent for them all. Crews with work divide it evenly after each idle one
+ * keeps a small part; with none working, all divide it evenly. No crew gets
+ * more than `most`, its own row's share. The home's crew has the rest.
+ */
+export function otherCrewShares(
+  share: number,
+  homeWorking: boolean,
+  others: readonly { working: boolean; most: number }[],
+): number[] {
+  const crews = others.length + 1;
+  const working = others.filter((other) => other.working).length + (homeWorking ? 1 : 0);
+  const idle = idleShare(share);
+  const even = working === 0 ? share / crews : (share - idle * (crews - working)) / working;
+  return others.map((other) => Math.min(other.most, working === 0 || other.working ? even : idle));
+}
+
+/**
+ * The share a home on this same PC last said this user's crew may take while
+ * its person uses the PC: another user's session never sees that input. It
+ * lapses unless sent again, so a home that quit leaves no limit behind.
+ */
+export class FollowedShare {
+  private sent: { share: number; until: number } | undefined;
+
+  constructor(private readonly now: () => number = () => performance.now()) {}
+
+  set(share: number | null): void {
+    this.sent = share === null ? undefined : { share, until: this.now() + FOLLOWED_MS };
+  }
+
+  /** The tighter of this user's own share and the home's, or whichever there is. */
+  hold(own: number | null): number | null {
+    if (!this.sent || this.now() >= this.sent.until) return own;
+    return own === null ? this.sent.share : Math.min(own, this.sent.share);
+  }
+}
+
 export type CrewCapJob = {
   cap(share: number | null): boolean;
   usedMs(): number | null;
@@ -41,6 +103,11 @@ export type CrewCapOptions = {
   presence: CrewPresence;
   processors: number;
   setting: () => CrewCapSetting;
+  /**
+   * The share to hold where another crew on this PC bears on it, from the share
+   * this computer's own setting and reading ask for.
+   */
+  hold?: (own: number | null, reading: { using: boolean; used: number }) => number | null;
   /** The cap went on, changed or cleared. */
   changed?: () => void;
   /** Milliseconds that only move forward. */
@@ -105,8 +172,9 @@ export class CrewCap {
   read(): void {
     const { job, presence, setting } = this.options;
     const wanted = setting();
-    const share =
-      wanted.on && usingComputer(presence.presence(), presence.idle()) ? wanted.share : null;
+    const using = usingComputer(presence.presence(), presence.idle());
+    const own = wanted.on && using ? wanted.share : null;
+    const share = this.options.hold ? this.options.hold(own, { using, used: this.used() }) : own;
     if (share !== null) this.sample();
     else this.samples = [];
     // A refusal leaves `share` as it was, so the next reading asks again.
@@ -131,11 +199,16 @@ export class CrewCap {
    */
   room(): number | undefined {
     if (this.share === null) return undefined;
+    return Math.max(0, (this.share / 100) * this.options.processors - this.used());
+  }
+
+  /** The processors the crew's programs used over the last few seconds of a cap; 0 where unread. */
+  used(): number {
     const first = this.samples[0];
     const last = this.samples.at(-1);
-    const used =
-      first && last && last.at > first.at ? (last.usedMs - first.usedMs) / (last.at - first.at) : 0;
-    return Math.max(0, (this.share / 100) * this.options.processors - used);
+    return first && last && last.at > first.at
+      ? (last.usedMs - first.usedMs) / (last.at - first.at)
+      : 0;
   }
 
   /** Stop watching and leave no cap on programs that outlive this one. */

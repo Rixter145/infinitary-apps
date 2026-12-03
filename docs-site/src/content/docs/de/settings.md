@@ -1,5 +1,5 @@
 ---
-source: 1ce2bb3fe85339ec
+source: fcd6d4b85daac86c
 title: Einstellungen
 description: Was jeder Bereich der Einstellungen enthält – Allgemein, Erscheinungsbild und die Prozessorgrenze unter Geräte hier erklärt, für den Rest ein Link.
 ---
@@ -125,6 +125,7 @@ In der Zeile eines Windows-PCs steht **Arbeit der Crew begrenzen, während diese
 Er ist von Anfang an eingeschaltet, mit 50 Prozent, und jeder Windows-PC hat seine eigene Einstellung.
 Den PC benutzen heißt: eine Taste oder Mausbewegung in den letzten 2 Minuten, während der PC entsperrt und sein Bildschirm an ist.
 Sperr ihn, lass seinen Bildschirm ausgehen oder lass ihn 2 Minuten in Ruhe, und die Grenze entfällt; sie kehrt zurück, sobald du eine Taste drückst oder die Maus bewegst.
+Ein anderer Benutzer auf diesem Computer richtet sich ebenfalls nach deiner Benutzung: Während du ihn benutzt, bleiben die Crews beider Benutzer zusammen innerhalb des Anteils in der Zeile dieses Computers.
 Die Programme deiner Crew laufen dort mit niedrigerer als normaler Priorität, ob die Grenze an oder aus ist.
 Die Befehlssuche hat **Arbeit der Crew begrenzen, während ein PC benutzt wird**, was dich zum Schalter bringt, und du kannst deinen ersten Offizier bitten, ihn einzustellen.
 

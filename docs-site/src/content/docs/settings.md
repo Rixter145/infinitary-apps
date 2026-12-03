@@ -124,6 +124,7 @@ A Windows PC's row has **Limit crew work while this PC is in use**, which holds 
 It is on from the start, at 50 percent, and each Windows PC keeps its own.
 Using the PC means a key or mouse move in the last 2 minutes, with the PC unlocked and its screen on.
 Lock it, let its screen turn off or leave it for 2 minutes and the limit lifts; it returns as soon as you press a key or move the mouse.
+Another user on this computer follows your use of it too: while you use it, both users' crews together stay within the share on this computer's row.
 Your crew's programs run below normal priority there whether the limit is on or off.
 Command search has **Limit crew work while a PC is in use**, which takes you to the switch, and you can ask your first mate to set it.
 
