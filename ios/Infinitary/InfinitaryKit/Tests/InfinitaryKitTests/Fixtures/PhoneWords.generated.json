@@ -1839,6 +1839,7 @@
   {"said":{"m":"panelChangeProjectRunsOn"},"words":"Which computer runs a project's tasks"},
   {"said":{"m":"panelChangeProjectSettings"},"words":"A project's settings"},
   {"said":{"m":"panelChangeProjectsFolder"},"words":"The projects folder"},
+  {"said":{"m":"panelChangeRailWidth"},"words":"A side rail's width"},
   {"said":{"m":"panelChangeRefreshUsage"},"words":"Refresh usage"},
   {"said":{"m":"panelChangeReleasePage"},"words":"Open a version's release page"},
   {"said":{"m":"panelChangeRunbook"},"words":"Which runbooks are on"},

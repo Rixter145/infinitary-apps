@@ -56096,6 +56096,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The projects folder`;
   }
+  function panelChangeRailWidth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض شريط جانبي`;
+      case "de":
+        return `Breite einer Leiste`;
+      case "es":
+        return `El ancho de una barra lateral`;
+      case "fr":
+        return `La largeur d’une colonne latérale`;
+      case "ja":
+        return `パネル列の幅`;
+      case "ko":
+        return `레일 너비`;
+      case "pt-BR":
+        return `A largura de uma barra lateral`;
+      case "zh-Hans":
+        return `侧栏宽度`;
+      case "zh-Hant":
+        return `側欄寬度`;
+      case "en-XA":
+        return `[Å šîðé ŕáîļ'š ŵîðţĥ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮A side rail's width‬`;
+    }
+    return `A side rail's width`;
+  }
   function panelChangeRefreshUsage() {
     switch (currentLanguage()) {
       case "ar":
@@ -132425,6 +132452,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeProjectRunsOn,
     panelChangeProjectSettings,
     panelChangeProjectsFolder,
+    panelChangeRailWidth,
     panelChangeRefreshUsage,
     panelChangeReleasePage,
     panelChangeRunbook,
@@ -136644,6 +136672,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeProjectRunsOn": [],
     "panelChangeProjectSettings": [],
     "panelChangeProjectsFolder": [],
+    "panelChangeRailWidth": [],
     "panelChangeRefreshUsage": [],
     "panelChangeReleasePage": [],
     "panelChangeRunbook": [],
