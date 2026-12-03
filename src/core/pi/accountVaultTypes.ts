@@ -21,6 +21,10 @@ export type AccountRecord = {
    * that can say: a different one later is a changed login (`onLoginChange`).
    */
   login?: string;
+  /** A Claude row's last seen login, as `claudeSignInKey` names it. */
+  signInKey?: string;
+  /** The name of its vault folder where that is not its id: an account that came back. */
+  storeId?: string;
   /** A Claude row's config folder: absolute when adopted, else relative to its vault folder. */
   configFolder?: string;
   /**

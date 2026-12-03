@@ -1,22 +1,9 @@
 import { randomBytes } from "node:crypto";
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  rmdirSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { chmodSync, existsSync, mkdirSync, rmdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import type { AccountView } from "@shared/accounts";
-import {
-  CUT_OFF_CLASSES,
-  type CutOff,
-  type CutOffClass,
-  isLapsedRefresh,
-} from "@shared/authFailure";
+import { type CutOff, type CutOffClass, isLapsedRefresh } from "@shared/authFailure";
 import { CLAUDE_ACCESS_ACCOUNT_LABEL, type ClaudeAccessSource } from "@shared/claudeAccess";
 import { isClientIssueReason } from "@shared/claudeClient";
 import {
@@ -64,6 +51,7 @@ import {
 } from "../accounts/credentialHealth";
 import { folderKey, folderOfRow, resolvedFolder } from "../claude/claudeFolder";
 import type { AppPaths } from "../paths";
+import { loadRegistry, type Registry, saveRegistry } from "./accountRegistry";
 import type {
   AccountCutOff,
   AccountRecord,
@@ -74,10 +62,16 @@ import {
   type ClaudeFolderChoice,
   ClaudeFolders,
   type FoundClaudeFolder,
-  readClaudeFoldersFile,
-  splitAddedClaudeAccounts,
-  writeClaudeFoldersFile,
 } from "./claudeFolderAccounts";
+import {
+  claudeSignInKey,
+  dropSignedOutClaude,
+  findSignedOutClaude,
+  forgetSignedOutChoice,
+  keepSignedOutClaude,
+  revivedClaudeRecord,
+  type SignedOutClaudeAccount,
+} from "./claudeSignedOut";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { MachineLogins } from "./machineLogins";
 import { ModelHoldBook } from "./modelHolds";
@@ -111,8 +105,6 @@ import { piReasoningCapabilities } from "./reasoning";
  * that needs its own first-party client is a registration, not a change here.
  */
 
-const REGISTRY_VERSION = 1;
-
 /**
  * How long a status read stays good. Long enough that a polling tab does not
  * respawn a client every tick, short enough that a store which lost its
@@ -126,13 +118,6 @@ export type {
   AccountVaultOptions,
   HoldSeen,
 } from "./accountVaultTypes";
-
-type Registry = {
-  version: number;
-  accounts: AccountRecord[];
-  /** Per-provider account pin: always wins selection while healthy. */
-  pins: Record<string, string>;
-};
 
 export type { AccountBinding, AccountStatus };
 
@@ -302,14 +287,16 @@ export class AccountVault {
   /**
    * Add an account: create its isolated store, then run the provider's own
    * harness login into it - the harness mints and stores the credential; we
-   * never see it. A failed or cancelled login leaves nothing behind.
+   * never see it. A failed or cancelled login leaves nothing behind. A Claude
+   * login that was removed here before comes back as that account, with its
+   * id and settings; `wasFirstMate` says it was the first mate's.
    */
   async add(
     providerId: string,
     type: "oauth" | "api_key",
     bridge: AuthInteractionBridge,
     options: { enterpriseHost?: string; claudeFolder?: ClaudeFolderChoice } = {},
-  ): Promise<AccountRecord> {
+  ): Promise<AccountRecord & { wasFirstMate?: boolean }> {
     if (!isOfferedProvider(providerId)) {
       throw new Error("This provider is not available to connect.");
     }
@@ -369,6 +356,12 @@ export class AccountVault {
         lastConnectedAt: Date.now(),
         ...(folder ? await folder.accept(this.lastHealth.get(id)) : {}),
       };
+      if (providerId === CLAUDE_PROVIDER_ID) {
+        const key = claudeSignInKey(this.lastHealth.get(id));
+        if (key) record.signInKey = key;
+        const kept = findSignedOutClaude(this.paths.accountsDir, key, this.registry.accounts);
+        if (kept) return this.revive(record, kept, owner);
+      }
       this.registry.accounts.push(record);
       this.saveRegistry();
       return { ...record };
@@ -399,6 +392,35 @@ export class AccountVault {
     } finally {
       releaseLogin?.();
     }
+  }
+
+  /**
+   * Saves a fresh sign-in as the removed account it is. The store stays where
+   * the login just filled it, since a client's folder cannot be relied on to
+   * survive a move.
+   */
+  private revive(
+    fresh: AccountRecord,
+    kept: SignedOutClaudeAccount,
+    backend: AccountBackend,
+  ): AccountRecord & { wasFirstMate?: boolean } {
+    const record = revivedClaudeRecord(fresh, kept);
+    backend.forget?.(fresh.id);
+    moveKey(this.lastHealth, fresh.id, record.id);
+    moveKey(this.lastStatus, fresh.id, record.id);
+    moveKey(this.healthReadAt, fresh.id, record.id);
+    moveKey(this.statusReadAt, fresh.id, record.id);
+    this.registry.accounts.push(record);
+    if (kept.pinned && record.crewMayUse !== false)
+      this.registry.pins[record.providerId] ??= record.id;
+    this.saveRegistry();
+    dropSignedOutClaude(this.paths.accountsDir, kept.key);
+    return { ...record, ...(kept.firstMate ? { wasFirstMate: true } : {}) };
+  }
+
+  /** The person chose the first mate's account: no removed one takes that back. */
+  forgetSignedOutFirstMate(): void {
+    forgetSignedOutChoice(this.paths.accountsDir, "firstMate");
   }
 
   /**
@@ -675,9 +697,13 @@ export class AccountVault {
    * then delete the store directory. Sibling accounts are untouchable by
    * construction - each lives in its own directory. Resolves with what the
    * logout did to a login the vendor's client keeps for the whole macOS user,
-   * when the backend says.
+   * when the backend says. A Claude account's id and settings are kept for the
+   * same login to take back (`add`); `firstMate` says it is the first mate's.
    */
-  async remove(accountId: string): Promise<LogoutOutcome | undefined> {
+  async remove(
+    accountId: string,
+    held: { firstMate?: boolean } = {},
+  ): Promise<LogoutOutcome | undefined> {
     const account = this.requireAccount(accountId);
     const backend = this.requireBackend(account.providerId);
     // A sign-in still running in the account's own folder would write a login
@@ -687,7 +713,7 @@ export class AccountVault {
       ? this.machineLogins.claim(account.providerId, folderKey(folder))
       : undefined;
     try {
-      return await this.removeAccount(account, backend);
+      return await this.removeAccount(account, backend, held);
     } finally {
       releaseFolder?.();
     }
@@ -696,11 +722,19 @@ export class AccountVault {
   private async removeAccount(
     account: AccountRecord,
     backend: AccountBackend,
+    held: { firstMate?: boolean },
   ): Promise<LogoutOutcome | undefined> {
     const accountId = account.id;
     const release = await this.options.holdSeat?.(accountId);
     let outcome: LogoutOutcome | undefined;
+    let signInKey: string | undefined;
     try {
+      // Read before the logout takes the name away; a login already gone
+      // leaves the one the account was last seen on.
+      if (account.providerId === CLAUDE_PROVIDER_ID)
+        signInKey =
+          claudeSignInKey(await backend.health(this.refFor(account)).catch(() => undefined)) ??
+          this.registry.accounts.find((entry) => entry.id === accountId)?.signInKey;
       outcome = await backend.logout(this.refFor(account));
     } catch {
       // Logout is best-effort; deletion is the guarantee.
@@ -715,9 +749,17 @@ export class AccountVault {
     this.statusReadAt.delete(accountId);
     this.lastHealth.delete(accountId);
     this.healthReadAt.delete(accountId);
-    this.removeStoreDir(account.providerId, accountId);
+    this.removeStoreDir(account.providerId, account.storeId ?? accountId);
+    const pinned = this.registry.pins[account.providerId] === accountId;
+    // The row as it stands now: a setting changed while the logout ran is kept.
+    const row = this.registry.accounts.find((entry) => entry.id === accountId);
+    if (signInKey && row)
+      keepSignedOutClaude(this.paths.accountsDir, signInKey, row, {
+        pinned,
+        firstMate: held.firstMate,
+      });
     this.registry.accounts = this.registry.accounts.filter((entry) => entry.id !== accountId);
-    if (this.registry.pins[account.providerId] === accountId) {
+    if (pinned) {
       delete this.registry.pins[account.providerId];
     }
     this.saveRegistry();
@@ -930,6 +972,15 @@ export class AccountVault {
     }
     const account = this.registry.accounts.find((entry) => entry.id === accountId);
     const current = access ? CLAUDE_ACCESS_ACCOUNT_LABEL : identity?.label;
+    const signInKey = claudeSignInKey({ access, identity });
+    if (
+      account?.providerId === CLAUDE_PROVIDER_ID &&
+      signInKey &&
+      account.signInKey !== signInKey
+    ) {
+      account.signInKey = signInKey;
+      this.saveRegistry();
+    }
     if (account?.providerId === CLAUDE_PROVIDER_ID && current && account.label !== current) {
       account.label = current;
       this.saveRegistry();
@@ -1489,6 +1540,7 @@ export class AccountVault {
       this.registry.pins[providerId] = accountId;
     }
     this.saveRegistry();
+    if (providerId === CLAUDE_PROVIDER_ID) forgetSignedOutChoice(this.paths.accountsDir, "pinned");
   }
 
   /** Selection bookkeeping: the round-robin cursor among unknown quota. */
@@ -1626,7 +1678,7 @@ export class AccountVault {
   }
 
   private refFor(account: AccountRecord): AccountRef {
-    const dir = this.storeDir(account.providerId, account.id);
+    const dir = this.storeDir(account.providerId, account.storeId ?? account.id);
     const folder = account.configFolder
       ? resolvedFolder(folderOfRow(dir, account.configFolder))
       : undefined;
@@ -1709,10 +1761,6 @@ export class AccountVault {
     return account;
   }
 
-  private registryPath(): string {
-    return join(this.paths.accountsDir, "registry.json");
-  }
-
   /**
    * Whether an account may be saved here: one is, or the registry file is
    * there but could not be read, so it is never read as having none.
@@ -1722,44 +1770,22 @@ export class AccountVault {
   }
 
   private loadRegistry(): Registry {
-    this.registryUnread = false;
-    const registry = this.readRegistryFile();
-    const { added, unread } = readClaudeFoldersFile(this.paths.accountsDir);
-    if (unread) this.registryUnread = true;
-    if (!added) return registry;
-    // The added accounts' own file is the one writer of their rows and pin.
-    registry.accounts.push(...added.accounts.map(withReadableCutOff));
-    if (added.pin) registry.pins[CLAUDE_PROVIDER_ID] = added.pin;
+    const { registry, unread } = loadRegistry(this.paths.accountsDir);
+    this.registryUnread = unread;
     return registry;
-  }
-
-  private readRegistryFile(): Registry {
-    try {
-      const raw = JSON.parse(readFileSync(this.registryPath(), "utf8")) as Partial<Registry>;
-      if (raw && typeof raw === "object" && Array.isArray(raw.accounts)) {
-        return {
-          version: REGISTRY_VERSION,
-          accounts: raw.accounts.map(withReadableCutOff),
-          pins: raw.pins && typeof raw.pins === "object" ? raw.pins : {},
-        };
-      }
-    } catch (error) {
-      // Missing or unreadable: start empty (never crash on leftovers), but
-      // note a file that is there, so it is never read as no accounts.
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") this.registryUnread = true;
-      return { version: REGISTRY_VERSION, accounts: [], pins: {} };
-    }
-    this.registryUnread = true;
-    return { version: REGISTRY_VERSION, accounts: [], pins: {} };
   }
 
   private saveRegistry(): void {
     this.registryUnread = false;
-    const { own, added } = splitAddedClaudeAccounts(this.registry);
-    writeFileSync(this.registryPath(), `${JSON.stringify(own, null, 2)}\n`, { mode: 0o600 });
-    chmodSync(this.registryPath(), 0o600);
-    writeClaudeFoldersFile(this.paths.accountsDir, added);
+    saveRegistry(this.paths.accountsDir, this.registry);
   }
+}
+
+function moveKey<V>(map: Map<string, V>, from: string, to: string): void {
+  const value = map.get(from);
+  map.delete(from);
+  if (value === undefined) map.delete(to);
+  else map.set(to, value);
 }
 
 /**
@@ -1769,28 +1795,3 @@ export class AccountVault {
  * a stricter one that stands.
  */
 const CUT_OFF_RANK: Record<CutOffClass, number> = { no_headroom: 0, signed_out: 1, refused: 2 };
-
-/**
- * A row as read from disk, its cut-off kept only in a shape this build
- * knows. A row from before the field has none, which is no cut-off.
- */
-function withReadableCutOff(account: AccountRecord): AccountRecord {
-  const { cutOff, ...rest } = account;
-  if (cutOff === undefined) return account;
-  const known =
-    cutOff !== null &&
-    typeof cutOff === "object" &&
-    CUT_OFF_CLASSES.includes(cutOff.class) &&
-    typeof cutOff.since === "number" &&
-    (cutOff.resetsAt === undefined || typeof cutOff.resetsAt === "number") &&
-    (cutOff.leftPercent === undefined || typeof cutOff.leftPercent === "number") &&
-    cutOff.stamp !== null &&
-    typeof cutOff.stamp === "object";
-  if (!known) return rest;
-  const stamp: CredentialStamp = {};
-  for (const part of ["login", "written", "client"] as const) {
-    const value = cutOff.stamp[part];
-    if (typeof value === "string") stamp[part] = value;
-  }
-  return { ...rest, cutOff: { ...cutOff, stamp } };
-}

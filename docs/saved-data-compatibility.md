@@ -21,6 +21,9 @@ A Claude account added beyond the default login is saved in `claude-folders.json
 The file holds each account's folder, written absolute for an adopted folder and relative to its vault folder for one Infinitary made, and its `crewMayUse` switch.
 An older build ignores the file and the accounts it names.
 
+A removed Claude account's id and settings are saved in `claude-signed-out.json` in the same folder, which holds no credential and which an older build ignores.
+An account that came back carries `storeId` on its row, the name of its vault folder; an older build looks for that folder under the account's id, so a folder Infinitary made reads as signed out there.
+
 ## Before services start
 
 `createServices` first calls `assertSavedDataCompatible` in `src/core/storage/db.ts`, before overflow initialization, shell probes, account vault warming, database writes, launch/crash counters, agents or derived views.

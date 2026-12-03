@@ -49,7 +49,9 @@ export function accountHandlers(services: CoreServices, emit: CoreEventSink): Ac
         await services.firstmate.disconnectAccount(accountId);
         await services.supervisor.sessions.disconnectAccount(accountId);
       }
-      await services.vault.remove(accountId);
+      // Read first: the seat may move off the account while it signs out.
+      const firstMate = services.settings.getFirstmateAccount() === accountId;
+      await services.vault.remove(accountId, { firstMate });
       services.servedModels.forget(accountId);
       if (custom && removed) {
         services.slots.forgetProvider(removed.providerId);

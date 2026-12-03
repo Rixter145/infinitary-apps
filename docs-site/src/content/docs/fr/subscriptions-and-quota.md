@@ -1,5 +1,5 @@
 ---
-source: c510680ed469c7c8
+source: 45e1c159cdb2ccfd
 title: Abonnements et allocation
 description: Comment ajouter vos abonnements d’IA, voir ce qui reste de l’allocation de votre forfait, et ce que fait votre équipage quand elle est épuisée.
 ---
@@ -82,6 +82,7 @@ Ses réglages viennent en premier, chacun avec un interrupteur qui montre s’il
   Un ✱ le signale.
 - **En pause** arrête tout travail sur ce compte tant que son interrupteur est activé.
 - **Déconnecter** retire le compte d’Infinitary.
+  Un compte Claude que vous ajoutez de nouveau avec la même adresse e-mail revient avec ses réglages précédents, et les projets limités à ce compte l’utilisent de nouveau.
 
 Quand vous avez au moins deux comptes du fournisseur qu’utilise votre second, les Réglages vous laissent choisir celui sur lequel votre second répond.
 Une étiquette **second** signale ce compte.

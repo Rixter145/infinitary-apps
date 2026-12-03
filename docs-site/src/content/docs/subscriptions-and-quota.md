@@ -81,6 +81,7 @@ Its settings come first, each with a switch that shows whether it is on; picking
   A ✱ marks it.
 - **Paused** stops all work on this account while its switch is on.
 - **Disconnect** removes the account from Infinitary.
+  A Claude account you add again with the same email comes back with its earlier settings, and projects limited to it use it again.
 
 When you have two or more accounts of the provider your first mate uses, Settings lets you pick which one your first mate answers on.
 A **firstmate** tag marks that account.

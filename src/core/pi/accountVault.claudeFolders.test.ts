@@ -25,9 +25,13 @@ function world({ offered = true } = {}) {
   mkdirSync(defaultFolder, { recursive: true });
   /** The email each folder's login reports; a folder with none is signed out. */
   const logins = new Map<string, string>();
-  let nextSignIn: { email: string } | "cancel" | { email: string; alsoChangeDefault: string } = {
-    email: "first@example.com",
-  };
+  /** The folders whose login is access set up for Claude Code, which names nobody. */
+  const onAccess = new Set<string>();
+  let nextSignIn:
+    | { email: string }
+    | { access: true }
+    | "cancel"
+    | { email: string; alsoChangeDefault: string } = { email: "first@example.com" };
   let held: Promise<void> = Promise.resolve();
   const folderOf = (ref: AccountRef) => ref.configDir ?? defaultFolder;
   const writeDefaultEmail = (email: string) =>
@@ -36,6 +40,8 @@ function world({ offered = true } = {}) {
       JSON.stringify({ oauthAccount: { emailAddress: email } }),
     );
   const health = async (ref: AccountRef): Promise<CredentialHealth> => {
+    if (onAccess.has(resolvedFolder(folderOf(ref))))
+      return { state: "healthy", authType: "oauth", access: "organization" };
     const email = logins.get(resolvedFolder(folderOf(ref)));
     return email
       ? { state: "healthy", authType: "oauth", identity: { label: email, plan: "Max" } }
@@ -48,7 +54,11 @@ function world({ offered = true } = {}) {
       await held;
       const step = nextSignIn;
       if (step === "cancel") throw new Error("The sign-in was cancelled.");
-      logins.set(resolvedFolder(folderOf(request)), step.email);
+      const folder = resolvedFolder(folderOf(request));
+      onAccess.delete(folder);
+      logins.delete(folder);
+      if ("access" in step) onAccess.add(folder);
+      else logins.set(folder, step.email);
       if ("alsoChangeDefault" in step) writeDefaultEmail(step.alsoChangeDefault);
       writeFileSync(join(folderOf(request), ".credentials.json"), "{}");
     },
@@ -62,15 +72,18 @@ function world({ offered = true } = {}) {
         : { via: "default-login", configDir: defaultFolder },
   };
   const paths = appPathsFor(scratchDir("infinitary-vault-"));
-  const vault = AccountVault.create(paths, {
-    backends: [backend],
-    claudeFolders: {
-      offered: () => offered,
-      home: () => home,
-      env: () => ({ HOME: home }),
-      defaultFolder: () => defaultFolder,
-    },
-  });
+  /** A vault over the same saved accounts, as the next start of the app opens it. */
+  const open = () =>
+    AccountVault.create(paths, {
+      backends: [backend],
+      claudeFolders: {
+        offered: () => offered,
+        home: () => home,
+        env: () => ({ HOME: home }),
+        defaultFolder: () => defaultFolder,
+      },
+    });
+  const vault = open();
   logins.set(resolvedFolder(defaultFolder), "first@example.com");
   writeDefaultEmail("first@example.com");
   return {
@@ -78,6 +91,7 @@ function world({ offered = true } = {}) {
     defaultFolder,
     paths,
     vault,
+    open,
     logins,
     /** Keeps the next sign-ins open until `until` resolves. */
     holdSignIn: (until: Promise<void>) => {
@@ -332,6 +346,147 @@ describe("removing an added account", () => {
     await w.vault.remove(second.id);
 
     expect(existsSync(folder)).toBe(false);
+  });
+});
+
+// The ask: signing a Claude account out and in again must not change its id,
+// since a project's account rule and the account's own settings go by that id.
+describe("signing a removed account in again", () => {
+  const adopt = (w: World, folder: string, vault = w.vault) =>
+    vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge, { claudeFolder: { adopt: folder } });
+  const make = (w: World) =>
+    w.vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge, { claudeFolder: { make: true } });
+
+  it("keeps the id, Crew may use, the prefer pin and Keep going on credits, across restarts", async () => {
+    const w = world();
+    await withFirstAccount(w);
+    const folder = w.ownFolder(".claude-work", "work@example.com");
+    const work = await adopt(w, folder);
+    w.vault.setCrewMayUse(work.id, true);
+    w.vault.setPin(CLAUDE_PROVIDER_ID, work.id);
+    w.vault.setKeepGoingOnCredits(work.id, true);
+    await w.vault.remove(work.id);
+    expect(w.vault.list(CLAUDE_PROVIDER_ID)).toHaveLength(1);
+
+    const restarted = w.open();
+    w.logins.set(resolvedFolder(folder), "Work@Example.com");
+    const back = await adopt(w, folder, restarted);
+
+    expect(back.id).toBe(work.id);
+    const again = w.open();
+    expect(again.list(CLAUDE_PROVIDER_ID).find((row) => row.id === work.id)).toMatchObject({
+      createdAt: work.createdAt,
+      keepGoingOnCredits: true,
+    });
+    expect(again.crewMayUse(work.id)).toBe(true);
+    expect(again.pinnedAccount(CLAUDE_PROVIDER_ID)).toBe(work.id);
+    expect(again.claudeConfigDirOf(work.id)).toBe(resolvedFolder(folder));
+  });
+
+  it("keeps the default login's id, turned off as it was left", async () => {
+    const w = world();
+    const first = await withFirstAccount(w);
+    w.vault.setEnabled(first.id, false);
+    w.vault.setCrewMayUse(first.id, false);
+    await w.vault.remove(first.id);
+
+    const back = await withFirstAccount(w);
+
+    expect(back).toMatchObject({ id: first.id, enabled: false, crewMayUse: false });
+    expect(w.vault.binding(first.id)).toMatchObject({ via: "default-login" });
+  });
+
+  it("keeps the id each time for a folder the app makes, and removes the folder each time", async () => {
+    const w = world();
+    await withFirstAccount(w);
+    w.signInNext({ email: "made@example.com" });
+    const made = await make(w);
+    await w.vault.remove(made.id);
+
+    for (let round = 0; round < 2; round += 1) {
+      const back = await make(w);
+      expect(back.id).toBe(made.id);
+      const folder = w.open().claudeConfigDirOf(made.id) as string;
+      expect(existsSync(join(folder, ".credentials.json"))).toBe(true);
+      await w.vault.remove(made.id);
+      expect(existsSync(folder)).toBe(false);
+    }
+    // The default login's own store is all that is left.
+    expect(readdirSync(join(w.paths.accountsDir, CLAUDE_PROVIDER_ID))).toHaveLength(1);
+  });
+
+  it("knows the account when its login was already gone at removal", async () => {
+    const w = world();
+    await withFirstAccount(w);
+    const folder = w.ownFolder(".claude-work", "work@example.com");
+    const work = await adopt(w, folder);
+    w.logins.delete(resolvedFolder(folder));
+    await w.vault.remove(work.id);
+
+    w.logins.set(resolvedFolder(folder), "work@example.com");
+    expect((await adopt(w, folder)).id).toBe(work.id);
+  });
+
+  it("gives a different email a new id, and keeps the removed one for its own email", async () => {
+    const w = world();
+    await withFirstAccount(w);
+    const folder = w.ownFolder(".claude-work", "work@example.com");
+    const work = await adopt(w, folder);
+    w.vault.setCrewMayUse(work.id, true);
+    await w.vault.remove(work.id);
+
+    const other = await adopt(w, w.ownFolder(".claude-other", "other@example.com"));
+    expect(other.id).not.toBe(work.id);
+    expect(other.crewMayUse).toBe(false);
+
+    expect((await adopt(w, folder)).id).toBe(work.id);
+  });
+
+  it("keeps access set up for Claude Code apart from every email", async () => {
+    const w = world();
+    w.signInNext({ access: true });
+    const access = await withFirstAccount(w);
+    await w.vault.remove(access.id);
+
+    w.signInNext({ email: "first@example.com" });
+    const person = await withFirstAccount(w);
+    expect(person.id).not.toBe(access.id);
+    await w.vault.remove(person.id);
+
+    w.signInNext({ access: true });
+    expect((await withFirstAccount(w)).id).toBe(access.id);
+  });
+
+  it("still knows the account after a sign-in that was cancelled", async () => {
+    const w = world();
+    const first = await withFirstAccount(w);
+    await w.vault.remove(first.id);
+    w.signInNext("cancel");
+    await expect(withFirstAccount(w)).rejects.toThrow("cancelled");
+
+    w.signInNext({ email: "first@example.com" });
+    expect((await withFirstAccount(w)).id).toBe(first.id);
+  });
+
+  it.each([
+    ["another account", true],
+    ["no account", false],
+  ])("leaves the prefer pin on %s when that was chosen since", async (_name, another) => {
+    const w = world();
+    await withFirstAccount(w);
+    const folder = w.ownFolder(".claude-work", "work@example.com");
+    const work = await adopt(w, folder);
+    const spare = await adopt(w, w.ownFolder(".claude-spare", "spare@example.com"));
+    w.vault.setCrewMayUse(work.id, true);
+    w.vault.setCrewMayUse(spare.id, true);
+    w.vault.setPin(CLAUDE_PROVIDER_ID, work.id);
+    await w.vault.remove(work.id);
+    const chosen = another ? spare.id : null;
+    w.vault.setPin(CLAUDE_PROVIDER_ID, chosen);
+
+    await adopt(w, folder);
+
+    expect(w.vault.pinnedAccount(CLAUDE_PROVIDER_ID)).toBe(chosen ?? undefined);
   });
 });
 

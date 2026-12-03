@@ -1260,6 +1260,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       const added = views.find((view) => view.id === record.id);
       if (!added) throw new Error("The account was not registered.");
       services.slots.reconcile();
+      // A login that comes back takes the first mate back, unless the first
+      // mate has since moved to another provider's model.
+      const model = services.settings.getFirstmateModel();
+      if (record.wasFirstMate && (!model || model.provider === record.providerId)) {
+        services.settings.setFirstmateAccount(record.id);
+        await services.firstmate.applyAccountSetting();
+      }
       // Its own catalog, in the background: nothing waits on it.
       void services.servedModels.refresh(record.id);
       // The gate may just have closed: the first time, that is the welcome.
@@ -1398,6 +1405,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         );
       }
       services.settings.setFirstmateAccount(accountId);
+      services.vault.forgetSignedOutFirstMate();
       // An explicit pin is a policy rebind: applied now if idle, else at the
       // next idle boundary.
       await services.firstmate.applyAccountSetting();

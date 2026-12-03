@@ -359,6 +359,13 @@ Adding never changes the default login: its email must read the same after the a
 A folder the person had is adopted, and removing the account only unbinds it; a folder Infinitary made lives in the account's vault folder and goes with the account.
 Added accounts persist in `claude-folders.json` beside `registry.json`, so an older build that rewrites `registry.json` does not drop them.
 
+A removed Claude account is the same account when its login returns, since a project's account rule and other saved choices name its id.
+Removal keeps the id, the creation time, whether it is paused, "Crew may use", "Keep going on credits", the "Prefer for crew work" pin and whether it was the first mate's account, in `claude-signed-out.json` (`claudeSignedOut.ts`).
+The login is recognised by its email in any case (`claudeSignInKey`), read just before the sign-out or else as the account was last seen; access set up for Claude Code names nobody and is one login of its own.
+The next add that signs in that login takes the kept id and settings (`AccountVault.revive`), whichever folder holds it, and its new vault folder keeps its own name (`storeId`).
+What was observed about the old sign-in, such as a cut-off or a model hold, is not kept.
+A pin or a first mate account the person picks after the removal stays, and the first mate takes the account back only while its model is still one of Claude's.
+
 Each Claude account carries `crewMayUse`, false for an added account until the person turns on "Crew may use" in its menu (`setCrewMayUse`); the default login keeps the old behavior.
 `accountRouter` and the first mate's flagship choice skip an account whose `crewMayUse` is false; a pick the person makes for the first mate by name still works.
 A task that moves to another account's folder carries its conversation.
