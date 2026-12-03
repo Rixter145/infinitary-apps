@@ -36,6 +36,7 @@ public enum PhoneContract {
     public static let takeBackMessage = "take-back-message"
     public static let ownThemesWorked = "own-themes-worked"
     public static let crewGrouping = "crew-grouping"
+    public static let crewActiveFirst = "crew-active-first"
     public static let automationSeveralTimes = "automation-several-times"
     public static let sentPictures = "sent-pictures"
     public static let sentFiles = "sent-files"
