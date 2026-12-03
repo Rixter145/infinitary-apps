@@ -252,11 +252,22 @@ html[data-rail-resizing] [data-rail] {
 /* A rail's inner edge (design skill Panel.prompt.md, "Rail width"): a
    zero-wide slot beside the rail, so an empty rail's element stays empty,
    with a --space-3 hit area over the rail's own padding. Its line shows only
-   under the pointer, held or focused. */
-[data-rail-edge-slot] {
+   under the pointer, held or focused. A slot takes no z-index: painted in
+   document order, it is over its rail and under a card from the stage that
+   follows it. */
+[data-rail-edge-slot="left"] {
   position: relative;
   flex: 0 0 0;
-  z-index: 1;
+}
+/* The right rail follows the stage, so its slot is placed at that rail's
+   edge from before the stage. */
+[data-rail-edge-slot="right"] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* physical: a rail stays where it is docked in a right-to-left language */
+  right: var(--rail-width-right);
+  width: 0;
 }
 [data-rail-edge] {
   position: absolute;

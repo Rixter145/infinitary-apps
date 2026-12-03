@@ -105,6 +105,7 @@ The edge is a full-height window splitter 8 px wide over the rail's inner side, 
 Dragging draws the width under the hand with no transition and saves it on release; travel under 3 px is a click.
 Tab reaches it, ← and → move it 16 px the way they point, Home and End go to the narrowest and widest, and Enter or a double click puts the default back.
 A rail that shows nothing has no edge, and neither does one a card or thread holds aside.
+A card reaching over a rail of collapsed headers lies over its edge: the card keeps those presses, and the edge takes the ones around it.
 Everything sized for a rail reads that rail's own width token (`--rail-width-left`, `--rail-width-right`): its panels, a panel's draft and a panel being made.
 
 **When a rail runs out of room.**

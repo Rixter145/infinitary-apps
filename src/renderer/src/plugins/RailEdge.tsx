@@ -74,7 +74,7 @@ export function RailEdge({ side }: { side: RailSide }) {
   };
 
   return (
-    <div data-rail-edge-slot="">
+    <div data-rail-edge-slot={side}>
       {/* biome-ignore lint/a11y/useSemanticElements: a focusable window splitter (WAI-ARIA separator with a value), which an <hr> cannot be */}
       <div
         role="separator"

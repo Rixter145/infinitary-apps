@@ -183,6 +183,9 @@ export function App() {
       >
         {home && <Rail side="left" panels={rails.left} theme={theme} />}
         {home && <RailEdge side="left" />}
+        {/* Both edges stand before the stage: a card reaching over a rail is
+            drawn over that rail's edge and keeps its presses. */}
+        {home && <RailEdge side="right" />}
         <div
           data-stage=""
           tabIndex={-1}
@@ -200,7 +203,6 @@ export function App() {
           {home && <HomeScreen />}
           {view === "settings" && <SettingsScreen />}
         </div>
-        {home && <RailEdge side="right" />}
         {home && <Rail side="right" panels={rails.right} theme={theme} />}
       </div>
       {/* The panels crewmates are building, out of sight (docs/personal-panels.md, "Built apart"). */}
