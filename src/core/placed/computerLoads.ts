@@ -123,7 +123,12 @@ export class ComputerLoads {
     return this.options.work.takesCurrentWork(computerId);
   }
 
-  /** Called by the existing two-second resource feed, not a second sampling loop. */
+  /**
+   * The resource feed calls this every two seconds while something reads it.
+   * `CrewCaps` also calls it each second for another user on this PC while a
+   * share is asked of it or not yet given up: the feed may have no reader, and
+   * a share lapses unless sent again.
+   */
   async refresh(computerId: string | null): Promise<void> {
     if (this.stopped) return;
     if (computerId === null) {

@@ -30,7 +30,11 @@ export type CrewCapsOptions = {
   runs: () => number;
   /** This computer's cap went on, changed or cleared. */
   capped: () => void;
-  /** A work computer's setting changed: send it there without waiting for the next reading. */
+  /**
+   * Send that computer its load order now: its setting changed, or it is another
+   * user on this PC with a share asked or not yet given up, resent each second
+   * because a share lapses unless sent again.
+   */
   send: (deviceId: string) => void;
   /** The settings changed, whole. */
   changed: (rows: CrewCapRow[]) => void;
