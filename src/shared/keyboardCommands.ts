@@ -471,6 +471,32 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandProjectFocusClearWords());
     },
   },
+  "rails.resize-left": {
+    get label() {
+      return m.commandRailsResizeLeft();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandRailsResizeWords());
+    },
+  },
+  "rails.resize-right": {
+    get label() {
+      return m.commandRailsResizeRight();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandRailsResizeWords());
+    },
+  },
   // ⇧⌘[ as a Mac reports it while ⌘ is down (`[` with Shift), and as the
   // shifted character other input reports (`{` with Shift).
   "cards.previous": {

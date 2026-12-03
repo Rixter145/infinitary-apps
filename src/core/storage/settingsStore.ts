@@ -50,6 +50,7 @@ import {
   panelArrangementSchema,
   panelCardWidthsSchema,
   personalPanelsSchema,
+  railWidthsSchema,
   themeSchema,
 } from "@shared/preferences";
 import {
@@ -534,33 +535,46 @@ export class SettingsStore {
 
   /**
    * The rails' layout: the `layout` row, with the arrangement and the last
-   * More pick from a row of their own (`panel-arrangement`), so an older
-   * build, which reads `layout` strictly, still parses it and keeps the
-   * collapse choices (docs/saved-data-compatibility.md).
+   * More pick from a row of their own (`panel-arrangement`) and the dragged
+   * rail widths from another (`rail-widths`), so an older build, which reads
+   * `layout` strictly, still parses it and keeps the collapse choices
+   * (docs/saved-data-compatibility.md).
    */
   getLayout(): Layout {
     const parsed = layoutSchema.safeParse(this.get("layout"));
     const {
       arrangement: _row,
       morePick: _pick,
+      railWidths: _widths,
       ...layout
     } = parsed.success ? parsed.data : DEFAULT_LAYOUT;
     const arranged = panelArrangementRowSchema.safeParse(this.get("panel-arrangement"));
-    if (!arranged.success) return layout;
+    const widths = railWidthsSchema.safeParse(this.get("rail-widths"));
     return {
       ...layout,
-      arrangement: arranged.data.arrangement,
-      ...(arranged.data.morePick ? { morePick: arranged.data.morePick } : {}),
+      ...(arranged.success
+        ? {
+            arrangement: arranged.data.arrangement,
+            ...(arranged.data.morePick ? { morePick: arranged.data.morePick } : {}),
+          }
+        : {}),
+      ...(widths.success ? { railWidths: widths.data } : {}),
     };
   }
 
   /**
    * Saves the layout. One without an arrangement keeps the saved
    * arrangement and More pick; one with an arrangement saves both as given.
+   * One without rail widths keeps the saved ones; empty ones remove them.
    */
   setLayout(layout: Layout): void {
-    const { arrangement, morePick, ...rest } = layout;
+    const { arrangement, morePick, railWidths, ...rest } = layout;
     this.set("layout", rest);
+    if (railWidths) {
+      if (Object.values(railWidths).some((share) => share !== undefined))
+        this.set("rail-widths", railWidths);
+      else this.remove("rail-widths");
+    }
     if (arrangement)
       this.set("panel-arrangement", { arrangement, ...(morePick ? { morePick } : {}) });
   }

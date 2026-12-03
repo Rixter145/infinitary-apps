@@ -336,7 +336,11 @@
 "accountsSavedResetUsedChecking" = "Used a saved reset on %1$@. Infinitary is checking its allowance again.";
 "accountsTaskMovedSpent" = "Task \"%2$@\" moved to %1$@ - its previous account ran out of allowance.";
 "accountsUseSavedResetsSignInFirst" = "Codex is not signed in to %1$@ yet, so Use saved resets on their own stays off. Turn it on from the account's row in Settings to sign Codex in.";
+"activityLeftRailWidthReset" = "left rail back to its default width";
+"activityLeftRailWidthSet" = "left rail set to %1$@%% of the window";
 "activityPanelLinesLabel" = "Activity lines";
+"activityRightRailWidthReset" = "right rail back to its default width";
+"activityRightRailWidthSet" = "right rail set to %1$@%% of the window";
 "attachCancelled" = "Cancelled %1$@";
 "automationEventsSkipped" = "Events skipped";
 "automationKeptPlanLater" = "Automation now files every idea's plan step for later, with no card - %1$@";
@@ -947,6 +951,9 @@
 "commandProjectFocusClearWords" = "filter, focus, project, clear";
 "commandProjectFocusOpen" = "Focus on a project";
 "commandProjectFocusOpenWords" = "filter, project, pill";
+"commandRailsResizeLeft" = "Resize the left rail";
+"commandRailsResizeRight" = "Resize the right rail";
+"commandRailsResizeWords" = "panel, width, wider, narrower, drag";
 "commandRegionsDown" = "Go to the part of the window below";
 "commandRegionsDownWords" = "pane, panel, down";
 "commandRegionsLeft" = "Go to the part of the window on the left";
@@ -2056,6 +2063,7 @@
 "panelChangeProjectRunsOn" = "Which computer runs a project's tasks";
 "panelChangeProjectSettings" = "A project's settings";
 "panelChangeProjectsFolder" = "The projects folder";
+"panelChangeRailWidth" = "A side rail's width";
 "panelChangeRefreshUsage" = "Refresh usage";
 "panelChangeReleasePage" = "Open a version's release page";
 "panelChangeRunbook" = "Which runbooks are on";
@@ -3015,6 +3023,7 @@
 "refuseShowAStartedTasksRecordFirst" = "Show a started task's record first";
 "refuseShowATaggableTasksRecordFirst" = "Show the record of a task whose project has tags first";
 "refuseTabIsOnComputer" = "%2$@ is on %1$@";
+"refuseThatRailIsNotShown" = "That rail is not on screen";
 "refuseThatTabIsAlreadyShown" = "That tab is already shown";
 "refuseThereIsNoOtherTabToGo" = "There is no other tab to go to";
 "refuseThereIsOnlyOneProject" = "There is only one project";

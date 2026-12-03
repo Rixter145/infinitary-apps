@@ -336,7 +336,11 @@
 "accountsSavedResetUsedChecking" = "استُخدمت إعادة تعيين محفوظة لـ %1$@. يعيد Infinitary التحقق من رصيده.";
 "accountsTaskMovedSpent" = "انتقلت المهمة «%2$@» إلى %1$@، فقد نفدت حصة حسابها السابق.";
 "accountsUseSavedResetsSignInFirst" = "لم يسجّل Codex الدخول إلى %1$@ بعد، لذا يبقى «استخدام إعادات التعيين المحفوظة تلقائيًا» متوقفًا. شغّله من صف الحساب في الإعدادات ليسجّل Codex الدخول.";
+"activityLeftRailWidthReset" = "عاد الشريط الأيسر إلى عرضه الافتراضي";
+"activityLeftRailWidthSet" = "ضُبط عرض الشريط الأيسر على %1$@%% من النافذة";
 "activityPanelLinesLabel" = "أسطر النشاط";
+"activityRightRailWidthReset" = "عاد الشريط الأيمن إلى عرضه الافتراضي";
+"activityRightRailWidthSet" = "ضُبط عرض الشريط الأيمن على %1$@%% من النافذة";
 "attachCancelled" = "أُلغي %1$@";
 "automationEventsSkipped" = "أحداث متخطاة";
 "automationKeptPlanLater" = "الأتمتة تُدرج الآن خطوة تخطيط كل فكرة لوقت لاحق، دون بطاقة - %1$@";
@@ -947,6 +951,9 @@
 "commandProjectFocusClearWords" = "تصفية, تركيز, مشروع, مسح";
 "commandProjectFocusOpen" = "التركيز على مشروع";
 "commandProjectFocusOpenWords" = "تصفية, مشروع, شارة";
+"commandRailsResizeLeft" = "تغيير عرض الشريط الأيسر";
+"commandRailsResizeRight" = "تغيير عرض الشريط الأيمن";
+"commandRailsResizeWords" = "لوحة، عرض، أوسع، أضيق، سحب";
 "commandRegionsDown" = "الانتقال إلى الجزء السفلي من النافذة";
 "commandRegionsDownWords" = "جزء, لوحة, أسفل";
 "commandRegionsLeft" = "الانتقال إلى الجزء الأيسر من النافذة";
@@ -2056,6 +2063,7 @@
 "panelChangeProjectRunsOn" = "الحاسوب الذي ينفّذ مهام مشروع";
 "panelChangeProjectSettings" = "إعدادات مشروع";
 "panelChangeProjectsFolder" = "مجلد المشاريع";
+"panelChangeRailWidth" = "عرض شريط جانبي";
 "panelChangeRefreshUsage" = "تحديث الاستخدام";
 "panelChangeReleasePage" = "فتح صفحة إصدار";
 "panelChangeRunbook" = "أدلة التشغيل المفعّلة";
@@ -3015,6 +3023,7 @@
 "refuseShowAStartedTasksRecordFirst" = "اعرض أولًا سجل مهمة بدأت";
 "refuseShowATaggableTasksRecordFirst" = "اعرض أولًا سجل مهمة لمشروعها وسوم";
 "refuseTabIsOnComputer" = "%2$@ على %1$@";
+"refuseThatRailIsNotShown" = "هذا الشريط ليس على الشاشة";
 "refuseThatTabIsAlreadyShown" = "علامة التبويب هذه معروضة بالفعل";
 "refuseThereIsNoOtherTabToGo" = "لا توجد علامة تبويب أخرى للانتقال إليها";
 "refuseThereIsOnlyOneProject" = "يوجد مشروع واحد فقط";

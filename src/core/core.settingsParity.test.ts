@@ -148,6 +148,50 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     });
   });
 
+  // The approved rail resizing plan: the first mate sets or resets a
+  // rail's width when asked, its panel reset takes the widths back as
+  // Settings' Reset to defaults does, and the captain's own drag is one line
+  // about that rail alone.
+  it("sets and resets a rail's width, and a panel reset takes both back", async () => {
+    const layout = () => core.dispatch("inf:settings:layout:get", []);
+    const was = await layout();
+    const left = await asked("rail-width", { rail: "left", share: 0.25 });
+    expect(await layout()).toEqual({ ...was, railWidths: { left: 0.25 } });
+    expect(left.lines).toEqual(["left rail set to 25% of the window"]);
+    await asked("rail-width", { rail: "right", share: 0.3 });
+    const back = await asked("rail-width", { rail: "left", reset: true });
+    expect(await layout()).toEqual({ ...was, railWidths: { right: 0.3 } });
+    expect(back.lines).toEqual(["left rail back to its default width"]);
+    const reset = await asked("panel", { reset: true });
+    expect((await layout()).railWidths).toBeUndefined();
+    expect(reset.lines).toContain("right rail back to its default width");
+
+    // A More pick is saved, and the captain then drags a rail: nothing was reset.
+    await asked("panel", { surface: "activity", pick: true });
+    const before = new Set(operations().map((task) => task.id));
+    const picked = await layout();
+    await core.dispatch("inf:settings:layout:set", [{ ...picked, railWidths: { right: 0.28 } }]);
+    expect(
+      operations()
+        .filter((task) => !before.has(task.id))
+        .map((task) => task.title),
+    ).toEqual(["right rail set to 28% of the window"]);
+    await asked("panel", { reset: true });
+
+    // The approved plan's range: no window draws a rail at half its width, so none is saved.
+    const unset = await layout();
+    const wide = await tool("app_change").run({
+      action: "rail-width",
+      value: { rail: "left", share: 0.5 },
+      evidence: "Please.",
+    });
+    expect(wide.text).toContain("share");
+    await expect(
+      core.dispatch("inf:settings:layout:set", [{ ...unset, railWidths: { left: 0.9 } }]),
+    ).rejects.toThrow();
+    expect(await layout()).toEqual(unset);
+  });
+
   it("switches Pause when you're away off and on, as its Settings switch does", async () => {
     const was = await appearance();
     const kept = await asked("ambient-away", { pause: false });

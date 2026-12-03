@@ -20,6 +20,8 @@ export const CREW_GROUPING = contractChange("crew-grouping");
 export const CARD_CUSTOM_WIDTH = contractChange("card-custom-width");
 /** Each panel card's own width in the look (`panel-card-width.md`). */
 export const PANEL_CARD_WIDTH = contractChange("panel-card-width");
+/** The dragged side rail widths in the layout (`rail-widths.md`). */
+export const RAIL_WIDTHS = contractChange("rail-widths");
 /** A built-in color theme over Dark or Light in the look (`color-theme.md`). */
 export const COLOR_THEME = contractChange("color-theme");
 /** The person's own color themes in the look (`own-color-themes.md`). */
@@ -244,7 +246,13 @@ export function threadLinesFor(
  */
 export function lookFor(channel: string, value: unknown, unread: readonly string[]): unknown {
   if (unread.length === 0 || !value || typeof value !== "object") return value;
-  if (channel === "inf:settings:appearance:get" || ADDRESS_CHANNELS.has(channel))
+  if (
+    channel === "inf:settings:appearance:get" ||
+    // The layout is read as strictly, as its dragged rail widths are (`rail-widths`).
+    channel === "inf:settings:layout:get" ||
+    channel === "inf:settings:layout:set" ||
+    ADDRESS_CHANNELS.has(channel)
+  )
     return without(value, unread);
   if (devicesRead(channel, unread)) {
     const fields = DEVICE_FIELDS.filter((field) => unread.includes(field));
@@ -259,7 +267,11 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
   }
   if (channel !== "inf:shell:preferences") return value;
   const look = value as Record<string, unknown>;
-  return { ...look, appearance: without(look.appearance, unread) };
+  return {
+    ...look,
+    appearance: without(look.appearance, unread),
+    ...(look.layout === undefined ? {} : { layout: without(look.layout, unread) }),
+  };
 }
 
 function panelsWithoutSettingsRead(value: object): unknown {
@@ -280,10 +292,10 @@ function devicesRead(channel: string, unread: readonly string[]): boolean {
   return channel.startsWith("inf:devices") && DEVICE_FIELDS.some((field) => unread.includes(field));
 }
 
-function without(appearance: unknown, unread: readonly string[]): unknown {
-  if (!appearance || typeof appearance !== "object") return appearance;
+function without(read: unknown, unread: readonly string[]): unknown {
+  if (!read || typeof read !== "object") return read;
   return Object.fromEntries(
-    Object.entries(appearance as Record<string, unknown>).filter(([key]) => !unread.includes(key)),
+    Object.entries(read as Record<string, unknown>).filter(([key]) => !unread.includes(key)),
   );
 }
 

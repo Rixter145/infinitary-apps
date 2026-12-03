@@ -336,7 +336,11 @@
 "accountsSavedResetUsedChecking" = "已使用 %1$@ 的一次已儲存的重設。Infinitary 正在重新檢查它的額度。";
 "accountsTaskMovedSpent" = "任務「%2$@」已轉到 %1$@，因為先前帳號的額度已用完。";
 "accountsUseSavedResetsSignInFirst" = "Codex 尚未登入 %1$@，因此「自動使用已儲存的重設」保持關閉。請在設定中該帳號那一列開啟它，讓 Codex 登入。";
+"activityLeftRailWidthReset" = "左側欄已恢復預設寬度";
+"activityLeftRailWidthSet" = "左側欄已設為視窗的 %1$@%%";
 "activityPanelLinesLabel" = "動態項目";
+"activityRightRailWidthReset" = "右側欄已恢復預設寬度";
+"activityRightRailWidthSet" = "右側欄已設為視窗的 %1$@%%";
 "attachCancelled" = "已取消 %1$@";
 "automationEventsSkipped" = "已略過的事件";
 "automationKeptPlanLater" = "自動化現在會把每個想法的規劃步驟留待以後，不出卡片 - %1$@";
@@ -947,6 +951,9 @@
 "commandProjectFocusClearWords" = "篩選, 聚焦, 專案, 清除";
 "commandProjectFocusOpen" = "聚焦在一個專案";
 "commandProjectFocusOpenWords" = "篩選, 專案, 標籤";
+"commandRailsResizeLeft" = "調整左側欄寬度";
+"commandRailsResizeRight" = "調整右側欄寬度";
+"commandRailsResizeWords" = "面板, 寬度, 加寬, 變窄, 拖曳";
 "commandRegionsDown" = "前往視窗下方的部分";
 "commandRegionsDownWords" = "窗格, 面板, 下";
 "commandRegionsLeft" = "前往視窗左側的部分";
@@ -2056,6 +2063,7 @@
 "panelChangeProjectRunsOn" = "執行專案任務的電腦";
 "panelChangeProjectSettings" = "專案的設定";
 "panelChangeProjectsFolder" = "專案資料夾";
+"panelChangeRailWidth" = "側欄寬度";
 "panelChangeRefreshUsage" = "重新整理用量";
 "panelChangeReleasePage" = "開啟版本的發行頁面";
 "panelChangeRunbook" = "啟用的作業手冊";
@@ -3015,6 +3023,7 @@
 "refuseShowAStartedTasksRecordFirst" = "請先顯示一項已開始任務的紀錄";
 "refuseShowATaggableTasksRecordFirst" = "請先顯示一項所在專案有標籤的任務的紀錄";
 "refuseTabIsOnComputer" = "%2$@ 在 %1$@ 上";
+"refuseThatRailIsNotShown" = "該側欄目前未顯示";
 "refuseThatTabIsAlreadyShown" = "那個分頁已經顯示";
 "refuseThereIsNoOtherTabToGo" = "沒有其他分頁可以前往";
 "refuseThereIsOnlyOneProject" = "只有一個專案";

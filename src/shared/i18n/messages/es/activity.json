@@ -1,3 +1,7 @@
 {
-  "activityPanelLinesLabel": "Líneas de actividad"
+  "activityLeftRailWidthReset": "barra izquierda de vuelta a su ancho predeterminado",
+  "activityLeftRailWidthSet": "barra izquierda ajustada al {percent} % de la ventana",
+  "activityPanelLinesLabel": "Líneas de actividad",
+  "activityRightRailWidthReset": "barra derecha de vuelta a su ancho predeterminado",
+  "activityRightRailWidthSet": "barra derecha ajustada al {percent} % de la ventana"
 }

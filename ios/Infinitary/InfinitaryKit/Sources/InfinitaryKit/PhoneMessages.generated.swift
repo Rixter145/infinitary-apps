@@ -345,7 +345,11 @@ public enum PhoneMessages {
     public static func `accountsSavedResetUsedChecking`(`account`: String) -> String { PhoneWords.format("accountsSavedResetUsedChecking", [`account`]) }
     public static func `accountsTaskMovedSpent`(`account`: String, `task`: String) -> String { PhoneWords.format("accountsTaskMovedSpent", [`account`, `task`]) }
     public static func `accountsUseSavedResetsSignInFirst`(`account`: String) -> String { PhoneWords.format("accountsUseSavedResetsSignInFirst", [`account`]) }
+    public static func `activityLeftRailWidthReset`() -> String { PhoneWords.format("activityLeftRailWidthReset", []) }
+    public static func `activityLeftRailWidthSet`(`percent`: String) -> String { PhoneWords.format("activityLeftRailWidthSet", [`percent`]) }
     public static func `activityPanelLinesLabel`() -> String { PhoneWords.format("activityPanelLinesLabel", []) }
+    public static func `activityRightRailWidthReset`() -> String { PhoneWords.format("activityRightRailWidthReset", []) }
+    public static func `activityRightRailWidthSet`(`percent`: String) -> String { PhoneWords.format("activityRightRailWidthSet", [`percent`]) }
     public static func `attachCancelled`(`name`: String) -> String { PhoneWords.format("attachCancelled", [`name`]) }
     public static func `automationEventsSkipped`() -> String { PhoneWords.format("automationEventsSkipped", []) }
     public static func `automationKeptPlanLater`(`rule`: String) -> String { PhoneWords.format("automationKeptPlanLater", [`rule`]) }
@@ -998,6 +1002,9 @@ public enum PhoneMessages {
     public static func `commandProjectFocusClearWords`() -> String { PhoneWords.format("commandProjectFocusClearWords", []) }
     public static func `commandProjectFocusOpen`() -> String { PhoneWords.format("commandProjectFocusOpen", []) }
     public static func `commandProjectFocusOpenWords`() -> String { PhoneWords.format("commandProjectFocusOpenWords", []) }
+    public static func `commandRailsResizeLeft`() -> String { PhoneWords.format("commandRailsResizeLeft", []) }
+    public static func `commandRailsResizeRight`() -> String { PhoneWords.format("commandRailsResizeRight", []) }
+    public static func `commandRailsResizeWords`() -> String { PhoneWords.format("commandRailsResizeWords", []) }
     public static func `commandRegionsDown`() -> String { PhoneWords.format("commandRegionsDown", []) }
     public static func `commandRegionsDownWords`() -> String { PhoneWords.format("commandRegionsDownWords", []) }
     public static func `commandRegionsLeft`() -> String { PhoneWords.format("commandRegionsLeft", []) }
@@ -2153,6 +2160,7 @@ public enum PhoneMessages {
     public static func `panelChangeProjectRunsOn`() -> String { PhoneWords.format("panelChangeProjectRunsOn", []) }
     public static func `panelChangeProjectSettings`() -> String { PhoneWords.format("panelChangeProjectSettings", []) }
     public static func `panelChangeProjectsFolder`() -> String { PhoneWords.format("panelChangeProjectsFolder", []) }
+    public static func `panelChangeRailWidth`() -> String { PhoneWords.format("panelChangeRailWidth", []) }
     public static func `panelChangeRefreshUsage`() -> String { PhoneWords.format("panelChangeRefreshUsage", []) }
     public static func `panelChangeReleasePage`() -> String { PhoneWords.format("panelChangeReleasePage", []) }
     public static func `panelChangeRunbook`() -> String { PhoneWords.format("panelChangeRunbook", []) }
@@ -3163,6 +3171,7 @@ public enum PhoneMessages {
     public static func `refuseShowAStartedTasksRecordFirst`() -> String { PhoneWords.format("refuseShowAStartedTasksRecordFirst", []) }
     public static func `refuseShowATaggableTasksRecordFirst`() -> String { PhoneWords.format("refuseShowATaggableTasksRecordFirst", []) }
     public static func `refuseTabIsOnComputer`(`computer`: String, `tab`: String) -> String { PhoneWords.format("refuseTabIsOnComputer", [`computer`, `tab`]) }
+    public static func `refuseThatRailIsNotShown`() -> String { PhoneWords.format("refuseThatRailIsNotShown", []) }
     public static func `refuseThatTabIsAlreadyShown`() -> String { PhoneWords.format("refuseThatTabIsAlreadyShown", []) }
     public static func `refuseThereIsNoOtherTabToGo`() -> String { PhoneWords.format("refuseThereIsNoOtherTabToGo", []) }
     public static func `refuseThereIsOnlyOneProject`() -> String { PhoneWords.format("refuseThereIsOnlyOneProject", []) }
@@ -5757,7 +5766,11 @@ extension PhoneWords {
         "accountsSavedResetUsedChecking": ["account"],
         "accountsTaskMovedSpent": ["account", "task"],
         "accountsUseSavedResetsSignInFirst": ["account"],
+        "activityLeftRailWidthReset": [],
+        "activityLeftRailWidthSet": ["percent"],
         "activityPanelLinesLabel": [],
+        "activityRightRailWidthReset": [],
+        "activityRightRailWidthSet": ["percent"],
         "attachCancelled": ["name"],
         "automationEventsSkipped": [],
         "automationKeptPlanLater": ["rule"],
@@ -6410,6 +6423,9 @@ extension PhoneWords {
         "commandProjectFocusClearWords": [],
         "commandProjectFocusOpen": [],
         "commandProjectFocusOpenWords": [],
+        "commandRailsResizeLeft": [],
+        "commandRailsResizeRight": [],
+        "commandRailsResizeWords": [],
         "commandRegionsDown": [],
         "commandRegionsDownWords": [],
         "commandRegionsLeft": [],
@@ -7565,6 +7581,7 @@ extension PhoneWords {
         "panelChangeProjectRunsOn": [],
         "panelChangeProjectSettings": [],
         "panelChangeProjectsFolder": [],
+        "panelChangeRailWidth": [],
         "panelChangeRefreshUsage": [],
         "panelChangeReleasePage": [],
         "panelChangeRunbook": [],
@@ -8575,6 +8592,7 @@ extension PhoneWords {
         "refuseShowAStartedTasksRecordFirst": [],
         "refuseShowATaggableTasksRecordFirst": [],
         "refuseTabIsOnComputer": ["computer", "tab"],
+        "refuseThatRailIsNotShown": [],
         "refuseThatTabIsAlreadyShown": [],
         "refuseThereIsNoOtherTabToGo": [],
         "refuseThereIsOnlyOneProject": [],

@@ -1,3 +1,7 @@
 {
-  "activityPanelLinesLabel": "Aktivitätszeilen"
+  "activityLeftRailWidthReset": "Linke Leiste wieder in Standardbreite",
+  "activityLeftRailWidthSet": "Linke Leiste auf {percent} % des Fensters gesetzt",
+  "activityPanelLinesLabel": "Aktivitätszeilen",
+  "activityRightRailWidthReset": "Rechte Leiste wieder in Standardbreite",
+  "activityRightRailWidthSet": "Rechte Leiste auf {percent} % des Fensters gesetzt"
 }

@@ -1474,6 +1474,7 @@ declare module "@infinitary/contracts" {
     | "project-runs-on"
     | "project-settings"
     | "projects-folder"
+    | "rail-width"
     | "refresh-usage"
     | "release-page"
     | "runbook"

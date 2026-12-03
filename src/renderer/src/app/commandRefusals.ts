@@ -115,6 +115,8 @@ export type WindowFacts = {
   computers?: { page: number; pages: number; byProject?: boolean };
   /** The top bar's project pill: whether it shows, and the focus that holds (docs/project-focus.md). */
   projectFocus?: { shown: boolean; focus: string | null };
+  /** Which rails show an edge to resize (plugins/RailEdge.tsx). */
+  railEdges?: { left: boolean; right: boolean };
   updateAvailable?: boolean;
   /** Check for updates is on the Version row (UpdateCheck.tsx). */
   checksUpdates?: boolean;
@@ -126,6 +128,11 @@ export type WindowFacts = {
    */
   panelCommand?: (id: PanelCommandId, recording: boolean) => string | null;
 };
+
+function railEdgeRefusal(s: RefusalState, shown: boolean | undefined): string | null {
+  if (s.view !== "home") return m.refuseSettingsIsOpen();
+  return shown ? null : m.refuseThatRailIsNotShown();
+}
 
 function cardRefusal(s: RefusalState): string | null {
   if (s.view !== "home") return m.refuseSettingsIsOpen();
@@ -317,6 +324,8 @@ const REFUSALS: Readonly<
         : null,
   "project-focus.clear": (_s, facts) =>
     facts.projectFocus?.focus ? null : m.refuseEveryProjectIsShown(),
+  "rails.resize-left": (s, facts) => railEdgeRefusal(s, facts.railEdges?.left),
+  "rails.resize-right": (s, facts) => railEdgeRefusal(s, facts.railEdges?.right),
   "cards.previous": pageRefusal,
   "cards.next": pageRefusal,
   "cards.next-new": (s) => {

@@ -336,7 +336,11 @@
 "accountsSavedResetUsedChecking" = "Uma redefinição salva de %1$@ foi usada. O Infinitary está lendo a franquia de novo.";
 "accountsTaskMovedSpent" = "A tarefa “%2$@” passou para %1$@: a cota da conta anterior acabou.";
 "accountsUseSavedResetsSignInFirst" = "O Codex ainda não fez login em %1$@, então “Usar redefinições salvas por conta própria” continua desligado. Ligue na linha da conta nas configurações para fazer login no Codex.";
+"activityLeftRailWidthReset" = "barra lateral esquerda de volta à largura padrão";
+"activityLeftRailWidthSet" = "barra lateral esquerda ajustada para %1$@%% da janela";
 "activityPanelLinesLabel" = "Linhas de atividade";
+"activityRightRailWidthReset" = "barra lateral direita de volta à largura padrão";
+"activityRightRailWidthSet" = "barra lateral direita ajustada para %1$@%% da janela";
 "attachCancelled" = "%1$@ cancelado";
 "automationEventsSkipped" = "Eventos ignorados";
 "automationKeptPlanLater" = "A automação agora registra para depois a etapa de planejar cada ideia, sem cartão - %1$@";
@@ -947,6 +951,9 @@
 "commandProjectFocusClearWords" = "filtro, foco, projeto, limpar";
 "commandProjectFocusOpen" = "Focar em um projeto";
 "commandProjectFocusOpenWords" = "filtrar, filtro, projeto, etiqueta";
+"commandRailsResizeLeft" = "Redimensionar a barra lateral esquerda";
+"commandRailsResizeRight" = "Redimensionar a barra lateral direita";
+"commandRailsResizeWords" = "painel, largura, alargar, estreitar, arrastar";
 "commandRegionsDown" = "Ir para a parte da janela abaixo";
 "commandRegionsDownWords" = "área, painel, abaixo";
 "commandRegionsLeft" = "Ir para a parte da janela à esquerda";
@@ -2056,6 +2063,7 @@
 "panelChangeProjectRunsOn" = "Qual computador executa as tarefas de um projeto";
 "panelChangeProjectSettings" = "As configurações de um projeto";
 "panelChangeProjectsFolder" = "A pasta de projetos";
+"panelChangeRailWidth" = "A largura de uma barra lateral";
 "panelChangeRefreshUsage" = "Atualizar o uso";
 "panelChangeReleasePage" = "Abrir a página de uma versão";
 "panelChangeRunbook" = "Quais manuais estão ativos";
@@ -3015,6 +3023,7 @@
 "refuseShowAStartedTasksRecordFirst" = "Mostre primeiro o registro de uma tarefa iniciada";
 "refuseShowATaggableTasksRecordFirst" = "Mostre primeiro o registro de uma tarefa cujo projeto tenha etiquetas";
 "refuseTabIsOnComputer" = "%2$@ está em %1$@";
+"refuseThatRailIsNotShown" = "Essa barra lateral não está na tela";
 "refuseThatTabIsAlreadyShown" = "Essa aba já está sendo mostrada";
 "refuseThereIsNoOtherTabToGo" = "Não há outra aba para onde ir";
 "refuseThereIsOnlyOneProject" = "Há apenas um projeto";

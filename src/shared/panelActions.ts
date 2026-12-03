@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ActionLine } from "./actions";
+import * as m from "./i18n/messages.generated";
 import {
   type ArrangedPanel,
   arrangePanels,
@@ -7,7 +8,7 @@ import {
   pickToEdge,
   resetLayout,
 } from "./panelArrangement";
-import type { Layout } from "./preferences";
+import { type Layout, railShareSchema } from "./preferences";
 
 /**
  * Settings → Panels' move, hide, show, More pick and reset of one panel: one
@@ -16,10 +17,10 @@ import type { Layout } from "./preferences";
 export const panelLines = {
   panel: {
     // A reset takes the places saved before the arrangement existed too, as Settings → Panels does.
-    fields: ["hiddenPanels", "arrangement", "morePick", "placements", "panelOrder"],
+    fields: ["hiddenPanels", "arrangement", "morePick", "placements", "panelOrder", "railWidths"],
     sets: (v) =>
       v.reset === true
-        ? ["arrangement", "morePick", "placements", "panelOrder"]
+        ? ["arrangement", "morePick", "placements", "panelOrder", "railWidths"]
         : [
             ...(v.pick === true
               ? ["arrangement", "morePick"]
@@ -88,7 +89,7 @@ export const panelLines = {
         { message: "above or below already names the rail and position; leave those out" },
       ),
     // i18n-exempt: served to the first mate, a model, never shown
-    line: "Move, hide or show one panel by its surface id when asked. rail and position move it to that slot's middle; above or below put it just above or below another panel; pick is a full rail's More pick, which moves it to its slot's edge and keeps its header on screen. reset alone puts every panel back where it asks to be, as Settings → Panels' Reset to defaults; shown, hidden and collapsed stay. Removal stays in personalize.",
+    line: "Move, hide or show one panel by its surface id when asked. rail and position move it to that slot's middle; above or below put it just above or below another panel; pick is a full rail's More pick, which moves it to its slot's edge and keeps its header on screen. reset alone puts every panel back where it asks to be and both rails back to their default width, as Settings → Panels' Reset to defaults; shown, hidden and collapsed stay. Removal stays in personalize.",
     // actionRequest resolves the surface, the panel it goes next to and
     // every surface before adapting (INF-2344: one saved arrangement).
     toRequest: (v, c) => {
@@ -156,6 +157,42 @@ export const panelLines = {
       placements: (c as Layout).placements,
     }),
     done: (v) => `${v.surface} ${v.description}`,
+  },
+  "rail-width": {
+    fields: ["railWidths"],
+    area: "panels",
+    tier: "asked",
+    change: "inf:settings:layout:set",
+    current: "inf:settings:layout:get",
+    value: z
+      .strictObject({
+        rail: z.enum(["left", "right"]),
+        share: railShareSchema.optional(),
+        reset: z.literal(true).optional(),
+      })
+      .refine((v) => (v.share === undefined) !== (v.reset === undefined), {
+        // i18n-exempt: served to the first mate, a model, never shown
+        message: "rail-width takes share or reset, one of them",
+      }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Set or reset a side rail's width when asked: share is its part of the window's width, below 0.5, such as 0.25, and reset puts that rail back to its default, a fifth. A rail is drawn no narrower than 300 px and no wider than half the window less 592 px. current lists only the rails set from their default.",
+    toRequest: (v, current) => {
+      const layout = current as Layout;
+      const railWidths = { ...layout.railWidths };
+      if (v.reset === true) delete railWidths[v.rail as "left" | "right"];
+      else railWidths[v.rail as "left" | "right"] = v.share as number;
+      return [{ ...layout, railWidths }];
+    },
+    readValue: (current) => ({ railWidths: (current as Layout).railWidths ?? {} }),
+    done: (v) => {
+      const left = v.rail === "left";
+      if (v.share === undefined)
+        return left ? m.activityLeftRailWidthReset() : m.activityRightRailWidthReset();
+      const percent = String(Math.round((v.share as number) * 100));
+      return left
+        ? m.activityLeftRailWidthSet({ percent })
+        : m.activityRightRailWidthSet({ percent });
+    },
   },
 } as const satisfies Record<string, ActionLine>;
 

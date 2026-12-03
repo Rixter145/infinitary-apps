@@ -1,3 +1,7 @@
 {
-  "activityPanelLinesLabel": "Lignes d’activité"
+  "activityLeftRailWidthReset": "colonne de gauche revenue à sa largeur par défaut",
+  "activityLeftRailWidthSet": "colonne de gauche réglée à {percent} % de la fenêtre",
+  "activityPanelLinesLabel": "Lignes d’activité",
+  "activityRightRailWidthReset": "colonne de droite revenue à sa largeur par défaut",
+  "activityRightRailWidthSet": "colonne de droite réglée à {percent} % de la fenêtre"
 }

@@ -25,6 +25,7 @@ import { focusWithRing } from "../design/focus";
 import { giveFocusBack, moveInFrame } from "../plugins/frames/frameFocus";
 import { pluginHost } from "../plugins/host";
 import { panelCommandRefusal, runPanelCommand } from "../plugins/panelCommands";
+import { focusLeftRailEdge, focusRightRailEdge, shownRailEdge } from "../plugins/RailEdge";
 import { boardOnScreen } from "../plugins/reads/appExecutor";
 import { HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
 import { startSecretsMove } from "../settings/secretsMove";
@@ -338,6 +339,8 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "computers.next": () => crewOrbit().setPage(crewOrbit().page + 1),
   "project-focus.open": () => projectFocus.askOpen(),
   "project-focus.clear": () => projectFocus.pick(null),
+  "rails.resize-left": focusLeftRailEdge,
+  "rails.resize-right": focusRightRailEdge,
   "cards.previous": () => onShownCard((stage) => stage.page(-1)),
   "cards.next": () => onShownCard((stage) => stage.page(1)),
   "cards.next-new": () => onShownCard((stage) => stage.showNew()),
@@ -597,6 +600,10 @@ function windowFacts(): WindowFacts {
       byProject: crewOrbit().byProject,
     },
     projectFocus: { shown: projectFocus.state().shown, focus: projectFocus.state().focus },
+    railEdges: {
+      left: shownRailEdge("left") !== null,
+      right: shownRailEdge("right") !== null,
+    },
     panelCommand: (id, recording) => panelCommandRefusal(pluginHost, id, recording),
   };
 }

@@ -10,6 +10,7 @@ import { giveHandedFocusBack, guardFrameFocus } from "../plugins/frames/frameFoc
 import { placeSidePanels, pluginHost, useContributions } from "../plugins/host";
 import { PeekSummary } from "../plugins/point/PeekSummary";
 import { Rail } from "../plugins/Rail";
+import { RailEdge } from "../plugins/RailEdge";
 import { useRailLayout } from "../plugins/railStore";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { CommandSearch } from "./CommandSearch";
@@ -181,6 +182,10 @@ export function App() {
         }}
       >
         {home && <Rail side="left" panels={rails.left} theme={theme} />}
+        {home && <RailEdge side="left" />}
+        {/* Both edges stand before the stage: a card reaching over a rail is
+            drawn over that rail's edge and keeps its presses. */}
+        {home && <RailEdge side="right" />}
         <div
           data-stage=""
           tabIndex={-1}

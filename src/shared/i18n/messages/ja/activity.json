@@ -1,3 +1,7 @@
 {
-  "activityPanelLinesLabel": "アクティビティの行"
+  "activityLeftRailWidthReset": "左のパネル列をデフォルトの幅に戻しました",
+  "activityLeftRailWidthSet": "左のパネル列をウィンドウの{percent}%に設定しました",
+  "activityPanelLinesLabel": "アクティビティの行",
+  "activityRightRailWidthReset": "右のパネル列をデフォルトの幅に戻しました",
+  "activityRightRailWidthSet": "右のパネル列をウィンドウの{percent}%に設定しました"
 }
