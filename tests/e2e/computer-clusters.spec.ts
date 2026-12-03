@@ -485,8 +485,8 @@ test("grouped by project, a working project fills the active page and a backlog-
   try {
     const { page } = app;
     await runFromSearch(app.app, page, "crew-grouping.toggle");
-    const docs = page.locator('.fm-computer-name:has-text("docs")');
-    const pages = page.locator(".fm-computer-pages");
+    const docs = page.locator('[data-computer-cluster^="project:"]:has-text("docs")');
+    const pages = page.getByRole("navigation", { name: "Project groups" });
     // Nothing works yet, so the first page is the backlog's, and the only one.
     await expect(docs).toContainText("4 in backlog");
     await expect(pages).toHaveCount(0);

@@ -45919,6 +45919,64 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A part`;
   }
+  function crewActivePage(input2) {
+    const page = input2.page;
+    const pages = input2.pages;
+    switch (currentLanguage()) {
+      case "ar":
+        return `النشطة · ${page} / ${pages}`;
+      case "de":
+        return `Aktiv · ${page} / ${pages}`;
+      case "es":
+        return `Activos · ${page} / ${pages}`;
+      case "fr":
+        return `Actifs · ${page} / ${pages}`;
+      case "ja":
+        return `アクティブ · ${page} / ${pages}`;
+      case "ko":
+        return `활성 · ${page} / ${pages}`;
+      case "pt-BR":
+        return `Ativos · ${page} / ${pages}`;
+      case "zh-Hans":
+        return `进行中 · ${page} / ${pages}`;
+      case "zh-Hant":
+        return `進行中 · ${page} / ${pages}`;
+      case "en-XA":
+        return `[Åçţîṽé · ${page} / ${pages} ~~~~]`;
+      case "ar-XB":
+        return `‮Active · ‬${page}‮ / ‬${pages}`;
+    }
+    return `Active · ${page} / ${pages}`;
+  }
+  function crewBacklogPage(input2) {
+    const page = input2.page;
+    const pages = input2.pages;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المؤجلة · ${page} / ${pages}`;
+      case "de":
+        return `Backlog · ${page} / ${pages}`;
+      case "es":
+        return `Pendientes · ${page} / ${pages}`;
+      case "fr":
+        return `Réserve · ${page} / ${pages}`;
+      case "ja":
+        return `バックログ · ${page} / ${pages}`;
+      case "ko":
+        return `백로그 · ${page} / ${pages}`;
+      case "pt-BR":
+        return `Backlog · ${page} / ${pages}`;
+      case "zh-Hans":
+        return `待办 · ${page} / ${pages}`;
+      case "zh-Hant":
+        return `待辦清單 · ${page} / ${pages}`;
+      case "en-XA":
+        return `[Ɓáçķļöĝ · ${page} / ${pages} ~~~~~]`;
+      case "ar-XB":
+        return `‮Backlog · ‬${page}‮ / ‬${pages}`;
+    }
+    return `Backlog · ${page} / ${pages}`;
+  }
   function crewFirstmateLabel(input2) {
     const state2 = input2.state;
     switch (currentLanguage()) {
@@ -46265,6 +46323,288 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Project groups‬`;
     }
     return `Project groups`;
+  }
+  function crewQuietBacklog(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} في المؤجلة`;
+          case "one":
+            return `${count} في المؤجلة`;
+          case "two":
+            return `${count} في المؤجلة`;
+          case "few":
+            return `${count} في المؤجلة`;
+          case "many":
+            return `${count} في المؤجلة`;
+          default:
+            return `${count} في المؤجلة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} im Backlog`;
+          default:
+            return `${count} im Backlog`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} pendiente`;
+          case "many":
+            return `${count} de pendientes`;
+          default:
+            return `${count} pendientes`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} en réserve`;
+          case "many":
+            return `${count} en réserve`;
+          default:
+            return `${count} en réserve`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `バックログ ${count} 件`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `백로그 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} no backlog`;
+          case "many":
+            return `${count} no backlog`;
+          default:
+            return `${count} no backlog`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `待办 ${count} 项`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `待辦清單 ${count} 項`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} îñ ƀáçķļöĝ ~~~~]`;
+          default:
+            return `[${count} îñ ƀáçķļöĝ ~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ in backlog‬`;
+          default:
+            return `${count}‮ in backlog‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} in backlog`;
+      default:
+        return `${count} in backlog`;
+    }
+  }
+  function crewQuietQueued(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} في قائمة الانتظار`;
+          case "one":
+            return `${count} في قائمة الانتظار`;
+          case "two":
+            return `${count} في قائمة الانتظار`;
+          case "few":
+            return `${count} في قائمة الانتظار`;
+          case "many":
+            return `${count} في قائمة الانتظار`;
+          default:
+            return `${count} في قائمة الانتظار`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} eingereiht`;
+          default:
+            return `${count} eingereiht`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} en cola`;
+          case "many":
+            return `${count} en cola`;
+          default:
+            return `${count} en cola`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} en attente`;
+          case "many":
+            return `${count} en attente`;
+          default:
+            return `${count} en attente`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `待機中 ${count} 件`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `대기열 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} na fila`;
+          case "many":
+            return `${count} na fila`;
+          default:
+            return `${count} na fila`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `排队中 ${count} 项`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `排入佇列 ${count} 項`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ǫûéûéð ~~~]`;
+          default:
+            return `[${count} ǫûéûéð ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ queued‬`;
+          default:
+            return `${count}‮ queued‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} queued`;
+      default:
+        return `${count} queued`;
+    }
+  }
+  function crewQuietWaiting(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `${count} بانتظارك`;
+          case "one":
+            return `${count} بانتظارك`;
+          case "two":
+            return `${count} بانتظارك`;
+          case "few":
+            return `${count} بانتظارك`;
+          case "many":
+            return `${count} بانتظارك`;
+          default:
+            return `${count} بانتظارك`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} wartet auf dich`;
+          default:
+            return `${count} warten auf dich`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} esperándote`;
+          case "many":
+            return `${count} esperándote`;
+          default:
+            return `${count} esperándote`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} en attente de vous`;
+          case "many":
+            return `${count} en attente de vous`;
+          default:
+            return `${count} en attente de vous`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `あなた待ち ${count} 件`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `선장님을 기다림 ${count}개`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} aguardando você`;
+          case "many":
+            return `${count} aguardando você`;
+          default:
+            return `${count} aguardando você`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `等你处理 ${count} 项`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `等你處理 ${count} 項`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ŵáîţîñĝ öñ ýöû ~~~~~]`;
+          default:
+            return `[${count} ŵáîţîñĝ öñ ýöû ~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ waiting on you‬`;
+          default:
+            return `${count}‮ waiting on you‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} waiting on you`;
+      default:
+        return `${count} waiting on you`;
+    }
   }
   function crewStateIdle() {
     switch (currentLanguage()) {
@@ -188456,6 +188796,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     composerTooLongShorten,
     composerWordsOnly,
     crewAPart,
+    crewActivePage,
+    crewBacklogPage,
     crewFirstmateLabel,
     crewModelNames,
     crewNextComputers,
@@ -188467,6 +188809,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewPreviousProjects,
     crewProgramsAndParts,
     crewProjectGroups,
+    crewQuietBacklog,
+    crewQuietQueued,
+    crewQuietWaiting,
     crewStateIdle,
     crewStateWorking,
     crewSummaryAnotherTask,
@@ -193806,6 +194151,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "composerTooLongShorten": [],
     "composerWordsOnly": [],
     "crewAPart": [],
+    "crewActivePage": ["page", "pages"],
+    "crewBacklogPage": ["page", "pages"],
     "crewFirstmateLabel": ["state"],
     "crewModelNames": [],
     "crewNextComputers": [],
@@ -193817,6 +194164,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewPreviousProjects": [],
     "crewProgramsAndParts": [],
     "crewProjectGroups": [],
+    "crewQuietBacklog": ["count"],
+    "crewQuietQueued": ["count"],
+    "crewQuietWaiting": ["count"],
     "crewStateIdle": [],
     "crewStateWorking": [],
     "crewSummaryAnotherTask": [],
