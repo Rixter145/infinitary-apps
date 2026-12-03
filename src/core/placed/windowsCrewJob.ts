@@ -103,23 +103,35 @@ function anchor(job: Handle): boolean {
   }
 }
 
+/** A new job with its priority limit and its first member, or undefined where Windows refuses a step. */
+function makeCrewJob(): Handle | undefined {
+  const { createJob, setJob, closeHandle } = system();
+  const job = createJob(null, null);
+  if (!job) return undefined;
+  const limits = Buffer.alloc(BASIC_LIMITS_BYTES);
+  limits.writeUInt32LE(LIMIT_PRIORITY_CLASS, LIMIT_FLAGS);
+  limits.writeUInt32LE(BELOW_NORMAL_PRIORITY_CLASS, PRIORITY_CLASS);
+  if (!setJob(job, BASIC_LIMITS, limits, limits.length) || !anchor(job)) {
+    closeHandle(job);
+    return undefined;
+  }
+  return job;
+}
+
 export class WindowsCrewJob {
-  private handle: Handle | undefined;
+  /** Undefined until first needed; null for good once making it failed. */
+  private handle: Handle | null | undefined;
+
+  constructor(private readonly make: () => Handle | undefined = makeCrewJob) {}
 
   private job(): Handle | undefined {
-    if (this.handle) return this.handle;
-    const { createJob, setJob, closeHandle } = system();
-    const job = createJob(null, null);
-    if (!job) return undefined;
-    const limits = Buffer.alloc(BASIC_LIMITS_BYTES);
-    limits.writeUInt32LE(LIMIT_PRIORITY_CLASS, LIMIT_FLAGS);
-    limits.writeUInt32LE(BELOW_NORMAL_PRIORITY_CLASS, PRIORITY_CLASS);
-    if (!setJob(job, BASIC_LIMITS, limits, limits.length) || !anchor(job)) {
-      closeHandle(job);
-      return undefined;
+    if (this.handle === undefined) {
+      // Marked failed first, so a throw is remembered too: the cap is read
+      // every second and every crew program joins, and each try starts a program.
+      this.handle = null;
+      this.handle = this.make() ?? null;
     }
-    this.handle = job;
-    return job;
+    return this.handle ?? undefined;
   }
 
   /**

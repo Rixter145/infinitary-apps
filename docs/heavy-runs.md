@@ -211,6 +211,7 @@ The share is 25, 50 or 75 percent and starts on at 50; the switch and share are 
 While the cap holds, the load line offers no more processors than the share less what crew programs already use, averaged over the last few seconds; a run first in line with nothing admitted still starts, and the cap holds it.
 
 A Windows job takes its place among a program's other jobs from its first member, so the crew job's first member is a program started detached that ends at once.
+Where Windows refuses to make the crew job, the app does not try again until it restarts, and crew programs run at normal priority with no cap.
 A program Windows refuses keeps its own group and runs outside the cap: one started by a program the app did not start detached, such as a server the Claude client runs for itself.
 A computer running work with no window cannot hear its screen turn off, so there the lock and the 2 minutes without input clear the cap.
 Quitting the app clears the cap on programs that outlive it; a crash leaves it on them until they end.
