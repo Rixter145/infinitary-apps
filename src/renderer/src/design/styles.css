@@ -300,12 +300,11 @@ html[data-rail-resizing] [data-rail] {
 }
 /* No panel on a rail is no edge to drag, and rails out of sight take theirs along. */
 html:not(
-    :has(
-      [data-rail="left"]
-        > :is([data-side-panel], [data-create-panel-slot], [data-rail-more]):not([hidden])
-    )
+  :has(
+    [data-rail="left"]
+      > :is([data-side-panel], [data-create-panel-slot], [data-rail-more]):not([hidden])
   )
-  [data-rail-edge="left"],
+) [data-rail-edge="left"],
 html:not(
     :has(
       [data-rail="right"]

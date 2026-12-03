@@ -46,11 +46,11 @@ import {
   type Layout,
   languageChoiceSchema,
   layoutSchema,
-  railWidthsSchema,
   type PersonalPanels,
   panelArrangementSchema,
   panelCardWidthsSchema,
   personalPanelsSchema,
+  railWidthsSchema,
   themeSchema,
 } from "@shared/preferences";
 import {
