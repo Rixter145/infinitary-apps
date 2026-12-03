@@ -947,6 +947,9 @@
 "commandProjectFocusClearWords" = "تصفية, تركيز, مشروع, مسح";
 "commandProjectFocusOpen" = "التركيز على مشروع";
 "commandProjectFocusOpenWords" = "تصفية, مشروع, شارة";
+"commandRailsResizeLeft" = "تغيير عرض الشريط الأيسر";
+"commandRailsResizeRight" = "تغيير عرض الشريط الأيمن";
+"commandRailsResizeWords" = "لوحة، عرض، أوسع، أضيق، سحب";
 "commandRegionsDown" = "الانتقال إلى الجزء السفلي من النافذة";
 "commandRegionsDownWords" = "جزء, لوحة, أسفل";
 "commandRegionsLeft" = "الانتقال إلى الجزء الأيسر من النافذة";
@@ -3015,6 +3018,7 @@
 "refuseShowAStartedTasksRecordFirst" = "اعرض أولًا سجل مهمة بدأت";
 "refuseShowATaggableTasksRecordFirst" = "اعرض أولًا سجل مهمة لمشروعها وسوم";
 "refuseTabIsOnComputer" = "%2$@ على %1$@";
+"refuseThatRailIsNotShown" = "هذا الشريط ليس على الشاشة";
 "refuseThatTabIsAlreadyShown" = "علامة التبويب هذه معروضة بالفعل";
 "refuseThereIsNoOtherTabToGo" = "لا توجد علامة تبويب أخرى للانتقال إليها";
 "refuseThereIsOnlyOneProject" = "يوجد مشروع واحد فقط";

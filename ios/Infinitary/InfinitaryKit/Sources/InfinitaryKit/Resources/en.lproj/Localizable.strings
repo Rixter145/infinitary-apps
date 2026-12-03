@@ -947,6 +947,9 @@
 "commandProjectFocusClearWords" = "filter, focus, project, clear";
 "commandProjectFocusOpen" = "Focus on a project";
 "commandProjectFocusOpenWords" = "filter, project, pill";
+"commandRailsResizeLeft" = "Resize the left rail";
+"commandRailsResizeRight" = "Resize the right rail";
+"commandRailsResizeWords" = "panel, width, wider, narrower, drag";
 "commandRegionsDown" = "Go to the part of the window below";
 "commandRegionsDownWords" = "pane, panel, down";
 "commandRegionsLeft" = "Go to the part of the window on the left";
@@ -3015,6 +3018,7 @@
 "refuseShowAStartedTasksRecordFirst" = "Show a started task's record first";
 "refuseShowATaggableTasksRecordFirst" = "Show the record of a task whose project has tags first";
 "refuseTabIsOnComputer" = "%2$@ is on %1$@";
+"refuseThatRailIsNotShown" = "That rail is not on screen";
 "refuseThatTabIsAlreadyShown" = "That tab is already shown";
 "refuseThereIsNoOtherTabToGo" = "There is no other tab to go to";
 "refuseThereIsOnlyOneProject" = "There is only one project";

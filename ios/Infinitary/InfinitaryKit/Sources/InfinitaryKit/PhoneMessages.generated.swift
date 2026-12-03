@@ -998,6 +998,9 @@ public enum PhoneMessages {
     public static func `commandProjectFocusClearWords`() -> String { PhoneWords.format("commandProjectFocusClearWords", []) }
     public static func `commandProjectFocusOpen`() -> String { PhoneWords.format("commandProjectFocusOpen", []) }
     public static func `commandProjectFocusOpenWords`() -> String { PhoneWords.format("commandProjectFocusOpenWords", []) }
+    public static func `commandRailsResizeLeft`() -> String { PhoneWords.format("commandRailsResizeLeft", []) }
+    public static func `commandRailsResizeRight`() -> String { PhoneWords.format("commandRailsResizeRight", []) }
+    public static func `commandRailsResizeWords`() -> String { PhoneWords.format("commandRailsResizeWords", []) }
     public static func `commandRegionsDown`() -> String { PhoneWords.format("commandRegionsDown", []) }
     public static func `commandRegionsDownWords`() -> String { PhoneWords.format("commandRegionsDownWords", []) }
     public static func `commandRegionsLeft`() -> String { PhoneWords.format("commandRegionsLeft", []) }
@@ -3163,6 +3166,7 @@ public enum PhoneMessages {
     public static func `refuseShowAStartedTasksRecordFirst`() -> String { PhoneWords.format("refuseShowAStartedTasksRecordFirst", []) }
     public static func `refuseShowATaggableTasksRecordFirst`() -> String { PhoneWords.format("refuseShowATaggableTasksRecordFirst", []) }
     public static func `refuseTabIsOnComputer`(`computer`: String, `tab`: String) -> String { PhoneWords.format("refuseTabIsOnComputer", [`computer`, `tab`]) }
+    public static func `refuseThatRailIsNotShown`() -> String { PhoneWords.format("refuseThatRailIsNotShown", []) }
     public static func `refuseThatTabIsAlreadyShown`() -> String { PhoneWords.format("refuseThatTabIsAlreadyShown", []) }
     public static func `refuseThereIsNoOtherTabToGo`() -> String { PhoneWords.format("refuseThereIsNoOtherTabToGo", []) }
     public static func `refuseThereIsOnlyOneProject`() -> String { PhoneWords.format("refuseThereIsOnlyOneProject", []) }
@@ -6410,6 +6414,9 @@ extension PhoneWords {
         "commandProjectFocusClearWords": [],
         "commandProjectFocusOpen": [],
         "commandProjectFocusOpenWords": [],
+        "commandRailsResizeLeft": [],
+        "commandRailsResizeRight": [],
+        "commandRailsResizeWords": [],
         "commandRegionsDown": [],
         "commandRegionsDownWords": [],
         "commandRegionsLeft": [],
@@ -8575,6 +8582,7 @@ extension PhoneWords {
         "refuseShowAStartedTasksRecordFirst": [],
         "refuseShowATaggableTasksRecordFirst": [],
         "refuseTabIsOnComputer": ["computer", "tab"],
+        "refuseThatRailIsNotShown": [],
         "refuseThatTabIsAlreadyShown": [],
         "refuseThereIsNoOtherTabToGo": [],
         "refuseThereIsOnlyOneProject": [],

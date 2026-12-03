@@ -947,6 +947,9 @@
 "commandProjectFocusClearWords" = "filtre, concentrer, projet, effacer";
 "commandProjectFocusOpen" = "Se concentrer sur un projet";
 "commandProjectFocusOpenWords" = "filtre, projet, pastille";
+"commandRailsResizeLeft" = "Redimensionner la colonne de gauche";
+"commandRailsResizeRight" = "Redimensionner la colonne de droite";
+"commandRailsResizeWords" = "panneau, largeur, élargir, rétrécir, glisser";
 "commandRegionsDown" = "Aller à la partie de la fenêtre en dessous";
 "commandRegionsDownWords" = "volet, panneau, bas";
 "commandRegionsLeft" = "Aller à la partie de la fenêtre à gauche";
@@ -3015,6 +3018,7 @@
 "refuseShowAStartedTasksRecordFirst" = "Affichez d’abord la fiche d’une tâche démarrée";
 "refuseShowATaggableTasksRecordFirst" = "Affichez d’abord la fiche d’une tâche dont le projet a des étiquettes";
 "refuseTabIsOnComputer" = "%2$@ est sur %1$@";
+"refuseThatRailIsNotShown" = "Cette colonne n’est pas à l’écran";
 "refuseThatTabIsAlreadyShown" = "Cet onglet est déjà affiché";
 "refuseThereIsNoOtherTabToGo" = "Il n’y a pas d’autre onglet où aller";
 "refuseThereIsOnlyOneProject" = "Il n’y a qu’un seul projet";

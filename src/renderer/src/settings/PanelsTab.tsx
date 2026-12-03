@@ -160,7 +160,9 @@ export function PanelsTab() {
     left: { top: onlyKnown(from.left.top), bottom: onlyKnown(from.left.bottom) },
     right: { top: onlyKnown(from.right.top), bottom: onlyKnown(from.right.bottom) },
   });
-  const atDefaults = sameArrangement(reduced(arrangement), defaultArrangement(known));
+  const atDefaults =
+    sameArrangement(reduced(arrangement), defaultArrangement(known)) &&
+    Object.keys(layout.railWidths ?? {}).length === 0;
 
   const titleOf = (id: string) => byId.get(id)?.title ?? builtinSurface(id)?.title ?? id;
   const stateOf = (id: string) => {

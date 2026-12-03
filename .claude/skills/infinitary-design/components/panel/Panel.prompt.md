@@ -96,6 +96,17 @@ From the keyboard, on a panel's chevron, ⌥↑ and ⌥↓ move it one place alo
 Focus stays on its chevron, which names the keys to assistive technology; Settings → Panels shows them in its key line.
 A move never changes the panel's collapse choice.
 
+**Rail width.**
+Each rail keeps its own width, set from its inner edge, the side that faces the stage.
+A rail runs from 300 px to half of the window less 592 px, so the usual card and its margin fit between two rails at their widest, and in a window under 1192 px it stays at 300 px.
+Its default is a fifth of the window, never under 300 px.
+A set width is a share of the window, so it follows the window and is held inside the range.
+The edge is a full-height window splitter 8 px wide over the rail's inner side, drawn as nothing until it is pointed at, held or focused: then the cursor reads column resize and a 2 px `--accent` line runs its height.
+Dragging draws the width under the hand with no transition and saves it on release; travel under 3 px is a click.
+Tab reaches it, ← and → move it 16 px the way they point, Home and End go to the narrowest and widest, and Enter or a double click puts the default back.
+A rail that shows nothing has no edge, and neither does one a card or thread holds aside.
+Everything sized for a rail reads that rail's own width token (`--rail-width-left`, `--rail-width-right`): its panels, a panel's draft and a panel being made.
+
 **When a rail runs out of room.**
 Expanded bodies keep four list rows (`--rail-body-min-height`, 124 px, owned by `tokens/rails.css`); a body whose complete content is shorter needs only its content height.
 When their shares would fall below that minimum, panels farthest from their anchored end fold to headers first: the lowest top panel or highest bottom panel, with top winning equal distances.

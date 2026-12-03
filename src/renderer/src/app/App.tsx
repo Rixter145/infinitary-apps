@@ -10,6 +10,7 @@ import { giveHandedFocusBack, guardFrameFocus } from "../plugins/frames/frameFoc
 import { placeSidePanels, pluginHost, useContributions } from "../plugins/host";
 import { PeekSummary } from "../plugins/point/PeekSummary";
 import { Rail } from "../plugins/Rail";
+import { RailEdge } from "../plugins/RailEdge";
 import { useRailLayout } from "../plugins/railStore";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { CommandSearch } from "./CommandSearch";
@@ -181,6 +182,7 @@ export function App() {
         }}
       >
         {home && <Rail side="left" panels={rails.left} theme={theme} />}
+        {home && <RailEdge side="left" />}
         <div
           data-stage=""
           tabIndex={-1}
@@ -198,6 +200,7 @@ export function App() {
           {home && <HomeScreen />}
           {view === "settings" && <SettingsScreen />}
         </div>
+        {home && <RailEdge side="right" />}
         {home && <Rail side="right" panels={rails.right} theme={theme} />}
       </div>
       {/* The panels crewmates are building, out of sight (docs/personal-panels.md, "Built apart"). */}

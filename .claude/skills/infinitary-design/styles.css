@@ -133,10 +133,11 @@
 }
 
 /* Side rails: two dock columns framing the home stage. A rail is a flex
-   column of host-framed panels at one fixed width token; an EMPTY rail is
+   column of host-framed panels at one width token; an EMPTY rail is
    zero-width and paints nothing (no border, no header, no affordance), so a
-   window with nothing docked is pixel-identical to one without rails. Not
-   resizable. The stage insets over one motion token; it is never covered. */
+   window with nothing docked is pixel-identical to one without rails. A rail's
+   inner edge sets its width (components/panel/Panel.prompt.md, "Rail width").
+   The stage insets over one motion token; it is never covered. */
 [data-rail] {
   flex: 0 0 auto;
   box-sizing: border-box;

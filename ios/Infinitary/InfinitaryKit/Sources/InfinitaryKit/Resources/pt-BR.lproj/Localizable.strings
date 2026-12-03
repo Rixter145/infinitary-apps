@@ -947,6 +947,9 @@
 "commandProjectFocusClearWords" = "filtro, foco, projeto, limpar";
 "commandProjectFocusOpen" = "Focar em um projeto";
 "commandProjectFocusOpenWords" = "filtrar, filtro, projeto, etiqueta";
+"commandRailsResizeLeft" = "Redimensionar a barra lateral esquerda";
+"commandRailsResizeRight" = "Redimensionar a barra lateral direita";
+"commandRailsResizeWords" = "painel, largura, alargar, estreitar, arrastar";
 "commandRegionsDown" = "Ir para a parte da janela abaixo";
 "commandRegionsDownWords" = "área, painel, abaixo";
 "commandRegionsLeft" = "Ir para a parte da janela à esquerda";
@@ -3015,6 +3018,7 @@
 "refuseShowAStartedTasksRecordFirst" = "Mostre primeiro o registro de uma tarefa iniciada";
 "refuseShowATaggableTasksRecordFirst" = "Mostre primeiro o registro de uma tarefa cujo projeto tenha etiquetas";
 "refuseTabIsOnComputer" = "%2$@ está em %1$@";
+"refuseThatRailIsNotShown" = "Essa barra lateral não está na tela";
 "refuseThatTabIsAlreadyShown" = "Essa aba já está sendo mostrada";
 "refuseThereIsNoOtherTabToGo" = "Não há outra aba para onde ir";
 "refuseThereIsOnlyOneProject" = "Há apenas um projeto";

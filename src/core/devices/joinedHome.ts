@@ -17,6 +17,8 @@ import {
   appearanceSchema,
   type Layout,
   layoutSchema,
+  type RailWidths,
+  railWidthsSchema,
   themeSchema,
 } from "@shared/preferences";
 import { z } from "zod";
@@ -80,6 +82,12 @@ const OWN_THEMES_FILE = "own-color-themes.json";
 const ownThemesFileSchema = z.strictObject({
   version: z.literal(1),
   themes: ownColorThemesSchema,
+});
+/** The dragged side rail widths, beside the look for the same reason. */
+const RAIL_WIDTHS_FILE = "rail-widths.json";
+const railWidthsFileSchema = z.strictObject({
+  version: z.literal(1),
+  widths: railWidthsSchema,
 });
 /**
  * The grant this app kept its own first mate beside: it came while the
@@ -347,6 +355,7 @@ export class JoinedHome {
     rmSync(join(this.dir, LOOK_FILE), { force: true });
     rmSync(join(this.dir, WASH_MOVED_FILE), { force: true });
     rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
+    rmSync(join(this.dir, RAIL_WIDTHS_FILE), { force: true });
     rmSync(join(this.dir, HOME_NUMBER_FILE), { force: true });
     rmSync(join(this.dir, STEPPED_DOWN_FILE), { force: true });
     this.write(LEFT_FILE, {
@@ -402,7 +411,9 @@ export class JoinedHome {
     if (!existsSync(path)) return null;
     try {
       const read = lookSchema.parse(JSON.parse(readFileSync(path, "utf8")));
-      const { layout, keyboard } = read;
+      const { keyboard } = read;
+      const railWidths = this.railWidths();
+      const layout = { ...read.layout, ...(railWidths ? { railWidths } : {}) };
       const saved = this.washMoved(read);
       const colorTheme = this.colorTheme(saved.theme);
       const ownColorThemes = this.ownThemes();
@@ -419,6 +430,7 @@ export class JoinedHome {
 
   setLook(look: OwnLook): void {
     const { colorTheme, ownColorThemes, ...appearance } = look.appearance;
+    const { railWidths, ...layout } = look.layout;
     // The marker goes first for a 0% look, and its failure fails the save:
     // a 0% saved unmarked would read as an older version's and move to 40%.
     // An older 0% still on disk moves before the marker does, so a save that
@@ -429,8 +441,12 @@ export class JoinedHome {
         this.write(LOOK_FILE, { ...older, appearance: { ...older.appearance, washStrength: 40 } });
       this.write(WASH_MOVED_FILE, { version: 1 });
     }
-    this.write(LOOK_FILE, { version: 1, ...look, appearance });
+    this.write(LOOK_FILE, { version: 1, ...look, appearance, layout });
     this.markWashMoved();
+    // A look is saved whole, so one without widths has taken them back.
+    if (railWidths && Object.values(railWidths).some((share) => share !== undefined))
+      this.write(RAIL_WIDTHS_FILE, { version: 1, widths: railWidths });
+    else rmSync(join(this.dir, RAIL_WIDTHS_FILE), { force: true });
     if (colorTheme === undefined) rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
     else this.write(COLOR_THEME_FILE, { version: 1, theme: colorTheme, base: appearance.theme });
     // A look without them keeps the saved ones, as the home's own store does.
@@ -480,6 +496,17 @@ export class JoinedHome {
     try {
       this.write(WASH_MOVED_FILE, { version: 1 });
     } catch {}
+  }
+
+  /** The saved rail widths; a file that cannot be read is none. */
+  private railWidths(): RailWidths | null {
+    const path = join(this.dir, RAIL_WIDTHS_FILE);
+    if (!existsSync(path)) return null;
+    try {
+      return railWidthsFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).widths;
+    } catch {
+      return null;
+    }
   }
 
   /** The saved own color themes; a file that cannot be read is none. */

@@ -947,6 +947,9 @@
 "commandProjectFocusClearWords" = "筛选, 聚焦, 项目, 清除";
 "commandProjectFocusOpen" = "聚焦于一个项目";
 "commandProjectFocusOpenWords" = "筛选, 项目, 标签";
+"commandRailsResizeLeft" = "调整左侧栏宽度";
+"commandRailsResizeRight" = "调整右侧栏宽度";
+"commandRailsResizeWords" = "面板, 宽度, 加宽, 变窄, 拖动";
 "commandRegionsDown" = "前往窗口下方的部分";
 "commandRegionsDownWords" = "窗格, 面板, 下";
 "commandRegionsLeft" = "前往窗口左侧的部分";
@@ -3015,6 +3018,7 @@
 "refuseShowAStartedTasksRecordFirst" = "请先显示一个已开始任务的记录";
 "refuseShowATaggableTasksRecordFirst" = "请先显示一个所在项目有标签的任务的记录";
 "refuseTabIsOnComputer" = "%2$@ 在 %1$@ 上";
+"refuseThatRailIsNotShown" = "该侧栏当前未显示";
 "refuseThatTabIsAlreadyShown" = "该标签页已在显示";
 "refuseThereIsNoOtherTabToGo" = "没有其他标签页可前往";
 "refuseThereIsOnlyOneProject" = "只有一个项目";

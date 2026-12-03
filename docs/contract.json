@@ -76329,6 +76329,21 @@
             "minLength": 1,
             "maxLength": 64
           },
+          "railWidths": {
+            "type": "object",
+            "properties": {
+              "left": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "right": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              }
+            }
+          },
           "focusedProjectId": {
             "type": "string",
             "minLength": 1,
@@ -76481,6 +76496,22 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "railWidths": {
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  },
+                  "right": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  }
+                },
+                "additionalProperties": false
               },
               "focusedProjectId": {
                 "type": "string",
@@ -76641,6 +76672,21 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          "railWidths": {
+            "type": "object",
+            "properties": {
+              "left": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              },
+              "right": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 1
+              }
+            }
           },
           "focusedProjectId": {
             "type": "string",
@@ -78763,6 +78809,21 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "railWidths": {
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  },
+                  "right": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  }
+                }
               },
               "focusedProjectId": {
                 "type": "string",
@@ -92501,6 +92562,7 @@
                       "language",
                       "usage-unit",
                       "panel-collapse",
+                      "rail-width",
                       "automation-edit",
                       "automation-state",
                       "automation-pause-all",
@@ -93179,6 +93241,7 @@
                       "language",
                       "usage-unit",
                       "panel-collapse",
+                      "rail-width",
                       "automation-edit",
                       "automation-state",
                       "automation-pause-all",
@@ -120327,6 +120390,7 @@
                       "language",
                       "usage-unit",
                       "panel-collapse",
+                      "rail-width",
                       "automation-edit",
                       "automation-state",
                       "automation-pause-all",
@@ -121005,6 +121069,7 @@
                       "language",
                       "usage-unit",
                       "panel-collapse",
+                      "rail-width",
                       "automation-edit",
                       "automation-state",
                       "automation-pause-all",
@@ -123988,6 +124053,21 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "railWidths": {
+                "type": "object",
+                "properties": {
+                  "left": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  },
+                  "right": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  }
+                }
               },
               "focusedProjectId": {
                 "type": "string",
