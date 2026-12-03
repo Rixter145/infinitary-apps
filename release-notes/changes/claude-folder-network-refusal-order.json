@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "claude-folder-network-refusal-order",
+      "reason": "Check a network share before a relative path when refusing a Claude folder, so a share written with backslashes gets the same refusal on Linux and macOS as on Windows. Windows behaves as before, and other systems offer Claude folders only behind a journey switch, so no person notices."
+    }
+  ]
+}

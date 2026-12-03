@@ -85,8 +85,10 @@ export function refuseFolder(
   defaultFolder: string,
   taken: readonly string[],
 ): FolderRefusal | undefined {
-  if (!isAbsolute(folder)) return "relative";
+  // Network first: macOS and Linux read a share written with backslashes,
+  // \\server\share, as relative, and the person still meant another computer.
   if (isNetworkFolder(folder)) return "network";
+  if (!isAbsolute(folder)) return "relative";
   if (sameFolder(folder, defaultFolder)) return "default";
   if (taken.some((other) => sameFolder(folder, other))) return "connected";
   if ([defaultFolder, ...taken].some((other) => foldersOverlap(folder, other))) return "overlap";
