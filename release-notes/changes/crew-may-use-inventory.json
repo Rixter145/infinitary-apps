@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "crew-may-use-inventory",
+      "reason": "Records in the action inventory that Crew may use stays the person's own switch; the app behaves as before."
+    }
+  ]
+}

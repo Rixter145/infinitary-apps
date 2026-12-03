@@ -126,6 +126,11 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:accounts:custom:recheck": ["credential", "Sign-in check"],
   "inf:accounts:custom:discover": ["credential", "Sign-in discovery"],
   "inf:accounts:custom:cancel": ["credential", "Sign-in cancellation"],
+  "inf:accounts:set-crew": [
+    "consent",
+    // i18n-exempt: an inventory reason the channel parity test reads, never shown
+    "The captain's own Crew may use switch in a Claude account's menu, which grants the crew that account or takes it back; the first mate never changes it",
+  ],
   "inf:forges:cancel": ["credential", "Sign-in cancellation"],
   "inf:integrations:sign-in-again": [
     "credential",
