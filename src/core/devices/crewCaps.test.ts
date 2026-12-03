@@ -11,7 +11,7 @@ import { CrewCaps } from "./crewCaps";
 
 const devices = [
   { id: "desk-pc", system: "windows" as const },
-  { id: "mini", system: "mac" as const },
+  { id: "mini", system: "macos" as const },
   { id: "tower", system: "linux" as const },
 ];
 
