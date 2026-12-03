@@ -143,6 +143,21 @@ export const settingsChannels = {
     request: z.tuple([z.strictObject({ grouping: crewGroupingSchema })]),
     response: z.strictObject({ grouping: crewGroupingSchema }),
   },
+  // Active projects first alone (`crew-active-first`), beside the grouping.
+  "inf:settings:crew-active-first:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.strictObject({ on: z.boolean() }),
+  },
+  "inf:settings:crew-active-first:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.strictObject({ on: z.boolean() })]),
+    response: z.strictObject({ on: z.boolean() }),
+  },
   // The settings a panel reads (`settings.current`, primitives/live-reads.md):
   // each named line's panel value, by name, and never a line without one.
   "inf:settings:current": {

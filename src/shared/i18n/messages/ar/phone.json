@@ -673,6 +673,8 @@
   "phoneSettingsCapabilityRead": "يقرأ البطاقات والنشاط والمهام. {update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",
   "phoneSettingsConversationStays": "تبقى المحادثة على حاسوبك.",
+  "phoneSettingsCrewActiveFirst": "المشاريع النشطة أولًا",
+  "phoneSettingsCrewActiveFirstScope": "تأتي أولًا المشاريع التي يعمل فيها أحد أفراد الطاقم الآن، وتليها المشاريع الخاملة. يُضبط على {computer}، فتتبعه نوافذه أيضًا.",
   "phoneSettingsCrewGrouping": "تجميع رسوم الطاقم المتحركة حسب المشروع",
   "phoneSettingsCrewGroupingScope": "يدور طاقم كل مشروع معًا في رسوم الطاقم المتحركة، أيًّا كان الحاسوب الذي يشغّله. يُضبط على {computer}، فتتبعه نوافذه أيضًا.",
   "phoneSettingsDevices": "الأجهزة",

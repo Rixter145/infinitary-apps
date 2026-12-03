@@ -12,6 +12,8 @@ import type { CrewGrouping } from "@shared/preferences";
  *   or removed) stays in that computer's frozen group.
  * - The built-in projects, Scratch and the app's own workspace, always sit
  *   with the first mate.
+ * With Active projects first on, as it is unless switched off:
+ *
  * - A project of the person's own is active while one of its crewmates is
  *   working, and for `ACTIVE_HOLD_MS` after the last one stops, so it does
  *   not hop pages between turns. Every other one with live tasks is backlog.
@@ -24,6 +26,10 @@ import type { CrewGrouping } from "@shared/preferences";
  * - A crewmate whose project nothing names yet keeps its computer's group.
  *   The stage names a starting crewmate's project from its start's change,
  *   ahead of its board row; an older core's change names none.
+ *
+ * With it off, only projects with crew have a group, in the board's order;
+ * none is active or backlog, and the middle project is the only one of the
+ * person's own with crew, else the focused one. The other points hold.
  */
 
 /** The first mate's own ring, as the stage names it. */
@@ -49,6 +55,8 @@ export type GroupProject = {
 
 export type CrewGroupingInput = {
   grouping: CrewGrouping;
+  /** Settings → Appearance's Active projects first. */
+  activeFirst: boolean;
   /** The board's projects, in its order. */
   projects: readonly GroupProject[];
   projectOf: (taskId: string) => string | undefined;
@@ -63,10 +71,13 @@ export type GroupCrew = { id: string; computer: string; away: boolean; working: 
 export type GroupPlan = {
   /** The project that orbits the first mate at full size, or none. */
   middle: string | null;
-  /** The projects working now or held so, in the board's order. */
+  /** The projects working now or held so, in the board's order; none with Active projects first off. */
   active: string[];
-  /** The project groups: active ones first, each part in the board's order. */
-  groups: Array<{ id: string; name: string; backlog: boolean; quiet?: QuietLine }>;
+  /**
+   * The project groups: active ones first, each part in the board's order.
+   * With Active projects first off, the board's order and no `backlog`.
+   */
+  groups: Array<{ id: string; name: string; backlog?: boolean; quiet?: QuietLine }>;
 };
 
 /** Whether a project from the board is one of the built-in ones. */
@@ -101,6 +112,11 @@ function quietLineOf(quiet: QuietWork | undefined): QuietLine | undefined {
   return kind && { kind, count: quiet[kind] };
 }
 
+/** Whether this grouping sorts projects into active and backlog pages, so activity is worth reading. */
+export function sortsByActivity(input: CrewGroupingInput | null): input is CrewGroupingInput {
+  return input?.grouping === "project" && input.activeFirst;
+}
+
 /** The person's own projects with a crewmate working now on a computer in reach. */
 export function workingProjectsOf(
   input: CrewGroupingInput,
@@ -129,16 +145,20 @@ export function groupPlanOf(
 ): GroupPlan | null {
   if (input?.grouping !== "project" || input.projects.length === 0) return null;
   const own = input.projects.filter((project) => !project.builtIn);
-  const working = workingProjectsOf(input, crew);
+  const working = input.activeFirst ? workingProjectsOf(input, crew) : new Set<string>();
   const active = own
-    .filter((project) => working.has(project.id) || held.has(project.id))
+    .filter((project) => input.activeFirst && (working.has(project.id) || held.has(project.id)))
     .map((project) => project.id);
   const crewed = new Set(crew.filter((cm) => !cm.away).map((cm) => input.projectOf(cm.id)));
-  const shown = own.filter((project) => crewed.has(project.id) || quietLineOf(project.quiet));
-  const busy = shown.filter((project) => active.includes(project.id));
+  const shown = own.filter(
+    (project) => crewed.has(project.id) || (input.activeFirst && quietLineOf(project.quiet)),
+  );
+  // The projects that can take the middle alone: the active ones, or with
+  // Active projects first off, every one with crew.
+  const busy = input.activeFirst ? shown.filter((project) => active.includes(project.id)) : shown;
   const focused = own.find((project) => project.id === input.focus);
   const middle = (busy.length === 1 ? busy[0]?.id : focused?.id) ?? null;
-  const groups = shown
+  const groups: GroupPlan["groups"] = shown
     // The middle project's crew are on the first mate's ring; with none it still needs a group to name it.
     .filter((project) => project.id !== middle || !crewed.has(project.id))
     .map((project) => {
@@ -146,11 +166,11 @@ export function groupPlanOf(
       return {
         id: PROJECT_GROUP + project.id,
         name: project.name,
-        backlog: !active.includes(project.id),
+        ...(input.activeFirst ? { backlog: !active.includes(project.id) } : {}),
         ...(quiet ? { quiet } : {}),
       };
     })
-    .sort((a, b) => Number(a.backlog) - Number(b.backlog));
+    .sort((a, b) => Number(a.backlog ?? false) - Number(b.backlog ?? false));
   return { middle, active, groups };
 }
 

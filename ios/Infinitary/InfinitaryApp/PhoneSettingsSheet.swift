@@ -25,11 +25,14 @@ struct PhoneSettingsSheet: View {
     @Environment(PhonePushes.self) private var pushes: PhonePushes?
     /// Why the computer refused the last turn of Group crew animation by project, shown under its switch.
     @State private var groupingProblem: String?
+    /// Why the computer refused the last turn of Active projects first, shown under its switch.
+    @State private var activeFirstProblem: String?
     @FocusState private var themeFocused: Bool
     @FocusState private var languageFocused: Bool
     @FocusState private var foldFocused: Bool
     @FocusState private var pencilFocused: Bool
     @FocusState private var groupingFocused: Bool
+    @FocusState private var activeFirstFocused: Bool
     @Environment(\.openURL) private var openURL
     @State private var section: Section?
     /// The pages opened inside a section, outermost first: an automation, its review, a project.
@@ -468,6 +471,7 @@ struct PhoneSettingsSheet: View {
             if appearance.foldSeen { foldSplit(appearance) }
             if appearance.pencilSeen { pencilTop(appearance) }
             if groupingShown { crewGrouping }
+            if session.homeSortsActiveCrew && session.crewGrouping == "project" { crewActiveFirst }
         }
     }
 
@@ -509,6 +513,41 @@ struct PhoneSettingsSheet: View {
         Task {
             do { try await session.setCrewGrouping(on ? "project" : "computer") }
             catch { groupingProblem = error.localizedDescription }
+        }
+    }
+
+    /// The switch under the grouping one, indented as the computer nests it and shown only while the crew are
+    /// grouped by project; Tab reaches it, Return or Space turns it.
+    private var crewActiveFirst: some View {
+        let on = Binding(get: { session.crewActiveFirst }, set: { turnActiveFirst($0) })
+        return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+            HStack(spacing: PhoneTheme.space3) {
+                Text(PhoneMessages.phoneSettingsCrewActiveFirst()).font(PhoneFont.headline)
+                Spacer(minLength: 0)
+                Toggle(PhoneMessages.phoneSettingsCrewActiveFirst(), isOn: on)
+                    .labelsHidden().tint(PhoneTheme.accent).disabled(!session.canChange)
+                    .focusable().focused($activeFirstFocused)
+                    .onKeyPress(.return) { turnActiveFirst(!session.crewActiveFirst); return .handled }
+                    .onKeyPress(.space) { turnActiveFirst(!session.crewActiveFirst); return .handled }
+                    .overlay { if activeFirstFocused { Capsule().strokeBorder(PhoneTheme.accent, lineWidth: 1.5).padding(-3) } }
+                    .accessibilityIdentifier("phone-crew-active-first")
+            }
+            Text(PhoneMessages.phoneSettingsCrewActiveFirstScope(computer: session.mac.name))
+                .font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary).fixedSize(horizontal: false, vertical: true)
+            if let activeFirstProblem {
+                Text(activeFirstProblem).font(PhoneFont.callout).foregroundStyle(PhoneTheme.danger)
+                    .fixedSize(horizontal: false, vertical: true).accessibilityIdentifier("phone-crew-active-first-problem")
+            }
+        }
+        .padding(.leading, PhoneTheme.space4)
+    }
+
+    private func turnActiveFirst(_ on: Bool) {
+        guard session.canChange else { return }
+        activeFirstProblem = nil
+        Task {
+            do { try await session.setCrewActiveFirst(on) }
+            catch { activeFirstProblem = error.localizedDescription }
         }
     }
 

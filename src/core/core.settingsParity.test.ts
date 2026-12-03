@@ -227,6 +227,27 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     ).toEqual(["Crew animation grouped by computer"]);
   });
 
+  // The captain's ask for the active and backlog pages, "be a setting": the
+  // first mate, a window and the phone turn one switch on the look, and each
+  // turn leaves one Activity line.
+  it("turns Active projects first off and on, from the first mate and from the phone", async () => {
+    const was = await appearance();
+    const off = await asked("crew-active-first", { on: false });
+    expect(await appearance()).toEqual({ ...was, crewActiveFirst: false });
+    expect(off.lines).toEqual(["Crew animation keeps projects in their usual order"]);
+    const before = new Set(operations().map((task) => task.id));
+    expect(await core.dispatch("inf:settings:crew-active-first:set", [{ on: true }])).toEqual({
+      on: true,
+    });
+    expect((await appearance()).crewActiveFirst).toBeUndefined();
+    expect(await core.dispatch("inf:settings:crew-active-first:get", [])).toEqual({ on: true });
+    expect(
+      operations()
+        .filter((task) => !before.has(task.id))
+        .map((task) => task.title),
+    ).toEqual(["Crew animation shows active projects first"]);
+  });
+
   // INF-6289, the captain's pick on INF-6278: own ambient styles reach the
   // first mate by name, so how many are saved costs it no context and the
   // cap of 12 goes. Fixture: the sample styles a first mate wrote

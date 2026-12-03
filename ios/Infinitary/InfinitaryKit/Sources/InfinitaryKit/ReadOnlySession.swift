@@ -170,9 +170,14 @@ public struct PhoneNotice: Equatable, Sendable {
     public var canTakeBack: Bool { homeTakesBack && canChange }
     /// How the computer's crew animation groups the crew (`crew-grouping`, docs/ios.md, "Grouping the crew by
     /// project"): `project` seats each project's crew together, as the computer's own Appearance chose.
-    public private(set) var crewGrouping = "computer"
+    public internal(set) var crewGrouping = "computer"
     /// Whether the computer reads and sets the grouping, so the phone's Appearance offers its switch.
     public private(set) var homeGroupsCrew = false
+    /// While grouped by project, whether the computer's Appearance gives working projects the first places
+    /// (`crew-active-first`); a computer without the switch always does.
+    public internal(set) var crewActiveFirst = true
+    /// Whether the computer reads and sets that switch, so the phone's Appearance offers it.
+    public private(set) var homeSortsActiveCrew = false
     /// The Mac's stage rule: a new card waits for its author's close-out, but a replied-under card stays.
     /// A minimized card leaves the phone's stack and count too (INF-944 item 3).
     public var openStack: [PhoneCard] { cards.filter { ($0.awaiting == nil || $0.sentBackAt != nil) && !$0.minimized } }
@@ -939,22 +944,6 @@ public struct PhoneNotice: Equatable, Sendable {
             canSend: { [weak self] in self?.homeKeepsDrafts == true && self?.canChange == true })
     }
 
-    /// Reads the computer's crew grouping at each welcome; a look push carries each later change.
-    private func readCrewGrouping() {
-        guard homeGroupsCrew, contact == "in-reach" else { return }
-        Task { [weak self] in
-            guard let value = try? await self?.request(.crewGrouping, as: PhoneJSON.self), let self, self.homeGroupsCrew,
-                  let grouping = value["grouping"].text else { return }
-            self.crewGrouping = grouping
-        }
-    }
-
-    /// The phone's Appearance switch: the computer's own look changes, and every screen of it follows.
-    public func setCrewGrouping(_ grouping: String) async throws {
-        let value = try await request(.crewGroupingSet, args: [["grouping": grouping]], as: PhoneJSON.self)
-        crewGrouping = value["grouping"].text ?? grouping
-    }
-
     /// Reads every open card's draft, once the cards are read at each welcome and whenever a card or opening arrives.
     private func readDrafts() {
         guard homeKeepsDrafts, contact == "in-reach" else { return }
@@ -1296,7 +1285,7 @@ public struct PhoneNotice: Equatable, Sendable {
                         PhoneContract.cardAnswerSkipped, PhoneContract.cardDrafts, PhoneContract.settingsCurrent,
                         PhoneContract.choiceAttachments, PhoneContract.cardAnsweredByCrewmate, PhoneContract.catchUpShown,
                         PhoneContract.removalNotice,
-                        PhoneContract.crewGrouping, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
+                        PhoneContract.crewGrouping, PhoneContract.crewActiveFirst, PhoneContract.automationSeveralTimes, PhoneContract.sentPictures,
                         PhoneContract.sentFiles]]
         if let epoch { hello["cursor"] = ["epoch": epoch, "seq": sequence] }
         // Its own version, as Settings shows it, which the computer's Devices lists.
@@ -1452,6 +1441,8 @@ public struct PhoneNotice: Equatable, Sendable {
             homeTakesBack = (frame["changes"] as? [String] ?? []).contains(PhoneContract.takeBackMessage)
             homeGroupsCrew = (frame["changes"] as? [String] ?? []).contains(PhoneContract.crewGrouping)
             if !homeGroupsCrew { crewGrouping = "computer" }
+            homeSortsActiveCrew = (frame["changes"] as? [String] ?? []).contains(PhoneContract.crewActiveFirst)
+            if !homeSortsActiveCrew { crewActiveFirst = true }
             homeWorksOutOwnThemes = (frame["changes"] as? [String] ?? []).contains(PhoneContract.ownThemesWorked)
             homeTakesPushes = (frame["changes"] as? [String] ?? []).contains(PhoneContract.phonePush)
             homeTakesWithdrawals = (frame["changes"] as? [String] ?? []).contains(PhoneContract.phonePushWithdraw)
@@ -1579,6 +1570,7 @@ public struct PhoneNotice: Equatable, Sendable {
             if homeGroupsCrew, frame["channel"] as? String == "inf:shell:preferences",
                let look = (frame["payload"] as? [String: Any])?["appearance"] as? [String: Any] {
                 crewGrouping = look["crewGrouping"] as? String ?? "computer"
+                if homeSortsActiveCrew { crewActiveFirst = look["crewActiveFirst"] as? Bool ?? true }
             }
             // Saving, changing or removing an own theme changes the look; a replay ends in the welcome's own read.
             if !replayed, homeWorksOutOwnThemes, frame["channel"] as? String == "inf:shell:preferences" {
@@ -1693,7 +1685,7 @@ public struct PhoneNotice: Equatable, Sendable {
         if reached { reachRoute() }
         contact = "in-reach"
         if missed { missed = false; returns += 1 }
-        if reached { reaches += 1; onSecretsChanged?(); wakeReachWaiters(); handUsage(); onReached?(); readDrafts(); readCrewGrouping()
+        if reached { reaches += 1; onSecretsChanged?(); wakeReachWaiters(); handUsage(); onReached?(); readDrafts(); readCrewGrouping(); readCrewActiveFirst()
             conversationReadable = true; readStrip()
             if let id = openOnReach { openOnReach = nil; openCard(id) }
         }

@@ -150,6 +150,7 @@ export const HomeMate = memo(function HomeMate() {
   // Grouping the crew animation by project (docs/crew-orbits.md, "Grouping
   // by project"): the focused project, not a rest, picks the middle.
   const crewGrouping = useShellStore((s) => s.crewGrouping);
+  const crewActiveFirst = useShellStore((s) => s.crewActiveFirst);
   const projects = useBoardProjects();
   const tasks = useBoardTasks();
   const quiet = useMemo(() => quietWorkOf(tasks), [tasks]);
@@ -158,6 +159,7 @@ export const HomeMate = memo(function HomeMate() {
       crewGrouping === "project"
         ? {
             grouping: crewGrouping,
+            activeFirst: crewActiveFirst,
             projects: projects.map((project) => ({
               id: project.id,
               name: project.name,
@@ -169,7 +171,7 @@ export const HomeMate = memo(function HomeMate() {
             focus,
           }
         : null,
-    [crewGrouping, projects, quiet, facts, focus],
+    [crewGrouping, crewActiveFirst, projects, quiet, facts, focus],
   );
   useEffect(() => orbit.setGrouping(grouping), [orbit, grouping]);
   const openRecord = useShellStore((s) => s.openRecord);

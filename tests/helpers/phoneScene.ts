@@ -83,6 +83,7 @@ export function phoneSceneFixture(core: Core, userData: string, ready: () => Pro
       const board = await core.dispatch("inf:tasks:board", []);
       return {
         ...(await core.dispatch("inf:settings:crew-grouping:get", [])),
+        ...(await core.dispatch("inf:settings:crew-active-first:get", [])),
         projects: Object.fromEntries(board.projects.map((project) => [project.name, project.id])),
       };
     },

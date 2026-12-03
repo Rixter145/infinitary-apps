@@ -6,6 +6,8 @@ import InfinitaryKit
 ///
 /// - A crewmate whose computer is away (out of reach, or not known to be in reach) stays in that computer's frozen group.
 /// - The built-in projects, Scratch and the app's own workspace, always sit with the first mate.
+/// With Active projects first on, as it is unless switched off:
+///
 /// - A project of the person's own is active while one of its crewmates is working, and for `holdSeconds` after the
 ///   last one stops. Every other one with live tasks is backlog. Active groups come first, then backlog ones, each in
 ///   the board's order; the phone pans across them where the desktop pages.
@@ -14,6 +16,9 @@ import InfinitaryKit
 ///   project focus (`PhoneProjectFocus`), else none.
 /// - Every other crewmate sits in its project's group.
 /// - A crewmate whose project the board does not name yet keeps its computer's group.
+///
+/// With it off, only projects with crew have a group, in the board's order; none is active or backlog, and the middle
+/// project is the only one of the person's own with crew, else the focused one. The other points hold.
 enum PhoneCrewGroups {
     static let home = "home"
     /// A project group's id is this, then the project's id: never a computer's id.
@@ -96,19 +101,20 @@ enum PhoneCrewGroups {
 
     /// The plan for this roster, or nil for grouping by computer: the switch is off, or the board names no projects.
     /// `held` names the projects whose last working crewmate stopped less than `holdSeconds` ago.
-    static func plan(grouping: String, projects: [Project], projectOf: (String) -> String?, focus: String?, crew: [Crew],
-                     held: Set<String> = []) -> Plan? {
+    static func plan(grouping: String, activeFirst: Bool = true, projects: [Project], projectOf: (String) -> String?,
+                     focus: String?, crew: [Crew], held: Set<String> = []) -> Plan? {
         guard grouping == "project", !projects.isEmpty else { return nil }
         let own = projects.filter { !$0.builtIn }
         let working = workingProjects(projects: projects, projectOf: projectOf, crew: crew)
-        let active = own.map(\.id).filter { working.contains($0) || held.contains($0) }
+        let active = activeFirst ? own.map(\.id).filter { working.contains($0) || held.contains($0) } : []
         let crewed = Set(crew.filter { !$0.away }.compactMap { projectOf($0.id) })
-        let shown = own.filter { crewed.contains($0.id) || quietLine($0.quiet) != nil }
-        let busy = shown.filter { active.contains($0.id) }
+        let shown = own.filter { crewed.contains($0.id) || (activeFirst && quietLine($0.quiet) != nil) }
+        // The projects that can take the middle alone: the active ones, or with Active projects first off, every one with crew.
+        let busy = activeFirst ? shown.filter { active.contains($0.id) } : shown
         let middle = (busy.count == 1 ? busy.first : own.first { $0.id == focus })?.id
         // The middle project's crew are on the first mate's ring; with none it still needs a group to name it.
         let groups = shown.filter { $0.id != middle || !crewed.contains($0.id) }.map { project in
-            Group(id: prefix + project.id, name: project.name, backlog: !active.contains(project.id),
+            Group(id: prefix + project.id, name: project.name, backlog: activeFirst && !active.contains(project.id),
                   quiet: crewed.contains(project.id) ? nil : quietLine(project.quiet))
         }
         return Plan(middle: middle, active: active, groups: groups.filter { !$0.backlog } + groups.filter(\.backlog))
@@ -148,12 +154,12 @@ enum PhoneCrewGroups {
 
     /// Each active crewmate's group on this board, by task id, and the plan; nil groups everyone by computer.
     static func read(board: PhoneBoard?, tasks: [PhoneTask], presence: [PhoneComputerPresence], grouping: String,
-                     focus: String? = nil, held: Set<String> = [])
+                     activeFirst: Bool = true, focus: String? = nil, held: Set<String> = [])
         -> (plan: Plan, groups: [String: String])? {
         guard let board else { return nil }
         let (projects, projectOf, crew) = inputs(board: board, tasks: tasks, presence: presence)
-        guard let plan = plan(grouping: grouping, projects: projects, projectOf: { projectOf[$0] }, focus: focus, crew: crew,
-                              held: held)
+        guard let plan = plan(grouping: grouping, activeFirst: activeFirst, projects: projects, projectOf: { projectOf[$0] },
+                              focus: focus, crew: crew, held: held)
         else { return nil }
         return (plan, Dictionary(crew.map { ($0.id, group(plan, projects: projects, projectOf: { projectOf[$0] }, $0)) },
                                  uniquingKeysWith: { first, _ in first }))

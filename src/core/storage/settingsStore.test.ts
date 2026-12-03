@@ -140,6 +140,27 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().crewGrouping).toBeUndefined();
   });
 
+  // The captain's ask for the active and backlog pages, "be a setting", on by
+  // default by their pick on the plan card: only Off is saved, in its own row,
+  // which an older build never reads and a later write of the look keeps.
+  it("keeps Active projects first off in its own row, and only while off", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
+    expect(settings.getAppearance().crewActiveFirst).toBeUndefined();
+    settings.setAppearance({ theme: "dark", crewActiveFirst: false });
+    expect(readRow("crew-active-first")).toBeDefined();
+    expect(String((readRow("appearance") as { value: string }).value)).not.toContain(
+      "crewActiveFirst",
+    );
+    settings.setAppearance({ theme: "light", washStrength: 30 });
+    expect(new SettingsStore(db).getAppearance().crewActiveFirst).toBe(false);
+    settings.setAppearance({ theme: "light", crewActiveFirst: true });
+    expect(readRow("crew-active-first")).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().crewActiveFirst).toBeUndefined();
+  });
+
   // The captain's ask "save it next time i open", by the approved INO-10 plan:
   // the dragged size is a row of its own that an older build never reads, and
   // another Default card size picked anywhere turns it off.

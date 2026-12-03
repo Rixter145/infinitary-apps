@@ -151,10 +151,12 @@ public enum PhoneRequest: String, Sendable {
     case takeBack = "inf:conversation:take-back"
     case crewGrouping = "inf:settings:crew-grouping:get"
     case crewGroupingSet = "inf:settings:crew-grouping:set"
+    case crewActiveFirst = "inf:settings:crew-active-first:get"
+    case crewActiveFirstSet = "inf:settings:crew-active-first:set"
     case ownThemes = "inf:settings:own-themes:get"
     case sentPicture = "inf:pictures:sent"
     public var changes: Bool {
-        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .homeUpdateInstall, .homeUpdateLater, .devicesPush, .takeBack, .crewGroupingSet: true; default: false }
+        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .homeUpdateInstall, .homeUpdateLater, .devicesPush, .takeBack, .crewGroupingSet, .crewActiveFirstSet: true; default: false }
     }
 }
 

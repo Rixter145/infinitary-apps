@@ -866,6 +866,8 @@
 "commandCommandsSearch" = "Befehle suchen";
 "commandComputersNext" = "Nächste Arbeitscomputer";
 "commandComputersPrevious" = "Vorherige Arbeitscomputer";
+"commandCrewActiveFirstToggle" = "Aktive Projekte in der Crew-Animation zuerst zeigen oder nicht";
+"commandCrewActiveFirstToggleWords" = "Crew, Animation, Umlaufbahn, Projekt, aktiv, Backlog, Seite, Reihenfolge";
 "commandCrewGroupingToggle" = "Crew-Animation nach Projekt oder nach Computer gruppieren";
 "commandCrewGroupingToggleWords" = "Crew, Animation, Umlaufbahn, Projekt, Computer, Gruppe";
 "commandDevicesTryAgain" = "Erneut versuchen, deine Computer zu erreichen";
@@ -2025,6 +2027,7 @@
 "panelChangeCardSize" = "Kartengröße";
 "panelChangeCopyStop" = "Kopie auf einem anderen Computer nicht mehr führen";
 "panelChangeCostLimit" = "Wann eine Aufgabe fragt, bevor sie mehr ausgibt";
+"panelChangeCrewActiveFirst" = "Aktive Projekte in der Crew-Animation zuerst zeigen";
 "panelChangeCrewGrouping" = "Crew-Animation nach Projekt gruppieren";
 "panelChangeCrewModelNames" = "Modellnamen der Crew anzeigen";
 "panelChangeCrewReasoning" = "Wie gründlich die Crew nachdenkt";
@@ -2641,6 +2644,8 @@
 "phoneSettingsCapabilityRead" = "Liest Karten, Aktivität und Aufgaben. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
 "phoneSettingsConversationStays" = "Die Unterhaltung bleibt auf deinem Computer.";
+"phoneSettingsCrewActiveFirst" = "Aktive Projekte zuerst";
+"phoneSettingsCrewActiveFirstScope" = "Projekte, in denen gerade ein Crewmitglied arbeitet, kommen zuerst; ruhende folgen danach. Auf %1$@ eingestellt, daher folgen auch seine Fenster.";
 "phoneSettingsCrewGrouping" = "Crew-Animation nach Projekt gruppieren";
 "phoneSettingsCrewGroupingScope" = "In der Crew-Animation kreist die Crew jedes Projekts gemeinsam, egal auf welchem Computer sie läuft. Auf %1$@ eingestellt, daher folgen auch seine Fenster.";
 "phoneSettingsDevices" = "Geräte";
@@ -2995,6 +3000,7 @@
 "refuseBrowserTabCannotBeFound" = "Der Tab „Browser“ zeigt ein Bild einer Seite, darum lassen sich seine Wörter nicht finden";
 "refuseCloseTheOpenDialogFirst" = "Schließ zuerst den offenen Dialog";
 "refuseCommandSearchIsOpen" = "Die Befehlssuche ist offen";
+"refuseCrewNotGroupedByProject" = "Die Crew-Animation ist nicht nach Projekt gruppiert";
 "refuseDevicesOn" = "Geräte ist auf %1$@";
 "refuseEveryProjectIsShown" = "Alle Projekte werden angezeigt";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Infinitary konnte nicht bestätigen, wie diese Kopie installiert wurde";
@@ -3264,6 +3270,10 @@
 "settingsAppearanceCardSizeDescription" = "Wähle, wie Karten sich öffnen. Ziehst du am Rand einer Karte, gilt „Eigene“, außer bei „Maximiert“.";
 "settingsAppearanceCardUsual" = "Normal";
 "settingsAppearanceCardWide" = "Breit";
+"settingsAppearanceCrewActiveFirst" = "Aktive Projekte zuerst";
+"settingsAppearanceCrewActiveFirstDescription" = "Projekte, in denen gerade ein Crewmitglied arbeitet, kommen zuerst; ruhende beginnen auf der nächsten Seite.";
+"settingsAppearanceCrewActiveFirstOff" = "Crew-Animation behält die gewohnte Reihenfolge der Projekte";
+"settingsAppearanceCrewActiveFirstOn" = "Crew-Animation zeigt aktive Projekte zuerst";
 "settingsAppearanceCrewGroupedByComputer" = "Crew-Animation nach Computer gruppiert";
 "settingsAppearanceCrewGroupedByProject" = "Crew-Animation nach Projekt gruppiert";
 "settingsAppearanceCrewGrouping" = "Crew-Animation nach Projekt gruppieren";

@@ -18,6 +18,7 @@ import {
   HOME_GROUP,
   PROJECT_GROUP,
   type QuietLine,
+  sortsByActivity,
   workingProjectsOf,
 } from "./crewGroups";
 import {
@@ -328,7 +329,7 @@ export class ComputerOrbits extends CrewOrbit {
   }
   private planFor(ids: readonly string[]): GroupPlan | null {
     const crew = ids.map((id) => this.groupCrew(id));
-    if (this.grouping?.grouping === "project") this.hold(workingProjectsOf(this.grouping, crew));
+    if (sortsByActivity(this.grouping)) this.hold(workingProjectsOf(this.grouping, crew));
     else {
       this.working.clear();
       this.holds.clear();
@@ -383,11 +384,11 @@ export class ComputerOrbits extends CrewOrbit {
             id: PROJECT_GROUP + project.id,
             name: project.name,
             reachable: true,
-            backlog: !active.has(project.id),
+            ...(this.grouping?.activeFirst ? { backlog: !active.has(project.id) } : {}),
             ...(quiet ? { quiet } : {}),
           };
         })
-        .sort((a, b) => Number(a.backlog) - Number(b.backlog));
+        .sort((a, b) => Number(a.backlog ?? false) - Number(b.backlog ?? false));
       // The first mate's ring holds crew from every computer now, so it takes
       // the name of the middle project sitting there, or none (the captain's
       // answer on the review of INF-6955's build).
@@ -735,7 +736,7 @@ export class ComputerOrbits extends CrewOrbit {
   override setStatus(id: string, status: CrewStatus): void {
     if (this.isHome(id)) super.setStatus(id, status);
     else this.local(this.groupOf(id)).model.setStatus(id, status);
-    if (this.grouping?.grouping !== "project") return;
+    if (!sortsByActivity(this.grouping)) return;
     const working = workingProjectsOf(
       this.grouping,
       this.present().map((each) => this.groupCrew(each)),

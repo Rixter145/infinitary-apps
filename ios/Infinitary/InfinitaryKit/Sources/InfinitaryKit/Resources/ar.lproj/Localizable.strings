@@ -866,6 +866,8 @@
 "commandCommandsSearch" = "البحث في الأوامر";
 "commandComputersNext" = "حواسيب العمل التالية";
 "commandComputersPrevious" = "حواسيب العمل السابقة";
+"commandCrewActiveFirstToggle" = "إظهار المشاريع النشطة أولًا في رسوم الطاقم المتحركة أو لا";
+"commandCrewActiveFirstToggleWords" = "طاقم, رسوم متحركة, مدار, مشروع, نشط, مؤجل, صفحة, ترتيب";
 "commandCrewGroupingToggle" = "تجميع رسوم الطاقم المتحركة حسب المشروع أو حسب الحاسوب";
 "commandCrewGroupingToggleWords" = "طاقم, رسوم متحركة, مدار, مشروع, حاسوب, تجميع";
 "commandDevicesTryAgain" = "محاولة الوصول إلى حواسيبك مجددًا";
@@ -2025,6 +2027,7 @@
 "panelChangeCardSize" = "حجم البطاقات";
 "panelChangeCopyStop" = "إيقاف الاحتفاظ بنسخة على حاسوب آخر";
 "panelChangeCostLimit" = "متى تسأل المهمة قبل أن تنفق أكثر";
+"panelChangeCrewActiveFirst" = "إظهار المشاريع النشطة أولًا في رسوم الطاقم المتحركة";
 "panelChangeCrewGrouping" = "تجميع رسوم الطاقم المتحركة حسب المشروع";
 "panelChangeCrewModelNames" = "إظهار أسماء نماذج الطاقم";
 "panelChangeCrewReasoning" = "مدى تفكير الطاقم";
@@ -2641,6 +2644,8 @@
 "phoneSettingsCapabilityRead" = "يقرأ البطاقات والنشاط والمهام. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
 "phoneSettingsConversationStays" = "تبقى المحادثة على حاسوبك.";
+"phoneSettingsCrewActiveFirst" = "المشاريع النشطة أولًا";
+"phoneSettingsCrewActiveFirstScope" = "تأتي أولًا المشاريع التي يعمل فيها أحد أفراد الطاقم الآن، وتليها المشاريع الخاملة. يُضبط على %1$@، فتتبعه نوافذه أيضًا.";
 "phoneSettingsCrewGrouping" = "تجميع رسوم الطاقم المتحركة حسب المشروع";
 "phoneSettingsCrewGroupingScope" = "يدور طاقم كل مشروع معًا في رسوم الطاقم المتحركة، أيًّا كان الحاسوب الذي يشغّله. يُضبط على %1$@، فتتبعه نوافذه أيضًا.";
 "phoneSettingsDevices" = "الأجهزة";
@@ -2995,6 +3000,7 @@
 "refuseBrowserTabCannotBeFound" = "تعرض علامة تبويب المتصفح صورة لصفحة، لذا لا يمكن البحث في كلماتها";
 "refuseCloseTheOpenDialogFirst" = "أغلق مربع الحوار المفتوح أولًا";
 "refuseCommandSearchIsOpen" = "البحث في الأوامر مفتوح";
+"refuseCrewNotGroupedByProject" = "رسوم الطاقم المتحركة غير مجمّعة حسب المشروع";
 "refuseDevicesOn" = "الأجهزة على %1$@";
 "refuseEveryProjectIsShown" = "كل المشاريع معروضة";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "تعذّر على Infinitary التأكد من طريقة تثبيت هذه النسخة";
@@ -3264,6 +3270,10 @@
 "settingsAppearanceCardSizeDescription" = "اختر كيف تُفتح البطاقات. سحب حافة بطاقة يعيّن «مخصّص»، إلا مع «مكبّر».";
 "settingsAppearanceCardUsual" = "عادي";
 "settingsAppearanceCardWide" = "عريض";
+"settingsAppearanceCrewActiveFirst" = "المشاريع النشطة أولًا";
+"settingsAppearanceCrewActiveFirstDescription" = "تأتي أولًا المشاريع التي يعمل فيها أحد أفراد الطاقم الآن، وتبدأ الخاملة في الصفحة التالية.";
+"settingsAppearanceCrewActiveFirstOff" = "تُبقي رسوم الطاقم المتحركة المشاريع بترتيبها المعتاد";
+"settingsAppearanceCrewActiveFirstOn" = "تعرض رسوم الطاقم المتحركة المشاريع النشطة أولًا";
 "settingsAppearanceCrewGroupedByComputer" = "جُمّعت رسوم الطاقم المتحركة حسب الحاسوب";
 "settingsAppearanceCrewGroupedByProject" = "جُمّعت رسوم الطاقم المتحركة حسب المشروع";
 "settingsAppearanceCrewGrouping" = "تجميع رسوم الطاقم المتحركة حسب المشروع";

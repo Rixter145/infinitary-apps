@@ -593,6 +593,8 @@
   "phoneSettingsCapabilityRead": "Liest Karten, Aktivität und Aufgaben. {update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",
   "phoneSettingsConversationStays": "Die Unterhaltung bleibt auf deinem Computer.",
+  "phoneSettingsCrewActiveFirst": "Aktive Projekte zuerst",
+  "phoneSettingsCrewActiveFirstScope": "Projekte, in denen gerade ein Crewmitglied arbeitet, kommen zuerst; ruhende folgen danach. Auf {computer} eingestellt, daher folgen auch seine Fenster.",
   "phoneSettingsCrewGrouping": "Crew-Animation nach Projekt gruppieren",
   "phoneSettingsCrewGroupingScope": "In der Crew-Animation kreist die Crew jedes Projekts gemeinsam, egal auf welchem Computer sie läuft. Auf {computer} eingestellt, daher folgen auch seine Fenster.",
   "phoneSettingsDevices": "Geräte",

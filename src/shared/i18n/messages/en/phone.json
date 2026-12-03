@@ -593,6 +593,8 @@
   "phoneSettingsCapabilityRead": "Reads cards, Activity and tasks. {update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",
   "phoneSettingsConversationStays": "Conversation stays on your computer.",
+  "phoneSettingsCrewActiveFirst": "Active projects first",
+  "phoneSettingsCrewActiveFirstScope": "Projects with a crewmate working now come first; idle ones follow them. Set on {computer}, so its windows follow it too.",
   "phoneSettingsCrewGrouping": "Group crew animation by project",
   "phoneSettingsCrewGroupingScope": "Each project's crew orbit together in the crew animation, whichever computer runs them. Set on {computer}, so its windows follow it too.",
   "phoneSettingsDevices": "Devices",

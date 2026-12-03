@@ -1280,6 +1280,20 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCrewGroupingToggleWords());
     },
   },
+  // The switch under it, Active projects first, flipped. No default key.
+  "crew-active-first.toggle": {
+    get label() {
+      return m.commandCrewActiveFirstToggle();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandCrewActiveFirstToggleWords());
+    },
+  },
   // Tokens or estimated dollars, everywhere in Usage at once; it opens
   // Usage, so the switch is seen, and the core remembers the choice.
   "usage.unit": {

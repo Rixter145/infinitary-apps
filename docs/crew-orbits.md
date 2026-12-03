@@ -145,6 +145,12 @@ It is one saved choice of the computer where the first mate lives, in its own se
 The row shows while the project pill does (two projects or more, `docs/project-focus.md`) and stays while the switch is on.
 Command search's Group crew animation by project or by computer (`crew-grouping.toggle`, no default key) and the first mate's `crew-grouping` appearance action turn it too.
 
+**Active projects first** is the switch nested under it, shown only while grouping is on, and on by default (the captain asked for the pages to be a setting).
+It is the `crewActiveFirst` appearance field in its own settings row (`crew-active-first`, kept only while it is off).
+Command search's Show active projects first in the crew animation, or not (`crew-active-first.toggle`, no default key, refused while the crew are grouped by computer) and the first mate's `crew-active-first` appearance action turn it too.
+The active, backlog, quiet-group, five-minute hold and page-name rules below hold while it is on.
+While it is off, only projects with a crewmate on a computer in reach have a group, in the board's order, whether it works or not; none is active or backlog, nothing is held, the middle project is the only such project of the person's own, else the window's focused project, else none, and page numbers carry no name.
+
 The rule is `groupPlanOf` and `groupOf` in `character/crew/crewGroups.ts`, pure so the phone replays its own readings; `ComputerOrbits.setGrouping` hands it to the stage:
 
 - A crewmate whose computer is away (out of reach, updating, connecting or removed) stays in that computer's frozen group, as above.

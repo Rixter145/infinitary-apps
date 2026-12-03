@@ -573,6 +573,8 @@
   "phoneSettingsCapabilityRead": "カード、アクティビティ、タスクを読み込みます。{update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",
   "phoneSettingsConversationStays": "会話はコンピューターに残ります。",
+  "phoneSettingsCrewActiveFirst": "アクティブなプロジェクトを先に",
+  "phoneSettingsCrewActiveFirstScope": "いま乗組員が作業しているプロジェクトを先に表示し、動きのないプロジェクトはその後に並びます。{computer} で設定されるため、そのウインドウも同じになります。",
   "phoneSettingsCrewGrouping": "乗組員のアニメーションをプロジェクトごとにまとめる",
   "phoneSettingsCrewGroupingScope": "乗組員のアニメーションで、どのコンピューターで動いていても、プロジェクトごとの乗組員が一緒に周回します。{computer} で設定されるため、そのウインドウも同じになります。",
   "phoneSettingsDevices": "デバイス",

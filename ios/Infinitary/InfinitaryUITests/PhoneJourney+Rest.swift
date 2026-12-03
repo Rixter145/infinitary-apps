@@ -251,6 +251,26 @@ extension PhoneJourney {
         XCTAssertFalse(harbour.exists)
         picture("native-scene-grouped-one-project")
 
+        // The captain asked for the active and backlog pages to be a setting; the switch under the grouping one,
+        // on by default, turns the computer's own.
+        let sorting = try openCrewGrouping()
+        let activeFirst = app.switches["phone-crew-active-first"]
+        XCTAssertTrue(activeFirst.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(activeFirst.value as? String, "1", "Active projects first starts on")
+        if !activeFirst.isHittable { app.swipeUp() }
+        waitForSteadyTarget(activeFirst)
+        picture("native-scene-active-first-switch-on")
+        tapOnPhone(activeFirst)
+        let sortingOff = waitForPhonePredicate(NSPredicate(format: "value == '0'"), object: activeFirst, timeout: 10)
+        let unsorted = try await home("scene-grouping", method: "GET")
+        XCTAssertEqual(unsorted["on"] as? Bool, false, "The phone's switch turns the computer's own setting")
+        XCTAssertEqual(sortingOff, .completed, app.debugDescription)
+        XCTAssertEqual(sorting.value as? String, "1", "The grouping switch stays on")
+        picture("native-scene-active-first-switch-off")
+        tapOnPhone(activeFirst)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '1'"), object: activeFirst, timeout: 10), .completed, app.debugDescription)
+        closeCrewGrouping()
+
         let again = try openCrewGrouping()
         tapOnPhone(again)
         let turnedOff = waitForPhonePredicate(NSPredicate(format: "value == '0'"), object: again, timeout: 10)

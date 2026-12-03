@@ -866,6 +866,8 @@
 "commandCommandsSearch" = "Search commands";
 "commandComputersNext" = "Next work computers";
 "commandComputersPrevious" = "Previous work computers";
+"commandCrewActiveFirstToggle" = "Show active projects first in the crew animation, or not";
+"commandCrewActiveFirstToggleWords" = "crew, animation, orbit, project, active, backlog, page, order";
 "commandCrewGroupingToggle" = "Group crew animation by project or by computer";
 "commandCrewGroupingToggleWords" = "crew, animation, orbit, project, computer, group";
 "commandDevicesTryAgain" = "Try again to reach your computers";
@@ -2025,6 +2027,7 @@
 "panelChangeCardSize" = "Card size";
 "panelChangeCopyStop" = "Stop keeping a copy on another computer";
 "panelChangeCostLimit" = "When a task asks before it spends more";
+"panelChangeCrewActiveFirst" = "Show active projects first in the crew animation";
 "panelChangeCrewGrouping" = "Group the crew animation by project";
 "panelChangeCrewModelNames" = "Show the crew's model names";
 "panelChangeCrewReasoning" = "How hard the crew thinks";
@@ -2641,6 +2644,8 @@
 "phoneSettingsCapabilityRead" = "Reads cards, Activity and tasks. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
 "phoneSettingsConversationStays" = "Conversation stays on your computer.";
+"phoneSettingsCrewActiveFirst" = "Active projects first";
+"phoneSettingsCrewActiveFirstScope" = "Projects with a crewmate working now come first; idle ones follow them. Set on %1$@, so its windows follow it too.";
 "phoneSettingsCrewGrouping" = "Group crew animation by project";
 "phoneSettingsCrewGroupingScope" = "Each project's crew orbit together in the crew animation, whichever computer runs them. Set on %1$@, so its windows follow it too.";
 "phoneSettingsDevices" = "Devices";
@@ -2995,6 +3000,7 @@
 "refuseBrowserTabCannotBeFound" = "The Browser tab shows a picture of a page, so its words cannot be found";
 "refuseCloseTheOpenDialogFirst" = "Close the open dialog first";
 "refuseCommandSearchIsOpen" = "Command search is open";
+"refuseCrewNotGroupedByProject" = "The crew animation is not grouped by project";
 "refuseDevicesOn" = "Devices is on %1$@";
 "refuseEveryProjectIsShown" = "Every project is shown";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Infinitary could not confirm how this copy was installed";
@@ -3264,6 +3270,10 @@
 "settingsAppearanceCardSizeDescription" = "Choose how cards open. Dragging a card's edge sets Custom, except under Maximized.";
 "settingsAppearanceCardUsual" = "Usual";
 "settingsAppearanceCardWide" = "Wide";
+"settingsAppearanceCrewActiveFirst" = "Active projects first";
+"settingsAppearanceCrewActiveFirstDescription" = "Projects with a crewmate working now come first; idle ones start the next page.";
+"settingsAppearanceCrewActiveFirstOff" = "Crew animation keeps projects in their usual order";
+"settingsAppearanceCrewActiveFirstOn" = "Crew animation shows active projects first";
 "settingsAppearanceCrewGroupedByComputer" = "Crew animation grouped by computer";
 "settingsAppearanceCrewGroupedByProject" = "Crew animation grouped by project";
 "settingsAppearanceCrewGrouping" = "Group crew animation by project";

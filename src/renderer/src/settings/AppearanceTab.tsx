@@ -157,6 +157,8 @@ export function AppearanceTab() {
   const setShowCrewModelNames = useShellStore((s) => s.setShowCrewModelNames);
   const crewGrouping = useShellStore((s) => s.crewGrouping);
   const setCrewGrouping = useShellStore((s) => s.setCrewGrouping);
+  const crewActiveFirst = useShellStore((s) => s.crewActiveFirst);
+  const setCrewActiveFirst = useShellStore((s) => s.setCrewActiveFirst);
   // Grouping by project matters to someone with two projects or more, so the
   // switch shows where the project pill does, or once it is on.
   const projectsShown = useProjectFocus().shown;
@@ -262,6 +264,22 @@ export function AppearanceTab() {
                 checked={crewGrouping === "project"}
                 aria-label={m.settingsAppearanceCrewGrouping()}
                 onChange={(on) => setCrewGrouping(on ? "project" : "computer")}
+              />
+            }
+          />
+        )}
+        {crewGrouping === "project" && (
+          <SettingRow
+            id="crew-active-first"
+            nested
+            error={errorFor("crewActiveFirst")}
+            title={m.settingsAppearanceCrewActiveFirst()}
+            description={m.settingsAppearanceCrewActiveFirstDescription()}
+            control={
+              <Switch
+                checked={crewActiveFirst}
+                aria-label={m.settingsAppearanceCrewActiveFirst()}
+                onChange={setCrewActiveFirst}
               />
             }
           />

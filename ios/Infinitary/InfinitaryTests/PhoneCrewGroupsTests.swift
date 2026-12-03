@@ -11,10 +11,10 @@ final class PhoneCrewGroupsTests: XCTestCase {
         struct Line: Decodable { let kind: String; let count: Int }
         struct Project: Decodable { let id: String; let name: String; let builtIn: Bool; let quiet: Quiet? }
         struct Member: Decodable { let id: String; let computer: String; let away: Bool; let working: Bool; let project: String? }
-        struct Group: Decodable { let id: String; let name: String; let backlog: Bool; let quiet: Line? }
+        struct Group: Decodable { let id: String; let name: String; let backlog: Bool?; let quiet: Line? }
         struct Plan: Decodable { let middle: String?; let active: [String]; let groups: [Group] }
         struct Roster: Decodable {
-            let name: String; let grouping: String; let focus: String?; let held: [String]
+            let name: String; let grouping: String; let activeFirst: Bool; let focus: String?; let held: [String]
             let projects: [Project]; let crew: [Member]; let plan: Plan?; let groups: [String: String]?
         }
         struct Readings: Decodable { let rosters: [Roster] }
@@ -27,11 +27,11 @@ final class PhoneCrewGroupsTests: XCTestCase {
             }
             let projectOf = Dictionary(uniqueKeysWithValues: roster.crew.compactMap { m in m.project.map { (m.id, $0) } })
             let crew = roster.crew.map { PhoneCrewGroups.Crew(id: $0.id, computer: $0.computer, away: $0.away, working: $0.working) }
-            let plan = PhoneCrewGroups.plan(grouping: roster.grouping, projects: projects, projectOf: { projectOf[$0] },
-                                            focus: roster.focus, crew: crew, held: Set(roster.held))
+            let plan = PhoneCrewGroups.plan(grouping: roster.grouping, activeFirst: roster.activeFirst, projects: projects,
+                                            projectOf: { projectOf[$0] }, focus: roster.focus, crew: crew, held: Set(roster.held))
             XCTAssertEqual(plan?.middle, roster.plan?.middle, roster.name)
             XCTAssertEqual(plan?.active, roster.plan?.active, roster.name)
-            XCTAssertEqual(plan?.groups.map(\.backlog), roster.plan?.groups.map(\.backlog), roster.name)
+            XCTAssertEqual(plan?.groups.map(\.backlog), roster.plan?.groups.map { $0.backlog ?? false }, roster.name)
             XCTAssertEqual(plan?.groups.map { $0.quiet.map { "\($0.kind.rawValue) \($0.count)" } ?? "" },
                            roster.plan?.groups.map { $0.quiet.map { "\($0.kind) \($0.count)" } ?? "" }, roster.name)
             XCTAssertEqual(plan?.groups.map(\.id), roster.plan?.groups.map(\.id), roster.name)
@@ -79,6 +79,40 @@ final class PhoneCrewGroupsTests: XCTestCase {
         XCTAssertEqual(ended.computers.map(\.id), ["home", "project:north", "project:docs"],
                        "South is the only active project, so it takes the middle, and north is backlog")
         XCTAssertNil(ended.holdEnd)
+    }
+
+    /// The captain asked for the active and backlog pages to be a setting. Off, a stopped project keeps its place with
+    /// no hold, and a project with only backlog tasks has no group; turned on again, the backlog group is back.
+    @MainActor func testActiveProjectsFirstSwitchedOffKeepsBoardOrderAndNoBacklogGroup() throws {
+        func task(_ id: String, _ project: String, activity: String) -> [String: Any] {
+            ["id": id, "key": id, "projectId": project, "kind": "work", "title": id, "status": "active",
+             "createdAt": 0.0, "blockedBy": [String](), "activity": activity]
+        }
+        func board(north: String, seq: Int) throws -> PhoneBoard {
+            let queued: [String: Any] = ["id": "docs-page", "key": "docs-page", "projectId": "docs", "kind": "work", "title": "docs-page",
+                                         "status": "open", "createdAt": 0.0, "blockedBy": [String](), "startPolicy": "on-request"]
+            let json: [String: Any] = [
+                "seq": seq, "links": [[String: Any]](),
+                "tasks": [task("north-crew", "north", activity: north), task("south-crew", "south", activity: "running"),
+                          task("east-crew", "east", activity: "running"), queued],
+                "projects": ["north", "south", "east", "docs"].map { ["id": $0, "name": $0, "repo": ["name": $0, "kind": "git"]] as [String: Any] },
+            ]
+            return try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
+        }
+        let cache = PhoneSceneRoster.Cache()
+        func read(_ board: PhoneBoard, activeFirst: Bool, at now: Double) -> PhoneSceneRoster {
+            cache.read(board: board, presence: [], homeName: "Mac", inReach: true, generation: 1, revision: board.seq,
+                       grouping: "project", activeFirst: activeFirst, now: now)
+        }
+        let stopped = try board(north: "idle", seq: 1)
+        let off = read(stopped, activeFirst: false, at: 0)
+        XCTAssertEqual(off.computers.map(\.id), ["home", "project:north", "project:south", "project:east"])
+        XCTAssertNil(off.holdEnd)
+        let on = read(stopped, activeFirst: true, at: 1)
+        XCTAssertEqual(on.computers.map(\.id), ["home", "project:south", "project:east", "project:north", "project:docs"])
+        _ = read(try board(north: "running", seq: 2), activeFirst: true, at: 2)
+        XCTAssertEqual(read(try board(north: "idle", seq: 3), activeFirst: true, at: 3).holdEnd, 303)
+        XCTAssertNil(read(try board(north: "idle", seq: 3), activeFirst: false, at: 4).holdEnd, "Switched off, nothing is held")
     }
 
     /// docs/crew-orbits.md, "Grouping by project": a program draws once, where its live parts run, as the desktop's

@@ -652,6 +652,8 @@ describe("ipc contract", () => {
       "inf:settings:appearance:get",
       "inf:settings:cost-limit:get",
       "inf:settings:cost-limit:set",
+      "inf:settings:crew-active-first:get",
+      "inf:settings:crew-active-first:set",
       "inf:settings:crew-grouping:get",
       "inf:settings:crew-grouping:set",
       "inf:settings:current",

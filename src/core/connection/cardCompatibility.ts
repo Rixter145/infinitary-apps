@@ -16,6 +16,7 @@ export const AMBIENT_PAUSE = contractChange("ambient-pause");
 export const AMBIENT_STYLE = contractChange("ambient-style");
 export const AMBIENT_AWAY = contractChange("ambient-away");
 export const CREW_GROUPING = contractChange("crew-grouping");
+export const CREW_ACTIVE_FIRST = contractChange("crew-active-first");
 /** The captain's dragged card size in the look (`card-custom-width.md`). */
 export const CARD_CUSTOM_WIDTH = contractChange("card-custom-width");
 /** Each panel card's own width in the look (`panel-card-width.md`). */

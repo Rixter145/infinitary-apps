@@ -573,6 +573,8 @@
   "phoneSettingsCapabilityRead": "读取卡片、动态和任务。{update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",
   "phoneSettingsConversationStays": "对话保留在你的电脑上。",
+  "phoneSettingsCrewActiveFirst": "进行中的项目优先",
+  "phoneSettingsCrewActiveFirstScope": "当前有船员在工作的项目排在前面；空闲项目排在其后。此设置保存在 {computer} 上，因此它的窗口也会跟随。",
   "phoneSettingsCrewGrouping": "按项目分组船员动画",
   "phoneSettingsCrewGroupingScope": "在船员动画中，每个项目的船员一起环绕，无论它们在哪台电脑上运行。此设置保存在 {computer} 上，因此它的窗口也会跟随。",
   "phoneSettingsDevices": "设备",

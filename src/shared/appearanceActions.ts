@@ -10,7 +10,13 @@ import {
   uiSizeSchema,
   washStrengthSchema,
 } from "./preferences";
-import { crewGroupingValue, crewModelNamesValue, sizeValue, washValue } from "./settingValues";
+import {
+  crewActiveFirstValue,
+  crewGroupingValue,
+  crewModelNamesValue,
+  sizeValue,
+  washValue,
+} from "./settingValues";
 import { DEFAULT_USAGE_UNIT, usageUnitSchema } from "./usage";
 
 /**
@@ -77,6 +83,22 @@ export const appearanceLines = {
       v.grouping === "project"
         ? m.settingsAppearanceCrewGroupedByProject()
         : m.settingsAppearanceCrewGroupedByComputer(),
+  },
+  "crew-active-first": {
+    fields: ["crewActiveFirst"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    // The phone's switch saves through this action's own write.
+    channels: ["inf:settings:crew-active-first:set"],
+    value: z.strictObject({ on: z.boolean() }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Active projects first, when asked: while the crew animation groups the crew by project, on (the default) gives projects with a crewmate working now the first page, starts idle and backlog-only projects on the next and names the pages Active or Backlog; off keeps projects in the board's order, shows only those with crew and leaves the page numbers unnamed. It changes nothing while the crew are grouped by computer.",
+    toRequest: (v, current) => [{ ...(current as Appearance), crewActiveFirst: v.on }],
+    readValue: crewActiveFirstValue,
+    done: (v) =>
+      v.on ? m.settingsAppearanceCrewActiveFirstOn() : m.settingsAppearanceCrewActiveFirstOff(),
   },
   "ambient-away": {
     fields: ["ambientPlaysWhenAway"],

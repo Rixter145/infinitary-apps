@@ -613,6 +613,8 @@
   "phoneSettingsCapabilityRead": "Lit les cartes, l’Activité et les tâches. {update}",
   "phoneSettingsComputerSummary": "{computer} · {reach}",
   "phoneSettingsConversationStays": "La conversation reste sur votre ordinateur.",
+  "phoneSettingsCrewActiveFirst": "Projets actifs en premier",
+  "phoneSettingsCrewActiveFirstScope": "Les projets où un équipier travaille en ce moment viennent en premier ; les projets inactifs viennent ensuite. Réglé sur {computer}, donc ses fenêtres le suivent aussi.",
   "phoneSettingsCrewGrouping": "Grouper l’animation de l’équipage par projet",
   "phoneSettingsCrewGroupingScope": "Dans l’animation de l’équipage, les équipiers de chaque projet gravitent ensemble, quel que soit l’ordinateur qui les exécute. Réglé sur {computer}, donc ses fenêtres le suivent aussi.",
   "phoneSettingsDevices": "Appareils",

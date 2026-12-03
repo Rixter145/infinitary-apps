@@ -50,6 +50,7 @@ export function SettingRow({
   detail,
   control,
   controlOnTitle = false,
+  nested = false,
   error,
 }: {
   /** A stable hook for the row, so a control with no visible label is findable. */
@@ -65,6 +66,12 @@ export function SettingRow({
    * notes), where a control centred beside it would float mid-row (INF-2917).
    */
   controlOnTitle?: boolean;
+  /**
+   * A choice that only refines the row above it, shown while that one is on:
+   * its words are indented and the box keeps its width, so rows the glass
+   * joins stay one box.
+   */
+  nested?: boolean;
   error?: string | null;
 }) {
   const titleText = (
@@ -84,6 +91,7 @@ export function SettingRow({
         justifyContent: "space-between",
         gap: "var(--space-4)",
         padding: "14px 18px",
+        ...(nested ? { paddingInlineStart: "calc(18px + var(--space-5))" } : {}),
       }}
     >
       <div style={{ flex: 1, minWidth: 0 }}>

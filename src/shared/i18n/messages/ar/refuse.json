@@ -5,6 +5,7 @@
   "refuseBrowserTabCannotBeFound": "تعرض علامة تبويب المتصفح صورة لصفحة، لذا لا يمكن البحث في كلماتها",
   "refuseCloseTheOpenDialogFirst": "أغلق مربع الحوار المفتوح أولًا",
   "refuseCommandSearchIsOpen": "البحث في الأوامر مفتوح",
+  "refuseCrewNotGroupedByProject": "رسوم الطاقم المتحركة غير مجمّعة حسب المشروع",
   "refuseDevicesOn": "الأجهزة على {home}",
   "refuseEveryProjectIsShown": "كل المشاريع معروضة",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "تعذّر على Infinitary التأكد من طريقة تثبيت هذه النسخة",

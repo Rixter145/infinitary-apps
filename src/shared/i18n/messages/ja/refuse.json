@@ -5,6 +5,7 @@
   "refuseBrowserTabCannotBeFound": "ブラウザタブはページの画像なので、その言葉は検索できません",
   "refuseCloseTheOpenDialogFirst": "開いているダイアログを先に閉じてください",
   "refuseCommandSearchIsOpen": "コマンド検索が開いています",
+  "refuseCrewNotGroupedByProject": "乗組員のアニメーションはプロジェクトごとにまとめられていません",
   "refuseDevicesOn": "デバイスは {home} にあります",
   "refuseEveryProjectIsShown": "すべてのプロジェクトが表示されています",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary はこのコピーのインストール方法を確認できませんでした",

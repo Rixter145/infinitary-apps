@@ -71,6 +71,8 @@
   "commandCommandsSearch": "コマンドを検索",
   "commandComputersNext": "次の作業コンピューター",
   "commandComputersPrevious": "前の作業コンピューター",
+  "commandCrewActiveFirstToggle": "乗組員のアニメーションでアクティブなプロジェクトを先に表示するか切り替える",
+  "commandCrewActiveFirstToggleWords": "乗組員, アニメーション, 軌道, プロジェクト, アクティブ, バックログ, ページ, 順番",
   "commandCrewGroupingToggle": "乗組員のアニメーションをプロジェクトごとまたはコンピューターごとにまとめる",
   "commandCrewGroupingToggleWords": "乗組員, アニメーション, 軌道, プロジェクト, コンピューター, グループ",
   "commandDevicesTryAgain": "コンピューターへの接続を再試行",

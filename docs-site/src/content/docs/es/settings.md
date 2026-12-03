@@ -1,5 +1,5 @@
 ---
-source: 18b7bdc50f01b14e
+source: 36c30d3e535b4bbd
 title: Configuración
 description: Lo que contiene cada sección de Configuración, con General y Apariencia explicadas aquí y un enlace para el resto.
 ---
@@ -71,9 +71,12 @@ En la computadora donde vive tu primer oficial, están en **Sitios con sesión i
 - **Mantener las tarjetas maximizadas** mantiene maximizada cada tarjeta después de que maximizas una, hasta que restauras una.
 - **Nombres de los modelos de la tripulación** muestra los nombres de los modelos mientras tus tripulantes usan una sola órbita.
 - **Agrupar la animación de la tripulación por proyecto** junta a los tripulantes de cada proyecto en la animación de la tripulación, sea cual sea la computadora que los ejecuta.
-  Los proyectos con un tripulante trabajando ahora, o que paró en los últimos cinco minutos, llenan la primera página, marcada como **Activos**; los demás empiezan la siguiente, marcada como **Pendientes**, donde un proyecto sin tripulantes muestra su nombre y un recuento de sus tareas.
   Viene desactivado y aparece mientras tengas dos proyectos o más.
   También puedes cambiarlo desde la búsqueda de comandos o pedírselo a tu primer oficial.
+  - **Proyectos activos primero** aparece debajo mientras está activado, y viene activado.
+    Los proyectos con un tripulante trabajando ahora, o que paró en los últimos cinco minutos, llenan la primera página, marcada como **Activos**; los demás empiezan la siguiente, marcada como **Pendientes**, donde un proyecto sin tripulantes muestra su nombre y un recuento de sus tareas.
+    Si lo desactivas, los proyectos mantienen su orden habitual, solo se muestran los que tienen tripulantes y los números de página no llevan nombre.
+    También puedes cambiarlo desde la búsqueda de comandos o pedírselo a tu primer oficial.
 - **Velo de la ventana**, en una Mac, define cuánto del color del tema cubre el fondo difuminado.
   40 % es el valor predeterminado, que mantiene el texto legible sobre un escritorio claro.
 - **Tema** es **Oscuro**, **Claro** o uno de trece temas con el nombre que les dio su autor, como **Dracula**, **Catppuccin Mocha** o **Rosé Pine Dawn**.

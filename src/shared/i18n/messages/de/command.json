@@ -71,6 +71,8 @@
   "commandCommandsSearch": "Befehle suchen",
   "commandComputersNext": "Nächste Arbeitscomputer",
   "commandComputersPrevious": "Vorherige Arbeitscomputer",
+  "commandCrewActiveFirstToggle": "Aktive Projekte in der Crew-Animation zuerst zeigen oder nicht",
+  "commandCrewActiveFirstToggleWords": "Crew, Animation, Umlaufbahn, Projekt, aktiv, Backlog, Seite, Reihenfolge",
   "commandCrewGroupingToggle": "Crew-Animation nach Projekt oder nach Computer gruppieren",
   "commandCrewGroupingToggleWords": "Crew, Animation, Umlaufbahn, Projekt, Computer, Gruppe",
   "commandDevicesTryAgain": "Erneut versuchen, deine Computer zu erreichen",

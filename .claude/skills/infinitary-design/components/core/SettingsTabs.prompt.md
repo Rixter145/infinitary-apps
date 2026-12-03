@@ -23,6 +23,10 @@ Colour and fill change over `--dur-fast`; the bar is a cut.
 The column is one Tab stop on the chosen tab, and one of the parts F6 moves between. ↑ and ↓ move to the previous and next tab and show it, wrapping around; ← and → do the same, so the keys from the old row still work; Home and End go to the first and last.
 The keyboard draws the focus ring around the whole tab row, over its fill.
 
+**A nested row.**
+A switch that only refines the switch above it shows directly under that one, only while that one is on, with its words indented by `--space-5` more than a row's own padding.
+Its box keeps the column's width, so rows the see-through window joins stay one box.
+
 **On the see-through window.**
 The Mac's see-through window (`html[data-window-material="translucent"]`, the app's `docs/translucent-window.md`) shows the desktop behind Settings, so Settings is retuned there and only there.
 While Settings shows, the body's one tint rises to at least 65%, fading over `--dur-med` and back on leaving; a Window wash already stronger is kept.

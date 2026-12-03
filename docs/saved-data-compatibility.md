@@ -387,6 +387,9 @@ A build with presets but without tmux reads a map that holds either the same way
 Grouping the crew animation by project (`docs/crew-orbits.md`, "Grouping by project") is the `crew-grouping` settings row, written only while it is on, so a profile with nothing chosen needs no migration and an older build ignores the row and groups by computer.
 The appearance it hands a view carries `crewGrouping` only for a view whose hello lists the `crew-grouping` change (`unreadLook`), since an older view's strict look refuses a field it does not know.
 
+Active projects first is the `crew-active-first` settings row, written only while it is off, so a profile with nothing chosen needs no migration and an older build ignores the row.
+The appearance carries `crewActiveFirst` only for a view whose hello lists the `crew-active-first` change.
+
 ## Self-reported merge-card risk
 
 Risk assessments keep only the crewmate's seven declared levels and reasons.

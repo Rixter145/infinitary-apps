@@ -1,5 +1,5 @@
 ---
-source: 18b7bdc50f01b14e
+source: 36c30d3e535b4bbd
 title: Réglages
 description: Ce que contient chaque section des Réglages, avec Général et Apparence expliqués ici et un lien pour le reste.
 ---
@@ -71,9 +71,12 @@ Sur l’ordinateur où vit votre second, ils se trouvent sous **Sites connectés
 - **Garder les cartes agrandies** garde chaque carte agrandie après que vous en avez agrandi une, jusqu’à ce que vous en restauriez une.
 - **Noms des modèles de l’équipage** affiche le nom des modèles tant que vos équipiers n’utilisent qu’une seule orbite.
 - **Grouper l’animation de l’équipage par projet** réunit les équipiers de chaque projet dans l’animation de l’équipage, quel que soit l’ordinateur qui les exécute.
-  Les projets où un équipier travaille en ce moment, ou s’est arrêté depuis moins de cinq minutes, remplissent la première page, intitulée **Actifs** ; les autres commencent la suivante, intitulée **Réserve**, où un projet sans équipier affiche son nom et le nombre de ses tâches.
   Il est désactivé par défaut et apparaît tant que vous avez au moins deux projets.
   La recherche de commandes et votre second peuvent aussi le basculer.
+  - **Projets actifs en premier** apparaît dessous tant qu’il est activé, et il est activé par défaut.
+    Les projets où un équipier travaille en ce moment, ou s’est arrêté depuis moins de cinq minutes, remplissent la première page, intitulée **Actifs** ; les autres commencent la suivante, intitulée **Réserve**, où un projet sans équipier affiche son nom et le nombre de ses tâches.
+    Désactivé, les projets gardent leur ordre habituel, seuls ceux qui ont un équipier s’affichent et les numéros de page ne portent pas de nom.
+    La recherche de commandes et votre second peuvent aussi le basculer.
 - **Voile de la fenêtre**, sur un Mac, règle la part de la couleur du thème qui recouvre l’arrière-plan flouté.
   40 % est la valeur par défaut, qui garde le texte lisible sur un bureau clair.
 - **Thème** est **Sombre**, **Clair** ou l’un de treize thèmes sous le nom que leur a donné leur auteur, comme **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.

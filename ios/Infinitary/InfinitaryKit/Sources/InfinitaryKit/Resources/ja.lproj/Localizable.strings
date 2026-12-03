@@ -866,6 +866,8 @@
 "commandCommandsSearch" = "コマンドを検索";
 "commandComputersNext" = "次の作業コンピューター";
 "commandComputersPrevious" = "前の作業コンピューター";
+"commandCrewActiveFirstToggle" = "乗組員のアニメーションでアクティブなプロジェクトを先に表示するか切り替える";
+"commandCrewActiveFirstToggleWords" = "乗組員, アニメーション, 軌道, プロジェクト, アクティブ, バックログ, ページ, 順番";
 "commandCrewGroupingToggle" = "乗組員のアニメーションをプロジェクトごとまたはコンピューターごとにまとめる";
 "commandCrewGroupingToggleWords" = "乗組員, アニメーション, 軌道, プロジェクト, コンピューター, グループ";
 "commandDevicesTryAgain" = "コンピューターへの接続を再試行";
@@ -2025,6 +2027,7 @@
 "panelChangeCardSize" = "カードのサイズ";
 "panelChangeCopyStop" = "別のコンピュータでのコピー保持をやめる";
 "panelChangeCostLimit" = "タスクが追加の支出前に確認するタイミング";
+"panelChangeCrewActiveFirst" = "乗組員のアニメーションでアクティブなプロジェクトを先に表示する";
 "panelChangeCrewGrouping" = "クルーのアニメーションをプロジェクトごとにまとめる";
 "panelChangeCrewModelNames" = "クルーのモデル名を表示";
 "panelChangeCrewReasoning" = "クルーの思考の深さ";
@@ -2641,6 +2644,8 @@
 "phoneSettingsCapabilityRead" = "カード、アクティビティ、タスクを読み込みます。%1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
 "phoneSettingsConversationStays" = "会話はコンピューターに残ります。";
+"phoneSettingsCrewActiveFirst" = "アクティブなプロジェクトを先に";
+"phoneSettingsCrewActiveFirstScope" = "いま乗組員が作業しているプロジェクトを先に表示し、動きのないプロジェクトはその後に並びます。%1$@ で設定されるため、そのウインドウも同じになります。";
 "phoneSettingsCrewGrouping" = "乗組員のアニメーションをプロジェクトごとにまとめる";
 "phoneSettingsCrewGroupingScope" = "乗組員のアニメーションで、どのコンピューターで動いていても、プロジェクトごとの乗組員が一緒に周回します。%1$@ で設定されるため、そのウインドウも同じになります。";
 "phoneSettingsDevices" = "デバイス";
@@ -2995,6 +3000,7 @@
 "refuseBrowserTabCannotBeFound" = "ブラウザタブはページの画像なので、その言葉は検索できません";
 "refuseCloseTheOpenDialogFirst" = "開いているダイアログを先に閉じてください";
 "refuseCommandSearchIsOpen" = "コマンド検索が開いています";
+"refuseCrewNotGroupedByProject" = "乗組員のアニメーションはプロジェクトごとにまとめられていません";
 "refuseDevicesOn" = "デバイスは %1$@ にあります";
 "refuseEveryProjectIsShown" = "すべてのプロジェクトが表示されています";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Infinitary はこのコピーのインストール方法を確認できませんでした";
@@ -3264,6 +3270,10 @@
 "settingsAppearanceCardSizeDescription" = "カードを開くときの大きさを選びます。カードの端をドラッグすると「カスタム」になります（「最大化」のときを除く）。";
 "settingsAppearanceCardUsual" = "通常";
 "settingsAppearanceCardWide" = "ワイド";
+"settingsAppearanceCrewActiveFirst" = "アクティブなプロジェクトを先に";
+"settingsAppearanceCrewActiveFirstDescription" = "いま乗組員が作業しているプロジェクトを先に表示し、動きのないプロジェクトは次のページから始めます。";
+"settingsAppearanceCrewActiveFirstOff" = "乗組員のアニメーションはプロジェクトを通常の順番で表示します";
+"settingsAppearanceCrewActiveFirstOn" = "乗組員のアニメーションはアクティブなプロジェクトを先に表示します";
 "settingsAppearanceCrewGroupedByComputer" = "乗組員のアニメーションをコンピューターごとにまとめました";
 "settingsAppearanceCrewGroupedByProject" = "乗組員のアニメーションをプロジェクトごとにまとめました";
 "settingsAppearanceCrewGrouping" = "乗組員のアニメーションをプロジェクトごとにまとめる";

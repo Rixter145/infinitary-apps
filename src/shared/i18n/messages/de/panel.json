@@ -16,6 +16,7 @@
   "panelChangeCardSize": "Kartengröße",
   "panelChangeCopyStop": "Kopie auf einem anderen Computer nicht mehr führen",
   "panelChangeCostLimit": "Wann eine Aufgabe fragt, bevor sie mehr ausgibt",
+  "panelChangeCrewActiveFirst": "Aktive Projekte in der Crew-Animation zuerst zeigen",
   "panelChangeCrewGrouping": "Crew-Animation nach Projekt gruppieren",
   "panelChangeCrewModelNames": "Modellnamen der Crew anzeigen",
   "panelChangeCrewReasoning": "Wie gründlich die Crew nachdenkt",

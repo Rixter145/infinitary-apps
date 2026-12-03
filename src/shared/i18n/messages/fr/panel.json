@@ -16,6 +16,7 @@
   "panelChangeCardSize": "Taille des cartes",
   "panelChangeCopyStop": "Arrêter de garder une copie sur un autre ordinateur",
   "panelChangeCostLimit": "Quand une tâche demande avant de dépenser plus",
+  "panelChangeCrewActiveFirst": "Afficher les projets actifs en premier dans l’animation de l’équipage",
   "panelChangeCrewGrouping": "Grouper l’animation de l’équipage par projet",
   "panelChangeCrewModelNames": "Afficher les noms de modèle de l’équipage",
   "panelChangeCrewReasoning": "La réflexion de l’équipage",

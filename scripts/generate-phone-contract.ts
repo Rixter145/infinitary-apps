@@ -53,6 +53,8 @@ const requests = {
   takeBack: "inf:conversation:take-back",
   // The phone's Appearance groups the crew animation by project, as the computer's does (docs/ios.md, "Grouping the crew by project").
   crewGrouping: "inf:settings:crew-grouping:get", crewGroupingSet: "inf:settings:crew-grouping:set",
+  // The switch under it, Active projects first.
+  crewActiveFirst: "inf:settings:crew-active-first:get", crewActiveFirstSet: "inf:settings:crew-active-first:set",
   // INF-6888's part 3: the person's own color themes worked out, which the phone draws under Yours (docs/themes.md).
   ownThemes: "inf:settings:own-themes:get",
   // INF-7521's plan, part 3: each picture the captain sent, read by its record and number (docs/composer.md, "Pictures you sent").
@@ -160,6 +162,9 @@ try {
   // The phone lists it, so its home sends the look's crew grouping, and reads and sets it once its home lists it too.
   const crewGroupingChange = "crew-grouping";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${crewGroupingChange}.md`))) throw new Error(`No contract change ${crewGroupingChange}`);
+  // The phone lists it, so its home sends the look's Active projects first, and offers that switch once its home lists it too.
+  const crewActiveFirstChange = "crew-active-first";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${crewActiveFirstChange}.md`))) throw new Error(`No contract change ${crewActiveFirstChange}`);
   const automationSeveralTimesChange = "automation-several-times";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${automationSeveralTimesChange}.md`))) throw new Error(`No contract change ${automationSeveralTimesChange}`);
   // The phone asks the own themes' read only of a home that lists this change, and keeps the last list it read.

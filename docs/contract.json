@@ -70359,6 +70359,9 @@
               "project"
             ]
           },
+          "crewActiveFirst": {
+            "type": "boolean"
+          },
           "ambientMusic": {
             "type": "boolean"
           },
@@ -72353,6 +72356,9 @@
                   "project"
                 ]
               },
+              "crewActiveFirst": {
+                "type": "boolean"
+              },
               "ambientMusic": {
                 "type": "boolean"
               },
@@ -74312,6 +74318,9 @@
               "project"
             ]
           },
+          "crewActiveFirst": {
+            "type": "boolean"
+          },
           "ambientMusic": {
             "type": "boolean"
           },
@@ -76145,6 +76154,61 @@
         ]
       }
     },
+    "inf:settings:crew-active-first:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ]
+      }
+    },
+    "inf:settings:crew-active-first:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "on"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "on": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on"
+        ]
+      }
+    },
     "inf:settings:current": {
       "effect": "read",
       "reach": "views",
@@ -76914,6 +76978,9 @@
                   "computer",
                   "project"
                 ]
+              },
+              "crewActiveFirst": {
+                "type": "boolean"
               },
               "ambientMusic": {
                 "type": "boolean"
@@ -92555,6 +92622,7 @@
                       "window-size",
                       "crew-model-names",
                       "crew-grouping",
+                      "crew-active-first",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -93234,6 +93302,7 @@
                       "window-size",
                       "crew-model-names",
                       "crew-grouping",
+                      "crew-active-first",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -120383,6 +120452,7 @@
                       "window-size",
                       "crew-model-names",
                       "crew-grouping",
+                      "crew-active-first",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -121062,6 +121132,7 @@
                       "window-size",
                       "crew-model-names",
                       "crew-grouping",
+                      "crew-active-first",
                       "ambient-music",
                       "ambient-own-style",
                       "ambient-away",
@@ -122158,6 +122229,9 @@
                   "computer",
                   "project"
                 ]
+              },
+              "crewActiveFirst": {
+                "type": "boolean"
               },
               "ambientMusic": {
                 "type": "boolean"

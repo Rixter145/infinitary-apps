@@ -636,6 +636,8 @@ The first mate's ring then takes the middle project's name while its crew sit th
 The middle project is the only active project of the person's own, else the phone's own project focus ("The project filter" below), as the window's focus on the desktop; a summary's light falls on its computer's crew, while the focus alone still lights its project, as on the desktop.
 The phone has no pages: it pans across active groups first, then backlog ones, and a project with only tasks keeps its name and count where a ring would be (`PhoneCrewGroups.QuietLine`).
 A project stays active five minutes after its last crewmate stops (`PhoneCrewGroups.Holds`), and the scene reads again when that runs out.
+The active-first order, the backlog groups and the hold are the computer's Active projects first switch (`docs/crew-orbits.md`, "Grouping by project"); off, the groups are the projects with crew in board order, and nothing is held.
+A home that lists `crew-active-first` gives the phone that choice on reach (`inf:settings:crew-active-first:get`) and in the preferences push, and its Settings → Appearance shows the switch under the grouping switch while grouping is on, turning it with `inf:settings:crew-active-first:set`; an older home sorts active projects first.
 The phone reads the choice on reach (`inf:settings:crew-grouping:get`) from a home that lists `crew-grouping` and follows the preferences push; an older home groups by computer.
 The phone's Settings → Appearance shows the same switch while the home has two projects of the person's own or the switch is on, and turns it with `inf:settings:crew-grouping:set`, which saves through the home's own appearance write, so every window follows and Activity gets one line.
 

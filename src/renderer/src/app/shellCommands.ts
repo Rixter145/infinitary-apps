@@ -463,6 +463,10 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     const s = useShellStore.getState();
     s.setCrewGrouping(s.crewGrouping === "project" ? "computer" : "project");
   },
+  "crew-active-first.toggle": () => {
+    const s = useShellStore.getState();
+    s.setCrewActiveFirst(!s.crewActiveFirst);
+  },
   // The other unit, saved by the core, seen in Usage.
   "usage.unit": () => {
     const s = useShellStore.getState();

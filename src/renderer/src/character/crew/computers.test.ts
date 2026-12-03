@@ -797,12 +797,13 @@ describe("the multi-computer stage (FI3-1519)", () => {
 // working the first page is the backlog's.
 describe("the pages of active and backlog projects", () => {
   const names = ["api", "docs", "infra", "mobile", "shop", "site", "tools", "web"];
-  function projects(working: string[], idle: string[]) {
+  function projects(working: string[], idle: string[], activeFirst = true) {
     const model = new ComputerOrbits(0);
     for (const name of [...working, ...idle]) seed(model, name, null);
     model.settleBootRoster(0);
     model.setGrouping({
       grouping: "project",
+      activeFirst,
       projects: names.map((name) => ({ id: name, name, builtIn: false })),
       projectOf: (id) => id,
       focus: null,
@@ -825,6 +826,17 @@ describe("the pages of active and backlog projects", () => {
       ["active", ["site"]],
       ["backlog", ["tools", "web"]],
     ]);
+  });
+
+  // The captain's ask for these pages: "be a setting".
+  it("fills pages in the board's order, unnamed and with no hold, with Active projects first off", () => {
+    const model = projects(names.slice(6), names.slice(0, 6), false);
+    expect(paged(model)).toEqual([
+      [null, ["api", "docs", "infra", "mobile", "shop"]],
+      [null, ["site", "tools", "web"]],
+    ]);
+    model.setStatus("tools", "idle");
+    expect(model.holdEnd()).toBeNull();
   });
 
   it("makes the first page the backlog's while no project is working", () => {

@@ -61,6 +61,7 @@ export type AppearanceSlice = {
   showCrewModelNames: boolean;
   /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping by project"). */
   crewGrouping: CrewGrouping;
+  crewActiveFirst: boolean;
   /**
    * Whether the ambient music plays, and how loud, 0-100 (docs/ambient-music.md):
    * one on/off for the sound button, its key and Settings' switch.
@@ -103,6 +104,7 @@ export type AppearanceSlice = {
   setWashStrength: (strength: number) => void;
   setShowCrewModelNames: (shown: boolean) => void;
   setCrewGrouping: (grouping: CrewGrouping) => void;
+  setCrewActiveFirst: (on: boolean) => void;
   setAmbientMusic: (on: boolean) => void;
   setAmbientPlaysWhenAway: (plays: boolean) => void;
   setAmbientVolume: (volume: number) => void;
@@ -127,6 +129,7 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     washStrength: appearance.washStrength ?? DEFAULT_APPEARANCE.washStrength ?? 0,
     showCrewModelNames: appearance.showCrewModelNames ?? true,
     crewGrouping: appearance.crewGrouping ?? "computer",
+    crewActiveFirst: appearance.crewActiveFirst ?? true,
     ambientMusic: appearance.ambientMusic ?? false,
     ambientPlaysWhenAway: appearance.ambientPlaysWhenAway ?? false,
     ambientVolume: appearance.ambientVolume ?? DEFAULT_AMBIENT_VOLUME,
@@ -213,6 +216,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         washStrength: s.washStrength,
         showCrewModelNames: s.showCrewModelNames,
         crewGrouping: s.crewGrouping,
+        crewActiveFirst: s.crewActiveFirst,
         ambientMusic: s.ambientMusic,
         ambientPlaysWhenAway: s.ambientPlaysWhenAway,
         ambientVolume: s.ambientVolume,
@@ -241,6 +245,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     washStrength: DEFAULT_APPEARANCE.washStrength ?? 0,
     showCrewModelNames: DEFAULT_APPEARANCE.showCrewModelNames ?? true,
     crewGrouping: "computer",
+    crewActiveFirst: true,
     ambientMusic: false,
     ambientPlaysWhenAway: false,
     ambientVolume: DEFAULT_AMBIENT_VOLUME,
@@ -311,6 +316,10 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setShowCrewModelNames: (showCrewModelNames) => {
       set({ showCrewModelNames });
       saveAppearance("showCrewModelNames", { showCrewModelNames });
+    },
+    setCrewActiveFirst: (crewActiveFirst) => {
+      set({ crewActiveFirst });
+      saveAppearance("crewActiveFirst", { crewActiveFirst });
     },
     setCrewGrouping: (crewGrouping) => {
       set({ crewGrouping });

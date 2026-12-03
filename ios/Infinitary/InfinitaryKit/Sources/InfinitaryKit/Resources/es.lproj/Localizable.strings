@@ -866,6 +866,8 @@
 "commandCommandsSearch" = "Buscar comandos";
 "commandComputersNext" = "Computadoras de trabajo siguientes";
 "commandComputersPrevious" = "Computadoras de trabajo anteriores";
+"commandCrewActiveFirstToggle" = "Mostrar primero los proyectos activos en la animación de la tripulación, o no";
+"commandCrewActiveFirstToggleWords" = "tripulación, animación, órbita, proyecto, activo, pendientes, página, orden";
 "commandCrewGroupingToggle" = "Agrupar la animación de la tripulación por proyecto o por computadora";
 "commandCrewGroupingToggleWords" = "tripulación, animación, órbita, proyecto, computadora, agrupar";
 "commandDevicesTryAgain" = "Volver a intentar llegar a tus computadoras";
@@ -2025,6 +2027,7 @@
 "panelChangeCardSize" = "Tamaño de las tarjetas";
 "panelChangeCopyStop" = "Dejar de guardar una copia en otra computadora";
 "panelChangeCostLimit" = "Cuándo una tarea pregunta antes de gastar más";
+"panelChangeCrewActiveFirst" = "Mostrar primero los proyectos activos en la animación de la tripulación";
 "panelChangeCrewGrouping" = "Agrupar la animación de la tripulación por proyecto";
 "panelChangeCrewModelNames" = "Mostrar los nombres de modelo de la tripulación";
 "panelChangeCrewReasoning" = "Cuánto piensa la tripulación";
@@ -2641,6 +2644,8 @@
 "phoneSettingsCapabilityRead" = "Lee tarjetas, Actividad y tareas. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
 "phoneSettingsConversationStays" = "La conversación se queda en tu computadora.";
+"phoneSettingsCrewActiveFirst" = "Proyectos activos primero";
+"phoneSettingsCrewActiveFirstScope" = "Los proyectos con un tripulante trabajando ahora van primero; los inactivos van después. Se ajusta en %1$@, así que sus ventanas también lo siguen.";
 "phoneSettingsCrewGrouping" = "Agrupar la animación de la tripulación por proyecto";
 "phoneSettingsCrewGroupingScope" = "En la animación de la tripulación, los tripulantes de cada proyecto orbitan juntos, sea cual sea la computadora que los ejecuta. Se ajusta en %1$@, así que sus ventanas también lo siguen.";
 "phoneSettingsDevices" = "Dispositivos";
@@ -2995,6 +3000,7 @@
 "refuseBrowserTabCannotBeFound" = "La pestaña Navegador muestra una imagen de una página, así que sus palabras no se pueden buscar";
 "refuseCloseTheOpenDialogFirst" = "Primero cierra el cuadro de diálogo abierto";
 "refuseCommandSearchIsOpen" = "La búsqueda de comandos está abierta";
+"refuseCrewNotGroupedByProject" = "La animación de la tripulación no está agrupada por proyecto";
 "refuseDevicesOn" = "Dispositivos está en %1$@";
 "refuseEveryProjectIsShown" = "Ya se muestran todos los proyectos";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Infinitary no pudo confirmar cómo se instaló esta copia";
@@ -3264,6 +3270,10 @@
 "settingsAppearanceCardSizeDescription" = "Elige cómo se abren las tarjetas. Arrastrar el borde de una tarjeta activa «Personalizada», salvo con «Maximizada».";
 "settingsAppearanceCardUsual" = "Habitual";
 "settingsAppearanceCardWide" = "Ancha";
+"settingsAppearanceCrewActiveFirst" = "Proyectos activos primero";
+"settingsAppearanceCrewActiveFirstDescription" = "Los proyectos con un tripulante trabajando ahora van primero; los inactivos empiezan en la página siguiente.";
+"settingsAppearanceCrewActiveFirstOff" = "La animación de la tripulación mantiene el orden habitual de los proyectos";
+"settingsAppearanceCrewActiveFirstOn" = "La animación de la tripulación muestra primero los proyectos activos";
 "settingsAppearanceCrewGroupedByComputer" = "Animación de la tripulación agrupada por computadora";
 "settingsAppearanceCrewGroupedByProject" = "Animación de la tripulación agrupada por proyecto";
 "settingsAppearanceCrewGrouping" = "Agrupar la animación de la tripulación por proyecto";

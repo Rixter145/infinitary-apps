@@ -866,6 +866,8 @@
 "commandCommandsSearch" = "Rechercher des commandes";
 "commandComputersNext" = "Ordinateurs de travail suivants";
 "commandComputersPrevious" = "Ordinateurs de travail précédents";
+"commandCrewActiveFirstToggle" = "Afficher ou non les projets actifs en premier dans l’animation de l’équipage";
+"commandCrewActiveFirstToggleWords" = "équipage, animation, orbite, projet, actif, réserve, page, ordre";
 "commandCrewGroupingToggle" = "Grouper l’animation de l’équipage par projet ou par ordinateur";
 "commandCrewGroupingToggleWords" = "équipage, animation, orbite, projet, ordinateur, grouper";
 "commandDevicesTryAgain" = "Réessayer de joindre vos ordinateurs";
@@ -2025,6 +2027,7 @@
 "panelChangeCardSize" = "Taille des cartes";
 "panelChangeCopyStop" = "Arrêter de garder une copie sur un autre ordinateur";
 "panelChangeCostLimit" = "Quand une tâche demande avant de dépenser plus";
+"panelChangeCrewActiveFirst" = "Afficher les projets actifs en premier dans l’animation de l’équipage";
 "panelChangeCrewGrouping" = "Grouper l’animation de l’équipage par projet";
 "panelChangeCrewModelNames" = "Afficher les noms de modèle de l’équipage";
 "panelChangeCrewReasoning" = "La réflexion de l’équipage";
@@ -2641,6 +2644,8 @@
 "phoneSettingsCapabilityRead" = "Lit les cartes, l’Activité et les tâches. %1$@";
 "phoneSettingsComputerSummary" = "%1$@ · %2$@";
 "phoneSettingsConversationStays" = "La conversation reste sur votre ordinateur.";
+"phoneSettingsCrewActiveFirst" = "Projets actifs en premier";
+"phoneSettingsCrewActiveFirstScope" = "Les projets où un équipier travaille en ce moment viennent en premier ; les projets inactifs viennent ensuite. Réglé sur %1$@, donc ses fenêtres le suivent aussi.";
 "phoneSettingsCrewGrouping" = "Grouper l’animation de l’équipage par projet";
 "phoneSettingsCrewGroupingScope" = "Dans l’animation de l’équipage, les équipiers de chaque projet gravitent ensemble, quel que soit l’ordinateur qui les exécute. Réglé sur %1$@, donc ses fenêtres le suivent aussi.";
 "phoneSettingsDevices" = "Appareils";
@@ -2995,6 +3000,7 @@
 "refuseBrowserTabCannotBeFound" = "L’onglet Navigateur montre une image d’une page, ses mots ne peuvent donc pas être recherchés";
 "refuseCloseTheOpenDialogFirst" = "Fermez d’abord la boîte de dialogue ouverte";
 "refuseCommandSearchIsOpen" = "La recherche de commandes est ouverte";
+"refuseCrewNotGroupedByProject" = "L’animation de l’équipage n’est pas groupée par projet";
 "refuseDevicesOn" = "Appareils est sur %1$@";
 "refuseEveryProjectIsShown" = "Tous les projets sont affichés";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Infinitary n’a pas pu confirmer comment cette copie a été installée";
@@ -3264,6 +3270,10 @@
 "settingsAppearanceCardSizeDescription" = "Choisissez comment les cartes s’ouvrent. Faire glisser le bord d’une carte active « Personnalisée », sauf avec « Agrandie ».";
 "settingsAppearanceCardUsual" = "Habituelle";
 "settingsAppearanceCardWide" = "Large";
+"settingsAppearanceCrewActiveFirst" = "Projets actifs en premier";
+"settingsAppearanceCrewActiveFirstDescription" = "Les projets où un équipier travaille en ce moment viennent en premier ; les projets inactifs commencent à la page suivante.";
+"settingsAppearanceCrewActiveFirstOff" = "L’animation de l’équipage garde les projets dans leur ordre habituel";
+"settingsAppearanceCrewActiveFirstOn" = "L’animation de l’équipage affiche les projets actifs en premier";
 "settingsAppearanceCrewGroupedByComputer" = "Animation de l’équipage groupée par ordinateur";
 "settingsAppearanceCrewGroupedByProject" = "Animation de l’équipage groupée par projet";
 "settingsAppearanceCrewGrouping" = "Grouper l’animation de l’équipage par projet";

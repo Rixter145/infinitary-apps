@@ -1,5 +1,5 @@
 ---
-source: 18b7bdc50f01b14e
+source: 36c30d3e535b4bbd
 title: Ajustes
 description: O que cada seção dos Ajustes contém, com Geral e Aparência explicadas aqui e um link para as demais.
 ---
@@ -71,9 +71,12 @@ No computador em que seu imediato vive, eles ficam em **Sites com login** em **S
 - **Manter os cartões maximizados** mantém todos os cartões maximizados depois que você maximiza um, até você restaurar um.
 - **Nomes dos modelos da tripulação** mostra os nomes dos modelos enquanto seus tripulantes usam só uma órbita.
 - **Agrupar a animação da tripulação por projeto** reúne os tripulantes de cada projeto na animação da tripulação, seja qual for o computador que os executa.
-  Os projetos com um tripulante trabalhando agora, ou que parou nos últimos cinco minutos, preenchem a primeira página, marcada como **Ativos**; os demais começam a seguinte, marcada como **Backlog**, onde um projeto sem tripulantes mostra o nome e uma contagem das tarefas.
   Vem desligado e aparece enquanto você tiver dois projetos ou mais.
   A busca de comandos e o seu imediato também podem alterá-lo.
+  - **Projetos ativos primeiro** aparece embaixo enquanto ele está ligado, e vem ligado.
+    Os projetos com um tripulante trabalhando agora, ou que parou nos últimos cinco minutos, preenchem a primeira página, marcada como **Ativos**; os demais começam a seguinte, marcada como **Backlog**, onde um projeto sem tripulantes mostra o nome e uma contagem das tarefas.
+    Desligado, os projetos mantêm a ordem de sempre, só aparecem os que têm tripulantes e os números das páginas ficam sem nome.
+    A busca de comandos e o seu imediato também podem alterá-lo.
 - **Véu da janela**, no Mac, define quanto da cor do tema cobre o fundo desfocado.
   40% é o padrão, o que mantém o texto legível sobre uma área de trabalho clara.
 - **Tema** é **Escuro**, **Claro** ou um de treze temas com o nome que o autor deu, como **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.

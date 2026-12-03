@@ -29,6 +29,7 @@ function card(id: string, overrides: Partial<Card> = {}): Card {
 
 const HOME: RefusalState = {
   view: "home",
+  crewGrouping: "computer",
   recording: false,
   pickingDictationKey: false,
   recordingKeys: false,
@@ -257,6 +258,16 @@ describe("why a window command cannot run now", () => {
     expect(commandRefusal("computers.next", bare, grouped)).toBe(m.refuseTheseAreTheLastProjects());
     expect(commandRefusal("computers.previous", HOME, one)).toBe(m.refuseACardCoversTheComputers());
     expect(commandRefusal("computers.next", HOME, grouped)).toBe(m.refuseACardCoversTheProjects());
+  });
+
+  // The captain asked for the active and backlog pages to be a setting; the plan
+  // they answered shows its switch only while the crew are grouped by project.
+  it("offers Active projects first only while the crew animation is grouped by project", () => {
+    expect(commandRefusal("crew-active-first.toggle", HOME, CLEAR)).toBe(
+      m.refuseCrewNotGroupedByProject(),
+    );
+    const grouped = { ...HOME, crewGrouping: "project" as const };
+    expect(commandRefusal("crew-active-first.toggle", grouped, CLEAR)).toBeNull();
   });
 
   it("shows the next new card only while one besides the shown card is new", () => {

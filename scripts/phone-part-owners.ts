@@ -91,6 +91,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     // The version its hello tells its computer, which every part's connection says.
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneAppVersion.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneContract.generated.swift",
+    // The crew animation settings the session reads at each welcome (ReadOnlySession.swift).
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCrewSettings.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneDiagnostics.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneFormats.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneFrame.swift",

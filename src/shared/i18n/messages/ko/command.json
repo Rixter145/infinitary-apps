@@ -71,6 +71,8 @@
   "commandCommandsSearch": "명령 검색",
   "commandComputersNext": "다음 작업 컴퓨터",
   "commandComputersPrevious": "이전 작업 컴퓨터",
+  "commandCrewActiveFirstToggle": "선원 애니메이션에서 활성 프로젝트를 먼저 보여줄지 전환",
+  "commandCrewActiveFirstToggleWords": "선원, 애니메이션, 궤도, 프로젝트, 활성, 백로그, 페이지, 순서",
   "commandCrewGroupingToggle": "선원 애니메이션을 프로젝트별 또는 컴퓨터별로 묶기",
   "commandCrewGroupingToggleWords": "선원, 애니메이션, 궤도, 프로젝트, 컴퓨터, 그룹",
   "commandDevicesTryAgain": "컴퓨터에 다시 연락하기",

@@ -168,6 +168,13 @@ export const appearanceSchema = z.strictObject({
    */
   crewGrouping: crewGroupingSchema.optional(),
   /**
+   * While the crew are grouped by project, whether projects with a crewmate
+   * working now fill the first page (docs/crew-orbits.md, "Grouping by
+   * project"). Missing means on. The core keeps it in a row of its own, only
+   * while off.
+   */
+  crewActiveFirst: z.boolean().optional(),
+  /**
    * Whether the ambient music plays in this window (docs/ambient-music.md);
    * missing means off, as on a fresh install. The core keeps it and
    * `ambientVolume` in a row of their own, so an older build never meets them.

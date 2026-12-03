@@ -5,6 +5,7 @@
   "refuseBrowserTabCannotBeFound": "Der Tab „Browser“ zeigt ein Bild einer Seite, darum lassen sich seine Wörter nicht finden",
   "refuseCloseTheOpenDialogFirst": "Schließ zuerst den offenen Dialog",
   "refuseCommandSearchIsOpen": "Die Befehlssuche ist offen",
+  "refuseCrewNotGroupedByProject": "Die Crew-Animation ist nicht nach Projekt gruppiert",
   "refuseDevicesOn": "Geräte ist auf {home}",
   "refuseEveryProjectIsShown": "Alle Projekte werden angezeigt",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary konnte nicht bestätigen, wie diese Kopie installiert wurde",

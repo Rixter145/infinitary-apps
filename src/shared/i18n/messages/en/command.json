@@ -71,6 +71,8 @@
   "commandCommandsSearch": "Search commands",
   "commandComputersNext": "Next work computers",
   "commandComputersPrevious": "Previous work computers",
+  "commandCrewActiveFirstToggle": "Show active projects first in the crew animation, or not",
+  "commandCrewActiveFirstToggleWords": "crew, animation, orbit, project, active, backlog, page, order",
   "commandCrewGroupingToggle": "Group crew animation by project or by computer",
   "commandCrewGroupingToggleWords": "crew, animation, orbit, project, computer, group",
   "commandDevicesTryAgain": "Try again to reach your computers",

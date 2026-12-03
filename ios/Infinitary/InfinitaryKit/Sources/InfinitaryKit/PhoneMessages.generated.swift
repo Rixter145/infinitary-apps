@@ -917,6 +917,8 @@ public enum PhoneMessages {
     public static func `commandCommandsSearch`() -> String { PhoneWords.format("commandCommandsSearch", []) }
     public static func `commandComputersNext`() -> String { PhoneWords.format("commandComputersNext", []) }
     public static func `commandComputersPrevious`() -> String { PhoneWords.format("commandComputersPrevious", []) }
+    public static func `commandCrewActiveFirstToggle`() -> String { PhoneWords.format("commandCrewActiveFirstToggle", []) }
+    public static func `commandCrewActiveFirstToggleWords`() -> String { PhoneWords.format("commandCrewActiveFirstToggleWords", []) }
     public static func `commandCrewGroupingToggle`() -> String { PhoneWords.format("commandCrewGroupingToggle", []) }
     public static func `commandCrewGroupingToggleWords`() -> String { PhoneWords.format("commandCrewGroupingToggleWords", []) }
     public static func `commandDevicesTryAgain`() -> String { PhoneWords.format("commandDevicesTryAgain", []) }
@@ -2122,6 +2124,7 @@ public enum PhoneMessages {
     public static func `panelChangeCardSize`() -> String { PhoneWords.format("panelChangeCardSize", []) }
     public static func `panelChangeCopyStop`() -> String { PhoneWords.format("panelChangeCopyStop", []) }
     public static func `panelChangeCostLimit`() -> String { PhoneWords.format("panelChangeCostLimit", []) }
+    public static func `panelChangeCrewActiveFirst`() -> String { PhoneWords.format("panelChangeCrewActiveFirst", []) }
     public static func `panelChangeCrewGrouping`() -> String { PhoneWords.format("panelChangeCrewGrouping", []) }
     public static func `panelChangeCrewModelNames`() -> String { PhoneWords.format("panelChangeCrewModelNames", []) }
     public static func `panelChangeCrewReasoning`() -> String { PhoneWords.format("panelChangeCrewReasoning", []) }
@@ -2760,6 +2763,8 @@ public enum PhoneMessages {
     public static func `phoneSettingsCapabilityRead`(`update`: String) -> String { PhoneWords.format("phoneSettingsCapabilityRead", [`update`]) }
     public static func `phoneSettingsComputerSummary`(`computer`: String, `reach`: String) -> String { PhoneWords.format("phoneSettingsComputerSummary", [`computer`, `reach`]) }
     public static func `phoneSettingsConversationStays`() -> String { PhoneWords.format("phoneSettingsConversationStays", []) }
+    public static func `phoneSettingsCrewActiveFirst`() -> String { PhoneWords.format("phoneSettingsCrewActiveFirst", []) }
+    public static func `phoneSettingsCrewActiveFirstScope`(`computer`: String) -> String { PhoneWords.format("phoneSettingsCrewActiveFirstScope", [`computer`]) }
     public static func `phoneSettingsCrewGrouping`() -> String { PhoneWords.format("phoneSettingsCrewGrouping", []) }
     public static func `phoneSettingsCrewGroupingScope`(`computer`: String) -> String { PhoneWords.format("phoneSettingsCrewGroupingScope", [`computer`]) }
     public static func `phoneSettingsDevices`() -> String { PhoneWords.format("phoneSettingsDevices", []) }
@@ -3143,6 +3148,7 @@ public enum PhoneMessages {
     public static func `refuseBrowserTabCannotBeFound`() -> String { PhoneWords.format("refuseBrowserTabCannotBeFound", []) }
     public static func `refuseCloseTheOpenDialogFirst`() -> String { PhoneWords.format("refuseCloseTheOpenDialogFirst", []) }
     public static func `refuseCommandSearchIsOpen`() -> String { PhoneWords.format("refuseCommandSearchIsOpen", []) }
+    public static func `refuseCrewNotGroupedByProject`() -> String { PhoneWords.format("refuseCrewNotGroupedByProject", []) }
     public static func `refuseDevicesOn`(`home`: String) -> String { PhoneWords.format("refuseDevicesOn", [`home`]) }
     public static func `refuseEveryProjectIsShown`() -> String { PhoneWords.format("refuseEveryProjectIsShown", []) }
     public static func `refuseInfinitaryCouldNotConfirmHowThisCopy`() -> String { PhoneWords.format("refuseInfinitaryCouldNotConfirmHowThisCopy", []) }
@@ -3420,6 +3426,10 @@ public enum PhoneMessages {
     public static func `settingsAppearanceCardSizeDescription`() -> String { PhoneWords.format("settingsAppearanceCardSizeDescription", []) }
     public static func `settingsAppearanceCardUsual`() -> String { PhoneWords.format("settingsAppearanceCardUsual", []) }
     public static func `settingsAppearanceCardWide`() -> String { PhoneWords.format("settingsAppearanceCardWide", []) }
+    public static func `settingsAppearanceCrewActiveFirst`() -> String { PhoneWords.format("settingsAppearanceCrewActiveFirst", []) }
+    public static func `settingsAppearanceCrewActiveFirstDescription`() -> String { PhoneWords.format("settingsAppearanceCrewActiveFirstDescription", []) }
+    public static func `settingsAppearanceCrewActiveFirstOff`() -> String { PhoneWords.format("settingsAppearanceCrewActiveFirstOff", []) }
+    public static func `settingsAppearanceCrewActiveFirstOn`() -> String { PhoneWords.format("settingsAppearanceCrewActiveFirstOn", []) }
     public static func `settingsAppearanceCrewGroupedByComputer`() -> String { PhoneWords.format("settingsAppearanceCrewGroupedByComputer", []) }
     public static func `settingsAppearanceCrewGroupedByProject`() -> String { PhoneWords.format("settingsAppearanceCrewGroupedByProject", []) }
     public static func `settingsAppearanceCrewGrouping`() -> String { PhoneWords.format("settingsAppearanceCrewGrouping", []) }
@@ -6338,6 +6348,8 @@ extension PhoneWords {
         "commandCommandsSearch": [],
         "commandComputersNext": [],
         "commandComputersPrevious": [],
+        "commandCrewActiveFirstToggle": [],
+        "commandCrewActiveFirstToggleWords": [],
         "commandCrewGroupingToggle": [],
         "commandCrewGroupingToggleWords": [],
         "commandDevicesTryAgain": [],
@@ -7543,6 +7555,7 @@ extension PhoneWords {
         "panelChangeCardSize": [],
         "panelChangeCopyStop": [],
         "panelChangeCostLimit": [],
+        "panelChangeCrewActiveFirst": [],
         "panelChangeCrewGrouping": [],
         "panelChangeCrewModelNames": [],
         "panelChangeCrewReasoning": [],
@@ -8181,6 +8194,8 @@ extension PhoneWords {
         "phoneSettingsCapabilityRead": ["update"],
         "phoneSettingsComputerSummary": ["computer", "reach"],
         "phoneSettingsConversationStays": [],
+        "phoneSettingsCrewActiveFirst": [],
+        "phoneSettingsCrewActiveFirstScope": ["computer"],
         "phoneSettingsCrewGrouping": [],
         "phoneSettingsCrewGroupingScope": ["computer"],
         "phoneSettingsDevices": [],
@@ -8564,6 +8579,7 @@ extension PhoneWords {
         "refuseBrowserTabCannotBeFound": [],
         "refuseCloseTheOpenDialogFirst": [],
         "refuseCommandSearchIsOpen": [],
+        "refuseCrewNotGroupedByProject": [],
         "refuseDevicesOn": ["home"],
         "refuseEveryProjectIsShown": [],
         "refuseInfinitaryCouldNotConfirmHowThisCopy": [],
@@ -8841,6 +8857,10 @@ extension PhoneWords {
         "settingsAppearanceCardSizeDescription": [],
         "settingsAppearanceCardUsual": [],
         "settingsAppearanceCardWide": [],
+        "settingsAppearanceCrewActiveFirst": [],
+        "settingsAppearanceCrewActiveFirstDescription": [],
+        "settingsAppearanceCrewActiveFirstOff": [],
+        "settingsAppearanceCrewActiveFirstOn": [],
         "settingsAppearanceCrewGroupedByComputer": [],
         "settingsAppearanceCrewGroupedByProject": [],
         "settingsAppearanceCrewGrouping": [],

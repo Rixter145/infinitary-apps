@@ -490,6 +490,22 @@ test("grouped by project, a working project fills the active page and a backlog-
     await expect(docs).toContainText("4 in backlog");
     await page.getByRole("button", { name: "Previous projects" }).click();
     await expect(pages).toContainText("Active · 1 / 2");
+
+    // The captain's ask for these pages, "be a setting": off, docs has no crew,
+    // so it has no group and no page, though the website's crewmate still works.
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("tab", { name: "Appearance", exact: true }).click();
+    const toggle = settingRow(page, "crew-active-first").getByRole("switch");
+    await expect(toggle).toBeChecked();
+    await toggle.click();
+    await expect(toggle).not.toBeChecked();
+    await page.keyboard.press("Escape");
+    await expect(toggle).toHaveCount(0);
+    await expect(pages).toHaveCount(0);
+    await expect(docs).toHaveCount(0);
+
+    await runFromSearch(app.app, page, "crew-active-first.toggle");
+    await expect(pages).toContainText("Active · 1 / 2");
   } finally {
     await app.close();
   }

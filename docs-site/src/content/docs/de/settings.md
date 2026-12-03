@@ -1,5 +1,5 @@
 ---
-source: 18b7bdc50f01b14e
+source: 36c30d3e535b4bbd
 title: Einstellungen
 description: Was jeder Bereich der Einstellungen enthält – Allgemein und Erscheinungsbild hier erklärt, für den Rest ein Link.
 ---
@@ -71,9 +71,12 @@ Auf dem Computer, auf dem dein erster Offizier lebt, stehen sie unter **Angemeld
 - **Karten maximiert lassen** hält jede Karte maximiert, nachdem du eine maximiert hast, bis du eine wiederherstellst.
 - **Modellnamen der Crew** zeigt Modellnamen, während deine Crewmitglieder nur eine Umlaufbahn nutzen.
 - **Crew-Animation nach Projekt gruppieren** setzt die Crew jedes Projekts in der Crew-Animation zusammen, egal auf welchem Computer sie läuft.
-  Projekte, in denen gerade ein Crewmitglied arbeitet oder in den letzten fünf Minuten aufgehört hat, füllen die erste Seite mit der Bezeichnung **Aktiv**; die übrigen beginnen die nächste mit der Bezeichnung **Backlog**, wo ein Projekt ohne Crewmitglied seinen Namen und eine Anzahl seiner Aufgaben zeigt.
   Es ist standardmäßig aus und erscheint, solange du zwei oder mehr Projekte hast.
   Auch die Befehlssuche und dein erster Offizier können es umschalten.
+  - **Aktive Projekte zuerst** steht darunter, solange es an ist, und ist standardmäßig an.
+    Projekte, in denen gerade ein Crewmitglied arbeitet oder in den letzten fünf Minuten aufgehört hat, füllen die erste Seite mit der Bezeichnung **Aktiv**; die übrigen beginnen die nächste mit der Bezeichnung **Backlog**, wo ein Projekt ohne Crewmitglied seinen Namen und eine Anzahl seiner Aufgaben zeigt.
+    Ausgeschaltet behalten die Projekte ihre gewohnte Reihenfolge, nur die mit Crew werden gezeigt, und die Seitenzahlen tragen keine Namen.
+    Auch die Befehlssuche und dein erster Offizier können es umschalten.
 - **Fenstertönung** legt auf einem Mac fest, wie viel von der Farbe des Designs den unscharfen Hintergrund bedeckt.
   40 % ist die Standardeinstellung, damit Text auch über einem hellen Schreibtisch lesbar bleibt.
 - **Design** ist **Dunkel**, **Hell** oder eines von dreizehn Designs unter den Namen ihrer Macher, etwa **Dracula**, **Catppuccin Mocha** oder **Rosé Pine Dawn**.

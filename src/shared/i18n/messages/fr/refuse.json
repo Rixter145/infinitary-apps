@@ -5,6 +5,7 @@
   "refuseBrowserTabCannotBeFound": "L’onglet Navigateur montre une image d’une page, ses mots ne peuvent donc pas être recherchés",
   "refuseCloseTheOpenDialogFirst": "Fermez d’abord la boîte de dialogue ouverte",
   "refuseCommandSearchIsOpen": "La recherche de commandes est ouverte",
+  "refuseCrewNotGroupedByProject": "L’animation de l’équipage n’est pas groupée par projet",
   "refuseDevicesOn": "Appareils est sur {home}",
   "refuseEveryProjectIsShown": "Tous les projets sont affichés",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary n’a pas pu confirmer comment cette copie a été installée",

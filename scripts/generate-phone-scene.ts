@@ -252,6 +252,8 @@ try {
     type Quiet = { backlog: number; queued: number; waiting: number };
     type Roster = {
       name: string; grouping: "computer" | "project"; focus: string | null; crew: string[]; unknown?: string;
+      /** Active projects first, switched off. */
+      activeFirst?: false;
       /** Crewmates on the roster that are not working. */
       idle?: string[];
       held?: string[];
@@ -273,15 +275,20 @@ try {
       { name: "a project with only backlog tasks", grouping: "project", focus: null, crew: ["web-home"], quiet: { shop: tasks(4, 2, 1) } },
       { name: "only queued and waiting tasks", grouping: "project", focus: null, crew: [], quiet: { website: tasks(0, 2, 1), shop: tasks(0, 0, 1) } },
       { name: "an away crewmate makes nothing active", grouping: "project", focus: null, crew: ["web-away", "shop-home"], quiet: { website: tasks(3) } },
+      { name: "off: an idle project keeps its place before a working one", grouping: "project", activeFirst: false, focus: null, crew: ["web-home", "shop-home"], idle: ["web-home"], held: ["website"] },
+      { name: "off: a project with only backlog tasks has no group", grouping: "project", activeFirst: false, focus: null, crew: ["web-home"], quiet: { shop: tasks(4, 2, 1) } },
+      { name: "off: the only project with crew takes the middle, working or not", grouping: "project", activeFirst: false, focus: null, crew: ["web-home", "scratch-studio"], idle: ["web-home"] },
+      { name: "off: nothing working, one focused", grouping: "project", activeFirst: false, focus: "shop", crew: ["web-home", "shop-home"], idle: ["web-home", "shop-home"] },
     ];
     return { rosters: rosters.map((roster) => {
       const projectOf = (id: string) => (id === roster.unknown ? "gone" : ofTask[id]);
       const named = projects.map((project) => ({ ...project, quiet: roster.quiet?.[project.id] }));
-      const input = { grouping: roster.grouping, projects: named, projectOf, focus: roster.focus };
+      const activeFirst = roster.activeFirst ?? true;
+      const input = { grouping: roster.grouping, activeFirst, projects: named, projectOf, focus: roster.focus };
       const crew = roster.crew.map((id) => at(id, !roster.idle?.includes(id)));
       const plan = groupPlanOf(input, crew, new Set(roster.held));
       return {
-        name: roster.name, grouping: roster.grouping, focus: roster.focus, held: roster.held ?? [], projects: named,
+        name: roster.name, grouping: roster.grouping, activeFirst, focus: roster.focus, held: roster.held ?? [], projects: named,
         crew: crew.map((cm) => ({ ...cm, project: projectOf(cm.id) })),
         plan, groups: plan ? Object.fromEntries(crew.map((cm) => [cm.id, groupOf(plan, input, cm)])) : null,
       };

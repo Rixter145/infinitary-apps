@@ -41,6 +41,7 @@ const PROJECT_OF: Record<string, string> = {
 };
 const input = (focus: string | null = null): CrewGroupingInput => ({
   grouping: "project",
+  activeFirst: true,
   projects: PROJECTS,
   projectOf: (id) => PROJECT_OF[id],
   focus,
@@ -225,6 +226,44 @@ describe("active and backlog projects", () => {
     const crew = [crewAt("web-home", false), crewAt("shop-home"), crewAt("web-away")];
     expect(groupPlanOf(input(), crew)?.active).toEqual(["shop"]);
     expect(groupPlanOf(input(), crew, new Set(["website"]))?.active).toEqual(["website", "shop"]);
+  });
+});
+
+// The captain's ask for the active and backlog pages: "be a setting". Off, the
+// grouped stage is as docs/crew-orbits.md, "Grouping by project", says without
+// Active projects first.
+describe("with Active projects first off", () => {
+  const off = (focus: string | null = null): CrewGroupingInput => ({
+    ...input(focus),
+    activeFirst: false,
+    projects: [...PROJECTS, { id: "docs", name: "docs", builtIn: false, quiet: QUIET_DOCS }],
+  });
+
+  it("keeps projects in the board's order, working, held or idle, with none active or backlog", () => {
+    const plan = groupPlanOf(
+      off(),
+      [crewAt("web-home", false), crewAt("shop-home")],
+      new Set(["website"]),
+    );
+    expect(plan).toEqual({
+      middle: null,
+      active: [],
+      groups: [
+        { id: "project:website", name: "website" },
+        { id: "project:shop", name: "shop" },
+      ],
+    });
+  });
+
+  it("gives a project with only tasks no group, so the only one with crew sits with the first mate", () => {
+    const plan = groupPlanOf(off("docs"), [crewAt("web-home", false), crewAt("scratch-studio")]);
+    expect(plan).toEqual({ middle: "website", active: [], groups: [] });
+  });
+
+  it("seats the focused project with the first mate while two have crew", () => {
+    const plan = groupPlanOf(off("shop"), [crewAt("web-home"), crewAt("shop-home", false)]);
+    expect(plan?.middle).toBe("shop");
+    expect(plan?.groups.map((group) => group.id)).toEqual(["project:website"]);
   });
 });
 

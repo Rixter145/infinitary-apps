@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "active-projects-first-switch",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Choose whether working projects come first",
+      "body": "While the crew animation is grouped by project, a new Active projects first switch sits under Group crew animation by project, on iPhone and iPad too. It is on by default. Turned off, projects keep their usual order, only those with a crewmate show, and the page numbers carry no names.",
+      "noPicture": "The switch and its effect show only with the crew grouped by project and several projects.",
+      "docsSite": [
+        "settings"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

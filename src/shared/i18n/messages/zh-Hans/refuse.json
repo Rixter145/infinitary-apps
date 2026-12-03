@@ -5,6 +5,7 @@
   "refuseBrowserTabCannotBeFound": "浏览器标签页显示的是网页的图片，因此无法查找其中的文字",
   "refuseCloseTheOpenDialogFirst": "请先关闭打开的对话框",
   "refuseCommandSearchIsOpen": "命令搜索已打开",
+  "refuseCrewNotGroupedByProject": "船员动画未按项目分组",
   "refuseDevicesOn": "设备在 {home} 上",
   "refuseEveryProjectIsShown": "所有项目都已显示",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary 无法确认这份副本的安装方式",

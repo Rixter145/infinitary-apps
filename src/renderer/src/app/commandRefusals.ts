@@ -57,6 +57,7 @@ export type RefusalState = Pick<
   | "firstRunSettled"
   | "commandSearchOpen"
   | "cards"
+  | "crewGrouping"
   | "cardIndex"
   | "unreadCardIds"
   | "heldBackCardIds"
@@ -490,6 +491,9 @@ const REFUSALS: Readonly<
   "ambient.toggle": () => null,
   "ambient.style": () => null,
   "crew-grouping.toggle": () => null,
+  // Its switch shows only under grouping by project, and changes nothing else.
+  "crew-active-first.toggle": (s) =>
+    s.crewGrouping === "project" ? null : m.refuseCrewNotGroupedByProject(),
   "usage.unit": refusedUntilUpdate,
   // The allowance is read where the first mate lives, from any Mac.
   "allowance.recheck": refusedUntilUpdate,
