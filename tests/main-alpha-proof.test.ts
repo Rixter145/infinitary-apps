@@ -783,7 +783,7 @@ describe("automatic alpha workflow handoff (INF-2259)", () => {
       cancelled = false,
     ) => {
       const needs = Object.fromEntries(
-        alpha.needs!.map((id) => [
+        (alpha.needs ?? []).map((id) => [
           id,
           { result: results[id] ?? "success", outputs: id === "sort" ? { kind } : {} },
         ]),
