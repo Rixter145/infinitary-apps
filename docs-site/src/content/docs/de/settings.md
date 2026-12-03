@@ -93,6 +93,7 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
 - **Karten maximiert lassen** hält jede Karte maximiert, nachdem du eine maximiert hast, bis du eine wiederherstellst.
 - **Modellnamen der Crew** zeigt Modellnamen, während deine Crewmitglieder nur eine Umlaufbahn nutzen.
 - **Crew-Animation nach Projekt gruppieren** setzt die Crew jedes Projekts in der Crew-Animation zusammen, egal auf welchem Computer sie läuft.
+  Projekte, in denen gerade ein Crewmitglied arbeitet oder in den letzten fünf Minuten aufgehört hat, füllen die erste Seite mit der Bezeichnung **Aktiv**; die übrigen beginnen die nächste mit der Bezeichnung **Backlog**, wo ein Projekt ohne Crewmitglied seinen Namen und eine Anzahl seiner Aufgaben zeigt.
   Es ist standardmäßig aus und erscheint, solange du zwei oder mehr Projekte hast.
   Auch die Befehlssuche und dein erster Offizier können es umschalten.
 - **Fenstertönung** legt auf einem Mac fest, wie viel von der Farbe des Designs den unscharfen Hintergrund bedeckt.
