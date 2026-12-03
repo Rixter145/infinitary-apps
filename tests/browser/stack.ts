@@ -5,6 +5,7 @@
  * is leaving.
  */
 
+import type { Appearance } from "@shared/preferences";
 import { expect } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import type { Answers, FakeBridge } from "./bridge";
@@ -99,6 +100,16 @@ export async function showCard(title: string): Promise<void> {
   }
   await expect.element(region).toBeVisible();
   await stageAtRest();
+}
+
+/** Answers a look the window saves with that look, as the core does, and returns the saves, newest last. */
+export function answerSavedLooks(bridge: FakeBridge): Appearance[] {
+  const saves: Appearance[] = [];
+  bridge.answer("inf:settings:appearance:set", (look) => {
+    saves.push(look as Appearance);
+    return look;
+  });
+  return saves;
 }
 
 /**

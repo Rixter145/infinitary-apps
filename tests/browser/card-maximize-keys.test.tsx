@@ -11,7 +11,7 @@ import {
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import { messageBox } from "./prompt";
-import { answerStack } from "./stack";
+import { answerSavedLooks, answerStack } from "./stack";
 import { openSize, openWindow } from "./window";
 
 /**
@@ -44,6 +44,7 @@ test("a card maximizes from the keyboard, keeps Tab round it and its pager, and 
   const home = subscribed(await seededHome({ titles: TITLES }));
   const bridge = fakeBridge(home);
   answerStack(bridge, home);
+  answerSavedLooks(bridge);
   await openSize();
   await openWindow(bridge);
   await expect.element(page.getByRole("region", { name: TITLES[0], exact: true })).toBeVisible();

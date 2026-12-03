@@ -6,7 +6,7 @@ import { CARD_DRAG_MIN } from "../../src/renderer/src/cards/cardGeometry";
 import { fakeBridge } from "./bridge";
 import { seededHome } from "./freshHome";
 import { intersects, type Rect } from "./layout";
-import { inShown, stageAtRest } from "./stack";
+import { answerSavedLooks, inShown, stageAtRest } from "./stack";
 import { APP_WINDOW, openWindow } from "./window";
 
 /**
@@ -71,6 +71,7 @@ test("a narrow card keeps its head's model chip whole and clear of the key and b
   const bridge = fakeBridge(await seededHome({ title: TITLE, card: CARD, model: MODEL }));
   // The core records that the captain saw the card, as it does.
   bridge.answer("inf:cards:seen-update", { ok: true });
+  answerSavedLooks(bridge);
   await page.viewport(APP_WINDOW.width, APP_WINDOW.height);
   await openWindow(bridge);
   await expect.element(page.getByRole("region", { name: CARD, exact: true })).toBeVisible();

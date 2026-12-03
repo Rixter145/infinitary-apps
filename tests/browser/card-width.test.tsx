@@ -1,10 +1,9 @@
-import type { Appearance } from "@shared/preferences";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import type { Rect } from "./layout";
-import { showCard } from "./stack";
+import { answerSavedLooks, showCard } from "./stack";
 import { openSize, openWindow } from "./window";
 
 /**
@@ -105,12 +104,7 @@ test("the captain's drag sizes every card until a double click", async () => {
   bridge.answer("inf:settings:layout:set", (layout) => layout);
   // The activity dock's frame asks whether the main process runs; here it does.
   bridge.answer("inf:frames:alive", { ok: true });
-  // The core answers a look it saved with that look.
-  const looks: Appearance[] = [];
-  bridge.answer("inf:settings:appearance:set", (look) => {
-    looks.push(look as Appearance);
-    return look;
-  });
+  const looks = answerSavedLooks(bridge);
   const savedOn = () => looks.at(-1)?.customCardWidth?.on;
   await openSize();
   await openWindow(bridge);
