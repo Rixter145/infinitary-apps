@@ -627,10 +627,11 @@ export async function world(
           bind: async (binding) => {
             bound.push(binding);
             if (refusing) throw new Error(`This computer has no sign-in for ${PROVIDER} here.`);
-            if (binding.backend === "claude" && options.claude) return options.claude.binding;
             // Signed in there, it binds the account of its own the home named.
             const named = boundInstead ?? binding.accountId;
             const own = options.signedInTo?.find((account) => account.id === named);
+            if (binding.backend === "claude" && options.claude)
+              return { ...options.claude.binding, ...(own ? { accountId: own.id } : {}) };
             return {
               backend: "pi",
               runtime: options.runtime ?? runtime,

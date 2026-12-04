@@ -13,7 +13,7 @@ import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { ComputerForges } from "@shared/signIns";
 import { workOrders } from "@shared/work";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { piStubRuntime } from "../../../tests/helpers/piStubRuntime";
 import type { PlacedHome } from "../../../tests/helpers/placedHome";
 import {
@@ -36,6 +36,7 @@ import {
   world,
 } from "../../../tests/helpers/placedWorld";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { scriptedClaudeCleanup, scriptedClaudeWorld } from "../../../tests/helpers/scriptedClaudeContract";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
 import { Router } from "../routing/router";
 import { SettingsStore } from "../storage/settingsStore";
@@ -74,6 +75,8 @@ vi.setConfig({ testTimeout: 10_000 });
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
+
+afterEach(scriptedClaudeCleanup);
 
 /** The home's one clock: the wall clock, moved on when a case waits out a backoff. */
 let ahead = 0;
@@ -834,6 +837,35 @@ describe("a project limited to an account of a computer that runs work", () => {
       "acct_grok_allowed",
       "acct_grok_allowed",
     ]);
+  });
+
+  it("starts its task there on the Claude account allowed, beside the pinned one it does not allow", async () => {
+    const claude = await scriptedClaudeWorld();
+    const models = CLAUDE_CATALOG.map(({ provider, id }) => ({ provider, id }));
+    const project = await gitProject();
+    const at = await world(() => project.forge(Buffer.from("")), {
+      claude,
+      routing: {
+        ...THIS_MAC_ON_CODEX,
+        catalogModels: [...THIS_MAC_ON_CODEX.catalogModels, ...CLAUDE_CATALOG],
+      },
+      signedInTo: [
+        computerAccount("acct_claude_pinned", CLAUDE_PROVIDER_ID, { pinned: true }),
+        computerAccount("acct_claude_allowed", CLAUDE_PROVIDER_ID),
+      ],
+      served: [
+        { accountId: "acct_claude_pinned", models },
+        { accountId: "acct_claude_allowed", models },
+      ],
+    });
+    const { repo } = await adoptHere(at.home().repos, project.home);
+    await at.home().signIns.refresh(at.deviceId);
+    at.home().repos.configure(repo.id, { allowedAccounts: ["acct_claude_allowed"] });
+    claude.answer({ text: "Started on the footer." });
+    await at.start("t-limited-claude", "Fix the footer.", repo.id);
+    await expect.poll(() => at.home().tasks.get("t-limited-claude")?.activity).toBe("idle");
+    expect(at.bound).toMatchObject([{ backend: "claude", accountId: "acct_claude_allowed" }]);
+    expect(claude.served()).toHaveLength(1);
   });
 
   it("runs nothing there when that computer binds another account than the one allowed", async () => {
