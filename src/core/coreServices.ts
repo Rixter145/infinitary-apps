@@ -75,6 +75,7 @@ import type { WorkDevices } from "./placed/workDevices";
 import type { MediatedFetch } from "./plugins/mediatedFetch";
 import type { ShellPreferencesService } from "./preferences/shellPreferences";
 import type { AppDataWatch } from "./privacy/appDataWatch";
+import type { ProjectFileRules } from "./projectFiles/projectFileRules";
 import type { QuotaService } from "./quota/quotaService";
 import type { ModelSlots } from "./routing/modelSlots";
 import type { Runbooks } from "./runbooks/runbooks";
@@ -131,6 +132,8 @@ export type CoreServices = {
   vault: AccountVault;
   flagship: Flagship;
   scheduler: Scheduler;
+  /** Rules from each repository's own files (docs/project-files.md). */
+  projectFiles: ProjectFileRules;
   /** The host's one clock and interval (P5); stopped at dispose. */
   ticker: Ticker;
   jobs: JobManager;
@@ -250,6 +253,8 @@ export type CoreServices = {
    * connection's pairing seam. Nothing is on disk until the first link.
    */
   devices: DevicePairing;
+  /** This computer's own name, as its system gives it, under any name the person chose (`PairingNames.own`). */
+  ownComputerName: string;
   /**
    * The wait before a merge, a push, a secret use or a computer's kept
    * events, which the copies on other computers follow while they run
@@ -373,6 +378,11 @@ export type CoreServices = {
    * that computer that runs work's own, and its switch is saved there.
    */
   setKeepGoingOnCredits: (accountId: string, on: boolean, deviceId?: string) => Promise<void>;
+  /**
+   * A row's sign-in ended, done or not: a Claude account it left on the
+   * Terminal's login is asked for its one sign-in again (`ClaudeAccountCards.signInEnded`).
+   */
+  claudeSignInEnded: (accountId: string) => void;
   /**
    * Uses one of a Codex account's saved resets (docs/codex-client.md) and
    * says what it came to in the feed; with `deviceId` on that computer that

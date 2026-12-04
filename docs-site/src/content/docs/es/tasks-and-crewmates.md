@@ -1,5 +1,5 @@
 ---
-source: a2c4888f6acf5fd4
+source: e53ac83aa8a666fb
 title: Tareas y tripulantes
 description: Qué es una tarea, cómo pasa de pendiente a terminada, dónde seguirla y cómo orientar al tripulante que la hace.
 ---
@@ -18,6 +18,7 @@ Tareas, a la derecha de la ventana, enumera tus tareas según en qué punto est�
 - **En cola**: empieza sola cuando termina aquello que espera, como otra tarea.
 - **Pendientes**: espera a que la inicies.
   Presiona **Iniciar** en su fila cuando quieras que empiece.
+  Una tarea asignada a tu primer oficial, como un paso que hace por sí mismo después de una fusión, también espera aquí: su **Iniciar** se la entrega a tu primer oficial en lugar de a un tripulante. Cuando tu primer oficial la tiene, pasa a **Trabajando**, dice *Con tu primer oficial* y ya no tiene **Iniciar**, y sigue ahí hasta que tu primer oficial la cierra.
 - **Terminadas · 7 d**: terminadas esta semana.
 
 Una fila puede agregar una palabra después de su título, como «bloqueada», «retenida», «comprobaciones» o «no pudo iniciarse».
@@ -133,6 +134,7 @@ Puedes decirle algo a un tripulante de tres formas:
 
 1. Escribe debajo de una de sus tarjetas y presiona **Conversar**.
 2. Escribe en el cuadro al pie de su pestaña **Tripulante**.
+   También puedes pegar, soltar o agregar imágenes y archivos ahí, y enviarlos sin escribir nada.
    Un tripulante que está trabajando recibe tus palabras mientras trabaja; uno en reposo vuelve a empezar a partir de ellas.
    Un tripulante que hace una revisión independiente las recibe solo cuando termina su turno actual; hasta entonces, su pestaña **Actividad** las muestra como pendientes de entrega.
 3. Díselo a tu primer oficial, en el cuadro de mensaje.

@@ -9,6 +9,7 @@ import type { HoldOverride } from "@shared/holds";
 import type { LiveValidation } from "@shared/liveValidation";
 import type { MergeReview } from "@shared/mergeReview";
 import type { CommittedPlacement } from "@shared/placement";
+import type { ProjectFileChange } from "@shared/projectFiles";
 import type { CaptainAction, RequiredActionOffer } from "@shared/requiredActions";
 import type { ReviewRisk, ReviewVerdict } from "@shared/rigor";
 import type { RiskAssessment } from "@shared/risk";
@@ -325,8 +326,29 @@ export type MergeAuthorization = {
    * The captain's guidance since his click (FI3-662): each steer or reply
    * of his takes the next mark, and the merge holds while `latest` is past
    * `declared`, the newest mark its crewmate declared it read and judged.
+   * `scope` names the approval whose click began the marks, which a queued
+   * approval coming to the front carries on: a lane row's mark counts only
+   * under its own scope, so a new click never reads an older row's. `stranded` lists the lane rows the lane set aside
+   * unread with their marks: each holds the merge, whatever later mark is
+   * declared, until the first mate's next message puts it back on the lane
+   * under a new mark (`KeptApproval.resendStranded`), or leaves it set aside while its row would
+   * still not fit its task's link (`CrewFacts.guidanceUnfit`). `vacated` lists the marks such rows
+   * carried before they went back under a new one, and a waiting message's mark before it took a
+   * new one behind them: no words name them any more, so none is read or
+   * declared. `from` is the last
+   * mark the approvals before this one gave: a new click's marks go on past
+   * it, so a mark the crewmate declares names one approval's guidance only,
+   * and one at or below `from` declares nothing here.
    */
-  guidance?: { latest: number; declared: number; at: number };
+  guidance?: {
+    latest: number;
+    declared: number;
+    at: number;
+    scope?: string;
+    from?: number;
+    stranded?: { row: number; mark: number }[];
+    vacated?: number[];
+  };
   /** When the tick tries a timed wait again, and how many times it has. */
   retryAt?: number;
   retries?: number;
@@ -387,6 +409,13 @@ export type TaskDelivery = {
    */
   servedWakes?: string[];
   /**
+   * The card sections the guidance served when the crewmate's conversation
+   * last opened asks for (`Runbooks.crew`), each as the ids any one of which
+   * answers it: the host refuses a story without one, so only a crewmate
+   * told to give it is ever refused.
+   */
+  servedSectionAsks?: string[][];
+  /**
    * The task's latest typed result as a release before INF-1296 piece 1
    * kept it: a copy of the newest report's. Nothing writes it now; the
    * report entries hold the result, and `TaskService.latestResult` still
@@ -423,6 +452,8 @@ export type TaskDelivery = {
   reviewRoundPairs?: string[];
   requiredActionOffer?: RequiredActionOffer;
   captainAction?: CaptainAction;
+  /** This row is a first-mate step a merge filed; saved with the change evidence, so no migration adds it. */
+  firstmateStep?: import("@shared/afterMerge").FirstmateStepRow;
   /** Policies frozen with the closed outcome, never a routing/dispatch stamp. */
   closedPolicies?: EffectiveTaskPolicies;
   mode: TaskDeliveryMode;
@@ -458,7 +489,15 @@ export type TaskDelivery = {
    * strip shows them only while `head` is the offered version. Absent
    * until a reading succeeded: an unread change is never zero.
    */
-  changeLines?: { base: string; head: string; added: number; deleted: number; at: number };
+  changeLines?: {
+    base: string;
+    head: string;
+    added: number;
+    deleted: number;
+    at: number;
+    /** What the change does under `.infinitary/`, read with the lines (docs/project-files.md). */
+    projectFiles?: ProjectFileChange[];
+  };
   /**
    * The merge card of the task's own change the captain last saw (INF-3715):
    * when, the version and story it offered, and the lines its strip showed.

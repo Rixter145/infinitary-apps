@@ -10,12 +10,13 @@ The visual rules live in the design skill's `components/devices/PhoneView.prompt
 
 ## Joining and trust
 
-Settings → Devices → **A phone** on the Mac opens a locally generated QR code, the same one-use computer link, Copy link and Stop it.
+Settings → Devices → **A phone** on the Mac opens a panel in two steps, one locally generated QR code at a time: **Get the app**, a code the phone's camera opens the App Store listing with (`APP_STORE_PAGE` in `src/shared/sitePages.ts`), then **Join**, the same one-use computer link's code, Copy link and Stop it.
+The panel opens at Get the app, or at Join when the computer's list already holds a phone, whether from + A phone or the first mate's Connect your phone card; Join makes the link, so its ten minutes start there, and going back stops it.
 Every build of the Mac app offers **A phone**, installed and development alike (`docs/devices.md`, "Settings -> Devices").
 The panel explains whether its link prefers a detected private-network address, with local fallbacks, or offers local addresses only.
 Both devices need a permitted private-network route, and the computer must stay awake with Infinitary open; a detected address proves neither reachability nor the service that supplied it.
 MagicDNS discovery and broader VPN or IPv6-only private-address discovery are not included.
-The panel explains that the phone app comes from TestFlight for now, only to the people asked to test it, and is not in the App Store yet.
+`infinitary link --phone` says where the phone gets Infinitary, the App Store, with the listing's address.
 A phone can scan that code, paste its link or open an `infinitary://join` link, then confirms the address of the Mac it is joining.
 On a computer with no screen at hand, `infinitary link --phone` prints the same code and link in its terminal, from the Infinitary running there (`docs/run.md`, "A link by command").
 Its first screen welcomes the person in the Mac's first-launch words, “Welcome aboard Infinitary”, with the three ways in, Scan the code, Paste its link and Join by its address, as rows in one list and Nearby as one plain line under it.
@@ -203,6 +204,7 @@ It keeps one shown card in a row of cards (INF-3110, the captain's "Row with a l
 While still, the previous and next cards sit beside the shown one, 8 points apart, so their edges show 8 points wide in the stage's side margins.
 The row is a ring (INF-4541): the cards beside the shown one are its neighbours going round, so the first card shows the last card's edge at its left and the last the first card's at its right; with two cards the other card sits on the side the last move came from, and on the side a swipe heads to.
 While the row is still, a card beside the shown one is only its raised surface at the shown card's height (`PhoneCardRowEdge` in `PhoneCardRow.swift`), because an accessibility search sees through a hidden view and would find two of every control.
+The card that becomes shown sets that height, a panel's card included, so a page turn that only makes a built side card the shown one changes it too; a card's face gives the height its bar, scroller and pinned foot add up to, because SwiftUI drops the face's own second height report in a frame, as when its choices move into the scroller.
 Behind that surface its body, and a merge card's fact strip, load at the width the card will give them (INF-3460, `PhoneCardBodies.swift`), so the card a swipe brings in arrives drawn at its own height and nothing in it moves once the row rests.
 Each body has one host and one web view, which moves from the edge it loads behind into the card that shows it, inside a slot of its own (`CardWebSlot`), so a view leaving the screen never closes it; the row closes every body but the shown card's and its neighbours' once it rests or a card shows from the count's menu, and a body whose page stopped while it waited beside the shown card, such as one the phone reclaimed, loads again without showing an error.
 A body that drew while its view moved between places is revealed once its view settles in the card that shows it.
@@ -288,7 +290,7 @@ WebKit gives a number key or Return no keydown inside the body even while its fr
 While a required question has no answer the default choice is drawn muted, and a press of it asks for the missing answer; a pressed choice shows a pending mark while its answers are read from the body.
 Above the choices sit the host's fact strip, which the body's page splits off as the Mac does and a second read-only web view draws, then the reply field.
 The strip is the Mac's status line, drawn from the same markup and styles, with the line on whether the merge closes the task as its last line, above the phone's own buttons.
-What happens after the merge leads the body, as on the Mac: the captain's actions under their lead in the warning color, then the crew's steps with their goal, what they wait for and who does them, every one written out, scrolling away with the body.
+What happens after the merge follows the body, as on the Mac: the captain's actions under their lead in the warning color, then the crew's steps with their goal, what they wait for and who does them, every one written out, scrolling with the body; a card that merges nothing leads its body with the steps only the captain can do.
 The reply field reads "anything to add?", takes photos from the library or the camera, and its words also go with a choice, the note's own Done or Got it included, as the `anything_else` answer, as the Mac's field does.
 Its photos and queued notes go with a choice or a note's own button too, in the same press, once the computer lists `choice-attachments` (INF-5608's plan, piece 2; `PhoneChoiceCarry`): a line above the choices says what goes with whichever one is pressed, in the Mac's words, the field lets go of them at the tap, and a refusal puts them back.
 Against a computer without that change, the choices and the note's button wait while a photo or note waits, with the Mac's words ("Send the notes as a reply first", or for photos alone "Send the file as a reply first"), so nothing is lost.
@@ -486,7 +488,8 @@ The placement is held only while the app runs, never saved or sent to the comput
 Settings is this phone's own sheet, `PhoneSettingsSheet`, opening on Your computer (`PhoneComputerPage`, "Several computers"), then General, Appearance, Projects, Intelligence, Runbooks, Usage, Automation, Integrations and Devices, the desktop's names in the desktop's order.
 The names, the sheet's own Settings title and Back are the catalog's messages, never words typed into the sheet (`docs/i18n.md`, "On the phone").
 The phone's own sections, Your computer among them (`phoneComputerTitle`), Settings, Done and Back to Settings are the phone's own messages (`PhoneMessages.phoneSettings…`, `phoneCommonSettings`, `phoneCommonDone`); the five pages read from the computer take the computer's own tab names (`PhoneMessages.panelSettings…`).
-General ends with **Privacy policy** (`phoneSettingsPrivacy`), which opens the published policy in the browser (`docs/sharing.md`).
+General ends with **Privacy policy** (`phoneSettingsPrivacy`), which opens the published policy in the browser (`docs/sharing.md`), then **Infinitary on the App Store** (`phoneSettingsAppStore`), which opens the App Store listing.
+With no update offered, Return opens the privacy policy with nothing ringed; Tab or the arrows ring one link at a time, and Return opens the ringed one.
 Back's spoken name on a page under a section is `phoneSettingsBackTo`, and from a page under a page it is the shared `shellTopBarBack`.
 On iOS 26 the sheet's top bar draws two matching circles, as Apple's own sheets do: Back is the chevron alone, still speaking where it goes, and the sheet closes with the system's X (`Button(role: .close)`), since each choice saves as it is made; iOS 18 keeps the chevron with the place's name and the word Done.
 Each row has its name, one current-state line and a chevron, with no icon, and opens its page inside the same sheet on iPhone and iPad alike.
@@ -728,11 +731,13 @@ Task moves (`moves`) are not offered to a panel on the phone yet, so its page re
 The message box keeps the conversation's last two rounds above its native multiline field, by the Mac's rules and in its Chat layout (`docs/composer.md`, "The last turn" and "The conversation"; INF-1517, INF-1771, INF-6337): the captain's words in a grey bubble on the right, each reply beside the first mate's mark on the left, the older round at half strength and only the newest while a card is up or the box stands at the top for Apple Pencil.
 A round is a message to the first mate, the captain's press of a card's own button, or a line typed under a card; the strip reads the newest two from the computer's paged conversation (`inf:conversation:thread`, limit 2) on reach, after each message or reply, and when the cards or a card's thread change, and takes each message's reply line from the last turn, which a live reply reaches first (`PhoneConversation.strip` in the kit, its test `PhoneConversationTests`).
 A computer from before the conversation refuses that read, and the strip then shows the last turn's two messages as before.
-A card round is one row: a card glyph and the card's title, then the button's own words in an outlined bubble or the typed words in the filled one; a line typed under the first mate's own card was also a message and keeps its reply line under the row.
+A card round is one row drawn as the Mac's (INF-8555's plan): at the row's trailing edge the Mac's card mark with two lines, 14 points at the default text size and growing with the text, in the title's secondary colour and silent to VoiceOver, 6 points, the card's title, 8 points, then the button's own words in an outlined bubble or the typed words in the filled one (`CardRoundRow`, `CardMark`).
+The row's first 24 points are the first mate's logo column and hold only its mark, so the card mark never stands where the logo does; the bubble keeps its words up to 55% of the row, the name takes the room left after the logo column and the gap, and each cuts on a whole word.
+A line typed under the first mate's own card was also a message and keeps its reply line under the row.
 Every tap on a round, the card's title included, opens the conversation at that round, and the card itself opens from its tile there (INF-6623's plan).
 The phone sets them as a quiet glance (INF-1846): 15-point rows, one step under the box's 16-point words and one line each, the bubble hugging its words up to three quarters of the column, each reply in the secondary colour on a 24-point row pressable across its width, 4 points within a round and 12 between rounds and above the box.
 A line too long for its row ends on the last whole word that fits beside the ellipsis, by the Mac's rule (`WholeWords` in the kit, its test `WholeWordsTests`); on iOS 18 to 25, where the text's own font cannot be read, a line keeps the text's own cut.
-While the first mate is busy its line shows the mark turned ember and spinning, beside Working… or the reply, and a newest card round that was no message starts its row with that mark and no words; a message that was only photos reads "A picture".
+While the first mate is busy its line shows the mark turned ember and spinning, beside Working… or the reply, and a newest card round that was no message shows that mark in its logo column with no words, and nothing else on the row moves when it leaves; a message that was only photos reads "A picture".
 Once the newest round is complete on screen for 15 seconds (a completed reply, or any card round) the older round fades over 0.7 seconds, an instant under reduced motion, keeping its room so the input never moves; the count runs only while Home is shown, the app is in front, the phone is upright and the first mate is idle.
 A tap anywhere else on a round opens the Conversation sheet at that round, with its medium and large sizes, the page size on an iPad, and Done dismissal.
 Its Everything view draws every round oldest first with day and time marks, the captain's words whole, the first mate's whole replies, a card's tile before each act on it and the card author's answer under a line typed there; scrolling to the top reads the page before (30 rounds a page).
@@ -743,6 +748,8 @@ Its component owns messages and photos; the shared shell places it at the foot o
 A send carries the visible entry’s `visibleCardId`, `pastCardId` or `taskId` through the published conversation request as a hint, never as the message’s topic.
 The native multiline field uses the keyboard’s own dictation; Infinitary adds no speech model or microphone permission.
 Photos uses the system library picker, converts selected images to orientation-correct JPEG thumbnails up to 2,048 pixels, and bounds each attachment and turn by the published limits.
+A computer whose welcome lists `message-picture-sets` takes a whole set per message, so the message box, a card's field and a task's steer box let the picker hand over any number and keep each photo that still fits 25 MB together (`PhoneLimits.messagePictures`), saying so in the Mac's words when one does not; a computer without it takes four, as before (`PhonePictureBudget` in the kit, `addPickedPhotos`; `docs/composer.md`, "Paste and limits").
+A chip keeps a small copy of its photo, so a whole set waiting in a box holds little memory.
 Selected photos appear as removable chips; a send clears the box and its photos at the tap, and a refusal puts them back in front of anything typed since.
 The newest message may be taken back for its first minute by the Mac's rules (`docs/composer.md`, "Taking back"; INF-6763's plan), once the computer lists `take-back-message` and while changes are on (`ReadOnlySession.canTakeBack`, `PhoneTakeBack` in the kit).
 While it may, a revert icon (`arrow.uturn.backward`, no words of its own; the captain's words on the plan: "don't make the button literally "take back". use a "revert" icon or something like that") stands just left of its bubble in a 44-point touch area, labeled Revert your last message, and a long press on the bubble offers Revert your last message and Edit your last message; both leave when the minute ends, and never stand on a card round or the older round.
@@ -755,14 +762,23 @@ Command-Return sends from either message field; native controls retain hardware-
 Send, and Command-Return through its shortcut, sends only what the button would, so a press that arrives before the emptied box draws, as a repeated key can, sends nothing (INF-7097).
 
 The Tasks tab is the Mac's Tasks panel in a phone's hands (INF-2928, the captain's direction A): its groups, order, rows, search and tap are the Mac's (`src/panels/now/rows.ts`), ported in `PhoneTaskList`.
-Its five groups come from `src/shared/nowPanel.ts`, generated as a finite native lookup with seven inputs, so the phone does not own another grouping rule.
+Its five groups come from `src/shared/nowPanel.ts`, generated as a finite native lookup with eight inputs, so the phone does not own another grouping rule.
+A task handed to the first mate lists under Working, reads Working · With your first mate, offers no Start or Queue and counts as working in the Filter and the widget, as on the Mac (INF-8452); one only assigned to the first mate waits in Backlog and says your first mate does it when you press Start.
 The phone keeps a working parent and its live parts together, hides dropped rows and closed ordinary operations from the groups, and keeps them searchable.
 Only the groups with tasks show.
+The scroll view keeps group headers and rows as individual lazy items, using one flat sequence with stable row identities rather than a single tall stack per group, so an update can remeasure the rows at the current position.
+The `task-updates-bottom`, `task-updates-middle`, `task-updates-finish` and `task-updates-start` parts check that rows remain visible after a real Start at the bottom or middle and after a 31-task family moves between Working and Backlog.
+The `task-updates-finish-middle` part finishes that family while its middle rows show, without first reaching the list's end; `task-updates-open-done` keeps the Done header visible when its rows open below a long Backlog.
+The family-finish part also opens Backlog immediately after correction, without another scroll, to keep its header in view.
+The `task-updates-short` part keeps a fitting list's Working row in place when Backlog folds; `task-updates-finish-short` checks a scrolled family update that leaves the remaining content fitting on screen.
+Each part launches its own home and app; the middle Start fixture includes the folded Done group.
+The scroll view corrects a viewport beyond the remaining content after a size reduction only when its offset is past the resting top, without following content growth or changing its initial position.
+Pull-to-search independently observes threshold crossings, so unrelated geometry changes do not reopen a search the person closed.
 Pinned comes first, never folds, and holds every task the captain pinned, whatever its state or age, in the order it was pinned, newest last, as on the Mac (INF-3127); a pinned task's parts list under it there and nowhere else, each still unpinned (INF-3512), except a finished part not pinned itself, which stays in Done.
 Waiting on you, Working and Queued always show their rows, under a micro uppercase label with no count; Backlog and Done fold, start folded and show their count, and Backlog adds "· N could not start" and "· N new".
 On a home on major 16 or later, or one that lists `board-without-closed`, the phone's first board read leaves out the week's closed rows (`docs/task-retention.md`, "A view's first board read"); Done counts the rows left out, and opening Done, a search or a task the light board lacks reads the whole board once (`ReadOnlySession.readClosedRows`).
 Rows follow the Mac's order: priority, then oldest first, with Done newest closed first and a part indented under its parent in the same group, up to three levels.
-Each row shows the Mac's status mark (`PhoneTaskMark`), the key, the title and the Mac's one dim word: starting, could not start, checks, waiting, blocked, held or found on another task.
+Each row shows the Mac's status mark (`PhoneTaskMark`), the key, the title and the Mac's one dim word: starting, could not start, checks, waiting, blocked, held, first mate or found on another task.
 Working lists last the tasks resting at its end, under the Mac's "waiting on others" and "put off by you" sub-lines, each row's word naming who holds it, and the Filter's counts leave them out (`PhoneTaskList.rest`, the Mac's `workingRestOf`).
 A title takes up to two lines on an iPhone, which has no pointer to show the rest, and one on an iPad, as on the Mac.
 After the title a row names neither its project nor where the task runs, as on the Mac; only when that computer cannot take work does it end with out of reach, takes no new work or connecting, kept whole beside a long title, while its spoken label still names the project and the computer.
@@ -809,6 +825,7 @@ Drop task asks once in the Mac's words before it drops, naming the tasks still w
 Show the card asks the Mac to show it again, then takes the captain to Home with that card.
 The Crewmate tab reads the redacted session and live words from their Mac owners and ends with the Mac's status line: Working with how long the turn has run and Stop, Paused while the captain holds its browser, Waiting on you or Idle.
 The message box sits under that line; a closed task shows its session as it ran, with no message box.
+With a computer whose welcome lists `crewmate-tab-files`, the box starts with Photos, as Home's message box does: the chosen photos wait as chips above it, go with the line in `inf:task:steer`'s third value, may go with no words, and come back in front of any added since when the computer refuses the line (`docs/task-card-tabs.md`, "Typing").
 As on the Mac, the tab opens at its end and follows it while the captain reads there, keeping the newest line in sight as the keyboard shortens it, and stays where the captain scrolled otherwise.
 `PhoneRecord` in the shared package ports the record's rules, its words come from their Mac owners through the generated `PhoneRecordWords`, and `PhoneRecordRulesTests` replays the Mac record's own readings, recorded by `scripts/generate-phone-scene.ts`.
 The open record refreshes once a second, as the desktop transcript does, and no hidden record polls.
@@ -1050,6 +1067,7 @@ Automation lists each rule with its name and two lines: its schedule, then its n
 A row's one button is what the phone may do to it: Pause, Resume, or Turn on… on a draft; Pause all asks once and names how many it pauses.
 Pause, Resume and Pause all are the computer's own actions (`inf:automation:state`, `inf:automation:pause-all`).
 A row opens the rule: its name, state, schedule, what an event rule waits for (Only if), project, its next run while it is on, the prompt as the first mate gets it, and its runs, each with what it led to and the prompt as sent.
+The prompt's schedule details are filled for the first date the computer previews for that rule, which the phone asks with the rule's id beside its schedule when the computer lists `automation-preview-rule`, so an interval's prompt names its own next run (`docs/automation.md`, "Running").
 A look that sent nothing because every event was kept from the first mate reads Skipped and names the events it skipped in place of a prompt, by the rules the computer's history reads (`runStateWords`, `runPromptTitle`; `docs/automation.md`, "The event screen").
 A rule that runs once fills its prompt with that one time, whether it is still to come or has passed, so a finished rule shows no placeholder.
 Turn on… opens the computer's review of the draft (`reviewFacts`): when it runs, what an event rule waits for, where, its next runs one a line, the prompt and what it sends.
@@ -1229,6 +1247,7 @@ The step is dispatched from main with the version twice and one mode, and each d
 1. **verify** checks the record against the listing and pictures, and the evidence, with no App Store Connect key.
 2. **create-version** creates the version in App Store Connect and writes its build, listing in every language, pictures and review notes; it never submits.
    The first version skips it: the tool refuses create-version for a first release, and assemble creates that version with the same listing, pictures and review notes.
+   App Store Connect refuses What's New on an app's first version, so there the tool neither writes nor checks it in any language; the record and the language files still carry it, and the record's digests still cover it.
 3. **assemble** attaches the version to a review submission and stops.
 4. **submit** submits it for Apple's review, then records `submission_completed` in its public journal to arm the watch.
 
@@ -1484,7 +1503,7 @@ An affected request still runs a tool test whose own code changed: every pass of
 Because xcodebuild runs no test a `-skip-testing` names, that pass stops skipping the whole tool class the test is in, so the class's other tests run with it.
 This proof-only selection writes no whole-gate timing sample; an ordinary gate still runs every selected product journey and native test.
 Selected parts, starvation, grading and proof-only selection use the normal or placed runner route; the fixed virtual-Mac switch refuses those options rather than silently dropping them.
-A part that chooses a library photo (`talk` and `rest`) starts its tests only after the simulator's Photos says it has opened its shared-with-you library, because Photos hands over no chosen photo before then.
+A part that chooses a library photo (`talk-tasks`, `cards-carried`, `talk-compose` and `rest`, marked `photos` in `scripts/phone-test-plan.ts`) starts its tests only after the simulator's Photos says it has opened its shared-with-you library, because Photos hands over no chosen photo before then.
 With simulators booting side by side that took up to six minutes after boot, and the gate waits for it once per device, from the device's start beside its first part: the wait reads what Photos logged since boot, so a library Photos opened during boot counts, and it fails if Photos has not opened it twenty minutes after boot, or fifteen on a graded run.
 Photos can also fail to open that library, as with error 46110, or wait on a call that the simulator's background-task scheduler never takes up, and then its message never comes.
 The wait reads both in Photos' own log and tells them from a slow start.

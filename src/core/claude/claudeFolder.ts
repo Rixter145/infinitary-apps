@@ -1,6 +1,7 @@
 import { readdirSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { hostPlatform } from "../platform";
+import { OWN_FOLDER_PREFIX } from "./claudeTranscript";
 
 /**
  * A Claude config folder with its links resolved. A folder that does not
@@ -50,11 +51,11 @@ export function folderOfRow(vaultDir: string, stored: string): string {
 }
 
 /**
- * Whether this computer may hold more than one Claude account. Windows keeps
- * each config folder's login in a file inside that folder, so a second folder
- * is a second login. macOS and Linux keep the one login (docs/claude-client.md,
- * "Several accounts"). `INFINITARY_CLAUDE_FOLDERS=1` is the switch a journey
- * flips to exercise the Windows path on another system.
+ * Whether the person may choose a Claude account's folder on this computer,
+ * with what follows from choosing (docs/claude-client.md, "Several accounts").
+ * Windows keeps each config folder's login in a file inside that folder.
+ * `INFINITARY_CLAUDE_FOLDERS=1` is the switch a journey flips to exercise the
+ * Windows path on another system.
  */
 export function claudeFoldersOffered(env: NodeJS.ProcessEnv = process.env): boolean {
   return hostPlatform() === "win32" || env.INFINITARY_CLAUDE_FOLDERS === "1";
@@ -98,13 +99,19 @@ export function refuseFolder(
 /**
  * The folders on this computer that may hold another signed-in Claude Code
  * login: any `.claude-*` folder in the home folder, and the one
- * CLAUDE_CONFIG_DIR names. Whether each is signed in is for the caller to read.
+ * CLAUDE_CONFIG_DIR names. A folder named as an account's own
+ * (`OWN_FOLDER_PREFIX`) is Infinitary's, deleted with its account, so it is
+ * never one to adopt. Whether each is signed in is for the caller to read.
  */
 export function candidateClaudeFolders(home: string, env: NodeJS.ProcessEnv): string[] {
   const found: string[] = [];
   try {
     for (const entry of readdirSync(home, { withFileTypes: true })) {
-      if (entry.isDirectory() && /^\.claude-.+/.test(entry.name))
+      if (
+        entry.isDirectory() &&
+        /^\.claude-.+/.test(entry.name) &&
+        !entry.name.startsWith(OWN_FOLDER_PREFIX)
+      )
         found.push(join(home, entry.name));
     }
   } catch {

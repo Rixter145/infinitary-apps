@@ -42,8 +42,10 @@ import {
  * Which accounts are eligible is asserted three ways, so no single edit can
  * quietly widen it: the provider's catalog entry must list the firstmate
  * role, its backend must have a seat (`SEAT_BINDINGS`), and the vault
- * binding it produces must be the one that seat stands on - `pi-runtime`
- * for Pi, the machine's `default-login` or a folder of its own for Claude. A
+ * binding it produces must be one that seat stands on - `pi-runtime`
+ * for Pi, an account's `own-folder` or the terminal's `default-login` for
+ * Claude (W1, 2026-09-26; docs/claude-client.md), the installed program's
+ * `antigravity-login` for Antigravity. A
  * single vendor cutting the seat off is a designed path, not a reason to
  * refuse it: a typed cut-off pauses the seat and asks (`pause`, and the
  * agent's ladder).
@@ -52,14 +54,13 @@ import {
 /**
  * The backends that seat the Firstmate, each with the vault binding its
  * seat stands on. A backend absent here has no seat factory, so none of its
- * accounts is eligible whatever the catalog says. Antigravity has none yet
- * (docs/antigravity-client.md).
+ * accounts is eligible whatever the catalog says.
  */
 export const SEAT_BINDINGS: Readonly<Partial<Record<BackendId, readonly string[]>>> = {
   pi: ["pi-runtime"],
-  // A Claude account on its own folder seats the first mate too; the seat
-  // stays on the account it is on until that one is cut off.
-  claude: ["default-login", "config-dir"],
+  // A Claude account on its own folder seats the first mate too.
+  claude: ["own-folder", "default-login"],
+  antigravity: ["antigravity-login"],
 };
 
 export type FlagshipVaultView = {
@@ -81,6 +82,8 @@ export type FlagshipVaultView = {
   /** The one sentence a client issue carries, when that is what withholds it. */
   withheldDetail(accountId: string): string | undefined;
   keepsGoingOnCredits?(accountId: string): boolean;
+  /** Whether the account's plan is a work seat or personal (`AccountVault.planSideSync`). */
+  planSideSync?(accountId: string): "work" | "personal" | undefined;
   /** The typed cut-off standing on the account (`AccountVault.noteCutOff`). */
   cutOff(accountId: string): { class: CutOffClass; resetsAt?: number } | undefined;
   /** A spent allowance held on one model of the account (`AccountVault.modelHolds`). */
@@ -527,16 +530,24 @@ export class Flagship {
    * to - measured headroom first; an unknown-quota sibling is still better
    * than benching the orchestrator; last, a sibling that serves on its
    * credits. `measured` asks only for a sibling with measured headroom: the
-   * one a seat on credits moves to, since credits come last.
+   * one a seat on credits moves to, since credits come last. A sibling
+   * whose plan sits on the other side, work or personal, is never one: the
+   * app keeps them apart by itself (docs/claude-client.md, "Work and
+   * personal plans").
    */
   sibling(accountId: string, only?: "measured"): { id: string; label: string } | undefined {
     const account = this.options.vault.get(accountId);
     if (!account) return undefined;
+    const sideOf = (id: string) => this.options.vault.planSideSync?.(id);
+    const side = sideOf(accountId);
     const siblings = this.options.vault
       .list(account.providerId)
       .filter(
         (entry) =>
-          entry.id !== accountId && entry.crewMayUse !== false && this.isEligible(entry.id),
+          entry.id !== accountId &&
+          entry.crewMayUse !== false &&
+          this.isEligible(entry.id) &&
+          (side === undefined || sideOf(entry.id) === undefined || sideOf(entry.id) === side),
       );
     const measured = siblings.find((entry) => {
       const headroom = this.headroom(entry.id);

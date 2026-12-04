@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, rmSync } from "node:fs";
+import { appendFileSync, existsSync } from "node:fs";
 import { cpus, homedir, type NetworkInterfaceInfo } from "node:os";
 import { dirname, join } from "node:path";
 import type { MachineLoginOutcome } from "@shared/accounts";
@@ -14,7 +14,14 @@ import { KEPT_JOB_ORDER } from "@shared/keptJobs";
 import { LEFT_BEHIND_ORDER, leftBehindOrders } from "@shared/leftoverPrograms";
 import { LOAD_ORDER, loadOrders } from "@shared/load";
 import { PLACEMENT_FACTS_ORDER } from "@shared/placement";
-import { DISK_ORDER, RESOURCE_ORDER, type ResourceMemory, resourceOrders } from "@shared/resources";
+import {
+  DISK_ORDER,
+  FSEVENTSD_AUTO_OFF_ORDER,
+  FSEVENTSD_RESTART_ORDER,
+  RESOURCE_ORDER,
+  type ResourceMemory,
+  resourceOrders,
+} from "@shared/resources";
 import { isSignInOrderChannel } from "@shared/signIns";
 import {
   HOME_GOODBYE_LIVE,
@@ -36,6 +43,7 @@ import { worktreesDirOf } from "@shared/work";
 import { isBrowserOrderChannel } from "@shared/workBrowsers";
 import {
   downloadOrders,
+  packageCopyCheck,
   packageOrders,
   restartOrders,
   type SystemPackageKind,
@@ -43,6 +51,7 @@ import {
   type UpdateProgress,
   updateOrders,
   WORK_DOWNLOAD_ORDER,
+  WORK_PACKAGE_COPY_CHECK,
   WORK_PACKAGE_ORDER,
   WORK_PROGRESS_ORDER,
   WORK_RESTART_ORDER,
@@ -69,8 +78,12 @@ import type { HostChildSpawner, HostKeychain } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { CrewCap, CrewCapFile, type CrewPresence, FollowedShare } from "../placed/crewCap";
+import { diskPausesAt } from "../placed/diskPauses";
 import type { DiskDiscovery } from "../placed/diskVolumes";
-import { LoadLine } from "../placed/loadLine";
+import { readAutoRestart, withAutomatic } from "../placed/fseventsdAutoRestart";
+import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fseventsdReading";
+import { requestAutoRestartOff, requestFseventsdRestart } from "../placed/fseventsdRestart";
+import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcesses } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
@@ -94,12 +107,13 @@ import {
   retireStrays,
   separateMac,
 } from "./background";
-import { type CleanUpResult, LEFT_CLAUDE_LOGIN } from "./cleanUp";
+import { type CleanUpResult, LEFT_CLAUDE_ACCOUNTS, signOutLeftClaude } from "./cleanUp";
 import type { ComputerBrowserParts, Conversations } from "./conversations";
 import { configureComputerGit, holdsForgeSignIn } from "./forges";
 import { homePlace } from "./homePlace";
 import { homeDialAddress } from "./join";
 import { FolderBusyError, folderHolder, lockFolder } from "./lock";
+import { canKeepPackageCopy } from "./packageCopy";
 import { installPackageHere, packageKindHere } from "./packageInstall";
 import { PlacedTasks } from "./placedTasks";
 import { homeDialOptions } from "./route";
@@ -113,7 +127,13 @@ import {
   type UpdatedHere,
   updateHere,
 } from "./update";
-import { endTrial, forgetWentBack, readWentBack } from "./updateTrial";
+import {
+  endTrial,
+  forgetWentBack,
+  packageRollbackWatcher,
+  readWentBack,
+  recoverPackageTrial,
+} from "./updateTrial";
 import { helperWords, homeLabel } from "./words";
 
 /**
@@ -168,6 +188,13 @@ export type StartHelperOptions = {
    * as it is.
    */
   gitAskpass?: string;
+  /**
+   * The app's own automatic fseventsd restart program on a Mac, which turning
+   * the job on copies for root and every reading compares root's copy with.
+   * Without it the reading carries no automatic state, so the card treats the
+   * Mac as one built before the feature and offers no opt-in.
+   */
+  fseventsdHelper?: string;
   /**
    * This Mac's saved passwords, where Claude Code keeps its login: a Claude
    * sign-in looks there for the login already here, and its allowance is
@@ -286,6 +313,7 @@ export type StartHelperOptions = {
     tell: (channel: "inf:work:sign-in" | "inf:work:sign-ins", args: unknown) => Promise<unknown>;
     log: (line: string) => void;
     keychain?: HostKeychain;
+    homeChanges?: () => readonly string[] | null | undefined;
   }) => Promise<HeldSignIns>;
   /**
    * This computer's own lock for the first mate's secrets kept with its copy
@@ -345,12 +373,12 @@ export type StartHelperOptions = {
    */
   background?: { context: BackgroundContext; env: Readonly<Record<string, string>> } | null;
   /**
-   * Signs out a Claude login Firstmate made here, as its record names it
-   * (`ClaudeAuthBackend.signOutMadeLogin`): one a join that left a home
-   * kept for this run (`LEFT_CLAUDE_LOGIN`) goes before anything else here
-   * can use it. Nothing is signed out when absent.
+   * Signs out the Claude logins Firstmate made for one account here, as its
+   * records name them (`ClaudeAuthBackend.logout`): those a join that left a
+   * home kept for this run (`LEFT_CLAUDE_ACCOUNTS`) go before anything else
+   * here can use them. Nothing is signed out when absent.
    */
-  signOutClaude?: (record: string) => Promise<MachineLoginOutcome>;
+  signOutClaude?: (accountDir: string) => Promise<MachineLoginOutcome>;
   /**
    * Starts the first mate here in the background once its home moves here
    * (docs/devices.md, "Moving the first mate"), answering whether it
@@ -404,6 +432,48 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     return { ok: false, reason: "not-joined" };
   }
   const log = options.log ?? workLog(dataDir);
+  const packageKind = (): SystemPackageKind | null =>
+    options.packageKind !== undefined
+      ? options.packageKind
+      : options.packaged
+        ? packageKindHere(process.resourcesPath)
+        : null;
+  const canKeepCopy = async () => {
+    const installed = readInstalled(dataDir);
+    return Boolean(
+      !installed.app &&
+        installed.service &&
+        options.background &&
+        packageKind() &&
+        (await canKeepPackageCopy(options.background.context, installed.service)),
+    );
+  };
+  const packageBackground = options.background?.context;
+  let checkingRollback: Promise<void> | undefined;
+  const logRecoveryFailure = (error: unknown) => {
+    // i18n-exempt: worker log, not displayed text.
+    log(`could not recover the interrupted AppImage trial: ${String(error)}`);
+  };
+  if (packageKind() && packageBackground && "systemctl" in packageBackground) {
+    try {
+      const { service } = readInstalled(dataDir);
+      const recover = (abandonedRollback = false) => {
+        if (service && recoverPackageTrial(dataDir, service.file, abandonedRollback))
+          return packageBackground.systemctl(["--user", "daemon-reload"]).then(() => {});
+      };
+      const watcher = packageRollbackWatcher(dataDir);
+      if (watcher)
+        checkingRollback = packageBackground
+          .systemctl(["--user", "--quiet", "is-active", watcher])
+          .then(({ ok }) => {
+            if (!ok && !stopped) return recover(true);
+          })
+          .catch(logRecoveryFailure);
+      else void recover()?.catch(logRecoveryFailure);
+    } catch (error) {
+      logRecoveryFailure(error);
+    }
+  }
   // With the folder held, an agent or copy a move left behind goes.
   if (options.background)
     void retireStrays(options.background.context).catch((error) =>
@@ -411,12 +481,15 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     );
   const place = homePlace(joined.grant, options.interfaces);
   const packaged = options.packaged ?? false;
-  const { placedClaudePolicy } = readStandIns(packaged, process.env);
-  let loadOverrides = new Set<string>();
+  const {
+    placedClaudePolicy,
+    isolatedResources,
+    fseventsdFixture: fileEventsFixture,
+    fseventsdFixturePrompt: fileEventsFixturePrompt,
+  } = readStandIns(packaged, process.env);
   let crewCap: CrewCap | undefined;
-  const loadLine = new LoadLine({
+  const { line: loadLine, answer: answerLoad } = workLoadLine({
     stateFile: join(dataDir, "load", "holds.json"),
-    overridden: (taskId) => loadOverrides.has(taskId),
     crewRoom: () => crewCap?.room(),
   });
   const crewCapSetting = new CrewCapFile(join(dataDir, "load", "crew-cap.json"));
@@ -443,8 +516,18 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   });
   const resources = new ResourceSampler({
     memory: options.resourceMemory,
+    fseventsd: fileEventsFixture
+      ? fseventsdFixture(fileEventsFixture)
+      : isolatedResources
+        ? undefined
+        : fseventsdSampler(
+            withAutomatic(readFseventsd, async () =>
+              options.fseventsdHelper ? readAutoRestart(options.fseventsdHelper) : undefined,
+            ),
+          ),
     processes: readProcesses,
     disk: {
+      pauses: diskPausesAt(dataDir),
       discovery: options.diskDiscovery,
       roots: [
         { path: dirname(dataDir), location: { kind: "app-data" } },
@@ -504,24 +587,21 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // published download fetch with too: it follows the home's routes.
   let dialing: DeviceGrant = grant;
 
-  // A Claude login Firstmate made for a home this user left, which the join
-  // kept for this run: signed out here, in this user's login session, before
-  // a sign-in or a conversation could use it (docs/helper.md, "Removed").
-  const leftLogin = join(dataDir, LEFT_CLAUDE_LOGIN);
+  // The Claude logins Firstmate made for a home this user left, which the
+  // join kept for this run: signed out here, in this user's login session,
+  // before a sign-in or a conversation could use them (docs/helper.md,
+  // "Removed").
   const signOutClaude = options.signOutClaude;
-  const leftSignedOut: Promise<void> =
-    signOutClaude && existsSync(leftLogin)
-      ? signOutClaude(leftLogin)
-          .catch((): MachineLoginOutcome => "not-signed-out")
-          .then((outcome) => {
-            try {
-              rmSync(leftLogin, { force: true });
-            } catch (error) {
-              log(`could not remove ${leftLogin}: ${String(error)}`);
-            }
-            say(helperWords.claudeLogin(outcome));
-          })
-      : Promise.resolve();
+  const leftSignedOut: Promise<void> = signOutClaude
+    ? signOutLeftClaude(dataDir, signOutClaude)
+        .catch((error: unknown): undefined => {
+          log(`could not sign out the Claude logins a removal kept: ${String(error)}`);
+          return undefined;
+        })
+        .then((outcome) => {
+          if (outcome) say(helperWords.claudeLogin(outcome));
+        })
+    : Promise.resolve();
   // This computer's own sign-ins, loaded with the first order about them or
   // the first conversation: a computer that signs in to nothing never loads
   // a model's code.
@@ -538,6 +618,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           log,
           ...(options.keychain ? { keychain: options.keychain } : {}),
           ...(options.appVersion ? { appVersion: options.appVersion } : {}),
+          homeChanges: () => link.state().homeChanges,
         }),
       )
       .then((held) => {
@@ -679,6 +760,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     conversationsHeld?.host.stopping();
     link.close();
     clearInterval(alive);
+    resources.dispose();
     takeOver?.dispose();
     crewCap?.dispose();
     loadLine.dispose();
@@ -762,10 +844,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           packageFallback:
             onHomeMac === false && link.state().homeChanges?.includes("joined-ubuntu-update"),
           background: options.background ?? null,
+          fromPackage: packageKind() !== null,
           ...(options.moveDeps ? { moveDeps: options.moveDeps } : {}),
           log,
           signal: stopUpdating.signal,
-          ...(options.trialSeconds ? { trialSeconds: options.trialSeconds } : {}),
+          ...(options.trialSeconds !== undefined ? { trialSeconds: options.trialSeconds } : {}),
           ...(options.sourceRun ? { fromSource: true } : {}),
         }))
     )(dialing, stopUpdating.signal);
@@ -936,12 +1019,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // SHA-256; this computer gets the deb with its own key and root installs it
   // under sudo. Once installed, the answer goes and this run ends, so its
   // service starts the new program. Nothing installed changes nothing here.
-  const packageKind = (): SystemPackageKind | null =>
-    options.packageKind !== undefined
-      ? options.packageKind
-      : options.packaged
-        ? packageKindHere(process.resourcesPath)
-        : null;
   const packageInstall = async (args: unknown): Promise<WorkPackageAnswer> => {
     const [{ password: typed, ...order }] = packageOrders[WORK_PACKAGE_ORDER].request.parse(args);
     if (updating || downloading || building) return { updating: true };
@@ -1012,6 +1089,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         ...(options.sourceRun ? { fromSource: true } : {}),
       }),
     packageKind,
+    canKeepCopy,
+    keepsOwnCopy: () => !packageKind() && !!readInstalled(dataDir).app?.endsWith(".AppImage"),
     // A home that reaches this computer through its own SSH connection is
     // dialed at the route its connection keeps now, never at the grant's
     // address; with no route the dial fails, and the link keeps trying.
@@ -1074,6 +1153,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (stopped) throw new Error("This computer is stopping.");
       // Its home is still there: a saved update's wait for it starts over.
       void conversations?.then((held) => held.host.homeAsked()).catch(() => undefined);
+      if (channel === WORK_PACKAGE_COPY_CHECK) {
+        packageCopyCheck.request.parse(args);
+        return canKeepCopy();
+      }
       if (channel === WORK_UPDATE_ORDER) return update(args);
       if (channel === WORK_RESTART_ORDER) return restart(args);
       if (channel === WORK_DOWNLOAD_ORDER) return download(args);
@@ -1090,13 +1173,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       }
       if (channel === LOAD_ORDER) {
         const [request] = loadOrders[LOAD_ORDER].request.parse(args);
-        loadOverrides = new Set(request.overrides);
         const changed = request.cap ? crewCapSetting.set(request.cap) : false;
         if (request.follow) followed.set(request.follow.share);
         if (changed || request.follow) crewCap?.read();
-        loadLine.reconsider();
         return {
-          ...loadLine.snapshot(),
+          ...answerLoad(args),
           ...(request.follow && crewCap ? { crewUsed: crewCap.used() } : {}),
         };
       }
@@ -1114,9 +1195,28 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         const [receipt] = resourceOrders[DISK_ORDER].request.parse(args);
         return resources.readDisk(receipt);
       }
+      if (channel === FSEVENTSD_RESTART_ORDER) {
+        if (isolatedResources && !fileEventsFixture) return "failed";
+        const [expected, turnOn] = resourceOrders[FSEVENTSD_RESTART_ORDER].request.parse(args);
+        return requestFseventsdRestart(
+          expected,
+          fileEventsFixture,
+          fileEventsFixturePrompt,
+          turnOn?.automatic === true ? options.fseventsdHelper : undefined,
+        );
+      }
+      if (channel === FSEVENTSD_AUTO_OFF_ORDER) {
+        resourceOrders[FSEVENTSD_AUTO_OFF_ORDER].request.parse(args);
+        if ((isolatedResources && !fileEventsFixture) || !options.fseventsdHelper) return "failed";
+        return requestAutoRestartOff(
+          options.fseventsdHelper,
+          fileEventsFixture,
+          fileEventsFixturePrompt,
+        );
+      }
       if (channel === RESOURCE_ORDER) {
-        const [receipt] = resourceOrders[RESOURCE_ORDER].request.parse(args);
-        return resources.read(receipt);
+        const [receipt, skip] = resourceOrders[RESOURCE_ORDER].request.parse(args);
+        return resources.read(receipt ?? undefined, skip);
       }
       if (isSignInOrderChannel(channel)) return (await signingIn()).host.answer(channel, args);
       if (isFileOrderChannel(channel)) return files.answer(channel, args);
@@ -1170,7 +1270,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         !stopped
       ) {
         try {
-          if (endTrial(dataDir)) log("this copy reached the home, so the previous copy went");
+          // A package restarted before its unit switched cannot accept the AppImage's trial.
+          if (!packageKind() && endTrial(dataDir))
+            log("this copy reached the home, so the previous copy went");
           // The home heard, at this hello, any copy this one went back from.
           forgetWentBack(dataDir);
         } catch (error) {
@@ -1234,7 +1336,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     ...(options.now ? { now: options.now } : {}),
   });
   takeOver.start();
-  link.start();
+  if (checkingRollback)
+    void checkingRollback.then(() => {
+      if (!stopped) link.start();
+    });
+  else link.start();
   return {
     ok: true,
     run: {
@@ -1323,9 +1429,9 @@ export function helperStatus(
 }
 
 /**
- * What a removal left, in words: the Claude login Firstmate made here, which
- * the note keeps beside the paths for the work's own run, said as that and
- * never as a path.
+ * What a removal left, in words: the Claude logins Firstmate made here, whose
+ * records the note keeps beside the paths for the work's own run, said as
+ * that and never as a path.
  */
 function leftWords(
   dataDir: string,
@@ -1333,7 +1439,7 @@ function leftWords(
   unfinished: readonly string[] | null,
   reason: Parameters<typeof helperWords.left>[2],
 ): readonly string[] {
-  const record = join(dataDir, LEFT_CLAUDE_LOGIN);
+  const record = join(dataDir, LEFT_CLAUDE_ACCOUNTS);
   const paths = unfinished?.filter((path) => path !== record) ?? null;
   return helperWords.left(name, paths, reason, paths?.length !== unfinished?.length);
 }

@@ -251,9 +251,6 @@ export function workShape(
       ...(unsafeDataReader ? { unsafe_data_reader: true } : {}),
       ...(inFolder ? { in_place: { folder: true as const } } : {}),
       ...(ask?.skipped_plan_because ? { skipped_plan_because: ask.skipped_plan_because } : {}),
-      ...(inherited?.issue
-        ? { issue: { number: inherited.issue.number, url: inherited.issue.url } }
-        : {}),
       escalate_from: escalation.stamp.from,
       escalation: escalation.stamp,
     };
@@ -274,21 +271,11 @@ export function workShape(
     ...(ask?.runs_on_ask?.trim() ? { runs_on_ask: ask.runs_on_ask.trim() } : {}),
     ...(ask?.placement_requirements ? { placement_requirements: ask.placement_requirements } : {}),
     ...(ask?.internal_step ? { internal_step: true } : {}),
+    ...(ask?.doer ? { doer: ask.doer } : {}),
     ...(ask?.unsafe_data_reader ? { unsafe_data_reader: true } : {}),
     ...(ask?.in_folder ? { in_place: { folder: true as const } } : {}),
     ...(ask?.skipped_plan_because ? { skipped_plan_because: ask.skipped_plan_because } : {}),
-    ...issueFromBasis(tasks, basis),
   };
-}
-
-/**
- * The outside issue a task built on another carries (docs/agents-reach.md,
- * "A reader's Build rows"): its basis's issue, a fact for the intake round
- * that closes nothing by itself.
- */
-function issueFromBasis(tasks: TaskService, basis: string | undefined): Pick<WorkShape, "issue"> {
-  const issue = basis ? tasks.resolve(basis)?.shape?.issue : undefined;
-  return issue ? { issue: { number: issue.number, url: issue.url } } : {};
 }
 
 /**
@@ -671,4 +658,16 @@ function keptRefOf(tasks: TaskService, taskId: string): string | undefined {
     .map((event) => (event.data as { saved?: { ref?: unknown } } | null)?.saved?.ref)
     .filter((ref): ref is string => typeof ref === "string" && ref.length > 0);
   return saves.at(-1);
+}
+
+/**
+ * Whether an edit since `before` named or cleared a queued row's model or
+ * its basis: the asks of its shape that decide its tier and its model
+ * (INF-83).
+ */
+export function routingAskMoved(
+  before: WorkShape | null | undefined,
+  after: WorkShape | null | undefined,
+): boolean {
+  return before?.override_model_id !== after?.override_model_id || before?.basis !== after?.basis;
 }

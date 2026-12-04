@@ -35,9 +35,11 @@ import { hostEnv } from "../hostEnv";
 import {
   ClaudeFiles,
   conversationFiles,
+  type DueFile,
   dueIn,
   dueRule,
-  rewriteOutsideData,
+  keptWrites,
+  rewriteDueOutsideData,
   type TaskIntegrations,
 } from "../integrations";
 import type { JobExit } from "../jobs/jobManager";
@@ -224,11 +226,12 @@ export type SessionHostOptions = {
    */
   tools?: readonly CrewmateTool[];
   /**
-   * Where this computer's Claude client keeps its transcripts (`~/.claude`),
-   * so the words from outside a conversation there holds go from them too
+   * Where this computer's Claude client keeps its transcripts - the
+   * terminal's `~/.claude` and each Claude account's own folder - so the
+   * words from outside a conversation there holds go from them too
    * (`inf:session:delete-outside`). Absent, only its record is read.
    */
-  claudeConfigDir?: () => string;
+  claudeConfigDirs?: () => string[];
   /**
    * The close's sweep of what the task left running here (docs/leftover-programs.md):
    * its stops run, or go to the task that carries its work on here, and the
@@ -700,7 +703,7 @@ export class SessionHost {
         // crewmate carries on by itself takes them too (INF-2603).
         if (!held.state.running && !session.isStreaming()) answer = { delivered: false };
         else {
-          await session.steer(steer.text, steer.images);
+          await session.steer(steer.text, steer.images, steer.orderId);
           answer = { delivered: true };
         }
         break;
@@ -810,6 +813,7 @@ export class SessionHost {
       tasks: [...tasks].sort().map((task) => {
         const held = this.hold(task);
         const state = held.session ? this.stateOf(held) : undefined;
+        const account = held.account ?? held.state.account;
         return {
           task,
           open: held.session !== null,
@@ -819,6 +823,7 @@ export class SessionHost {
             : {}),
           seq: held.state.seq,
           ...(state ? { state } : {}),
+          ...(account ? { accountId: account } : {}),
           ...(copies ? { workingCopy: copies.has(task) } : {}),
         };
       }),
@@ -1018,6 +1023,8 @@ export class SessionHost {
         held.personal = personal?.held;
         held.backend = binding.backend;
         held.account = this.options.accounts?.of(binding);
+        held.state = { ...held.state, account: held.account };
+        this.writeOut(held);
         held.renewal = session.takeRenewal() ?? held.heldRenewal;
         held.heldRenewal = undefined;
         held.unsubscribe = await followCompletions(
@@ -1142,13 +1149,17 @@ export class SessionHost {
     if (this.working(held)) return { status: "waiting", files: [] };
     const rule = dueRule(asked.kinds);
     const token = held.session ? crewmateResumeToken(held.session.resume()) : undefined;
-    const claude = this.options.claudeConfigDir?.();
+    const claude = this.options.claudeConfigDirs?.();
     const files = conversationFiles(
       { dir: folders.sessions, ...(token ? { token } : {}), cwd: folders.work },
       claude ? new ClaudeFiles(claude, true) : undefined,
     );
-    const due: string[] = [];
-    for (const file of files) if (await dueIn(file, rule, asked.legacy, undefined)) due.push(file);
+    const due: DueFile[] = [];
+    const kept = keptWrites();
+    for (const file of files) {
+      const found = await dueIn(file, rule, asked.legacy, undefined, kept);
+      if (found) due.push(found);
+    }
     if (due.length === 0) return { status: "unchanged", files: [] };
     // A turn may have started while the files were read.
     if (this.working(held)) return { status: "waiting", files: [] };
@@ -1160,11 +1171,11 @@ export class SessionHost {
     if (session) await this.releaseConversation(held);
     const changed: string[] = [];
     let replaced = 0;
-    for (const file of due) {
-      const count = rewriteOutsideData(file, rule, asked.legacy);
+    for (const found of due) {
+      const count = rewriteDueOutsideData(found, rule, asked.legacy);
       if (count === 0) continue;
       replaced += count;
-      const name = relative(folders.sessions, file);
+      const name = relative(folders.sessions, found.file);
       if (name && !name.startsWith("..") && !isAbsolute(name))
         changed.push(name.split(sep).join("/"));
     }
@@ -1261,8 +1272,8 @@ export class SessionHost {
     const join = listsChange(this.options.homeChanges?.(), JOINED_CREW_PROMPT);
     const prompting =
       join && session.promptOrJoin
-        ? session.promptOrJoin(text, images)
-        : session.prompt(text, images);
+        ? session.promptOrJoin(text, images, orderId)
+        : session.prompt(text, images, orderId);
     held.turnOver = prompting.then(
       (read) =>
         this.ended(held, turn, "done", undefined, undefined, read === "unread" || undefined),

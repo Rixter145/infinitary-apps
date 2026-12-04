@@ -5,6 +5,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { AccountBackend, AccountRef, AccountStatus } from "../accounts/accountBackend";
 import type { CredentialHealth } from "../accounts/credentialHealth";
+import { readOwnFolder } from "../claude/claudeAuth";
 import {
   candidateClaudeFolders,
   claudeFoldersOffered,
@@ -14,7 +15,7 @@ import {
   resolvedFolder,
 } from "../claude/claudeFolder";
 import { claudeLoginEmail, defaultClaudeConfigDir } from "../claude/claudeQuota";
-import type { AccountRecord } from "./accountVaultTypes";
+import type { AccountRecord } from "./accountRecord";
 
 /**
  * Claude accounts beyond the default login, each on its own config folder
@@ -82,7 +83,7 @@ export type ClaudeFolderPlan = {
 export class ClaudeFolders {
   constructor(private readonly host: ClaudeFolderHost) {}
 
-  /** Whether this computer may hold more than one Claude account (`claudeFoldersOffered`). */
+  /** Whether the person may choose a Claude account's folder here (`claudeFoldersOffered`). */
   offered(): boolean {
     return this.host.options()?.offered?.() ?? claudeFoldersOffered();
   }
@@ -93,7 +94,8 @@ export class ClaudeFolders {
 
   /** Every connected Claude account's folder, the default login's included. */
   private folderOf(account: AccountRecord): string {
-    return this.host.refFor(account).configDir ?? this.defaultFolder();
+    const ref = this.host.refFor(account);
+    return ref.configDir ?? readOwnFolder(ref.dir) ?? this.defaultFolder();
   }
 
   private taken(): string[] {

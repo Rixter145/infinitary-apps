@@ -1,5 +1,5 @@
 ---
-source: 45e1c159cdb2ccfd
+source: f2a3348e5a094eb4
 title: Suscripciones y asignación
 description: Cómo agregar tus suscripciones de IA, leer cuánto queda de la asignación de tu plan y qué hace tu tripulación cuando se agota.
 ---
@@ -25,8 +25,37 @@ Cuando el inicio de sesión no nombra la cuenta, se abre un cuadro de nombre par
 Para cambiarlo más adelante, abre el menú de la cuenta y elige **Cambiar nombre**.
 
 Una cuenta de Claude es distinta.
-Sigue el inicio de sesión de Claude Code en tu computadora, así que su fila muestra a quien tenga la sesión iniciada ahí ahora.
-No tiene **Cambiar nombre**, y si cambias el inicio de sesión de Claude Code, la fila lo sigue.
+Cada una inicia sesión con el propio inicio de sesión de Claude Code en tu navegador, en una carpeta de Claude Code propia dentro de tu carpeta de inicio, junto a la de Claude Code, así que puedes añadir más de una.
+Su fila muestra quién tiene la sesión iniciada y con qué plan, y no tiene **Cambiar nombre**.
+Su fila también dice qué inicio de sesión usa: uno solo para Infinitary o el inicio de sesión de Claude de tu terminal.
+Los límites de una suscripción suponen un uso normal por una sola persona.
+Cada una debe ser tu propia suscripción de Claude, y no se puede añadir dos veces la misma cuenta de Claude.
+Una cuenta de Claude añadida antes de esto sigue usando el inicio de sesión de Claude de tu Terminal hasta que vuelva a iniciar sesión; una tarjeta te lo pide, y el inicio de sesión de tu Terminal queda como está.
+Tu propia configuración de Claude Code, como tus instrucciones, habilidades y plugins, sigue saliendo de tu carpeta de Claude Code.
+
+Cuando una cuenta de Claude agota su asignación a mitad de una tarea, esa tarea espera a que se restablezca.
+Si otra cuenta de Claude tiene asignación, tu primer oficial te ofrece en una tarjeta mover allí el trabajo en espera, y la conversación continúa.
+Un puesto de trabajo, como un plan Team o Enterprise de Claude, y un plan personal se mantienen separados: tu tripulación nunca pasa de uno a otro por sí sola.
+
+## Más de una suscripción de Claude {#more-than-one-claude-subscription}
+
+En esta computadora, agrega una cuenta de Claude por cada suscripción de Claude que tengas: cada una inicia sesión en una carpeta propia, como se explica arriba, así tu tripulación puede usarlas a la vez.
+
+Una computadora que hace trabajo para ti guarda sus cuentas de Claude de la misma manera.
+Bajo esa computadora en **Configuración → Inteligencia**, pulsa **Claude** en **Agregar cuenta**, abre el enlace, inicia sesión en Claude en tu navegador y pega en el cuadro el código que muestra Claude: va a esa computadora una sola vez.
+Cada cuenta guarda su inicio de sesión en una carpeta propia ahí, así el inicio de sesión de Claude que usa una terminal ahí se queda como está.
+Para agregar otra suscripción de Claude ahí, pulsa **Agregar otra cuenta de Claude** e inicia sesión de la misma manera.
+El trabajo que se ejecuta en esa computadora usa sus propias cuentas de Claude: primero la cuenta marcada con **Preferir para el trabajo de la tripulación**, luego la que tenga más asignación por gastar.
+Un puesto de trabajo y un plan personal también se mantienen separados ahí: el trabajo de un proyecto empieza en una cuenta del mismo lado que el resto del trabajo del proyecto.
+Cuando una cuenta de ahí agota su asignación a mitad de una tarea y otra cuenta de ahí tiene asignación, tu primer oficial te ofrece en una tarjeta mover allí el trabajo en espera, y el trabajo se queda en esa computadora.
+**Desconectar** cierra la sesión de la carpeta de esa cuenta ahí.
+
+Una cuenta de Claude conectada ahí antes de esto conserva el inicio de sesión de la terminal, con **inicio de sesión de Claude de** y el nombre de esa computadora bajo su nombre.
+Tu primer oficial te pide una vez en una tarjeta que vuelvas a iniciar sesión con ella: pulsa **Iniciar sesión**, abre el enlace y pega el código, y la cuenta pasa a una carpeta propia ahí.
+Consulta [Una computadora que hace trabajo](/es/your-other-computers/#a-computer-that-runs-work).
+
+Cada cuenta de Claude debe ser tu propia suscripción.
+Los términos de Anthropic no permiten compartir un inicio de sesión, y los límites de sus planes suponen un uso normal e individual.
 
 En Windows puedes agregar más cuentas de Claude.
 En **Agregar cuenta** elige Claude, y luego una carpeta de Claude donde ya iniciaste sesión en tu ordenador, o inicia sesión aquí con otra cuenta.
@@ -37,10 +66,13 @@ Agregar o quitar una cuenta nunca cambia ni cierra tu sesión de Claude Code.
 ## Tu plan de Google AI con Antigravity {#your-google-ai-plan-through-antigravity}
 
 Si Antigravity de Google está instalado en tu computadora, **Agregar cuenta** también ofrece **Antigravity**, para que tus tripulantes trabajen con los modelos Gemini de tu plan de Google AI.
-Tu primer oficial no lo usa.
+Tu primer oficial también puede usarlo: elige un modelo Gemini en **Modelo del primer oficial**.
+Mientras funciona con Antigravity, tu primer oficial no lee Gmail, Calendar ni otro contenido de Google por sí mismo, porque Antigravity guarda su propia copia de la conversación, a la que **Eliminar el contenido de Google** no llega; tus tripulantes sí lo siguen leyendo.
 Antes de iniciar sesión, Infinitary muestra lo que dicen los términos de Google: permiten que otra app ejecute Antigravity sin cambios, y si Google decide que un uso incumple sus términos, puede suspender tu acceso a Antigravity, y puedes apelar.
 El propio inicio de sesión de Google de Antigravity te conecta, así que Infinitary nunca ve tu contraseña ni tus tokens, y puedes conectar una cuenta de Antigravity.
-Su asignación se lee cada cinco minutos mientras un tripulante trabaja con ella, y cuando abres **Inteligencia**.
+Si Antigravity ya tiene la sesión iniciada en tu computadora, **Iniciar sesión con Google** usa esa sesión sin abrir la página de Google, y la cuenta muestra tu plan, como Antigravity Starter Quota.
+Para usar otra cuenta de Google, elige **Iniciar sesión con otra cuenta de Google** en el menú de la cuenta; también cambia la cuenta que usa Antigravity en tu terminal.
+Su asignación se lee cada cinco minutos mientras tu tripulación o tu primer oficial trabajan con ella, y cuando abres **Inteligencia**.
 
 ## Leer la asignación de tu plan {#read-your-plans-allowance}
 
@@ -55,6 +87,8 @@ Deja el puntero sobre un medidor para ver cuándo se renueva.
 - El número se vuelve ámbar por debajo de la mitad, y rojo por debajo de una quinta parte.
 - Junto a los medidores, una palabra resume la cuenta: **al ritmo**, **se agota en** un tiempo, o **agotada**.
 - **hace 3 h** significa que la última lectura es antigua, así que sus números aparecen atenuados.
+  Una lectura de Claude sigue siendo antigua mientras Claude rechaza el inicio de sesión guardado o le pide a Infinitary que espere, porque entonces Infinitary deja de leerla.
+  Se vuelve a leer cuando cambia el inicio de sesión o hay trabajo en esa cuenta, después de la espera de Claude, o cuando pulsas **Actualizar**.
 - Un guion significa que esa asignación no se leyó.
 - Una cuenta de Codex que tiene [restablecimientos guardados](#saved-codex-resets) dice cuántos debajo de sus medidores.
 
@@ -134,6 +168,7 @@ Esto renueva la misma cuenta, conservando su etiqueta y sus opciones.
 
 Si tu organización tiene su propio servidor de IA, elige **API personalizada** en **Agregar cuenta**.
 Dale un nombre, la dirección del servidor, una clave si la necesita y los modelos que usar.
+**Obtener del servidor** muestra los modelos del servidor: escribe en **Filtrar modelos** para acotar la lista, pulsa un modelo para agregarlo o vuelve a pulsarlo para quitarlo, o pulsa **Agregar N mostrados** para agregar cada modelo de chat que muestra la lista.
 **Guardar** comprueba cada modelo antes de que tu tripulación pueda usarlo.
 Luego eliges en el tablero **Modelos** si tu tripulación usa estos modelos.
 
@@ -164,7 +199,8 @@ Una conexión que sale del archivo queda en pausa, nunca se elimina.
 ### En tus otras computadoras {#on-your-other-computers}
 
 Cuando otra computadora hace trabajo para ti, la fila de una conexión personalizada ofrece **Usar**, con el nombre de esa computadora.
-Escribes la clave propia de esa computadora, que comprueba cada modelo y guarda ella misma la clave; esta computadora no guarda ninguna copia.
+Escribes la clave propia de esa computadora, que guarda ella misma la clave; esta computadora no guarda ninguna copia.
+Con esa clave comprueba el primer modelo que esta computadora ya comprobó y después reutiliza las comprobaciones de esta computadora para los demás modelos que nombra su propia lista de modelos; cualquier otro modelo lo comprueba ella misma.
 Los cambios posteriores en la conexión la siguen hasta ahí.
 Consulta [Tus otras computadoras](/es/your-other-computers/).
 

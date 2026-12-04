@@ -17,6 +17,7 @@ Tasks, on the right of the window, lists your tasks by where they stand:
 - **Queued**: it starts by itself once what it waits on is done, such as another task.
 - **Backlog**: it waits for you to start it.
   Press **Start** on its row when you want it to begin.
+  A task assigned to your first mate, such as a step it does itself after a merge, waits here too: its **Start** hands it to your first mate instead of a crewmate. Once your first mate has it, it moves to **Working**, reads *With your first mate* and has no **Start**, and it stays until your first mate closes it.
 - **Done · 7d**: finished this week.
 
 A row may add a word after its title, such as "blocked", "held", "checks" or "could not start".
@@ -132,6 +133,7 @@ You can tell a crewmate something three ways:
 
 1. Type under one of its cards, and press **Chat**.
 2. Type in the box at the foot of its **Crewmate** tab.
+   You can also paste, drop or add pictures and files there, and send them with nothing typed.
    A working crewmate takes your words in while it works; an idle one starts again from them.
    A crewmate doing an independent review takes them in only once its current turn ends; until then its **Activity** tab shows them as waiting to be delivered.
 3. Tell your first mate, in the message box.

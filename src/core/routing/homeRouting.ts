@@ -20,6 +20,7 @@ import { computerBoardModels } from "./computerPool";
 import { ModelSlots } from "./modelSlots";
 import type { PlacedWorkScores } from "./placedWork";
 import type { ProjectAccounts } from "./projectAccounts";
+import { type ProjectTasks, projectAccounts, projectSides } from "./projectSide";
 import { Router } from "./router";
 
 /**
@@ -57,6 +58,8 @@ export function startHomeRouting(options: {
   ledger: DecisionStore;
   /** Each project's account rule. */
   projects: ProjectAccounts;
+  /** The task record a project's plan side is read from (`projectSides`). */
+  tasks: ProjectTasks;
   ticker: Ticker;
   /** A committed crew decision dropped a level or waits on these providers' spent allowance. */
   onSpentAt?: (piProviders: string[], deviceId?: string) => void;
@@ -200,6 +203,7 @@ export function startHomeRouting(options: {
    */
   const decisionNamedModels = () =>
     availableModels().filter((model) => model.provider !== "anthropic");
+  const projectAccount = projectAccounts(options.tasks, vault);
   const accounts = new AccountSelector({
     pool: vault,
     placedWork,
@@ -208,6 +212,8 @@ export function startHomeRouting(options: {
     decisions: ledger,
     accountModels: () => vault.availableModelsByAccount(),
     projects: options.projects,
+    projectSide: projectSides(options.tasks, vault, projectAccount),
+    projectAccount,
   });
   const router = new Router({
     quota,
@@ -219,8 +225,8 @@ export function startHomeRouting(options: {
     slots,
     capabilityFor,
     withheldModels: () => vault.withheldModels(),
-    crewAccount: (provider, model, placed, allowed) =>
-      accounts.crewAccount(provider, model, placed, allowed),
+    crewAccount: (provider, model, placed, taskId, allowed) =>
+      accounts.crewAccount(provider, model, placed, taskId, allowed),
     allowedAccounts: (repoId) => options.projects.of(repoId),
     ...(options.onSpentAt ? { onSpentAt: options.onSpentAt } : {}),
     ...(options.onCreditsAt ? { onCreditsAt: options.onCreditsAt } : {}),

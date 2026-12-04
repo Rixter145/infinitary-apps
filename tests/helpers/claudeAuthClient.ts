@@ -1,15 +1,17 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import type { AuthNotice, AuthPromptView } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { RunClaude } from "../../src/core/claude/claudeCli";
 import type { ClaudeStoreRead } from "../../src/core/claude/claudeQuota";
 import type { AuthInteractionBridge } from "../../src/core/pi/piAuth";
 import { scratchDir } from "./scratchDirs";
 
 /**
- * A fake Claude client that behaves like the real one: `auth login` writes a
- * credential marker into the config folder it is pointed at, and
- * `auth status --json` reports on that folder.
+ * The backend runs against a fake client that behaves like the real one:
+ * `auth login` writes a credential marker into the config folder it is
+ * pointed at (an account's own folder, here or on a computer that runs
+ * work), and `auth status --json` reports on that folder.
  */
 
 export type FakeClient = {
@@ -42,6 +44,10 @@ export const fakeStore = async (configDir: string): Promise<ClaudeStoreRead> => 
       }
     : { state: "absent" };
 };
+
+/** A client that cannot be run at all - the packaged-build failure shape. */
+export const unspawnableClient: RunClaude = () =>
+  Promise.reject(new Error("spawn ENOTDIR /app.asar/node_modules/.../claude"));
 
 export function fakeClient(
   options: { identity?: { email: string; plan: string } } = {},
@@ -88,6 +94,11 @@ export function fakeClient(
   return client;
 }
 
+/** The vault's reference to the one Claude account over the machine store. */
+export function accountRef(store: string) {
+  return { providerId: CLAUDE_PROVIDER_ID, accountId: "acct_1", dir: store };
+}
+
 export function bridge(): AuthInteractionBridge & {
   notices: AuthNotice[];
   prompts: AuthPromptView[];
@@ -107,5 +118,25 @@ export function bridge(): AuthInteractionBridge & {
 }
 
 export function accountDir(name: string): string {
-  return scratchDir(`infinitary-claude-${name}-`);
+  // Nested, so an account's own folder, which goes beside the terminal
+  // folder, lands inside this scratch directory and is removed with it.
+  const dir = join(scratchDir(`infinitary-claude-${name}-`), "claude");
+  mkdirSync(dir, { mode: 0o700 });
+  return dir;
+}
+
+/** The record a first connect leaves in the account's vault directory. */
+export const FOLDER_RECORD = "claude-folder.json";
+
+/**
+ * An account a first connect already signed in into its own folder:
+ * `acct_<suffix>`, whose folder is `.claude-infinitary-<suffix>` beside the
+ * terminal folder.
+ */
+export function ownFolderAccount(terminal: string, suffix: string) {
+  const folder = join(dirname(terminal), `.claude-infinitary-${suffix}`);
+  mkdirSync(folder, { mode: 0o700 });
+  const dir = accountDir(`own-${suffix}-vault`);
+  writeFileSync(join(dir, FOLDER_RECORD), JSON.stringify({ version: 1, configDir: folder }));
+  return { folder, ref: { providerId: CLAUDE_PROVIDER_ID, accountId: `acct_${suffix}`, dir } };
 }

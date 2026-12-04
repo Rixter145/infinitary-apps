@@ -117,7 +117,7 @@
     {
       "name": "antigravity",
       "path": "src/core/antigravity",
-      "about": "Crewmates through the installed Antigravity program",
+      "about": "Crewmates and the first mate through the installed Antigravity program",
       "group": "Models and accounts"
     },
     {
@@ -219,7 +219,7 @@
     {
       "name": "placed",
       "path": "src/core/placed",
-      "about": "Work placed on other computers, their resource readings and warnings",
+      "about": "Work placed on other computers, their resource readings, warnings and local disk pauses",
       "group": "Other computers"
     },
     {
@@ -480,7 +480,7 @@
     {
       "from": "claude",
       "to": "placed",
-      "why": "finds the Claude client's processes"
+      "why": "finds the Claude client's processes, reads whether macOS file watches were interrupted and protects the client from disk pauses"
     },
     {
       "from": "claude",
@@ -655,7 +655,7 @@
     {
       "from": "helper",
       "to": "devices",
-      "why": "dials and joins its home, and installs its package with root's steps"
+      "why": "dials and joins its home, fetches a copy on trial, or installs its package with root's steps"
     },
     {
       "from": "helper",
@@ -700,7 +700,7 @@
     {
       "from": "helper",
       "to": "placed",
-      "why": "measures its load and disk space and answers placement facts"
+      "why": "measures its load and disk space, can pause a disk writer offline, and answers placement facts"
     },
     {
       "from": "helper",
@@ -885,7 +885,7 @@
     {
       "from": "orchestrator",
       "to": "placed",
-      "why": "prepares work on other computers"
+      "why": "places work on other computers and reads declared runs for supervision"
     },
     {
       "from": "orchestrator",
@@ -1074,8 +1074,13 @@
     },
     {
       "from": "placed",
+      "to": "the system",
+      "why": "reads file change service footprint, asks macOS to authorize a sampled restart, and installs and reads the opt-in root job that restarts it"
+    },
+    {
+      "from": "placed",
       "to": "orchestrator",
-      "why": "wakes the first mate about resource warnings and resumes crewmates"
+      "why": "wakes the first mate about resource warnings and disk pauses, and resumes crewmates"
     },
     {
       "from": "placed",
@@ -1105,7 +1110,7 @@
     {
       "from": "placed",
       "to": "tasks",
-      "why": "records leftovers and hand-over files and forgets a closed task's shell groups"
+      "why": "records leftovers, hand-over files and disk pauses, and forgets a closed task's shell groups"
     },
     {
       "from": "placed",
@@ -1290,7 +1295,7 @@
     {
       "from": "tasks",
       "to": "placed",
-      "why": "finds programs holding a task's folders"
+      "why": "finds programs holding a task's folders and ends its paused writers"
     },
     {
       "from": "tasks",
@@ -1336,6 +1341,11 @@
       "from": "personal",
       "to": "personal workspace files",
       "why": "copies its skills in and reads retired ones"
+    },
+    {
+      "from": "accounts",
+      "to": "routing",
+      "why": "finds another account with room on a computer that runs work"
     },
     {
       "from": "accounts",
@@ -1965,7 +1975,7 @@
     {
       "from": "antigravity",
       "to": "session",
-      "why": "opens crewmate sessions to the one session contract"
+      "why": "opens crewmate and first mate sessions to the one session contract"
     },
     {
       "from": "antigravity",
@@ -1985,7 +1995,7 @@
     {
       "from": "antigravity",
       "to": "Antigravity program",
-      "why": "runs crewmate conversations and serves them the app's tools"
+      "why": "runs crewmate and first mate conversations and serves them the app's tools"
     },
     {
       "from": "antigravity",
@@ -2024,6 +2034,80 @@
     }
   ],
   "machines": [
+    {
+      "name": "Mac file change service restart offer",
+      "in": "placed",
+      "states": [
+        "offered",
+        "administrator prompt",
+        "checking",
+        "unconfirmed",
+        "recovered",
+        "answered automatically"
+      ],
+      "moves": [
+        {
+          "from": "offered",
+          "to": "administrator prompt",
+          "why": "the card is chosen on the affected Mac",
+          "by": "orchestrator"
+        },
+        {
+          "from": "administrator prompt",
+          "to": "offered",
+          "why": "the administrator cancels",
+          "by": "the system"
+        },
+        {
+          "from": "administrator prompt",
+          "to": "checking",
+          "why": "the diagnostic is saved and the stop is requested",
+          "by": "the system"
+        },
+        {
+          "from": "administrator prompt",
+          "to": "unconfirmed",
+          "why": "the command fails or the authorization window ends without acknowledgment",
+          "by": "placed"
+        },
+        {
+          "from": "checking",
+          "to": "unconfirmed",
+          "why": "no replacement is measured during the confirmation window",
+          "by": "placed"
+        },
+        {
+          "from": "unconfirmed",
+          "to": "administrator prompt",
+          "why": "the captain chooses to try again on the affected Mac",
+          "by": "orchestrator"
+        },
+        {
+          "from": "offered",
+          "to": "recovered",
+          "why": "a replacement appears after a restart outside the app",
+          "by": "placed"
+        },
+        {
+          "from": "checking",
+          "to": "recovered",
+          "why": "a replacement is measured",
+          "by": "placed"
+        },
+        {
+          "from": "unconfirmed",
+          "to": "recovered",
+          "why": "a replacement is measured later",
+          "by": "placed"
+        },
+        {
+          "from": "offered",
+          "to": "answered automatically",
+          "why": "the Mac's opt-in root job restarted the copy first, and its own note replaces the card",
+          "by": "the system"
+        }
+      ]
+    },
     {
       "name": "a task",
       "in": "tasks",

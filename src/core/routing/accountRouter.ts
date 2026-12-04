@@ -3,7 +3,7 @@ import type { QuotaSnapshotView } from "@shared/quota";
 import { quotaEntryForPiProvider } from "../quota/auth";
 import { effectiveFromProvider, spentScopes } from "../quota/catalog";
 import type { DecisionStore } from "../storage/decisionStore";
-import { type AccountCandidate, isExhausted, selectAccount } from "./accountPolicy";
+import { type AccountCandidate, isExhausted, type PlanSide, selectAccount } from "./accountPolicy";
 import type { PlacedWorkData, PlacedWorkScores } from "./placedWork";
 import type { AllowedAccounts, ProjectAccounts } from "./projectAccounts";
 
@@ -40,6 +40,8 @@ export type AccountPool = {
   /** The typed cut-off standing on an account, and a hold on one of its models. */
   cutOff?(accountId: string): unknown;
   modelHolds?: { held(accountId: string, model: string): unknown };
+  /** Whether the account's plan is a work seat or personal, when its client said (`AccountVault.planSideSync`). */
+  planSideSync?(accountId: string): PlanSide | undefined;
 };
 
 export type AccountSelectorOptions = {
@@ -60,6 +62,15 @@ export type AccountSelectorOptions = {
   accountModels?: () => { accountId: string; models: { provider: string; id: string }[] }[];
   /** Each project's account rule, which every pick for that project's work keeps to. */
   projects?: Pick<ProjectAccounts, "expect" | "ofTask" | "state">;
+  /**
+   * The plan side the task's project already ran this provider's work on:
+   * the known side of the account its most recent other task bound, so a
+   * project keeps to one kind of plan (docs/claude-client.md, "Work and
+   * personal plans").
+   */
+  projectSide?: (taskId: string, piProviderId: string) => PlanSide | undefined;
+  /** The account that side was read from (`projectAccounts`), which keys the switch card. */
+  projectAccount?: (taskId: string, piProviderId: string) => string | undefined;
 };
 
 export class AccountSelector {
@@ -67,6 +78,13 @@ export class AccountSelector {
     PlacedWorkData,
     ReturnType<NonNullable<AccountSelectorOptions["accountModels"]>> | undefined
   >();
+  /**
+   * Work the captain's switch card moved across, by task: the account it
+   * named, whose side the task then keeps. Held in memory like the cards
+   * that offer it; after a restart the work waits again and the card
+   * offers the move again.
+   */
+  private readonly crossed = new Map<string, string>();
 
   constructor(private readonly options: AccountSelectorOptions) {}
 
@@ -133,8 +151,7 @@ export class AccountSelector {
     const placed = await this.options.placedWork?.prepare(
       this.options.quota.latest()?.providers ?? [],
     );
-    const allowed = this.options.projects?.ofTask(taskId);
-    const decision = this.decide(piProviderId, crew, placed, allowed);
+    const decision = this.decide(piProviderId, crew, placed, taskId);
     if (!decision) return { record: () => {}, selected: () => {} };
     const record = () => {
       this.options.decisions.recordAccount({
@@ -166,7 +183,7 @@ export class AccountSelector {
   ): Promise<{ accountId?: string; changed: boolean; record?(): void; selected?(): void }> {
     if (accountId) {
       const account = this.options.pool.list().find((row) => row.id === accountId);
-      const allowed = this.options.projects?.ofTask(taskId);
+      const allowed = this.ruleFor(taskId);
       if (
         account?.enabled &&
         (allowed ? allowed.has(accountId) : account.crewMayUse !== false) &&
@@ -217,8 +234,13 @@ export class AccountSelector {
     return pick.accountId ? { ...pick, accountId: pick.accountId } : undefined;
   }
 
+  private ruleFor(taskId: string | undefined): AllowedAccounts | undefined {
+    return taskId === undefined ? undefined : this.options.projects?.ofTask(taskId);
+  }
+
   /**
-   * The task's other Claude accounts that serve `model` with allowance left.
+   * The task's other Claude accounts that serve `model` with allowance left,
+   * on its plan side: only the captain's click moves work across sides.
    * Claude's only: another provider's task never moves while its conversation
    * is open (docs/claude-client.md, "Several accounts").
    */
@@ -229,11 +251,19 @@ export class AccountSelector {
   ): string[] {
     if (model.provider !== CLAUDE_PROVIDER_ID) return [];
     const pool = this.options.pool;
-    const allowed = this.options.projects?.ofTask(taskId);
+    const allowed = this.ruleFor(taskId);
+    const left = pool.planSideSync?.(accountId);
+    const moved = this.crossed.get(taskId);
+    const kept =
+      (moved ? pool.planSideSync?.(moved) : undefined) ??
+      this.sideOf(model.provider, undefined, undefined, taskId);
     return this.candidatesFor(model.provider, model.id, undefined, allowed)
       .filter(
         (row) =>
           row.accountId !== accountId &&
+          (row.side === undefined ||
+            ((left === undefined || row.side === left) &&
+              (kept === undefined || row.side === kept))) &&
           row.enabled &&
           row.connected !== false &&
           row.withheld === undefined &&
@@ -249,38 +279,156 @@ export class AccountSelector {
    * nothing: routing ranks the model by this account's reading, so the
    * model and the account that serves it are judged on the same facts.
    * `placed` is the work the routing evaluation already read.
+   *
+   * When the task's side binds nothing while the other side would, the
+   * model is ranked by its own side's account instead, preferring a spent
+   * one (review finding F4): routing then reads that side's spent allowance
+   * and holds the work as any spent allowance does, rather than taking the
+   * other side's room for a model no account of its side can serve.
    */
   crewAccount(
     piProviderId: string,
     model: string,
     placed: PlacedWorkData,
-    allowed?: AllowedAccounts,
+    taskId?: string,
+    allowed = this.ruleFor(taskId),
   ): string | undefined {
-    return this.decide(piProviderId, { model }, placed, allowed)?.accountId;
+    const decision = this.decide(piProviderId, { model }, placed, taskId, allowed);
+    if (!decision || decision.accountId || !decision.keptApart) return decision?.accountId;
+    const own = decision.pool.filter((row) => row.side === undefined || row.side === decision.side);
+    return (own.find(isExhausted) ?? own[0])?.accountId;
+  }
+
+  /**
+   * Whether a task waits because its project's side, last run on
+   * `fromAccountId`, binds nothing of that account's provider while the
+   * other side would (docs/claude-client.md, "Work and personal plans"):
+   * the switch card offers it the move across. Work the captain already
+   * moved across waits on nothing here.
+   */
+  waitsApartOn(taskId: string, fromAccountId: string): boolean {
+    const provider = this.options.pool.list().find((row) => row.id === fromAccountId)?.providerId;
+    if (!provider || this.crossed.has(taskId)) return false;
+    if (this.options.projectAccount?.(taskId, provider) !== fromAccountId) return false;
+    const decision = this.decide(provider, undefined, undefined, taskId);
+    return decision !== undefined && !decision.accountId && decision.keptApart;
+  }
+
+  /**
+   * The captain's click on the switch card moves waiting work across: the
+   * task binds `accountId` while it serves, else another account on its
+   * side, never one on the side it left.
+   */
+  cross(taskId: string, accountId: string): void {
+    this.crossed.set(taskId, accountId);
   }
 
   private decide(
     piProviderId: string,
     crew: { model: string; passing?: readonly string[] } | undefined,
     placed: PlacedWorkData | undefined,
-    allowed: AllowedAccounts | undefined,
+    taskId?: string,
+    allowed = this.ruleFor(taskId),
   ) {
     // An account that already failed to open the model is passed over.
     const candidates = this.candidatesFor(piProviderId, crew?.model, placed, allowed).filter(
       (row) => !crew?.passing?.includes(row.accountId),
     );
     if (candidates.length === 0) return undefined;
-    const pinned = this.options.pool.pinnedAccount(piProviderId);
+    const moved = taskId ? this.crossed.get(taskId) : undefined;
+    const crossed = candidates.some((row) => row.accountId === moved) ? moved : undefined;
+    const pinned = crossed ?? this.options.pool.pinnedAccount(piProviderId);
     const flagship = this.options.flagshipAccountId();
-    return selectAccount({
+    const side =
+      (crossed ? this.options.pool.planSideSync?.(crossed) : undefined) ??
+      this.sideOf(piProviderId, pinned, flagship, taskId, allowed);
+    const keptApart =
+      side !== undefined && candidates.some((row) => row.side !== undefined && row.side !== side);
+    return {
+      ...selectAccount({
+        providerId: piProviderId,
+        candidates,
+        ...(pinned ? { pinnedAccountId: pinned } : {}),
+        ...(flagship
+          ? { protect: { accountId: flagship, floorPercent: FLAGSHIP_RESERVE_FLOOR_PERCENT } }
+          : {}),
+        ...(crew ? { bands: true } : {}),
+        ...(side ? { side } : {}),
+      }),
+      pool: candidates,
+      side,
+      keptApart,
+    };
+  }
+
+  /**
+   * The side work of the provider stays on by itself (docs/claude-client.md,
+   * "Work and personal plans"): the side the task's project already ran on,
+   * else the pinned account's, else the first mate's when it is one of this
+   * provider's, else the side of the account picked most recently.
+   * Only the accounts this work may use count: the project's rule, else the
+   * crew's. Undefined while none of their plans is known, or when every known
+   * plan sits on one side, which leaves nothing to keep apart.
+   */
+  sideOf(
+    piProviderId: string,
+    pinned = this.options.pool.pinnedAccount(piProviderId),
+    flagship = this.options.flagshipAccountId(),
+    taskId?: string,
+    allowed = this.ruleFor(taskId),
+  ): PlanSide | undefined {
+    const planSide = this.options.pool.planSideSync?.bind(this.options.pool);
+    if (!planSide) return undefined;
+    const accounts = this.options.pool
+      .list(piProviderId)
+      .filter(
+        (account) =>
+          account.enabled && (allowed ? allowed.has(account.id) : account.crewMayUse !== false),
+      );
+    const sides = new Set(accounts.map((account) => planSide(account.id)).filter(Boolean));
+    if (sides.size < 2) return undefined;
+    const own = (accountId: string | null | undefined) =>
+      accountId && accounts.some((account) => account.id === accountId)
+        ? planSide(accountId)
+        : undefined;
+    const latest = accounts
+      .filter((account) => planSide(account.id) !== undefined)
+      .sort((a, b) => (b.lastSelectedAt ?? 0) - (a.lastSelectedAt ?? 0))[0];
+    const project = taskId ? this.options.projectSide?.(taskId, piProviderId) : undefined;
+    if (project && sides.has(project)) return project;
+    return own(pinned) ?? own(flagship) ?? (latest ? planSide(latest.id) : undefined);
+  }
+
+  /**
+   * The account of the provider that would take work off `fromAccountId`
+   * if the captain moved it (the switch card): any side and past the pin,
+   * since the captain's click is the move. Only an account that one of the
+   * waiting `taskIds` may use is offered. Records nothing.
+   */
+  roomElsewhere(
+    piProviderId: string,
+    fromAccountId: string,
+    taskIds: readonly string[] = [],
+  ): { accountId: string; side?: PlanSide } | undefined {
+    const rules = taskIds.length > 0 ? taskIds.map((id) => this.ruleFor(id)) : [undefined];
+    const usable = new Map(
+      rules
+        .flatMap((allowed) => this.candidatesFor(piProviderId, undefined, undefined, allowed))
+        .map((row) => [row.accountId, row]),
+    );
+    const candidates = [...usable.values()].filter((row) => row.accountId !== fromAccountId);
+    if (candidates.length === 0) return undefined;
+    const flagship = this.options.flagshipAccountId();
+    const picked = selectAccount({
       providerId: piProviderId,
       candidates,
-      ...(pinned ? { pinnedAccountId: pinned } : {}),
       ...(flagship
         ? { protect: { accountId: flagship, floorPercent: FLAGSHIP_RESERVE_FLOOR_PERCENT } }
         : {}),
-      ...(crew ? { bands: true } : {}),
-    });
+    }).accountId;
+    if (!picked) return undefined;
+    const side = this.options.pool.planSideSync?.(picked);
+    return { accountId: picked, ...(side ? { side } : {}) };
   }
 
   /**
@@ -289,7 +437,7 @@ export class AccountSelector {
    * model - or listing nothing while no sibling's list names it.
    */
   servesNow(accountId: string, model: { provider: string; id: string }, taskId?: string): boolean {
-    const allowed = taskId === undefined ? undefined : this.options.projects?.ofTask(taskId);
+    const allowed = this.ruleFor(taskId);
     const candidate = this.candidatesFor(model.provider, model.id, undefined, allowed).find(
       (row) => row.accountId === accountId,
     );
@@ -376,7 +524,9 @@ export class AccountSelector {
       const withheld =
         this.options.pool.withheldReason(account.id) ??
         (allowed && this.options.pool.cutOff?.(account.id) ? "cut_off" : undefined);
+      const side = this.options.pool.planSideSync?.(account.id);
       return {
+        ...(side ? { side } : {}),
         accountId: account.id,
         label: account.label,
         enabled: account.enabled,

@@ -24,6 +24,11 @@ import {
 import { readyPresentation } from "@shared/changePresentation";
 import { isFeedbackRequest } from "@shared/feedback";
 import { choiceWords } from "@shared/holds";
+import {
+  FSEVENTSD_AUTO_OFF_OP,
+  FSEVENTSD_AUTO_RESTART_OP,
+  FSEVENTSD_RESTART_OP,
+} from "@shared/hostOps";
 import * as m from "@shared/i18n/messages.generated";
 import { notAllowedAsks } from "@shared/integrations";
 import type { InvokeRequest } from "@shared/ipc";
@@ -41,6 +46,7 @@ import { type MessageFile, withPastedFiles } from "../overflow";
 import { SECRETS_FROM_A_VIEW } from "../secrets/fromAWindow";
 import { checklistApprovesNothing, StaleValidationDecisionError } from "../tasks/liveValidation";
 import { TaskService } from "../tasks/taskService";
+import { answerTaskChoice } from "./answerTaskResponse";
 import { carriedText, type WakeChoice } from "./captainWakes";
 import { CardBrowserClicks } from "./cardBrowserClicks";
 import { cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardEmit";
@@ -223,25 +229,19 @@ export class CardActions {
         throw new Error(CARD_ANSWERS_TOO_LONG);
       }
     }
-    // A note its closed task kept has no crewmate left to answer: the
-    // Firstmate takes the reply, as it does on its own card.
-    const closedTask = card.taskId ? this.core.options.tasks.get(card.taskId) : undefined;
-    // A host card the first mate answers names it (`Card.answeredBy`).
-    // A /feedback reply is a feedback request for the first mate about this
-    // card, never words for its author (docs/feedback.md).
     const feedback = isFeedbackRequest(typed);
-    const toFirstmate =
-      feedback ||
-      pressed?.closesTask === true ||
-      cardAnswerer(card) === "firstmate" ||
-      (closedTask !== undefined && TaskService.isClosed(closedTask));
+    const toFirstmate = this.replyToFirstmate(card, typed, pressed?.closesTask === true);
+    // Files a task's computer cannot take refuse the reply before its thread records it.
+    const cannotCross = this.filesRefusal(card, typed, files, pressed?.closesTask === true);
+    if (cannotCross) throw cannotCross;
     const messageFiles: MessageFile[] = [];
-    const text = withPastedFiles(
-      typed,
+    const attached = withPastedFiles(
+      "",
       files,
       messageFiles,
       toFirstmate ? "firstmate" : "crewmate",
     );
+    const text = [typed, attached].filter(Boolean).join("\n\n");
     const context = replyWithSettings(cardMessageText({ text, notes }), answers);
     // The thread names what rode along: a picture is a line, never markup.
     // The row keeps the text as the author read it; the thread reads the
@@ -251,6 +251,7 @@ export class CardActions {
           (images ?? []).map((image) => ({ name: image.name || image.mimeType.slice(6) })),
         )}]`
       : replyWithSettings(text, answers);
+    this.refusePictureSet(toFirstmate ? undefined : card.taskId, images?.length ?? 0);
     // An accepted reply owns copies of its pictures before the thread, the
     // lane or the first mate's message records it: one copy per send, which
     // the thread line and whatever delivers it both name.
@@ -303,7 +304,7 @@ export class CardActions {
         type: "firstmate_note",
         text: askedUnderCardLine(crewmate, card.title),
       });
-      const reply: TypedWake = {
+      const reply = (given?: string): TypedWake => ({
         facts: {
           kind: "thread-reply",
           card: {
@@ -312,31 +313,41 @@ export class CardActions {
             messageId: asked.id,
             ...(card.lifecycleId ? { lifecycle: card.lifecycleId } : {}),
           },
-          words: text,
+          words: typed,
           answers,
           notes,
           ...this.captainFrom(),
           ...(this.browsers.browserHeldFor(card) ? { browserHeld: true as const } : {}),
           ...(card.author === "host" ? { appCard: true as const } : {}),
+          // A reply's files reach its crewmate apart from the captain's words.
+          ...(given ? { files: given } : {}),
         },
-      };
-      void this.core.steer
-        .steerCrewmate(taskId, reply, "captain", {
-          via: "thread",
-          cardId: id,
-          images: hasImages ? images : undefined,
-          attachments: kept,
-          // The Crewmate tab draws each file as a row beside their words, never its preview.
-          ...(messageFiles.length ? { files: messageFiles, typedLength: typed.length } : {}),
-        })
-        .catch((caught: unknown) => {
-          const message = caught instanceof Error ? caught.message : String(caught);
-          this.core.options.broadcastEvent({
-            type: "firstmate_note",
-            text: `Could not deliver the reply on "${card.title}": ${message}`,
-            taskId,
-          });
+      });
+      const failed = (message: string) =>
+        this.core.options.broadcastEvent({
+          type: "firstmate_note",
+          text: `Could not deliver the reply on "${card.title}": ${message}`,
+          taskId,
         });
+      void this.core.steer
+        .steerReplyWithFiles(
+          taskId,
+          reply,
+          attached,
+          messageFiles,
+          {
+            via: "thread",
+            cardId: id,
+            images: hasImages ? images : undefined,
+            attachments: kept,
+            // The Crewmate tab draws each file as a row beside their words, never its preview.
+            ...(messageFiles.length ? { files: messageFiles } : {}),
+          },
+          failed,
+        )
+        .catch((caught: unknown) =>
+          failed(caught instanceof Error ? caught.message : String(caught)),
+        );
     }
     return this.core.cards.thread(id);
   }
@@ -464,6 +475,19 @@ export class CardActions {
       !(chosen.effect.section === "secrets" && askingViewLists(SECRETS_FROM_A_VIEW))
     )
       throw new Error(m.viewFromHomeOnlyThere());
+    if (
+      chosen.effect?.kind === "host" &&
+      (chosen.effect.op === FSEVENTSD_RESTART_OP || chosen.effect.op === FSEVENTSD_AUTO_RESTART_OP)
+    ) {
+      if (source !== "chrome" || card.author !== "host" || chosen.effect.arg !== card.id)
+        throw new CardChoiceUnavailableError("undeclared");
+      this.core.hostOps.checkFseventsd(card.id, chosen.effect.op === FSEVENTSD_AUTO_RESTART_OP);
+    }
+    if (chosen.effect?.kind === "host" && chosen.effect.op === FSEVENTSD_AUTO_OFF_OP) {
+      if (source !== "chrome" || card.author !== "host" || chosen.effect.arg !== card.id)
+        throw new CardChoiceUnavailableError("undeclared");
+      this.core.hostOps.checkFseventsdOff(card.id);
+    }
     // A frame value belongs only to a frame reply, never a host effect; a
     // footer click's value is only ever its answers.
     let valueJson: string | undefined;
@@ -780,6 +804,10 @@ export class CardActions {
     let checkYes = false;
     // What else the field sent goes on the choice's record, its pictures
     // copied once for every reader (`choice-attachments.md`).
+    this.refusePictureSet(
+      this.choiceRecipient(card, chosen, stepCard && !declinesStep),
+      chrome?.carried?.images?.length ?? 0,
+    );
     const kept = chrome?.carried ? keepCarried(chrome.carried) : undefined;
     if (kept) evidence.carried = kept.record;
     let closedAnswer: ReturnType<CardService["resolve"]>;
@@ -1052,6 +1080,7 @@ export class CardActions {
             ...(effect.add ? { add: effect.add } : {}),
             ...(effect.addressForm ? { addressForm: effect.addressForm } : {}),
             ...(effect.update ? { update: effect.update } : {}),
+            ...(effect.updateNow ? { updateNow: effect.updateNow } : {}),
             ...(effect.privateSite ? { privateSite: effect.privateSite } : {}),
             ...(effect.signInOn ? { signInOn: effect.signInOn } : {}),
             ...(effect.forgeSignInOn ? { forgeSignInOn: effect.forgeSignInOn } : {}),
@@ -1243,6 +1272,71 @@ export class CardActions {
   }
 
   /**
+   * Whether a reply under `card` goes to the first mate rather than its author:
+   * a /feedback reply is a feedback request about the card (docs/feedback.md),
+   * a host card the first mate answers names it (`Card.answeredBy`), and a
+   * card whose task closed, or a press that closes it, has no crewmate left.
+   */
+  private replyToFirstmate(card: Card, typed: string, closesTask: boolean): boolean {
+    const task = card.taskId ? this.core.options.tasks.get(card.taskId) : undefined;
+    return (
+      isFeedbackRequest(typed) ||
+      closesTask ||
+      cardAnswerer(card) === "firstmate" ||
+      (task !== undefined && TaskService.isClosed(task))
+    );
+  }
+
+  /**
+   * The crewmate a choice's pictures reach, read before the choice resolves,
+   * by the routes `act` takes after it: undefined when they reach only the
+   * first mate. `replying` is a step card's choice that goes as a reply.
+   */
+  private choiceRecipient(
+    card: Card,
+    chosen: Card["actions"][number],
+    replying: boolean,
+  ): string | undefined {
+    const tasks = this.core.options.tasks;
+    // An answer task's choice closes it, and the first mate's notice carries the choice.
+    if (!replying && card.taskId && answerTaskChoice(card, tasks.get(card.taskId), chosen.id))
+      return undefined;
+    const asker =
+      card.author === "host" && card.taskId && cardAnswerer(card) === "crewmate"
+        ? card.taskId
+        : undefined;
+    if (chosen.effect) return asker;
+    if (replying) return card.taskId;
+    if (card.id.startsWith(FIRSTMATE_CARD_PREFIX) || !card.taskId) return undefined;
+    // A reviewer's finding card's choice goes to its builder, open or closed reviewer alike.
+    if (card.author === "crewmate" && card.reviewTaskId)
+      return tasks.get(card.taskId)?.parentId ?? undefined;
+    return card.author !== "host" ? card.taskId : asker;
+  }
+
+  /**
+   * Refuses a send whose pictures the computer of `taskId`, the crewmate they reach,
+   * cannot take past those that ride, before the send is recorded or its offer
+   * resolved, so the field and the offer stay as they were (`docs/task-capture.md`,
+   * "Pictures stay with the task"). Pictures that reach only the first mate, or a
+   * closed task, are never refused here.
+   */
+  private refusePictureSet(taskId: string | undefined, count: number): void {
+    const task = taskId ? this.core.options.tasks.get(taskId) : undefined;
+    if (!task || TaskService.isClosed(task)) return;
+    const refused = this.core.steer.pictureSetRefusal(task.id, count);
+    if (refused) throw new Error(refused);
+  }
+
+  /** The same refusal for a note's press, whose words go as a reply unless Done closes its task. */
+  refuseNotePictures(card: Card, press: NotePress | undefined): void {
+    const closes =
+      card.taskId !== undefined && this.core.cards.answerNoteForTask(card.taskId)?.id === card.id;
+    if (!press || this.replyToFirstmate(card, press.words, closes)) return;
+    this.refusePictureSet(card.taskId, press.carried?.images?.length ?? 0);
+  }
+
+  /**
    * The captain's choice on a reviewer's own Review finding card goes to the
    * builder the review reads, with the review history that now holds it;
    * the builder's next report returns to the reviewer (`Reviews.returnToReview`).
@@ -1330,6 +1424,30 @@ export class CardActions {
       carried?.files,
       carried?.notes,
     );
+  }
+
+  /**
+   * Why text files given with a reply on this card cannot reach its task's computer, asked before
+   * anything is recorded, a note's press included, which would otherwise close the note first.
+   */
+  filesRefusal(
+    card: Card,
+    words: string,
+    files: readonly unknown[] | undefined,
+    closesTask: boolean,
+  ): Error | undefined {
+    if (!files?.length || !card.taskId) return undefined;
+    if (this.replyToFirstmate(card, words.trim(), closesTask)) return undefined;
+    return this.core.steer.filesRefusal(card.taskId);
+  }
+
+  /** Why what a note's press carries cannot follow it, asked before the press closes the note. */
+  notePressRefusal(card: Card, press: NotePress): Error | undefined {
+    // Done on a saved answer closes its task, so the first mate takes its words (`pressNote`).
+    const done = Boolean(
+      card.taskId && this.core.cards.answerNoteForTask(card.taskId)?.id === card.id,
+    );
+    return this.filesRefusal(card, press.words, press.carried?.files, done);
   }
 
   /** What a note's press carried, sent after that press closed the note. */

@@ -1,5 +1,5 @@
 ---
-source: 8e4ce8d09d342bd0
+source: bfbb15fbf3e50758
 title: Cartões e decisões
 description: Como o seu imediato e a sua tripulação trazem respostas e decisões para você em cartões, e como respondê-los.
 ---
@@ -15,6 +15,10 @@ Um cartão novo chega sem tirar do lugar o que você está lendo.
 
 - **Mostrar o próximo cartão**: ⇧⌘] (Ctrl+Shift+] no Linux e no Windows).
 - **Mostrar o cartão anterior**: ⇧⌘[ (Ctrl+Shift+[ no Linux e no Windows).
+
+Para encontrar um cartão diretamente, abra a busca de comandos com ⌘K (Ctrl+K no Linux e no Windows) e digite parte do título, do projeto ou da chave da tarefa.
+Selecione o cartão em **Cartões** e pressione Enter para trazê-lo à frente, mesmo se você o deixou de lado ou se o foco do projeto o mantém oculto.
+Escolha **Ir para um cartão** na busca de comandos para listar todos os cartões abertos sem digitar um filtro.
 
 Uma tarefa com um cartão esperando por você aparece em Aguardando você, em Tarefas.
 As teclas desta página são as padrão; [Teclado](/pt-br/keyboard/) lista todas as teclas, para cada conjunto de teclas que você pode escolher.
@@ -96,7 +100,7 @@ Ali, pressione **Apontar para** para marcar um lugar nela.
 
 Cada marca recebe um número, e a nota dela espera na conversa do cartão com uma cópia pequena da imagem.
 Quando você envia, o autor recebe a imagem com todas as marcas desenhadas nela.
-Uma resposta leva até quatro imagens.
+Uma resposta leva imagens até 25 MB no total.
 
 ## Deixar um cartão de lado {#putting-a-card-aside}
 
@@ -163,10 +167,14 @@ Veja [Sua primeira tarefa](/pt-br/your-first-task/) para saber o que cada botão
 ## Coisas que só você pode fazer {#things-only-you-can-do}
 
 Às vezes uma mudança precisa, depois de mesclada, de algo que só você pode fazer, como atualizar um app em outro computador.
-O cartão de mesclagem então lista isso no topo, em “Depois da mesclagem, você precisa…”, com o que acontece se você esperar.
+O cartão de mesclagem então lista isso depois de descrever a mudança, em “Depois da mesclagem, você precisa…”, com o que acontece se você esperar.
 Um plano também pode precisar de uma etapa assim, como uma compra ou um pedido em seu nome.
-O cartão dele lista isso no topo, em “Etapas que só você pode fazer”, e depois que você aprova o plano, as partes que precisam da etapa esperam por ela.
-Logo abaixo, um plano dividido em partes mostra “Quando cada parte e etapa começa”: quando cada parte começa, como quando você aprova o plano ou quando uma parte anterior é mesclada, e quando o cartão de cada etapa pergunta a você.
+O cartão dele lista isso em “Etapas que só você pode fazer”, e depois que você aprova o plano, as partes que precisam da etapa esperam por ela.
+Um plano dividido em partes mostra “Quando cada parte e etapa começa” como um gráfico depois do próprio texto e das perguntas, com essas etapas logo em seguida; qualquer outro plano lista as etapas no topo.
+No gráfico, cada parte e etapa é uma barra onde começa, como quando você aprova o plano ou quando uma parte anterior é mesclada, com uma linha tracejada saindo de cada coisa que ela espera.
+Todas as barras têm o mesmo tamanho: o app sabe a ordem em que as partes começam, não quanto tempo cada uma leva.
+Uma legenda abaixo do gráfico nomeia cada marca que ele desenha, e a caixa de revisão cuidadosa de cada parte fica na linha dela.
+Quando cada parte e etapa começa assim que você aprova o plano, o cartão as lista sem o gráfico, cada uma com seu início, sua condição e sua caixa de revisão cuidadosa.
 O cartão de uma etapa só chega depois que a tripulação termina o trabalho de que a etapa precisa.
 
 O cartão que anuncia a etapa e o cartão da própria etapa explicam por que a tripulação não pode realizá-la por você.

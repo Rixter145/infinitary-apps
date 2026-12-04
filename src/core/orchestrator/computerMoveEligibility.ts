@@ -1,5 +1,6 @@
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
+import { englishOf, said } from "@shared/i18n/said";
 import { offeringKey, parseOfferingKey } from "@shared/modelSlots";
 import type { ComputerMove } from "@shared/placement";
 import { leftBehindLine, moveOutOfReach } from "@shared/recordBar";
@@ -99,6 +100,19 @@ export class ComputerMoveEligibility {
         },
       };
     }
+    // A cancel the computer it stays on has not confirmed yet holds the task's messages.
+    const cancel = record.shape?.move_cancel;
+    if (cancel && !TaskService.isClosed(record))
+      return {
+        computerMove: {
+          from: this.computerName(cancel.from),
+          to: this.computerName(cancel.to),
+          state: "waiting",
+          waitingFor: [],
+          cancelling: true,
+          messages: "wait",
+        },
+      };
     if (this.moveBlocker(record)) return {};
     const from = this.computerOf(record);
     // Off a computer out of reach, only with a commit of it brought here to continue from.
@@ -231,6 +245,11 @@ export class ComputerMoveEligibility {
     }
     const runtime = this.host.runtime(taskId);
     const blockers: string[] = [];
+    // Its heavy runs there leave that computer's line only once it answered (`SourceConfirmations`).
+    if (move?.unconfirmed)
+      blockers.push(
+        englishOf(said("crewmateMoveSourceConfirms", { computer: this.computerName(move.from) })),
+      );
     if (runtime && (runtime.turn.busy || runtime.session?.isStreaming() === true))
       blockers.push("its crewmate's current turn ends");
     if (

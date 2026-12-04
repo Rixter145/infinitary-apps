@@ -1,5 +1,5 @@
 ---
-source: fcd6d4b85daac86c
+source: ada6d969145bdf20
 title: Ajustes
 description: O que cada seção dos Ajustes contém, com Geral, Aparência e o limite de processadores em Dispositivos explicados aqui e um link para as demais.
 ---
@@ -20,7 +20,7 @@ Você também pode pedir ao seu imediato para mudar um ajuste por você, como �
 | **Geral** | Abrir ao fazer login, avisos, ditado, seus painéis, Compartilhamento e a versão que você usa | [Abaixo](#general) |
 | **Aparência** | Tamanho, cartões, tema, fontes, idioma e música ambiente | [Abaixo](#appearance) |
 | **Painéis** | Onde cada painel fica nas laterais da janela, e quais aparecem | [Painéis](/pt-br/panels/#arrange-your-panels) |
-| **Teclado** | Seu conjunto de teclas e as teclas de cada comando | [Teclado](/pt-br/keyboard/) |
+| **Teclado** | Seu conjunto de teclas e as teclas de cada comando e **Mostrar a dica de tecla quando o campo de entrada estiver sem foco** | [Teclado](/pt-br/keyboard/) |
 | **Projetos** | Seus projetos e, para cada um, o cuidado, como ele mescla e onde ele roda | [Projetos](/pt-br/projects/) |
 | **Inteligência** | Suas assinaturas de IA, o modelo do seu imediato, os modelos que sua tripulação usa e um limite de gastos | [Assinaturas e franquia](/pt-br/subscriptions-and-quota/) |
 | **Manuais** | Orientações que seu imediato segue em cada tipo de trabalho, inclusive as suas | [Manuais](/pt-br/runbooks/) |
@@ -106,7 +106,7 @@ Ela acompanha a tripulação e soa um sininho quando algo espera por você.
 Ela fica desligada até você ligá-la.
 
 - **Estilo** escolhe a música, entre dez estilos de quatro tipos: **Espaço**, **Piratas**, **Náutico** e **Ilha**.
-  Ele começa em **Sono criogênico**.
+  Ele começa em **Infinitary**.
 - **Sua própria música** tem **Descrever a sua**, que começa uma mensagem para o seu imediato.
   Descreva a música que você quer, e seu imediato a escreve como um estilo, listado em **Seus**, em **Estilo**.
   **Remover** aparece enquanto um dos seus próprios estilos está escolhido, e o tira da lista.

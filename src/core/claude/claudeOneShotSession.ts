@@ -1,7 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Query, query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
 import type { FmUsage } from "@shared/events";
-import type { AccountBinding } from "../accounts/accountBackend";
 import type { ModelSession, SessionEvent, SessionSpec } from "../session/session";
 import type { ClaudeAccessSettings } from "./claudeAccess";
 import { assertClaudeWorkSettings } from "./claudeAccess";
@@ -14,6 +13,7 @@ import {
   CLAUDE_MODEL_PROVIDER,
   ClaudeQueryCore,
   type ClaudeSessionDeps,
+  configDirFor,
   MessageQueue,
   userMessage,
 } from "./claudeQueryCore";
@@ -56,8 +56,6 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
     private readonly releaseLease: () => void,
     /** The person's own token command, address and gateway headers, read as the session opened. */
     private readonly access?: ClaudeAccessSettings,
-    /** Set for an account bound to its own config folder. */
-    private readonly binding?: AccountBinding,
   ) {
     super(spec.owner);
   }
@@ -106,7 +104,7 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
       const options = claudeSessionOptions({
         spec: this.spec,
         env: this.env,
-        ...(this.binding ? { binding: this.binding } : {}),
+        configDir: configDirFor(this.deps, this.accountId),
         executable: resolveClaudeExecutable(this.env),
         stderr: (data) => this.deps.log?.(data.trimEnd()),
         exit,

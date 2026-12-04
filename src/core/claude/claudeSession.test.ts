@@ -59,7 +59,26 @@ beforeEach(() => {
 afterEach(scriptedRecordsFlushed);
 
 describe("the Claude crewmate's coding session", () => {
-  it("hands the client the machine's default login, its coding set, and nothing ambient", async () => {
+  it("runs each account's session in that account's own folder, not the Terminal's", async () => {
+    const { factory, harness } = scriptedQuery({
+      onInput: answering(() => [result({ cost: 0.01, input: 10, output: 2 })]),
+    });
+    const session = await createClaudeSession(
+      {
+        ...baseSpec,
+        configDir: "/home/person/.claude",
+        configDirOf: (accountId) => `/home/person/.claude-infinitary-${accountId}`,
+      },
+      factory,
+    );
+    await session.prompt("go");
+    // The helper binds the session to account acct_claude.
+    expect(harness().options.env?.CLAUDE_CONFIG_DIR).toBe(
+      "/home/person/.claude-infinitary-acct_claude",
+    );
+  });
+
+  it("hands the client its account's own login folder, its coding set, and nothing ambient", async () => {
     const { factory, harness } = scriptedQuery({
       onInput: answering(() => [result({ cost: 0.01, input: 10, output: 2 })]),
     });
@@ -67,7 +86,7 @@ describe("the Claude crewmate's coding session", () => {
     await session.prompt("go");
     const options = harness().options;
 
-    expect(options.env?.CLAUDE_CONFIG_DIR).toBeUndefined();
+    expect(options.env?.CLAUDE_CONFIG_DIR).toBe(baseSpec.configDir);
     expect(options.env?.CLAUDE_CODE_ENTRYPOINT).toBe("infinitary");
     expect(options.env?.ANTHROPIC_API_KEY).toBeUndefined();
     expect(options.env?.CLAUDE_CODE_OAUTH_TOKEN).toBeUndefined();
@@ -990,7 +1009,7 @@ describe("the Claude crewmate's coding session", () => {
     });
     const factory = scriptedClaudeFactory({
       configDir: store,
-      boundFolder: (accountId) => (accountId === "acct_work" ? own : undefined),
+      configDirOf: (accountId) => (accountId === "acct_work" ? own : store),
       query,
     });
     const session = await factory.open(
@@ -1008,7 +1027,7 @@ describe("the Claude crewmate's coding session", () => {
       codingSpec({ binding: { backend: "claude", accountId: "acct_default" }, cwd: "/tmp/wt" }),
     );
     await other.prompt("go");
-    expect(harness().options.env?.CLAUDE_CONFIG_DIR).toBeUndefined();
+    expect(harness().options.env?.CLAUDE_CONFIG_DIR).toBe(store);
     expect(hasActiveSession(store)).toBe(true);
     other.dispose();
     await other.closed();

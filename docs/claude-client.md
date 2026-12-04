@@ -34,46 +34,85 @@ A prefix the person set for their own client stays theirs, so a command left run
 ## Notes
 
 `claudeEnvFor` unconditionally sets `CLAUDE_CODE_ENTRYPOINT=infinitary`, replacing absent, empty and inherited labels with the app's own identity without mutating the supplied environment.
-The shared environment reaches first mate, crewmate and decision-question sessions, model catalog reads, version checks and direct client runs, including sign-in and the one idle status request after rejection.
+The shared environment reaches first mate, crewmate and decision-question sessions, model catalog reads, version checks and direct client runs, including sign-in and the one idle renewal after rejection.
 Both home and helper conversations use that same session factory.
 This applies the custom-entrypoint workaround discussed in [Claude Code issue 97074](https://github.com/anthropics/claude-code/issues/97074#issuecomment-6426128541); community reports of lower allowance consumption are not an Anthropic guarantee or a measured saving for Infinitary.
 Only new processes receive the identity; running processes and saved conversations are not rewritten, and the person's Claude settings, sign-in and Infinitary's usage calculations stay unchanged.
 The client passes the label on to every command it runs, and the account evaluation runner reads it to know a shell belongs to one of the app's own Claude crewmates (`docs/account-evaluation.md`, "The Claude crewmate's client").
 `claudeEntrypoint.integration.test.ts` checks actual request billing metadata for all three roles and persisted transcript labels for rolling sessions, including a resumed conversation and an SDK-default control, on a boxed real client with dummy credentials and a local API.
 
-`claudeEnvFor(base, binding)` leaves `CLAUDE_CONFIG_DIR` unset for the default login: setting it at all, even to `~/.claude`, selects a differently named Keychain item rather than the machine's default login (CD-1=B, captain, 2026-09-10).
-Only a `config-dir` binding sets it, to that account's own folder.
-
-## One folder per account
-
-A Claude account's row may carry a folder (an added account's row is saved in `claude-folders.json`, "Several accounts").
-It is absolute when the person's own folder was adopted and relative to the account's vault folder when Infinitary made it.
-`src/core/claude/claudeFolder.ts` resolves it to one canonical form (links resolved, one letter case on Windows), and `folderKey` keys every store lease, so two spellings of a folder share one lease.
-`AccountRef.configDir` carries the resolved folder; `AccountBinding` gains `{via: "config-dir"; configDir}`.
-
-On Windows and Linux a folder-bound account keeps its login in `<folder>/.credentials.json`, its identity in `<folder>/.claude.json` and its user settings in `<folder>/settings.json`, and the Keychain is not used for it.
-On macOS the client keeps that login in a suffixed Keychain item, which the store read does not yet look for, so a folder-bound account reads signed out there.
-These follow the account, not the default folder:
-
-- sign-in, status, sign-out, health and renew, and the model catalog read
-- the allowance read, the session's transcript copy and discovery, and the store lease
-- the account identity (`readAccountIdentityRecord`) and the token-command or gateway settings (`resolveSettingsIn`, because the SDK's settings resolver takes no folder)
-- the outside-words cleanup, which searches every account's folder
-
-These stay on the default folder: personal instructions, skills and plugins, the folder move, the home move, standby and hand-over.
-First mate usage words, company usage reports and the helper computer's account path also stay on the default login until an account owns a folder by default.
-The mock Claude client in `tests/e2e/mockClaudeClient.ts` honours a given `CLAUDE_CONFIG_DIR`.
+`claudeEnvFor(base, configDir)` sets `CLAUDE_CONFIG_DIR` to the account's own folder and leaves it unset for the Terminal's own `~/.claude`: setting it at all, even to `~/.claude`, selects a differently named Keychain item (below).
 
 `runClaude` uses piped stdin, stdout and stderr, with no terminal or PTY.
 For sign-in, `claudeAuth.ts` lets the client open the browser.
-The app does not open that page again on its own; the person can, and can paste a code the page shows or cancel, and a second Connect waiting behind the first uses the login the first one saved.
-Connect uses a login already on the computer.
-The row's Sign in shows only once Anthropic refused the saved sign-in, so it runs the client's own login over that sign-in, even when the app cannot read it now, and never uses it once more (INF-2319).
+The app does not open that page again on its own; the person can, and can paste a code the page shows or cancel.
+One Claude sign-in runs at a time.
+Connect never uses a login already there, on this computer or on a computer that runs work, where the code is pasted back: it signs in afresh into the account's own folder ("Each Claude account's own folder", below).
+A Claude account a computer that runs work connected before its accounts had folders keeps that computer's `~/.claude` until its card's Sign in ("On a computer that runs work", below) or its row's, which shows only once Anthropic refused the saved sign-in: like Connect, it signs in from a pasted code into a new folder of its own and never uses that login once more (INF-2319).
 It counts only a new login: a different credential in the store, or, where the store cannot be read, a clean finish and the client's word that it is signed in.
 Both login paths bypass the credential cache when taking the before and after readings under the store lease, including after a status call, so writes within one modification-date tick neither hide a new login nor count a pre-existing credential as one.
 Those reads keep prompting disabled; ordinary health and allowance reads retain their modification-date cache.
 A second Sign in while one is open is refused in a sentence, and a sign-in asks macOS nothing itself.
-When that sign-in ends with no reason, the person is told Claude failed, and to run /login in the Claude Code CLI, whose saved login the first mate then uses.
+When that sign-in ends with no reason, as the client's bare "Login failed: " when it cannot reach Claude, the person is told Claude failed: on this computer, to check its internet connection and try again (`claudeLoginUnfinishedText`); on a computer that runs work, to try again with the code Claude's sign-in page shows.
+Neither sends the person to /login in the Terminal's Claude Code: that signs in `~/.claude`, and every sign-in here goes into the account's own folder.
+
+### Each Claude account's own folder
+
+Each Claude account on this computer keeps its own Claude Code folder in the person's home folder, beside Claude Code's own: `~/.claude-infinitary-<account>` (`ownFolderFor`), never inside Infinitary's data.
+Connect makes the folder (mode 0700), runs Claude Code's own browser sign-in with `CLAUDE_CONFIG_DIR` naming it, and only once that login is in, records the folder in the account's `claude-folder.json`.
+The client keeps that folder's login under its own Keychain item, `Claude Code-credentials-` and the first eight hex digits of the folder path's SHA-256 (`keychainServiceFor`), and its `.claude.json`, which names who is signed in, inside the folder.
+The app never copies the Terminal's login into a folder, and never writes one itself.
+The same Claude account cannot connect twice: a sign-in whose login (the account and organization the client names, `claudeCredentialStamp`) another connected account already holds is signed out, its folder removed, and the person is told to sign in to a different Claude account.
+Disconnecting an account signs its own folder out with the client's `auth logout` and removes the folder; the Terminal's login is never touched.
+
+Every session, the allowance meter and each health read of an account use its folder (`configDirOf`, `claudeStoreDirOf`).
+The meter reads each login live, by its exact Keychain item name only, to ask Anthropic's usage endpoint, through the same trusted read the Terminal's item uses, which accepts only Claude Code's own item names (`isClaudeCodeService`), so no macOS dialog appears.
+Who is signed in and which plan come from the client's own status of that folder.
+The person's own `~/.claude` still supplies their instructions, skills, plugins and company setup: the app reads those from `~/.claude` itself and serves them, sessions run with `settingSources: []`, and access and company settings are read from `~/.claude/settings.json`, whichever folder holds the login.
+
+Each account must be the person's own subscription: Anthropic's terms let a person use their own Claude plan through Claude Code, not share one (`docs/architecture.md` §16.1).
+
+### Accounts connected before the update
+
+A Claude account connected before each account kept its own folder has no `claude-folder.json`, so it keeps today's login, the Terminal's `~/.claude`, and works as it did.
+The first mate asks once on a card for the one sign-in that moves it (`ClaudeAccountCards`, "Sign in to … once more"); its Sign in, like the row's, opens the account's row and runs Connect's sign-in into a new folder of its own.
+That sign-in must come back as the login the row last read (`AccountLoginRequest.formerLogin`): another Claude account is refused, and its new folder is signed out and deleted, so a row stays the person it names; moving a row to another person takes Disconnect, then Add.
+A session the sign-in finds open, the first mate's or a crewmate's, keeps its conversation: the sign-in lets the first mate's client go but not its session (`FirstmateSeat.holdSeatFor`), and each session's next client attach reads the account's folder again, carries the transcript into the new folder (`carryTranscript`) and reads it there from then on (`ClaudeRollingSession.followFolder`), so the next turn resumes it with no restart.
+A carry that fails leaves the session reading the old folder, and its turn fails; the next attach tries again.
+Retry on the first mate's "Your first mate hit a problem" card lets go of an idle seat's session (`FirstmateSeat.reopenForRetry`), so the retried words run on the same conversation opened again from its saved id, whose open carries the transcript as a restart's does, and nothing an open session still holds can repeat the failure.
+A sign-in that leaves the account on the Terminal's login, refused, cancelled or timed out, raises the card again, since the click answered it and nothing else offers that sign-in (`ClaudeAccountCards.signInEnded`).
+The Terminal's login stays as it is; access set up for Claude Code has no sign-in and is never asked.
+
+### On a computer that runs work
+
+A computer that runs work keeps its Claude accounts the same way, each in a folder of its own in that macOS user's home folder, signed in from a code pasted back at the home and signed out on Disconnect (`docs/helper.md`, "Its own sign-ins").
+A task placed there is ranked among that computer's own accounts alone: the pin, then the allowance band and spend priority of that computer's own reading (`docs/helper.md`, "Claude work, ranked within this computer's own accounts").
+Each account's row there names its plan side when the home lists `claude-plan-side-on-rows` (`rowsForHome`), and a task starting there keeps to its project's side: an account whose row names the other side is left out, with what it serves (`keptToSide`), and the side is read from the project's most recent other task, on this Mac or a computer that runs work (`projectSideAnywhere`).
+When only the other side's accounts are signed in there, no Claude model is offered there; a row that names no side, as an older computer's, stays.
+A reopened task keeps the account it ran on there.
+An account there that still uses that computer's Terminal login is asked about once on its own card (`ClaudeAccountCardsThere`, "Sign in to … on … once more"), whose Sign in starts that account's sign-in there, as its row's Sign in does; the card goes once the row reads its own folder.
+When an account there runs out and another account there has room, a switch card names the computer, lists the tasks waiting on it there and moves them to that other account there on the captain's click (`roomThere`, `TaskMoves.switchAccount`); the same side is offered first, and the card says when the move crosses sides.
+
+### Moving work between Claude accounts
+
+New tasks join the existing account pick by themselves (`docs/quota.md`): the Prefer for crew work pin, the first mate's account last, the allowance band, spend priority, then the least recently used.
+The first mate moves by itself only when its own account cannot serve it or runs on credits: at an idle boundary it moves to another Claude account with room (`FirstmateSeat.admitTurn`, `Flagship.sibling`), never because its account became less preferred.
+A running conversation whose account runs out stays on it and waits for the reset, except a crewmate's task where folders can be chosen ("Several accounts").
+When another Claude account has allowance, the first mate offers the move on a card ("Move waiting Claude work to …?"); the captain's click moves each idle task on the spent account to the other account on the same model (`TaskMoves.switchAccount`), and the conversation continues there: what waited for the spent account's reset goes to the other account at once.
+The same card lists work that waits to start because its project's plan side has no room ("Work and personal plans" below), which the click starts on the other account.
+The conversation's transcript is in the folder it last ran in, so before resuming, at open and at a client attach that finds its account's folder moved, the session copies the copy written last, across every login folder, over the new account's own (`carryTranscript`): copies left in folders the conversation ran in earlier, the Terminal's included, are older and never win; one the client swept from every folder starts fresh.
+
+### Work and personal plans
+
+A Claude Team or Enterprise seat is a work plan and every other plan is personal, as the client's status names it (`planSide`).
+Each project keeps to one side: a task's work moves by itself only between accounts on the side its project's most recent other task of that provider ran on, read from the task record (`projectSides`).
+A project with no such task takes the side of the pinned account, else the first mate's, else the account picked most recently (`AccountSelector.sideOf`); the first mate's seat moves the same way (`Flagship.sibling`).
+Routing ranks a task's models by the account that side would bind, so the model it picks and the account its spawn binds read the same side.
+When that side has no room, the pick binds no account of that provider, and routing ranks the model by that side's own account, a spent one first (`AccountSelector.crewAccount`): the model reads spent, so the task waits or drops a level as on any spent allowance (`docs/quota.md`, "Keep going on credits"), and never takes the other side's room.
+The switch card may offer an account on the other side, and says so; only the captain's click crosses.
+It also lists work not yet started that is held on its level's allowance because its project's side, last run on the card's account, has no room (`waitingApart`, `AccountSelector.waitsApartOn`), and then names the other side's account.
+The click moves that work across (`AccountSelector.cross`): it binds that account while it serves, else another on the same side, and starts at once; the project then keeps the side its newest task ran on.
+The move is held in memory, like the card that offers it, so after a restart the work waits again and the card offers the move again.
 
 Never let a test or probe start a real Claude sign-in.
 The sign-in leg of `claudeLoginProbe.test.ts` is opt-in with `INFINITARY_CLAUDE_LOGIN_PROBE=1` and stubs the platform opener even then; no test asks a person to authorize a sign-in.
@@ -109,9 +148,9 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     `child_process.spawn` cannot execute one (only `execFile` is asar-aware), and Electron's asar shim answers `fs.existsSync` for it - so the obvious check passes and the spawn fails ENOTDIR.
     `resolveClaudeExecutable` (`src/core/claude/claudeCli.ts`) still maps an in-archive override to the `app.asar.unpacked` copy and returns only a file really on disk, though no client ships in the archive any more; the trees `asarUnpack` names now are koffi's native addons, said out loud instead of leaning on smart-unpack, and `tests/release-contract.test.ts` pins them.
     Any future vendored binary needs the same treatment.
-  - **The machine's default Claude login is the authority on whether it is signed in, not the client probe.**
+  - **The account's own Claude login is the authority on whether it is signed in, not the client probe.**
     Every way a spawned third-party binary can fail looks identical to `loggedIn: false`, and the vault turns that into a red badge, a sign-in card AND the removal of every one of the provider's models from the routing pool (`availableModelsByAccount` gates non-Pi backends on `connected === true`).
-    `ClaudeAuthBackend.status` and the allowance use the same `readClaudeStore` result (`claudeQuota.ts`): the file in `~/.claude` or the bare Keychain item `Claude Code-credentials` (for an account that carries its own folder, that folder's files instead), with its token, advisory expiry and current config identity.
+    `ClaudeAuthBackend.status` and the allowance use the same `readClaudeStore` result (`claudeQuota.ts`): the file in the account's folder or that folder's Keychain item (the bare `Claude Code-credentials` for the Terminal's `~/.claude`), with its token, advisory expiry and current config identity.
     Health reads silently and shares the modification-date cache with allowance; it has no client status poll, proactive renewal, separate evidence, expiry peek or stamp read.
     Only an absent credential is a sign-out; saved access and refresh expiry dates never establish one.
     A file that cannot be read is not absent, but a file that parses and holds no login is, and so is a Keychain item that parses and holds none: Claude Code leaves one behind when its sign-out keeps other entries or a refused renewal blanks its tokens.
@@ -119,7 +158,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     Connect asks the client before it treats a lookup miss as a sign-out, on the store lease it already holds, and reads the store again after the wait.
     The row's Sign in over a store that holds or may hold a login runs the client's login without that question, since Anthropic already refused the login there.
     Live sessions renew their own access tokens, and an unreadable store is degraded, never a sign-out.
-    With no live session, an Anthropic rejection asks the client once through `auth status --json`, then rereads; no changed credential means stale, not a claimed recovery.
+    With no live session, an Anthropic rejection asks the idle client its own usage read once, then rereads; no changed credential means stale, not a claimed recovery.
 - **A crewmate's tools come from one spec (primitives P7, contract v4.12).**
   Every app-owned crewmate tool - `emit_card`, `close_card`, `file_followup`, `note_progress`, `report`, `reply`, `tasks`, `lint_panel`, `place_panel`, `capture_panel`, `open_change`, `check_change`, `read_workflow`, `download_artifact`, `github_read` and `github_write` - is ONE entry (name, description, typebox parameters, run) in `CREWMATE_TOOLS` (`src/core/pi/crewmateTaskTools.ts`; the entry type and the rest of the runtime-neutral spec are `src/core/session/tools.ts`).
   The crewmate preset (`crewmateSessionSpec`) binds the entries to the crewmate's callbacks, and each session generates its own tools from the bound list: Pi's with `piToolsOf` (`src/core/pi/toolSpec.ts`), Claude's tool server with `claudeToolServer` (`src/core/claude/claudeTaskTools.ts`), which turns the same JSON Schema into zod and REFUSES a parameter kind it cannot carry rather than serving a looser schema.
@@ -160,7 +199,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `createClaudeSessionFactory` (`src/core/claude/session.ts`) serves the seat preset's rolling spec (`seatSessionSpec`) behind the seat seam (`docs/architecture.md` §2); the composition root injects it beside Pi's (`src/core/services.ts`), with the machine's default config dir, the host's ticker and the account's quota readings, and the spec's record dir names the app's transcript store under `userData/firstmate/claude/`.
   A Claude account seats the first mate once the captain picks a Claude model, or when Claude is the only subscription that can answer.
   `tests/e2e/claude-seat.spec.ts` (a captain turn answered with a card, a spawn, a mid-turn steer, the picker) and `claude-seat-cutoff.spec.ts` (a 401, a 429 with its reset and a 403 organisation refusal, each on its own card with the words kept; "Try Claude again"; a new sign-in) run it end to end on the SDK's own client against the mock provider (`tests/e2e/claudeSeat.ts`).
-  It stands on the crewmate's core (`claudeQueryCore.ts`: the input queue, the user message, the pump that normalizes and routes each result) and its options are the rolling branch of one pinned function, `claudeSessionOptions`, read off the spec: the default login and nothing ambient (`claudeEnvFor`), `settingSources: []`, the prompt as `[buildFirstmateSystemPrompt(), SYSTEM_PROMPT_DYNAMIC_BOUNDARY, instructions]`, `tools: []` with the live set of 25 always-loaded on the app's server, each declaring the seat's 200,000-character result band (below), and `strictMcpConfig`, `bypassPermissions`, the allow rule `mcp__infinitary` ("A policy that turns bypass off", below), partial messages, `effort: "low"`, `maxTurns: 40` and `CLAUDE_CODE_MAX_OUTPUT_TOKENS=8192` from the seat's request bounds, the binding's model, `resume` or the minted `sessionId`, `--replay-user-messages`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` (`CLAUDE_SESSION_ENV`, above), `CLAUDE_CODE_EMIT_SESSION_STATE_EVENTS=1`, `CLAUDE_CODE_DISABLE_ATTACHMENTS=1` and `MAX_MCP_OUTPUT_TOKENS=100000` (`CLAUDE_SEAT_ENV`, below).
+  It stands on the crewmate's core (`claudeQueryCore.ts`: the input queue, the user message, the pump that normalizes and routes each result) and its options are the rolling branch of one pinned function, `claudeSessionOptions`, read off the spec: the account's own login folder and nothing ambient (`claudeEnvFor`), `settingSources: []`, the prompt as `[buildFirstmateSystemPrompt(), SYSTEM_PROMPT_DYNAMIC_BOUNDARY, instructions]`, `tools: []` with the live set of 25 always-loaded on the app's server, each declaring the seat's 200,000-character result band (below), and `strictMcpConfig`, `bypassPermissions`, the allow rule `mcp__infinitary` ("A policy that turns bypass off", below), partial messages, `effort: "low"`, `maxTurns: 40` and `CLAUDE_CODE_MAX_OUTPUT_TOKENS=8192` from the seat's request bounds, the binding's model, `resume` or the minted `sessionId`, `--replay-user-messages`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` (`CLAUDE_SESSION_ENV`, above), `CLAUDE_CODE_EMIT_SESSION_STATE_EVENTS=1`, `CLAUDE_CODE_DISABLE_ATTACHMENTS=1` and `MAX_MCP_OUTPUT_TOKENS=100000` (`CLAUDE_SEAT_ENV`, below).
   The seat session keeps these rules, held by `claudeFirstmateSession.integration.test.ts`:
   - **A steer rides `priority: "next"`.**
     Pushed while a tool runs, `next` folds the message into the running turn after the tool's result and the exchange ends in one result - Pi's steer.
@@ -305,6 +344,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   If neither receipt is available at settlement, the app sends those rows again rather than risk losing unread guidance.
   Already-read guidance can repeat when both receipts arrive late.
   The supervisor re-parks a steer no turn took in on either backend (`docs/inbox.md`).
+  `claudeSession.integration.test.ts` also holds, under a real supervisor, what an update's save does to a foreground command that never ends: at the save's limit the update is let go and the command goes on; Update now then cuts the turn, which ends the command and keeps the lane row that carries it on after the restart.
   A completed call can report its tokens and client-priced cost through the private local export before the turn ends (`docs/usage.md`, "Claude calls during a turn").
   A turn's unrecorded usage remains in its `result`, and an interrupted turn's `result` lands after `abort()` returns (the interrupt's round trip is all it awaits).
   So every teardown that lets go of a crewmate mid-turn - a close (`closeTask`: an answered card, a confirmed discard, a parent retiring its reviewer), an escalation, the retention purge, the quit - hands the session to a usage-only listener (`CrewSessions.releaseSession`) until `closed()`, and the cut turn lands in `usage_events` once; the task's own subscriber is gone, so the closed task's state and feed are untouched.
@@ -333,7 +373,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `createClaudeSessionFactory` (`src/core/claude/session.ts`) is Claude's `SessionFactory` on the one session contract (`src/core/session/`), and for the question it serves the one-shot shape: the question's session (`questionSessionSpec`), the adapted decision model's session for a Claude-served model (`docs/decision-models.md`).
   A machine with only Claude signed in classifies work on it.
   Since the contract's step 3 it also serves the rolling shape, the seat's (above), and since step 5 the crewmate's coding session on that same rolling shape (above); a one-shot spec that asks for the coding built-ins is refused.
-  It stands on the same core and makes ONE query, its options one pinned function read off the spec (`claudeSessionOptions`): the account's login (the default, or its own folder for a folder-bound account), or the token command, address and gateway headers set up for Claude Code as flag settings ("Access a company set up"), and nothing ambient (`claudeEnvFor`), `settingSources: []` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, the question's instruction as the only system prompt the app supplies (the client adds its identity line and a date reminder), `tools: []` and `strictMcpConfig`, the allow rule `mcp__infinitary`, `maxTurns: 1`, `effort: "low"` from its thinking level, `persistSession: false` (no transcript), partial messages, the bound model.
+  It stands on the same core and makes ONE query, its options one pinned function read off the spec (`claudeSessionOptions`): the account's own login folder, or the token command, address and gateway headers set up for Claude Code as flag settings ("Access a company set up"), and nothing ambient (`claudeEnvFor`), `settingSources: []` and `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, the question's instruction as the only system prompt the app supplies (the client adds its identity line and a date reminder), `tools: []` and `strictMcpConfig`, the allow rule `mcp__infinitary`, `maxTurns: 1`, `effort: "low"` from its thinking level, `persistSession: false` (no transcript), partial messages, the bound model.
   The question preset leaves Claude's output allowance to its client, and a one-shot clears an ambient `CLAUDE_CODE_MAX_OUTPUT_TOKENS` before applying any explicit request bound.
   Claude counts hidden thinking inside output, so Pi's 64-token answer cap can stop Sonnet 5.5 before any text exists even with `thinking: { type: "disabled" }` requested (INF-1451).
   There is no universal off switch: [Anthropic's thinking reference](https://platform.claude.com/docs/en/build-with-claude/thinking#configuring-thinking) says Sonnet 5.5 uses `between_tools` to skip thinking without tools, while Opus 5.5 and Fable 5.2 cannot disable thinking; the installed client's supported modes do not include `between_tools`.
@@ -350,32 +390,43 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 ## Several accounts
 
-Windows (`claudeFoldersOffered`, or `INFINITARY_CLAUDE_FOLDERS=1` for a journey on another system) lets the person add Claude accounts beyond the default login.
-The first Claude account always stays on the default login; each added one is bound to its own config folder.
-Accounts are added in the app's own Settings alone: a computer that runs work for another keeps its one login (`startComputerAccounts` offers no folders), since the home's sign-ins there have no folder to pick.
-It is added the way every provider's account is (`AccountVault.add`) and lives in the same list, quota, routing and moves; `ClaudeFolders.plan` (`claudeFolderAccounts.ts`) holds only what is special about the folder.
-The picker (`ClaudeFolderChoice`) lists the signed-in `.claude-*` folders in the home folder and the one `CLAUDE_CONFIG_DIR` names (`foundClaudeFolders`), or makes a folder and signs in there.
-`refuseFolder` turns away a relative path, a network share, the default folder, a connected one and any folder nested in either, and each sign-in is guarded per folder.
-Adding never changes the default login: its email must read the same after the add.
-A folder the person had is adopted, and removing the account only unbinds it; a folder Infinitary made lives in the account's vault folder and goes with the account.
-Added accounts persist in `claude-folders.json` beside `registry.json`, so an older build that rewrites `registry.json` does not drop them.
+Every Claude account keeps its own folder ("Each Claude account's own folder").
+Windows (`claudeFoldersOffered`, or `INFINITARY_CLAUDE_FOLDERS=1` for a journey on another system) also lets the person choose the folder of each Claude account added after the first: one they already have signed in, or a new one signed in here.
+The first account connects as it does everywhere.
+Folders are chosen in the app's own Settings alone: a computer that runs work offers no choice (`startComputerAccounts`), and its accounts take their own folders ("On a computer that runs work").
+The account is added the way every provider's account is (`AccountVault.add`) and lives in the same list, quota, routing and moves; `ClaudeFolders.plan` (`claudeFolderAccounts.ts`) holds only what is special about a chosen folder.
+The picker (`ClaudeFolderChoice`) lists the signed-in `.claude-*` folders in the home folder and the one `CLAUDE_CONFIG_DIR` names (`foundClaudeFolders`), or makes a folder inside the account's vault folder and signs in there.
+It never lists an account's own `.claude-infinitary-<account>` folder.
+`refuseFolder` turns away a relative path, a network share, the Terminal's folder, a connected account's folder and any folder nested in either, and each sign-in is guarded per folder.
+Adding never changes the Terminal's login: its email must read the same after the add.
+A folder the person had is adopted: its login serves as it is, and removing the account only unbinds it, never signing it out or deleting it.
+A folder Infinitary made inside the account's vault folder goes with the account.
+These accounts persist in `claude-folders.json` beside `registry.json`, so an older build that rewrites `registry.json` does not drop them.
 
-A removed Claude account is the same account when its login returns, since a project's account rule and other saved choices name its id.
+`src/core/claude/claudeFolder.ts` resolves a chosen folder to one canonical form (links resolved, one letter case on Windows), and `folderKey` keys every store lease, so two spellings of a folder share one lease.
+`AccountRef.configDir` carries the resolved folder, and the account binds `{ via: "own-folder", configDir, ownSettings: true }`.
+Sign-in, health, the allowance and model list reads, sessions and their transcripts all use that folder.
+Its token-command or gateway settings are read from the folder's own `settings.json` too (`resolveSettingsIn`, because the SDK's settings resolver takes no folder).
+
+A removed account on a chosen folder, or on the Terminal's login, is the same account when its login returns, since a project's account rule and other saved choices name its id.
 Removal keeps the id, the creation time, whether it is paused, "Crew may use", "Keep going on credits", the "Prefer for crew work" pin and whether it was the first mate's account, in `claude-signed-out.json` (`claudeSignedOut.ts`).
 The login is recognised by its email in any case (`claudeSignInKey`), read just before the sign-out or else as the account was last seen; access set up for Claude Code names nobody and is one login of its own.
 The next add that signs in that login takes the kept id and settings (`AccountVault.revive`), whichever folder holds it, and its new vault folder keeps its own name (`storeId`).
 What was observed about the old sign-in, such as a cut-off or a model hold, is not kept.
 A pin or a first mate account the person picks after the removal stays, and the first mate takes the account back only while its model is still one of Claude's.
 
-Each Claude account carries `crewMayUse`, false for an added account until the person turns on "Crew may use" in its menu (`setCrewMayUse`); the default login keeps the old behavior.
+Where folders can be chosen, each Claude account carries `crewMayUse`, false for an account added on a chosen folder until the person turns on "Crew may use" in its menu (`setCrewMayUse`).
 `accountRouter` and the first mate's flagship choice skip an account whose `crewMayUse` is false; a pick the person makes for the first mate by name still works.
 The switch is the person's alone: it has no action catalog line, so the first mate cannot change it (`ACTION_EXCEPTIONS`).
-A task that moves to another account's folder carries its conversation.
-A crewmate's task on this computer whose Claude account runs out moves once its turn ends, while another Claude account the task may use has allowance for its model (`AccountSelector.hasSpare`, `CrewSessions.leaveSpentAccount`): one the crew may use, or under a project's account rule one it picked (`docs/fleet.md`, "A project's own accounts").
+A project's account rule (`docs/fleet.md`, "A project's own accounts") replaces the switch for that project's tasks, and only the accounts a task may use count toward its project's plan side ("Work and personal plans").
+
+Where folders can be chosen, a crewmate's task on this computer whose Claude account runs out moves once its turn ends, while another Claude account the task may use, on the same plan side, has allowance for its model (`AccountSelector.hasSpare`, `SpentAccountMoves.leave`).
+It never moves itself across plan sides: that takes the captain's click on the switch card ("Moving work between Claude accounts"), which offers only an account a waiting task may use.
 The idle ladder lets its conversation go, binds the task to that account, says so on its feed and delivers what its lane kept; a turn with nothing kept to send again still reports its failure.
 With no such account the task waits where it is (`docs/inbox.md`, "A lane on a withheld account").
-An account whose own folder is signing in cannot be removed until that sign-in ends (`AccountVault.remove`).
-Once any account has its own folder, a resume puts the app's transcript copy into the opening folder's `projects/<encoded working folder>` before it asks whether the client has the conversation (`ClaudeTranscriptLookup.carry`).
+An account whose chosen folder is signing in cannot be removed until that sign-in ends (`AccountVault.remove`).
+
+Once any account has its own folder, a resume also puts the app's transcript copy into the opening folder's `projects/<encoded working folder>` before it asks whether the client has the conversation (`ClaudeTranscriptLookup.carry`).
 There it replaces only a transcript that is a strict prefix of the copy, one left behind when the conversation moved on elsewhere, and leaves any other as it is (`restoreClaudeTranscript`).
 A copy that fails is noted in the session's log, and the session takes the restart under a new id, which a crewmate's task shows on its feed.
 Tests: `accountVault.claudeFolders.test.ts`, `claudeTranscript.restore.test.ts`, `claudeFolder.test.ts`, `signIns.claude.test.ts` and the router tests.

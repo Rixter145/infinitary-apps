@@ -14,10 +14,10 @@ Saved actions without the line still read as before.
 
 ## Before merging
 
-The host draws “After merging, you need to…” at the top of the merge card's body, inside its scroller, so it scrolls away as the captain reads on (design skill `components/cards/ResponseCard.prompt.md`); its lead takes the warning color.
+The host draws “After merging, you need to…” at the end of the merge card's body, inside its scroller, so the captain reads it after the change itself and just above Merge (design skill `components/cards/ResponseCard.prompt.md`); its lead takes the warning color.
 Each action names its imperative, target, consequence of waiting and why only the captain can do it, every one written out; none is folded or truncated.
 The crew's after-merge steps follow in the same strip ("After-merge steps", `docs/task-graph.md`).
-The phone draws the same strip at the top of the card's body (`docs/ios.md`).
+The phone draws the same strip under the card's body (`docs/ios.md`).
 The source task keeps the declaration and offered version before the merge.
 A captain click carries the declaration from the version the captain actually chose, including when a newer revision is not yet shown.
 
@@ -46,6 +46,9 @@ A plan can hold a step only the captain can do, such as a purchase, a new accoun
 A plan card declares such steps in `required_actions`, the same shape a merge card uses, and only the steps the captain alone can give: the plan's author names each one, and the app never judges whose a step is.
 The crewmate's card on an answer task keeps the declaration on the plan as its `requiredActionOffer` and starts nothing (`keepPlanSteps`); a revision of that card replaces the declaration with its own, and one that declares none takes the steps back, so the first mate starts only what the approved card showed.
 The card's strip leads them with "Steps only you can do", on the phone too, since no merge comes first; a card with a merge button, or the risk chart a merge card keeps once its buttons go, leads them with the merge's words (`stepsWaitForMerge`).
+On a plan card that declares parts, the host draws them in the body instead, right after when each part and step starts (`planStepsPanel`), and the Mac's and the phone's strip leave them out for a body that holds them (`planStepsInBody`, `PhoneCard.captainSteps`).
+A desktop view or a phone whose hello does not list the `plan-steps-in-body` change draws its own strip whatever the body holds, so the home sends it the body without that panel, in the card list and in a shown or past card (`legacyCardSnapshot`, `pastCardFor`, `withoutPlanStepsPanel`).
+A plan card that ended on the stack asks for nothing, so its body drops the panel too (`endedView`), while the saved card keeps it.
 
 Whether the captain's choice approved the plan is the first mate's reading (`docs/orchestrator-contract.md`), so its `update_task start_plan` on the plan's key starts them, with the plan's parts, in one write (`docs/task-graph.md`, "An approved plan's chain"), activating the kept declaration as `activateRequiredActions` does a merged one.
 Each step becomes its own `operation` task with its own card, as a merge's required action does; a second call answers the same tasks and files nothing new, and a `sharedId` the first mate's own required action names joins the same task, so a step never goes up twice.

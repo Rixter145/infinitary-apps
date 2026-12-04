@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import type { AccountBinding } from "../accounts/accountBackend";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import { TICK_PERIOD_MS } from "../orchestrator/ticker";
 import type { SessionClock } from "../session/bounds";
@@ -18,12 +17,13 @@ import { ClaudeOneShotSession } from "./claudeOneShotSession";
 import {
   CLAUDE_CONTROL_PROFILE,
   type ClaudeSessionDeps,
+  configDirFor,
   noteTo,
   refuseMissingClient,
 } from "./claudeQueryCore";
 import { ClaudeRollingSession } from "./claudeRollingSession";
 import { acquireSessionLease } from "./claudeStoreLease";
-import { ClaudeTranscriptLookup } from "./claudeTranscript";
+import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
 
 /**
  * Claude's implementation of the one session contract
@@ -33,8 +33,7 @@ import { ClaudeTranscriptLookup } from "./claudeTranscript";
  * built-ins (W1 S6), the crewmate's with the client's own coding set - and
  * the adapted decision model's one-shot question (W1 S10).
  *
- * Every Claude session runs the account's login - the machine's default, or
- * its own folder for a folder-bound account - or the token
+ * Every Claude session runs its account's own login, or the token
  * command an organization or the person set up for Claude Code with its
  * address (`claudeAccess.ts`, as flag settings), and nothing ambient
  * (`claudeEnvFor`), nothing else of the person's own Claude setup
@@ -186,8 +185,6 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
     accountId: string,
     clock: SessionClock,
     env: NodeJS.ProcessEnv,
-    folder: string,
-    bound: AccountBinding | undefined,
   ): Promise<ModelSession> => {
     const store = records(record.dir);
     // The client resumes what it has recorded. An id it has no transcript
@@ -195,18 +192,16 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
     // resume, so the session starts fresh under a new id rather than failing
     // every attach on a stale one; the app's copy of the old one stays.
     const requested = record.resume?.backend === "claude" ? record.resume.sessionId : undefined;
-    const transcripts = new ClaudeTranscriptLookup(folder, spec.cwd);
+    const transcripts = new ClaudeTranscriptLookup(configDirFor(deps, accountId), spec.cwd);
+    let recorded =
+      requested !== undefined &&
+      (await carryTranscript(transcripts, deps.loginFolders?.() ?? [], spec.cwd, requested));
     // With accounts on several folders, the one this session opens in may hold
-    // none of a conversation another began, or only its start: the app's copy
-    // goes there before the client is asked what it has.
-    const severalFolders = bound !== undefined || deps.severalFolders?.() === true;
-    let recorded = false;
-    if (requested !== undefined) {
+    // only the start of a conversation another continued: the app's copy goes
+    // there before the client is asked what it has.
+    if (requested !== undefined && (deps.loginFolders?.().length ?? 0) > 1) {
       try {
-        const transcript = severalFolders
-          ? await transcripts.carry(requested, store.transcriptPath(requested))
-          : await transcripts.find(requested);
-        recorded = transcript !== null;
+        recorded = (await transcripts.carry(requested, store.transcriptPath(requested))) !== null;
       } catch (caught) {
         // i18n-exempt: a line in the session's own log, for a developer.
         noteTo(deps)(`the conversation could not follow this account's folder: ${String(caught)}`);
@@ -225,8 +220,6 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
       {
         accountId,
         env,
-        configDir: folder,
-        ...(bound ? { binding: bound } : {}),
         store,
         stamp: record.stamp,
         clock,
@@ -278,20 +271,14 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
       // old fails its open with the client's sentence, as any attach does.
       await refuseMissingClient(deps, env);
       await assertClaudeWorkSettings(deps.resolveWorkSettings);
-      // An account that carries its own folder runs, leases and records there.
-      const own = deps.boundFolder?.(binding.accountId);
-      const folder = own ?? deps.configDir;
-      const bound: AccountBinding | undefined = own
-        ? { via: "config-dir", configDir: own }
-        : undefined;
       if (spec.shape.turns === "rolling" && clock) {
-        return openRolling(spec, spec.shape.record, binding.accountId, clock, env, folder, bound);
+        return openRolling(spec, spec.shape.record, binding.accountId, clock, env);
       }
       // Held for the session's life: the client refreshes its own login
       // inside the run, and the refresh token behind it is single use.
-      const release = await acquireSessionLease(folder);
+      const release = await acquireSessionLease(configDirFor(deps, binding.accountId));
       const access = await deps.accessSettings?.(binding.accountId).catch(() => undefined);
-      return new ClaudeOneShotSession(spec, binding.accountId, env, deps, release, access, bound);
+      return new ClaudeOneShotSession(spec, binding.accountId, env, deps, release, access);
     },
   };
 }

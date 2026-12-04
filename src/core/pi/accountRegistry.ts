@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { CUT_OFF_CLASSES } from "@shared/authFailure";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { CredentialStamp } from "../accounts/credentialHealth";
-import type { AccountRecord } from "./accountVaultTypes";
+import type { AccountRecord } from "./accountRecord";
 import {
   readClaudeFoldersFile,
   splitAddedClaudeAccounts,
@@ -77,6 +77,7 @@ function withReadableCutOff(account: AccountRecord): AccountRecord {
     typeof cutOff.since === "number" &&
     (cutOff.resetsAt === undefined || typeof cutOff.resetsAt === "number") &&
     (cutOff.leftPercent === undefined || typeof cutOff.leftPercent === "number") &&
+    (cutOff.credits === undefined || cutOff.credits === true) &&
     cutOff.stamp !== null &&
     typeof cutOff.stamp === "object";
   if (!known) return rest;

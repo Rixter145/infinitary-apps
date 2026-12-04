@@ -20,7 +20,7 @@ The sidebar has three groups: Start, Using Infinitary and Reference.
 Every page names a 1200 × 630 JPEG and its alt text in the Open Graph and X metadata.
 The site serves copies of the landing page's localized artwork from `public/share/`, with descriptions in `words/`, so a share client needs only the docs host.
 When the landing page's artwork changes, copy the new images and their matching descriptions together rather than linking to the landing page's fingerprinted assets.
-`public/robots.txt` names the sitemap index and adds no crawler rules; Cloudflare can add its own content-signal block beside that line.
+`public/robots.txt` names the sitemap index and adds no crawler rules; Cloudflare adds its comment-only content-signal block only when a site serves no `robots.txt` of its own (or when managed robots.txt is turned on, which also adds AI-crawler `Disallow` rules).
 
 ### Generated pages
 
@@ -58,6 +58,7 @@ The site's security policy plays media only from the site's own files ("Publishi
 
 `join-your-computer.mp4`, on the iPhone and iPad page, is the pairing video the App Store review notes send reviewers to (`docs/ios.md`, "App Store releases").
 It sets the desktop app, launched through `tests/e2e/launch.ts` with a made-up computer name and one seeded card, beside the phone app in an iOS simulator in dark appearance, on a 1920 by 1080 frame with no words of its own.
+On the desktop, **+ A phone** opens **Get the app** with the App Store code, then **I have the app** opens **Join** with the joining code.
 The phone joins through **Paste its link**, because a simulator has no camera, with the link placed on the simulator's own pasteboard, then answers the card, which leaves the computer too.
 The simulator's own recording keeps true presentation times but not decode times, so the phone's frames are set into the video by their presentation times, never by seeking that recording.
 Retake it with the same made-up names when the Devices panel, the phone's welcome or join screens, or how a card reads on either changes enough to mislead.
@@ -136,6 +137,7 @@ It also opens the home page with the system asking for dark and then for light, 
 `--origin <address>` opens the pages at that address instead of serving `dist/`, and fails on anything the site's security policy blocks.
 
 `.github/workflows/docs-site.yml` runs the build, the check, the site's tests (`pnpm --dir docs-site test`: the publish checks' and the Markdown step's) and a publish rehearsal on each pushed task branch and pull request that touches `docs-site/`, the token and font files it reads, the app icon, the What's new script, the language list, the release-notes ledger or the workflow itself (a catalog message edit starts nothing: the site reads only the catalog's folder names, and a new language adds its words file under `docs-site/`), with the full history the What's new page reads.
+A pushed branch's run, and the publish, fetch only `main`'s history, every release tag (`v*`, stable and alpha) and the commit they check, with plain `git fetch` as the branch check does (`docs/testing.md`, "A pushed branch"), and leave out the repository's other branches; a pull request's run checks out its merge commit with every branch and tag.
 It holds no secret and publishes nothing.
 
 The app's own checks leave the site alone: `docs-site/` is one of `scripts/pr-paths.ts`'s light paths, so a change to the site alone skips the app's build and the critical path, and it is in `main.yml`'s `paths-ignore`, so it starts no desktop release check.
@@ -159,7 +161,7 @@ The built site's `favicon.svg` is the skill's `assets/app-icon.svg`, copied at b
 - Write for someone who has never opened a terminal, in the project's vocabulary (`docs/vocabulary.md` and the design skill's `copy/Vocabulary.prompt.md`), one sentence per line.
 - Check every claim against the app and the project page that owns the subject.
 - Link to the [public downloads page](https://getinfinitary.com/downloads/) for stable desktop releases, not directly to versioned files or to the private alpha page.
-- Offer private TestFlight for Infinitary on iPhone and iPad only by email to `help@getinfinitary.com`, and keep Discord for support, not installation.
+- Link to the App Store listing for Infinitary on iPhone and iPad (`APP_STORE_PAGE` in `src/shared/sitePages.ts`), offer TestFlight's early versions only by email to `help@getinfinitary.com`, and keep Discord for support, not installation.
 - Link to [infinitary-apps](https://github.com/infinitary-labs/infinitary-apps) when referring to the source; it is the development and release repository.
 - Make no promise the privacy policy and terms do not make.
 - The site loads nothing from another host: no analytics, no web fonts from a service, no embeds.

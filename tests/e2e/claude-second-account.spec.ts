@@ -28,6 +28,8 @@ test("a signed-in Claude folder is added as a second account with its own email"
     },
   ]);
   const app = await launchSignedInClaude(FIRST, {
+    // The first account runs on the Terminal's login, which adding a folder never changes.
+    claudeLogin: "terminal",
     userDataDir,
     homeDir,
     // Windows reads the home folder from USERPROFILE, where the folder search must stay in scratch.

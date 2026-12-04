@@ -1,4 +1,5 @@
 import { ACCOUNT_LABEL_MAX, type AccountView, standingCutOff } from "@shared/accounts";
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { isCustomApiProvider } from "@shared/customApi";
 import { hereAs } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
@@ -404,6 +405,7 @@ export function AccountRow({
   onSetCrew,
   onDisconnect,
   onSignIn,
+  onSignInAnother,
   onRetry,
   onShowModels,
   onResetSlots,
@@ -435,6 +437,12 @@ export function AccountRow({
   onDisconnect: () => void;
   onSignIn: () => void;
   /**
+   * Signs in with another account of the provider's, skipping the sign-in
+   * its program already holds (Antigravity's "Sign in with another Google
+   * account"); absent where the row offers none.
+   */
+  onSignInAnother?: () => void;
+  /**
    * Reads this account's allowance again, asking macOS when it must. Absent
    * for an account on a computer that runs work, which never asks there:
    * the row says why and offers no Retry.
@@ -460,10 +468,28 @@ export function AccountRow({
     if (renaming) setRenameValue(account.label);
   }, [renaming, account.label]);
   const here = useHereAs();
-  const view = rowView(account, quotaRow, Date.now());
+  // On a computer that runs work, its terminal is not the person's: a row
+  // there names that computer's sign-in instead (below).
+  const terminalThere = place !== undefined && account.claudeLogin === "terminal";
+  const { claudeLogin: _terminal, ...withoutLogin } = account;
+  const view = rowView(terminalThere ? withoutLogin : account, quotaRow, Date.now());
   // Its words say "this computer" of the computer the account is on.
   if (view.stateText)
     view.stateText = place === undefined ? here(view.stateText) : hereAs(view.stateText, place);
+  // On a computer that runs work, a Claude row on that computer's terminal
+  // sign-in says so: switching that sign-in switches the row. One in a folder
+  // of its own there, and every row here, says which login it uses
+  // (`claudeLogin`).
+  if (
+    account.providerId === CLAUDE_PROVIDER_ID &&
+    !account.access &&
+    place !== undefined &&
+    account.claudeLogin !== "own-folder"
+  ) {
+    view.sub = [view.sub, m.settingsSubscriptionsClaudeSignIn({ here: place })]
+      .filter(Boolean)
+      .join(" · ");
+  }
   const repeated =
     view.dotLabel === m.settingsSubscriptionsPaused() &&
     view.verdict?.text === m.settingsSubscriptionsPaused()
@@ -491,6 +517,14 @@ export function AccountRow({
       ],
       [
         onUseSavedReset ? savedResetItem(quotaRow, onUseSavedReset) : null,
+        onSignInAnother
+          ? {
+              id: "sign-in-another",
+              label: m.settingsSubscriptionsMenuSignInAnother(),
+              detail: m.settingsSubscriptionsMenuSignInAnotherDetail(),
+              onSelect: onSignInAnother,
+            }
+          : null,
         own.rename,
         ...(hasModels
           ? [
@@ -968,13 +1002,13 @@ export function SubscriptionsTab() {
   }, []);
 
   const signIn = useCallback(
-    (account: AccountView) => {
+    (account: AccountView, options?: { another: true }) => {
       setBusyAccount(account.id);
       setSignInEnded(null);
       cancelled.current = false;
       forgetSignInNotice(account.providerId);
       void window.infinitary.accounts
-        .signIn(account.id)
+        .signIn(account.id, options)
         .then(() => {
           void window.infinitary.app.controlWindow("front").catch(() => {});
         })
@@ -1341,6 +1375,9 @@ export function SubscriptionsTab() {
                     : {})}
                   onDisconnect={() => disconnect(account)}
                   onSignIn={() => signIn(account)}
+                  {...(account.providerId === ANTIGRAVITY_PROVIDER_ID
+                    ? { onSignInAnother: () => signIn(account, { another: true }) }
+                    : {})}
                   onRetry={refreshQuota}
                   onShowModels={() => {
                     setModelsOpen(true);

@@ -161,6 +161,12 @@ export type RouteOptions = {
    * accounts, so another computer's `pool` serves none.
    */
   project?: string | null;
+  /**
+   * The task routed for: a model is ranked by the account that task's
+   * project side would bind (`AccountSelector.sideOf`), the same one its
+   * pick binds.
+   */
+  taskId?: string;
 };
 
 export type PreparedRouteOptions = RouteOptions & { placed: PlacedWorkData };
@@ -206,6 +212,7 @@ export class Router {
         piProviderId: string,
         model: string,
         placed: PlacedWorkData,
+        taskId?: string,
         allowed?: AllowedAccounts,
       ) => string | undefined;
       /** A project's account rule, if it has one (`ProjectAccounts.of`). */
@@ -258,7 +265,7 @@ export class Router {
     shape: WorkShape,
     options: PreparedRouteOptions,
   ): RouteResult {
-    return this.commit(taskId, this.preview(prompt, shape, options));
+    return this.commit(taskId, this.preview(prompt, shape, { ...options, taskId }));
   }
 
   /** Record the preview chosen by atomic placement, never another speculative candidate. */
@@ -350,8 +357,13 @@ export class Router {
     const servable = (model: { provider: string; id: string }) =>
       !allowed ||
       (!pool &&
-        crewAccount?.(servedProviderOf(model.provider), model.id, options.placed, allowed) !==
-          undefined);
+        crewAccount?.(
+          servedProviderOf(model.provider),
+          model.id,
+          options.placed,
+          options.taskId,
+          allowed,
+        ) !== undefined);
     const kept = <T extends { provider: string; id: string }>(models: T[]): T[] =>
       models.filter(
         (model) =>
@@ -371,7 +383,7 @@ export class Router {
           pool.accounts?.get(servedProviderOf(model.provider))
       : crewAccount
         ? (model: CatalogModelView, placed: PlacedWorkData) =>
-            crewAccount(servedProviderOf(model.provider), model.id, placed, allowed)
+            crewAccount(servedProviderOf(model.provider), model.id, placed, options.taskId, allowed)
         : undefined;
     const catalog =
       this.options.placedWork?.catalog(

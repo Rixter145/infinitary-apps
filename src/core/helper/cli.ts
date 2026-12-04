@@ -1,11 +1,12 @@
 import { writeFileSync } from "node:fs";
 import { homedir, hostname, userInfo } from "node:os";
-import { dirname } from "node:path";
+import { basename, dirname } from "node:path";
 import { createInterface } from "node:readline";
 import type { BuildIdentity } from "@shared/buildIdentity";
 import { runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { type WorkOutcome, workOutcomeLine } from "@shared/remoteLogin";
 import type { ResourceMemory } from "@shared/resources";
 import {
@@ -72,6 +73,8 @@ export type CliContext = {
   place: HelperPlace;
   /** The app's own git helper, which every git it starts answers a host's sign-in with. */
   gitAskpass?: string;
+  /** The app's own automatic fseventsd restart program, on a Mac (`placed/fseventsdAutoRestart.ts`). */
+  fseventsdHelper?: string;
   /**
    * Where this build keeps the app's own git (`workspace/bundledGit.ts`),
    * which every git it starts runs, as the app's own does; absent, every
@@ -489,14 +492,21 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
           context.workingIn?.(dataDir);
         }
       }
-      // The run is where a Claude login Firstmate made here is signed out:
-      // the service manager starts it in this user's login session, where
-      // Claude's client keeps the login (docs/helper.md, "Removed").
+      // The run is where the Claude logins Firstmate made here are signed
+      // out: the service manager starts it in this user's login session,
+      // where Claude's client keeps them (docs/helper.md, "Removed").
       const claude = new ClaudeAuthBackend({
         ...(context.keychain ? { keychain: context.keychain } : {}),
         pasteCode: true,
       });
-      const signOutClaude = (record: string) => claude.signOutMadeLogin(record);
+      const signOutClaude = async (accountDir: string) =>
+        (
+          await claude.logout({
+            providerId: CLAUDE_PROVIDER_ID,
+            accountId: basename(accountDir),
+            dir: accountDir,
+          })
+        ).login;
       const inBackground = backgroundOf(context, uid, { dataDir, spelling: folderSpelling });
       const removing = () => cleanUp({ dataDir, background: inBackground, signOutClaude });
       // A removal an earlier run could not finish comes first: its home is gone.
@@ -531,6 +541,7 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
         ...(verifier ? { verifier } : {}),
         background: inBackground ? { context: inBackground, env: context.backgroundEnv } : null,
         ...(context.gitAskpass ? { gitAskpass: context.gitAskpass } : {}),
+        ...(context.fseventsdHelper ? { fseventsdHelper: context.fseventsdHelper } : {}),
         ...(context.keychain ? { keychain: context.keychain } : {}),
         ...(context.standbyLock ? { standbyLock: context.standbyLock } : {}),
         ...(context.probeMedia ? { probeMedia: context.probeMedia } : {}),

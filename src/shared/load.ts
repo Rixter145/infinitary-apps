@@ -29,6 +29,8 @@ export const loadRunSchema = z.object({
    * the line from its own saved join time, so no two computers' clocks are compared.
    */
   ageMs: z.number().int().nonnegative().optional(),
+  /** Time since admission, absent when a running hold has no recorded admission time. */
+  runningMs: z.number().int().nonnegative().optional(),
 });
 export type LoadRun = z.infer<typeof loadRunSchema>;
 export const loadSnapshotSchema = z.object({ runs: z.array(loadRunSchema) });
@@ -38,7 +40,7 @@ export type LoadSnapshot = z.infer<typeof loadSnapshotSchema>;
  * the age moves on every reading, so a change here means the runs moved.
  */
 export function loadRunsKey(runs: readonly LoadRun[]): string {
-  return JSON.stringify(runs.map(({ ageMs: _age, ...run }) => run));
+  return JSON.stringify(runs.map(({ ageMs: _age, runningMs: _running, ...run }) => run));
 }
 /** Unknown retains last-known runs, explicitly stale, rather than implying they ended. */
 export const computerLoadReadingSchema = loadSnapshotSchema.extend({
@@ -56,8 +58,9 @@ export const loadAnswerSchema = loadSnapshotSchema.extend({
 export type LoadAnswer = z.infer<typeof loadAnswerSchema>;
 /**
  * The authenticated home carries only overrides already recorded on its tasks,
- * a Windows computer's saved processor cap and, to another user on the home's
- * own PC, the share its crew may take now.
+ * the tasks whose move off that computer waits (`load-moving.md`), a Windows
+ * computer's saved processor cap and, to another user on the home's own PC, the
+ * share its crew may take now.
  */
 export const loadOrders = {
   [LOAD_ORDER]: {
@@ -65,6 +68,7 @@ export const loadOrders = {
     request: z.tuple([
       z.object({
         overrides: z.array(z.string().min(1)),
+        moving: z.array(z.string().min(1)).optional(),
         cap: crewCapSettingSchema.optional(),
         /** Percent of all processors while the home's person uses the PC; null while they do not. */
         follow: z.object({ share: z.number().positive().max(100).nullable() }).optional(),

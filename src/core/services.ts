@@ -1,14 +1,12 @@
 import { join } from "node:path";
 import { emptyTranscript } from "@shared/crewTranscript";
-import { deviceRunsWork } from "@shared/devices";
 import { settingFrom } from "@shared/envSettings";
-import type { KnownForgeHost } from "@shared/forge";
+import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
-import { BATCHED_PULL_REQUESTS_OFFER } from "@shared/runbooks";
-import { runsForAnotherFirstmate } from "@shared/sshConnection";
+import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
 import type { TaskRunsOn } from "@shared/taskPolicies";
 import {
@@ -18,6 +16,8 @@ import {
   type TaskView,
 } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
+import { startClaudeAccountCards } from "./accounts/claudeAccountCardsHost";
+import { ClaudeAccountCardsThere } from "./accounts/claudeAccountCardsThere";
 import { CredentialHealthService } from "./accounts/credentialHealthService";
 import { buildProviderViews } from "./accounts/providerViews";
 import { AntigravityHome } from "./antigravity/antigravityHome";
@@ -54,8 +54,9 @@ import { startHomeNotifier } from "./homeNotifier";
 import { startHomeProjects } from "./homeProjects";
 import type { HostCapabilities } from "./host";
 import { captureLoginPath } from "./hostEnv";
-import { FIRSTMATE_READER, type IntegrationKeys, SavedOutsideData } from "./integrations";
+import type { IntegrationKeys } from "./integrations";
 import { startHomeIntegrations } from "./integrations/homeIntegrations";
+import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
 import { type JobExit, JobManager, jobExitWake } from "./jobs/jobManager";
 import { startHomeKnowledge } from "./knowledge/homeKnowledge";
 import { CATALOG_REFRESH_EVERY_MS, createAccountStore } from "./models/accountStore";
@@ -63,7 +64,6 @@ import { isObserveEnabled } from "./observe/gate";
 import { ObserveService } from "./observe/observeService";
 import { createCrewmateTranscriptResolver } from "./observe/transcriptSource";
 import { CardDrafts } from "./orchestrator/cardDrafts";
-import { reachedByCaptainKey } from "./orchestrator/computerFacts";
 import type { CrewSupervisor } from "./orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "./orchestrator/firstmateAgent";
 import { Flagship } from "./orchestrator/flagship";
@@ -88,8 +88,10 @@ import { readKeptValidationEvidence } from "./pi/validationEvidence";
 import { AutomaticPlacement } from "./placed/automaticPlacement";
 import { computerChooser } from "./placed/computerChoice";
 import { attachComputerNotices } from "./placed/computerNotices";
+import { startHomeFseventsd } from "./placed/homeFseventsd";
+import { startHomePlacedSessions } from "./placed/homePlacedSessions";
+import { accountKey, parseAccountKey } from "./placed/placedAccounts";
 import type { PlacedBrowsers } from "./placed/placedBrowsers";
-import { PlacedSessions } from "./placed/placedSessions";
 import { shellGroupsOf } from "./placed/shellGroups";
 import { startHomePlugins } from "./plugins/homePlugins";
 import { createMediatedFetch } from "./plugins/mediatedFetch";
@@ -97,7 +99,7 @@ import { PluginRecords } from "./plugins/pluginRecords";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { startProgramQuestions } from "./program/programQuestions";
 import { startHomeCredits } from "./quota/homeCredits";
-import { claudeStoreDirOf, startHomeQuota } from "./quota/homeQuota";
+import { claudeLoginFoldersOf, claudeStoreDirOf, startHomeQuota } from "./quota/homeQuota";
 import { RecordReader } from "./recordReads/recordReader";
 import { DecisionKindClassifier } from "./routing/decisionKindClassifier";
 import { startHomeRouting } from "./routing/homeRouting";
@@ -106,6 +108,7 @@ import { reconcileModelNews } from "./routing/modelNews";
 import { modelReasonOf } from "./routing/modelReason";
 import { PlacedWorkScores } from "./routing/placedWork";
 import { projectAccounts } from "./routing/projectAccounts";
+import { projectSideAnywhere } from "./routing/projectSide";
 import { servedSlots } from "./routing/router";
 import { Runbooks } from "./runbooks/runbooks";
 import type { SecretBroker } from "./secrets/brokers";
@@ -141,10 +144,11 @@ import { WorkPresentation } from "./tasks/workPresentation";
 import { createAppTelemetry } from "./telemetry";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
 import { createInstalledUpdateChecker } from "./update/updateChecker";
+import { sayingLetGo } from "./update/updateWork";
 import { usageReportRoutes } from "./usageReport/usageConnection";
 import { adoptBundledGit } from "./workspace/bundledGit";
-import { ProjectContributions } from "./workspace/projectContributions";
 import { RepoRegistry } from "./workspace/repoRegistry";
+import { readProjectSshHosts, readSshHostNames, sshHostName } from "./workspace/sshHostName";
 import { WorkspaceService } from "./workspace/workspaceService";
 
 /**
@@ -198,7 +202,7 @@ export async function createServices(
   // and the first health read never wait on it.
   void loginPath.then(() => primeClaudeExecutable());
   const claudeBackend = new ClaudeAuthBackend({ keychain: host.keychain });
-  const antigravity = new AntigravityHome();
+  const antigravity = new AntigravityHome({}, { clientVersion: host.app.version });
   // A sign-in or sign-out first holds the Firstmate's seat off the account
   // it rewrites (W1 S9); late-bound because the agent is built below.
   let holdSeat: ((accountId: string) => Promise<() => void>) | undefined;
@@ -221,6 +225,7 @@ export async function createServices(
   });
   await vault.warm();
   await loginPath;
+  const claudeLoginFolders = () => claudeLoginFoldersOf(vault);
   // Checked at the top of this start, before anything could write to it.
   const db = openCheckedDatabase(paths.userData);
   // The one decision ledger (P6): routing, account and whose-turn sort rows,
@@ -238,6 +243,10 @@ export async function createServices(
   // The person's own-server hosts the app knows (GitHub Enterprise), read from the sign-ins below.
   let knownForgeHosts: () => KnownForgeHost[] = () => [];
   const knownHosts = () => knownForgeHosts();
+  // Before any project's address is read: an ssh address through a host alias
+  // of this computer's SSH config lives on the forge the alias names, a known
+  // host included (docs/forge.md, "An SSH host alias").
+  installSshHostName(sshHostName, knownHosts);
   const runbookSource = resolveSelfSourceDir({
     isPackaged: host.app.packaged,
     resourcesPath: host.app.resourcesDir,
@@ -269,13 +278,21 @@ export async function createServices(
     settings,
     appDataDir: paths.userData,
     knownHosts,
+    readSshHosts: readSshHostNames,
     namingRule,
     batchesOffered: () => runbooks.offers().has(BATCHED_PULL_REQUESTS_OFFER),
     accountLabel: (id) => vault.list().find((account) => account.id === id)?.label,
   });
+  // Before the forges below stamp the projects already here.
+  await readProjectSshHosts(repos.list());
   // Before the runbook is kept on below: that start reads the project list,
   // and the registry would keep the answer it read before the runbook went on.
   runbooks.subscribe(() => repos.runbooksChanged());
+  // Every resource refresh asks this, and offers() rescans the runbook folders.
+  let fseventsdWatched = runbooks.offers().has(FSEVENTSD_WATCH_OFFER);
+  runbooks.subscribe(() => {
+    fseventsdWatched = runbooks.offers().has(FSEVENTSD_WATCH_OFFER);
+  });
   // Someone already batching keeps the runbook on after the update that started it off.
   runbooks.keepOffersInUse();
   // The app's own sign-ins and forges where projects live (docs/forge.md).
@@ -450,8 +467,8 @@ export async function createServices(
     actions: (record) => crewActionsOf(record),
     said: (record) => crewSaidOf(record),
     transcript: {
-      of: (record, events, closed) =>
-        crewTranscripts?.of(record, events, closed) ?? emptyTranscript(record.id),
+      of: (record, events, closed, served) =>
+        crewTranscripts?.of(record, events, closed, served) ?? emptyTranscript(record.id),
       result: (record, ref) => crewTranscripts?.result(record, ref) ?? null,
       picture: (record, ref) => crewTranscripts?.picture(record, ref) ?? null,
     },
@@ -586,6 +603,7 @@ export async function createServices(
     quota,
     placedWork,
     ledger,
+    tasks,
     ticker,
   });
   const {
@@ -624,8 +642,8 @@ export async function createServices(
     claude: bounds.factory(
       createClaudeSessionFactory({
         configDir: defaultClaudeConfigDir(),
-        boundFolder: (accountId) => vault.claudeConfigDirOf(accountId),
-        severalFolders: () => vault.hasClaudeFolderAccounts(),
+        configDirOf: (accountId) => claudeStoreDirOf(vault, accountId) ?? defaultClaudeConfigDir(),
+        loginFolders: claudeLoginFolders,
         clock: ticker,
         onRateLimit: (accountId, reading) => recordClaudeRateLimit(accountId, reading),
         onServed: (accountId) => vault.noteAccepted(accountId),
@@ -646,8 +664,8 @@ export async function createServices(
         ...claudeReportingDeps(),
       }),
     ),
-    // Crewmates on the person's installed Antigravity (docs/antigravity-client.md).
-    antigravity: bounds.factory(antigravity.sessions(host.app.version, served)),
+    // Crewmates and the first mate on the person's installed Antigravity (docs/antigravity-client.md).
+    antigravity: bounds.factory(antigravity.sessions(host.app.version, served, paths)),
   };
   // A clean copy `pnpm dev`'s starter started names its commit (docs/alpha.md, "Updates from source").
   const starterDir = host.app.packaged ? undefined : settingFrom(process.env, DEV_STARTER_SETTING);
@@ -658,6 +676,7 @@ export async function createServices(
     settings,
     paths,
     standIns,
+    fseventsdWatched: () => fseventsdWatched,
     tasks,
     emit,
     broadcastEvent,
@@ -682,6 +701,7 @@ export async function createServices(
     remoteLogin,
     signIns: deviceSignIns,
   } = homeDevices;
+  const deviceById = (id: string) => devices.list().find((device) => device.id === id);
   // A phone that left the list drops its Diagnostics install ID
   // (docs/sharing.md, "A phone's events"); an unreadable list drops none.
   const keepPhones = () => {
@@ -702,60 +722,32 @@ export async function createServices(
   let browsersThere: PlacedBrowsers | undefined;
   // The home's personal set, kept on each computer that runs work (docs/personal-resources.md).
   const homePersonalSet = homePersonalSetOver(settings, { now: ticker.now });
-  const placed = new PlacedSessions({
+  const placed = startHomePlacedSessions({
     tasks,
     paths,
-    beforeKept: beforeAct,
-    devices: workDevices,
-    onThisMac: (deviceId) => devices.onThisMac(deviceId),
-    reachedByCaptainKey: (deviceId) =>
-      devices
-        .list()
-        .some(
-          (device) =>
-            device.id === deviceId &&
-            reachedByCaptainKey(device, (address) => devices.ownKeyPlacedIn(address)),
-        ),
+    beforeAct,
+    homeDevices,
     browsers: () => browsersThere,
-    profiles: {
-      pi: sessionFactories.pi.controlProfile,
-      ...(sessionFactories.claude ? { claude: sessionFactories.claude.controlProfile } : {}),
-    },
-    deviceName: (deviceId) => devices.list().find((device) => device.id === deviceId)?.name,
-    computers: () =>
-      devices
-        .list()
-        .filter((device) => deviceRunsWork(device.kind))
-        .map((device) => device.id),
-    devicePlace: (deviceId) => devices.placeOf(deviceId),
-    projectName: (repoId) => repos.get(repoId)?.name,
-    // A placed task's branch and kept work come into its project's own
-    // repository here, or this Mac's local workspace for a task with none.
-    homeRepo: async (repoId) =>
-      repoId ? repos.get(repoId)?.path : await workspace.ensureDefaultRepo(),
-    refreshDefaultBranch: (repoDir) => workspace.dispatchBase(repoDir),
-    // A branch never comes into a missing folder: the refusal names it and
-    // the repair that brings it back (INF-572). Late-bound: the crew is set up below.
+    sessionFactories,
+    repos,
+    workspace,
+    // The crew is not built yet; its repair path is needed only when a branch is refused.
     folderMissing: (repoId, taskId): string =>
       supervisor.inPlaceWork.folderMissing(repoId, "branch-home", tasks.get(taskId)),
-    projectOrigin: (repoId) => repos.get(repoId)?.origin,
-    projects: () => repos.list().map((repo) => repo.id),
-    // A task there is routed among that computer's own sign-ins, with the
-    // models they say they serve, as this Mac's catalog describes them.
-    signIns: (deviceId) => deviceSignIns.signInsOf(deviceId),
-    // A cut-off that computer names on a task's account there holds the
-    // task, as one on this Mac's own holds a task here.
-    saidSignIns: (deviceId) => deviceSignIns.lastSaid(deviceId),
-    refreshSignIns: (deviceId) => deviceSignIns.refresh(deviceId),
-    catalogModels: quotaCatalogModels,
-    runsForAnotherFirstmate: (deviceId) => runsForAnotherFirstmate(sshConnections.state(deviceId)),
-    reachOf,
-    updatingOf: homeDevices.updatingOf,
-    // Late-bound: the board's presentation refresh is set up with the crew below.
-    reachMoved: () => scheduleWorkPresentation(),
-    broadcastEvent: (event) => broadcastEvent(event),
+    quotaCatalogModels,
+    scheduleWorkPresentation: () => scheduleWorkPresentation(),
+    broadcastEvent,
     now: ticker.now,
-    personal: homePersonalSet,
+    homePersonalSet,
+    // A task starting on a computer keeps to its project's plan side, read
+    // from the account each of its other tasks last ran on, here or there.
+    projectSide: projectSideAnywhere(tasks, (task) => {
+      if (!task.deviceId) return task.accountId ? vault.planSideSync(task.accountId) : undefined;
+      const key = placed.accountOf(task.deviceId, task.id);
+      const accountId = key ? parseAccountKey(key)?.accountId : undefined;
+      return deviceSignIns.lastSaid(task.deviceId)?.accounts.find((row) => row.id === accountId)
+        ?.planSide;
+    }),
   });
   /**
    * A crewmate's account to its binding: the account's own Pi runtime, or
@@ -786,6 +778,7 @@ export async function createServices(
     board: () => taskProtocol.board(),
   });
   const sourceComputer = await ownComputerName({ packaged: host.app.packaged, env: process.env });
+  const homeName = (): string => devices.names.own() ?? sourceComputer;
   const sourceLocation = {
     isPackaged: host.app.packaged,
     resourcesPath: host.app.resourcesDir,
@@ -961,7 +954,8 @@ export async function createServices(
   // Files on the captain's other computers, for every crewmate (docs/files.md).
   const files = startHomeFiles({
     paths,
-    homeName: sourceComputer,
+    homeName,
+    homeOwnName: sourceComputer,
     machines: placed,
     onThisMac: (deviceId) => devices.onThisMac(deviceId),
     work: workDevices,
@@ -989,7 +983,7 @@ export async function createServices(
     eligible: (record): boolean => supervisor.placement.automaticFor(record),
     forgeSignIns: () => forgeSignIns.view().signIns,
     knownForgeHosts: () => forgeSignIns.knownHosts(),
-    homeName: () => sourceComputer,
+    homeName,
     chooser: computerChooser(decisions, knowledge.directions),
   });
   // What a closed task left running on this Mac stops at its close, before
@@ -1000,7 +994,7 @@ export async function createServices(
   // them at a named computer (docs/devices.md, "Where the captain is").
   const captainPlaces = new CaptainPlaces({
     devices: () => devices.list(),
-    homeName: sourceComputer,
+    homeName,
     now: ticker.now,
     onPhone: () => emit("inf:window:captain-on-phone", {}),
   });
@@ -1008,6 +1002,7 @@ export async function createServices(
   const feedbackHost = startHomeFeedback({
     host,
     computerName: sourceComputer,
+    chosenName: () => devices.names.own(),
     computers: () => computers,
     vault,
     repos,
@@ -1087,6 +1082,7 @@ export async function createServices(
       projectContributions: () => projectContributions,
       secrets: () => secrets,
       secretBrings: () => secretBrings,
+      fileRules: (repoId) => scheduler.fileRules(repoId),
     },
   });
   runsOnOf = (record) => supervisor.placement.runsOnFact(record);
@@ -1103,8 +1099,8 @@ export async function createServices(
     supervisor,
     tasks,
     emit,
-    ...(sourceComputer ? { homeName: sourceComputer } : {}),
-    computerName: (device) => devices.list().find((one) => one.id === device)?.name,
+    homeName,
+    computerName: (device) => deviceById(device)?.name,
     approvingMac: (id) =>
       workDevices.viewSupports(id, SIGNED_SECRET_REMOVALS) &&
       devices.list().some((device) => device.id === id && device.system === "macos"),
@@ -1177,14 +1173,7 @@ export async function createServices(
     // The scheduler starts below; a move card is only asked for later.
     automationsAbout: (projectId) =>
       scheduler.rules().filter((rule) => rule.projectId === projectId).length,
-  });
-  supervisor.hostOps.setProjectChange({
-    apply: (arg) => {
-      if (ProjectContributions.ownsOffer(arg)) void projectContributions.answer(arg);
-      else void projectChanges.apply(arg);
-    },
-    decline: (arg) => projectChanges.decline(arg),
-    inspect: (repoId) => projectChanges.inspect(repoId),
+    fileRulesOf: (repoId) => scheduler.fileRules(repoId).length,
   });
   // A sign-in where projects live, as the captain meets it (PR 1.2), and
   // the first read of every sign-in, below the UI.
@@ -1273,7 +1262,7 @@ export async function createServices(
   // Persistent cron prompts (R3) wake the first mate through the inbox, late-bound as it is built
   // below; the scheduler follows each delivery's row, and runbooks bring the heartbeat's rule.
   let notifyFirstmate: (wake: TypedWake, origin: "scheduled") => number | null = () => null;
-  const { scheduleStore, eventScreenOffer, scheduler } = startHomeAutomation({
+  const { scheduleStore, eventScreenOffer, scheduler, projectFiles } = startHomeAutomation({
     db,
     decisions,
     supervisor,
@@ -1285,8 +1274,10 @@ export async function createServices(
     integrations,
     integrationInbox,
     runbooks,
+    repos,
+    defaultBranchHead: async (repoDir, fetch) =>
+      (await workspace.dispatchBase(repoDir, "origin", { fetch })).sha,
   });
-  const homeComputerName = await ownComputerName({ packaged: host.app.packaged, env: process.env });
   const decisionUses = { db, tasks, models: decisions, settings, ticker };
   const corrections = startCorrections({
     ...decisionUses,
@@ -1303,7 +1294,7 @@ export async function createServices(
     workDevices,
     computers,
     ownKeyAt: (address) => devices.ownKeyPlacedIn(address),
-    homeComputerName,
+    homeComputerName: homeName,
     host,
     runbooks,
     paths,
@@ -1318,7 +1309,7 @@ export async function createServices(
     auth,
     flagship,
     quota,
-    pressAllowance: () => antigravity.press(),
+    antigravity,
     vault,
     setKeepGoingOnCredits: (...args) => setKeepGoingOnCredits(...args),
     redeemSavedReset: (accountId, options) => {
@@ -1362,12 +1353,24 @@ export async function createServices(
     firstmate.notifyOp(wake, "agent");
   });
   homeDevices.cardAdds.attach((wake) => firstmate.notifyOp(wake, "agent"));
+  const observeFseventsd = startHomeFseventsd({
+    homeName,
+    app: host.app,
+    watched: () => fseventsdWatched,
+    supervisor,
+    settings,
+    standIns,
+    homeDevices,
+  });
   attachComputerNotices(homeDevices, {
     tasks,
+    moves: supervisor.moves,
     here: leftBehind,
     work: workDevices,
     notify: (wake) => notifyFirstmate(wake, "scheduled"),
     inbox,
+    observeDaemon: observeFseventsd,
+    onHomeMac: (id) => homeDevices.pairing.onThisMac(id),
     broadcast: broadcastEvent,
   });
   // The freeze recorder, in alpha builds only (docs/freeze-recorder.md).
@@ -1380,52 +1383,25 @@ export async function createServices(
     notify: (wake) => notifyFirstmate(wake, "scheduled"),
   });
   holdSeat = (accountId) => firstmate.holdSeatFor(accountId);
-  if (!options.paused) scheduler.start(ticker);
-  // Words from outside go once past their days, or now on the captain's delete or Google's removal
-  // (docs/task-retention.md, "Words from outside"); a conversation is rewritten only between turns.
-  const savedOutsideData = new SavedOutsideData({
+  if (!options.paused) {
+    scheduler.start(ticker);
+    projectFiles.start(ticker);
+  }
+  const savedOutsideData = startHomeSavedOutsideData({
     paths,
-    reads: outsideReads,
-    panels: panelOutside,
-    task: (id) => tasks.get(id),
-    tasks: () => tasks.list(),
-    kept: () => integrations.kept(),
-    legacy: () => integrations.legacyCalls(),
-    claudeConfigDir: () => defaultClaudeConfigDir(),
-    claudeOtherConfigDirs: () => [
-      ...new Set(
-        vault
-          .list()
-          .map((account) => vault.claudeConfigDirOf(account.id))
-          .filter((folder): folder is string => folder !== undefined),
-      ),
-    ],
-    firstmateClaudeSessions: () => {
-      const current = settings.getFirstmateClaudeSession();
-      return current ? [current] : [];
-    },
-    conversations: {
-      busy: (reader) =>
-        reader === FIRSTMATE_READER
-          ? firstmate.conversationBusy()
-          : supervisor.sessions.conversationBusy(reader),
-      release: (reader) =>
-        reader === FIRSTMATE_READER
-          ? firstmate.releaseConversation()
-          : supervisor.sessions.releaseConversation(reader),
-      held: (reader) =>
-        reader === FIRSTMATE_READER
-          ? firstmate.conversationHeld()
-          : supervisor.sessions.conversationHeld(reader),
-    },
-    // A crewmate on a computer that runs work: replaced there, by that computer.
-    placed: (record, due, files) => placed.deleteOutside(record, due, files),
-    runs: { rewrite: (scrub) => scheduleStore.rewriteRuns(scrub) },
-    inbox: { rewrite: (scrub) => inbox.rewritePending(scrub) },
-    now: ticker.now,
-    log: (line) => console.warn(`[infinitary] ${line}`),
+    outsideReads,
+    panelOutside,
+    tasks,
+    integrations,
+    claudeLoginFolders,
+    settings,
+    firstmate,
+    supervisor,
+    placed,
+    scheduleStore,
+    inbox,
+    ticker,
   });
-  ticker.register("outside-data", TICK_PERIOD_MS, () => savedOutsideData.sweep());
   if (!options.paused) ticker.start();
   // R2 wakes: a job exit reaches its owner - the agent through the durable
   // inbox, a crewmate as its next turn. Jobs interrupted by the last quit
@@ -1454,6 +1430,40 @@ export async function createServices(
       now: ticker.now,
       broadcastEvent,
     });
+  // The Claude accounts' own cards (docs/claude-client.md): the one sign-in
+  // an account connected before the update is asked for, and the offer to
+  // move work waiting on a spent Claude account to one with allowance.
+  const claudeCards = startClaudeAccountCards({
+    vault,
+    tasks,
+    accounts,
+    cards: supervisor.cards.hostCards,
+    ticker,
+  });
+  // The same cards for each computer that runs work, from what it last said.
+  const claudeCardsThere = new ClaudeAccountCardsThere({
+    computers: () => deviceSignIns.view(),
+    waitingOn: (deviceId, accountId) => {
+      const key = accountKey(deviceId, accountId);
+      return tasks
+        .listActive()
+        .filter(
+          (record) => record.deviceId === deviceId && placed.accountOf(deviceId, record.id) === key,
+        )
+        .map((record) => record.title);
+    },
+    cards: supervisor.cards.hostCards,
+    now: ticker.now,
+  });
+  const syncCardsThere = () => {
+    try {
+      claudeCardsThere.sync();
+    } catch (error) {
+      console.warn("[claude-cards] could not sync a computer's:", error);
+    }
+  };
+  ticker.register("claude-account-cards-there", TICK_PERIOD_MS, syncCardsThere);
+  const syncClaudeCards = claudeCards.sync;
   // A cut-off recorded or cleared is heard now, not at the next tick: a
   // held lane goes on the moment its account serves again, and so does a
   // paused seat.
@@ -1461,6 +1471,7 @@ export async function createServices(
     scheduleWorkPresentation();
     supervisor.reconcileCutOffs();
     firstmate.onCutOffChanged();
+    syncClaudeCards();
   });
   // A changed login (the machine's Claude login switched, say): what the old
   // login was refused or read is not this account's any more, so its saved
@@ -1479,6 +1490,7 @@ export async function createServices(
     supervisor.reconcileCutOffs();
     deviceSetup.signInsChanged(deviceId);
     supervisor.placement.deviceSignInsChanged(deviceId);
+    syncCardsThere();
   });
   firstmate.pokeInbox();
   // Models a read brought in or took away, seeded and said once each (modelNews.ts).
@@ -1513,6 +1525,7 @@ export async function createServices(
     if (snapshot) homeQuota.syncNeedsReauthCards(snapshot, supervisor.cards);
     creditsCards.readHere(snapshot);
     autoSavedResets.read();
+    syncClaudeCards();
     firstmate.onQuotaRefreshed();
     // A refresh may clear a quota-reset gate (R1).
     void supervisor.watch.sweepGates(ticker.now());
@@ -1613,11 +1626,14 @@ export async function createServices(
     ...(host.endForInstaller ? { endForInstaller: host.endForInstaller } : {}),
     // This computer's crew saves its running work before an update
     // replaces the copy (docs/alpha.md, "Saving work before an update").
-    work: {
-      save: (options) => supervisor.updates.saveForUpdate(options),
-      release: () => supervisor.updates.releaseUpdate(),
-      resuming: () => supervisor.updates.resumingAfterUpdate(),
-    },
+    work: sayingLetGo(
+      {
+        save: (options) => supervisor.updates.saveForUpdate(options),
+        release: () => supervisor.updates.releaseUpdate(),
+        resuming: () => supervisor.updates.resumingAfterUpdate(),
+      },
+      (fact) => broadcastEvent({ type: "firstmate_note", ...saidLine(fact) }),
+    ),
   });
   return {
     paths,
@@ -1630,6 +1646,7 @@ export async function createServices(
     auth,
     vault,
     setKeepGoingOnCredits: (...args) => setKeepGoingOnCredits(...args),
+    claudeSignInEnded: claudeCards.signInEnded,
     redeemSavedReset: (accountId, options) => {
       if (!savedResets) throw new Error("Infinitary is still starting.");
       return savedResets.use(accountId, options);
@@ -1641,6 +1658,7 @@ export async function createServices(
     codexSignedIn: (accountId) => vault.codexSignedIn(accountId),
     flagship,
     scheduler,
+    projectFiles,
     ticker,
     step,
     jobs,
@@ -1708,6 +1726,7 @@ export async function createServices(
     secretBrings,
     savedOutsideData,
     devices,
+    ownComputerName: sourceComputer,
     settledBeforeAct,
     computers,
     inviteDevice: homeDevices.inviteDevice,
@@ -1732,7 +1751,7 @@ export async function createServices(
     crewCaps,
     automaticPlacement,
     placed,
-    keptRunning: keptRunningAt(placed.keptJobs, workDevices, devices, () => sourceComputer),
+    keptRunning: keptRunningAt(placed.keptJobs, workDevices, devices, homeName),
     leftovers: leftoverPrograms,
     deviceSignIns,
     forgeChanges: forges.changes,
