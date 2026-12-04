@@ -1,5 +1,5 @@
 ---
-source: 883dac6ab83d9feb
+source: 99b224f008c8b858
 title: Proyectos
 description: Cómo agregar un proyecto a Infinitary, reunir varios repositorios en uno, darle etiquetas, centrar la ventana en uno, elegir cómo se fusionan sus cambios y quitarlo.
 ---

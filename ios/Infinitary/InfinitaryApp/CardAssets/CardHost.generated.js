@@ -105343,29 +105343,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsProjectsAccountsDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `إن لم تختر أي حساب، تستخدم المهام كل حساب يجوز للطاقم استخدامه. اختر حسابات فلا تبدأ المهام إلا عليها. وتعمل المهام عندئذٍ على هذا الحاسوب.`;
+        return `إن لم تختر أي حساب، تستخدم المهام كل حساب يجوز للطاقم استخدامه. اختر حسابات فلا تبدأ المهام إلا عليها. ولا يعمل كل حساب إلا على الحاسوب الذي سُجّل دخوله فيه.`;
       case "de":
-        return `Ist keines ausgewählt, nutzen Aufgaben jedes Konto, das die Crew nutzen darf. Wählst du Konten aus, starten Aufgaben nur auf diesen. Aufgaben laufen dann auf diesem Computer.`;
+        return `Ist keines ausgewählt, nutzen Aufgaben jedes Konto, das die Crew nutzen darf. Wählst du Konten aus, starten Aufgaben nur auf diesen. Jedes läuft nur auf dem Computer, auf dem es angemeldet ist.`;
       case "es":
-        return `Si no eliges ninguna, las tareas usan todas las cuentas que la tripulación puede usar. Elige cuentas y las tareas empezarán solo en ellas. Entonces las tareas se ejecutan en este ordenador.`;
+        return `Si no eliges ninguna, las tareas usan todas las cuentas que la tripulación puede usar. Elige cuentas y las tareas empezarán solo en ellas. Cada una funciona solo en el ordenador donde tiene la sesión iniciada.`;
       case "fr":
-        return `Sans choix, les tâches utilisent tous les comptes que l’équipage peut utiliser. Choisissez des comptes et les tâches ne démarrent que sur ceux-là. Les tâches s’exécutent alors sur cet ordinateur.`;
+        return `Sans choix, les tâches utilisent tous les comptes que l’équipage peut utiliser. Choisissez des comptes et les tâches ne démarrent que sur ceux-là. Chacun ne sert que sur l’ordinateur où il est connecté.`;
       case "ja":
-        return `何も選ばなければ、タスクは乗組員が使えるすべてのアカウントを使います。アカウントを選ぶと、タスクはそのアカウントでのみ始まります。その場合、タスクはこのコンピューターで実行されます。`;
+        return `何も選ばなければ、タスクは乗組員が使えるすべてのアカウントを使います。アカウントを選ぶと、タスクはそのアカウントでのみ始まります。各アカウントは、サインインしているコンピューターでのみ使われます。`;
       case "ko":
-        return `아무것도 고르지 않으면 작업은 선원이 사용할 수 있는 모든 계정을 써요. 계정을 고르면 작업은 그 계정에서만 시작해요. 그러면 작업은 이 컴퓨터에서 실행돼요.`;
+        return `아무것도 고르지 않으면 작업은 선원이 사용할 수 있는 모든 계정을 써요. 계정을 고르면 작업은 그 계정에서만 시작해요. 각 계정은 로그인된 컴퓨터에서만 작업해요.`;
       case "pt-BR":
-        return `Sem nenhuma escolhida, as tarefas usam todas as contas que a tripulação pode usar. Escolha contas e as tarefas começam somente nelas. As tarefas então rodam neste computador.`;
+        return `Sem nenhuma escolhida, as tarefas usam todas as contas que a tripulação pode usar. Escolha contas e as tarefas começam somente nelas. Cada uma funciona somente no computador em que está conectada.`;
       case "zh-Hans":
-        return `如果一个都不选，任务会使用船员可使用的所有账户。选定账户后，任务只在这些账户上开始。此时任务在这台电脑上运行。`;
+        return `如果一个都不选，任务会使用船员可使用的所有账户。选定账户后，任务只在这些账户上开始。每个账户只在其登录所在的电脑上运行任务。`;
       case "zh-Hant":
-        return `如果一個都不選，任務會使用船員可使用的所有帳號。選定帳號後，任務只在這些帳號上開始。此時任務在這台電腦上執行。`;
+        return `如果一個都不選，任務會使用船員可使用的所有帳號。選定帳號後，任務只在這些帳號上開始。每個帳號只在其登入所在的電腦上執行任務。`;
       case "en-XA":
-        return `[Ŵîţĥ ñöñé þîçķéð, ţášķš ûšé éṽéŕý áççöûñţ ţĥé çŕéŵ ɱáý ûšé. Þîçķ áççöûñţš áñð ţášķš šţáŕţ öñļý öñ ţĥöšé. Ţášķš ţĥéñ ŕûñ öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ŵîţĥ ñöñé þîçķéð, ţášķš ûšé éṽéŕý áççöûñţ ţĥé çŕéŵ ɱáý ûšé. Þîçķ áççöûñţš áñð ţášķš šţáŕţ öñļý öñ ţĥöšé. Éáçĥ ŕûñš öñļý öñ ţĥé çöɱþûţéŕ ŵĥéŕé îţ îš šîĝñéð îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮With none picked, tasks use every account the crew may use. Pick accounts and tasks start only on those. Tasks then run on this computer.‬`;
+        return `‮With none picked, tasks use every account the crew may use. Pick accounts and tasks start only on those. Each runs only on the computer where it is signed in.‬`;
     }
-    return `With none picked, tasks use every account the crew may use. Pick accounts and tasks start only on those. Tasks then run on this computer.`;
+    return `With none picked, tasks use every account the crew may use. Pick accounts and tasks start only on those. Each runs only on the computer where it is signed in.`;
   }
   function settingsProjectsAccountsEveryCrew() {
     switch (currentLanguage()) {
@@ -105399,29 +105399,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const project = input2.project;
     switch (currentLanguage()) {
       case "ar":
-        return `لا يسمح ${project} بالعمل عليه إلا للحسابات المختارة له، وهي ليست على ${computer}.`;
+        return `لا يسمح ${project} بالعمل عليه إلا للحسابات المختارة له، ولا يمكن لأي منها على ${computer} تشغيل نموذج هذه المهمة.`;
       case "de":
-        return `An ${project} dürfen nur die dafür ausgewählten Konten arbeiten, und die sind nicht auf ${computer}.`;
+        return `An ${project} dürfen nur die dafür ausgewählten Konten arbeiten, und keines auf ${computer} kann das Modell dieser Aufgabe ausführen.`;
       case "es":
-        return `En ${project} solo pueden trabajar las cuentas elegidas para él, y no están en ${computer}.`;
+        return `En ${project} solo pueden trabajar las cuentas elegidas para él, y ninguna en ${computer} puede ejecutar el modelo de esta tarea.`;
       case "fr":
-        return `Seuls les comptes choisis pour ${project} peuvent y travailler, et ils ne sont pas sur ${computer}.`;
+        return `Seuls les comptes choisis pour ${project} peuvent y travailler, et aucun sur ${computer} ne peut exécuter le modèle de cette tâche.`;
       case "ja":
-        return `${project} で作業できるのは選んだアカウントだけで、それらは ${computer} にありません。`;
+        return `${project} で作業できるのは選んだアカウントだけで、${computer} にはこのタスクのモデルを実行できるものがありません。`;
       case "ko":
-        return `${project}에서는 이 프로젝트에 고른 계정만 작업할 수 있는데, 그 계정은 ${computer}에 없어요.`;
+        return `${project}에서는 이 프로젝트에 고른 계정만 작업할 수 있는데, ${computer}에는 이 작업의 모델을 실행할 수 있는 계정이 없어요.`;
       case "pt-BR":
-        return `Em ${project} só trabalham as contas escolhidas para ele, e elas não estão em ${computer}.`;
+        return `Em ${project} só trabalham as contas escolhidas para ele, e nenhuma em ${computer} consegue executar o modelo desta tarefa.`;
       case "zh-Hans":
-        return `${project} 只允许为它选定的账户在其上工作，而这些账户不在 ${computer} 上。`;
+        return `${project} 只允许为它选定的账户在其上工作，而 ${computer} 上没有能运行此任务所用模型的账户。`;
       case "zh-Hant":
-        return `${project} 只允許為它選定的帳號在其上工作，而這些帳號不在 ${computer} 上。`;
+        return `${project} 只允許為它選定的帳號在其上工作，而 ${computer} 上沒有能執行此任務所用模型的帳號。`;
       case "en-XA":
-        return `[${project} ļéţš öñļý ţĥé áççöûñţš þîçķéð ƒöŕ îţ ŵöŕķ öñ îţ, áñð ţĥéý áŕé ñöţ öñ ${computer}. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${project} ļéţš öñļý ţĥé áççöûñţš þîçķéð ƒöŕ îţ ŵöŕķ öñ îţ, áñð ñöñé öñ ${computer} çáñ ŕûñ ţĥîš ţášķ'š ɱöðéļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${project}‮ lets only the accounts picked for it work on it, and they are not on ‬${computer}‮.‬`;
+        return `${project}‮ lets only the accounts picked for it work on it, and none on ‬${computer}‮ can run this task's model.‬`;
     }
-    return `${project} lets only the accounts picked for it work on it, and they are not on ${computer}.`;
+    return `${project} lets only the accounts picked for it work on it, and none on ${computer} can run this task's model.`;
   }
   function settingsProjectsAccountsNoneLeft() {
     switch (currentLanguage()) {
