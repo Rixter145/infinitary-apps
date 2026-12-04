@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "claude-sign-back-test-integration",
+      "reason": "Internal: the Claude sign-back test moves to the integration cohort beside the other tests that boot the whole core, because booting it runs real git and loads the Claude SDK, whose import writes a process environment variable that the shared unit cohort's leak guard refuses. No app behavior changes."
+    }
+  ]
+}
