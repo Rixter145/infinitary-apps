@@ -255,10 +255,18 @@ jobs:
   # every check above passed, the last job starts release.yml by dispatch,
   # naming this run. The release names itself after this run, waits for it to
   # end and reads its proof (scripts/main-alpha-proof.mjs). A check started
-  # by hand cuts no alpha.
+  # by hand cuts no alpha. It reads each check's own result, never failure():
+  # a Mac job GitHub never placed leaves the verify call `abandoned`, which
+  # neither failure() nor cancelled() reads (docs/testing.md, "A job GitHub
+  # never placed"), and an alpha started from that failed run fails its
+  # proof. !cancelled() keeps the jobs the other kind skips from skipping it.
   alpha:
     needs: [alpha-wait, sort, covered, outside, verify, startup]
-    if: ${{ !cancelled() && !failure() && github.event_name != 'workflow_dispatch' && (needs.sort.outputs.kind == 'full' || needs.sort.outputs.kind == 'covered') }}
+    if: >-
+      ${{ !cancelled() && github.event_name != 'workflow_dispatch'
+      && needs.alpha-wait.result == 'success' && needs.sort.result == 'success'
+      && ((needs.sort.outputs.kind == 'full' && needs.verify.result == 'success' && needs.startup.result == 'success')
+      || (needs.sort.outputs.kind == 'covered' && needs.covered.result == 'success')) }}
     name: ${{ format('{0} · Start the alpha cut', (github.event_name != 'workflow_dispatch' && 'Main push' || 'Manual request')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
