@@ -444,6 +444,10 @@ export class CrewStarts {
           "No signed-in model can take this task now. Check your accounts and their allowance in Settings → Intelligence.",
         );
       }
+      const rule = spec.repoId
+        ? this.core.options.repos.get(spec.repoId)?.allowedAccounts
+        : undefined;
+      if (rule && spec.routed && !spec.routed.choice) throw new Error(RULE_REFUSED);
       // A task on a computer that runs work takes a model only that
       // computer's own subscriptions serve; with none, it does not start,
       // and nothing is made there for it.
@@ -453,10 +457,6 @@ export class CrewStarts {
           `${who} has no subscription of its own that can take this task now. Sign it in to one in Settings → Intelligence.`,
         );
       }
-      const rule = spec.repoId
-        ? this.core.options.repos.get(spec.repoId)?.allowedAccounts
-        : undefined;
-      if (rule && (placed || (spec.routed && !spec.routed.choice))) throw new Error(RULE_REFUSED);
       if (placed) {
         const machines = this.core.options.machines;
         if (!machines?.folders(machine, taskId))
@@ -603,7 +603,10 @@ export class CrewStarts {
               model: routedModel.id,
             })
           : placed
-            ? spec.placementAccount
+            ? rule
+              ? (rule.find((account) => account.id === spec.placementAccount)?.id ??
+                (record ? this.core.moves.accountThere(record, machine, routedModel) : undefined))
+              : spec.placementAccount
             : undefined;
       const accountId =
         selectingAccount instanceof Promise ? await selectingAccount : selectingAccount;
@@ -618,8 +621,9 @@ export class CrewStarts {
           "No eligible account can serve the selected model now. Check your accounts and their allowance in Settings → Intelligence.",
         );
       }
-      // The runtime default is no account the project picked.
-      if (rule && this.core.options.accounts && !accountId) throw new Error(RULE_REFUSED);
+      // The runtime default, here or there, is no account the project picked.
+      if (rule && (placed || this.core.options.accounts) && !accountId)
+        throw new Error(RULE_REFUSED);
       if (accountId) task.accountId = accountId;
       // Care must be stamped before opening the session: its first request
       // already carries the model's chosen effort.
@@ -664,6 +668,15 @@ export class CrewStarts {
         (model) => stopUnaskedPremium(this.core, taskId, model),
       );
       task.session = session;
+      // A computer binds another account of its own when the named one is
+      // unusable there: that conversation takes no words.
+      if (rule && placed) {
+        const bound = this.core.options.machines?.servingAccount(session);
+        if (!rule.some((account) => account.id === bound)) {
+          this.core.moves.refuseOpened(taskId, machine);
+          throw new Error(RULE_REFUSED);
+        }
+      }
       // Done can close the task while its session opens. Check before the
       // dispatch write, with no await between the check and the write.
       this.core.sessions.endIfLetGo(task);

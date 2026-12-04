@@ -493,6 +493,8 @@ export async function world(
   let run: HelperRun | undefined;
   /** The computer refuses to open a conversation, as one with no sign-in for its provider does. */
   let refusing = false;
+  /** The account of its own the computer binds whatever the home names. */
+  let boundInstead: string | undefined;
   let workOrderRefusal: Error | undefined;
   /** The contract the running computer's hello names. */
   let protocolVersion = options.protocolVersion;
@@ -627,7 +629,8 @@ export async function world(
             if (refusing) throw new Error(`This computer has no sign-in for ${PROVIDER} here.`);
             if (binding.backend === "claude" && options.claude) return options.claude.binding;
             // Signed in there, it binds the account of its own the home named.
-            const own = options.signedInTo?.find((account) => account.id === binding.accountId);
+            const named = boundInstead ?? binding.accountId;
+            const own = options.signedInTo?.find((account) => account.id === named);
             return {
               backend: "pi",
               runtime: options.runtime ?? runtime,
@@ -780,6 +783,13 @@ export async function world(
     /** Every binding the home asked the computer to resolve, oldest first. */
     bound,
     ordered,
+    /**
+     * The computer binds this account of its own whatever the home names, as
+     * it does when the named one stopped serving there (`bindHere`).
+     */
+    bindsInstead: (accountId: string) => {
+      boundInstead = accountId;
+    },
     refuseOpens: (on: boolean) => {
       refusing = on;
     },

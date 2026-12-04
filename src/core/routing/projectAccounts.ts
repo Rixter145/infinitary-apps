@@ -11,6 +11,13 @@ export type AllowedAccounts = ReadonlySet<string>;
 export const RULE_REFUSED =
   'No account picked under "Accounts that may work here" for this project can take this task now, and it uses no other account. Check those accounts in Settings → Intelligence, or change the pick on the project\'s settings page.';
 
+/** A project's saved rule as the accounts it allows; undefined when it has none. */
+export function allowedBy(
+  saved: readonly { id: string }[] | undefined,
+): AllowedAccounts | undefined {
+  return saved ? new Set(saved.map((account) => account.id)) : undefined;
+}
+
 export type ProjectAccounts = {
   of(repoId: string | null | undefined): AllowedAccounts | undefined;
   /** The rule over work under this id: a saved task's, or one named with `expect`. */
@@ -30,10 +37,8 @@ export function projectAccounts(options: {
   repoIds: () => readonly string[];
 }): ProjectAccounts {
   const expected = new Map<string, string>();
-  const of = (repoId: string | null | undefined) => {
-    const saved = repoId ? options.saved(repoId) : undefined;
-    return saved ? new Set(saved.map((account) => account.id)) : undefined;
-  };
+  const of = (repoId: string | null | undefined) =>
+    allowedBy(repoId ? options.saved(repoId) : undefined);
   return {
     of,
     ofTask: (taskId) => of(options.repoOfTask(taskId) ?? expected.get(taskId)),

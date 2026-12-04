@@ -20,8 +20,16 @@ import {
   crewmateTempDir,
 } from "../paths";
 import { errorText } from "../personal/errorText";
-import { type ComputerPool, servesOnComputer, servingNow } from "../routing/computerPool";
+import {
+  type ComputerPool,
+  keepsThere,
+  servesOnComputer,
+  servingNow,
+  withinRule,
+} from "../routing/computerPool";
+import { allowedBy } from "../routing/projectAccounts";
 import type { RoutePreview } from "../routing/router";
+import { parseAccountKey } from "../placed/placedAccounts";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
@@ -587,7 +595,7 @@ export class TaskMoves {
     if (!router || !this.mayRouteAgain(taskId)) return true;
     const local = machine === LOCAL_MACHINE_ID;
     // What serves there now, asked after the open, never an earlier report.
-    const pool = local ? undefined : await this.options.machines?.served(machine, true);
+    const pool = local ? undefined : await this.servedThere(taskId, machine, true);
     if (!local && !pool) return true;
     const routed = router.servedChoice(taskId);
     if (!routed || routed.named) return true;
@@ -642,7 +650,7 @@ export class TaskMoves {
     const machine = asking.machine ?? this.host.machineOf(taskId);
     const local = machine === LOCAL_MACHINE_ID;
     // A computer that runs work routes among its own sign-ins.
-    const pool = local ? undefined : await this.options.machines?.served(machine);
+    const pool = local ? undefined : await this.servedThere(taskId, machine);
     if (!local && !pool) return undefined;
     // Read against what serves where it opens: the pool read first, or one
     // read again since.
@@ -785,7 +793,7 @@ export class TaskMoves {
         const commit = (opened: OpenedOn): Promise<RerouteOutcome> =>
           router.inOrder(async () => {
             // What serves there now, asked again after the open.
-            const serving = pool ? await this.options.machines?.served(machine, true) : undefined;
+            const serving = pool ? await this.servedThere(taskId, machine, true) : undefined;
             const preparedNow = await prepare(serving);
             if (stale()) {
               this.failedOpens.delete(taskId);
@@ -925,10 +933,57 @@ export class TaskMoves {
     sayModelWait(this.options.tasks, taskId, key, fact);
   }
 
+  private ruleOf(repoId: string | null | undefined) {
+    return allowedBy(repoId ? this.options.repos.get(repoId)?.allowedAccounts : undefined);
+  }
+
+  /** What serves a task on a computer that runs work: that computer's pool, under its project's rule. */
+  private async servedThere(taskId: string, machine: string, fresh?: boolean) {
+    const rule = this.ruleOf(this.options.tasks.get(taskId)?.repoId);
+    // The rule is applied before the project's plan side, which the task names.
+    const pool = rule
+      ? await this.options.machines?.served(machine, fresh, taskId)
+      : await this.options.machines?.served(machine, fresh);
+    return pool && withinRule(pool, rule);
+  }
+
+  /**
+   * The account a task of a limited project names when its conversation
+   * reopens on a computer that runs work: the one it last ran on there while
+   * the rule keeps it and it is still healthy (`keepsThere`), else another
+   * allowed one that serves the model. Undefined with no rule, and when no
+   * allowed account there can take it.
+   */
+  async accountThere(
+    record: TaskRecord,
+    machine: string,
+    model = this.eligibility.modelOfTask(record),
+  ): Promise<string | undefined> {
+    const rule = this.ruleOf(record.repoId);
+    if (!rule) return undefined;
+    const machines = this.options.machines;
+    const key = machines?.accountOf(machine, record.id);
+    const last = (key ? parseAccountKey(key)?.accountId : undefined) ?? record.accountId;
+    const own = last && rule.has(last) ? last : undefined;
+    if (!model) return own;
+    const failed = this.failedOpens.get(record.id);
+    if (own && !failed?.has(`${offeringKey(model)}@${own}`)) {
+      const signIns = (await machines?.signInsOf(machine).catch(() => null)) ?? null;
+      if (keepsThere(signIns, own, model)) return own;
+    }
+    const pool = await this.servedThere(record.id, machine);
+    if (!pool) return own;
+    const ranked = servingNow(pool, this.host.now(), (key, account) =>
+      Boolean(failed?.has(`${key}@${account}`)),
+    );
+    const other = bindingThere(ranked, model, failed);
+    // Its own account that is only spent there still takes it, as with no rule.
+    return other ?? (own && [...pool.accounts.values()].includes(own) ? own : undefined);
+  }
+
   /**
    * Holds a reopen its project's account rule does not cover, and says why
-   * once: the account it would open on is not one the project picked, or it
-   * opens on another computer, whose accounts a rule never names. Returns
+   * once: the account it would open on is not one the project picked. Returns
    * what it said, or nothing when the open is covered.
    */
   waitForProjectAccounts(
@@ -939,8 +994,7 @@ export class TaskMoves {
     const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
     const rule = repo?.allowedAccounts;
     if (!repo || !rule) return undefined;
-    if (machine === LOCAL_MACHINE_ID && rule.some((account) => account.id === accountId))
-      return undefined;
+    if (rule.some((account) => account.id === accountId)) return undefined;
     this.modelWaits.set(record.id, this.modelsNow(record.id, machine));
     this.waitCauses.set(record.id, "none");
     const fact = saidPart("placeProjectAccountsWait", { project: repo.name });

@@ -7,6 +7,7 @@ import { type ComputerSignIns, type DeviceSignIns, signInPlace } from "@shared/s
 import { type QuotaCatalogModel, quotaEntryForPiProvider } from "../quota/auth";
 import { buildModelsCatalog, effectiveFromProvider } from "../quota/catalog";
 import type { PlanSide } from "./accountPolicy";
+import type { AllowedAccounts } from "./projectAccounts";
 import type { RoutingPool } from "./router";
 
 /**
@@ -15,7 +16,7 @@ import type { RoutingPool } from "./router";
  * a task that runs there is routed among, and the account there that serves
  * each provider. Nothing of this Mac's sign-ins enters it.
  */
-export type ComputerPool = RoutingPool & {
+export type ComputerPool = Omit<RoutingPool, "within"> & {
   /** The account there that serves each provider, by provider id: its pin, else the first. */
   accounts: ReadonlyMap<string, string>;
   /**
@@ -28,7 +29,44 @@ export type ComputerPool = RoutingPool & {
    * that lists it. Absent for a computer too old to list what it serves.
    */
   servedBy?: ReadonlyMap<string, ReadonlySet<string>>;
+  within: (allowed: AllowedAccounts) => ComputerPool;
 };
+
+/** What a project's rule leaves of a computer's pool; the pool itself when there is no rule. */
+export function withinRule<P extends ComputerPool>(
+  pool: P,
+  allowed: AllowedAccounts | undefined,
+): P {
+  return allowed ? { ...pool, ...pool.within(allowed) } : pool;
+}
+
+/**
+ * What a computer said of the allowed accounts alone, so a pool read from it
+ * offers, ranks and binds no other.
+ */
+export function signInsWithin(
+  signIns: ComputerSignIns | null | undefined,
+  allowed: AllowedAccounts,
+): ComputerSignIns | null {
+  if (!signIns) return null;
+  const { served, custom, quota } = signIns;
+  return {
+    ...signIns,
+    accounts: signIns.accounts.filter((account) => allowed.has(account.id)),
+    ...(served ? { served: served.filter((row) => allowed.has(row.accountId)) } : {}),
+    ...(custom ? { custom: custom.filter((view) => allowed.has(view.accountId ?? "")) } : {}),
+    ...(quota
+      ? {
+          quota: {
+            ...quota,
+            providers: quota.providers.filter(
+              (row) => row.accountId === undefined || allowed.has(row.accountId),
+            ),
+          },
+        }
+      : {}),
+  };
+}
 
 /**
  * Whether an account a computer bound serves the model there now: one that
@@ -79,7 +117,11 @@ export function servingNow(
     );
     if (account !== undefined) ranked.set(key, account);
   }
-  return { ...pool, modelAccounts: ranked };
+  return {
+    ...pool,
+    modelAccounts: ranked,
+    within: (allowed) => servingNow(pool.within(allowed), nowMs, passing),
+  };
 }
 
 /**
@@ -390,6 +432,7 @@ export function computerPool(
     unowned: extra
       .filter((model) => !isCustomApiProvider(model.provider))
       .map(({ provider, id }) => ({ provider, id })),
+    within: (allowed) => computerPool(who, signInsWithin(signIns, allowed), models, nowMs),
   };
 }
 
@@ -457,6 +500,11 @@ export function actualComputerPool(
   const pool = computerPool(who, signIns, described, nowMs);
   return {
     ...pool,
+    within: (allowed) => {
+      const narrowed = signInsWithin(signIns, allowed);
+      // Narrowed sign-ins keep their served list, so there is always a pool.
+      return actualComputerPool(who, narrowed, models, nowMs) ?? pool.within(allowed);
+    },
     modelAccounts,
     servedBy,
     available: pool.available.filter((model) => actual.has(`${model.provider}/${model.id}`)),

@@ -910,15 +910,24 @@ export class CrewSessions {
     // A task on a computer that runs work binds that computer's own
     // account again there, the one it last ran on while that one is still
     // healthy (`keepsThere`); no account of this Mac's is chosen for it.
+    // Under a project's rule it names one the rule allows.
+    const limited =
+      machine !== LOCAL_MACHINE_ID &&
+      Boolean(record.repoId && this.core.options.repos.get(record.repoId)?.allowedAccounts);
     const servedThere =
-      !target && machine !== LOCAL_MACHINE_ID
+      !target && !limited && machine !== LOCAL_MACHINE_ID
         ? await this.keptThere(machine, record.id, chosen ?? record.model ?? undefined)
         : undefined;
-    const selecting = target
-      ? { ...(target.accountId ? { accountId: target.accountId } : {}), changed: false }
-      : machine !== LOCAL_MACHINE_ID
-        ? { ...(servedThere ? { accountId: servedThere } : {}), changed: false }
-        : custom
+    const selecting = limited
+      ? this.core.moves
+          .accountThere(record, machine, target?.model)
+          .then((own) => rerouted?.binding ?? own)
+          .then((accountId) => ({ ...(accountId ? { accountId } : {}), changed: false }))
+      : target
+        ? { ...(target.accountId ? { accountId: target.accountId } : {}), changed: false }
+        : machine !== LOCAL_MACHINE_ID
+          ? { ...(servedThere ? { accountId: servedThere } : {}), changed: false }
+          : custom
           ? { accountId: record.accountId ?? undefined, changed: false }
           : (this.core.options.accounts?.reselectForResume(record.id, record.accountId) ?? {
               ...(record.accountId ? { accountId: record.accountId } : {}),
@@ -1062,6 +1071,17 @@ export class CrewSessions {
     };
     let verdict: "committed" | "stale" | "again" | "elsewhere";
     try {
+      // A computer binds another account of its own when the named one is
+      // unusable there: under a project's rule that conversation takes no words.
+      if (limited) {
+        const bound = this.core.options.machines?.servingAccount(session);
+        const rule = this.core.options.repos.get(record.repoId ?? "")?.allowedAccounts;
+        if (rule && !rule.some((account) => account.id === bound)) {
+          this.core.moves.refuseOpened(record.id, machine);
+          const outside = this.core.moves.waitForProjectAccounts(record, machine, bound);
+          if (outside) throw new ModelWaitError(englishOf(outside), outside);
+        }
+      }
       if (
         creation &&
         machine !== LOCAL_MACHINE_ID &&
