@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "gated-panels-return-with-link",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Knowledge and Batches panels appear once the window reconnects",
+      "body": "A window that opened while it could not reach the first mate could leave the Knowledge and Batches panels off its side rail until it was reopened. They now appear when the connection returns.",
+      "noPicture": "The panels look as they always have; the fix is only that they appear after a reconnect.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
