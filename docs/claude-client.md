@@ -91,7 +91,7 @@ Each account's row there names its plan side when the home lists `claude-plan-si
 When only the other side's accounts are signed in there, no Claude model is offered there; a row that names no side, as an older computer's, stays.
 A reopened task keeps the account it ran on there.
 An account there that still uses that computer's Terminal login is asked about once on its own card (`ClaudeAccountCardsThere`, "Sign in to … on … once more"), whose Sign in starts that account's sign-in there, as its row's Sign in does; the card goes once the row reads its own folder.
-When an account there runs out and another account there has room, a switch card names the computer, lists the tasks waiting on it there and moves them to that other account there on the captain's click (`roomThere`, `TaskMoves.switchAccount`); the same side is offered first, and the card says when the move crosses sides.
+When an account there runs out and another account there has room, a switch card names the computer, lists the tasks waiting on it there and moves them to that other account there on the captain's click (`roomThere`, `TaskMoves.switchAccount`); it offers only an account a waiting task may use under its project's account rule, the same side is offered first, and the card says when the move crosses sides.
 
 ### Moving work between Claude accounts
 

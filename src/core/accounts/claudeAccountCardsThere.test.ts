@@ -36,6 +36,8 @@ function world(accounts: AccountView[]) {
     signIns: { providers: [], accounts, quota: null } as ComputerSignIns | null,
     listed: true,
     waiting: new Map<string, string[]>(),
+    /** The account rule over a waiting task's project, by the task's title. */
+    rules: new Map<string, Set<string>>(),
     up: new Map<string, Card>(),
     withdrawn: [] as string[],
   };
@@ -45,7 +47,12 @@ function world(accounts: AccountView[]) {
         ? [{ deviceId: MINI, name: "Mac mini", onThisMac: false, signIns: state.signIns }]
         : [],
     waitingOn: (deviceId, accountId) =>
-      deviceId === MINI ? (state.waiting.get(accountId) ?? []) : [],
+      deviceId === MINI
+        ? (state.waiting.get(accountId) ?? []).map((title) => ({
+            title,
+            allowed: state.rules.get(title),
+          }))
+        : [],
     cards: {
       raiseHostCard: (card) => {
         state.up.set(card.id, card as Card);
@@ -140,6 +147,26 @@ describe("the card offering to move work waiting on a spent Claude account there
     expect(state.up.get(`card-claude-switch-max@${MINI}`)?.body).toContain(
       "different kind of plan",
     );
+  });
+
+  // INO-67: a project's allowed accounts bound every account its work uses, there too.
+  it("offers a limited project's waiting work only an account that project allows", () => {
+    const { state, cards } = world([
+      claude("max", { cutOff: spent }),
+      claude("pro", { pinned: true }),
+      claude("seat"),
+    ]);
+    state.waiting.set("max", ["Fix the login page"]);
+    state.rules.set("Fix the login page", new Set(["max"]));
+    cards.sync();
+    expect(state.up.size).toBe(0);
+    state.rules.set("Fix the login page", new Set(["max", "seat"]));
+    cards.sync();
+    expect(state.up.get(`card-claude-switch-max@${MINI}`)?.actions?.[0]?.effect).toEqual({
+      kind: "host",
+      op: "switch-claude-account",
+      arg: `max@${MINI}:seat@${MINI}`,
+    });
   });
 
   it("offers nothing while the account still has allowance, or nothing there has room", () => {

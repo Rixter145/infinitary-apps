@@ -1454,7 +1454,7 @@ export async function createServices(
         .filter(
           (record) => record.deviceId === deviceId && placed.accountOf(deviceId, record.id) === key,
         )
-        .map((record) => record.title);
+        .map((record) => ({ title: record.title, allowed: projects.ofTask(record.id) }));
     },
     cards: supervisor.cards.hostCards,
     now: ticker.now,
