@@ -20,16 +20,8 @@ import {
   crewmateTempDir,
 } from "../paths";
 import { errorText } from "../personal/errorText";
-import {
-  type ComputerPool,
-  keepsThere,
-  servesOnComputer,
-  servingNow,
-  withinRule,
-} from "../routing/computerPool";
-import { allowedBy } from "../routing/projectAccounts";
+import { type ComputerPool, servesOnComputer, servingNow } from "../routing/computerPool";
 import type { RoutePreview } from "../routing/router";
-import { parseAccountKey } from "../placed/placedAccounts";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
@@ -46,6 +38,7 @@ import type { MoveAsk, MoveTarget, TaskRuntime } from "./crewRuntime";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { modelWaitState, sayModelWait } from "./modelWaitFacts";
+import { ProjectRuleThere } from "./projectRuleThere";
 import { describeStatus } from "./settleService";
 import { SourceConfirmations } from "./sourceConfirmations";
 import type { TaskPlacement } from "./taskPlacement";
@@ -215,6 +208,7 @@ export class TaskMoves {
   private readonly computerMoveOperations = new Set<Promise<void>>();
   private readonly moveFact = Symbol("computer move facts");
   private readonly eligibility: ComputerMoveEligibility;
+  readonly ruled: ProjectRuleThere;
 
   constructor(
     private readonly options: CrewSupervisorOptions,
@@ -230,6 +224,12 @@ export class TaskMoves {
       waitsOnAwaySource: (record) => this.waitsOnAwaySource(record),
       isCrossing: (id) => this.computerMoving.has(id),
       laneHeld: (id) => host.laneHeld(id),
+    });
+    this.ruled = new ProjectRuleThere(options, {
+      now: () => host.now(),
+      modelOfTask: (record) => this.eligibility.modelOfTask(record),
+      failedOpens: (id) => this.failedOpens.get(id),
+      refuseOpened: (id, machine) => this.refuseOpened(id, machine),
     });
     const look = (id: string) => void this.runComputerMove(id).catch(warnMove);
     this.confirmations = new SourceConfirmations(options, host, look, this.eligibility);
@@ -595,7 +595,7 @@ export class TaskMoves {
     if (!router || !this.mayRouteAgain(taskId)) return true;
     const local = machine === LOCAL_MACHINE_ID;
     // What serves there now, asked after the open, never an earlier report.
-    const pool = local ? undefined : await this.servedThere(taskId, machine, true);
+    const pool = local ? undefined : await this.ruled.served(taskId, machine, true);
     if (!local && !pool) return true;
     const routed = router.servedChoice(taskId);
     if (!routed || routed.named) return true;
@@ -650,7 +650,7 @@ export class TaskMoves {
     const machine = asking.machine ?? this.host.machineOf(taskId);
     const local = machine === LOCAL_MACHINE_ID;
     // A computer that runs work routes among its own sign-ins.
-    const pool = local ? undefined : await this.servedThere(taskId, machine);
+    const pool = local ? undefined : await this.ruled.served(taskId, machine);
     if (!local && !pool) return undefined;
     // Read against what serves where it opens: the pool read first, or one
     // read again since.
@@ -793,7 +793,7 @@ export class TaskMoves {
         const commit = (opened: OpenedOn): Promise<RerouteOutcome> =>
           router.inOrder(async () => {
             // What serves there now, asked again after the open.
-            const serving = pool ? await this.servedThere(taskId, machine, true) : undefined;
+            const serving = pool ? await this.ruled.served(taskId, machine, true) : undefined;
             const preparedNow = await prepare(serving);
             if (stale()) {
               this.failedOpens.delete(taskId);
@@ -931,54 +931,6 @@ export class TaskMoves {
       : said("crewmateWaitsForModel", { left: this.host.modelName(from) });
     this.waitWords.set(taskId, fact);
     sayModelWait(this.options.tasks, taskId, key, fact);
-  }
-
-  private ruleOf(repoId: string | null | undefined) {
-    return allowedBy(repoId ? this.options.repos.get(repoId)?.allowedAccounts : undefined);
-  }
-
-  /** What serves a task on a computer that runs work: that computer's pool, under its project's rule. */
-  private async servedThere(taskId: string, machine: string, fresh?: boolean) {
-    const rule = this.ruleOf(this.options.tasks.get(taskId)?.repoId);
-    // The rule is applied before the project's plan side, which the task names.
-    const pool = rule
-      ? await this.options.machines?.served(machine, fresh, taskId)
-      : await this.options.machines?.served(machine, fresh);
-    return pool && withinRule(pool, rule);
-  }
-
-  /**
-   * The account a task of a limited project names when its conversation
-   * reopens on a computer that runs work: the one it last ran on there while
-   * the rule keeps it and it is still healthy (`keepsThere`), else another
-   * allowed one that serves the model. Undefined with no rule, and when no
-   * allowed account there can take it.
-   */
-  async accountThere(
-    record: TaskRecord,
-    machine: string,
-    model = this.eligibility.modelOfTask(record),
-  ): Promise<string | undefined> {
-    const rule = this.ruleOf(record.repoId);
-    if (!rule) return undefined;
-    const machines = this.options.machines;
-    const key = machines?.accountOf(machine, record.id);
-    const last = (key ? parseAccountKey(key)?.accountId : undefined) ?? record.accountId;
-    const own = last && rule.has(last) ? last : undefined;
-    if (!model) return own;
-    const failed = this.failedOpens.get(record.id);
-    if (own && !failed?.has(`${offeringKey(model)}@${own}`)) {
-      const signIns = (await machines?.signInsOf(machine).catch(() => null)) ?? null;
-      if (keepsThere(signIns, own, model)) return own;
-    }
-    const pool = await this.servedThere(record.id, machine);
-    if (!pool) return own;
-    const ranked = servingNow(pool, this.host.now(), (key, account) =>
-      Boolean(failed?.has(`${key}@${account}`)),
-    );
-    const other = bindingThere(ranked, model, failed);
-    // Its own account that is only spent there still takes it, as with no rule.
-    return other ?? (own && [...pool.accounts.values()].includes(own) ? own : undefined);
   }
 
   /**

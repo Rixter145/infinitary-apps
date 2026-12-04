@@ -926,8 +926,8 @@ export class CrewSessions {
         ? await this.keptThere(machine, record.id, chosen ?? record.model ?? undefined)
         : undefined;
     const selecting = limited
-      ? this.core.moves
-          .accountThere(record, machine, target?.model)
+      ? this.core.moves.ruled
+          .account(record, machine, target?.model)
           .then((own) => rerouted?.binding ?? target?.accountId ?? own)
           .then((accountId) => ({ ...(accountId ? { accountId } : {}), changed: false }))
       : target
@@ -935,11 +935,11 @@ export class CrewSessions {
         : machine !== LOCAL_MACHINE_ID
           ? { ...(servedThere ? { accountId: servedThere } : {}), changed: false }
           : custom
-          ? { accountId: record.accountId ?? undefined, changed: false }
-          : (this.core.options.accounts?.reselectForResume(record.id, record.accountId) ?? {
-              ...(record.accountId ? { accountId: record.accountId } : {}),
-              changed: false,
-            });
+            ? { accountId: record.accountId ?? undefined, changed: false }
+            : (this.core.options.accounts?.reselectForResume(record.id, record.accountId) ?? {
+                ...(record.accountId ? { accountId: record.accountId } : {}),
+                changed: false,
+              });
     const attachment: ResumeAccount = selecting instanceof Promise ? await selecting : selecting;
     if (superseded())
       throw new Error("This task's crewmate was let go while its conversation opened.");
@@ -1078,16 +1078,12 @@ export class CrewSessions {
     };
     let verdict: "committed" | "stale" | "again" | "elsewhere";
     try {
-      // A computer binds another account of its own when the named one is
-      // unusable there: under a project's rule that conversation takes no words.
-      if (limited) {
-        const bound = this.core.options.machines?.servingAccount(session);
-        const rule = this.core.options.repos.get(record.repoId ?? "")?.allowedAccounts;
-        if (rule && !rule.some((account) => account.id === bound)) {
-          this.core.moves.refuseOpened(record.id, machine);
-          const outside = this.core.moves.waitForProjectAccounts(record, machine, bound);
-          if (outside) throw new ModelWaitError(englishOf(outside), outside);
-        }
+      const outside = limited
+        ? this.core.moves.ruled.boundOutside(record.repoId, record.id, machine, session)
+        : undefined;
+      if (outside) {
+        const wait = this.core.moves.waitForProjectAccounts(record, machine, outside.account);
+        if (wait) throw new ModelWaitError(englishOf(wait), wait);
       }
       if (
         creation &&
