@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { subscribe, unsubscribe } from "node:diagnostics_channel";
 import { once } from "node:events";
-import { mkdir, stat, statfs, writeFile } from "node:fs/promises";
+import { mkdir, rm, stat, statfs, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { Worker } from "node:worker_threads";
 import { expect, it, vi } from "vitest";
@@ -150,6 +150,21 @@ it("reads a missing folder's disk through the nearest folder above it", async ()
       { device: (await stat(root, { bigint: true })).dev, totalBytes: Number(blocks * bsize) },
     ],
   });
+});
+
+it("answers a fresh reading only for a path that is still there", async () => {
+  // The ask to cut lag reads a missing folder through the one above it; the last check before a
+  // pause must not take that reading for a writer's file that has gone.
+  const root = scratchDir("infinitary-disk-fresh-");
+  const entry = { path: join(root, "output.log"), location: { kind: "app-data" as const } };
+  await writeFile(entry.path, "Saved build output\n");
+  const reader = new DiskVolumeReader();
+  expect(await reader.readFresh(entry)).toMatchObject({
+    device: (await stat(root, { bigint: true })).dev,
+    location: entry.location,
+  });
+  await rm(entry.path);
+  expect(await reader.readFresh(entry)).toBeUndefined();
 });
 
 it("reads disks on their own ten-second clock however often readings are asked for", async () => {
