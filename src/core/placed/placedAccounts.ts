@@ -4,7 +4,6 @@ import { catalogEntry } from "@shared/providers";
 import type { ComputerSignIns, signInPlace } from "@shared/signIns";
 import type { QuotaCatalogModel } from "../quota/auth";
 import type { PlanSide } from "../routing/accountPolicy";
-import type { AllowedAccounts } from "../routing/projectAccounts";
 import {
   actualComputerPool,
   type ComputerPool,
@@ -14,6 +13,7 @@ import {
   keptToSide,
   signInsWithin,
 } from "../routing/computerPool";
+import type { AllowedAccounts } from "../routing/projectAccounts";
 import type { ModelSession } from "../session/session";
 import type { CrewMachines } from "./crewMachines";
 import { PlacedSession } from "./placedSession";
@@ -190,9 +190,7 @@ function routedPool(
   const actual = actualComputerPool(who, signIns, models, now);
   const listed = actual?.modelAccounts;
   const modelAccounts: ReadonlyMap<string, string> | undefined =
-    pool.modelAccounts && listed
-      ? new Map([...pool.modelAccounts, ...listed])
-      : pool.modelAccounts;
+    pool.modelAccounts && listed ? new Map([...pool.modelAccounts, ...listed]) : pool.modelAccounts;
   // An account that lists nothing serves a model only while none lists it.
   const servedBy: ReadonlyMap<string, ReadonlySet<string>> | undefined =
     pool.servedBy && actual ? new Map([...pool.servedBy, ...actual.servedBy]) : pool.servedBy;
