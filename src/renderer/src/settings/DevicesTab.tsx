@@ -1294,7 +1294,6 @@ export function DevicesTabView(
                     <span className="fm-devices-name">{home}</span>
                     <span className="fm-devices-detail">{thisFacts(fromAView, ownNames)}</span>
                   </span>
-                  <CrewCapControl deviceId={null} />
                   {ownNames && (
                     <RowMenu
                       className="fm-devices-more"
@@ -1308,6 +1307,7 @@ export function DevicesTabView(
                       ]}
                     />
                   )}
+                  <CrewCapControl deviceId={null} />
                 </div>
               )}
               <WaysSection {...props} />
