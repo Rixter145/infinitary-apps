@@ -145,7 +145,9 @@ export function createAccountStore(
         },
         settingsDir: ({ accountId }) => {
           const binding = vault.binding(accountId);
-          return binding.via === "own-folder" && binding.ownSettings ? binding.configDir : undefined;
+          return binding.via === "own-folder" && binding.ownSettings
+            ? binding.configDir
+            : undefined;
         },
         ...claudeList,
       }),
