@@ -499,6 +499,11 @@ test("the panel’s Graph link opens the graph, the browser keeps its place whil
     await expect(browser(page)).toHaveAttribute("data-knowledge-scope", "captain");
     await expect(tab(page, "graph")).toHaveAttribute("aria-selected", "true");
     expect(await camera(page)).toEqual(HOME);
+    // Intent: a panel card keeps its own dragged width ("give each panel card a
+    // dragged width of its own"), which Hide does not forget as it does the
+    // place. The inspector stands beside the list only on a wide card.
+    await expect(browser(page)).toHaveAttribute("data-narrow", "");
+    await dragCardTo(page, 800);
     await expect(inspector(page)).toHaveAttribute("data-knowledge-inspector", "");
   } finally {
     await app.close();
