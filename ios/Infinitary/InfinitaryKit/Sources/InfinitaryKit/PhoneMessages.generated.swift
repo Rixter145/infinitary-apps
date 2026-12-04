@@ -992,6 +992,8 @@ public enum PhoneMessages {
     public static func `commandComputersPrevious`() -> String { PhoneWords.format("commandComputersPrevious", []) }
     public static func `commandCrewGroupingToggle`() -> String { PhoneWords.format("commandCrewGroupingToggle", []) }
     public static func `commandCrewGroupingToggleWords`() -> String { PhoneWords.format("commandCrewGroupingToggleWords", []) }
+    public static func `commandDevicesCrewCap`() -> String { PhoneWords.format("commandDevicesCrewCap", []) }
+    public static func `commandDevicesCrewCapWords`() -> String { PhoneWords.format("commandDevicesCrewCapWords", []) }
     public static func `commandDevicesTryAgain`() -> String { PhoneWords.format("commandDevicesTryAgain", []) }
     public static func `commandDevicesTryAgainWords`() -> String { PhoneWords.format("commandDevicesTryAgainWords", []) }
     public static func `commandDevicesUpdateNow`() -> String { PhoneWords.format("commandDevicesUpdateNow", []) }
@@ -1272,6 +1274,10 @@ public enum PhoneMessages {
     public static func `devicesCarryNotRemoved`(`from`: String, `why`: String) -> String { PhoneWords.format("devicesCarryNotRemoved", [`from`, `why`]) }
     public static func `devicesCarryRunsOn`(`from`: String, `to`: String) -> String { PhoneWords.format("devicesCarryRunsOn", [`from`, `to`]) }
     public static func `devicesCarryStayed`(`count`: Int, `from`: String) -> String { PhoneWords.format("devicesCarryStayed", [`count`, `from`]) }
+    public static func `devicesCrewCapNote`() -> String { PhoneWords.format("devicesCrewCapNote", []) }
+    public static func `devicesCrewCapOption`(`percent`: String) -> String { PhoneWords.format("devicesCrewCapOption", [`percent`]) }
+    public static func `devicesCrewCapShare`() -> String { PhoneWords.format("devicesCrewCapShare", []) }
+    public static func `devicesCrewCapSwitch`() -> String { PhoneWords.format("devicesCrewCapSwitch", []) }
     public static func `devicesHomeAccountAsk`() -> String { PhoneWords.format("devicesHomeAccountAsk", []) }
     public static func `devicesHomeAccountMake`() -> String { PhoneWords.format("devicesHomeAccountMake", []) }
     public static func `devicesHomeAddressHead`() -> String { PhoneWords.format("devicesHomeAddressHead", []) }
@@ -6784,6 +6790,8 @@ extension PhoneWords {
         "commandComputersPrevious": [],
         "commandCrewGroupingToggle": [],
         "commandCrewGroupingToggleWords": [],
+        "commandDevicesCrewCap": [],
+        "commandDevicesCrewCapWords": [],
         "commandDevicesTryAgain": [],
         "commandDevicesTryAgainWords": [],
         "commandDevicesUpdateNow": [],
@@ -7064,6 +7072,10 @@ extension PhoneWords {
         "devicesCarryNotRemoved": ["from", "why"],
         "devicesCarryRunsOn": ["from", "to"],
         "devicesCarryStayed": ["count", "from"],
+        "devicesCrewCapNote": [],
+        "devicesCrewCapOption": ["percent"],
+        "devicesCrewCapShare": [],
+        "devicesCrewCapSwitch": [],
         "devicesHomeAccountAsk": [],
         "devicesHomeAccountMake": [],
         "devicesHomeAddressHead": [],

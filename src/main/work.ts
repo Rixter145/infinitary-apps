@@ -24,6 +24,7 @@ import { createSetAsideProcessSpawner } from "./host/setAsideProcess";
 import { createTaskBrowserHost } from "./host/taskBrowser";
 import { createMediaProbe, createTypefaceProbe } from "./mediaProbe";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
+import { choosePresenceReading, presenceOnceReady } from "./presence";
 import { openWindowOnReopen } from "./runReopen";
 import { windowsStdin } from "./windowsStdin";
 import { workContext } from "./workContext";
@@ -220,6 +221,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     watchRunStop(place.dataDir, new Date(), () => stop());
 
   const isolated = !app.isPackaged && Boolean(settingFrom(process.env, "HELPER_DATA_DIR")?.trim());
+  choosePresenceReading(isolated);
   const standbyLock = isolated
     ? undefined
     : nativeStandbyLock({
@@ -291,6 +293,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     // A preview's project font loads in one the same way (./mediaProbe.ts).
     probeTypeface: createTypefaceProbe(),
     resourceMemory: () => readResourceMemory(memoryPressureStandIn(process.env, app.isPackaged)),
+    crewPresence: presenceOnceReady,
     // Each task's own browser runs here, in hidden windows of its own, and
     // its crewmate reaches it through this computer's own task channel
     // (docs/task-browser.md, "On another computer").

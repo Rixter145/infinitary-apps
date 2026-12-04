@@ -75,6 +75,8 @@
   "commandComputersPrevious": "Previous work computers",
   "commandCrewGroupingToggle": "Group crew animation by project or by computer",
   "commandCrewGroupingToggleWords": "crew, animation, orbit, project, computer, group",
+  "commandDevicesCrewCap": "Limit crew work while a PC is in use",
+  "commandDevicesCrewCapWords": "devices, processors, cpu, cap, windows, slow, lag",
   "commandDevicesTryAgain": "Try again to reach your computers",
   "commandDevicesTryAgainWords": "devices, ssh, reconnect, connect, macs",
   "commandDevicesUpdateNow": "Update a let-go computer now",

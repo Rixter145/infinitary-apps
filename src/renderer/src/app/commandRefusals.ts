@@ -540,6 +540,7 @@ const REFUSALS: Readonly<
   // The first mate's devices, from its window or a view of it (docs/devices.md).
   "devices.update-now": (s) => (s.devicesShown ? null : m.refuseDevicesOn({ home: HOME.the })),
   "devices.try-again": (s) => (s.devicesShown ? null : m.refuseDevicesOn({ home: HOME.the })),
+  "devices.crew-cap": (s) => (s.devicesShown ? null : m.refuseDevicesOn({ home: HOME.the })),
 };
 
 /**

@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "windows-crew-processor-limit",
+      "kind": "feature",
+      "area": "devices",
+      "title": "Crew work leaves room while you use a Windows PC",
+      "body": "While you use a Windows PC, your crew's programs on it now stay within half of its processors, so the PC stays responsive. The limit lifts when you lock the PC, its screen turns off or you leave it for 2 minutes. Settings > Devices has the switch and the share on each Windows computer's row. Crew programs there also always run below normal priority.",
+      "picture": {
+        "dark": "windows-crew-processor-limit-dark.webp",
+        "light": "windows-crew-processor-limit-light.webp",
+        "alt": "A Windows PC's row in Settings, Devices, with the switch Limit crew work while this PC is in use turned on and the share set to 50% of processors."
+      },
+      "docsSite": ["settings"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

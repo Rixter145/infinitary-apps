@@ -936,6 +936,8 @@
 "commandComputersPrevious" = "Computadores de trabalho anteriores";
 "commandCrewGroupingToggle" = "Agrupar a animação da tripulação por projeto ou por computador";
 "commandCrewGroupingToggleWords" = "tripulação, animação, órbita, projeto, computador, agrupar";
+"commandDevicesCrewCap" = "Limitar o trabalho da tripulação enquanto um PC está em uso";
+"commandDevicesCrewCapWords" = "dispositivos, processadores, cpu, limite, windows, lento, travando";
 "commandDevicesTryAgain" = "Tentar alcançar seus computadores de novo";
 "commandDevicesTryAgainWords" = "dispositivos, ssh, reconectar, conectar, computadores";
 "commandDevicesUpdateNow" = "Atualizar agora um computador com a atualização deixada";
@@ -1207,6 +1209,10 @@
 "devicesCarriedOn" = "As tarefas de um computador fora de alcance continuam em %1$@, e essa entrada saiu da sua lista.";
 "devicesCarryNotRemoved" = "As tarefas de %1$@ foram movidas, mas ele não pôde sair da sua lista: %2$@";
 "devicesCarryRunsOn" = "Roda em: %2$@, onde as tarefas de %1$@, fora de alcance, continuam agora";
+"devicesCrewCapNote" = "Os programas da tripulação sempre rodam com prioridade abaixo do normal. O limite sai quando este PC está bloqueado, com a tela desligada ou depois de 2 minutos sem tecla nem movimento do mouse.";
+"devicesCrewCapOption" = "%1$@ dos processadores";
+"devicesCrewCapShare" = "Parte dos processadores para o trabalho da tripulação";
+"devicesCrewCapSwitch" = "Limitar o trabalho da tripulação enquanto este PC está em uso";
 "devicesHomeAccountAsk" = "Criar lá uma conta chamada infinitary para o seu imediato?";
 "devicesHomeAccountMake" = "Criar";
 "devicesHomeAddressHead" = "Me configure em outro computador";

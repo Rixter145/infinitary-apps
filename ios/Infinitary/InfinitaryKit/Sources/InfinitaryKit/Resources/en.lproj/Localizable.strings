@@ -936,6 +936,8 @@
 "commandComputersPrevious" = "Previous work computers";
 "commandCrewGroupingToggle" = "Group crew animation by project or by computer";
 "commandCrewGroupingToggleWords" = "crew, animation, orbit, project, computer, group";
+"commandDevicesCrewCap" = "Limit crew work while a PC is in use";
+"commandDevicesCrewCapWords" = "devices, processors, cpu, cap, windows, slow, lag";
 "commandDevicesTryAgain" = "Try again to reach your computers";
 "commandDevicesTryAgainWords" = "devices, ssh, reconnect, connect, macs";
 "commandDevicesUpdateNow" = "Update a let-go computer now";
@@ -1207,6 +1209,10 @@
 "devicesCarriedOn" = "The tasks of a computer out of reach continue on %1$@, and that entry is off your list.";
 "devicesCarryNotRemoved" = "The tasks of %1$@ moved, but it could not come off your list: %2$@";
 "devicesCarryRunsOn" = "Runs on: %2$@, where the tasks of %1$@, out of reach, continue now";
+"devicesCrewCapNote" = "Crew programs always run below normal priority. The limit lifts when this PC is locked, its screen is off, or no key or mouse has moved for 2 minutes.";
+"devicesCrewCapOption" = "%1$@ of processors";
+"devicesCrewCapShare" = "Processor share for crew work";
+"devicesCrewCapSwitch" = "Limit crew work while this PC is in use";
 "devicesHomeAccountAsk" = "Make an account named infinitary there for your first mate?";
 "devicesHomeAccountMake" = "Make it";
 "devicesHomeAddressHead" = "Set me up on another computer";

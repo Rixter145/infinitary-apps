@@ -673,6 +673,7 @@ export async function createServices(
   // The home's devices, each named where they are taken apart below (docs/devices.md).
   const homeDevices = await startHomeDevices({
     host,
+    settings,
     paths,
     standIns,
     fseventsdWatched: () => fseventsdWatched,
@@ -691,6 +692,7 @@ export async function createServices(
     loadLine,
     computerResources,
     computerLoads,
+    crewCaps,
     pairing: devices,
     computerResourceFeed,
     sshConnections,
@@ -1746,6 +1748,7 @@ export async function createServices(
     computerResourceFeed,
     loadLine,
     computerLoads,
+    crewCaps,
     automaticPlacement,
     placed,
     keptRunning: keptRunningAt(placed.keptJobs, workDevices, devices, homeName),

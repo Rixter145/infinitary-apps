@@ -1,6 +1,6 @@
 ---
 title: Settings
-description: What each section of Settings holds, with General and Appearance explained here and a link for the rest.
+description: What each section of Settings holds, with General, Appearance and the processor limit under Devices explained here and a link for the rest.
 ---
 
 Open Settings with ⌘, (Ctrl+, on Linux and Windows), the **Settings** button at the top of the window, or **Open Settings** in command search.
@@ -27,7 +27,7 @@ You can also ask your first mate to change a setting for you, such as "switch to
 | **Automation** | Prompts that run on a schedule or when something happens, and jobs kept running | [Automation](/automation/) |
 | **Integrations** | Your GitHub, GitLab and Bitbucket sign-ins, services you connect such as Google, and what each may do without asking you | [Integrations](/integrations/) |
 | **Secrets** | Values your crew uses but never sees, and the sites you signed in to in a task's browser | [Secrets](/secrets/) |
-| **Devices** | Your other computers and phones, and how they find this computer | [Your other computers](/your-other-computers/), [iPhone and iPad](/iphone-and-ipad/) |
+| **Devices** | Your other computers and phones, how they find this computer, and a Windows PC's processor limit for crew work | [Below](#devices), [Your other computers](/your-other-computers/), [iPhone and iPad](/iphone-and-ipad/) |
 
 On a computer that controls your first mate from elsewhere, Appearance, Keyboard and Panels belong to that computer, and the other sections to the computer where your first mate lives.
 See [Your other computers](/your-other-computers/).
@@ -117,6 +117,16 @@ A sound button sits just before **Settings** at the top of the window, whether t
 Press it to turn the music on or off; the **Ambient music** switch turns with it.
 Rest the pointer on it and it names the music that is playing; rest on the name, or press it, to pick another style from the list below it.
 Command search has **Play or stop ambient music** and **Choose ambient music** too.
+
+## Devices
+
+A Windows PC's row has **Limit crew work while this PC is in use**, which holds your crew's programs there to a share of its processors while you use it: 25, 50 or 75 percent.
+It is on from the start, at 50 percent, and each Windows PC keeps its own.
+Using the PC means a key or mouse move in the last 2 minutes, with the PC unlocked and its screen on.
+Lock it, let its screen turn off or leave it for 2 minutes and the limit lifts; it returns as soon as you press a key or move the mouse.
+Another user on this computer follows your use of it too: while you use it, both users' crews together stay within the share on this computer's row.
+Your crew's programs run below normal priority there whether the limit is on or off.
+Command search has **Limit crew work while a PC is in use**, which takes you to the switch, and you can ask your first mate to set it.
 
 ## Runbooks
 

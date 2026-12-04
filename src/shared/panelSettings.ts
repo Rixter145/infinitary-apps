@@ -176,6 +176,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "device-keep": { unreadable: "names" },
   "device-fix-work": { unreadable: "names" },
   "device-try-again": { unreadable: "names" },
+  "crew-processor-cap": { unreadable: "names" },
   "device-restart": { unreadable: "names" },
   "private-site-remove": { unreadable: "names" },
   "secret-end-read": { unreadable: "names" },

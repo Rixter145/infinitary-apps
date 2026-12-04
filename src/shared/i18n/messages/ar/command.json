@@ -75,6 +75,8 @@
   "commandComputersPrevious": "حواسيب العمل السابقة",
   "commandCrewGroupingToggle": "تجميع رسوم الطاقم المتحركة حسب المشروع أو حسب الحاسوب",
   "commandCrewGroupingToggleWords": "طاقم, رسوم متحركة, مدار, مشروع, حاسوب, تجميع",
+  "commandDevicesCrewCap": "تقييد عمل الطاقم أثناء استخدام حاسوب",
+  "commandDevicesCrewCapWords": "الأجهزة, المعالجات, المعالج, حد, ويندوز, بطء, تأخر",
   "commandDevicesTryAgain": "محاولة الوصول إلى حواسيبك مجددًا",
   "commandDevicesTryAgainWords": "أجهزة, إعادة الاتصال, اتصال, حواسيب",
   "commandDevicesUpdateNow": "تحديث حاسوب تُرك تحديثه الآن",

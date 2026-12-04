@@ -30,6 +30,7 @@ import type { HomeAnnouncement } from "./devices/announce";
 import type { CaptainPlaces } from "./devices/captainPlaces";
 import type { CardAdds } from "./devices/cardAdds";
 import type { Computers } from "./devices/computers";
+import type { CrewCaps } from "./devices/crewCaps";
 import type { DeviceSignIns } from "./devices/deviceSignIns";
 import type { FarBuild } from "./devices/farBuilds";
 import type { NearbyMacs } from "./devices/nearby";
@@ -350,6 +351,7 @@ export type CoreServices = {
   computerResourceFeed: ComputerResourceFeed;
   loadLine: LoadLine;
   computerLoads: ComputerLoads;
+  crewCaps: CrewCaps;
   automaticPlacement: AutomaticPlacement;
   /**
    * Each computer that runs work signing in to its own subscriptions, as

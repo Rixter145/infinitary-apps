@@ -936,6 +936,8 @@
 "commandComputersPrevious" = "حواسيب العمل السابقة";
 "commandCrewGroupingToggle" = "تجميع رسوم الطاقم المتحركة حسب المشروع أو حسب الحاسوب";
 "commandCrewGroupingToggleWords" = "طاقم, رسوم متحركة, مدار, مشروع, حاسوب, تجميع";
+"commandDevicesCrewCap" = "تقييد عمل الطاقم أثناء استخدام حاسوب";
+"commandDevicesCrewCapWords" = "الأجهزة, المعالجات, المعالج, حد, ويندوز, بطء, تأخر";
 "commandDevicesTryAgain" = "محاولة الوصول إلى حواسيبك مجددًا";
 "commandDevicesTryAgainWords" = "أجهزة, إعادة الاتصال, اتصال, حواسيب";
 "commandDevicesUpdateNow" = "تحديث حاسوب تُرك تحديثه الآن";
@@ -1207,6 +1209,10 @@
 "devicesCarriedOn" = "تكمل مهام حاسوب خارج المتناول على %1$@، وخرج ذلك الإدخال من قائمتك.";
 "devicesCarryNotRemoved" = "نُقلت مهام %1$@، لكن تعذّر إخراجه من قائمتك: %2$@";
 "devicesCarryRunsOn" = "يعمل على: %2$@، حيث تكمل الآن مهام %1$@، الذي هو خارج المتناول";
+"devicesCrewCapNote" = "تعمل برامج الطاقم دائمًا بأولوية أقل من العادية. يُرفع الحد عندما يُقفل هذا الحاسوب، أو تنطفئ شاشته، أو لا يُضغط مفتاح ولا تتحرك الفأرة لمدة دقيقتين.";
+"devicesCrewCapOption" = "%1$@ من المعالجات";
+"devicesCrewCapShare" = "حصة عمل الطاقم من المعالجات";
+"devicesCrewCapSwitch" = "تقييد عمل الطاقم أثناء استخدام هذا الحاسوب";
 "devicesHomeAccountAsk" = "أأنشئ هناك حسابًا باسم infinitary لنائب القبطان؟";
 "devicesHomeAccountMake" = "أنشئه";
 "devicesHomeAddressHead" = "أعدّني على حاسوب آخر";

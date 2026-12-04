@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { crewCapSettingSchema } from "./crewCap.ts";
 import { formatNumber } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 
@@ -49,9 +50,17 @@ export type ComputerLoadReading = z.infer<typeof computerLoadReadingSchema>;
 
 export const LOAD_COMMAND = "infinitary-load-axi";
 export const LOAD_ORDER = "inf:computer:load";
+/** A computer's answer to the load order: its runs and, to a followed share, what its crew uses. */
+export const loadAnswerSchema = loadSnapshotSchema.extend({
+  /** Processors its crew's programs use, from a computer that can hold a followed share. */
+  crewUsed: z.number().finite().nonnegative().optional(),
+});
+export type LoadAnswer = z.infer<typeof loadAnswerSchema>;
 /**
  * The authenticated home carries only overrides already recorded on its tasks,
- * and the tasks whose move off that computer waits (`load-moving.md`).
+ * the tasks whose move off that computer waits (`load-moving.md`), a Windows
+ * computer's saved processor cap and, to another user on the home's own PC, the
+ * share its crew may take now.
  */
 export const loadOrders = {
   [LOAD_ORDER]: {
@@ -60,9 +69,12 @@ export const loadOrders = {
       z.object({
         overrides: z.array(z.string().min(1)),
         moving: z.array(z.string().min(1)).optional(),
+        cap: crewCapSettingSchema.optional(),
+        /** Percent of all processors while the home's person uses the PC; null while they do not. */
+        follow: z.object({ share: z.number().positive().max(100).nullable() }).optional(),
       }),
     ]),
-    response: loadSnapshotSchema,
+    response: loadAnswerSchema,
   },
 } as const;
 

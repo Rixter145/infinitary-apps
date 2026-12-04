@@ -145,6 +145,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `allowance.recheck`, Recheck allowance | window, run by the shell page | none: chosen by name (quota, refresh, usage, limit, account and switch find it too) |
 | `devices.update-now`, Update a let-go computer now | window, run by the shell page | none: chosen by name (devices, update, now, let go and computers find it too), only where Devices shows |
 | `devices.try-again`, Try again to reach your computers | window, run by the shell page | none: chosen by name (devices, ssh, reconnect and connect find it too), only where Devices shows |
+| `devices.crew-cap`, Limit crew work while a PC is in use | window, run by the shell page | none: chosen by name (devices, processors, cpu, cap, windows, slow and lag find it too), only where Devices shows |
 | `project-focus.open`, Focus on a project | window, run by the shell page | ⇧⌘P (filter, project and pill find it too) |
 | `project-focus.clear`, Show all projects | window, run by the shell page | none: chosen by name (filter, focus, project and clear find it too) |
 | `size.larger` | window | ⌘+ and ⌘= (and ⌃+, ⌃=) |
@@ -394,6 +395,8 @@ The main process's own commands, the size keys, are never refused by the page.
 - `usage.unit`, Switch Usage units, switches every amount in Usage between tokens and estimated dollars, which the core keeps, and opens Usage the same way.
 - `allowance.recheck`, Recheck allowance, reads which login each account's store names and its allowance again, the way the spent-allowance card's button does, so a switched Claude login is heard at once (`docs/quota.md`, "A changed login").
 - `devices.try-again`, Try again to reach your computers, opens Settings at Devices and tries this Mac's own SSH connection once more to every Mac it stopped trying (`docs/devices.md`, "Through the home's SSH").
+- `devices.crew-cap`, Limit crew work while a PC is in use, opens Settings at Devices with focus on the processor limit's switch of the first Windows computer, selecting that computer when it is not the home, where Space turns it on or off and Tab reaches the share (`docs/heavy-runs.md`, "While you use a Windows PC").
+  With no Windows computer it opens Devices and moves nothing.
 - `project-focus.open`, Focus on a project, opens the top bar's project pill into its row with focus on the checked pill, where the arrows, Home and End move and Enter picks (`docs/project-focus.md`); it refuses in Settings and while there is only one project.
 - `project-focus.clear`, Show all projects, lets the window's project focus go; it refuses while every project is shown.
 - On the iPhone and iPad, ⇧⌘P opens the Filter sheet with focus on the checked row, where the arrows move, Return or Space picks and Escape closes, and Show all projects is a View menu command with no key; holding ⌘ on an iPad lists both, and ⌘I still opens Settings at Your computer (`docs/ios.md`, "The project filter").

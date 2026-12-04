@@ -31,6 +31,7 @@ import { thisDesktop } from "../design/core/desktop";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import { isView, updateThereWords } from "../devices/viewWords";
 import { ControllingTab } from "./ControllingTab";
+import { CrewCapControl } from "./CrewCapControl";
 import { RenameQuestion, THIS_ROW } from "./DeviceRename";
 import { AddressChange, CarryQuestion, DeviceRow, RemoveQuestion } from "./DeviceRow";
 import {
@@ -1293,6 +1294,7 @@ export function DevicesTabView(
                     <span className="fm-devices-name">{home}</span>
                     <span className="fm-devices-detail">{thisFacts(fromAView, ownNames)}</span>
                   </span>
+                  <CrewCapControl deviceId={null} />
                   {ownNames && (
                     <RowMenu
                       className="fm-devices-more"

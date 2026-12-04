@@ -39,6 +39,10 @@
     "one": "{count} Aufgabe ist auf {from} geblieben, außer Reichweite, also bleibt der Eintrag auf deiner Liste.",
     "other": "{count} Aufgaben sind auf {from} geblieben, außer Reichweite, also bleibt der Eintrag auf deiner Liste."
   },
+  "devicesCrewCapNote": "Programme der Crew laufen immer mit niedrigerer als normaler Priorität. Die Grenze entfällt, wenn dieser PC gesperrt ist, sein Bildschirm aus ist oder 2 Minuten lang keine Taste gedrückt und die Maus nicht bewegt wurde.",
+  "devicesCrewCapOption": "{percent} der Prozessoren",
+  "devicesCrewCapShare": "Prozessoranteil für die Arbeit der Crew",
+  "devicesCrewCapSwitch": "Arbeit der Crew begrenzen, während dieser PC benutzt wird",
   "devicesHomeAccountAsk": "Dort ein Konto namens infinitary für deinen ersten Offizier anlegen?",
   "devicesHomeAccountMake": "Anlegen",
   "devicesHomeAddressHead": "Richte mich auf einem anderen Computer ein",

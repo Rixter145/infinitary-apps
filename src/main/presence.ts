@@ -1,5 +1,6 @@
 import { settingFrom } from "@shared/envSettings";
-import { type BrowserWindow, powerMonitor, systemPreferences } from "electron";
+import { app, type BrowserWindow, powerMonitor, systemPreferences } from "electron";
+import type { CrewPresence } from "../core/placed/crewCap";
 import { hostPlatform } from "../core/platform";
 import { PresenceWatch } from "./presenceWatch";
 import { watchWindowsDisplay } from "./windowsDisplay";
@@ -54,6 +55,29 @@ export function presenceWatch(): PresenceWatch {
     );
   }
   return started;
+}
+
+/**
+ * The same reading for the work half of a computer, which starts before
+ * Electron is ready and would be refused the system's power events there:
+ * until then it cannot tell whether anyone is there.
+ */
+export function presenceOnceReady(): CrewPresence {
+  return {
+    presence: () => (app.isReady() ? presenceWatch().presence() : { away: false, watched: false }),
+    idle: () => (app.isReady() ? presenceWatch().idle() : { seconds: 0 }),
+    listen: (listener) => {
+      let stopped = false;
+      let stop: (() => void) | undefined;
+      void app.whenReady().then(() => {
+        if (!stopped) stop = presenceWatch().listen(listener);
+      });
+      return () => {
+        stopped = true;
+        stop?.();
+      };
+    },
+  };
 }
 
 /**

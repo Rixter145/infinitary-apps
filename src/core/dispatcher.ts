@@ -477,6 +477,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // Devices and pairing (docs/devices.md): the link goes back to this
     // Mac's own window only; the catalog keeps making one the captain's.
     "inf:devices:list": () => services.computers.list(),
+    "inf:devices:crew-cap": () => services.crewCaps.rows(),
+    "inf:devices:crew-cap:set": (row) => services.crewCaps.set(row),
     "inf:devices:invite": (request) => services.inviteDevice(request),
     "inf:devices:remove": (deviceId, when) => services.computers.remove(deviceId, when),
     "inf:devices:own-name": () => services.devices.names.ownNames(services.ownComputerName),

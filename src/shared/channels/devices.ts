@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { appFollowReportSchema } from "../appFollow";
+import { crewCapRowSchema, crewCapRowsSchema } from "../crewCap";
 import {
   customApiAddressSchema,
   customApiConnectInputSchema,
@@ -96,6 +97,22 @@ export const deviceChannels = {
     reach: "views",
     request: z.tuple([]),
     response: z.array(deviceViewSchema),
+  },
+  // Each Windows computer's processor limit for crew work while the captain
+  // uses it (docs/heavy-runs.md, "While you use a Windows PC").
+  "inf:devices:crew-cap": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: crewCapRowsSchema,
+  },
+  "inf:devices:crew-cap:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([crewCapRowSchema]),
+    response: crewCapRowsSchema,
   },
   "inf:devices:invite": {
     effect: "change",

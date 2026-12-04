@@ -75,6 +75,8 @@
   "commandComputersPrevious": "이전 작업 컴퓨터",
   "commandCrewGroupingToggle": "선원 애니메이션을 프로젝트별 또는 컴퓨터별로 묶기",
   "commandCrewGroupingToggleWords": "선원, 애니메이션, 궤도, 프로젝트, 컴퓨터, 그룹",
+  "commandDevicesCrewCap": "PC를 사용하는 동안 선원 작업 제한",
+  "commandDevicesCrewCapWords": "기기, 프로세서, cpu, 제한, windows, 느림, 버벅임",
   "commandDevicesTryAgain": "컴퓨터에 다시 연락하기",
   "commandDevicesTryAgainWords": "기기, 다시 연결, 연결, 맥",
   "commandDevicesUpdateNow": "미룬 컴퓨터 지금 업데이트",

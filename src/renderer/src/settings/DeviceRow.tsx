@@ -29,6 +29,7 @@ import { Fragment, useState } from "react";
 import { Button, GroupedPills, Input, RowMenu, type RowMenuItem } from "../design";
 import { sshMustBeOn } from "../devices/NearbyList";
 import { useHereAs } from "../devices/useFirstMatePlace";
+import { CrewCapControl } from "./CrewCapControl";
 import type { CarryAsk, DevicesTabViewProps } from "./devicesState";
 import {
   addingWords,
@@ -357,6 +358,7 @@ export function DeviceRow({
         )}
         {standby && <StandbyLine view={standby} now={now} />}
         {approvesSecretUses(device) && <PhoneApprovals paired={device.id} name={label} />}
+        {works && device.system === "windows" && <CrewCapControl deviceId={device.id} />}
       </div>
       {works && onRestart && offersRestart(device, settling) && (
         <div className="fm-devices-row-acts">

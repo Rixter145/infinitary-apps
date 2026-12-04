@@ -1,6 +1,7 @@
 import { basename } from "node:path";
 import koffi from "koffi";
 import type { ProcessReading } from "./processResources";
+import { type WindowsCrewJob, windowsCrewJob } from "./windowsCrewJob";
 
 /**
  * What Windows lists of its programs, read from the system itself rather
@@ -481,7 +482,7 @@ export function resumeWindowsRun(pid: number, birth: string): "resumed" | "other
  * the app can only put a program in a job once it runs, by which time it
  * may have started one (Git Bash's launcher starts its bash at once).
  */
-function joinStarted(job: Handle, leader: number): void {
+function joinStarted(job: Handle, leader: number, crew: CrewMembership | undefined): void {
   const rows = readWindowsTable();
   if (!rows) return;
   const children = new Map<number, number[]>();
@@ -491,9 +492,10 @@ function joinStarted(job: Handle, leader: number): void {
   for (let pid = pending.pop(); pid !== undefined; pid = pending.pop()) {
     if (seen.has(pid)) continue;
     seen.add(pid);
-    withProcess(pid, PROCESS_SET_QUOTA | PROCESS_TERMINATE, (process) =>
-      system().assign(job, process),
-    );
+    withProcess(pid, PROCESS_SET_QUOTA | PROCESS_TERMINATE, (process) => {
+      crew?.join(process);
+      system().assign(job, process);
+    });
     pending.push(...(children.get(pid) ?? []));
   }
 }
@@ -513,6 +515,9 @@ function jobMembers(job: Handle): number[] | null {
   return null;
 }
 
+/** The crew-wide job a program joins before the one it leads (`windowsCrewJob.ts`). */
+type CrewMembership = Pick<WindowsCrewJob, "join">;
+
 /**
  * The Windows job objects the app makes in place of process groups: one for
  * each crewmate shell, each Claude crewmate's command and each heavy run,
@@ -521,10 +526,13 @@ function jobMembers(job: Handle): number[] | null {
  * program in it may leave, since Git Bash's programs leave every job that
  * lets them. A job is named after its leader's number and birth (`jobName`),
  * so the app finds a heavy run's job again after it restarts (`adopt`). A
- * job sets no limit: nothing in it is slowed, capped or ended for being in it.
+ * group's job sets no limit of its own: priority and the processor cap belong
+ * to the one crew job around them all (`crew`).
  */
 export class WindowsJobs {
   private readonly jobs = new Map<number, { handle: Handle; started: string }>();
+
+  constructor(private readonly crew?: CrewMembership) {}
 
   /**
    * Make the program lead a job of its own, when it still has the birth the
@@ -545,6 +553,8 @@ export class WindowsJobs {
           const birth = birthOf(process);
           if (!birth || (started !== undefined && birth !== started)) return undefined;
           if (held?.started === birth) return birth;
+          // Before any job of its own, which then nests inside the crew job.
+          this.crew?.join(process);
           // Windows may give an ended leader's number to a new program while
           // its job still holds a program; that job keeps its group, and the
           // new program leads none.
@@ -562,7 +572,7 @@ export class WindowsJobs {
           // Kept in the order made, which `groupsFromJobs` reads for nesting.
           this.jobs.delete(pid);
           this.jobs.set(pid, { handle: job, started: birth });
-          joinStarted(job, pid);
+          joinStarted(job, pid, this.crew);
           return birth;
         },
       );
@@ -623,7 +633,7 @@ export class WindowsJobs {
 }
 
 /** One set of jobs in each app process, read by every process-table reading. */
-export const windowsJobs = new WindowsJobs();
+export const windowsJobs = new WindowsJobs(windowsCrewJob);
 
 export function readWindowsProcesses(jobs: WindowsJobs = windowsJobs): ProcessReading[] | null {
   const lists = jobs.members();

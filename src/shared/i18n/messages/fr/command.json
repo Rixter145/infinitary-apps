@@ -75,6 +75,8 @@
   "commandComputersPrevious": "Ordinateurs de travail précédents",
   "commandCrewGroupingToggle": "Grouper l’animation de l’équipage par projet ou par ordinateur",
   "commandCrewGroupingToggleWords": "équipage, animation, orbite, projet, ordinateur, grouper",
+  "commandDevicesCrewCap": "Limiter le travail de l’équipage pendant qu’un PC est utilisé",
+  "commandDevicesCrewCapWords": "appareils, processeurs, cpu, limite, windows, lent, latence",
   "commandDevicesTryAgain": "Réessayer de joindre vos ordinateurs",
   "commandDevicesTryAgainWords": "appareils, ssh, reconnecter, connecter, ordinateurs",
   "commandDevicesUpdateNow": "Mettre à jour maintenant un ordinateur dont la mise à jour a été laissée",

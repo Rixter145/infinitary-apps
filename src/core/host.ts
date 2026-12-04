@@ -738,6 +738,12 @@ export type HostCapabilities = {
   readonly recordProcess?: HostChildSpawner;
   readonly diskDiscovery?: import("./placed/diskVolumes").DiskDiscovery;
   /**
+   * Whether the person is at this computer and how long since a key or mouse
+   * move, read by a Windows computer's processor cap (docs/heavy-runs.md,
+   * "While you use a Windows PC"). Absent, nothing is capped.
+   */
+  readonly crewPresence?: () => import("./placed/crewCap").CrewPresence;
+  /**
    * Starts the process that runs one task command (`infinitary-browser-axi`,
    * src/core/axi/axiProcess.ts): axi-sdk-js writes `process.exitCode`, so
    * each command runs in a process of its own. Electron spawns a utility

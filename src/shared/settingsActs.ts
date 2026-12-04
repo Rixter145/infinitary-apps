@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ActionLine } from "./actions";
+import { type CrewCapRow, crewCapShareSchema } from "./crewCap";
 import type { DecisionsView } from "./decisions";
 import { offersRestart, restartRoute } from "./deviceActs";
 import { HERE } from "./deviceNames";
@@ -377,6 +378,23 @@ export const settingsActs = {
     },
     answers: (result) => ({ tried: (result as { tried: number }).tried }),
     done: (v) => `tried ${v.tried} SSH ${v.tried === 1 ? "connection" : "connections"} again`,
+  },
+  "crew-processor-cap": {
+    area: "general",
+    tier: "asked",
+    change: "inf:devices:crew-cap:set",
+    current: "inf:devices:crew-cap",
+    value: z.strictObject({
+      deviceId: idSchema.optional(),
+      on: z.boolean(),
+      share: crewCapShareSchema,
+    }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Set a Windows computer's processor limit for crew work, as its switch and share in Settings → Devices do, when asked: while on, crew programs there get at most that percent of its processors while the person uses it. With no deviceId, the computer the first mate lives on; this action's current value names the computers that have the limit.",
+    toRequest: (v) => [{ deviceId: v.deviceId ?? null, on: v.on, share: v.share }],
+    readValue: (current) => ({ computers: current as CrewCapRow[] }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    done: () => "set a Windows computer's processor limit for crew work",
   },
   "device-restart": {
     area: "general",

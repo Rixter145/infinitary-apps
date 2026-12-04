@@ -75,6 +75,8 @@
   "commandComputersPrevious": "前の作業コンピューター",
   "commandCrewGroupingToggle": "乗組員のアニメーションをプロジェクトごとまたはコンピューターごとにまとめる",
   "commandCrewGroupingToggleWords": "乗組員, アニメーション, 軌道, プロジェクト, コンピューター, グループ",
+  "commandDevicesCrewCap": "PCの使用中は乗組員の作業を制限する",
+  "commandDevicesCrewCapWords": "デバイス, プロセッサ, cpu, 上限, windows, 遅い, 重い",
   "commandDevicesTryAgain": "コンピューターへの接続を再試行",
   "commandDevicesTryAgainWords": "デバイス, 再接続, 接続, マック",
   "commandDevicesUpdateNow": "見送られたコンピューターを今すぐアップデート",

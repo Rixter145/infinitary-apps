@@ -7,6 +7,7 @@ import { app, clipboard, dialog, Notification, shell } from "electron";
 import { hostDesktop, hostPlatform, hostPlatformProfile } from "../../core/platform";
 import { createMediaProbe, createTypefaceProbe } from "../mediaProbe";
 import { noteNoticedCard, noteNotifiedCard } from "../notifiedCard";
+import { presenceWatch } from "../presence";
 import { packagedFlavor, readPackageJsonAt } from "../userDataDir";
 import { appWindows, frontWindows } from "../windows";
 import { type AutostartEntry, readAutostart, writeAutostart } from "./autostartEntry";
@@ -295,6 +296,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     mediaProbe: createMediaProbe(),
     typefaceProbe: createTypefaceProbe(),
     resourceMemory: () => readResourceMemory(memoryPressureStandIn(process.env, app.isPackaged)),
+    crewPresence: presenceWatch,
     // Electron's private footprint, in kilobytes: macOS's phys_footprint, which
     // counts compressed and swapped memory that resident size leaves out.
     processFootprint: () =>

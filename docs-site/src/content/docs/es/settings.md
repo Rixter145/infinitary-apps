@@ -1,7 +1,7 @@
 ---
-source: dfea1b048d5f4c5b
+source: ada6d969145bdf20
 title: Configuración
-description: Lo que contiene cada sección de Configuración, con General y Apariencia explicadas aquí y un enlace para el resto.
+description: Lo que contiene cada sección de Configuración, con General, Apariencia y el límite de procesadores de Dispositivos explicados aquí y un enlace para el resto.
 ---
 
 Abre Configuración con ⌘, (Ctrl+, en Linux y Windows), el botón **Configuración** de la parte superior de la ventana, o **Abrir Configuración** en la búsqueda de comandos.
@@ -28,7 +28,7 @@ También puedes pedirle a tu primer oficial que cambie una opción por ti, como 
 | **Automatización** | Indicaciones que se ejecutan según un horario o cuando pasa algo, y trabajos que siguen en marcha | [Automatización](/es/automation/) |
 | **Integraciones** | Tus inicios de sesión de GitHub, GitLab y Bitbucket, los servicios que conectas, como Google, y lo que cada uno puede hacer sin preguntarte | [Integraciones](/es/integrations/) |
 | **Secretos** | Valores que tu tripulación usa pero nunca ve, y los sitios en los que iniciaste sesión en el navegador de una tarea | [Secretos](/es/secrets/) |
-| **Dispositivos** | Tus otras computadoras y teléfonos, y cómo encuentran esta computadora | [Tus otras computadoras](/es/your-other-computers/), [iPhone y iPad](/es/iphone-and-ipad/) |
+| **Dispositivos** | Tus otras computadoras y teléfonos, cómo encuentran esta computadora y el límite de procesadores para el trabajo de la tripulación en una PC con Windows | [Abajo](#devices), [Tus otras computadoras](/es/your-other-computers/), [iPhone y iPad](/es/iphone-and-ipad/) |
 
 En una computadora que controla a tu primer oficial desde otro lugar, Apariencia, Teclado y Paneles pertenecen a esa computadora, y las demás secciones a la computadora donde vive tu primer oficial.
 Consulta [Tus otras computadoras](/es/your-other-computers/).
@@ -118,6 +118,16 @@ Un botón de sonido aparece justo antes de **Configuración**, en la parte super
 Presiónalo para activar o desactivar la música; el interruptor **Música ambiental** cambia con él.
 Deja el puntero sobre él y muestra el nombre de la música que suena; déjalo sobre el nombre, o presiónalo, para elegir otro estilo de la lista que aparece debajo.
 La búsqueda de comandos también tiene **Reproducir o detener la música ambiental** y **Elegir la música ambiental**.
+
+## Dispositivos {#devices}
+
+La fila de una PC con Windows tiene **Limitar el trabajo de la tripulación mientras se usa este PC**, que deja a los programas de tu tripulación una parte de sus procesadores mientras la usas: 25, 50 o 75 por ciento.
+Está activado desde el principio, con 50 por ciento, y cada PC con Windows tiene el suyo.
+Usar la PC significa pulsar una tecla o mover el ratón en los últimos 2 minutos, con la PC desbloqueada y la pantalla encendida.
+Bloquéala, deja que se apague la pantalla o no la toques durante 2 minutos y el límite se quita; vuelve en cuanto pulsas una tecla o mueves el ratón.
+Otro usuario de esta computadora también sigue el uso que haces de ella: mientras la usas, las tripulaciones de ambos usuarios se quedan juntas dentro de la parte indicada en la fila de esta computadora.
+Los programas de tu tripulación se ejecutan ahí con prioridad inferior a la normal, esté el límite activado o no.
+La búsqueda de comandos tiene **Limitar el trabajo de la tripulación mientras se usa un PC**, que te lleva al interruptor, y puedes pedirle a tu primer oficial que lo ajuste.
 
 ## Manuales {#runbooks}
 

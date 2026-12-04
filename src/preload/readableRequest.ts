@@ -237,6 +237,11 @@ export const REQUEST_COPY = {
     fallback: "Could not save your instructions and skills setting. Please try again.",
     prefix: "",
   },
+  // i18n-exempt: the preload has no catalog or active language; the table beside it is typed in the same way.
+  "inf:devices:crew-cap:set": {
+    fallback: "Could not save the processor limit. Please try again.",
+    prefix: "",
+  },
   "inf:settings:cost-limit:set": {
     fallback: "Could not save the cost limit. Please try again.",
     prefix: "",

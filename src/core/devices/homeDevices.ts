@@ -59,6 +59,7 @@ import {
   taskOfProcess,
 } from "../privacy/appDataWatch";
 import type { StandIns } from "../standIns";
+import type { SettingsStore } from "../storage/settingsStore";
 import type { TaskService } from "../tasks/taskService";
 import { TEMP_DIR_NAME } from "../tasks/taskTemp";
 import { linuxUpdateCommand, readLinuxInstallation } from "../update/linuxInstall";
@@ -69,6 +70,7 @@ import { avahiAnnounceArgs } from "./avahi";
 import { CardAdds } from "./cardAdds";
 import { ownComputerName, ownNetworkNames } from "./computerName";
 import { Computers } from "./computers";
+import { CrewCaps } from "./crewCaps";
 import { DeviceSetup } from "./deviceSetup";
 import { DeviceSignIns, type DeviceSignInsOptions } from "./deviceSignIns";
 import { DeviceUpdateNudge } from "./deviceUpdateNudge";
@@ -109,6 +111,7 @@ export type HomeDevices = {
   loadLine: LoadLine;
   computerResources: ComputerResources;
   computerLoads: ComputerLoads;
+  crewCaps: CrewCaps;
   /** Pairing: the one writer over userData/devices, and the connection's pairing seam. */
   pairing: DevicePairing;
   computerResourceFeed: ComputerResourceFeed;
@@ -176,7 +179,8 @@ export type DevicesCrew = {
 };
 
 export async function startHomeDevices(options: {
-  host: Pick<HostCapabilities, "app" | "resourceMemory" | "diskDiscovery">;
+  host: Pick<HostCapabilities, "app" | "resourceMemory" | "diskDiscovery" | "crewPresence">;
+  settings: Pick<SettingsStore, "getCrewCap" | "setCrewCap">;
   paths: Pick<
     AppPaths,
     "userData" | "devicesDir" | "phoneDoorDir" | "crewmatesDir" | "worktreesDir"
@@ -201,6 +205,8 @@ export async function startHomeDevices(options: {
     const delivery = tasks.get(taskId)?.delivery;
     return overridePasses(delivery, "load-line", delivery?.headSha);
   };
+  // Made below, with the device list it names the Windows computers from.
+  let crewCaps: CrewCaps | undefined;
   // A move waiting for its safe pause takes the task's waiting runs out of
   // the line it leaves (docs/heavy-runs.md, "A task that moves").
   const loadLine = new LoadLine({
@@ -208,6 +214,7 @@ export async function startHomeDevices(options: {
     overridden: loadOverridden,
     moving: (taskId) => tasks.movingOffComputer(RUNS_ON_THIS_MAC).includes(taskId),
     changed: () => tasks.invalidatePresentation(),
+    crewRoom: () => crewCaps?.room(),
   });
   const computerResources = new ComputerResources({
     work: workDevices,
@@ -257,6 +264,9 @@ export async function startHomeDevices(options: {
     changed: () => tasks.invalidatePresentation(),
     overrides: (computerId) => tasks.passingOverridesForComputer(computerId, "load-line"),
     moving: (computerId) => tasks.movingOffComputer(computerId),
+    cap: (computerId) => crewCaps?.orderFor(computerId),
+    follow: (computerId) => crewCaps?.followFor(computerId),
+    followed: (computerId, sent, answer) => crewCaps?.followed(computerId, sent, answer),
   });
   // Made once the supervisor holds the stack (`attachCrew`).
   let computers: Computers | undefined;
@@ -337,6 +347,18 @@ export async function startHomeDevices(options: {
         kind: device.kind,
       }),
   });
+  const caps = new CrewCaps({
+    settings: options.settings,
+    windowsHere: hostPlatform() === "win32",
+    presence: hostPlatform() === "win32" ? host.crewPresence?.() : undefined,
+    devices: () => devices.list(),
+    inReach: (deviceId) => workDevices.inReach(deviceId),
+    runs: () => loadLine.taskIds().length,
+    capped: () => loadLine.reconsider(),
+    send: (deviceId) => void computerLoads.refresh(deviceId),
+    changed: (rows) => emit("inf:devices:crew-cap-changed", rows),
+  });
+  crewCaps = caps;
   const computerResourceFeed = new ComputerResourceFeed({
     resources: computerResources,
     idleDisk: {
@@ -666,6 +688,7 @@ export async function startHomeDevices(options: {
     loadLine,
     computerResources,
     computerLoads,
+    crewCaps: caps,
     pairing: devices,
     computerResourceFeed,
     appBundle,

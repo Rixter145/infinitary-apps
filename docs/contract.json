@@ -9763,6 +9763,157 @@
         }
       }
     },
+    "inf:devices:crew-cap": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "deviceId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "on": {
+              "type": "boolean"
+            },
+            "share": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 25
+                },
+                {
+                  "type": "number",
+                  "const": 50
+                },
+                {
+                  "type": "number",
+                  "const": 75
+                }
+              ]
+            }
+          },
+          "required": [
+            "deviceId",
+            "on",
+            "share"
+          ]
+        }
+      }
+    },
+    "inf:devices:crew-cap:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "deviceId": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "on": {
+                "type": "boolean"
+              },
+              "share": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "const": 25
+                  },
+                  {
+                    "type": "number",
+                    "const": 50
+                  },
+                  {
+                    "type": "number",
+                    "const": 75
+                  }
+                ]
+              }
+            },
+            "required": [
+              "deviceId",
+              "on",
+              "share"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "deviceId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "on": {
+              "type": "boolean"
+            },
+            "share": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 25
+                },
+                {
+                  "type": "number",
+                  "const": 50
+                },
+                {
+                  "type": "number",
+                  "const": 75
+                }
+              ]
+            }
+          },
+          "required": [
+            "deviceId",
+            "on",
+            "share"
+          ]
+        }
+      }
+    },
     "inf:devices:invite": {
       "effect": "change",
       "reach": "views",
@@ -130390,6 +130541,52 @@
         }
       }
     },
+    "inf:devices:crew-cap-changed": {
+      "payload": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "deviceId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "on": {
+              "type": "boolean"
+            },
+            "share": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "const": 25
+                },
+                {
+                  "type": "number",
+                  "const": 50
+                },
+                {
+                  "type": "number",
+                  "const": 75
+                }
+              ]
+            }
+          },
+          "required": [
+            "deviceId",
+            "on",
+            "share"
+          ]
+        }
+      }
+    },
     "inf:computers:resources": {
       "payload": {
         "type": "object",
@@ -146560,6 +146757,54 @@
                     "type": "string",
                     "minLength": 1
                   }
+                },
+                "cap": {
+                  "type": "object",
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "share": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "const": 25
+                        },
+                        {
+                          "type": "number",
+                          "const": 50
+                        },
+                        {
+                          "type": "number",
+                          "const": 75
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "on",
+                    "share"
+                  ]
+                },
+                "follow": {
+                  "type": "object",
+                  "properties": {
+                    "share": {
+                      "anyOf": [
+                        {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 100
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "share"
+                  ]
                 }
               },
               "required": [
@@ -146664,6 +146909,10 @@
                   "ahead"
                 ]
               }
+            },
+            "crewUsed": {
+              "type": "number",
+              "minimum": 0
             }
           },
           "required": [

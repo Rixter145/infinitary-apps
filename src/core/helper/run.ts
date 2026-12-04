@@ -1,5 +1,5 @@
 import { appendFileSync, existsSync } from "node:fs";
-import { homedir, type NetworkInterfaceInfo } from "node:os";
+import { cpus, homedir, type NetworkInterfaceInfo } from "node:os";
 import { dirname, join } from "node:path";
 import type { MachineLoginOutcome } from "@shared/accounts";
 import type { BuildIdentity } from "@shared/buildIdentity";
@@ -12,7 +12,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { KEPT_JOB_ORDER } from "@shared/keptJobs";
 import { LEFT_BEHIND_ORDER, leftBehindOrders } from "@shared/leftoverPrograms";
-import { LOAD_ORDER } from "@shared/load";
+import { LOAD_ORDER, loadOrders } from "@shared/load";
 import { PLACEMENT_FACTS_ORDER } from "@shared/placement";
 import {
   DISK_ORDER,
@@ -77,6 +77,7 @@ import type { FreeBytes } from "../homeMove/space";
 import type { HostChildSpawner, HostKeychain } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
+import { CrewCap, CrewCapFile, type CrewPresence, FollowedShare } from "../placed/crewCap";
 import { diskPausesAt } from "../placed/diskPauses";
 import type { DiskDiscovery } from "../placed/diskVolumes";
 import { readAutoRestart, withAutomatic } from "../placed/fseventsdAutoRestart";
@@ -86,6 +87,8 @@ import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcesses } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import { windowsCrewJob } from "../placed/windowsCrewJob";
+import { hostPlatform } from "../platform";
 import { CopyAccess } from "../standby/copyAccess";
 import { readStandbyState, StandbyKeeper } from "../standby/keeper";
 import { type StandbyLockHost, StandbyLockKeeper } from "../standby/lock";
@@ -205,6 +208,11 @@ export type StartHelperOptions = {
   probeTypeface?: TypefaceProbe;
   /** Host memory observations, independent of accounts and conversations. */
   resourceMemory?: () => Promise<ResourceMemory | null>;
+  /**
+   * Whether the person is at this computer and how long since a key or mouse
+   * move, read by a Windows computer's processor cap; absent, nothing is capped.
+   */
+  crewPresence?: () => CrewPresence;
   /**
    * This computer's browser engine and command process, which its tasks'
    * own browsers run on (docs/task-browser.md, "On another computer");
@@ -479,9 +487,25 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     fseventsdFixture: fileEventsFixture,
     fseventsdFixturePrompt: fileEventsFixturePrompt,
   } = readStandIns(packaged, process.env);
+  let crewCap: CrewCap | undefined;
   const { line: loadLine, answer: answerLoad } = workLoadLine({
     stateFile: join(dataDir, "load", "holds.json"),
+    crewRoom: () => crewCap?.room(),
   });
+  const crewCapSetting = new CrewCapFile(join(dataDir, "load", "crew-cap.json"));
+  const crewPresence = hostPlatform() === "win32" ? options.crewPresence?.() : undefined;
+  const followed = new FollowedShare();
+  if (crewPresence) {
+    crewCap = new CrewCap({
+      job: windowsCrewJob,
+      presence: crewPresence,
+      processors: cpus().length,
+      setting: () => crewCapSetting.get(),
+      hold: (own) => followed.hold(own),
+      changed: () => loadLine.reconsider(),
+    });
+    crewCap.start();
+  }
   // What this computer's finished tasks left (docs/leftover-programs.md,
   // "What a close leaves"), which the home lists and a cleanup look acts on.
   const placedTasks = new PlacedTasks(dataDir);
@@ -738,6 +762,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     clearInterval(alive);
     resources.dispose();
     takeOver?.dispose();
+    crewCap?.dispose();
     loadLine.dispose();
     peers.stop();
     downloading?.abort();
@@ -1146,7 +1171,16 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           signingIn().then((held) => held.host.list()),
         );
       }
-      if (channel === LOAD_ORDER) return answerLoad(args);
+      if (channel === LOAD_ORDER) {
+        const [request] = loadOrders[LOAD_ORDER].request.parse(args);
+        const changed = request.cap ? crewCapSetting.set(request.cap) : false;
+        if (request.follow) followed.set(request.follow.share);
+        if (changed || request.follow) crewCap?.read();
+        return {
+          ...answerLoad(args),
+          ...(request.follow && crewCap ? { crewUsed: crewCap.used() } : {}),
+        };
+      }
       if (channel === LEFT_BEHIND_ORDER) {
         leftBehindOrders[LEFT_BEHIND_ORDER].request.parse(args);
         return leftBehind.list();

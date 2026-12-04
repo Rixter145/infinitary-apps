@@ -462,6 +462,19 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/placed/computerChoice.ts": {
     DIRECTIONS_BUDGET_CHARS: outside("whole directions past it are left out and counted on the question"),
   },
+  "src/core/placed/crewCap.ts": {
+    CREW_CAP_IDLE_SECONDS: {
+      rests: "consent",
+      way: "the cap clears and the crew gets every processor; the person turns the switch off on the computer's row in Settings > Devices",
+    },
+  },
+  "src/core/placed/windowsCrewJob.ts": {
+    BASIC_LIMITS: outside("the number Windows gives that job reading; it holds no work"),
+    BASIC_LIMITS_BYTES: outside("the size Windows gives that job reading; it holds no work"),
+    LIMIT_FLAGS: outside("where Windows reads the flags in that job reading; it holds no work"),
+    LIMIT_PRIORITY_CLASS: outside("the Windows flag that sets a job's priority; crew programs run on, below normal"),
+    HARD_CAP: outside("the Windows flags for a processor cap; crew programs wait for time, none is ended"),
+  },
   "src/core/placed/loadLine.ts": {
     JOURNAL_MAX_BYTES: physical(
       "the oldest lines drop so the file on disk stays small; the newest half is kept",
@@ -687,6 +700,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     GITHUB_ISSUE_BODY_MAX: outside(
       "GitHub's issue body limit; the earliest steps go first, then refused in words: shorten it",
     ),
+  },
+  "src/shared/crewCap.ts": {
+    CREW_CAP_SHARES: {
+      rests: "consent",
+      way: "any other share is refused; the person picks one of these on the computer's row, or turns the limit off",
+    },
+    DEFAULT_CREW_CAP: {
+      rests: "consent",
+      way: "crew programs wait for processor time while the PC is in use; the person changes the share or turns the limit off on the computer's row",
+    },
   },
   "src/shared/crewTranscript.ts": {
     CREW_RESULT_TEXT_MAX: physical("clipped; the fold names how many characters were cut"),

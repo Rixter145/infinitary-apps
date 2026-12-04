@@ -170,6 +170,7 @@ export const PANEL_CHANGES = {
   "copy-stop": true,
   "device-fix-work": true,
   "device-try-again": true,
+  "crew-processor-cap": ["other-computer", "Changes how crew programs run on another computer"],
   "device-restart": ["other-computer", "Restarts Infinitary on another computer"],
   "kept-job-check": true,
 } as const satisfies { [N in ActionName]: true | ActionException };

@@ -1361,6 +1361,21 @@ export const KEYBOARD_COMMANDS = {
     },
     section: "devices",
   },
+  // A Windows computer's processor limit for crew work, on its row in Devices.
+  "devices.crew-cap": {
+    get label() {
+      return m.commandDevicesCrewCap();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandDevicesCrewCapWords());
+    },
+    section: "devices",
+  },
   // Control too, as the window always took it; the menu shows the first.
   "size.larger": {
     get label() {

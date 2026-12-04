@@ -39,6 +39,10 @@
     "one": "{count} task stayed on {from}, out of reach, so it stays on your list.",
     "other": "{count} tasks stayed on {from}, out of reach, so it stays on your list."
   },
+  "devicesCrewCapNote": "Crew programs always run below normal priority. The limit lifts when this PC is locked, its screen is off, or no key or mouse has moved for 2 minutes.",
+  "devicesCrewCapOption": "{percent} of processors",
+  "devicesCrewCapShare": "Processor share for crew work",
+  "devicesCrewCapSwitch": "Limit crew work while this PC is in use",
   "devicesHomeAccountAsk": "Make an account named infinitary there for your first mate?",
   "devicesHomeAccountMake": "Make it",
   "devicesHomeAddressHead": "Set me up on another computer",
