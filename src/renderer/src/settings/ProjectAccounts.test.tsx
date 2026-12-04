@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { offeredAccounts, ProjectAccounts } from "./ProjectAccounts";
 
-/** A project's account pick offers an account signed in on a computer that runs work, so a rule can name it (captain, 2026-12-04: "the feature wehre which acc can work"). */
+/** The requested rule: a project can pick an account signed in on a computer that runs work, so its tasks may run on that account there (maintainer, 2026-12-04). */
 const mine = { id: "acct_home", label: "Adam", providerId: "xai" } as AccountView;
 const theirs = { id: "acct_there", label: "Adam", providerId: "openrouter" } as AccountView;
 const mini: DeviceSignIns = {
