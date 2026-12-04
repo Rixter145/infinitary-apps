@@ -171,12 +171,19 @@ export class CrewSessions {
     /** The start's last say, with the model the factory is about to receive; it throws to open nothing. */
     beforeOpen?: (model: SessionSpec["model"]) => void,
   ): Promise<ModelSession> {
+    const repoId = this.core.options.tasks.get(task.id)?.repoId;
+    // A reopen with nothing routed still names the account a project's rule
+    // picked, which a binding with no provider would drop.
+    const ruled = repoId && this.core.options.repos.get(repoId)?.allowedAccounts;
+    const keptModel = ruled && servedModel ? parseOfferingKey(servedModel) : undefined;
     const binding =
       crewmate.machineId === LOCAL_MACHINE_ID
         ? await this.core.options.bind(accountId, crewmate.model?.provider)
         : await this.core.placement.placedBinding(
             crewmate.machineId,
-            crewmate.model?.provider ?? this.core.options.router?.servedProvider(task.id),
+            crewmate.model?.provider ??
+              this.core.options.router?.servedProvider(task.id) ??
+              (keptModel?.provider || undefined),
             accountId,
             crewmate.model ?? (servedModel ? parseOfferingKey(servedModel) : undefined),
             task.id,
@@ -910,20 +917,29 @@ export class CrewSessions {
     // A task on a computer that runs work binds that computer's own
     // account again there, the one it last ran on while that one is still
     // healthy (`keepsThere`); no account of this Mac's is chosen for it.
+    // Under a project's rule it names one the rule allows.
+    const limited =
+      machine !== LOCAL_MACHINE_ID &&
+      Boolean(record.repoId && this.core.options.repos.get(record.repoId)?.allowedAccounts);
     const servedThere =
-      !target && machine !== LOCAL_MACHINE_ID
+      !target && !limited && machine !== LOCAL_MACHINE_ID
         ? await this.keptThere(machine, record.id, chosen ?? record.model ?? undefined)
         : undefined;
-    const selecting = target
-      ? { ...(target.accountId ? { accountId: target.accountId } : {}), changed: false }
-      : machine !== LOCAL_MACHINE_ID
-        ? { ...(servedThere ? { accountId: servedThere } : {}), changed: false }
-        : custom
-          ? { accountId: record.accountId ?? undefined, changed: false }
-          : (this.core.options.accounts?.reselectForResume(record.id, record.accountId) ?? {
-              ...(record.accountId ? { accountId: record.accountId } : {}),
-              changed: false,
-            });
+    const selecting = limited
+      ? this.core.moves.ruled
+          .account(record, machine, target?.model)
+          .then((own) => rerouted?.binding ?? target?.accountId ?? own)
+          .then((accountId) => ({ ...(accountId ? { accountId } : {}), changed: false }))
+      : target
+        ? { ...(target.accountId ? { accountId: target.accountId } : {}), changed: false }
+        : machine !== LOCAL_MACHINE_ID
+          ? { ...(servedThere ? { accountId: servedThere } : {}), changed: false }
+          : custom
+            ? { accountId: record.accountId ?? undefined, changed: false }
+            : (this.core.options.accounts?.reselectForResume(record.id, record.accountId) ?? {
+                ...(record.accountId ? { accountId: record.accountId } : {}),
+                changed: false,
+              });
     const attachment: ResumeAccount = selecting instanceof Promise ? await selecting : selecting;
     if (superseded())
       throw new Error("This task's crewmate was let go while its conversation opened.");
@@ -1062,6 +1078,13 @@ export class CrewSessions {
     };
     let verdict: "committed" | "stale" | "again" | "elsewhere";
     try {
+      const outside = limited
+        ? this.core.moves.ruled.boundOutside(record.repoId, record.id, machine, session)
+        : undefined;
+      if (outside) {
+        const wait = this.core.moves.waitForProjectAccounts(record, machine, outside.account);
+        if (wait) throw new ModelWaitError(englishOf(wait), wait);
+      }
       if (
         creation &&
         machine !== LOCAL_MACHINE_ID &&

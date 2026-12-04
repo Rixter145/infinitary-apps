@@ -4380,9 +4380,9 @@
 "settingsPrivateSitesLead" = "タスクのブラウザーが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。この一覧はすべてのコンピューターに適用されます。";
 "settingsPrivateSitesOpen" = "サイト";
 "settingsPrivateSitesTitle" = "プライベートサイト";
-"settingsProjectsAccountsDescription" = "何も選ばなければ、タスクは乗組員が使えるすべてのアカウントを使います。アカウントを選ぶと、タスクはそのアカウントでのみ始まります。その場合、タスクはこのコンピューターで実行されます。";
+"settingsProjectsAccountsDescription" = "何も選ばなければ、タスクは乗組員が使えるすべてのアカウントを使います。アカウントを選ぶと、タスクはそのアカウントでのみ始まります。各アカウントは、サインインしているコンピューターでのみ使われます。";
 "settingsProjectsAccountsEveryCrew" = "乗組員が使えるすべてのアカウント";
-"settingsProjectsAccountsMoveRefused" = "%2$@ で作業できるのは選んだアカウントだけで、それらは %1$@ にありません。";
+"settingsProjectsAccountsMoveRefused" = "%2$@ で作業できるのは選んだアカウントだけで、%1$@ にはこのタスクのモデルを実行できるものがありません。";
 "settingsProjectsAccountsNoneLeft" = "ここで選んだアカウントは残っていません。このプロジェクトのタスクは、選び直すまで待ちます。";
 "settingsProjectsAccountsRemoved" = "%1$@ は削除されたため、ここでは使われません。";
 "settingsProjectsAccountsTitle" = "ここで作業できるアカウント";

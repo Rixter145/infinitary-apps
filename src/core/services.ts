@@ -274,6 +274,8 @@ export async function createServices(
             .map((repo) => repo.name)
         : [],
   );
+  // The computers that run work start later, and say their own accounts then.
+  let computerAccount: (accountId: string) => string | undefined = () => undefined;
   const repos = new RepoRegistry(db, paths.fleetDir, {
     settings,
     appDataDir: paths.userData,
@@ -281,7 +283,8 @@ export async function createServices(
     readSshHosts: readSshHostNames,
     namingRule,
     batchesOffered: () => runbooks.offers().has(BATCHED_PULL_REQUESTS_OFFER),
-    accountLabel: (id) => vault.list().find((account) => account.id === id)?.label,
+    accountLabel: (id) =>
+      vault.list().find((account) => account.id === id)?.label ?? computerAccount(id),
   });
   // Before the forges below stamp the projects already here.
   await readProjectSshHosts(repos.list());
@@ -718,6 +721,7 @@ export async function createServices(
       ),
     );
   homeRouting.attachComputerSignIns(() => deviceSignIns.view());
+  computerAccount = (id) => deviceSignIns.accountLabel(id);
   // The browsers of tasks there, composed below with this Mac's own.
   let browsersThere: PlacedBrowsers | undefined;
   // The home's personal set, kept on each computer that runs work (docs/personal-resources.md).
@@ -1450,7 +1454,7 @@ export async function createServices(
         .filter(
           (record) => record.deviceId === deviceId && placed.accountOf(deviceId, record.id) === key,
         )
-        .map((record) => record.title);
+        .map((record) => ({ title: record.title, allowed: projects.ofTask(record.id) }));
     },
     cards: supervisor.cards.hostCards,
     now: ticker.now,

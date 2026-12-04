@@ -444,6 +444,10 @@ export class CrewStarts {
           "No signed-in model can take this task now. Check your accounts and their allowance in Settings → Intelligence.",
         );
       }
+      const rule = spec.repoId
+        ? this.core.options.repos.get(spec.repoId)?.allowedAccounts
+        : undefined;
+      if (rule && spec.routed && !spec.routed.choice) throw new Error(RULE_REFUSED);
       // A task on a computer that runs work takes a model only that
       // computer's own subscriptions serve; with none, it does not start,
       // and nothing is made there for it.
@@ -453,10 +457,6 @@ export class CrewStarts {
           `${who} has no subscription of its own that can take this task now. Sign it in to one in Settings → Intelligence.`,
         );
       }
-      const rule = spec.repoId
-        ? this.core.options.repos.get(spec.repoId)?.allowedAccounts
-        : undefined;
-      if (rule && (placed || (spec.routed && !spec.routed.choice))) throw new Error(RULE_REFUSED);
       if (placed) {
         const machines = this.core.options.machines;
         if (!machines?.folders(machine, taskId))
@@ -603,7 +603,7 @@ export class CrewStarts {
               model: routedModel.id,
             })
           : placed
-            ? spec.placementAccount
+            ? this.core.moves.ruled.atStart(spec, record, machine, routedModel)
             : undefined;
       const accountId =
         selectingAccount instanceof Promise ? await selectingAccount : selectingAccount;
@@ -664,6 +664,7 @@ export class CrewStarts {
         (model) => stopUnaskedPremium(this.core, taskId, model),
       );
       task.session = session;
+      if (placed) this.core.moves.ruled.refuseBoundOutside(spec.repoId, taskId, machine, session);
       // Done can close the task while its session opens. Check before the
       // dispatch write, with no await between the check and the write.
       this.core.sessions.endIfLetGo(task);

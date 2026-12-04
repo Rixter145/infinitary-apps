@@ -38,6 +38,7 @@ import type { MoveAsk, MoveTarget, TaskRuntime } from "./crewRuntime";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { modelWaitState, sayModelWait } from "./modelWaitFacts";
+import { ProjectRuleThere } from "./projectRuleThere";
 import { describeStatus } from "./settleService";
 import { SourceConfirmations } from "./sourceConfirmations";
 import type { TaskPlacement } from "./taskPlacement";
@@ -207,6 +208,7 @@ export class TaskMoves {
   private readonly computerMoveOperations = new Set<Promise<void>>();
   private readonly moveFact = Symbol("computer move facts");
   private readonly eligibility: ComputerMoveEligibility;
+  readonly ruled: ProjectRuleThere;
 
   constructor(
     private readonly options: CrewSupervisorOptions,
@@ -222,6 +224,12 @@ export class TaskMoves {
       waitsOnAwaySource: (record) => this.waitsOnAwaySource(record),
       isCrossing: (id) => this.computerMoving.has(id),
       laneHeld: (id) => host.laneHeld(id),
+    });
+    this.ruled = new ProjectRuleThere(options, {
+      now: () => host.now(),
+      modelOfTask: (record) => this.eligibility.modelOfTask(record),
+      failedOpens: (id) => this.failedOpens.get(id),
+      refuseOpened: (id, machine) => this.refuseOpened(id, machine),
     });
     const look = (id: string) => void this.runComputerMove(id).catch(warnMove);
     this.confirmations = new SourceConfirmations(options, host, look, this.eligibility);
@@ -587,7 +595,7 @@ export class TaskMoves {
     if (!router || !this.mayRouteAgain(taskId)) return true;
     const local = machine === LOCAL_MACHINE_ID;
     // What serves there now, asked after the open, never an earlier report.
-    const pool = local ? undefined : await this.options.machines?.served(machine, true);
+    const pool = local ? undefined : await this.ruled.served(taskId, machine, true);
     if (!local && !pool) return true;
     const routed = router.servedChoice(taskId);
     if (!routed || routed.named) return true;
@@ -642,7 +650,7 @@ export class TaskMoves {
     const machine = asking.machine ?? this.host.machineOf(taskId);
     const local = machine === LOCAL_MACHINE_ID;
     // A computer that runs work routes among its own sign-ins.
-    const pool = local ? undefined : await this.options.machines?.served(machine);
+    const pool = local ? undefined : await this.ruled.served(taskId, machine);
     if (!local && !pool) return undefined;
     // Read against what serves where it opens: the pool read first, or one
     // read again since.
@@ -785,7 +793,7 @@ export class TaskMoves {
         const commit = (opened: OpenedOn): Promise<RerouteOutcome> =>
           router.inOrder(async () => {
             // What serves there now, asked again after the open.
-            const serving = pool ? await this.options.machines?.served(machine, true) : undefined;
+            const serving = pool ? await this.ruled.served(taskId, machine, true) : undefined;
             const preparedNow = await prepare(serving);
             if (stale()) {
               this.failedOpens.delete(taskId);
@@ -927,8 +935,7 @@ export class TaskMoves {
 
   /**
    * Holds a reopen its project's account rule does not cover, and says why
-   * once: the account it would open on is not one the project picked, or it
-   * opens on another computer, whose accounts a rule never names. Returns
+   * once: the account it would open on is not one the project picked. Returns
    * what it said, or nothing when the open is covered.
    */
   waitForProjectAccounts(
@@ -939,8 +946,7 @@ export class TaskMoves {
     const repo = record.repoId ? this.options.repos.get(record.repoId) : undefined;
     const rule = repo?.allowedAccounts;
     if (!repo || !rule) return undefined;
-    if (machine === LOCAL_MACHINE_ID && rule.some((account) => account.id === accountId))
-      return undefined;
+    if (rule.some((account) => account.id === accountId)) return undefined;
     this.modelWaits.set(record.id, this.modelsNow(record.id, machine));
     this.waitCauses.set(record.id, "none");
     const fact = saidPart("placeProjectAccountsWait", { project: repo.name });

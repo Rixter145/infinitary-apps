@@ -48,6 +48,7 @@ import type { QuotaService } from "../../src/core/quota/quotaService";
 import { computerBoardModels } from "../../src/core/routing/computerPool";
 import { type AccountModels, ModelSlots } from "../../src/core/routing/modelSlots";
 import { PlacedWorkScores } from "../../src/core/routing/placedWork";
+import { projectAccounts } from "../../src/core/routing/projectAccounts";
 import { Router } from "../../src/core/routing/router";
 import type { PiModelRef } from "../../src/core/routing/routingEngine";
 import type { Runbooks } from "../../src/core/runbooks/runbooks";
@@ -255,7 +256,14 @@ export function startPlacedHome(options: {
   const paths = appPathsFor(options.userData);
   // The task service reads each task's policies through the same projects
   // the crew does, as the app wires them.
-  const repos = new RepoRegistry(db, paths.fleetDir);
+  const settings = new SettingsStore(db);
+  // A project's account rule can name an account of this Mac or of a computer, as the app saves it.
+  const repos = new RepoRegistry(db, paths.fleetDir, {
+    settings,
+    accountLabel: (id) =>
+      homeAccounts(options.routing?.available ?? []).find((account) => account.accountId === id)
+        ?.accountLabel ?? signIns.accountLabel(id),
+  });
   const tasks = new TaskService({ db, repos, now });
   const cardStore = new CardStore(db);
   const inbox = new InboxStore(db, { now });
@@ -281,7 +289,6 @@ export function startPlacedHome(options: {
   });
   const decisions = new DecisionStore(db);
   const routing = options.routing;
-  const settings = new SettingsStore(db);
   if (options.personal) settings.setPersonalResourcesEnabled(true);
   const homePersonalSet = options.personal
     ? homePersonalSetOver(settings, {
@@ -317,6 +324,12 @@ export function startPlacedHome(options: {
         decisions,
         availableModels: () => routing.available,
         slots,
+        allowedAccounts: (repoId) =>
+          projectAccounts({
+            repoOfTask: (taskId) => tasks.get(taskId)?.repoId,
+            saved: (id) => repos.get(id)?.allowedAccounts,
+            repoIds: () => repos.list().map((repo) => repo.id),
+          }).of(repoId),
         // Each model is ranked on the account bound to serve it, as `createServices` routes.
         placedWork: new PlacedWorkScores(db, settings),
       })

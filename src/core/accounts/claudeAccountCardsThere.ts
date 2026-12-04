@@ -9,7 +9,8 @@ import {
   claudeSwitchCardId,
 } from "../orchestrator/hostCards";
 import { accountKey } from "../placed/placedAccounts";
-import { roomThere } from "../routing/computerPool";
+import { roomThere, signInsWithin } from "../routing/computerPool";
+import type { AllowedAccounts } from "../routing/projectAccounts";
 import type { ClaudeAccountCardsOptions } from "./claudeAccountCards";
 
 /**
@@ -22,9 +23,9 @@ import type { ClaudeAccountCardsOptions } from "./claudeAccountCards";
  *   (`claudeLogin` `terminal`) is asked once for the one sign-in, from a
  *   pasted code, that moves it into a folder of its own there.
  * - Started work there waiting on a spent Claude account there is offered,
- *   once, a move to another account of that computer's own with allowance,
- *   one on the same plan side first; only the click moves it, and never to
- *   this Mac or another computer.
+ *   once, a move to another account of that computer's own with allowance
+ *   that a waiting task's project allows, one on the same plan side first;
+ *   only the click moves it, and never to this Mac or another computer.
  *
  * A card goes when its condition ends, the account leaves that computer's
  * list, or the computer leaves the home. A computer that has said nothing of
@@ -35,8 +36,14 @@ export type ClaudeAccountCardsThereOptions = {
     DeviceSignIns,
     "deviceId" | "name" | "user" | "onThisMac" | "signIns"
   >[];
-  /** The titles of started tasks on that computer still bound to its account there. */
-  waitingOn: (deviceId: string, accountId: string) => string[];
+  /**
+   * Started tasks on that computer still bound to its account there, each
+   * with its project's account rule when it has one.
+   */
+  waitingOn: (
+    deviceId: string,
+    accountId: string,
+  ) => { title: string; allowed?: AllowedAccounts }[];
   cards: ClaudeAccountCardsOptions["cards"];
   now: () => number;
 };
@@ -88,14 +95,18 @@ export class ClaudeAccountCardsThere {
           continue;
         }
         if (this.offered.has(key)) continue;
-        const room = roomThere(signIns, account.id, now);
+        const rules = waiting.map((task) => task.allowed);
+        const usable = rules.every((rule) => rule !== undefined)
+          ? signInsWithin(signIns, new Set([account.id, ...rules.flatMap((rule) => [...rule])]))
+          : signIns;
+        const room = roomThere(usable, account.id, now);
         if (!room) continue;
         this.offered.add(key);
         this.options.cards.raiseHostCard(
           claudeSwitchCard({
             from: { id: key, label: account.label },
             to: { id: accountKey(device.deviceId, room.account.id), label: room.account.label },
-            tasks: waiting,
+            tasks: waiting.map((task) => task.title),
             across: room.across,
             where,
           }),

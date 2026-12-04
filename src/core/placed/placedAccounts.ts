@@ -11,7 +11,9 @@ import {
   computerPool,
   heldThere,
   keptToSide,
+  signInsWithin,
 } from "../routing/computerPool";
+import type { AllowedAccounts } from "../routing/projectAccounts";
 import type { ModelSession } from "../session/session";
 import type { CrewMachines } from "./crewMachines";
 import { PlacedSession } from "./placedSession";
@@ -85,31 +87,14 @@ export class PlacedAccounts
       );
     const side = taskId ? this.options.projectSide?.(taskId) : undefined;
     const said = (await this.options.signIns?.(machine)) ?? null;
-    const signIns = side ? keptToSide(said, side) : said;
-    const who = this.options.placeOf(machine).who;
-    const models = this.options.catalogModels?.() ?? [];
-    const now = this.options.now();
-    // Only the models its sign-ins say they serve, as an Automatic start
-    // routes among; an account that lists none, and every account of a
-    // computer too old to say, takes this Mac's catalog for its provider.
-    const pool =
-      actualComputerPool(who, catalogWhereUnlisted(signIns, models), models, now) ??
-      computerPool(who, signIns, models, now);
-    // A model binds an account whose list names it before one that lists
-    // nothing and only stands in with the catalog.
-    const actual = actualComputerPool(who, signIns, models, now);
-    const listed = actual?.modelAccounts;
-    const modelAccounts: ReadonlyMap<string, string> | undefined =
-      pool.modelAccounts && listed
-        ? new Map([...pool.modelAccounts, ...listed])
-        : pool.modelAccounts;
-    // An account that lists nothing serves a model only while none lists it.
-    const servedBy: ReadonlyMap<string, ReadonlySet<string>> | undefined =
-      pool.servedBy && actual ? new Map([...pool.servedBy, ...actual.servedBy]) : pool.servedBy;
     return {
-      ...pool,
-      ...(modelAccounts ? { modelAccounts } : {}),
-      ...(servedBy ? { servedBy } : {}),
+      ...routedPool(
+        this.options.placeOf(machine).who,
+        said,
+        side,
+        this.options.catalogModels?.() ?? [],
+        this.options.now(),
+      ),
       deviceId: machine,
     };
   }
@@ -176,6 +161,45 @@ export class PlacedAccounts
       .saidSignIns?.(key.deviceId)
       ?.accounts.find((row) => row.id === key.accountId);
   }
+}
+
+/**
+ * The pool a task on a computer is routed among, kept to its project's plan
+ * side: only the models its sign-ins say they serve, as an Automatic start
+ * routes among; an account that lists none, and every account of a computer
+ * too old to say, takes this Mac's catalog for its provider. A project's
+ * account rule narrows the accounts first, and its plan side then applies
+ * only while an account the rule left is on it, as on this Mac.
+ */
+function routedPool(
+  who: string,
+  said: ComputerSignIns | null,
+  side: PlanSide | undefined,
+  models: readonly QuotaCatalogModel[],
+  now: number,
+  allowed?: AllowedAccounts,
+): ComputerPool {
+  const ruled = allowed ? signInsWithin(said, allowed) : said;
+  const sided = side && (!allowed || ruled?.accounts.some((account) => account.planSide === side));
+  const signIns = sided ? keptToSide(ruled, side) : ruled;
+  const pool =
+    actualComputerPool(who, catalogWhereUnlisted(signIns, models), models, now) ??
+    computerPool(who, signIns, models, now);
+  // A model binds an account whose list names it before one that lists
+  // nothing and only stands in with the catalog.
+  const actual = actualComputerPool(who, signIns, models, now);
+  const listed = actual?.modelAccounts;
+  const modelAccounts: ReadonlyMap<string, string> | undefined =
+    pool.modelAccounts && listed ? new Map([...pool.modelAccounts, ...listed]) : pool.modelAccounts;
+  // An account that lists nothing serves a model only while none lists it.
+  const servedBy: ReadonlyMap<string, ReadonlySet<string>> | undefined =
+    pool.servedBy && actual ? new Map([...pool.servedBy, ...actual.servedBy]) : pool.servedBy;
+  return {
+    ...pool,
+    ...(modelAccounts ? { modelAccounts } : {}),
+    ...(servedBy ? { servedBy } : {}),
+    within: (rule) => routedPool(who, said, side, models, now, rule),
+  };
 }
 
 /**

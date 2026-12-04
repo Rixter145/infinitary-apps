@@ -2,6 +2,7 @@ import type { AccountView } from "@shared/accounts";
 import * as m from "@shared/i18n/messages.generated";
 import { catalogEntry } from "@shared/providers";
 import type { RepoView } from "@shared/repos";
+import { type DeviceSignIns, signInPlace, wordedPlace } from "@shared/signIns";
 import { useEffect, useState } from "react";
 import { Button, GroupedChecks } from "../design";
 
@@ -29,6 +30,44 @@ export function useProjectAccounts(repo: RepoView): AccountView[] | undefined {
   return accounts;
 }
 
+export type OfferedAccount = { id: string; label: string };
+
+/**
+ * What a project can pick: this computer's accounts, then each running
+ * computer's own, named with it. An account of the rule that nobody holds
+ * counts as removed only once every computer has said what it holds; until
+ * then it stays offered under its saved name, so saving the pick keeps it.
+ */
+export function offeredAccounts(
+  repo: RepoView,
+  accounts: readonly AccountView[],
+  computers: readonly DeviceSignIns[],
+): OfferedAccount[] {
+  const held = new Map<string, { account: AccountView; at?: string }>();
+  for (const account of accounts) held.set(account.id, { account });
+  for (const computer of computers) {
+    const at = wordedPlace(signInPlace(computer)).who;
+    for (const account of computer.signIns?.accounts ?? [])
+      if (!held.has(account.id)) held.set(account.id, { account, at });
+  }
+  const named = [...held.values()].map(({ account, at }) => ({
+    account,
+    label: at ? `${account.label} · ${at}` : account.label,
+  }));
+  const offered = named.map(({ account, label }) => ({
+    id: account.id,
+    // Two providers can name their account by one email.
+    label:
+      named.filter((other) => other.label === label).length > 1
+        ? `${label} · ${catalogEntry(account.providerId)?.name ?? account.providerId}`
+        : label,
+  }));
+  if (computers.some((computer) => !computer.signIns))
+    for (const account of repo.allowedAccounts ?? [])
+      if (!held.has(account.id)) offered.push({ id: account.id, label: account.label });
+  return offered;
+}
+
 /**
  * Settings → Projects' Accounts that may work here (docs/fleet.md, "A
  * project's own accounts"). A removed account stays in the saved rule, so
@@ -36,19 +75,16 @@ export function useProjectAccounts(repo: RepoView): AccountView[] | undefined {
  */
 export function ProjectAccounts({
   repo,
-  accounts,
+  offered,
   onChange,
 }: {
   repo: RepoView;
-  accounts: AccountView[];
+  offered: OfferedAccount[];
   onChange: (ids: string[]) => void;
 }) {
   const rule = repo.allowedAccounts ?? [];
-  const connected = new Set(accounts.map((account) => account.id));
+  const connected = new Set(offered.map((account) => account.id));
   const removed = rule.filter((account) => !connected.has(account.id));
-  // Two providers can name their account by one email.
-  const shared = (label: string) =>
-    accounts.filter((account) => account.label === label).length > 1;
   return (
     <div
       data-project-accounts=""
@@ -68,17 +104,12 @@ export function ProjectAccounts({
           {m.settingsProjectsAccountsDescription()}
         </div>
       </div>
-      {accounts.length > 0 && (
+      {offered.length > 0 && (
         <div>
           <GroupedChecks
             name={m.settingsProjectsAccountsTitle()}
             values={rule.map((account) => account.id)}
-            options={accounts.map((account) => ({
-              value: account.id,
-              label: shared(account.label)
-                ? `${account.label} · ${catalogEntry(account.providerId)?.name ?? account.providerId}`
-                : account.label,
-            }))}
+            options={offered.map((account) => ({ value: account.id, label: account.label }))}
             onChange={onChange}
           />
         </div>

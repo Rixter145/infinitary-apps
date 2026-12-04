@@ -86,6 +86,11 @@ export type RoutingPool = {
   accounts?: ReadonlyMap<string, string>;
   /** Models the quota catalog does not list, admitted only by slot membership. */
   unowned?: PiModelRef[];
+  /**
+   * The same computer's pool made of the accounts a project's rule names
+   * alone. A pool without it serves a limited project nothing.
+   */
+  within?: (allowed: AllowedAccounts) => RoutingPool;
 };
 
 /** A read-only evaluation: smaller rank preserves the stronger requested preference. */
@@ -327,7 +332,7 @@ export class Router {
     shape: WorkShape,
     options: PreparedRouteOptions,
   ): { usual: RoutePreview; models: { ref: PiModelRef; slots: Slot[]; miss?: string }[] } {
-    const { input } = this.inputFor(prompt, shape, options);
+    const { input } = this.inputFor(prompt, shape, this.underRule(options));
     const models = new Map<string, { ref: PiModelRef; slots: Slot[]; miss?: string }>();
     for (const placed of input.slotted ?? []) {
       const key = `${placed.provider}/${placed.id}`;
@@ -343,6 +348,13 @@ export class Router {
     return { usual: this.evaluate(prompt, shape, options), models: [...models.values()] };
   }
 
+  /** A project's rule narrows a computer's pool to the accounts it names. */
+  private underRule(options: PreparedRouteOptions): PreparedRouteOptions {
+    const allowed = this.options.allowedAccounts?.(options.project);
+    const narrowed = allowed && options.pool?.within?.(allowed);
+    return narrowed ? { ...options, pool: { ...options.pool, ...narrowed } } : options;
+  }
+
   /** The engine's input for one evaluation, and the facts the record reads beside it. */
   private inputFor(prompt: string, shape: WorkShape, options: PreparedRouteOptions) {
     const { pins } = this.options.settings.getRoutingSettings();
@@ -356,14 +368,15 @@ export class Router {
     const allowed = this.options.allowedAccounts?.(options.project);
     const servable = (model: { provider: string; id: string }) =>
       !allowed ||
-      (!pool &&
-        crewAccount?.(
-          servedProviderOf(model.provider),
-          model.id,
-          options.placed,
-          options.taskId,
-          allowed,
-        ) !== undefined);
+      (pool
+        ? pool.within !== undefined
+        : crewAccount?.(
+            servedProviderOf(model.provider),
+            model.id,
+            options.placed,
+            options.taskId,
+            allowed,
+          ) !== undefined);
     const kept = <T extends { provider: string; id: string }>(models: T[]): T[] =>
       models.filter(
         (model) =>
@@ -468,7 +481,8 @@ export class Router {
     };
   }
 
-  private evaluate(prompt: string, shape: WorkShape, options: PreparedRouteOptions): RoutePreview {
+  private evaluate(prompt: string, shape: WorkShape, asked: PreparedRouteOptions): RoutePreview {
+    const options = this.underRule(asked);
     const { input, pins, catalog, pool, tier, modelId, askPin, without, ruled, preferMissing } =
       this.inputFor(prompt, shape, options);
     const decision = route(input);

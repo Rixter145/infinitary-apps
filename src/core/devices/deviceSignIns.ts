@@ -210,6 +210,15 @@ export class DeviceSignIns {
     return this.narrowed(this.said.get(deviceId)?.signIns ?? null);
   }
 
+  /** How a project's rule names an account a computer last said it holds; undefined when none said so. */
+  accountLabel(accountId: string): string | undefined {
+    for (const device of this.computers()) {
+      const account = this.lastSaid(device.id)?.accounts.find((each) => each.id === accountId);
+      if (account) return `${account.label} · ${this.who(device.id)}`;
+    }
+    return undefined;
+  }
+
   didNotAnswer(deviceId: string): boolean {
     return this.said.get(deviceId)?.unanswered === true;
   }
