@@ -1,5 +1,5 @@
+import type { ThisMac } from "@shared/devices";
 import { READ_NAMES } from "@shared/reads";
-import type { ThisMac } from "@shared/view";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import batches from "../../../../../resources/runbooks/batches/runbook.json";
 import { useShellStore } from "../../app/store";
