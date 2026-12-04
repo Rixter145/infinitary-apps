@@ -753,7 +753,7 @@ export class AccountVault {
     return outcome;
   }
 
-  /** Whether this computer may hold more than one Claude account (`claudeFoldersOffered`). */
+  /** Whether the person may choose a Claude account's folder here (`claudeFoldersOffered`). */
   claudeFoldersOffered(): boolean {
     return this.claudeFolders.offered();
   }

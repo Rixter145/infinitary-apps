@@ -51,11 +51,11 @@ export function folderOfRow(vaultDir: string, stored: string): string {
 }
 
 /**
- * Whether this computer may hold more than one Claude account. Windows keeps
- * each config folder's login in a file inside that folder, so a second folder
- * is a second login. macOS and Linux keep the one login (docs/claude-client.md,
- * "Several accounts"). `INFINITARY_CLAUDE_FOLDERS=1` is the switch a journey
- * flips to exercise the Windows path on another system.
+ * Whether the person may choose a Claude account's folder on this computer,
+ * with what follows from choosing (docs/claude-client.md, "Several accounts").
+ * Windows keeps each config folder's login in a file inside that folder.
+ * `INFINITARY_CLAUDE_FOLDERS=1` is the switch a journey flips to exercise the
+ * Windows path on another system.
  */
 export function claudeFoldersOffered(env: NodeJS.ProcessEnv = process.env): boolean {
   return hostPlatform() === "win32" || env.INFINITARY_CLAUDE_FOLDERS === "1";

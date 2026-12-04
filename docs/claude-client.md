@@ -97,7 +97,7 @@ When an account there runs out and another account there has room, a switch card
 
 New tasks join the existing account pick by themselves (`docs/quota.md`): the Prefer for crew work pin, the first mate's account last, the allowance band, spend priority, then the least recently used.
 The first mate moves by itself only when its own account cannot serve it or runs on credits: at an idle boundary it moves to another Claude account with room (`FirstmateSeat.admitTurn`, `Flagship.sibling`), never because its account became less preferred.
-A running conversation whose account runs out stays on it and waits for the reset.
+A running conversation whose account runs out stays on it and waits for the reset, except a crewmate's task where folders can be chosen ("Several accounts").
 When another Claude account has allowance, the first mate offers the move on a card ("Move waiting Claude work to …?"); the captain's click moves each idle task on the spent account to the other account on the same model (`TaskMoves.switchAccount`), and the conversation continues there: what waited for the spent account's reset goes to the other account at once.
 The same card lists work that waits to start because its project's plan side has no room ("Work and personal plans" below), which the click starts on the other account.
 The conversation's transcript is in the folder it last ran in, so before resuming, at open and at a client attach that finds its account's folder moved, the session copies the copy written last, across every login folder, over the new account's own (`carryTranscript`): copies left in folders the conversation ran in earlier, the Terminal's included, are older and never win; one the client swept from every folder starts fresh.
@@ -420,7 +420,7 @@ Where folders can be chosen, each Claude account carries `crewMayUse`, false for
 The switch is the person's alone: it has no action catalog line, so the first mate cannot change it (`ACTION_EXCEPTIONS`).
 A project's account rule (`docs/fleet.md`, "A project's own accounts") replaces the switch for that project's tasks, and only the accounts a task may use count toward its project's plan side ("Work and personal plans").
 
-A crewmate's task on this computer whose Claude account runs out moves once its turn ends, while another Claude account the task may use, on the same plan side, has allowance for its model (`AccountSelector.hasSpare`, `SpentAccountMoves.leave`).
+Where folders can be chosen, a crewmate's task on this computer whose Claude account runs out moves once its turn ends, while another Claude account the task may use, on the same plan side, has allowance for its model (`AccountSelector.hasSpare`, `SpentAccountMoves.leave`).
 It never moves itself across plan sides: that takes the captain's click on the switch card ("Moving work between Claude accounts"), which offers only an account a waiting task may use.
 The idle ladder lets its conversation go, binds the task to that account, says so on its feed and delivers what its lane kept; a turn with nothing kept to send again still reports its failure.
 With no such account the task waits where it is (`docs/inbox.md`, "A lane on a withheld account").

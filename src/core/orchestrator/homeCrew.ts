@@ -282,7 +282,10 @@ export function startHomeCrew({
       selectForSpawn: (taskId, provider, crew) => accounts.selectForSpawn(taskId, provider, crew),
       pickForSpawn: (taskId, provider, crew) => accounts.pickForSpawn(taskId, provider, crew),
       reselectForResume: (taskId, accountId) => accounts.reselectForResume(taskId, accountId),
-      hasSpare: (taskId, accountId, model) => accounts.hasSpare(taskId, accountId, model),
+      // A task moves itself off a spent Claude account only where folders can be chosen;
+      // elsewhere it waits for the captain's click (docs/claude-client.md, "Several accounts").
+      hasSpare: (taskId, accountId, model) =>
+        vault.claudeFoldersOffered() && accounts.hasSpare(taskId, accountId, model),
       pickSpare: (taskId, accountId, model) => accounts.pickSpare(taskId, accountId, model),
       labelOf: (accountId) => accounts.labelOf(accountId),
       accessOf: (accountId) => vault.accessSync(accountId),

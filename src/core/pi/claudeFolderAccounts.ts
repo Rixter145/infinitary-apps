@@ -83,7 +83,7 @@ export type ClaudeFolderPlan = {
 export class ClaudeFolders {
   constructor(private readonly host: ClaudeFolderHost) {}
 
-  /** Whether this computer may hold more than one Claude account (`claudeFoldersOffered`). */
+  /** Whether the person may choose a Claude account's folder here (`claudeFoldersOffered`). */
   offered(): boolean {
     return this.host.options()?.offered?.() ?? claudeFoldersOffered();
   }
