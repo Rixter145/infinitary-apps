@@ -4380,7 +4380,7 @@
 "settingsPrivateSitesLead" = "Sitios de la red de tu oficina, tu casa o tu VPN que los navegadores de tareas pueden abrir. La lista se aplica en todas tus computadoras.";
 "settingsPrivateSitesOpen" = "Sitio";
 "settingsPrivateSitesTitle" = "Sitios privados";
-"settingsProjectsAccountsDescription" = "Si no eliges ninguna, las tareas usan todas las cuentas que la tripulación puede usar. Elige cuentas y las tareas empezarán solo en ellas. Entonces las tareas se ejecutan en este ordenador.";
+"settingsProjectsAccountsDescription" = "Si no eliges ninguna, las tareas usan todas las cuentas que la tripulación puede usar. Elige cuentas y las tareas empezarán solo en ellas. Cada una funciona solo en el ordenador donde tiene la sesión iniciada.";
 "settingsProjectsAccountsEveryCrew" = "Todas las cuentas que la tripulación puede usar";
 "settingsProjectsAccountsMoveRefused" = "En %2$@ solo pueden trabajar las cuentas elegidas para él, y ninguna en %1$@ puede ejecutar el modelo de esta tarea.";
 "settingsProjectsAccountsNoneLeft" = "No queda ninguna de las cuentas elegidas aquí. Las tareas de este proyecto esperan hasta que vuelvas a elegir.";

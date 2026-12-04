@@ -154,12 +154,13 @@ Como en tu computadora, las tarjetas de otros proyectos esperan fuera de **Inici
 Con más de una cuenta conectada, puedes indicar cuáles usa un proyecto.
 Abre el proyecto en **Ajustes → Proyectos** y elige una o varias cuentas en **Cuentas que pueden trabajar aquí**.
 Si no eliges ninguna, el proyecto usa todas las cuentas que la tripulación puede usar.
+La lista también ofrece las cuentas con la sesión iniciada en tus otros ordenadores que ejecutan trabajo, cada una con el nombre de su ordenador.
 
 Con una elección, las tareas del proyecto empiezan solo en esas cuentas, incluidas sus revisiones.
 Una cuenta elegida trabaja para este proyecto aunque su interruptor **La tripulación puede usarla** esté desactivado.
 Cuando ninguna puede encargarse de una tarea, por ejemplo porque se agotó su cupo o están en pausa, la tarea espera y dice por qué.
 Nunca usa otra cuenta.
-Las tareas de un proyecto con cuentas elegidas se ejecutan en este ordenador, y una conversación ya abierta conserva su cuenta hasta que vuelva a empezar.
+Una tarea se ejecuta en un ordenador solo mientras una cuenta elegida tenga la sesión iniciada allí, y una conversación ya abierta conserva su cuenta hasta que vuelva a empezar.
 Si quitas una cuenta elegida, el proyecto lo indica y conserva las demás.
 Si no queda ninguna, sus tareas esperan hasta que vuelvas a elegir o pulses **Usar todas las cuentas**.
 

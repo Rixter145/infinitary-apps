@@ -1021,7 +1021,7 @@
   "settingsPrivateSitesLead": "Websites im Netz deines Büros, deines Zuhauses oder deines VPN, die Aufgabenbrowser öffnen dürfen. Die Liste gilt auf all deinen Computern.",
   "settingsPrivateSitesOpen": "Website",
   "settingsPrivateSitesTitle": "Private Websites",
-  "settingsProjectsAccountsDescription": "Ist keines ausgewählt, nutzen Aufgaben jedes Konto, das die Crew nutzen darf. Wählst du Konten aus, starten Aufgaben nur auf diesen. Aufgaben laufen dann auf diesem Computer.",
+  "settingsProjectsAccountsDescription": "Ist keines ausgewählt, nutzen Aufgaben jedes Konto, das die Crew nutzen darf. Wählst du Konten aus, starten Aufgaben nur auf diesen. Jedes läuft nur auf dem Computer, auf dem es angemeldet ist.",
   "settingsProjectsAccountsEveryCrew": "Jedes Konto, das die Crew nutzen darf",
   "settingsProjectsAccountsMoveRefused": "An {project} dürfen nur die dafür ausgewählten Konten arbeiten, und keines auf {computer} kann das Modell dieser Aufgabe ausführen.",
   "settingsProjectsAccountsNoneLeft": "Keines der hier ausgewählten Konten ist noch da. Aufgaben dieses Projekts warten, bis du neu auswählst.",

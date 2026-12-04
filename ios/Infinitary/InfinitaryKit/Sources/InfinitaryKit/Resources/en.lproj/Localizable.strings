@@ -4380,7 +4380,7 @@
 "settingsPrivateSitesLead" = "Sites on your office, home or VPN network that task browsers may open. The list applies on all your computers.";
 "settingsPrivateSitesOpen" = "Site";
 "settingsPrivateSitesTitle" = "Private sites";
-"settingsProjectsAccountsDescription" = "With none picked, tasks use every account the crew may use. Pick accounts and tasks start only on those. Tasks then run on this computer.";
+"settingsProjectsAccountsDescription" = "With none picked, tasks use every account the crew may use. Pick accounts and tasks start only on those. Each runs only on the computer where it is signed in.";
 "settingsProjectsAccountsEveryCrew" = "Every account the crew may use";
 "settingsProjectsAccountsMoveRefused" = "%2$@ lets only the accounts picked for it work on it, and none on %1$@ can run this task's model.";
 "settingsProjectsAccountsNoneLeft" = "No account picked here is left. Tasks of this project wait until you pick again.";

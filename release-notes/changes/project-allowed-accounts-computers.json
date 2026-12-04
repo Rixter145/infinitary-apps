@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "project-allowed-accounts-computers",
+      "kind": "fix",
+      "title": "Pick an account on another computer for a project",
+      "body": "Accounts that may work here now also lists the accounts signed in on your computers that run work, each named with its computer. A project's tasks start and run on such a computer on the accounts you picked there, and never on another of its accounts. Before, saving such a pick was refused, and a project with a pick could run only on this computer.",
+      "area": "projects",
+      "docsSite": ["projects"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

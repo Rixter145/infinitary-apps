@@ -154,12 +154,13 @@ Wie auf deinem Computer warten Karten zu anderen Projekten außerhalb von **Übe
 Ist mehr als ein Konto verbunden, kannst du festlegen, welche davon ein Projekt nutzt.
 Öffne das Projekt unter **Einstellungen → Projekte** und wähle unter **Konten, die hier arbeiten dürfen** ein oder mehrere Konten aus.
 Ist keines ausgewählt, nutzt das Projekt jedes Konto, das die Crew nutzen darf.
+Die Liste bietet auch die Konten an, die auf deinen anderen Computern, die Arbeit ausführen, angemeldet sind, jedes mit seinem Computer benannt.
 
 Mit einer Auswahl starten die Aufgaben des Projekts nur auf diesen Konten, auch ihre Reviews.
 Ein ausgewähltes Konto arbeitet für dieses Projekt auch dann, wenn sein Schalter **Crew darf nutzen** aus ist.
 Kann keines davon eine Aufgabe übernehmen, etwa weil das Kontingent aufgebraucht ist oder sie pausiert sind, wartet die Aufgabe und sagt warum.
 Sie nutzt nie ein anderes Konto.
-Aufgaben eines Projekts mit Auswahl laufen auf diesem Computer, und eine schon offene Unterhaltung behält ihr Konto, bis sie neu startet.
+Eine Aufgabe läuft nur dann auf einem Computer, wenn dort ein ausgewähltes Konto angemeldet ist, und eine schon offene Unterhaltung behält ihr Konto, bis sie neu startet.
 Entfernst du ein ausgewähltes Konto, sagt das Projekt das und behält die übrigen.
 Ist keines mehr da, warten seine Aufgaben, bis du neu auswählst oder **Jedes Konto nutzen** drückst.
 

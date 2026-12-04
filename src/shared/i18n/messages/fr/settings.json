@@ -1039,7 +1039,7 @@
   "settingsPrivateSitesLead": "Les sites du réseau de votre bureau, de votre domicile ou de votre VPN que les navigateurs des tâches peuvent ouvrir. La liste s’applique à tous vos ordinateurs.",
   "settingsPrivateSitesOpen": "Site",
   "settingsPrivateSitesTitle": "Sites privés",
-  "settingsProjectsAccountsDescription": "Sans choix, les tâches utilisent tous les comptes que l’équipage peut utiliser. Choisissez des comptes et les tâches ne démarrent que sur ceux-là. Les tâches s’exécutent alors sur cet ordinateur.",
+  "settingsProjectsAccountsDescription": "Sans choix, les tâches utilisent tous les comptes que l’équipage peut utiliser. Choisissez des comptes et les tâches ne démarrent que sur ceux-là. Chacun ne sert que sur l’ordinateur où il est connecté.",
   "settingsProjectsAccountsEveryCrew": "Tous les comptes que l’équipage peut utiliser",
   "settingsProjectsAccountsMoveRefused": "Seuls les comptes choisis pour {project} peuvent y travailler, et aucun sur {computer} ne peut exécuter le modèle de cette tâche.",
   "settingsProjectsAccountsNoneLeft": "Il ne reste aucun des comptes choisis ici. Les tâches de ce projet attendent que vous choisissiez à nouveau.",

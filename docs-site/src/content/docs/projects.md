@@ -153,12 +153,13 @@ As on your computer, cards about other projects wait off **Home** until you pick
 With more than one account connected, you can say which of them a project uses.
 Open the project in **Settings → Projects** and pick one or more accounts under **Accounts that may work here**.
 With none picked, the project uses every account the crew may use.
+The list also offers the accounts signed in on your other computers that run work, each named with its computer.
 
 With a pick, the project's tasks start only on those accounts, their reviews included.
 A picked account works for this project even when its **Crew may use** switch is off.
 When none of them can take a task, such as when they are out of allowance or paused, the task waits and says why.
 It never uses another account.
-Tasks of a project with a pick run on this computer, and a conversation already open keeps its account until it next starts.
+A task runs on a computer only while an account you picked is signed in there, and a conversation already open keeps its account until it next starts.
 If you remove a picked account, the project says so and keeps the rest.
 With none left, its tasks wait until you pick again or press **Use every account**.
 

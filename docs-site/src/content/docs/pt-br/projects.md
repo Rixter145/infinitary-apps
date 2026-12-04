@@ -154,12 +154,13 @@ Como no seu computador, os cartões sobre outros projetos esperam fora do **Iní
 Com mais de uma conta conectada, você pode dizer quais delas um projeto usa.
 Abra o projeto em **Ajustes → Projetos** e escolha uma ou mais contas em **Contas que podem trabalhar aqui**.
 Sem nenhuma escolhida, o projeto usa todas as contas que a tripulação pode usar.
+A lista também oferece as contas conectadas nos seus outros computadores que executam trabalho, cada uma com o nome do computador.
 
 Com uma escolha, as tarefas do projeto começam somente nessas contas, inclusive as revisões.
 Uma conta escolhida trabalha para este projeto mesmo com a chave **A tripulação pode usar** desligada.
 Quando nenhuma delas pode assumir uma tarefa, como quando a cota acabou ou estão pausadas, a tarefa aguarda e diz por quê.
 Ela nunca usa outra conta.
-As tarefas de um projeto com contas escolhidas rodam neste computador, e uma conversa já aberta mantém a conta até começar de novo.
+Uma tarefa roda em um computador somente enquanto uma conta escolhida estiver conectada nele, e uma conversa já aberta mantém a conta até começar de novo.
 Se você remover uma conta escolhida, o projeto avisa e mantém as demais.
 Se não restar nenhuma, as tarefas aguardam até você escolher de novo ou pressionar **Usar todas as contas**.
 

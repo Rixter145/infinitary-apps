@@ -855,7 +855,9 @@ describe("a project limited to an account of a computer that runs work", () => {
     expect(api.requests).toHaveLength(requests);
   });
 
-  it("moves its task back there only while the rule names the account that would serve it", { timeout: 60_000 }, async () => {
+  it("moves its task back there only while the rule names the account that would serve it", {
+    timeout: 60_000,
+  }, async () => {
     const project = await gitProject();
     const served = [{ provider: PROVIDER, id: MODEL }];
     const at = await world(() => project.forge(Buffer.from("")), {
@@ -888,7 +890,9 @@ describe("a project limited to an account of a computer that runs work", () => {
     };
 
     home.repos.configure(repo.id, { allowedAccounts: ["acct_grok_there"] });
-    expect(await back()).toMatchObject({ unavailable: expect.stringContaining("lets only the accounts picked for it") });
+    expect(await back()).toMatchObject({
+      unavailable: expect.stringContaining("lets only the accounts picked for it"),
+    });
 
     home.repos.configure(repo.id, { allowedAccounts: ["acct_placed_there"] });
     expect(await back()).not.toHaveProperty("unavailable");

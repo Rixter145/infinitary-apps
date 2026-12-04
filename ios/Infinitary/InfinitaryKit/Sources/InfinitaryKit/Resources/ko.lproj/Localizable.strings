@@ -4380,7 +4380,7 @@
 "settingsPrivateSitesLead" = "작업 브라우저가 열 수 있는 사무실, 집, VPN 네트워크의 사이트예요. 이 목록은 내 모든 컴퓨터에 적용돼요.";
 "settingsPrivateSitesOpen" = "사이트";
 "settingsPrivateSitesTitle" = "비공개 사이트";
-"settingsProjectsAccountsDescription" = "아무것도 고르지 않으면 작업은 선원이 사용할 수 있는 모든 계정을 써요. 계정을 고르면 작업은 그 계정에서만 시작해요. 그러면 작업은 이 컴퓨터에서 실행돼요.";
+"settingsProjectsAccountsDescription" = "아무것도 고르지 않으면 작업은 선원이 사용할 수 있는 모든 계정을 써요. 계정을 고르면 작업은 그 계정에서만 시작해요. 각 계정은 로그인된 컴퓨터에서만 작업해요.";
 "settingsProjectsAccountsEveryCrew" = "선원이 사용할 수 있는 모든 계정";
 "settingsProjectsAccountsMoveRefused" = "%2$@에서는 이 프로젝트에 고른 계정만 작업할 수 있는데, %1$@에는 이 작업의 모델을 실행할 수 있는 계정이 없어요.";
 "settingsProjectsAccountsNoneLeft" = "여기에서 고른 계정이 하나도 남지 않았어요. 이 프로젝트의 작업은 다시 고를 때까지 기다려요.";

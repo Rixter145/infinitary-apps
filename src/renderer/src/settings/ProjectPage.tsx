@@ -37,7 +37,7 @@ import { AddProject } from "./AddProject";
 import { BatchHoldPanel, BatchWaitPanel } from "./BatchHoldPanel";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import { MoveRepository } from "./MoveRepository";
-import { ProjectAccounts, useProjectAccounts } from "./ProjectAccounts";
+import { offeredAccounts, ProjectAccounts, useProjectAccounts } from "./ProjectAccounts";
 import { ProjectCostLimit } from "./ProjectCostLimit";
 import { ProjectFileFaults } from "./ProjectFileFaults";
 import { ProjectTags } from "./ProjectTags";
@@ -709,9 +709,10 @@ function RepositorySettings({
   );
   const costLimit = !personal && repo.costLimit !== undefined;
   const accounts = useProjectAccounts(repo);
+  const offered = accounts && offeredAccounts(repo, accounts, computers ?? []);
   // A project with no account to pick and no rule has nothing to say here.
   const accountRule =
-    !personal && accounts !== undefined && (accounts.length > 0 || !!repo.allowedAccounts);
+    !personal && offered !== undefined && (offered.length > 0 || !!repo.allowedAccounts);
   const tasks = (
     <>
       {computers && (
@@ -728,10 +729,10 @@ function RepositorySettings({
         />
       )}
       <SettingError error={runsOnError} surface="runs-on" />
-      {accountRule && accounts && (
+      {accountRule && offered && (
         <ProjectAccounts
           repo={repo}
-          accounts={accounts}
+          offered={offered}
           onChange={(allowedAccounts) => onPatch({ allowedAccounts })}
         />
       )}

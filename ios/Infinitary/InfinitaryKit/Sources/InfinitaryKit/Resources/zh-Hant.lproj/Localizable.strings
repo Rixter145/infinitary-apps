@@ -4380,7 +4380,7 @@
 "settingsPrivateSitesLead" = "任務瀏覽器可以開啟的、位於你的辦公室、家庭或 VPN 網路上的網站。此清單適用於你的所有電腦。";
 "settingsPrivateSitesOpen" = "網站";
 "settingsPrivateSitesTitle" = "私人網站";
-"settingsProjectsAccountsDescription" = "如果一個都不選，任務會使用船員可使用的所有帳號。選定帳號後，任務只在這些帳號上開始。此時任務在這台電腦上執行。";
+"settingsProjectsAccountsDescription" = "如果一個都不選，任務會使用船員可使用的所有帳號。選定帳號後，任務只在這些帳號上開始。每個帳號只在其登入所在的電腦上執行任務。";
 "settingsProjectsAccountsEveryCrew" = "船員可使用的所有帳號";
 "settingsProjectsAccountsMoveRefused" = "%2$@ 只允許為它選定的帳號在其上工作，而 %1$@ 上沒有能執行此任務所用模型的帳號。";
 "settingsProjectsAccountsNoneLeft" = "這裡選定的帳號已一個不剩。此專案的任務會等到你重新選擇。";
