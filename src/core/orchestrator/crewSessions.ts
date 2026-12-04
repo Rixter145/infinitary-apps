@@ -171,12 +171,19 @@ export class CrewSessions {
     /** The start's last say, with the model the factory is about to receive; it throws to open nothing. */
     beforeOpen?: (model: SessionSpec["model"]) => void,
   ): Promise<ModelSession> {
+    const repoId = this.core.options.tasks.get(task.id)?.repoId;
+    // A reopen with nothing routed still names the account a project's rule
+    // picked, which a binding with no provider would drop.
+    const ruled = repoId && this.core.options.repos.get(repoId)?.allowedAccounts;
+    const keptModel = ruled && servedModel ? parseOfferingKey(servedModel) : undefined;
     const binding =
       crewmate.machineId === LOCAL_MACHINE_ID
         ? await this.core.options.bind(accountId, crewmate.model?.provider)
         : await this.core.placement.placedBinding(
             crewmate.machineId,
-            crewmate.model?.provider ?? this.core.options.router?.servedProvider(task.id),
+            crewmate.model?.provider ??
+              this.core.options.router?.servedProvider(task.id) ??
+              (keptModel?.provider || undefined),
             accountId,
             crewmate.model ?? (servedModel ? parseOfferingKey(servedModel) : undefined),
             task.id,
@@ -921,7 +928,7 @@ export class CrewSessions {
     const selecting = limited
       ? this.core.moves
           .accountThere(record, machine, target?.model)
-          .then((own) => rerouted?.binding ?? own)
+          .then((own) => rerouted?.binding ?? target?.accountId ?? own)
           .then((accountId) => ({ ...(accountId ? { accountId } : {}), changed: false }))
       : target
         ? { ...(target.accountId ? { accountId: target.accountId } : {}), changed: false }

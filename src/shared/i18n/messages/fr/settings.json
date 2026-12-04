@@ -1041,7 +1041,7 @@
   "settingsPrivateSitesTitle": "Sites privés",
   "settingsProjectsAccountsDescription": "Sans choix, les tâches utilisent tous les comptes que l’équipage peut utiliser. Choisissez des comptes et les tâches ne démarrent que sur ceux-là. Les tâches s’exécutent alors sur cet ordinateur.",
   "settingsProjectsAccountsEveryCrew": "Tous les comptes que l’équipage peut utiliser",
-  "settingsProjectsAccountsMoveRefused": "Seuls les comptes choisis pour {project} peuvent y travailler, et ils ne sont pas sur {computer}.",
+  "settingsProjectsAccountsMoveRefused": "Seuls les comptes choisis pour {project} peuvent y travailler, et aucun sur {computer} ne peut exécuter le modèle de cette tâche.",
   "settingsProjectsAccountsNoneLeft": "Il ne reste aucun des comptes choisis ici. Les tâches de ce projet attendent que vous choisissiez à nouveau.",
   "settingsProjectsAccountsRemoved": "{account} a été retiré et n’est donc plus utilisé ici.",
   "settingsProjectsAccountsTitle": "Comptes autorisés à travailler ici",

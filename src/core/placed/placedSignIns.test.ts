@@ -888,7 +888,7 @@ describe("a project limited to an account of a computer that runs work", () => {
     };
 
     home.repos.configure(repo.id, { allowedAccounts: ["acct_grok_there"] });
-    expect(await back()).toMatchObject({ unavailable: expect.stringContaining("may use only") });
+    expect(await back()).toMatchObject({ unavailable: expect.stringContaining("lets only the accounts picked for it") });
 
     home.repos.configure(repo.id, { allowedAccounts: ["acct_placed_there"] });
     expect(await back()).not.toHaveProperty("unavailable");

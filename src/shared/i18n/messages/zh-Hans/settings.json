@@ -1005,7 +1005,7 @@
   "settingsPrivateSitesTitle": "私有网站",
   "settingsProjectsAccountsDescription": "如果一个都不选，任务会使用船员可使用的所有账户。选定账户后，任务只在这些账户上开始。此时任务在这台电脑上运行。",
   "settingsProjectsAccountsEveryCrew": "船员可使用的所有账户",
-  "settingsProjectsAccountsMoveRefused": "{project} 只允许为它选定的账户在其上工作，而这些账户不在 {computer} 上。",
+  "settingsProjectsAccountsMoveRefused": "{project} 只允许为它选定的账户在其上工作，而 {computer} 上没有能运行此任务所用模型的账户。",
   "settingsProjectsAccountsNoneLeft": "这里选定的账户已一个不剩。此项目的任务会等到你重新选择。",
   "settingsProjectsAccountsRemoved": "{account} 已移除，因此这里不再使用它。",
   "settingsProjectsAccountsTitle": "可在此工作的账户",

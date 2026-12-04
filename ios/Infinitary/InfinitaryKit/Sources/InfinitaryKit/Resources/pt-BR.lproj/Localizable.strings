@@ -4382,7 +4382,7 @@
 "settingsPrivateSitesTitle" = "Sites privados";
 "settingsProjectsAccountsDescription" = "Sem nenhuma escolhida, as tarefas usam todas as contas que a tripulação pode usar. Escolha contas e as tarefas começam somente nelas. As tarefas então rodam neste computador.";
 "settingsProjectsAccountsEveryCrew" = "Todas as contas que a tripulação pode usar";
-"settingsProjectsAccountsMoveRefused" = "Em %2$@ só trabalham as contas escolhidas para ele, e elas não estão em %1$@.";
+"settingsProjectsAccountsMoveRefused" = "Em %2$@ só trabalham as contas escolhidas para ele, e nenhuma em %1$@ consegue executar o modelo desta tarefa.";
 "settingsProjectsAccountsNoneLeft" = "Não resta nenhuma das contas escolhidas aqui. As tarefas deste projeto aguardam até você escolher de novo.";
 "settingsProjectsAccountsRemoved" = "%1$@ foi removida e não é mais usada aqui.";
 "settingsProjectsAccountsTitle" = "Contas que podem trabalhar aqui";

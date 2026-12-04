@@ -4382,7 +4382,7 @@
 "settingsPrivateSitesTitle" = "المواقع الخاصة";
 "settingsProjectsAccountsDescription" = "إن لم تختر أي حساب، تستخدم المهام كل حساب يجوز للطاقم استخدامه. اختر حسابات فلا تبدأ المهام إلا عليها. وتعمل المهام عندئذٍ على هذا الحاسوب.";
 "settingsProjectsAccountsEveryCrew" = "كل حساب يجوز للطاقم استخدامه";
-"settingsProjectsAccountsMoveRefused" = "لا يسمح %2$@ بالعمل عليه إلا للحسابات المختارة له، وهي ليست على %1$@.";
+"settingsProjectsAccountsMoveRefused" = "لا يسمح %2$@ بالعمل عليه إلا للحسابات المختارة له، ولا يمكن لأي منها على %1$@ تشغيل نموذج هذه المهمة.";
 "settingsProjectsAccountsNoneLeft" = "لم يبقَ أي من الحسابات المختارة هنا. تنتظر مهام هذا المشروع حتى تختار من جديد.";
 "settingsProjectsAccountsRemoved" = "تمت إزالة %1$@، فلم يعد مستخدمًا هنا.";
 "settingsProjectsAccountsTitle" = "الحسابات المسموح لها بالعمل هنا";

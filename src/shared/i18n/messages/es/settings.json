@@ -1041,7 +1041,7 @@
   "settingsPrivateSitesTitle": "Sitios privados",
   "settingsProjectsAccountsDescription": "Si no eliges ninguna, las tareas usan todas las cuentas que la tripulación puede usar. Elige cuentas y las tareas empezarán solo en ellas. Entonces las tareas se ejecutan en este ordenador.",
   "settingsProjectsAccountsEveryCrew": "Todas las cuentas que la tripulación puede usar",
-  "settingsProjectsAccountsMoveRefused": "En {project} solo pueden trabajar las cuentas elegidas para él, y no están en {computer}.",
+  "settingsProjectsAccountsMoveRefused": "En {project} solo pueden trabajar las cuentas elegidas para él, y ninguna en {computer} puede ejecutar el modelo de esta tarea.",
   "settingsProjectsAccountsNoneLeft": "No queda ninguna de las cuentas elegidas aquí. Las tareas de este proyecto esperan hasta que vuelvas a elegir.",
   "settingsProjectsAccountsRemoved": "Se quitó {account}, así que ya no se usa aquí.",
   "settingsProjectsAccountsTitle": "Cuentas que pueden trabajar aquí",

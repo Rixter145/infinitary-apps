@@ -3669,7 +3669,7 @@
   {"said":{"m":"settingsPrivateSitesTitle"},"words":"Private sites"},
   {"said":{"m":"settingsProjectsAccountsDescription"},"words":"With none picked, tasks use every account the crew may use. Pick accounts and tasks start only on those. Tasks then run on this computer."},
   {"said":{"m":"settingsProjectsAccountsEveryCrew"},"words":"Every account the crew may use"},
-  {"said":{"m":"settingsProjectsAccountsMoveRefused","a":{"computer":"‹computer›","project":"‹project›"}},"words":"‹project› lets only the accounts picked for it work on it, and they are not on ‹computer›."},
+  {"said":{"m":"settingsProjectsAccountsMoveRefused","a":{"computer":"‹computer›","project":"‹project›"}},"words":"‹project› lets only the accounts picked for it work on it, and none on ‹computer› can run this task's model."},
   {"said":{"m":"settingsProjectsAccountsNoneLeft"},"words":"No account picked here is left. Tasks of this project wait until you pick again."},
   {"said":{"m":"settingsProjectsAccountsRemoved","a":{"account":"‹account›"}},"words":"‹account› was removed, so it is no longer used here."},
   {"said":{"m":"settingsProjectsAccountsTitle"},"words":"Accounts that may work here"},

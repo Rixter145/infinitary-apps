@@ -4382,7 +4382,7 @@
 "settingsPrivateSitesTitle" = "Private Websites";
 "settingsProjectsAccountsDescription" = "Ist keines ausgewählt, nutzen Aufgaben jedes Konto, das die Crew nutzen darf. Wählst du Konten aus, starten Aufgaben nur auf diesen. Aufgaben laufen dann auf diesem Computer.";
 "settingsProjectsAccountsEveryCrew" = "Jedes Konto, das die Crew nutzen darf";
-"settingsProjectsAccountsMoveRefused" = "An %2$@ dürfen nur die dafür ausgewählten Konten arbeiten, und die sind nicht auf %1$@.";
+"settingsProjectsAccountsMoveRefused" = "An %2$@ dürfen nur die dafür ausgewählten Konten arbeiten, und keines auf %1$@ kann das Modell dieser Aufgabe ausführen.";
 "settingsProjectsAccountsNoneLeft" = "Keines der hier ausgewählten Konten ist noch da. Aufgaben dieses Projekts warten, bis du neu auswählst.";
 "settingsProjectsAccountsRemoved" = "%1$@ wurde entfernt und wird hier nicht mehr genutzt.";
 "settingsProjectsAccountsTitle" = "Konten, die hier arbeiten dürfen";

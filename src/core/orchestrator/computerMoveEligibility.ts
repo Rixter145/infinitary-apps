@@ -7,6 +7,8 @@ import { leftBehindLine, moveOutOfReach } from "@shared/recordBar";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { ComputerMoveView, TaskView } from "@shared/tasks";
 import type { MoveRefusal } from "../placed/automaticPlacement";
+import { type ComputerPool, withinRule } from "../routing/computerPool";
+import { allowedBy } from "../routing/projectAccounts";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import type { TaskRuntime } from "./crewRuntime";
@@ -193,11 +195,21 @@ export class ComputerMoveEligibility {
         to === RUNS_ON_THIS_MAC ? null : to,
         name,
       );
-    if (to === RUNS_ON_THIS_MAC) return eligible();
-    if (repo?.allowedAccounts)
-      return {
-        text: m.settingsProjectsAccountsMoveRefused({ project: repo.name, computer: name }),
-      };
+    const model = this.modelOfTask(record);
+    const rule = allowedBy(repo?.allowedAccounts);
+    const outsideRule = (project: string) => ({
+      text: m.settingsProjectsAccountsMoveRefused({ project, computer: name }),
+    });
+    if (to === RUNS_ON_THIS_MAC) {
+      // A rule may name accounts only another computer holds. The pick writes nothing unrecorded.
+      const pick =
+        repo && rule && model
+          ? await this.options.accounts?.pickForSpawn?.(record.id, model.provider, {
+              model: model.id,
+            })
+          : undefined;
+      return repo && pick && !pick.accountId ? outsideRule(repo.name) : eligible();
+    }
     const machines = this.options.machines;
     if (!machines?.computers().includes(to))
       return { text: "No computer that runs work has that deviceId. Look with app_state." };
@@ -206,16 +218,19 @@ export class ComputerMoveEligibility {
       return { text: moveOutOfReach(name), unanswered: true };
     if (machines.takesMoves?.(to) !== true || !machines.moveIn)
       return { text: `Infinitary on ${name} cannot take a started task yet. Update it first.` };
-    const model = this.modelOfTask(record);
     if (model) {
-      const pool = await machines.served(to).catch(() => undefined);
-      const serves = pool
-        ? (pool.modelAccounts?.has(offeringKey(model)) ?? pool.accounts.has(model.provider))
-        : false;
-      if (!serves)
+      const serves = (pool: ComputerPool | undefined) =>
+        pool
+          ? (pool.modelAccounts?.has(offeringKey(model)) ?? pool.accounts.has(model.provider))
+          : false;
+      if (!serves(await machines.served(to).catch(() => undefined)))
         return {
           text: `${name} has no signed-in account that serves ${this.host.modelName(model)}.`,
         };
+      if (repo && rule) {
+        const pool = await machines.served(to, false, record.id).catch(() => undefined);
+        if (!serves(pool && withinRule(pool, rule))) return outsideRule(repo.name);
+      }
     }
     return eligible();
   }
