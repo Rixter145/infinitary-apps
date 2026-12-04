@@ -659,3 +659,15 @@ function keptRefOf(tasks: TaskService, taskId: string): string | undefined {
     .filter((ref): ref is string => typeof ref === "string" && ref.length > 0);
   return saves.at(-1);
 }
+
+/**
+ * Whether an edit since `before` named or cleared a queued row's model or
+ * its basis: the asks of its shape that decide its tier and its model
+ * (INF-83).
+ */
+export function routingAskMoved(
+  before: WorkShape | null | undefined,
+  after: WorkShape | null | undefined,
+): boolean {
+  return before?.override_model_id !== after?.override_model_id || before?.basis !== after?.basis;
+}

@@ -68,6 +68,7 @@ import {
   branchFromSource,
   classifyShape,
   deliverableOf,
+  routingAskMoved,
   withBasisVerdict,
   withDeliverable,
   workShape,
@@ -1795,16 +1796,4 @@ export class CrewStarts {
       startedAt: since,
     };
   }
-}
-
-/**
- * Whether an edit since `before` named or cleared a queued row's model or
- * its basis: the asks of its shape that decide its tier and its model
- * (INF-83).
- */
-function routingAskMoved(
-  before: WorkShape | null | undefined,
-  after: WorkShape | null | undefined,
-): boolean {
-  return before?.override_model_id !== after?.override_model_id || before?.basis !== after?.basis;
 }

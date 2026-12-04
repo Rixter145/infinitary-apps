@@ -120,3 +120,15 @@ export type AccountCutOff = {
 
 /** What the sensor showed when a spent allowance was held (`noteCutOff`). */
 export type HoldSeen = { leftPercent?: number; creditsLeft?: number };
+
+/**
+ * How strict each cut-off's way back is: a refusal clears only on the
+ * captain's word or a changed login or client, a lost sign-in also on a
+ * rewritten store, a spent allowance at a time. A looser one never replaces
+ * a stricter one that stands.
+ */
+export const CUT_OFF_RANK: Record<CutOffClass, number> = {
+  no_headroom: 0,
+  signed_out: 1,
+  refused: 2,
+};

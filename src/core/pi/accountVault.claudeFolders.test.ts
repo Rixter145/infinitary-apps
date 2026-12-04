@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type AccountBackend, type AccountRef, statusFromHealth } from "../accounts/accountBackend";
 import type { CredentialHealth } from "../accounts/credentialHealth";
+import { ClaudeAuthBackend } from "../claude/claudeAuth";
 import { resolvedFolder } from "../claude/claudeFolder";
 import { appPathsFor } from "../paths";
 import { AccountVault } from "./accountVault";
@@ -596,5 +597,68 @@ describe("folders found on this computer", () => {
       claudeFolders: { offered: () => false },
     });
     expect(await single.foundClaudeFolders()).toEqual([]);
+  });
+});
+
+// SCR-46 part 1: a Claude row may carry its own config folder.
+describe("a Claude account's config folder", () => {
+  const row = (id: string, folder?: string) => ({
+    id,
+    providerId: CLAUDE_PROVIDER_ID,
+    kind: "subscription_oauth",
+    label: id,
+    enabled: true,
+    createdAt: 1,
+    ...(folder ? { configFolder: folder } : {}),
+  });
+
+  it("reads an absolute folder as adopted and a relative one as inside the account's vault folder", () => {
+    const paths = appPathsFor(scratchDir("infinitary-vault-"));
+    const adopted = scratchDir("infinitary-claude-adopted-");
+    mkdirSync(paths.accountsDir, { recursive: true });
+    writeFileSync(
+      join(paths.accountsDir, "registry.json"),
+      JSON.stringify({
+        version: 1,
+        accounts: [row("acct_a", adopted), row("acct_b", "claude"), row("acct_c")],
+        pins: {},
+      }),
+    );
+    const vault = AccountVault.create(paths);
+    expect(vault.claudeConfigDirOf("acct_a")).toBe(resolvedFolder(adopted));
+    expect(vault.claudeConfigDirOf("acct_b")).toBe(
+      resolvedFolder(join(paths.accountsDir, CLAUDE_PROVIDER_ID, "acct_b", "claude")),
+    );
+    expect(vault.claudeConfigDirOf("acct_c")).toBeUndefined();
+    expect(vault.claudeConfigDirOf("acct_missing")).toBeUndefined();
+  });
+
+  it("binds a folder row to its folder and the default row to the default login", () => {
+    const paths = appPathsFor(scratchDir("infinitary-vault-"));
+    const adopted = scratchDir("infinitary-claude-adopted-");
+    mkdirSync(paths.accountsDir, { recursive: true });
+    writeFileSync(
+      join(paths.accountsDir, "registry.json"),
+      JSON.stringify({
+        version: 1,
+        accounts: [row("acct_a", adopted), row("acct_c")],
+        pins: {},
+      }),
+    );
+    const store = scratchDir("infinitary-claude-default-");
+    const vault = AccountVault.create(paths, {
+      backends: [
+        new ClaudeAuthBackend({
+          available: () => true,
+          configDir: () => store,
+          readStore: async () => ({ state: "absent" }),
+        }),
+      ],
+    });
+    expect(vault.binding("acct_a")).toMatchObject({
+      via: "own-folder",
+      configDir: resolvedFolder(adopted),
+    });
+    expect(vault.binding("acct_c")).toMatchObject({ via: "default-login" });
   });
 });

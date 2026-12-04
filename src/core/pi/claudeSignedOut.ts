@@ -1,7 +1,9 @@
 import { chmodSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { AccountBackend } from "../accounts/accountBackend";
 import type { CredentialHealth } from "../accounts/credentialHealth";
 import type { AccountRecord } from "./accountRecord";
+import type { Registry } from "./accountRegistry";
 
 /**
  * Claude accounts removed here, kept so the same login signing in again takes
@@ -98,10 +100,7 @@ export function keepSignedOutClaude(
 }
 
 /** The kept id and settings over a fresh sign-in, whose store keeps its own name. */
-export function revivedClaudeRecord(
-  fresh: AccountRecord,
-  kept: SignedOutClaudeAccount,
-): AccountRecord {
+function revivedClaudeRecord(fresh: AccountRecord, kept: SignedOutClaudeAccount): AccountRecord {
   const { crewMayUse: _newAccountDefault, ...login } = fresh;
   const { crewMayUse, ...settings } = kept.settings;
   return {
@@ -112,11 +111,46 @@ export function revivedClaudeRecord(
   };
 }
 
-export function dropSignedOutClaude(accountsDir: string, key: string): void {
+function dropSignedOutClaude(accountsDir: string, key: string): void {
   writeSignedOutClaude(
     accountsDir,
     readSignedOutClaude(accountsDir).filter((entry) => entry.key !== key),
   );
+}
+
+/**
+ * Saves a fresh sign-in as the removed account it is. The store stays where
+ * the login just filled it, since a client's folder cannot be relied on to
+ * survive a move.
+ */
+export function reviveSignedOutClaude(
+  accountsDir: string,
+  fresh: AccountRecord,
+  kept: SignedOutClaudeAccount,
+  vault: {
+    registry: Registry;
+    /** What was read about each account, by id. */
+    seen: Map<string, unknown>[];
+    backend: AccountBackend;
+    save: () => void;
+  },
+): AccountRecord & { wasFirstMate?: boolean } {
+  const record = revivedClaudeRecord(fresh, kept);
+  vault.backend.forget?.(fresh.id);
+  for (const map of vault.seen) moveKey(map, fresh.id, record.id);
+  vault.registry.accounts.push(record);
+  if (kept.pinned && record.crewMayUse !== false)
+    vault.registry.pins[record.providerId] ??= record.id;
+  vault.save();
+  dropSignedOutClaude(accountsDir, kept.key);
+  return { ...record, ...(kept.firstMate ? { wasFirstMate: true } : {}) };
+}
+
+function moveKey<V>(map: Map<string, V>, from: string, to: string): void {
+  const value = map.get(from);
+  map.delete(from);
+  if (value === undefined) map.delete(to);
+  else map.set(to, value);
 }
 
 /** Ends one remembered choice on every kept account: the person has chosen again since. */

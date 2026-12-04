@@ -5,6 +5,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { AccountBackend, AccountRef, AccountStatus } from "../accounts/accountBackend";
 import type { CredentialHealth } from "../accounts/credentialHealth";
+import { readOwnFolder } from "../claude/claudeAuth";
 import {
   candidateClaudeFolders,
   claudeFoldersOffered,
@@ -13,7 +14,6 @@ import {
   refuseFolder,
   resolvedFolder,
 } from "../claude/claudeFolder";
-import { readOwnFolder } from "../claude/claudeAuth";
 import { claudeLoginEmail, defaultClaudeConfigDir } from "../claude/claudeQuota";
 import type { AccountRecord } from "./accountRecord";
 
