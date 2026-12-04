@@ -16396,6 +16396,16 @@ ${events}` : prompt;
     sequence: number().int().positive(),
     disk: diskResourcesSchema
   });
+  const crewCapShareSchema = union([literal(25), literal(50), literal(75)]);
+  const crewCapSettingSchema = strictObject({
+    on: boolean(),
+    share: crewCapShareSchema
+  });
+  strictObject({
+    deviceId: string().min(1).max(64).nullable(),
+    on: boolean(),
+    share: crewCapShareSchema
+  });
   const loadDemandSchema = object({
     cpu: number().finite().positive(),
     memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
@@ -16423,9 +16433,20 @@ ${events}` : prompt;
     status: _enum(["fresh", "unknown"])
   });
   const LOAD_ORDER = "inf:computer:load";
+  loadSnapshotSchema.extend({
+    /** Processors its crew's programs use, from a computer that can hold a followed share. */
+    crewUsed: number().finite().nonnegative().optional()
+  });
   ({
     [LOAD_ORDER]: {
-      request: tuple([object({ overrides: array(string().min(1)) })])
+      request: tuple([
+        object({
+          overrides: array(string().min(1)),
+          cap: crewCapSettingSchema.optional(),
+          /** Percent of all processors while the home's person uses the PC; null while they do not. */
+          follow: object({ share: number().positive().max(100).nullable() }).optional()
+        })
+      ])
     }
   });
   const stopLabelSchema = string().trim().min(1).max(120);

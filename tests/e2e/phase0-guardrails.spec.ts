@@ -49,6 +49,8 @@ test("paints the opaque void under the 40% default wash in a window not marked t
   await expectOpaqueVoid(launched.page);
 });
 
+// Intent: the page reaches the app only through the preload bridge
+// (docs/architecture.md §4), so each method it exposes is listed here by hand.
 test("keeps node globals out of the page and exposes a tamper-proof bridge", async () => {
   const { page } = launched;
   const probe = await page.evaluate(() => {
@@ -96,6 +98,7 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
     "cancelSignIn",
     "carryOn",
     "changeAddress",
+    "crewCaps",
     "custom",
     "fixWork",
     "followAdded",
@@ -115,6 +118,7 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
     "list",
     "nearby",
     "onAddresses",
+    "onCrewCaps",
     "onDevices",
     "onNearby",
     "onResources",
@@ -126,6 +130,7 @@ test("keeps node globals out of the page and exposes a tamper-proof bridge", asy
     "restart",
     "runsOn",
     "setAddress",
+    "setCrewCap",
     "setUpHere",
     "setUpWork",
     "shown",

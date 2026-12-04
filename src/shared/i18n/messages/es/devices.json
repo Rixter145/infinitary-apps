@@ -40,6 +40,10 @@
     "many": "{count} de tareas se quedaron en {from}, fuera de alcance, así que sigue en tu lista.",
     "other": "{count} tareas se quedaron en {from}, fuera de alcance, así que sigue en tu lista."
   },
+  "devicesCrewCapNote": "Los programas de la tripulación siempre se ejecutan con prioridad inferior a la normal. El límite se quita cuando este PC está bloqueado, tiene la pantalla apagada o pasan 2 minutos sin pulsar una tecla ni mover el ratón.",
+  "devicesCrewCapOption": "{percent} de los procesadores",
+  "devicesCrewCapShare": "Parte de los procesadores para el trabajo de la tripulación",
+  "devicesCrewCapSwitch": "Limitar el trabajo de la tripulación mientras se usa este PC",
   "devicesHomeAccountAsk": "¿Crear allí una cuenta llamada infinitary para tu primer oficial?",
   "devicesHomeAccountMake": "Crearla",
   "devicesHomeAddressHead": "Configúrame en otra computadora",

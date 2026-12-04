@@ -868,6 +868,8 @@
 "commandComputersPrevious" = "이전 작업 컴퓨터";
 "commandCrewGroupingToggle" = "선원 애니메이션을 프로젝트별 또는 컴퓨터별로 묶기";
 "commandCrewGroupingToggleWords" = "선원, 애니메이션, 궤도, 프로젝트, 컴퓨터, 그룹";
+"commandDevicesCrewCap" = "PC를 사용하는 동안 선원 작업 제한";
+"commandDevicesCrewCapWords" = "기기, 프로세서, cpu, 제한, windows, 느림, 버벅임";
 "commandDevicesTryAgain" = "컴퓨터에 다시 연락하기";
 "commandDevicesTryAgainWords" = "기기, 다시 연결, 연결, 맥";
 "commandFeedbackStart" = "피드백 보내기";
@@ -1112,6 +1114,10 @@
 "devicesCarriedOn" = "연락 닿지 않는 컴퓨터의 작업이 %1$@에서 이어지며, 그 항목은 목록에서 빠졌습니다.";
 "devicesCarryNotRemoved" = "%1$@의 작업은 옮겨졌지만 목록에서 뺄 수 없었습니다: %2$@";
 "devicesCarryRunsOn" = "실행 위치: %2$@. 연락 닿지 않는 %1$@의 작업이 이제 여기서 이어집니다";
+"devicesCrewCapNote" = "선원들의 프로그램은 항상 보통보다 낮은 우선순위로 실행됩니다. 이 PC가 잠기거나, 화면이 꺼지거나, 2분 동안 키나 마우스 입력이 없으면 제한이 풀립니다.";
+"devicesCrewCapOption" = "프로세서의 %1$@";
+"devicesCrewCapShare" = "선원 작업에 쓸 프로세서 비율";
+"devicesCrewCapSwitch" = "이 PC를 사용하는 동안 선원 작업 제한";
 "devicesHomeAccountAsk" = "일등항해사를 위해 그곳에 infinitary라는 계정을 만들까요?";
 "devicesHomeAccountMake" = "만들기";
 "devicesHomeAddressHead" = "다른 컴퓨터에 나를 설정하기";

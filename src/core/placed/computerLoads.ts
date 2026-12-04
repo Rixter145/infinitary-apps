@@ -1,10 +1,12 @@
+import type { CrewCapSetting } from "@shared/crewCap";
 import {
   type ComputerLoadReading,
   LOAD_ORDER,
+  type LoadAnswer,
   type LoadRun,
   type LoadSnapshot,
+  loadAnswerSchema,
   loadRunsKey,
-  loadSnapshotSchema,
 } from "@shared/load";
 import { RESOURCE_MAX_AGE_MS, RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
 import type { LoadLine } from "./loadLine";
@@ -42,6 +44,12 @@ export class ComputerLoads {
       local: Pick<LoadLine, "snapshot" | "reconsider" | "taskIds">;
       work: Pick<WorkDevices, "ask" | "inReach" | "takesCurrentWork" | "onWorkDevice">;
       overrides: (computerId: string) => string[];
+      /** That computer's processor cap setting, for a Windows computer. */
+      cap?: (computerId: string) => CrewCapSetting | undefined;
+      /** The share another user's crew on this PC may take now (`CrewCaps.followFor`). */
+      follow?: (computerId: string) => { share: number | null } | undefined;
+      /** That computer answered an order that carried a followed share. */
+      followed?: (computerId: string, sent: number | null, answer: LoadAnswer) => void;
       changed?: () => void;
       now?: () => number;
     },
@@ -115,7 +123,12 @@ export class ComputerLoads {
     return this.options.work.takesCurrentWork(computerId);
   }
 
-  /** Called by the existing two-second resource feed, not a second sampling loop. */
+  /**
+   * The resource feed calls this every two seconds while something reads it.
+   * `CrewCaps` also calls it each second for another user on this PC while a
+   * share is asked of it or not yet given up: the feed may have no reader, and
+   * a share lapses unless sent again.
+   */
   async refresh(computerId: string | null): Promise<void> {
     if (this.stopped) return;
     if (computerId === null) {
@@ -131,8 +144,14 @@ export class ComputerLoads {
     const at = this.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
+      const cap = this.options.cap?.(computerId);
+      const follow = this.options.follow?.(computerId);
       const request = work.ask(computerId, LOAD_ORDER, [
-        { overrides: this.options.overrides(computerId) },
+        {
+          overrides: this.options.overrides(computerId),
+          ...(cap ? { cap } : {}),
+          ...(follow ? { follow } : {}),
+        },
       ]);
       this.asking.set(computerId, request);
       void request.then(
@@ -154,7 +173,9 @@ export class ComputerLoads {
         }),
       ]);
       if (this.stopped || generation !== (this.generations.get(computerId) ?? 0)) return;
-      const snapshot = loadSnapshotSchema.parse(raw);
+      const answer = loadAnswerSchema.parse(raw);
+      if (follow) this.options.followed?.(computerId, follow.share, answer);
+      const snapshot: LoadSnapshot = { runs: answer.runs };
       const before = this.held.get(computerId);
       const known = this.now() - at <= RESOURCE_READ_TIMEOUT_MS;
       this.held.set(computerId, { snapshot, at, known });

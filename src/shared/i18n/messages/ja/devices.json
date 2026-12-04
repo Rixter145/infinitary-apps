@@ -38,6 +38,10 @@
     "plural": "count",
     "other": "{count}件のタスクが連絡がつかない{from}に残ったため、リストに残ります。"
   },
+  "devicesCrewCapNote": "乗組員のプログラムは常に通常より低い優先度で実行されます。このPCがロックされるか、画面がオフになるか、キーやマウスの操作が2分間ないと、制限は解除されます。",
+  "devicesCrewCapOption": "プロセッサの{percent}",
+  "devicesCrewCapShare": "乗組員の作業に使うプロセッサの割合",
+  "devicesCrewCapSwitch": "このPCの使用中は乗組員の作業を制限する",
   "devicesHomeAccountAsk": "一等航海士用に、そちらに infinitary という名前のアカウントを作りますか？",
   "devicesHomeAccountMake": "作成する",
   "devicesHomeAddressHead": "別のコンピューターに私を準備する",

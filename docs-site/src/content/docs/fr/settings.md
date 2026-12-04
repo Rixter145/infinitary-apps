@@ -1,7 +1,7 @@
 ---
-source: 18b7bdc50f01b14e
+source: fcd6d4b85daac86c
 title: Réglages
-description: Ce que contient chaque section des Réglages, avec Général et Apparence expliqués ici et un lien pour le reste.
+description: Ce que contient chaque section des Réglages, avec Général, Apparence et la limite de processeurs sous Appareils expliqués ici et un lien pour le reste.
 ---
 
 Ouvrez les Réglages avec ⌘, (Ctrl+, sous Linux et Windows), le bouton **Réglages** en haut de la fenêtre, ou **Ouvrir les Réglages** dans la recherche de commandes.
@@ -28,7 +28,7 @@ Vous pouvez aussi demander à votre second de changer un réglage pour vous, par
 | **Automatisation** | Des messages qui s’exécutent selon un horaire ou quand quelque chose se produit, et des travaux maintenus en marche | [Automatisation](/fr/automation/) |
 | **Intégrations** | Vos connexions à GitHub, GitLab et Bitbucket, les services que vous connectez comme Google, et ce que chacun peut faire sans vous demander | [Intégrations](/fr/integrations/) |
 | **Secrets** | Des valeurs qu’utilise votre équipage sans jamais les voir, et les sites auxquels vous vous êtes connecté dans le navigateur d’une tâche | [Secrets](/fr/secrets/) |
-| **Appareils** | Vos autres ordinateurs et téléphones, et la façon dont ils trouvent cet ordinateur | [Vos autres ordinateurs](/fr/your-other-computers/), [iPhone et iPad](/fr/iphone-and-ipad/) |
+| **Appareils** | Vos autres ordinateurs et téléphones, la façon dont ils trouvent cet ordinateur et la limite de processeurs pour le travail de l’équipage sur un PC Windows | [Ci-dessous](#devices), [Vos autres ordinateurs](/fr/your-other-computers/), [iPhone et iPad](/fr/iphone-and-ipad/) |
 
 Sur un ordinateur qui pilote votre second depuis ailleurs, Apparence, Clavier et Panneaux appartiennent à cet ordinateur, et les autres sections à l’ordinateur où vit votre second.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/).
@@ -118,6 +118,16 @@ Un bouton de son se trouve juste avant **Réglages** en haut de la fenêtre, que
 Appuyez dessus pour activer ou désactiver la musique ; l’interrupteur **Musique d’ambiance** suit.
 Laissez le pointeur dessus et il affiche le nom de la musique en cours ; laissez-le sur le nom, ou appuyez dessus, pour choisir un autre style dans la liste qui s’ouvre en dessous.
 La recherche de commandes propose aussi **Lire ou arrêter la musique d’ambiance** et **Choisir la musique d’ambiance**.
+
+## Appareils {#devices}
+
+La ligne d’un PC Windows propose **Limiter le travail de l’équipage pendant que ce PC est utilisé**, qui tient les programmes de votre équipage à une part de ses processeurs pendant que vous l’utilisez : 25, 50 ou 75 pour cent.
+Ce réglage est activé dès le départ, à 50 pour cent, et chaque PC Windows a le sien.
+Utiliser le PC, c’est avoir appuyé sur une touche ou bougé la souris dans les 2 dernières minutes, avec le PC déverrouillé et l’écran allumé.
+Verrouillez-le, laissez son écran s’éteindre ou ne le touchez pas pendant 2 minutes, et la limite est levée ; elle revient dès que vous appuyez sur une touche ou bougez la souris.
+Un autre utilisateur de cet ordinateur suit lui aussi votre usage : pendant que vous l’utilisez, les équipages des deux utilisateurs restent ensemble dans la part indiquée sur la ligne de cet ordinateur.
+Les programmes de votre équipage s’y exécutent avec une priorité inférieure à la normale, que la limite soit activée ou non.
+La recherche de commandes propose **Limiter le travail de l’équipage pendant qu’un PC est utilisé**, qui vous mène à l’interrupteur, et vous pouvez demander à votre second de le régler.
 
 ## Procédures {#runbooks}
 

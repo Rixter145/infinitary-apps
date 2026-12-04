@@ -495,6 +495,7 @@ const REFUSALS: Readonly<
   "allowance.recheck": refusedUntilUpdate,
   // The first mate's devices, from its window or a view of it (docs/devices.md).
   "devices.try-again": (s) => (s.devicesShown ? null : m.refuseDevicesOn({ home: HOME.the })),
+  "devices.crew-cap": (s) => (s.devicesShown ? null : m.refuseDevicesOn({ home: HOME.the })),
 };
 
 /**

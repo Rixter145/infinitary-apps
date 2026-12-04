@@ -509,6 +509,8 @@ describe("ipc contract", () => {
       "inf:devices:app-follow",
       "inf:devices:carry-on",
       "inf:devices:change-address",
+      "inf:devices:crew-cap",
+      "inf:devices:crew-cap:set",
       "inf:devices:custom:address",
       "inf:devices:custom:cancel",
       "inf:devices:custom:check",

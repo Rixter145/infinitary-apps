@@ -1,4 +1,5 @@
 import { takesWork } from "@shared/contractFeatures";
+import type { CrewCapSetting } from "@shared/crewCap";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { LOAD_ORDER, type LoadSnapshot } from "@shared/load";
 import { RESOURCE_MAX_AGE_MS, RESOURCE_READ_TIMEOUT_MS } from "@shared/resources";
@@ -27,7 +28,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function fixture() {
+function fixture(
+  cap?: (computerId: string) => CrewCapSetting | undefined,
+  sharing?: Pick<ConstructorParameters<typeof ComputerLoads>[0], "follow" | "followed">,
+) {
   let now = 0;
   let reachable = true;
   let version: WorkDeviceVersion = {
@@ -44,6 +48,8 @@ function fixture() {
   const reader = new ComputerLoads({
     local: { snapshot: localReads, taskIds, reconsider: () => {} },
     overrides: () => ["captain-approved"],
+    ...(cap ? { cap } : {}),
+    ...sharing,
     work: {
       ask,
       inReach: () => reachable,
@@ -129,6 +135,30 @@ describe("a computer's declared runs at the home", () => {
     f.older();
     await f.reader.refresh("mini");
     expect(f.ask).toHaveBeenCalledTimes(1);
+  });
+
+  // The approved lag plan: each Windows computer's saved limit reaches it with the load order.
+  it("carries a Windows computer's processor limit in its order, and none for another", async () => {
+    const f = fixture((id) => (id === "desk-pc" ? { on: true, share: 25 } : undefined));
+    await f.reader.refresh("desk-pc");
+    await f.reader.refresh("mini");
+    expect(f.ask.mock.calls).toEqual([
+      ["desk-pc", LOAD_ORDER, [{ overrides: ["captain-approved"], cap: { on: true, share: 25 } }]],
+      ["mini", LOAD_ORDER, [{ overrides: ["captain-approved"] }]],
+    ]);
+  });
+
+  // The captain's choice on the review of that limit: another user on this PC is sent the share.
+  it("sends another user on this PC its share with the order, and hands back what it uses", async () => {
+    const followed = vi.fn();
+    const f = fixture(undefined, { follow: () => ({ share: 25 }), followed });
+    f.ask.mockResolvedValueOnce({ ...snapshot, crewUsed: 3.5 });
+    await f.reader.refresh("mini");
+    expect(f.ask).toHaveBeenCalledExactlyOnceWith("mini", LOAD_ORDER, [
+      { overrides: ["captain-approved"], follow: { share: 25 } },
+    ]);
+    expect(followed).toHaveBeenCalledExactlyOnceWith("mini", 25, { ...snapshot, crewUsed: 3.5 });
+    expect(f.reader.read("mini")).toEqual({ status: "fresh", ...snapshot });
   });
 
   it("does not grant a load command to an older-major computer even when it lists the retired name (INF-1109)", async () => {

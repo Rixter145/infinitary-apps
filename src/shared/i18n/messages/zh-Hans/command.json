@@ -73,6 +73,8 @@
   "commandComputersPrevious": "上一组工作电脑",
   "commandCrewGroupingToggle": "按项目或按电脑分组船员动画",
   "commandCrewGroupingToggleWords": "船员, 动画, 轨道, 项目, 电脑, 分组",
+  "commandDevicesCrewCap": "使用 PC 时限制船员的工作",
+  "commandDevicesCrewCapWords": "设备, 处理器, cpu, 上限, windows, 慢, 卡顿",
   "commandDevicesTryAgain": "再次尝试连接你的电脑",
   "commandDevicesTryAgainWords": "设备, 重新连接, 连接, 电脑",
   "commandFeedbackStart": "发送反馈",

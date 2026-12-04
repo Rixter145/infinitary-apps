@@ -107,6 +107,7 @@ It also carries what finished tasks left on that computer, when the list names a
 When a finished task's run still counts as running in a computer's line while another run waits there, the first mate hears it once for that run (`line-blocked`, `LineBlocked` in `src/core/placed/leftBehindNotices.ts`), with the same list; this reads the line facts the resource feed already carries and stops nothing.
 It tells only once that computer's own list names the run, which it does only after the task's close has finished its own cleanup there; a list that cannot be read, or a computer without the list, tells nothing.
 No pressure change kills, pauses, slows or moves a running program.
+Only the crew job on a Windows computer slows one, and not for pressure ("While you use a Windows PC").
 With Computer cleanup enabled, on either notice the first mate offers a read-only cleanup look on the reporting computer before spending the captain’s plan’s allowance, and starts it only on yes.
 The runbook owns that procedure, not the pressure wake: disabling it withdraws the offer guidance and the skill for new looks, without cancelling running conversations or suppressing the pressure facts.
 It offers at most one card per warning ID and reuses an open offer or look there; after an answer, a new offer needs a new warning ID, and a warning's end takes down an offer nobody answered.
@@ -199,6 +200,32 @@ Windows keeps a program's parent number after the parent ends and may give that 
 The leader is started by an exec that Git Bash makes a new Windows program, so it reads as having no parent; the wrapper names its caller instead, the outer wrapper's Windows number from `/proc/$PPID/winpid`, as `claim --caller`.
 The app takes a named caller only for a leader with no parent it can read, records it with its birth stamp, and takes the waiting run out of the line when that program ends, as it does on Mac and Linux.
 
+## While you use a Windows PC
+
+Every crew program on a Windows computer sits in one crew job (`src/core/placed/windowsCrewJob.ts`): each shell the app runs a command in, each Claude crewmate's command and each heavy run joins it before the job its own group leads, which nests inside it.
+The crew job runs its programs at below-normal priority at all times, as a Mac clamps the same work to utility priority (`src/core/utilityQos.ts`).
+While the person is using the computer, the crew job also carries a hard processor cap: its programs together get at most the chosen share of all processors, however many are idle (`src/core/placed/crewCap.ts`).
+Using it means a key or mouse move in the last 2 minutes, with the computer unlocked, its screen on, no screen saver and no other person's session in front.
+The cap is read every second and at once on a lock, unlock or screen change; where the app cannot watch presence, it never caps.
+The share is 25, 50 or 75 percent and starts on at 50; the switch and share are each Windows computer's own, on its row in Settings > Devices.
+While the cap holds, the load line offers no more processors than the share less what crew programs already use, averaged over the last few seconds; a run first in line with nothing admitted still starts, and the cap holds it.
+
+A Windows job takes its place among a program's other jobs from its first member, so the crew job's first member is a program started detached that ends at once.
+Where Windows refuses to make the crew job, the app does not try again until it restarts, and crew programs run at normal priority with no cap.
+A program Windows refuses keeps its own group and runs outside the cap: one started by a program the app did not start detached, such as a server the Claude client runs for itself.
+A computer running work with no window cannot hear its screen turn off, so there the lock and the 2 minutes without input clear the cap.
+Quitting the app clears the cap on programs that outlive it; a crash leaves it on them until they end.
+A restarted app cannot cap those runs again: they stay in the earlier crew job, below normal priority, and the load line's room leaves out what they use.
+
+Another user on the same PC runs work in a Windows session of its own, which never sees this person's input and cannot be in the same job.
+So while the person uses the PC, the first mate's computer sends that user's computer the share its crew may take, with the load order, every second.
+The share ends at once when the first mate's computer reads the person as gone, and unless sent again it lapses after 10 seconds.
+That user's computer still reads its own session as well, which caps it while someone is at that session, and the tighter share holds.
+While both rows are on, the two crews stay together within the share on the first mate's computer's row, and the other user's crew never takes more than its own row's share.
+Crews with work (a declared run, or programs using processor time) divide that share evenly, and an idle one keeps an eighth of it to start work in.
+A crew's part moves within a few seconds of its work starting or ending, and the first mate's computer takes a part back only once the other has given it up or has gone out of reach.
+With the limit off on the first mate's computer, the other user's crew is held to its own row's share while the person uses the PC.
+
 ## The journal
 
 Beside its saved holds the line appends one JSON line per event to `load/journal.jsonl`, with the wall-clock time, task id, hold and declaration.
@@ -239,4 +266,6 @@ It exercises queue order, a fitting run passing a blocked first in line only dur
 `src/core/placed/loadLine.test.ts` covers how long a run has waited, read at the home as its owner counted it, and its join time across a restart, an update and a failed save, an exited program's reservation dropping to its leftovers' use, a waiter whose caller ended leaving the line, the journal's entries and size, a run too big for its computer refused and released, the passing window and its bound under a stream of small runs, and what "ahead" counts.
 `src/core/placed/processResources.test.ts` exercises declared-group attribution, PID reuse and explicit nested roots using recorded process metadata.
 `src/core/placed/windowsProcesses.integration.test.ts` runs only on Windows: it reads the real process table, connection table and working folders, keeps a job's programs after its leader ends, and runs a heavy run through the real launcher under Git Bash to its exit status.
+`src/core/placed/crewCap.test.ts` covers when the computer counts as in use, the cap going on and off with it, and the room it leaves the line; `src/core/placed/loadLine.test.ts` covers the line admitting against that room.
+`src/core/placed/windowsCrewJob.integration.test.ts` runs only on Windows: it holds busy programs under a real job's cap, lets them rise once it clears, and reads the below-normal priority of a program whose own job nests inside.
 This project's own local phone gate and journey runs declare their runs through this command (`docs/testing.md`, "A local heavy run's place").

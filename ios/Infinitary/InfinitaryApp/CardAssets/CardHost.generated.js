@@ -31123,6 +31123,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `crew, animation, orbit, project, computer, group`;
   }
+  function commandDevicesCrewCap() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقييد عمل الطاقم أثناء استخدام حاسوب`;
+      case "de":
+        return `Arbeit der Crew begrenzen, während ein PC benutzt wird`;
+      case "es":
+        return `Limitar el trabajo de la tripulación mientras se usa un PC`;
+      case "fr":
+        return `Limiter le travail de l’équipage pendant qu’un PC est utilisé`;
+      case "ja":
+        return `PCの使用中は乗組員の作業を制限する`;
+      case "ko":
+        return `PC를 사용하는 동안 선원 작업 제한`;
+      case "pt-BR":
+        return `Limitar o trabalho da tripulação enquanto um PC está em uso`;
+      case "zh-Hans":
+        return `使用 PC 时限制船员的工作`;
+      case "zh-Hant":
+        return `使用 PC 時限制船員的工作`;
+      case "en-XA":
+        return `[Ļîɱîţ çŕéŵ ŵöŕķ ŵĥîļé á ÞÇ îš îñ ûšé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Limit crew work while a PC is in use‬`;
+    }
+    return `Limit crew work while a PC is in use`;
+  }
+  function commandDevicesCrewCapWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأجهزة, المعالجات, المعالج, حد, ويندوز, بطء, تأخر`;
+      case "de":
+        return `Geräte, Prozessoren, CPU, Grenze, Windows, langsam, ruckeln`;
+      case "es":
+        return `dispositivos, procesadores, cpu, límite, windows, lento, retraso`;
+      case "fr":
+        return `appareils, processeurs, cpu, limite, windows, lent, latence`;
+      case "ja":
+        return `デバイス, プロセッサ, cpu, 上限, windows, 遅い, 重い`;
+      case "ko":
+        return `기기, 프로세서, cpu, 제한, windows, 느림, 버벅임`;
+      case "pt-BR":
+        return `dispositivos, processadores, cpu, limite, windows, lento, travando`;
+      case "zh-Hans":
+        return `设备, 处理器, cpu, 上限, windows, 慢, 卡顿`;
+      case "zh-Hant":
+        return `裝置, 處理器, cpu, 上限, windows, 慢, 卡頓`;
+      case "en-XA":
+        return `[ðéṽîçéš, þŕöçéššöŕš, çþû, çáþ, ŵîñðöŵš, šļöŵ, ļáĝ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮devices, processors, cpu, cap, windows, slow, lag‬`;
+    }
+    return `devices, processors, cpu, cap, windows, slow, lag`;
+  }
   function commandDevicesTryAgain() {
     switch (currentLanguage()) {
       case "ar":
@@ -38505,6 +38559,115 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       default:
         return `${count} tasks stayed on ${from}, out of reach, so it stays on your list.`;
     }
+  }
+  function devicesCrewCapNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل برامج الطاقم دائمًا بأولوية أقل من العادية. يُرفع الحد عندما يُقفل هذا الحاسوب، أو تنطفئ شاشته، أو لا يُضغط مفتاح ولا تتحرك الفأرة لمدة دقيقتين.`;
+      case "de":
+        return `Programme der Crew laufen immer mit niedrigerer als normaler Priorität. Die Grenze entfällt, wenn dieser PC gesperrt ist, sein Bildschirm aus ist oder 2 Minuten lang keine Taste gedrückt und die Maus nicht bewegt wurde.`;
+      case "es":
+        return `Los programas de la tripulación siempre se ejecutan con prioridad inferior a la normal. El límite se quita cuando este PC está bloqueado, tiene la pantalla apagada o pasan 2 minutos sin pulsar una tecla ni mover el ratón.`;
+      case "fr":
+        return `Les programmes de l’équipage s’exécutent toujours avec une priorité inférieure à la normale. La limite est levée quand ce PC est verrouillé, que son écran est éteint ou qu’aucune touche ni la souris n’ont bougé depuis 2 minutes.`;
+      case "ja":
+        return `乗組員のプログラムは常に通常より低い優先度で実行されます。このPCがロックされるか、画面がオフになるか、キーやマウスの操作が2分間ないと、制限は解除されます。`;
+      case "ko":
+        return `선원들의 프로그램은 항상 보통보다 낮은 우선순위로 실행됩니다. 이 PC가 잠기거나, 화면이 꺼지거나, 2분 동안 키나 마우스 입력이 없으면 제한이 풀립니다.`;
+      case "pt-BR":
+        return `Os programas da tripulação sempre rodam com prioridade abaixo do normal. O limite sai quando este PC está bloqueado, com a tela desligada ou depois de 2 minutos sem tecla nem movimento do mouse.`;
+      case "zh-Hans":
+        return `船员的程序始终以低于正常的优先级运行。当这台 PC 锁定、屏幕关闭，或 2 分钟没有按键或移动鼠标时，限制解除。`;
+      case "zh-Hant":
+        return `船員的程式一律以低於一般的優先順序執行。當這台 PC 鎖定、螢幕關閉，或 2 分鐘沒有按鍵或移動滑鼠時，限制就會解除。`;
+      case "en-XA":
+        return `[Çŕéŵ þŕöĝŕáɱš áļŵáýš ŕûñ ƀéļöŵ ñöŕɱáļ þŕîöŕîţý. Ţĥé ļîɱîţ ļîƒţš ŵĥéñ ţĥîš ÞÇ îš ļöçķéð, îţš šçŕééñ îš öƒƒ, öŕ ñö ķéý öŕ ɱöûšé ĥáš ɱöṽéð ƒöŕ 2 ɱîñûţéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crew programs always run below normal priority. The limit lifts when this PC is locked, its screen is off, or no key or mouse has moved for 2 minutes.‬`;
+    }
+    return `Crew programs always run below normal priority. The limit lifts when this PC is locked, its screen is off, or no key or mouse has moved for 2 minutes.`;
+  }
+  function devicesCrewCapOption(input2) {
+    const percent = input2.percent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${percent} من المعالجات`;
+      case "de":
+        return `${percent} der Prozessoren`;
+      case "es":
+        return `${percent} de los procesadores`;
+      case "fr":
+        return `${percent} des processeurs`;
+      case "ja":
+        return `プロセッサの${percent}`;
+      case "ko":
+        return `프로세서의 ${percent}`;
+      case "pt-BR":
+        return `${percent} dos processadores`;
+      case "zh-Hans":
+        return `${percent} 的处理器`;
+      case "zh-Hant":
+        return `${percent} 的處理器`;
+      case "en-XA":
+        return `[${percent} öƒ þŕöçéššöŕš ~~~~~]`;
+      case "ar-XB":
+        return `${percent}‮ of processors‬`;
+    }
+    return `${percent} of processors`;
+  }
+  function devicesCrewCapShare() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حصة عمل الطاقم من المعالجات`;
+      case "de":
+        return `Prozessoranteil für die Arbeit der Crew`;
+      case "es":
+        return `Parte de los procesadores para el trabajo de la tripulación`;
+      case "fr":
+        return `Part des processeurs pour le travail de l’équipage`;
+      case "ja":
+        return `乗組員の作業に使うプロセッサの割合`;
+      case "ko":
+        return `선원 작업에 쓸 프로세서 비율`;
+      case "pt-BR":
+        return `Parte dos processadores para o trabalho da tripulação`;
+      case "zh-Hans":
+        return `船员工作可用的处理器比例`;
+      case "zh-Hant":
+        return `船員工作可用的處理器比例`;
+      case "en-XA":
+        return `[Þŕöçéššöŕ šĥáŕé ƒöŕ çŕéŵ ŵöŕķ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Processor share for crew work‬`;
+    }
+    return `Processor share for crew work`;
+  }
+  function devicesCrewCapSwitch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تقييد عمل الطاقم أثناء استخدام هذا الحاسوب`;
+      case "de":
+        return `Arbeit der Crew begrenzen, während dieser PC benutzt wird`;
+      case "es":
+        return `Limitar el trabajo de la tripulación mientras se usa este PC`;
+      case "fr":
+        return `Limiter le travail de l’équipage pendant que ce PC est utilisé`;
+      case "ja":
+        return `このPCの使用中は乗組員の作業を制限する`;
+      case "ko":
+        return `이 PC를 사용하는 동안 선원 작업 제한`;
+      case "pt-BR":
+        return `Limitar o trabalho da tripulação enquanto este PC está em uso`;
+      case "zh-Hans":
+        return `使用这台 PC 时限制船员的工作`;
+      case "zh-Hant":
+        return `使用這台 PC 時限制船員的工作`;
+      case "en-XA":
+        return `[Ļîɱîţ çŕéŵ ŵöŕķ ŵĥîļé ţĥîš ÞÇ îš îñ ûšé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Limit crew work while this PC is in use‬`;
+    }
+    return `Limit crew work while this PC is in use`;
   }
   function devicesHomeAccountAsk() {
     switch (currentLanguage()) {
@@ -131592,6 +131755,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandComputersPrevious,
     commandCrewGroupingToggle,
     commandCrewGroupingToggleWords,
+    commandDevicesCrewCap,
+    commandDevicesCrewCapWords,
     commandDevicesTryAgain,
     commandDevicesTryAgainWords,
     commandFeedbackStart,
@@ -131844,6 +132009,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesCarryNotRemoved,
     devicesCarryRunsOn,
     devicesCarryStayed,
+    devicesCrewCapNote,
+    devicesCrewCapOption,
+    devicesCrewCapShare,
+    devicesCrewCapSwitch,
     devicesHomeAccountAsk,
     devicesHomeAccountMake,
     devicesHomeAddressHead,
@@ -135812,6 +135981,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandComputersPrevious": [],
     "commandCrewGroupingToggle": [],
     "commandCrewGroupingToggleWords": [],
+    "commandDevicesCrewCap": [],
+    "commandDevicesCrewCapWords": [],
     "commandDevicesTryAgain": [],
     "commandDevicesTryAgainWords": [],
     "commandFeedbackStart": [],
@@ -136064,6 +136235,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesCarryNotRemoved": ["from", "why"],
     "devicesCarryRunsOn": ["from", "to"],
     "devicesCarryStayed": ["count", "from"],
+    "devicesCrewCapNote": [],
+    "devicesCrewCapOption": ["percent"],
+    "devicesCrewCapShare": [],
+    "devicesCrewCapSwitch": [],
     "devicesHomeAccountAsk": [],
     "devicesHomeAccountMake": [],
     "devicesHomeAddressHead": [],
@@ -145671,6 +145846,21 @@ ${FRAME_KEYBOARD_SCRIPT}
       },
       section: "devices"
     },
+    // A Windows computer's processor limit for crew work, on its row in Devices.
+    "devices.crew-cap": {
+      get label() {
+        return commandDevicesCrewCap();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandDevicesCrewCapWords());
+      },
+      section: "devices"
+    },
     // Control too, as the window always took it; the menu shows the first.
     "size.larger": {
       get label() {
@@ -146096,6 +146286,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "copy-stop": true,
     "device-fix-work": true,
     "device-try-again": true,
+    "crew-processor-cap": ["other-computer", "Changes how crew programs run on another computer"],
     "device-restart": ["other-computer", "Restarts Infinitary on another computer"],
     "kept-job-check": true
   };
@@ -152881,6 +153072,16 @@ ${startersHtml()}`;
     sequence: number().int().positive(),
     disk: diskResourcesSchema
   });
+  const crewCapShareSchema = union([literal(25), literal(50), literal(75)]);
+  const crewCapSettingSchema = strictObject({
+    on: boolean(),
+    share: crewCapShareSchema
+  });
+  strictObject({
+    deviceId: string().min(1).max(64).nullable(),
+    on: boolean(),
+    share: crewCapShareSchema
+  });
   const loadDemandSchema = object({
     cpu: number().finite().positive(),
     memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
@@ -152908,9 +153109,20 @@ ${startersHtml()}`;
     status: _enum(["fresh", "unknown"])
   });
   const LOAD_ORDER = "inf:computer:load";
+  loadSnapshotSchema.extend({
+    /** Processors its crew's programs use, from a computer that can hold a followed share. */
+    crewUsed: number().finite().nonnegative().optional()
+  });
   ({
     [LOAD_ORDER]: {
-      request: tuple([object({ overrides: array(string().min(1)) })])
+      request: tuple([
+        object({
+          overrides: array(string().min(1)),
+          cap: crewCapSettingSchema.optional(),
+          /** Percent of all processors while the home's person uses the PC; null while they do not. */
+          follow: object({ share: number().positive().max(100).nullable() }).optional()
+        })
+      ])
     }
   });
   const stopLabelSchema = string().trim().min(1).max(120);

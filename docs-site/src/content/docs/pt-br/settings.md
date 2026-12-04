@@ -1,7 +1,7 @@
 ---
-source: 18b7bdc50f01b14e
+source: fcd6d4b85daac86c
 title: Ajustes
-description: O que cada seção dos Ajustes contém, com Geral e Aparência explicadas aqui e um link para as demais.
+description: O que cada seção dos Ajustes contém, com Geral, Aparência e o limite de processadores em Dispositivos explicados aqui e um link para as demais.
 ---
 
 Abra os Ajustes com ⌘, (Ctrl+, no Linux e no Windows), com o botão **Ajustes** no topo da janela ou com **Abrir Ajustes** na busca de comandos.
@@ -28,7 +28,7 @@ Você também pode pedir ao seu imediato para mudar um ajuste por você, como �
 | **Automação** | Pedidos que rodam em um horário marcado ou quando algo acontece, e serviços mantidos em execução | [Automação](/pt-br/automation/) |
 | **Integrações** | Seus logins do GitHub, do GitLab e do Bitbucket, serviços que você conecta, como o Google, e o que cada um pode fazer sem perguntar a você | [Integrações](/pt-br/integrations/) |
 | **Segredos** | Valores que sua tripulação usa mas nunca vê, e os sites em que você fez login no navegador de uma tarefa | [Segredos](/pt-br/secrets/) |
-| **Dispositivos** | Seus outros computadores e celulares, e como eles encontram este computador | [Seus outros computadores](/pt-br/your-other-computers/), [iPhone e iPad](/pt-br/iphone-and-ipad/) |
+| **Dispositivos** | Seus outros computadores e celulares, como eles encontram este computador e o limite de processadores para o trabalho da tripulação em um PC com Windows | [Abaixo](#devices), [Seus outros computadores](/pt-br/your-other-computers/), [iPhone e iPad](/pt-br/iphone-and-ipad/) |
 
 Em um computador que controla seu imediato de outro lugar, Aparência, Teclado e Painéis pertencem a esse computador, e as outras seções ao computador em que seu imediato vive.
 Veja [Seus outros computadores](/pt-br/your-other-computers/).
@@ -118,6 +118,16 @@ Um botão de som fica logo antes de **Ajustes**, no topo da janela, com a músic
 Pressione-o para ligar ou desligar a música; a chave **Música ambiente** muda junto.
 Deixe o ponteiro sobre ele e ele mostra o nome da música que está tocando; deixe-o sobre o nome, ou pressione o nome, para escolher outro estilo na lista que aparece abaixo.
 A busca de comandos também tem **Tocar ou parar a música ambiente** e **Escolher a música ambiente**.
+
+## Dispositivos {#devices}
+
+A linha de um PC com Windows tem **Limitar o trabalho da tripulação enquanto este PC está em uso**, que mantém os programas da sua tripulação em uma parte dos processadores dele enquanto você o usa: 25, 50 ou 75 por cento.
+Essa chave começa ligada, em 50 por cento, e cada PC com Windows tem a sua.
+Usar o PC significa uma tecla ou um movimento do mouse nos últimos 2 minutos, com o PC desbloqueado e a tela ligada.
+Bloqueie-o, deixe a tela desligar ou fique 2 minutos sem tocar nele, e o limite sai; ele volta assim que você pressiona uma tecla ou move o mouse.
+Outro usuário deste computador também acompanha o seu uso: enquanto você o usa, as tripulações dos dois usuários ficam juntas dentro da parte indicada na linha deste computador.
+Os programas da sua tripulação rodam ali com prioridade abaixo do normal, com o limite ligado ou desligado.
+A busca de comandos tem **Limitar o trabalho da tripulação enquanto um PC está em uso**, que leva você até a chave, e você pode pedir ao seu imediato que a ajuste.
 
 ## Manuais {#runbooks}
 

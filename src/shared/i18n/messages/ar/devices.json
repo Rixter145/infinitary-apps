@@ -43,6 +43,10 @@
     "many": "بقيت {count} مهمة على {from}، وهو خارج المتناول، لذا يبقى في قائمتك.",
     "other": "بقيت {count} مهمة على {from}، وهو خارج المتناول، لذا يبقى في قائمتك."
   },
+  "devicesCrewCapNote": "تعمل برامج الطاقم دائمًا بأولوية أقل من العادية. يُرفع الحد عندما يُقفل هذا الحاسوب، أو تنطفئ شاشته، أو لا يُضغط مفتاح ولا تتحرك الفأرة لمدة دقيقتين.",
+  "devicesCrewCapOption": "{percent} من المعالجات",
+  "devicesCrewCapShare": "حصة عمل الطاقم من المعالجات",
+  "devicesCrewCapSwitch": "تقييد عمل الطاقم أثناء استخدام هذا الحاسوب",
   "devicesHomeAccountAsk": "أأنشئ هناك حسابًا باسم infinitary لنائب القبطان؟",
   "devicesHomeAccountMake": "أنشئه",
   "devicesHomeAddressHead": "أعدّني على حاسوب آخر",

@@ -868,6 +868,8 @@
 "commandComputersPrevious" = "前の作業コンピューター";
 "commandCrewGroupingToggle" = "乗組員のアニメーションをプロジェクトごとまたはコンピューターごとにまとめる";
 "commandCrewGroupingToggleWords" = "乗組員, アニメーション, 軌道, プロジェクト, コンピューター, グループ";
+"commandDevicesCrewCap" = "PCの使用中は乗組員の作業を制限する";
+"commandDevicesCrewCapWords" = "デバイス, プロセッサ, cpu, 上限, windows, 遅い, 重い";
 "commandDevicesTryAgain" = "コンピューターへの接続を再試行";
 "commandDevicesTryAgainWords" = "デバイス, 再接続, 接続, マック";
 "commandFeedbackStart" = "フィードバックを送信";
@@ -1112,6 +1114,10 @@
 "devicesCarriedOn" = "連絡がつかないコンピューターのタスクが%1$@で続き、その項目はリストから外れました。";
 "devicesCarryNotRemoved" = "%1$@のタスクは移りましたが、リストから外せませんでした：%2$@";
 "devicesCarryRunsOn" = "実行先：%2$@。連絡がつかない%1$@のタスクはここで続きます";
+"devicesCrewCapNote" = "乗組員のプログラムは常に通常より低い優先度で実行されます。このPCがロックされるか、画面がオフになるか、キーやマウスの操作が2分間ないと、制限は解除されます。";
+"devicesCrewCapOption" = "プロセッサの%1$@";
+"devicesCrewCapShare" = "乗組員の作業に使うプロセッサの割合";
+"devicesCrewCapSwitch" = "このPCの使用中は乗組員の作業を制限する";
 "devicesHomeAccountAsk" = "一等航海士用に、そちらに infinitary という名前のアカウントを作りますか？";
 "devicesHomeAccountMake" = "作成する";
 "devicesHomeAddressHead" = "別のコンピューターに私を準備する";

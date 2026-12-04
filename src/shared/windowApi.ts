@@ -32,6 +32,7 @@ import type {
 import type { Idle, Presence, WindowControl, WindowState } from "./channels/shell";
 import type { ConversationPage, ConversationPageRequest } from "./conversation";
 import type { AppCostLimitView, CostLimit } from "./costLimit";
+import type { CrewCapRow } from "./crewCap";
 import type { CrewSpeed } from "./crewSpeed";
 import type { CrewPicture, CrewResultText, CrewSendResult } from "./crewTranscript";
 import type {
@@ -598,6 +599,11 @@ export type FirstmateApi = {
     ) => Promise<DeviceView | RemoteLoginRefusedAnswer>;
     /** Your devices, whole, after any change. */
     onDevices: (listener: (devices: DeviceView[]) => void) => () => void;
+    /** Each Windows computer's processor limit for crew work while the captain uses it. */
+    crewCaps: () => Promise<CrewCapRow[]>;
+    setCrewCap: (row: CrewCapRow) => Promise<CrewCapRow[]>;
+    /** Every Windows computer's limit, after a change. */
+    onCrewCaps: (listener: (rows: CrewCapRow[]) => void) => () => void;
     onResources: (listener: (resources: ComputerResourcesView) => void) => () => void;
     /** Macs nearby with Remote Login on: `true` looks for another minute, `false` stops. */
     nearby: (watching: boolean) => Promise<NearbyMacsView>;

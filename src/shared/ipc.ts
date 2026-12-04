@@ -23,6 +23,7 @@ import { talkChannels } from "./channels/talk";
 import { taskChannels } from "./channels/tasks";
 import { upkeepChannels } from "./channels/upkeep";
 import { workChannels } from "./channels/work";
+import { crewCapRowsSchema } from "./crewCap";
 import {
   computerPresenceSchema,
   deviceAddressesSchema,
@@ -393,6 +394,7 @@ export const pushContract = {
   // reads of a computer that runs work (docs/devices.md, "Your devices").
   "inf:computers:presence": { payload: z.array(computerPresenceSchema), surface: "core" },
   "inf:devices": { payload: z.array(deviceViewSchema), surface: "core" },
+  "inf:devices:crew-cap-changed": { payload: crewCapRowsSchema, surface: "core" },
   "inf:computers:resources": { payload: computerResourcesSchema, surface: "core" },
   // Where devices find this Mac, whole, after it reads differently - the
   // captain's choice, or this Mac's network moving (docs/devices.md).

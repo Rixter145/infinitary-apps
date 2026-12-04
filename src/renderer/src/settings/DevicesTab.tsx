@@ -27,6 +27,7 @@ import { thisDesktop } from "../design/core/desktop";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import { isView, updateThereWords } from "../devices/viewWords";
 import { ControllingTab } from "./ControllingTab";
+import { CrewCapControl } from "./CrewCapControl";
 import { AddressChange, CarryQuestion, DeviceRow, RemoveQuestion } from "./DeviceRow";
 import {
   AddingRow,
@@ -1164,6 +1165,7 @@ export function DevicesTabView(
                     {fromAView ? m.settingsDevicesLivesThere() : m.settingsDevicesLivesHere()}
                   </span>
                 </span>
+                <CrewCapControl deviceId={null} />
               </div>
               <WaysSection {...props} />
               {firewall && !panelForAnotherComputer(props.panel) && (

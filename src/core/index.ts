@@ -251,6 +251,8 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       stopSendingCustom();
       services.deviceSignIns.dispose();
       services.automaticPlacement.dispose();
+      // Programs that outlive the app, such as a heavy run, keep no cap behind it.
+      services.crewCaps.dispose();
       services.loadLine.dispose();
       services.computerLoads.dispose();
       services.computerResourceFeed.dispose();
