@@ -68,7 +68,7 @@ function world({ offered = true } = {}) {
     status: async (ref) => statusFromHealth(await health(ref)),
     binding: (ref) =>
       ref.configDir
-        ? { via: "config-dir", configDir: ref.configDir }
+        ? { via: "own-folder", configDir: ref.configDir, ownSettings: true }
         : { via: "default-login", configDir: defaultFolder },
   };
   const paths = appPathsFor(scratchDir("infinitary-vault-"));
@@ -150,7 +150,7 @@ describe("adding a second Claude account", () => {
       folder: resolvedFolder(adopted),
     });
     expect(w.vault.binding(second.id)).toMatchObject({
-      via: "config-dir",
+      via: "own-folder",
       configDir: resolvedFolder(adopted),
     });
     expect(w.vault.binding(first.id)).toMatchObject({ via: "default-login" });
@@ -571,6 +571,23 @@ describe("folders found on this computer", () => {
     expect(found).toEqual([
       { folder: resolvedFolder(work), identity: "work@example.com", plan: "Max" },
     ]);
+  });
+
+  /** The captain's ask to merge 0.8.14: its per-account folders stay Infinitary's beside chosen ones. */
+  it("never offers an account's own folder for adoption, connected or left behind", async () => {
+    const w = world();
+    const first = await withFirstAccount(w);
+    const own = w.ownFolder(".claude-infinitary-b2f02ad2", "own@example.com");
+    writeFileSync(
+      join(w.paths.accountsDir, CLAUDE_PROVIDER_ID, first.id, "claude-folder.json"),
+      JSON.stringify({ version: 1, configDir: own }),
+    );
+    w.ownFolder(".claude-infinitary-0c9d1e44", "left@example.com");
+
+    expect(await w.vault.foundClaudeFolders()).toEqual([]);
+    await expect(
+      w.vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge, { claudeFolder: { adopt: own } }),
+    ).rejects.toThrow(m.accountsFolderConnected());
   });
 
   it("offers nothing where the computer keeps one login", async () => {

@@ -324,12 +324,20 @@ describe("claudeEnvFor", () => {
   );
 
   it("names the folder only for an account bound to its own (SCR-46 part 1)", () => {
-    const base = { PATH: "/usr/bin", CLAUDE_CONFIG_DIR: "/ambient" };
-    expect(claudeEnvFor(base, { via: "config-dir", configDir: "/accounts/work" })).toMatchObject({
+    const base = { PATH: "/usr/bin", HOME: "/home/person", CLAUDE_CONFIG_DIR: "/ambient" };
+    expect(claudeEnvFor(base, "/accounts/work")).toMatchObject({
       CLAUDE_CONFIG_DIR: "/accounts/work",
     });
-    expect(claudeEnvFor(base, { via: "default-login" }).CLAUDE_CONFIG_DIR).toBeUndefined();
+    expect(claudeEnvFor(base, join("/home/person", ".claude")).CLAUDE_CONFIG_DIR).toBeUndefined();
     expect(claudeEnvFor(base).CLAUDE_CONFIG_DIR).toBeUndefined();
+  });
+
+  it("points the client at an account's own folder, and at nothing for the Terminal's own", () => {
+    const base = { PATH: "/usr/bin", HOME: "/home/person", CLAUDE_CONFIG_DIR: "/inherited" };
+    expect(claudeEnvFor(base, "/home/person/.claude-infinitary-one").CLAUDE_CONFIG_DIR).toBe(
+      "/home/person/.claude-infinitary-one",
+    );
+    expect(claudeEnvFor(base, "/home/person/.claude").CLAUDE_CONFIG_DIR).toBeUndefined();
   });
 
   it("leaves CLAUDE_CONFIG_DIR unset so the client uses the machine login, and strips ambient credentials", () => {

@@ -1029,6 +1029,22 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandUpdatesLaterWords());
     },
   },
+  // The update notice's Update now, chosen by name once an update's save
+  // passed its limit and let it go, and only then (docs/alpha.md,
+  // "Saving work before an update"); a person may give it a key.
+  "updates.now": {
+    get label() {
+      return m.commandUpdatesNow();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandUpdatesNowWords());
+    },
+  },
   // INF-2073: Settings → General's Check for updates, chosen by name; a person may give it a key.
   "updates.check": {
     get label() {
@@ -1311,6 +1327,23 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandAllowanceRecheckWords());
     },
   },
+  // Devices, with the first computer whose update's save passed its limit and
+  // let it go chosen and focus on its Update now (docs/devices.md, "Saving work before an
+  // update"); chosen by name, and only where Devices shows.
+  "devices.update-now": {
+    get label() {
+      return m.commandDevicesUpdateNow();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandDevicesUpdateNowWords());
+    },
+    section: "devices",
+  },
   // This Mac's own SSH connections to the Macs it added by their address,
   // each it stopped trying tried once more (docs/devices.md, "Through the
   // home's SSH"); chosen by name, and only where Devices shows.
@@ -1369,6 +1402,19 @@ export const KEYBOARD_COMMANDS = {
       { key: "0", meta: true },
       { key: "0", ctrl: true },
     ],
+  },
+  "cards.go-to": {
+    get label() {
+      return m.commandCardsGoTo();
+    },
+    get searchWords() {
+      return searchWords(m.commandCardsGoToWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
   },
   "message.delete-to-line-start": {
     get label() {

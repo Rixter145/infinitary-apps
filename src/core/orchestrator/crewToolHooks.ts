@@ -499,8 +499,11 @@ export class CrewToolHooks {
           task.unreadSteers = [];
           task.requestSince = this.core.now();
         }
+        this.core.steer.readInput(task, event);
         // The directions it read stay held until a fold (INF-2599).
         task.directions = heardDirections(task.directions, event);
+        // A fold is told on the next input, until its session reads it.
+        this.core.sessions.hearFold(task, event);
         if (event.type === "background_work_changed") {
           task.clientJobs = event.count;
           task.clientJobsSince =
@@ -513,6 +516,7 @@ export class CrewToolHooks {
         }
         if (event.type === "continuation_started") {
           this.core.turns.startAutonomousTurn(task, laneRowsOf(event.order));
+          this.core.steer.adoptPrompt(task, laneRowsOf(event.order), event.order);
           return;
         }
         if (event.type === "continuation_ended") {

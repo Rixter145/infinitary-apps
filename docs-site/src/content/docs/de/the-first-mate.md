@@ -1,5 +1,5 @@
 ---
-source: b68f88c9d65a0527
+source: 2ef9bf8edad67263
 title: Der erste Offizier
 description: Wer dein erster Offizier ist, was er tut und was nicht, wie du mit ihm sprichst und wie du das Modell wählst, mit dem er antwortet.
 ---
@@ -26,7 +26,7 @@ Siehe [Aufgaben und Crewmitglieder](/de/tasks-and-crewmates/).
 
 Tipp in das Nachrichtenfeld unten im Fenster und sende es ab.
 Deine letzten zwei Nachrichten und die kurzen Antworten deines ersten Offiziers bleiben direkt über dem Feld.
-Auch eine Antwort, die du auf einer Karte gegeben hast, steht dort.
+Auch eine Antwort, die du auf einer Karte gegeben hast, steht dort, neben einem kleinen Kartenzeichen und dem Titel der Karte.
 Die ältere der beiden verblasst nach ein paar Sekunden.
 Drück auf diese Zeilen, um [die ganze Unterhaltung](#the-whole-conversation) zu lesen.
 
@@ -58,7 +58,8 @@ Halte die Nachricht gedrückt für **Deine letzte Nachricht zurücknehmen** oder
 ### Bilder und Dateien hinzufügen {#add-pictures-and-files}
 
 Zieh Dateien auf das Nachrichtenfeld oder drück auf **Dateien hinzufügen**.
-Bilder und Textdateien gehen mit deiner Nachricht mit, jeweils bis zu vier.
+Bilder gehen mit deiner Nachricht mit, zusammen bis zu 25 MB und je bis zu 5 MB, Textdateien bis zu vier.
+Der erste Offizier sieht die ersten vier Bilder; ein Crewmitglied, das er aus deiner Nachricht startet oder lenkt, bekommt alle.
 Bei anderen Dateiarten, etwa einem PDF, fügt das Feld den Speicherort der Datei auf deinem Computer als Text hinzu, damit ein Crewmitglied sie dort öffnen kann.
 
 ### Sprechen statt tippen {#talk-instead-of-typing}

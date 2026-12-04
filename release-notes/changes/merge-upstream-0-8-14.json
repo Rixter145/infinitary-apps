@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "merge-upstream-0-8-14",
+      "reason": "Brings upstream 0.8.14, whose changes carry their own release notes, into this fork and reconciles the two ways of keeping several Claude accounts."
+    }
+  ]
+}

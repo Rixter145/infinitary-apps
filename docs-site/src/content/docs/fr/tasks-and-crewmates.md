@@ -1,5 +1,5 @@
 ---
-source: a2c4888f6acf5fd4
+source: e53ac83aa8a666fb
 title: Tâches et équipiers
 description: Ce qu’est une tâche, comment elle passe de la réserve à terminée, où la suivre et comment orienter l’équipier qui s’en charge.
 ---
@@ -18,6 +18,7 @@ Tâches, à droite de la fenêtre, classe vos tâches selon leur état :
 - **En attente** : elle démarre d’elle-même une fois terminé ce qu’elle attend, comme une autre tâche.
 - **Réserve** : elle attend que vous la démarriez.
   Appuyez sur **Démarrer** sur sa ligne quand vous voulez qu’elle commence.
+  Une tâche confiée à votre second, comme une étape qu’il fait lui-même après une fusion, attend aussi ici : son bouton **Démarrer** la remet à votre second plutôt qu’à un membre d’équipage. Une fois que votre second l’a, elle passe dans **En cours**, affiche *Avec votre second* et n’a plus de bouton **Démarrer**, et elle reste jusqu’à ce que votre second la ferme.
 - **Terminées · 7 j** : finies cette semaine.
 
 Une ligne peut ajouter un mot après son titre, comme « bloquée », « retenue », « vérifications » ou « n’a pas pu démarrer ».
@@ -133,6 +134,7 @@ Vous pouvez dire quelque chose à un équipier de trois façons :
 
 1. Tapez sous l’une de ses cartes, et appuyez sur **Discuter**.
 2. Tapez dans la zone au pied de son onglet **Équipier**.
+   Vous pouvez aussi y coller, déposer ou ajouter des images et des fichiers, et les envoyer sans rien taper.
    Un équipier en cours de travail prend en compte vos mots tout en travaillant ; un équipier inactif repart de ces mots.
    Un équipier qui fait une revue indépendante ne les prend en compte qu’à la fin de son tour en cours ; d’ici là, son onglet **Activité** les montre comme en attente de remise.
 3. Dites-le à votre second, dans la zone de message.

@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { FmEvent } from "@shared/events";
 import { catalogEntry } from "@shared/providers";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { CredentialHealthService } from "../accounts/credentialHealthService";
 import type { openTaskChannel, startTaskBrowsers } from "../browser/homeTaskBrowsers";
 import type { DecisionModels } from "../decisions/decisionModel";
@@ -31,6 +32,7 @@ import type { RecordReader } from "../recordReads/recordReader";
 import type { DecisionKindClassifier } from "../routing/decisionKindClassifier";
 import type { HomeRouting } from "../routing/homeRouting";
 import type { ModelSlots } from "../routing/modelSlots";
+import { waitingApart } from "../routing/projectSide";
 import { quotaGateCleared, quotaGateRefValid } from "../routing/quotaGate";
 import type { Runbooks } from "../runbooks/runbooks";
 import type { SecretBrings } from "../secrets/bring";
@@ -57,6 +59,7 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { ChangeDelivery } from "./changeDelivery";
 import { CrewSupervisor } from "./crewSupervisor";
+import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { GithubGatewayService } from "./githubGateway";
 import { runBatchFacts } from "./ownBatches";
 import { ReaderWebService } from "./readerWeb";
@@ -207,6 +210,7 @@ export function startHomeCrew({
     projectContributions: () => ProjectContributions;
     secrets: () => SecretsSettings;
     secretBrings: () => SecretBrings;
+    fileRules: NonNullable<CrewSupervisorOptions["fileRules"]>;
   };
 }): CrewSupervisor {
   // An unsafe data reader's public web pages (docs/agents-reach.md, "Web
@@ -222,6 +226,7 @@ export function startHomeCrew({
   const reviewers = reviewerChooser(decisions, knowledge.directions);
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
+    fileRules: (repoId) => later.fileRules(repoId),
     commitName: resolveCommitName,
     readerCheck: cardReader(decisions),
     reviewerChooser: {
@@ -283,6 +288,13 @@ export function startHomeCrew({
       accessOf: (accountId) => vault.accessSync(accountId),
       servingState: () => accounts.servingState(),
       serves: (accountId, model, taskId) => accounts.servesNow(accountId, model, taskId),
+      waitingApart: (from) =>
+        waitingApart(
+          tasks.listOpen(),
+          (taskId, account) => accounts.waitsApartOn(taskId, account),
+          from,
+        ).map((record) => record.id),
+      cross: (taskId, accountId) => accounts.cross(taskId, accountId),
     },
     taskSelection: host.recordProcess ? (input) => recordReader.tasks(input) : undefined,
     // Whoever observes a typed cut-off records it on the account.
@@ -314,7 +326,21 @@ export function startHomeCrew({
       jobs.hasRunningJobs(taskId) ||
       computerLoads.hasTask(taskId, tasks.get(taskId)?.deviceId ?? null),
     lineRun: (taskId) => computerLoads.waitingRun(taskId, tasks.get(taskId)?.deviceId ?? null),
+    moveChangedLine: (computerId) =>
+      computerLoads.confirm(computerId === RUNS_ON_THIS_MAC ? null : computerId),
     oldestRunningJob: (taskId) => jobs.oldestRunningJob(taskId),
+    oldestLineJob: (taskId, now) => {
+      const computerId = tasks.get(taskId)?.deviceId ?? null;
+      return computerLoads.oldestLineJob(
+        taskId,
+        {
+          id: computerId,
+          // i18n-exempt: computer name in the instruction served to the first mate
+          label: computerId === null ? "this computer" : placed.nameOf(computerId),
+        },
+        now,
+      );
+    },
     // Every whose-turn sort is one `sort` row in the decision ledger, with
     // its rule and the wake's typed facts (S7c, R4.4; P6). The wake rides
     // the store's transaction, so a decision and its effect still commit

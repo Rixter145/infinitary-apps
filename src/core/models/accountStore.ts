@@ -139,9 +139,13 @@ export function createAccountStore(
   served = new ServedModels({
     readers: {
       [CLAUDE_PROVIDER_ID]: claudeListReader({
-        configDir: (accountId) => {
-          const own = vault.claudeConfigDirOf(accountId);
-          return own ? { folder: own, bound: true } : { folder: claudeConfigDir(), bound: false };
+        configDir: ({ accountId }) => {
+          const binding = vault.binding(accountId);
+          return binding.via === "own-folder" ? binding.configDir : claudeConfigDir();
+        },
+        settingsDir: ({ accountId }) => {
+          const binding = vault.binding(accountId);
+          return binding.via === "own-folder" && binding.ownSettings ? binding.configDir : undefined;
         },
         ...claudeList,
       }),

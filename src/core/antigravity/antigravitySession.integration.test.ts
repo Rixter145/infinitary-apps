@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
@@ -250,6 +251,20 @@ describe("an Antigravity crewmate", () => {
       "Done: the tests pass.",
       "Second turn.",
     ]);
+    // Each read names the record entry that holds its turn's words, as the Crewmate transcript
+    // finds it.
+    const lines = readFileSync(path, "utf8")
+      .trim()
+      .split("\n")
+      .map(
+        (line) => JSON.parse(line) as { type?: string; id?: string; message?: { role?: string } },
+      );
+    const sessionId = lines.find((entry) => entry.type === "session")?.id;
+    const saved = lines.filter((entry) => entry.message?.role === "user");
+    expect(saved).toHaveLength(2);
+    expect(
+      run.events.flatMap((event) => (event.type === "input_read" ? [event.entry] : [])),
+    ).toEqual(saved.map((entry) => `id:${sessionId}/${entry.id}`));
   });
 
   it("gives the account the Gemini models the program offered when a conversation opened", async () => {
@@ -492,6 +507,72 @@ describe("an Antigravity crewmate", () => {
     expect(run.events.at(-1)).toEqual({ type: "turn_closed" });
   });
 
+  // A prompt the program refused never reached the model: no update but its answer says it read
+  // it, and the record keeps only the prompt the model answered, so the Crewmate transcript's
+  // first prompt is the retry with its new context.
+  it("reads and records only a prompt the model answered, never one refused after an update", async () => {
+    const run = setUp({
+      turns: [[{ plan: "Look around." }, { stop: "refusal" }], [{ say: "Done." }]],
+    });
+    const session = await run.start();
+    await session.prompt("Go, with the old context.", undefined, "order-refused");
+    expect(run.events.filter((event) => event.type === "input_read")).toEqual([]);
+    await session.prompt("Go, with the new context.", undefined, "order-retry");
+    const lines = readFileSync(session.recordPath() as string, "utf8")
+      .trim()
+      .split("\n")
+      .map(
+        (line) =>
+          JSON.parse(line) as {
+            type?: string;
+            id?: string;
+            message?: { role?: string; content?: { text?: string }[] };
+          },
+      );
+    const sessionId = lines.find((entry) => entry.type === "session")?.id;
+    const saved = lines.filter((entry) => entry.message?.role === "user");
+    expect(saved.map((entry) => entry.message?.content?.[0]?.text)).toEqual([
+      "Go, with the new context.",
+    ]);
+    expect(run.events.filter((event) => event.type === "input_read")).toEqual([
+      {
+        type: "input_read",
+        textSha256: createHash("sha256").update("Go, with the new context.").digest("hex"),
+        entry: `id:${sessionId}/${saved[0]?.id}`,
+        order: "order-retry",
+      },
+    ]);
+  });
+
+  it("reads a prompt answered at a limit, never one a stray call update or a bare answer met", async () => {
+    const run = setUp({
+      turns: [
+        [{ strayUpdate: "call-elsewhere" }, { stop: "refusal" }],
+        [{ noStopReason: true }],
+        [{ stop: "max_tokens" }],
+      ],
+    });
+    const session = await run.start();
+    await session.prompt("First, refused.", undefined, "order-stray");
+    await session.prompt("Second, unanswered.", undefined, "order-bare");
+    await session.prompt("Third, cut at its limit.", undefined, "order-limit");
+    const saved = readFileSync(session.recordPath() as string, "utf8")
+      .trim()
+      .split("\n")
+      .map(
+        (line) =>
+          JSON.parse(line) as { message?: { role?: string; content?: { text?: string }[] } },
+      )
+      .filter((entry) => entry.message?.role === "user")
+      .map((entry) => entry.message?.content?.[0]?.text);
+    expect(saved).toEqual(["Third, cut at its limit."]);
+    expect(
+      run.events
+        .filter((event) => event.type === "input_read")
+        .map((event) => (event.type === "input_read" ? event.order : undefined)),
+    ).toEqual(["order-limit"]);
+  });
+
   it("stops a turn on request, and reports a stop's words as its failure", async () => {
     const run = setUp({
       turns: [
@@ -579,10 +660,26 @@ describe("an Antigravity crewmate", () => {
     expect(reopened?.[1]).toBe("Continue.");
   });
 
-  it("refuses the first mate's seat and the one-shot roles", async () => {
+  it("keeps a steer for the next turn, never sending it into the running one", async () => {
+    // A steer into a running turn was checked on the first mate's seat alone.
+    const run = setUp({
+      turns: [[{ say: "Working, " }, { wait: "steer" }, { say: "done." }, { usage: {} }]],
+    });
+    const session = await run.start();
+    expect(session.controlProfile.steer).toBe("followup-queue");
+    const turn = session.prompt("Work.");
+    await until(() => run.events.some((event) => event.type === "assistant_delta"));
+    await session.steer("Also check the docs.");
+    expect(session.takeUndeliveredSteers()).toEqual(["Also check the docs."]);
+    await session.abort();
+    await turn;
+    expect(run.prompts()).toHaveLength(1);
+  });
+
+  it("refuses the one-shot roles, and a session of another backend", async () => {
     const run = setUp({ turns: [] });
-    await expect(run.factory.open({ ...run.spec, builtins: "none" })).rejects.toThrow(
-      ANTIGRAVITY_WORDS.onlyCrew,
+    await expect(run.factory.open({ ...run.spec, shape: { turns: "one" } })).rejects.toThrow(
+      ANTIGRAVITY_WORDS.noOneShot,
     );
     await expect(
       run.factory.open({ ...run.spec, binding: { backend: "claude", accountId: "a" } }),

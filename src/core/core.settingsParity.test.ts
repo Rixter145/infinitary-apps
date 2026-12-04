@@ -848,6 +848,38 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     }
   });
 
+  // Intent: the approved plan's first mate device-rename and the captain's own rename each leave
+  // one Activity line naming the device as it showed and the name it now shows.
+  it("names a renamed device by what it showed and its new name, from the first mate or the captain", async () => {
+    let shown: Partial<DeviceView> = {};
+    const list = vi
+      .spyOn(core.services.computers, "list")
+      .mockImplementation(() => [device({ kind: "work", ...shown })]);
+    const rename = vi.spyOn(core.services.devices, "rename").mockImplementation((_target, name) => {
+      shown = name ? { name, ownName: "Mac mini" } : {};
+      return { ok: true };
+    });
+    const lines: string[] = [];
+    const detach = core.events.subscribe((channel, payload) => {
+      const event = payload as FmEvent;
+      if (channel === "inf:event" && event.type === "personalized") lines.push(event.text);
+    });
+    try {
+      const named = await asked("device-rename", { deviceId: "mini", name: "Build box" });
+      expect(rename).toHaveBeenCalledWith("mini", "Build box", expect.anything());
+      expect(named.lines).toEqual(["renamed Mac mini to Build box"]);
+      const cleared = await asked("device-rename", { deviceId: "mini", name: null });
+      expect(cleared.lines).toEqual(["Build box goes by its own name again"]);
+      lines.length = 0;
+      await core.dispatch("inf:devices:rename", ["mini", "Rack mini"], { kind: "captain" });
+      expect(lines).toEqual(["renamed Mac mini to Rack mini"]);
+    } finally {
+      detach();
+      list.mockRestore();
+      rename.mockRestore();
+    }
+  });
+
   // Restart Infinitary, run by the first mate as the captain asks (INF-7554).
   it("restarts Infinitary on a computer when asked, reads how each one restarts, and leaves no line for a refusal", async () => {
     const list = vi
@@ -1116,6 +1148,7 @@ describe("the first mate's Settings actions, driven through the whole core", () 
       appearance: Appearance;
       layout?: Layout;
       reminders?: boolean;
+      typingMark?: boolean;
       update?: UpdateStatus;
       /** The window's own Settings edit, made after the first mate read its look. */
       editsAfterRead?: (appearance: Appearance) => Appearance;
@@ -1146,10 +1179,15 @@ describe("the first mate's Settings actions, driven through the whole core", () 
               return own.update;
             return answerKeyReminders(
               {
-                current: () => ({ on: own.reminders ?? true, pressed: {} }),
-                setOn: (on) => {
-                  own.reminders = on;
-                  return { on, pressed: {} };
+                current: () => ({
+                  on: own.reminders ?? true,
+                  pressed: {},
+                  typingMark: own.typingMark,
+                }),
+                change: (next) => {
+                  if (typeof next === "boolean") own.reminders = next;
+                  else own.typingMark = next.typingMark;
+                  return { on: own.reminders ?? true, pressed: {}, typingMark: own.typingMark };
                 },
               },
               asked,
@@ -1347,8 +1385,12 @@ describe("the first mate's Settings actions, driven through the whole core", () 
     const window = playWindow("local", { appearance: await appearance(), reminders: true });
     try {
       const switched = await asked("key-reminders", { on: false });
-      expect(switched.reply.current).toEqual({ on: false });
+      expect(switched.reply.current).toEqual({ on: false, typingMark: false });
       expect(switched.lines).toEqual(["key reminders off on this computer"]);
+      // The approved keyboard mark uses the same action without changing the other switch.
+      const mark = await asked("key-reminders", { typingMark: true });
+      expect(mark.reply.current).toEqual({ on: false, typingMark: true });
+      expect(mark.lines).toEqual(["letter shortcut mark enabled on this computer"]);
     } finally {
       window.mockRestore();
     }

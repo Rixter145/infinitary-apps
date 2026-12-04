@@ -13,8 +13,9 @@ import {
   refuseFolder,
   resolvedFolder,
 } from "../claude/claudeFolder";
+import { readOwnFolder } from "../claude/claudeAuth";
 import { claudeLoginEmail, defaultClaudeConfigDir } from "../claude/claudeQuota";
-import type { AccountRecord } from "./accountVaultTypes";
+import type { AccountRecord } from "./accountRecord";
 
 /**
  * Claude accounts beyond the default login, each on its own config folder
@@ -93,7 +94,8 @@ export class ClaudeFolders {
 
   /** Every connected Claude account's folder, the default login's included. */
   private folderOf(account: AccountRecord): string {
-    return this.host.refFor(account).configDir ?? this.defaultFolder();
+    const ref = this.host.refFor(account);
+    return ref.configDir ?? readOwnFolder(ref.dir) ?? this.defaultFolder();
   }
 
   private taken(): string[] {

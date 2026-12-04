@@ -78,7 +78,7 @@ The host enables native replacement only for an installed release Mac, not a dev
   A failed check keeps a version already found ("Updates could not be checked.
   Version 0.6.5 is still available."), and the quiet read keeps it without a word, on every system.
   Once an update downloads, saves work, updates or waits to restart, the row offers no check, and a check from the menu or command search changes nothing.
-  While an update downloads the line shows its progress; while it saves the crew's work it says Saving work and whose running work it waits for, with Update later, then Updating, and after the restart Resuming work until every turn the update stopped has started again.
+  While an update downloads the line shows its progress; while it saves the crew's work it says Saving work and whose running work it waits for, with Update later and when its 30-minute limit passes, then Updating, and after the restart Resuming work until every turn the update stopped has started again.
   A staged update whose restart did not finish offers Restart; a copy of unknown installation explains itself beside Open the releases page.
   The Update channel row shows only its own problem, a failed channel change.
   A Mac controlling another Mac changes and checks its own installed app, never the remote computer's.
@@ -104,6 +104,10 @@ A retry adopts published package bytes before rendering their recipes again.
 
 A Linux installation updates through the one update reader (`src/core/update/updateChecker.ts`), never a second one, from the builds file above.
 
+- **Which channel.**
+  A deb, an rpm or an AppImage follows its channel marker in the data folder and otherwise its version's channel, and offers Stable or Alpha in Settings → General as a direct Mac copy does, except that a change while an update installs is refused rather than stopping the download, and the row locks while that window's install runs (`channelLocked`).
+  A choice there saves a marker with no version, which holds through every later version, installed by the app or by hand; an update the app installs keeps it so, and with no choice it writes its channel with the version it installed.
+  Arch, Omarchy and NixOS copies offer no choice, since the channel is the recipe's.
 - **Which package it is.**
   The deb and the rpm carry `resources/package-type` (`electron-builder.linux.yml`), the Arch recipe and the Nix package write their own, and an AppImage is told by its runtime's `APPIMAGE` and `APPDIR` (`src/core/update/linuxInstall.ts`).
   An installation whose package Infinitary cannot name is offered the version and its release page, and installs nothing.
@@ -130,13 +134,14 @@ A Windows installation updates through the same update reader, from the builds f
 
 - **Which channel.**
   It follows its channel marker in the data folder, which the app writes just before it hands an update over, and otherwise its version's channel, as on a Mac.
+  Settings → General offers Stable or Alpha, as on Linux ("Updates on Linux" above), a window controlling another computer included, so a copy installed from the old alpha downloads page can choose Stable; a change while an update installs is refused, as on Linux.
   A channel whose version carries no Windows installer offers it nothing, and the Version row says no release is available on that channel yet.
 - **One click.**
   The Version row offers Update and restart.
   The app downloads the installer into its data folder (`updates`), refuses bytes whose SHA-256 is not the published one, and saves the crew's work ("Saving work before an update" below).
   It then hands the installer to a hidden Windows PowerShell, the hand-over, which waits for the app's own process to end, runs the installer as a silent update and reads how it ended (`windowsHandOverScript`, `src/core/update/windowsInstall.ts`).
   Windows ends every process a Task Scheduler task started when the task's command ends, so Windows PowerShell asks Windows' own process service (`Win32_Process.Create`) to start the hand-over, which then belongs to no task and outlives the command.
-  The app writes its channel marker with the version it hands over before the hand-over, since the installer runs after the app ends: a marker it cannot read or write hands nothing over, and a hand-over that fails puts the earlier marker back whole, or says it could not and asks the person to check the channel in Settings → General.
+  The app writes its channel marker with the version it hands over (a channel the person chose stays with no version) before the hand-over, since the installer runs after the app ends: a marker it cannot read or write hands nothing over, and a hand-over that fails puts the earlier marker back whole, or says it could not and asks the person to check the channel in Settings → General.
   Then it ends: a window quits, and a command ends with 75 as for any update (`docs/run.md`, "After an update").
   The installer replaces the copy for this person alone, with no administrator, and keeps the data folder and the Task Scheduler tasks, which name the same program.
   The new copy opens on the data folder the old one was opened on: the person's own through the Start menu entry, as the installer's `--force-run` opens it, whose window starts the scheduled command again, and a folder named with `--user-data-dir` by the hand-over, with that folder again, whose window runs its own first mate as it did before, since a switched data folder starts no command (`docs/run.md`).
@@ -173,8 +178,17 @@ The Mac updater asks once the download is done and before native installation; t
   Each running turn stops safely (`ModelSession.stopSafely`, `src/core/session/session.ts`): a call it already began finishes and its result is kept in the conversation, a call asked for after the stop is refused and tells the model why, and only then is the turn cut.
   Pi's gate is its `beforeToolCall`; Claude's is a `PreToolUse` hook (`docs/claude-client.md`).
   A Claude call the client begins with its hooks off, as a staged skill turns them off, is waited for once the client says it began.
-- **No deadline.**
-  The save waits as long as the calls run, and the update panel names each task whose running work it waits for: Waiting for “Release notes” to finish what it is running.
+- **A limit of 30 minutes.**
+  The save waits while the calls run, for at most `UPDATE_SAVE_LIMIT_MS` (30 minutes, `src/shared/workUpdate.ts`) counted from its start, and the update panel names each task whose running work it waits for and when the limit passes: Waiting for “Release notes” to finish what it is running.
+  A save still waiting then lets the update go as Update later does: nothing is replaced, the work carries on, the install answers that it waits, and the feed says the update was let go, naming the tasks whose work still ran (`updateLetGoFeed`).
+  The update panel then offers Update now beside Check for updates, and says why it was let go (`UpdateStatus.letGo`), until the next install.
+  An idle task held by the save gets its turn once the update is let go.
+- **Update now.**
+  Update now in the update panel or in command search (`updates.now`, `inf:update:install` with `{ now: true }`) installs with no wait: the save cuts each running turn where it stands rather than stopping it safely, its `turn-resumed` row is written as for a safe stop, and the turn carries on after the restart.
+  The save waits for the cut turns as a quit does, at most `QUIT_SETTLE_MS`, even for a call that outlives its abort, and then counts as saved with their rows kept.
+  Its status names no deadline meanwhile, since only an ordinary save is let go at the limit; the held window and the paired desktop repeat it without one.
+  It is offered only once the save's limit let that same version go (`UpdateSaving.letGo`, keyed by the version): a press before then, or for a newer version, saves as any update does and cuts nothing.
+  An install held by the window (`inf:update:hold`) and the first mate's computer's update asked from another Mac (`inf:home-update:install`) carry the same `now`.
 - **What it records.**
   Each turn it stops gets one `turn-resumed` lane row, `stopped: "update"` with no computer, written before the stop (`docs/inbox.md`, "A turn a quit or crash cut").
   A turn a crewmate carries on by itself after its earlier turn stopped stops too, the same row carries both on, and the save waits for it.
@@ -192,6 +206,7 @@ The Mac updater asks once the download is done and before native installation; t
   On Windows the command hands the installer over after the same save and ends with 75; the installer opens the new copy's window, which starts the command again.
   On a Mac only a program in the person's own session can install the update, so the window opened beside the command installs it for that first mate, while the first mate holds the crew's work saved (`createUpdateHold`, `src/core/update/updateHold.ts`; `inf:update:hold`, asked only by this computer's window).
   The window asks `save` where a window with its own first mate asks the crew's work, `later` for Update later, `release` when nothing replaced the copy, and `replaced` once it did, which ends the first mate with its work still saved for the new copy to resume (`crewWorkHeldThere`).
+  The first mate counts the save's limit, and the window's panel names the deadline that first mate gives with each `status`, and none while it gives none, as a first mate without the `update-save-limit` change does.
   The hold belongs to the window's connection: a window that closes or drops mid-save lets the save go and the work carries on, so a closed window never leaves the crew waiting.
   A `replaced` with no work saved is refused, and nothing ends.
   Once `replaced` answers, the window lets go of the agent it started the command with (`BesideWindow.replacing`, `src/main/besideWindow.ts`): that agent starts the command again after an update's exit, which would start the old copy before the installer replaced it, and macOS's installer refuses to replace a copy that runs (INF-4113 found it giving up with no window back).
@@ -380,6 +395,8 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   The signing job's always-run steps still run after a cancel, so its throwaway keychain is removed by the same path the restore step creates it at.
   A watch that cannot read the run passes and leaves the cut to run on; the upload and the publication are never stopped, since neither starts after a failure.
   Automatic journey retries stay zero, and the cut confirms nothing before it stops.
+  A hosted Mac lane GitHub never placed ran no journey, so it is no failure: the watch does not stop for it, and once the desktop checks end with nothing failed, the cut asks for that lane once more in the same attempt (`docs/testing.md`, "A job GitHub never placed").
+  A passing retry lets the cut publish, though GitHub still ends its run failed.
   When a test fails, the release crewmate gets it fixed on main; its next rolling run that passes starts the next alpha automatically.
   Until the swept batch runs, an untagged journey first fails here, in the run named "Alpha from main run N", since main runs only the tagged ones (INF-2480).
   Only when the failing journey passes alone on the same commit may the failed checks be manually re-run once, keeping the alpha's version; if they still fail, diagnose rather than retry again.
@@ -834,6 +851,8 @@ Failed requests capture the guest's network interfaces, default route and power 
 The status wait has a thirty-minute budget per artifact; transport retries wait fifteen seconds, thirty seconds, then one minute three times, within the workflow's existing limit.
 Before redirecting GitHub, the probe prepares Homebrew's Ruby runtime and real `homebrew/core` tap, retaining the tap's commit in its observations.
 The API-disabled cask upgrade needs that core metadata even though Infinitary has no formula dependency; a missing tap is fetched while public GitHub is still reachable, never replaced with an empty tap, and its one-time clone has fifteen minutes.
+That clone takes only the tap's newest commit, every formula and metadata file in about 13 MB, from the address Homebrew itself uses (`HOMEBREW_CORE_GIT_REMOTE`, GitHub by default), so Homebrew trusts it as its own official tap.
+`brew tap` clones the whole 1.4 GB history, which can take longer than fifteen minutes on the Mac mini's virtual Mac; only `brew update` refuses a shallow core tap, and the check never runs it.
 A temporary local HTTPS server supplies the normal production addresses inside those disposable machines; no production feed override or disabled signature check enters the app.
 A hosts entry sends those addresses to the server's loopback address (`scripts/installer-hosts.ts`, shared with the update check).
 The Mac's resolver takes in a changed hosts file only when its watch on the file reports the write, and emptying its cache never rereads the file, so the check restarts the resolver, which reads the file as it starts.
@@ -940,9 +959,10 @@ An item is done when its result is recorded where it names; it is never ticked h
 - `src/core/update/macUpdates.test.ts` owns subscription persistence, consent, ordering, stale replies, cancellation and staged-restart recovery.
 - `src/main/host/macUpdates.test.ts` owns native configuration, writable-install checks, signature failure and shutdown ordering.
 - `src/core/update/releaseFeeds.test.ts` exercises the actual updater metadata parser, immutable manifests and channel advancement.
-- `tests/e2e/mac-updates.spec.ts` drives keyboard selection, restart persistence, progress, recovery, cancellation, Saving work and Update later through the hermetic app.
+- `tests/e2e/mac-updates.spec.ts` drives keyboard selection, restart persistence, progress, recovery, cancellation, Saving work, Update later, and Update now once the save's limit let the update go, from the panel and from command search, through the hermetic app.
 - `src/core/orchestrator/crewSessions.reopen.test.ts` ("saving work before this computer's update") owns the hold, the safe stop, a later turn of a task already stopped, Update later and the carry-on after the restart, and a later turn on a computer that runs work held by the same row; `tests/helpers/sessionContract.ts` owns each backend's safe stop.
 - `src/core/update/linuxInstall.test.ts` and `src/core/update/updateChecker.test.ts` own the Linux save before replacement and its Update later.
+- `src/core/update/updateChecker.test.ts` ("choosing Stable or Alpha outside a Mac") and `src/core/update/updateDownload.test.ts` own the Windows and Linux channel choice and how an update keeps it; `tests/e2e/update-channels.spec.ts` drives it from Settings on a deb copy and on a deb window controlling another computer.
 - The `tests/release-workflows-*.test.ts` files evaluate the release workflow's conditions, promotion evidence and no-publication rehearsals.
 - `tests/e2e/installed-update-work.spec.ts` checks that a fresh app accepts the proof's local connection and message while its real provider stream stays open, then retains the message after stopping.
 - `tests/installed-update-fixtures.test.ts` exercises coherent archive reads across an ordered replacement and the real saved-work mover's retained recovery copy.

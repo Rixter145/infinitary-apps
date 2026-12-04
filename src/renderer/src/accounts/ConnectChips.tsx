@@ -127,7 +127,11 @@ function ProviderChip({
   );
 }
 
-/** The providers whose program keeps one login for the whole computer (`MACHINE_LOGINS`). */
+/**
+ * The providers whose program keeps one login for the whole computer
+ * (`MACHINE_LOGINS`): Antigravity everywhere, and Claude on a computer that
+ * runs work built before its Claude accounts had folders of their own.
+ */
 const ONE_LOGIN_PROVIDERS = new Set([CLAUDE_PROVIDER_ID, ANTIGRAVITY_PROVIDER_ID]);
 
 export type ProviderGroups = { firstmate: ProviderView[]; crew: ProviderView[] };
@@ -220,37 +224,53 @@ export function ProviderChips({
         </ConnectedAccount>
       );
     }
-    // Claude and Antigravity each run on the one login their program keeps
-    // on the computer, so a second account of either cannot be added.
-    // Where several Claude accounts can be added, the vault says so on each
-    // account (`crewMayUse`), and the chip offers another instead.
+    // Antigravity runs on the one login its program keeps on the computer,
+    // and so does Claude on a computer that runs work from before its Claude
+    // accounts had folders, so a second account cannot be added there. Each
+    // Claude account here, and on a newer computer, keeps its login in a
+    // folder of its own (docs/claude-client.md); a newer computer names
+    // which login each of its Claude subscription rows uses, signed in or
+    // not (`claudeLogin`), and an older one never does, so its rows tell
+    // them apart.
     const loginTaken =
       ONE_LOGIN_PROVIDERS.has(provider.id) &&
       account !== undefined &&
-      !(provider.id === CLAUDE_PROVIDER_ID && account.crewMayUse !== undefined);
+      (provider.id !== CLAUDE_PROVIDER_ID ||
+        (place === "there" &&
+          !accounts.some(
+            (row) => row.providerId === CLAUDE_PROVIDER_ID && row.claudeLogin !== undefined,
+          )));
+    // There, Claude's chip says in place why it is off; its rest label names
+    // the account the sign-in holds and how to change it, since signing in to
+    // another account in a terminal there is the one way to another Claude
+    // account and the row follows it (docs/quota.md, "A changed login").
+    // Neither names the client behind Claude (tests/e2e/phase5-quota.spec.ts).
+    const claudeTaken = loginTaken && provider.id === CLAUDE_PROVIDER_ID;
     const note =
       unavailable && provider.id === CLAUDE_PROVIDER_ID && place === "there"
         ? CONNECT_CHIP_NOTES.installClaudeThere
-        : unavailable?.note;
+        : (unavailable?.note ?? (claudeTaken ? m.accountsConnectClaudeSignInNote() : undefined));
     const name = loginTaken
       ? place === "there"
         ? provider.id === ANTIGRAVITY_PROVIDER_ID
           ? m.accountsConnectAntigravityLoginThere()
           : m.accountsConnectClaudeLoginThere()
-        : provider.id === ANTIGRAVITY_PROVIDER_ID
-          ? m.accountsConnectAntigravityLoginOn({ here: home.this })
-          : m.accountsConnectClaudeLoginOn({ here: home.this })
+        : m.accountsConnectAntigravityLoginOn({ here: home.this })
       : account
         ? m.accountsConnectAddAnother({ provider: provider.name })
         : m.accountsConnectProvider({ provider: provider.name });
     // Why the chip cannot be pressed: what the backend said (F14), or the
     // login Claude already uses; a provider with no way in and no word why
     // says that it cannot be added.
+    const claudeRest =
+      claudeTaken && account && !account.access
+        ? m.accountsConnectClaudeSignInRestThere({ account: account.label })
+        : undefined;
     const reason =
       provider.authTypes.length === 0
         ? (unavailable?.detail ?? name)
         : loginTaken
-          ? name
+          ? (claudeRest ?? name)
           : undefined;
     return (
       <ProviderChip
@@ -657,7 +677,7 @@ export function AuthAside({
   promptValue: string;
   onPromptValue: (value: string) => void;
   onAnswerPrompt: (value: string | null) => void;
-  /** Stops the sign-in; a provider's code step shows it beside the code. */
+  /** Stops the sign-in; any notice waiting on the browser or a code shows it. */
   onCancel: () => void;
   /** The Use GitHub Enterprise row, on a new Copilot account's code step. */
   enterprise?: EnterpriseChoice;
@@ -665,6 +685,10 @@ export function AuthAside({
 }) {
   const site = notice ? catalogEntry(notice.providerId)?.codeSignIn?.site : undefined;
   const codeStep = notice?.kind === "device_code" && notice.userCode && site;
+  // A sign-in left waiting on the person's browser or code has no other way
+  // out short of its code running out, which can take as long as the
+  // provider allows; a prompt carries its own Cancel.
+  const waiting = !prompt && (notice?.kind === "auth_url" || notice?.kind === "device_code");
   const body = (
     <>
       {codeStep && notice.userCode ? (
@@ -684,19 +708,31 @@ export function AuthAside({
           style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)" }}
         >
           {notice.message}
-          {notice.url && (
-            <div style={{ marginTop: 8 }}>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => {
-                  const url = notice.url;
-                  if (!url) return;
-                  void window.infinitary.app.openExternal(url).catch(() => {});
-                }}
-              >
-                {m.accountsConnectOpenSignIn()}
-              </Button>
+          {notice.providerId === CLAUDE_PROVIDER_ID && notice.kind !== "info" && (
+            <div data-claude-own-subscription="" style={{ marginTop: 6 }}>
+              {m.accountsConnectClaudeOwnSubscription()}
+            </div>
+          )}
+          {(notice.url || waiting) && (
+            <div style={{ marginTop: 8, display: "flex", gap: 8 }}>
+              {notice.url && (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    const url = notice.url;
+                    if (!url) return;
+                    void window.infinitary.app.openExternal(url).catch(() => {});
+                  }}
+                >
+                  {m.accountsConnectOpenSignIn()}
+                </Button>
+              )}
+              {waiting && (
+                <Button variant="ghost" size="sm" onClick={onCancel}>
+                  {m.accountsConnectCancel()}
+                </Button>
+              )}
             </div>
           )}
           {notice.userCode && (

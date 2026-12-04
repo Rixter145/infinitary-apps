@@ -1,5 +1,4 @@
 import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
-import type { AccountBinding } from "../accounts/accountBackend";
 import { accessFlagSettings, readClaudeAccess, resolveSettingsIn } from "../claude/claudeAccess";
 import { claudeClientVersion, resolveClaudeExecutable } from "../claude/claudeCli";
 import {
@@ -10,7 +9,7 @@ import {
   readClaudeModelCatalog,
 } from "../claude/claudeModelCatalog";
 import { tryExclusiveStoreTask } from "../claude/claudeStoreLease";
-import type { CatalogReader } from "./servedModels";
+import type { CatalogAccount, CatalogReader } from "./servedModels";
 
 /**
  * The runtime read for the one subscription served by its own client
@@ -19,28 +18,28 @@ import type { CatalogReader } from "./servedModels";
  * reports a failure as a failure, never as an empty catalog.
  *
  * Claude: the installed client's own account-aware catalog
- * (`supportedModels()`), read under the store lease as a one-shot that
+ * (`supportedModels()`), read in the account's own folder - never another
+ * login's, which may serve another plan's models - under that folder's store lease as a one-shot that
  * DEFERS while a crewmate session holds the store - the same courtesy the
  * idle rejection request pays (claudeAuth.ts). A deferred read keeps what is in hand
  * and is retried on the next pass.
  */
 export function claudeListReader(options: {
-  /** The folder an account's client works in: its own, or the default login's. */
-  configDir: (accountId: string) => { folder: string; bound: boolean };
-  read?: (binding?: AccountBinding) => Promise<ClaudeModelRow[]>;
+  configDir: (account: CatalogAccount) => string;
+  /** The folder whose `settings.json` is this account's own settings tier, when it has one. */
+  settingsDir?: (account: CatalogAccount) => string | undefined;
+  read?: (configDir: string, settingsDir?: string) => Promise<ClaudeModelRow[]>;
   clientVersion?: () => Promise<string | undefined>;
 }): CatalogReader {
   const read =
     options.read ??
-    (async (binding?: AccountBinding) =>
+    (async (configDir: string, settingsDir?: string) =>
       readClaudeModelCatalog({
+        configDir,
         utilityQos: true,
         settings: accessFlagSettings(
-          await readClaudeAccess(
-            binding?.via === "config-dir" ? resolveSettingsIn(binding.configDir) : undefined,
-          ),
+          await readClaudeAccess(settingsDir ? resolveSettingsIn(settingsDir) : undefined),
         ),
-        ...(binding ? { binding } : {}),
       }));
   const version =
     options.clientVersion ??
@@ -48,18 +47,17 @@ export function claudeListReader(options: {
       const executable = resolveClaudeExecutable();
       return executable ? claudeClientVersion(executable) : undefined;
     });
-  return async ({ accountId }) => {
-    const { folder, bound } = options.configDir(accountId);
-    const binding: AccountBinding | undefined = bound
-      ? { via: "config-dir", configDir: folder }
-      : undefined;
+  return async (account) => {
+    const configDir = options.configDir(account);
+    const settingsDir = options.settingsDir?.(account);
     const claimed = await tryExclusiveStoreTask(
-      folder,
+      configDir,
       async (): Promise<
         { ok: true; rows: ClaudeModelRow[]; version?: string } | { ok: false; error: string }
       > => {
         try {
-          return { ok: true, rows: await read(binding), version: await version() };
+          const rows = await (settingsDir ? read(configDir, settingsDir) : read(configDir));
+          return { ok: true, rows, version: await version() };
         } catch (caught) {
           return { ok: false, error: caught instanceof Error ? caught.message : String(caught) };
         }

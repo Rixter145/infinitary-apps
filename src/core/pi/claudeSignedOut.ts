@@ -1,7 +1,7 @@
 import { chmodSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { CredentialHealth } from "../accounts/credentialHealth";
-import type { AccountRecord } from "./accountVaultTypes";
+import type { AccountRecord } from "./accountRecord";
 
 /**
  * Claude accounts removed here, kept so the same login signing in again takes

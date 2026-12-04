@@ -1,20 +1,18 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { describe, expect, it } from "vitest";
-import { accountDir, bridge, fakeClient, fakeStore } from "../../../tests/helpers/claudeAuthFakes";
+import { accountDir, bridge, fakeClient, fakeStore } from "../../../tests/helpers/claudeAuthClient";
 import { ClaudeAuthBackend } from "./claudeAuth";
 
 // SCR-46 part 1: an account that carries its own folder signs in, reads and signs out there.
 describe("ClaudeAuthBackend on an account's own folder", () => {
   it("runs the client in the account's folder and reads that folder, not the default login's", async () => {
     const client = fakeClient({ identity: { email: "work@example.test", plan: "max" } });
-    const bindings: unknown[] = [];
     const defaultStore = accountDir("default");
     const own = accountDir("own");
     const backend = new ClaudeAuthBackend({
-      run: (args, dir, options) => {
-        bindings.push(options?.binding);
-        return client.run(args, dir, options);
-      },
+      run: client.run,
       available: () => true,
       readStore: fakeStore,
       configDir: () => defaultStore,
@@ -29,8 +27,7 @@ describe("ClaudeAuthBackend on an account's own folder", () => {
     await backend.login({ ...ref, type: "oauth", bridge: bridge() });
 
     expect(client.calls.every((call) => call.configDir === own)).toBe(true);
-    expect(bindings).toContainEqual({ via: "config-dir", configDir: own });
-    expect(backend.binding(ref)).toEqual({ via: "config-dir", configDir: own });
+    expect(backend.binding(ref)).toEqual({ via: "own-folder", configDir: own, ownSettings: true });
     expect(await backend.status(ref)).toMatchObject({ connected: true });
     // The default login's folder, never signed in here, stays signed out.
     expect(
@@ -42,25 +39,18 @@ describe("ClaudeAuthBackend on an account's own folder", () => {
     ).toMatchObject({ connected: false });
   });
 
-  it("hands the default login's run no binding", async () => {
+  it("binds an account with no folder to the default login and reads its store", async () => {
     const client = fakeClient();
-    const bindings: unknown[] = [];
     const store = accountDir("store");
+    writeFileSync(join(store, "credential"), "a-terminal-login");
     const backend = new ClaudeAuthBackend({
-      run: (args, dir, options) => {
-        bindings.push(options?.binding);
-        return client.run(args, dir, options);
-      },
+      run: client.run,
       available: () => true,
       readStore: fakeStore,
       configDir: () => store,
     });
-    await backend.status({ providerId: CLAUDE_PROVIDER_ID, accountId: "a", dir: accountDir("v") });
-    expect(bindings.every((binding) => binding === undefined)).toBe(true);
-    expect(backend.binding({ providerId: CLAUDE_PROVIDER_ID, accountId: "a", dir: store })).toEqual(
-      {
-        via: "default-login",
-      },
-    );
+    const ref = { providerId: CLAUDE_PROVIDER_ID, accountId: "a", dir: accountDir("v") };
+    expect(await backend.status(ref)).toMatchObject({ connected: true });
+    expect(backend.binding(ref)).toEqual({ via: "default-login" });
   });
 });

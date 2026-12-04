@@ -42,7 +42,8 @@ function oneConversation() {
   const open = async (accountId: string, deps: Partial<ClaudeSessionDeps> = {}) => {
     const session = await scriptedClaudeFactory({
       configDir: first,
-      boundFolder: (id) => (id === "acct_work" ? second : undefined),
+      configDirOf: (id) => (id === "acct_work" ? second : first),
+      loginFolders: () => [first, second],
       query: scriptedClaudeQuery({ onInput: () => {} }).factory,
       ...deps,
     }).open(
@@ -74,7 +75,7 @@ describe("a conversation that follows its task to another account's folder", () 
     const w = oneConversation();
     w.keep(w.first, line("u1"));
 
-    expect(await w.open("acct_default", { severalFolders: () => true })).toBe("session-1");
+    expect(await w.open("acct_default")).toBe("session-1");
 
     expect(readFileSync(w.at(w.first), "utf8")).toBe(conversation);
   });
@@ -91,7 +92,7 @@ describe("a conversation that follows its task to another account's folder", () 
   it("leaves a computer with one Claude folder to start anew when its client keeps nothing", async () => {
     const w = oneConversation();
 
-    expect(await w.open("acct_default")).not.toBe("session-1");
+    expect(await w.open("acct_default", { loginFolders: () => [w.first] })).not.toBe("session-1");
   });
 
   it("never overwrites what the client wrote that the app's copy does not hold", async () => {

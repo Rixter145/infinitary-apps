@@ -83,6 +83,8 @@ export function answersPastBound(): { name: string; values: string[]; changed: b
 export type FakeCrewmate = FakeSession & {
   promptCalls: string[];
   promptImageCalls: (Parameters<ModelSession["prompt"]>[1] | undefined)[];
+  /** The order each prompt was handed with, which a read the case plays names. */
+  promptOrders: (string | undefined)[];
   finishPrompt: () => void;
   failPrompt: (message: string) => void;
   steer: Mock<ModelSession["steer"]>;
@@ -122,13 +124,16 @@ export function fakeCrewmate(options: FakeSessionOptions = {}): FakeCrewmate {
   });
   const promptCalls: string[] = [];
   const promptImageCalls: (Parameters<ModelSession["prompt"]>[1] | undefined)[] = [];
+  const promptOrders: (string | undefined)[] = [];
   const { prompt, steer, dispose } = session;
   return Object.assign(session, {
     promptCalls,
     promptImageCalls,
-    prompt: (text: string, images?: Parameters<ModelSession["prompt"]>[1]) => {
+    promptOrders,
+    prompt: (text: string, images?: Parameters<ModelSession["prompt"]>[1], order?: string) => {
       promptCalls.push(text);
       promptImageCalls.push(images);
+      promptOrders.push(order);
       return prompt(text, images);
     },
     abort: async (failure?: string) => {
@@ -280,8 +285,10 @@ export type SetupExtras = {
   hasRunningJobs?: (taskId: string) => boolean;
   /** The task's run waiting in its computer's heavy-run line; absent, none. */
   lineRun?: CrewSupervisorOptions["lineRun"];
+  moveChangedLine?: CrewSupervisorOptions["moveChangedLine"];
   /** The computers whose followed update is a restart (`Computers.restartingOf`); absent, none. */
   restartingOf?: CrewSupervisorOptions["restartingOf"];
+  oldestLineJob?: CrewSupervisorOptions["oldestLineJob"];
   oldestRunningJob?: (
     taskId: string,
   ) => { jobId: string; command: string; startedAt: number } | undefined;
@@ -624,8 +631,10 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.quotaGateCleared ? { quotaGateCleared: extras.quotaGateCleared } : {}),
     ...(extras.quotaGateRefValid ? { quotaGateRefValid: extras.quotaGateRefValid } : {}),
     ...(extras.hasRunningJobs ? { hasRunningJobs: extras.hasRunningJobs } : {}),
+    ...(extras.moveChangedLine ? { moveChangedLine: extras.moveChangedLine } : {}),
     ...(extras.restartingOf ? { restartingOf: extras.restartingOf } : {}),
     ...(extras.oldestRunningJob ? { oldestRunningJob: extras.oldestRunningJob } : {}),
+    ...(extras.oldestLineJob ? { oldestLineJob: extras.oldestLineJob } : {}),
     ...(extras.lineRun ? { lineRun: extras.lineRun } : {}),
     ...(extras.killJobs ? { killJobs: extras.killJobs } : {}),
     ...(extras.leftovers ? { leftovers: extras.leftovers } : {}),

@@ -553,7 +553,7 @@ export class TaskService {
     }
   }
 
-  /** First first-mate action after a request, including closed successor work. */
+  /** First first-mate action after a request, including closed successor work and a waited-on start. */
   firstmateActedSince(record: TaskRecord, since: number): number | undefined {
     let first = this.writer.events.firstFirstmateActAfter(record.id, since);
     const take = (at: number | null | undefined) => {
@@ -563,6 +563,13 @@ export class TaskService {
     for (const other of this.graph.builtOn(record.id)) {
       take(other.createdAt);
       take(other.startedAt);
+    }
+    // A report's waits_on is recorded as a `blocks` link from the named task
+    // (INF-1428), and the first mate's start lands on that task's row, not
+    // the asker's (INF-8303's finding 2). Only its start counts: the named
+    // task already existed when the report named it.
+    for (const link of this.graph.linksTo(record.id)) {
+      if (link.type === "blocks") take(this.get(link.fromId)?.startedAt);
     }
     return first;
   }
@@ -687,9 +694,8 @@ export class TaskService {
     return this.writer.store.listWithComputerMove();
   }
 
-  /** A project's tasks linked to an outside issue, oldest first, read without the rest. */
-  listIssueLinked(repoId: string): TaskRecord[] {
-    return this.writer.store.listIssueLinked(repoId);
+  movingOffComputer(computerId: string): string[] {
+    return this.writer.store.shapes.movingOffComputer(computerId);
   }
 
   /** Closed plans whose declared chain was never filed nor reminded of. */
@@ -910,8 +916,14 @@ export class TaskService {
    * reference to its event where that is smaller (`./briefReceipt.ts`);
    * `servedBrief` reads it back whole.
    */
-  recordBrief(id: string, brief: readonly BriefPart[]): void {
+  recordBrief(id: string, brief: readonly BriefPart[], row?: number): void {
     const { text, refs } = compactBrief(brief);
+    // The lane row that carries the brief - the first turn's leading row, as `Starts` mints it - so
+    // a turn knows it serves the brief by its rows alone.
+    const data = {
+      ...(refs.length > 0 ? { reports: refs } : {}),
+      ...(row !== undefined ? { row } : {}),
+    };
     const run = this.writer.write(() => {
       this.writer.mustGet(id);
       this.writer.addEvent({
@@ -920,7 +932,7 @@ export class TaskService {
         actor: "host",
         kind: "briefed",
         text,
-        ...(refs.length > 0 ? { data: { reports: refs } } : {}),
+        ...(Object.keys(data).length > 0 ? { data } : {}),
         feed: false,
       });
     });
@@ -1714,6 +1726,7 @@ export class TaskService {
       if (input.reason === "merged" || input.reason === "landed") {
         this.delivery.activateRequiredActions(id);
         this.delivery.activateAfterMergeSteps(id, input.actor);
+        this.delivery.activateFirstmateSteps(id);
       }
       this.writer.addEvent({
         taskId: id,

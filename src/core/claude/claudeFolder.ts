@@ -1,6 +1,7 @@
 import { readdirSync, realpathSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { hostPlatform } from "../platform";
+import { OWN_FOLDER_PREFIX } from "./claudeTranscript";
 
 /**
  * A Claude config folder with its links resolved. A folder that does not
@@ -98,13 +99,19 @@ export function refuseFolder(
 /**
  * The folders on this computer that may hold another signed-in Claude Code
  * login: any `.claude-*` folder in the home folder, and the one
- * CLAUDE_CONFIG_DIR names. Whether each is signed in is for the caller to read.
+ * CLAUDE_CONFIG_DIR names. A folder named as an account's own
+ * (`OWN_FOLDER_PREFIX`) is Infinitary's, deleted with its account, so it is
+ * never one to adopt. Whether each is signed in is for the caller to read.
  */
 export function candidateClaudeFolders(home: string, env: NodeJS.ProcessEnv): string[] {
   const found: string[] = [];
   try {
     for (const entry of readdirSync(home, { withFileTypes: true })) {
-      if (entry.isDirectory() && /^\.claude-.+/.test(entry.name))
+      if (
+        entry.isDirectory() &&
+        /^\.claude-.+/.test(entry.name) &&
+        !entry.name.startsWith(OWN_FOLDER_PREFIX)
+      )
         found.push(join(home, entry.name));
     }
   } catch {

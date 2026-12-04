@@ -51,13 +51,9 @@ import {
 } from "../accounts/credentialHealth";
 import { folderKey, folderOfRow, resolvedFolder } from "../claude/claudeFolder";
 import type { AppPaths } from "../paths";
+import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
 import { loadRegistry, type Registry, saveRegistry } from "./accountRegistry";
-import type {
-  AccountCutOff,
-  AccountRecord,
-  AccountVaultOptions,
-  HoldSeen,
-} from "./accountVaultTypes";
+import type { AccountVaultOptions } from "./accountVaultTypes";
 import {
   type ClaudeFolderChoice,
   ClaudeFolders,
@@ -73,7 +69,7 @@ import {
   type SignedOutClaudeAccount,
 } from "./claudeSignedOut";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
-import { MachineLogins } from "./machineLogins";
+import { claudeLoginContext, MachineLogins } from "./machineLogins";
 import { ModelHoldBook } from "./modelHolds";
 import { modelLookup } from "./modelRuntime";
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
@@ -112,12 +108,8 @@ import { piReasoningCapabilities } from "./reasoning";
  */
 const STATUS_TTL_MS = 30_000;
 
-export type {
-  AccountCutOff,
-  AccountRecord,
-  AccountVaultOptions,
-  HoldSeen,
-} from "./accountVaultTypes";
+export type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
+export type { AccountVaultOptions } from "./accountVaultTypes";
 
 export type { AccountBinding, AccountStatus };
 
@@ -139,6 +131,8 @@ export class AccountVault {
   private readonly healthInFlight = new Map<string, Promise<CredentialHealth>>();
   /** Pi accounts whose last credential read the provider refused the refresh token for. */
   private readonly lapsedRefresh = new Set<string>();
+  /** `acceptedMark`'s counts, in memory: a restart starts every account at zero. */
+  private readonly acceptedMarks = new Map<string, number>();
 
   private readonly pi: PiAccountBackend;
   private readonly now: () => number;
@@ -266,6 +260,8 @@ export class AccountVault {
           ...(account.lastConnectedAt ? { lastConnectedAt: account.lastConnectedAt } : {}),
           ...(status.identity?.label ? { identity: status.identity.label } : {}),
           ...(status.identity?.plan ? { plan: status.identity.plan } : {}),
+          ...(status.claudeLogin ? { claudeLogin: status.claudeLogin } : {}),
+          ...(status.identity?.side ? { planSide: status.identity.side } : {}),
           ...(status.access ? { access: status.access } : {}),
           ...(status.gateway ? { gateway: status.gateway } : {}),
           ...(status.sentThrough ? { sentThrough: status.sentThrough } : {}),
@@ -276,6 +272,7 @@ export class AccountVault {
                   class: cutOff.class,
                   since: cutOff.since,
                   ...(cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
+                  ...(cutOff.credits === true ? { credits: true as const } : {}),
                 },
               }
             : {}),
@@ -342,6 +339,7 @@ export class AccountVault {
           type: method,
           bridge,
           ...(enterpriseHost ? { enterpriseHost } : {}),
+          ...claudeLoginContext(providerId, id, this.liveAccounts(), (a) => this.refFor(a)),
         });
       if (folder) await folder.signIn(owner, ref, login);
       else await login();
@@ -635,17 +633,16 @@ export class AccountVault {
    * provider flow as `add`, same bridge tagging, but the registry row, its
    * label, its pin and its siblings all stay exactly where they are - only
    * the store's contents change, and only the harness writes them. The
-   * backend hears it is a sign-in again (`again`), so it runs the
-   * provider's own login rather than using the refused one once more.
+   * backend hears `again` and `another`: it does not reuse a refused login
+   * (Antigravity asks its program live first, docs/antigravity-client.md).
    */
-  async signIn(accountId: string, bridge: AuthInteractionBridge): Promise<void> {
+  async signIn(accountId: string, bridge: AuthInteractionBridge, another = false): Promise<void> {
     const account = this.requireAccount(accountId);
     if (isCustomApiProvider(account.providerId))
       throw new Error("Review or replace this connection's key in Intelligence.");
     const backend = this.requireBackend(account.providerId);
     const type = account.kind === "api_key" ? "api_key" : "oauth";
-    // Sign in runs the vendor's own login over the one it holds, so a
-    // second press while the first is open would start a second login.
+    // A second press while this login is open would start a second login.
     const releaseLogin = this.machineLogins.claim(
       account.providerId,
       this.refFor(account).configDir && folderKey(this.refFor(account).configDir as string),
@@ -660,6 +657,10 @@ export class AccountVault {
         type,
         bridge,
         again: true,
+        another,
+        ...claudeLoginContext(account.providerId, accountId, this.liveAccounts(), (a) =>
+          this.refFor(a),
+        ),
         ...(account.providerId === BEDROCK_PROVIDER_ID
           ? {
               onRelatedRechecked: async (siblingId: string) => {
@@ -904,6 +905,7 @@ export class AccountVault {
       ...(cutOff.class === "no_headroom" && seen?.leftPercent !== undefined
         ? { leftPercent: seen.leftPercent }
         : {}),
+      ...(cutOff.class === "refused" && cutOff.credits === true ? { credits: true as const } : {}),
       stamp: {},
     };
     this.saveRegistry();
@@ -939,12 +941,14 @@ export class AccountVault {
     return this.registry.accounts.find((entry) => entry.id === accountId)?.login;
   }
 
-  /**
-   * Where a Claude account's access comes from when it is not a
-   * subscription, as its backend last said (`CredentialHealth.access`).
-   */
+  /** Where an account's access comes from when not a subscription (`CredentialHealth.access`). */
   accessSync(accountId: string): ClaudeAccessSource | undefined {
     return this.lastStatus.get(accountId)?.access;
+  }
+
+  /** A work seat or a personal plan, as the account's own client last said (`identity.side`). */
+  planSideSync(accountId: string): "work" | "personal" | undefined {
+    return this.lastStatus.get(accountId)?.identity?.side;
   }
 
   /** Who the account's own client last said is signed in (an email), when it says. */
@@ -952,12 +956,13 @@ export class AccountVault {
     return this.lastStatus.get(accountId)?.identity?.label;
   }
 
+  organizationSync(accountId: string): string | undefined {
+    return this.lastStatus.get(accountId)?.identity?.organization;
+  }
+
   /**
-   * A fresh credential read (health or allowance) names the current store.
-   * No token crosses this seam. Refusal facts keep their persisted stamps;
-   * Claude's row follows the current identity, not the old saved label:
-   * on access set up for Claude Code that identity is the access, never
-   * the subscription's email it carried before.
+   * A fresh credential read (health or allowance) names the current store; no token crosses here.
+   * Refusals keep their stamps; Claude's row follows the current identity, never an old label.
    */
   noteCredentialRead(
     accountId: string,
@@ -1032,9 +1037,38 @@ export class AccountVault {
    * sign-out stood.
    */
   noteAccepted(accountId: string): boolean {
+    this.acceptedMarks.set(accountId, this.acceptedMark(accountId) + 1);
     if (this.cutOff(accountId)?.class !== "signed_out") return false;
     this.clearCutOff(accountId);
     return true;
+  }
+
+  /**
+   * How many times this run the provider accepted the account's login
+   * (`noteAccepted`): a turn served on it, a good allowance reading or its
+   * Sign in. The quota sensor holds a rejected Claude sign-in until this
+   * moves, among other facts (docs/quota.md, "A rejected sign-in is held").
+   */
+  acceptedMark(accountId: string): number {
+    return this.acceptedMarks.get(accountId) ?? 0;
+  }
+
+  /** The allowance wait saved on the account's row, if one stands. */
+  quotaWait(accountId: string): QuotaWait | undefined {
+    const wait = this.registry.accounts.find((entry) => entry.id === accountId)?.quotaWait;
+    return wait ? { ...wait } : undefined;
+  }
+
+  /** Save, replace or end the account's allowance wait; an unchanged one writes nothing. */
+  setQuotaWait(accountId: string, wait: QuotaWait | undefined): void {
+    const account = this.registry.accounts.find((entry) => entry.id === accountId);
+    if (!account) return;
+    const saved = account.quotaWait;
+    if (!wait && !saved) return;
+    if (wait && saved?.until === wait.until && saved.login === wait.login) return;
+    if (wait) account.quotaWait = { ...wait };
+    else delete account.quotaWait;
+    this.saveRegistry();
   }
 
   /**
@@ -1613,7 +1647,10 @@ export class AccountVault {
     const changed = account.login !== undefined;
     account.login = login;
     // The new login's reading is its own: nothing tried on the old one stands.
-    if (changed) delete account.goesByAnswers;
+    if (changed) {
+      delete account.goesByAnswers;
+      delete account.quotaWait;
+    }
     this.saveRegistry();
     if (!changed) return false;
     this.clearCutOff(accountId);
@@ -1688,11 +1725,6 @@ export class AccountVault {
       dir,
       ...(folder ? { configDir: folder } : {}),
     };
-  }
-
-  /** Whether any Claude account carries a folder of its own. */
-  hasClaudeFolderAccounts(): boolean {
-    return this.registry.accounts.some((account) => account.configFolder !== undefined);
   }
 
   /** The resolved config folder a Claude account carries; none for the default login. */
