@@ -34,6 +34,7 @@ import type { PluginHost } from "../host";
 import { panelRail } from "../panelRail";
 import { railRefusals, refusalWords } from "../railRefusals";
 import { appReadExecutor } from "../reads/appExecutor";
+import { onResync } from "../reads/resync";
 import {
   BUILTIN_PLUGIN_ID,
   builtinManifest,
@@ -282,12 +283,12 @@ function gateHolder(host: PluginHost, gate: AppPanelGate, title: string) {
  *
  * The Knowledge panel (docs/knowledge.md, "The browser") while this build
  * keeps knowledge and there is some to show: the window asks the core at
- * start, and again after each change to knowledge and each project that
- * comes or goes; the panel, its card and its command come and go with the
- * answer, a view's from the first mate's computer, asked again each time
- * that computer comes back in reach. A build that keeps no
+ * start, again after each change to knowledge and each project that comes
+ * or goes, and each time its link to the first mate returns or it reads
+ * everything again; the panel, its card and its command come and go with the
+ * answer, a view's from the first mate's computer. A build that keeps no
  * knowledge - a stable one, or a view of a first mate too old to answer the
- * question - asks once and registers nothing.
+ * question - registers nothing.
  *
  * The Automation panel (docs/automation.md, "The Automation panel") while a
  * saved rule exists or a job is kept running past its task's close: the window follows the same `automation.list` read
@@ -297,7 +298,7 @@ function gateHolder(host: PluginHost, gate: AppPanelGate, title: string) {
  *
  * A built-in runbook's panels (docs/runbooks.md, "Panels") while that
  * runbook is on, as Settings → Runbooks lists them, asked again on every
- * `runbooks_changed`.
+ * `runbooks_changed` and on the same two link signals as Knowledge.
  *
  * Returns the stop function.
  */
@@ -342,16 +343,6 @@ export function startGatedPanels(host: PluginHost): () => void {
       });
   };
   ask();
-  // A view's window starts before its first mate is in reach, and an ask then
-  // is refused: it asks again each time that computer comes back in reach.
-  const offReach = useShellStore.subscribe((state, before) => {
-    if (
-      isView(state.thisMac) &&
-      state.thisMac.contact === "in-reach" &&
-      !(isView(before.thisMac) && before.thisMac.contact === "in-reach")
-    )
-      ask();
-  });
 
   // i18n-exempt: not shown (names a panel in a console line)
   const automationGate = gateHolder(host, "automation", "Automation");
@@ -391,9 +382,8 @@ export function startGatedPanels(host: PluginHost): () => void {
   );
 
   // A built-in runbook's panels while it is on (docs/runbooks.md, "Panels"):
-  // asked at start, after every change to which runbooks are on, and each
-  // time a view's first mate comes back in reach. A refused or unanswered
-  // ask leaves each panel as it was.
+  // asked at start and after every change to which runbooks are on. A refused
+  // or unanswered ask leaves each panel as it was.
   const runbookGates = new Map(
     (Object.keys(runbookGatesOf([])) as RunbookPanelGate[]).map((gate) => [
       gate,
@@ -414,23 +404,27 @@ export function startGatedPanels(host: PluginHost): () => void {
   const offRunbooks = window.infinitary.events.on((event) => {
     if (event.type === "runbooks_changed") askRunbooks();
   });
-  const offRunbooksReach = useShellStore.subscribe((state, before) => {
-    if (
-      isView(state.thisMac) &&
-      state.thisMac.contact === "in-reach" &&
-      !(isView(before.thisMac) && before.thisMac.contact === "in-reach")
-    )
-      askRunbooks();
+
+  // An ask made while the link is down is refused, and a change pushed then can
+  // be missed: both gates are asked again when the link returns (a view's first
+  // mate back in reach among those) and when the window reads everything again.
+  const askAgain = () => {
+    ask();
+    askRunbooks();
+  };
+  const offLinkReturns = useShellStore.subscribe((state, before) => {
+    if (state.linkReturns > before.linkReturns) askAgain();
   });
+  const offResync = onResync(askAgain);
 
   return () => {
     stopped = true;
     off?.();
-    offReach();
     offRules();
     offKept();
     offRunbooks();
-    offRunbooksReach();
+    offLinkReturns();
+    offResync();
     knowledgeGate.stop();
     automationGate.stop();
     for (const holder of runbookGates.values()) holder.stop();
