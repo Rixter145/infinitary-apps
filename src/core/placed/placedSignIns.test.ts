@@ -36,7 +36,10 @@ import {
   world,
 } from "../../../tests/helpers/placedWorld";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { scriptedClaudeCleanup, scriptedClaudeWorld } from "../../../tests/helpers/scriptedClaudeContract";
+import {
+  scriptedClaudeCleanup,
+  scriptedClaudeWorld,
+} from "../../../tests/helpers/scriptedClaudeContract";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
 import { Router } from "../routing/router";
 import { SettingsStore } from "../storage/settingsStore";
