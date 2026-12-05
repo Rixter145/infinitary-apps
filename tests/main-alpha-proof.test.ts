@@ -773,21 +773,46 @@ describe("automatic alpha workflow handoff (INF-2259)", () => {
         .sort(),
     );
     const condition = alpha.if!.replace(/^\$\{\{\s*|\s*\}\}$/g, "");
-    const decide = (event_name: string, kind: string, failed = false, cancelled = false) =>
-      workflowValue(
+    type Result = "success" | "failure" | "skipped" | "abandoned";
+    // GitHub's reading after the needs end: failure() holds only when one
+    // ended `failure`, and cancelled() only when the run was cancelled.
+    const decide = (
+      event_name: string,
+      kind: string,
+      results: Partial<Record<string, Result>>,
+      cancelled = false,
+    ) => {
+      const needs = Object.fromEntries(
+        (alpha.needs ?? []).map((id) => [
+          id,
+          { result: results[id] ?? "success", outputs: id === "sort" ? { kind } : {} },
+        ]),
+      );
+      const failed = Object.values(needs).some((need) => need.result === "failure");
+      return workflowValue(
         condition,
-        { github: { event_name }, needs: { sort: { outputs: { kind } } } },
+        { github: { event_name }, needs },
         { success: !failed && !cancelled, failure: failed, always: true, cancelled },
       );
+    };
     // The sort's two answers: main's own full check ran, or a batch's run
     // covers the push (tests/batch.test.ts, "main.yml's sort").
-    expect(decide("push", "full")).toBe(true);
-    expect(decide("push", "covered")).toBe(true);
-    expect(decide("push", "full", true)).toBe(false);
-    expect(decide("push", "full", false, true)).toBe(false);
+    const full = { covered: "skipped", outside: "skipped" } as const;
+    const covered = { outside: "skipped", verify: "skipped", startup: "skipped" } as const;
+    expect(decide("push", "full", full)).toBe(true);
+    expect(decide("push", "covered", covered)).toBe(true);
+    expect(decide("push", "full", { ...full, verify: "failure" })).toBe(false);
+    expect(decide("push", "full", full, true)).toBe(false);
+    expect(decide("push", "covered", { ...covered, covered: "failure" })).toBe(false);
     // A sort that failed named no kind, and its failure cuts nothing.
-    expect(decide("push", "", true)).toBe(false);
-    expect(decide("workflow_dispatch", "full")).toBe(false);
+    expect(decide("push", "", { ...covered, covered: "skipped", sort: "failure" })).toBe(false);
+    expect(decide("workflow_dispatch", "full", full)).toBe(false);
+    // Main run 47153468871 at be2dae7: GitHub never placed five hosted Mac
+    // jobs, so the verify call ended `abandoned`, which neither failure() nor
+    // cancelled() reads, and the alpha it started (run 47160691778) failed
+    // its proof, since the run had failed (docs/testing.md, "A job GitHub
+    // never placed").
+    expect(decide("push", "full", { ...full, verify: "abandoned" })).toBe(false);
   });
 
   // The captain on INF-2508: "Keep every journey in the batch, and let an
