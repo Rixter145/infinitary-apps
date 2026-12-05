@@ -14,16 +14,22 @@ export type VolumeSpace = {
 };
 export type VolumeRead = { volumes: VolumeSpace[]; incomplete: boolean };
 export type DiskPath = { path: string; location: DiskLocation };
-const DISK_READ_BUDGET_MS = 150;
+// Longer than a discovery helper's own answer limit, so a stalled helper settles inside its round.
+const DISK_READ_BUDGET_MS = 3_000;
 
-export type PathReading = Omit<VolumeSpace, "location"> | null | undefined;
+/** `throughParent` marks a missing folder, read through the nearest folder above it that exists. */
+export type PathReading =
+  | (Omit<VolumeSpace, "location"> & { throughParent: boolean })
+  | null
+  | undefined;
 export type DiskDiscovery = (path: string) => Promise<PathReading>;
+export type DiskHelperAsk = { id: number; path: string };
+export type DiskHelperAnswer = { id: number; reading: PathReading };
 
 const VOLUME_WORKER_LIMIT = 8;
 const VOLUME_STRANDED_LIMIT = 32;
-const VOLUME_PROVEN_LIMIT = 32;
 
-function readPath(path: string): Promise<PathReading> {
+export function readPath(path: string): Promise<PathReading> {
   return new Promise((resolve) => {
     const worker = new Worker(READ_VOLUME, { eval: true, workerData: path, env: hostEnv() });
     worker.unref();
@@ -33,92 +39,126 @@ function readPath(path: string): Promise<PathReading> {
   });
 }
 
+type Mapped = { mount: string; present: boolean };
+
+/**
+ * Maps each folder to its disk once, then reads one folder per disk. A disk's
+ * folders are mapped again when that folder no longer answers for the same disk.
+ */
 export class DiskVolumeReader {
-  private readonly pending = new Map<string, "known" | "unknown">();
-  private readonly known = new Set<string>();
-  private readonly completed = new Map<string, { at: number; result: PathReading }>();
-  private changed?: () => void;
-  private next = 0;
+  private readonly mapped = new Map<string, Mapped>();
+  private readonly pending = new Set<string>();
 
   constructor(private readonly discover: DiskDiscovery = readPath) {}
 
-  private start(path: string): void {
-    this.pending.set(path, this.known.has(path) ? "known" : "unknown");
-    void (this.known.has(path) ? readPath(path) : this.discover(path))
-      .catch(() => undefined)
-      .then((result) => {
-        this.pending.delete(path);
-        if (result && this.known.size < VOLUME_PROVEN_LIMIT) this.known.add(path);
-        this.completed.set(path, { at: performance.now(), result });
-        this.changed?.();
-      });
-  }
-
+  /** The disk holding this very path now; a path that has gone is not answered by its parent. */
   async readFresh(entry: DiskPath): Promise<VolumeSpace | undefined> {
-    if (this.pending.has(entry.path)) return;
-    this.completed.delete(entry.path);
-    return (await this.read([entry])).volumes[0];
+    const { volumes } = await this.read([entry]);
+    return this.mapped.get(entry.path)?.present ? volumes[0] : undefined;
   }
 
   async read(paths: readonly DiskPath[]): Promise<VolumeRead> {
     const unique = new Map<string, DiskPath>();
     for (const entry of paths) if (!unique.has(entry.path)) unique.set(entry.path, entry);
-    for (const path of this.known) {
-      if (!unique.has(path) && !this.pending.has(path)) this.known.delete(path);
+    for (const path of this.mapped.keys()) if (!unique.has(path)) this.mapped.delete(path);
+    const ordered = [...unique.keys()];
+    const results = new Map<string, PathReading>();
+    const asked = new Set<string>();
+    const until = performance.now() + DISK_READ_BUDGET_MS;
+    // A disk that changed unmaps its folders, which are then asked in the same round.
+    for (;;) {
+      const due = [
+        ...new Set([
+          ...this.representatives(ordered).values(),
+          ...ordered.filter((path) => !this.mapped.has(path)),
+        ]),
+      ].filter((path) => !asked.has(path));
+      if (!due.length || performance.now() >= until) break;
+      for (const path of due) asked.add(path);
+      await this.ask(due, until, (path, result) => {
+        results.set(path, result);
+        this.map(path, result);
+      });
     }
-    const ordered = [...unique.values()];
-    const at = performance.now();
-    for (const [path, reading] of this.completed)
-      if (!unique.has(path) || at - reading.at > DISK_READ_BUDGET_MS) this.completed.delete(path);
-    await new Promise<void>((resolve) => {
-      let cursor = this.next % (ordered.length || 1);
-      let remaining = ordered.length;
+    const representatives = this.representatives(ordered);
+    const volumes: VolumeSpace[] = [];
+    for (const [path, { location }] of unique) {
+      const result = results.get(path);
+      if (!result || representatives.get(result.mountIdentity) !== path) continue;
+      const { throughParent: _, ...space } = result;
+      volumes.push({ ...space, location });
+    }
+    const unanswered =
+      ordered.some((path) => !this.mapped.has(path) && results.get(path) !== null) ||
+      [...representatives.values()].some((path) => !results.get(path));
+    return { incomplete: unanswered || !volumes.length, volumes };
+  }
+
+  /** Each mapped disk's folder to read: the first that exists, else the first read through a parent. */
+  private representatives(ordered: readonly string[]): Map<string, string> {
+    const chosen = new Map<string, { path: string; present: boolean }>();
+    for (const path of ordered) {
+      const entry = this.mapped.get(path);
+      if (!entry) continue;
+      const held = chosen.get(entry.mount);
+      if (!held || (entry.present && !held.present))
+        chosen.set(entry.mount, { path, present: entry.present });
+    }
+    return new Map([...chosen].map(([mount, { path }]) => [mount, path]));
+  }
+
+  private map(path: string, result: PathReading): void {
+    // No answer says nothing about which disk holds the folder.
+    if (result === undefined) return;
+    const before = this.mapped.get(path)?.mount;
+    if (before !== undefined && before !== result?.mountIdentity)
+      for (const [other, { mount }] of this.mapped) if (mount === before) this.mapped.delete(other);
+    if (result)
+      this.mapped.set(path, { mount: result.mountIdentity, present: !result.throughParent });
+  }
+
+  private ask(
+    paths: readonly string[],
+    until: number,
+    answer: (path: string, result: PathReading) => void,
+  ): Promise<void> {
+    return new Promise((resolve) => {
+      const waiting = [...paths];
       let outstanding = 0;
-      const started = new Set<string>();
+      let over = false;
       const finish = () => {
+        over = true;
         clearTimeout(timer);
-        this.changed = undefined;
         resolve();
       };
       const advance = () => {
-        for (const path of started) {
+        while (outstanding < VOLUME_WORKER_LIMIT) {
+          const path = waiting.shift();
+          if (path === undefined) break;
           if (this.pending.has(path)) continue;
-          outstanding--;
-          started.delete(path);
-        }
-        while (remaining > 0 && outstanding < VOLUME_WORKER_LIMIT) {
-          const entry = ordered[cursor];
-          cursor = (cursor + 1) % ordered.length;
-          this.next = cursor;
-          remaining--;
-          if (!entry || this.pending.has(entry.path) || this.completed.has(entry.path)) continue;
-          // An admitted path keeps its own slot; unidentified mounts cannot occupy it.
+          // A mapped disk's folder keeps its own slot; unidentified mounts cannot occupy it.
           if (
-            !this.known.has(entry.path) &&
-            [...this.pending.values()].filter((status) => status === "unknown").length >=
+            !this.mapped.has(path) &&
+            [...this.pending].filter((other) => !this.mapped.has(other)).length >=
               VOLUME_STRANDED_LIMIT
           )
             continue;
-          this.start(entry.path);
-          started.add(entry.path);
+          this.pending.add(path);
           outstanding++;
+          void this.discover(path)
+            .catch(() => undefined)
+            .then((result) => {
+              this.pending.delete(path);
+              if (over) return;
+              outstanding--;
+              answer(path, result);
+              advance();
+            });
         }
         if (!outstanding) finish();
       };
-      const timer = setTimeout(finish, DISK_READ_BUDGET_MS);
-      // Each worker owns one completion; timed-out rounds never subscribe to it again.
-      this.changed = advance;
+      const timer = setTimeout(finish, Math.max(0, until - performance.now()));
       advance();
     });
-    const volumes = new Map<string, VolumeSpace>();
-    let incomplete = false;
-    for (const { path, location } of ordered) {
-      const result = this.completed.get(path)?.result;
-      this.completed.delete(path);
-      if (result === undefined) incomplete = true;
-      else if (result && !volumes.has(result.mountIdentity))
-        volumes.set(result.mountIdentity, { ...result, location });
-    }
-    return { incomplete: incomplete || !volumes.size, volumes: [...volumes.values()] };
   }
 }

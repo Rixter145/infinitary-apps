@@ -4,10 +4,19 @@ export const READ_VOLUME = `
   const { dirname } = require("node:path");
   const { createHash } = require("node:crypto");
   try {
-    const meta = statSync(path, { bigint: true });
-    const fs = statfsSync(path, { bigint: true });
+    let target = path;
+    let meta;
+    while (!meta) {
+      try {
+        meta = statSync(target, { bigint: true });
+      } catch (error) {
+        if (error.code !== "ENOENT" || dirname(target) === target) throw error;
+        target = dirname(target);
+      }
+    }
+    const fs = statfsSync(target, { bigint: true });
     const root = (entry) => [entry.dev, entry.ino, entry.birthtimeNs].join(":");
-    let mountPath = realpathSync(path);
+    let mountPath = realpathSync(target);
     let mount = meta;
     for (let parent = dirname(mountPath); parent !== mountPath; parent = dirname(mountPath)) {
       const entry = statSync(parent, { bigint: true });
@@ -15,14 +24,14 @@ export const READ_VOLUME = `
       mountPath = parent;
       mount = entry;
     }
-    const current = statSync(path, { bigint: true });
+    const current = statSync(target, { bigint: true });
     const currentMount = statSync(mountPath, { bigint: true });
     const freeBytes = Number(fs.bavail * fs.bsize);
     const totalBytes = Number(fs.blocks * fs.bsize);
     const stable = root(meta) === root(current) && root(mount) === root(currentMount);
     parentPort.postMessage(stable && Number.isSafeInteger(freeBytes) && Number.isSafeInteger(totalBytes) &&
       freeBytes >= 0 && totalBytes > 0 && freeBytes <= totalBytes ? {
-        device: meta.dev, freeBytes, totalBytes,
+        device: meta.dev, freeBytes, totalBytes, throughParent: target !== path,
         mountIdentity: createHash("sha256").update(JSON.stringify([mountPath, root(mount), fs.type.toString()])).digest("hex"),
         volumeIdentity: createHash("sha256").update(root(current)).digest("hex"),
       } : undefined);
