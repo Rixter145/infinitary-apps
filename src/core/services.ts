@@ -147,6 +147,7 @@ import { createInstalledUpdateChecker } from "./update/updateChecker";
 import { sayingLetGo } from "./update/updateWork";
 import { usageReportRoutes } from "./usageReport/usageConnection";
 import { adoptBundledGit } from "./workspace/bundledGit";
+import { keptBranchHead } from "./workspace/keptBranchHead";
 import { RepoRegistry } from "./workspace/repoRegistry";
 import { readProjectSshHosts, readSshHostNames, sshHostName } from "./workspace/sshHostName";
 import { WorkspaceService } from "./workspace/workspaceService";
@@ -1279,8 +1280,10 @@ export async function createServices(
     integrationInbox,
     runbooks,
     repos,
-    defaultBranchHead: async (repoDir, fetch) =>
-      (await workspace.dispatchBase(repoDir, "origin", { fetch })).sha,
+    defaultBranchHead: keptBranchHead(
+      async (repoDir, fetch) => (await workspace.dispatchBase(repoDir, "origin", { fetch })).sha,
+      ticker.now,
+    ),
   });
   const decisionUses = { db, tasks, models: decisions, settings, ticker };
   const corrections = startCorrections({
