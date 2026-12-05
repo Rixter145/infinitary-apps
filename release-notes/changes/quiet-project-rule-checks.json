@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "quiet-project-rule-checks",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Unchanged projects no longer start a burst of programs every minute",
+      "body": "To keep project rules current, the app started several short programs for every project once a minute, even when nothing had changed. It now looks again when a project's repository changes, and otherwise every 10 minutes, so a computer with many projects stays quieter.",
+      "noPicture": "Nothing on screen changes; the app only starts fewer programs in the background.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}
