@@ -12,6 +12,8 @@ The earlier hosted investigation and what it observed are `docs/windows-feasibil
 The version is the release's own for a release, a build of its own's `X.Y.Z-own.N` for a by-hand run in a project other than the release source's (`docs/alpha.md`, "Builds of its own"), and otherwise `package.json`'s.
 It keeps only Windows x64's own native code: the speech library, koffi's addon, the SQLite build and the terminal helper.
 Native modules are not rebuilt, as on Linux: better-sqlite3 carries a Node-API build for Windows x64 that Electron loads as it is.
+The koffi addon is a Node-API build too, so nothing is rebuilt for Electron; a package that lost it fails at launch instead.
+The `pnpm check:win-package` command (`scripts/check-win-package.mjs`) loads the packaged koffi under the pinned Electron and fails when the addon is missing or does not load; the Windows workflow runs it on the packaged build, and a build made by hand can run it with the same command.
 The load supervisor (`scripts/load-supervisor.c`) is a POSIX program, so a Windows build skips it and the installer ships no `load-bin`.
 The installer and the program carry the committed `packaging/build/icon.ico`, rendered from the same picture as the Mac and Linux icons (`scripts/render-app-ico.mjs`); electron-builder ships it unchanged, so the build runs no icon tool of its own.
 The task commands (`resources/axi-bin/`) are POSIX shell scripts that talk to the app over loopback with curl, so they run in Git Bash unchanged.

@@ -408,6 +408,11 @@ jobs:
           (cd windows-installer && sha256sum *.exe | tee SHA256SUMS)
           [[ "$(wc -l < windows-installer/SHA256SUMS)" -eq 1 ]] || { echo 'expected exactly one installer' >&2; exit 1; }
           echo "sums=$(cat windows-installer/SHA256SUMS)" >> "$GITHUB_OUTPUT"
+      # The packaged program loads koffi under the Electron it pins, so an
+      # install that dropped the addon fails here, not at a person's launch.
+      - name: Check the packaged native addon
+        if: ${{ !inputs.update_check && !steps.reuse.outputs.run }}
+        run: node scripts/check-win-package.mjs dist/win-unpacked
       # The kept installer, checked against its own list here, which the
       # check job then holds its download to as it holds a built one.
       - name: Fetch the earlier run's installer
