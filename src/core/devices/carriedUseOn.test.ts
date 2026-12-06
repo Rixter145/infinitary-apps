@@ -29,8 +29,11 @@ describe("carried project picks for another computer's accounts", () => {
     const settings = new SettingsStore(openInMemoryDatabase());
     // "job" picked one account, "home" another, and nothing picked acct_none for either.
     settings.setCarriedPicks({
-      projects: ["job", "home"],
-      picks: { job: ["acct_work"], home: ["acct_own"] },
+      projects: [
+        { id: "job", repos: ["r-job"] },
+        { id: "home", repos: ["r-home"] },
+      ],
+      picks: { "r-job": ["acct_work"], "r-home": ["acct_own"] },
       computers: {},
     });
     const saved = new Map<string, string[]>();

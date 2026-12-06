@@ -112,6 +112,7 @@ import { DecisionStore } from "./storage/decisionStore";
 import { homeUsage, usageReads } from "./storage/homeUsage";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "./storage/inboxStore";
 import { JobStore } from "./storage/jobStore";
+import { ProjectStore } from "./storage/projectStore";
 import { SettingsStore } from "./storage/settingsStore";
 import { CrewLiveText } from "./tasks/crewTranscript";
 import { startHomeCrewRecords } from "./tasks/homeCrewRecords";
@@ -277,7 +278,7 @@ export async function createServices(
   await readProjectSshHosts(repos.list());
   carryProjectPicks({
     accountsDir: paths.accountsDir,
-    projects: repos.list().map((repo) => repo.id),
+    projects: new ProjectStore(db),
     settings,
     vault,
   });

@@ -7,6 +7,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ClaudeAuthBackend, ownFolderFor } from "../claude/claudeAuth";
 import { appPathsFor } from "../paths";
 import { openInMemoryDatabase } from "../storage/db";
+import { ProjectStore, SCRATCH_PROJECT_ID } from "../storage/projectStore";
 import { SettingsStore } from "../storage/settingsStore";
 import { AccountVault } from "./accountVault";
 import {
@@ -112,11 +113,23 @@ describe("limits the fork saved", () => {
     save.carry();
     const db = openInMemoryDatabase();
     const settings = new SettingsStore(db);
-    // The row as the fork saved a project's pick.
-    db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)").run(
-      "project-accounts:job",
-      JSON.stringify([{ id: "acct_work" }]),
-    );
+    const projectStore = new ProjectStore(db);
+    // A repository, in a project whose id is never the repository's own.
+    const repository = (id: string) => {
+      db.prepare(
+        "INSERT INTO repos (id, path, name, added_at, setup_kind, origin, delivery, autonomy, rigor, kind) VALUES (?, ?, ?, 1, 'adopt', NULL, 'direct-pr', 0, 'standard', 'project')",
+      ).run(id, `/projects/${id}`, id);
+      return projectStore.ensureForRepo({ id, name: id }).id;
+    };
+    const job = repository("work-site");
+    const home = repository("personal-blog");
+    const notes = repository("notes");
+    projectStore.moveRepositories(["notes"], home);
+    projectStore.archiveIfEmpty(notes, home);
+    // The rows as the fork saved each repository's pick.
+    const pick = db.prepare("INSERT INTO settings (key, value) VALUES (?, ?)");
+    pick.run("project-accounts:work-site", JSON.stringify([{ id: "acct_work" }]));
+    pick.run("project-accounts:personal-blog", JSON.stringify([{ id: "acct_own" }]));
     // A removed account the fork kept for its next sign-in, switch and all.
     const removed = join(save.accountsDir, "claude-signed-out.json");
     const kept = { id: "acct_gone", createdAt: 1_790_000_000_000, enabled: true };
@@ -126,25 +139,32 @@ describe("limits the fork saved", () => {
       JSON.stringify({ version: 1, accounts: [{ key, settings: { ...kept, crewMayUse: false } }] }),
     );
     const vault = AccountVault.create({ accountsDir: save.accountsDir });
-    const projects = ["job", "home"];
+    const options = { accountsDir: save.accountsDir, projects: projectStore, settings, vault };
 
-    carryProjectPicks({ accountsDir: save.accountsDir, projects, settings, vault });
+    carryProjectPicks(options);
 
     const useOn = () =>
       Object.fromEntries(
-        vault.list().map((account) => [account.id, vault.limitedToSync(account.id)]),
+        vault
+          .list()
+          .map((account) => [account.id, [...(vault.limitedToSync(account.id) ?? [])].sort()]),
       );
-    const carried = { acct_work: ["job"], acct_own: ["home"], acct_spare: [] };
+    // "home" holds a repository with a pick and one without: only an account
+    // both allowed serves it. Scratch has no repository to pick for.
+    const carried = {
+      acct_work: [job],
+      acct_own: [SCRATCH_PROJECT_ID, home].sort(),
+      acct_spare: [],
+    };
     expect(useOn()).toEqual(carried);
-    expect(settings.getRetiredProjectPick("job")).toBeUndefined();
-    expect(settings.getCarriedPicks()).toEqual({
-      projects,
-      picks: { job: ["acct_work"] },
-      computers: {},
+    expect(settings.getRetiredProjectPick("work-site")).toBeUndefined();
+    expect(settings.getCarriedPicks()?.picks).toEqual({
+      "work-site": ["acct_work"],
+      "personal-blog": ["acct_own"],
     });
     expect(save.registry().accounts.some((account: object) => "crewMayUse" in account)).toBe(false);
 
-    carryProjectPicks({ accountsDir: save.accountsDir, projects, settings, vault });
+    carryProjectPicks(options);
     expect(useOn()).toEqual(carried);
     // Neither pick named the removed account, whose switch was off: it serves no project.
     expect(JSON.parse(readFileSync(removed, "utf8")).accounts).toEqual([

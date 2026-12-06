@@ -17,12 +17,13 @@ The migration history guard refuses a build that predates the new column before 
 
 ## Added Claude accounts
 
-Earlier builds of this fork saved each Claude account added beyond the default login in `claude-folders.json` in the accounts folder, and limited accounts by project picks (the `project-accounts:<project>` settings rows) and a `crewMayUse` switch.
+Earlier builds of this fork saved each Claude account added beyond the default login in `claude-folders.json` in the accounts folder, and limited accounts by project picks (the `project-accounts:<repository>` settings rows) and a `crewMayUse` switch.
 At start both are carried once into the account folders and Use on (`carryForkAccounts.ts`).
 Each saved account moves into `registry.json` with its id, settings and pin, before the vault reads it.
 Its login gets the folder this build reads (`ownFolderFor`) without a new sign-in: a folder the person had chosen stays where it is and is reached through a link, a junction on Windows, and a folder the app had made is moved.
 The file is then set aside as `claude-folders.carried.json`; an account that cannot be carried stays in it for the next start.
-Each account's Use on becomes what the picks and the switch allowed it: a project that had picked accounts takes only those, and every other project any account whose switch was on.
+Each account's Use on becomes what the picks and the switch allowed it: a repository that had picked accounts takes only those, and every other one any account whose switch was on.
+Use on names projects, so a project of several repositories lists an account only when each of them allowed it, and Scratch, which holds none, lists the accounts whose switch was on.
 A computer that runs work saves its own accounts' Use on, so the picks wait in the `carried-project-picks` settings row until it has, and the home reads those accounts as limited meanwhile (`CarriedUseOn`).
 Only the accounts a computer lists the first time it is read are limited this way; an empty list cannot be saved there, so it stays held at the home until the person chooses.
 A project added after the carry is on no account's list, so only accounts on All projects serve it.

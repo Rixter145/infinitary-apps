@@ -13,6 +13,7 @@ import { dirname, isAbsolute, join } from "node:path";
 import { carriedUseOn } from "@shared/carriedAccountLimits";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { CLAUDE_FOLDER_FILE, ownFolderFor, readOwnFolder } from "../claude/claudeAuth";
+import type { ProjectStore } from "../storage/projectStore";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { AccountRecord } from "./accountRecord";
 import type { AccountVault } from "./accountVault";
@@ -149,18 +150,22 @@ export function carryClaudeFolders(
  */
 export function carryProjectPicks(options: {
   accountsDir: string;
-  projects: readonly string[];
+  projects: Pick<ProjectStore, "list" | "repositoriesOf">;
   settings: Pick<
     SettingsStore,
     "getRetiredProjectPick" | "dropRetiredProjectPick" | "setCarriedPicks"
   >;
   vault: Pick<AccountVault, "list" | "carryUseOn">;
 }): void {
-  const { settings, vault, projects } = options;
+  const { settings, vault } = options;
+  const projects = options.projects
+    .list()
+    .filter((project) => project.archivedAt === null)
+    .map(({ id }) => ({ id, repos: options.projects.repositoriesOf(id).map((repo) => repo.id) }));
   const picks: Record<string, string[]> = {};
-  for (const project of projects) {
-    const pick = settings.getRetiredProjectPick(project);
-    if (pick) picks[project] = pick;
+  for (const repo of projects.flatMap((project) => project.repos)) {
+    const pick = settings.getRetiredProjectPick(repo);
+    if (pick) picks[repo] = pick;
   }
   const picked = Object.keys(picks).length > 0;
   for (const account of vault.list()) {
@@ -171,6 +176,6 @@ export function carryProjectPicks(options: {
     carriedUseOn(account, projects, picks),
   );
   if (!picked) return;
-  settings.setCarriedPicks({ projects: [...projects], picks, computers: {} });
-  for (const project of Object.keys(picks)) settings.dropRetiredProjectPick(project);
+  settings.setCarriedPicks({ projects, picks, computers: {} });
+  for (const repo of Object.keys(picks)) settings.dropRetiredProjectPick(repo);
 }

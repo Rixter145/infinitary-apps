@@ -90,15 +90,16 @@ const dockSchema = z.object({ showInDock: z.boolean() });
 const retiredProjectPickSchema = z.array(z.object({ id: z.string().min(1) })).min(1);
 
 const carriedPicksSchema = z.object({
-  projects: z.array(z.string()),
+  projects: z.array(z.object({ id: z.string(), repos: z.array(z.string()) })),
   picks: z.record(z.string(), z.array(z.string())),
   computers: z.record(z.string(), z.record(z.string(), z.array(z.string()))),
 });
 
 /**
  * The retired project picks as they stood when carried over, for accounts on
- * other computers: `projects` and `picks` by project id, and per computer the
- * Use on each of its accounts still waits to have saved there.
+ * other computers: each project with its repositories, `picks` by repository
+ * id, and per computer the Use on each of its accounts still waits to have
+ * saved there.
  */
 export type CarriedPicks = z.infer<typeof carriedPicksSchema>;
 
