@@ -10,6 +10,7 @@ import { isHomeMoveOrderChannel } from "@shared/homeMove";
 import { formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { WorkInvokeChannel } from "@shared/ipc";
+import { KEPT_FILES_ORDER } from "@shared/keptFiles";
 import { KEPT_JOB_ORDER } from "@shared/keptJobs";
 import { LEFT_BEHIND_ORDER, leftBehindOrders } from "@shared/leftoverPrograms";
 import { LOAD_ORDER, loadOrders } from "@shared/load";
@@ -82,7 +83,11 @@ import { diskPausesAt } from "../placed/diskPauses";
 import type { DiskDiscovery } from "../placed/diskVolumes";
 import { readAutoRestart, withAutomatic } from "../placed/fseventsdAutoRestart";
 import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fseventsdReading";
-import { requestAutoRestartOff, requestFseventsdRestart } from "../placed/fseventsdRestart";
+import {
+  type FseventsdRun,
+  requestAutoRestartOff,
+  requestFseventsdRestart,
+} from "../placed/fseventsdRestart";
 import { type LoadLine, workLoadLine } from "../placed/loadLine";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcesses } from "../placed/processResources";
@@ -203,9 +208,9 @@ export type StartHelperOptions = {
    */
   keychain?: HostKeychain;
   /** This computer's decoder for a card's demo recording; absent, a card naming one is refused here. */
-  probeMedia?: MediaProbe;
+  mediaProbe?: MediaProbe;
   /** This computer's loader for a preview's project font; absent, a card naming one is refused here. */
-  probeTypeface?: TypefaceProbe;
+  typefaceProbe?: TypefaceProbe;
   /** Host memory observations, independent of accounts and conversations. */
   resourceMemory?: () => Promise<ResourceMemory | null>;
   /**
@@ -295,8 +300,8 @@ export type StartHelperOptions = {
     accounts: () => Promise<ComputerAccounts>;
     /** This computer's own sign-ins when it keeps or is making any, never loaded for nothing. */
     signedIn: () => Promise<ComputerAccounts> | undefined;
-    probeMedia?: MediaProbe;
-    probeTypeface?: TypefaceProbe;
+    mediaProbe?: MediaProbe;
+    typefaceProbe?: TypefaceProbe;
     source?: import("../selfSource/resolve").SelfSourceReader;
     homeVersion?: () => string | null;
     homeChanges?: () => readonly string[] | null;
@@ -488,6 +493,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     fseventsdFixturePrompt: fileEventsFixturePrompt,
   } = readStandIns(packaged, process.env);
   let crewCap: CrewCap | undefined;
+  const fileEventsRun: FseventsdRun = {
+    isolated: isolatedResources === true,
+    fixture: fileEventsFixture,
+    fixturePrompt: fileEventsFixturePrompt,
+  };
   const { line: loadLine, answer: answerLoad } = workLoadLine({
     stateFile: join(dataDir, "load", "holds.json"),
     crewRoom: () => crewCap?.room(),
@@ -607,6 +617,10 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // a model's code.
   let signIns: Promise<HeldSignIns> | undefined;
   const signingIn = (): Promise<HeldSignIns> => {
+    // A stop closes only what loaded before it; loaded after, the sign-ins
+    // would write their folders back after the stop let go, even after a
+    // removal took them away.
+    if (stopped && !signIns) return Promise.reject(new Error("This computer is stopping."));
     signIns ??= leftSignedOut
       .then(() =>
         (options.signIns ?? (async (start) => (await import("./signIns")).startSignIns(start)))({
@@ -713,6 +727,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   /** The conversations once started, which a stop tells synchronously, before the link closes. */
   let conversationsHeld: Conversations | undefined;
   const holding = (): Promise<Conversations> => {
+    // As with the sign-ins: conversations loaded after a stop would never close.
+    if (stopped && !conversations) return Promise.reject(new Error("This computer is stopping."));
     conversations ??= leftSignedOut
       .then(() =>
         (
@@ -731,9 +747,9 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
             : {}),
           accounts: async () => (await signingIn()).accounts,
           signedIn: () => signIns?.then((held) => held.accounts),
-          ...(options.probeMedia ? { probeMedia: options.probeMedia } : {}),
+          ...(options.mediaProbe ? { mediaProbe: options.mediaProbe } : {}),
           ...(options.source ? { source: options.source } : {}),
-          ...(options.probeTypeface ? { probeTypeface: options.probeTypeface } : {}),
+          ...(options.typefaceProbe ? { typefaceProbe: options.typefaceProbe } : {}),
           // The contract its home said in its welcome, which decides whether it keeps project fonts.
           homeVersion: () => link.state().homeVersion,
           // The changes its home listed, which decide whether a report hands files on.
@@ -1189,6 +1205,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (isHomeMoveOrderChannel(channel)) return homeMove.answer(channel, args);
       // A kept job's own check or remove, the home's Kept running asks (docs/leftover-programs.md).
       if (channel === KEPT_JOB_ORDER) return runKeptJobHere(keptRoot(placedTasks.tasksDir), args);
+      // The home's pass over the working files kept apart here (docs/helper.md, "Kept working files").
+      if (channel === KEPT_FILES_ORDER) return placedTasks.kept.pass(args);
       if (channel === STANDBY_LOCK_ORDER) return standbyLock.answer(args);
       if (isStandbyOrderChannel(channel)) return standby.answer(channel, args);
       if (isStandbyPeersOrderChannel(channel)) return peers.answer(channel, args);
@@ -1197,23 +1215,17 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         return resources.readDisk(receipt);
       }
       if (channel === FSEVENTSD_RESTART_ORDER) {
-        if (isolatedResources && !fileEventsFixture) return "failed";
         const [expected, turnOn] = resourceOrders[FSEVENTSD_RESTART_ORDER].request.parse(args);
         return requestFseventsdRestart(
           expected,
-          fileEventsFixture,
-          fileEventsFixturePrompt,
+          fileEventsRun,
           turnOn?.automatic === true ? options.fseventsdHelper : undefined,
         );
       }
       if (channel === FSEVENTSD_AUTO_OFF_ORDER) {
         resourceOrders[FSEVENTSD_AUTO_OFF_ORDER].request.parse(args);
-        if ((isolatedResources && !fileEventsFixture) || !options.fseventsdHelper) return "failed";
-        return requestAutoRestartOff(
-          options.fseventsdHelper,
-          fileEventsFixture,
-          fileEventsFixturePrompt,
-        );
+        if (!options.fseventsdHelper) return "failed";
+        return requestAutoRestartOff(options.fseventsdHelper, fileEventsRun);
       }
       if (channel === RESOURCE_ORDER) {
         const [receipt, skip] = resourceOrders[RESOURCE_ORDER].request.parse(args);

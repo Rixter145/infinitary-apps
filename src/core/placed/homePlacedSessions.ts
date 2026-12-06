@@ -1,5 +1,6 @@
 import { deviceRunsWork } from "@shared/devices";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
+import { ANTIGRAVITY_CREW_PROFILE } from "../antigravity/antigravitySession";
 import type { HomeDevices } from "../devices/homeDevices";
 import { reachedByCaptainKey } from "../orchestrator/computerFacts";
 import type { HomePersonalSet } from "../session/homePersonalSet";
@@ -28,11 +29,11 @@ export function startHomePlacedSessions({
   broadcastEvent,
   now,
   homePersonalSet,
-  projectSide,
-}: Pick<PlacedSessionsOptions, "tasks" | "paths" | "browsers" | "now" | "projectSide"> & {
+  selectors,
+}: Pick<PlacedSessionsOptions, "tasks" | "paths" | "browsers" | "now" | "selectors"> & {
   beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
   homeDevices: PlacementDevices;
-  sessionFactories: Pick<SessionFactories, "pi" | "claude">;
+  sessionFactories: SessionFactories;
   repos: Pick<RepoRegistry, "get" | "list">;
   workspace: Pick<WorkspaceService, "ensureDefaultRepo" | "dispatchBase">;
   folderMissing: NonNullable<PlacedSessionsOptions["folderMissing"]>;
@@ -62,6 +63,7 @@ export function startHomePlacedSessions({
     browsers,
     profiles: {
       pi: sessionFactories.pi.controlProfile,
+      ...(sessionFactories.antigravity ? { antigravity: ANTIGRAVITY_CREW_PROFILE } : {}),
       ...(sessionFactories.claude ? { claude: sessionFactories.claude.controlProfile } : {}),
     },
     deviceName: (deviceId) => deviceById(deviceId)?.name,
@@ -89,7 +91,7 @@ export function startHomePlacedSessions({
     saidSignIns: (deviceId) => deviceSignIns.lastSaid(deviceId),
     refreshSignIns: (deviceId) => deviceSignIns.refresh(deviceId),
     catalogModels: quotaCatalogModels,
-    ...(projectSide ? { projectSide } : {}),
+    selectors,
     runsForAnotherFirstmate: (deviceId) => runsForAnotherFirstmate(sshConnections.state(deviceId)),
     reachOf,
     updatingOf: homeDevices.updatingOf,

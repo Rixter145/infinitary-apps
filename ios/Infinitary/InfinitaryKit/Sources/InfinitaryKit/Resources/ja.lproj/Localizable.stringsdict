@@ -255,6 +255,48 @@
       <string>新しい一括プルリクエスト · 変更%1$ld件</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeFits</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 件適合</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeRebuilding</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 件再構築中</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeWaitingRepair</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 件修復待ち</string>
+    </dict>
+  </dict>
   <key>batchesPanelStopSays</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2397,6 +2439,48 @@
       <string>%1$ld台のコンピューター</string>
     </dict>
   </dict>
+  <key>settingsGeneralKeptFilesHeld</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>残しているファイル：%1$ld件のタスクから%2$@。</string>
+    </dict>
+  </dict>
+  <key>settingsGeneralKeptFilesHeldOn</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$@：%2$ld件のタスクから%3$@。</string>
+    </dict>
+  </dict>
+  <key>settingsGeneralKeptFilesShorterQuestion</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>「%2$@」にすると、%1$ld件のタスクの残したファイルを今すぐ完全に削除します。</string>
+    </dict>
+  </dict>
   <key>settingsGeneralResetOpenTasks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2635,6 +2719,20 @@
       <string>保存済みのリセット %1$ld 回分 · %2$@ で使用</string>
     </dict>
   </dict>
+  <key>settingsSubscriptionsUseOnCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 件のプロジェクト</string>
+    </dict>
+  </dict>
   <key>settingsUsageCostMissingTokens</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2719,6 +2817,34 @@
       <string>%3$@：%1$ld 件のタスク。中央値には少なすぎます（%2$@ 件以上必要）</string>
     </dict>
   </dict>
+  <key>settingsUsageWrappedRoom</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@には%1$ld個の数値が入ります。画像上の数値を押すと変更できます。</string>
+    </dict>
+  </dict>
+  <key>settingsUsageWrappedRoomOrbit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@には%1$ld個の数値が入り、最大同時稼働が常に先頭です。画像上の数値を押すと変更できます。</string>
+    </dict>
+  </dict>
   <key>shellGateFreshCheckLine</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2745,6 +2871,62 @@
       <string>ld</string>
       <key>other</key>
       <string>ほか%1$ld件のプロジェクト</string>
+    </dict>
+  </dict>
+  <key>taskLeftoversEvidenceAnd</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>証拠フォルダと、乗組員が残したほかの%1$ld件、%2$@</string>
+    </dict>
+  </dict>
+  <key>taskLeftoversOthers</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>乗組員が残した%1$ld件、%2$@</string>
+    </dict>
+  </dict>
+  <key>uiCardListAside</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>脇に置いたカード %1$ld枚</string>
+    </dict>
+  </dict>
+  <key>uiCardListCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld枚のカード</string>
     </dict>
   </dict>
   <key>uiCardStackNew</key>
@@ -2857,6 +3039,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$@ にはまだ新しいコミットが %3$ld 件あります（%2$@ まで）。</string>
+    </dict>
+  </dict>
+  <key>wrappedRunUnit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>日</string>
     </dict>
   </dict>
 </dict>

@@ -3,14 +3,12 @@ import { join } from "node:path";
 import type { AccountBackend } from "../accounts/accountBackend";
 import type { CredentialHealth } from "../accounts/credentialHealth";
 import type { AccountRecord } from "./accountRecord";
-import type { Registry } from "./accountRegistry";
 
 /**
  * Claude accounts removed here, kept so the same login signing in again takes
- * back its account id and settings: everything that names an account, a
- * project's account rule among it, names that id (docs/claude-client.md,
- * "Several accounts"). Their own file, so no account lookup ever reads one as
- * connected.
+ * back its account id and settings: everything that names an account names that
+ * id (docs/claude-client.md, "Each Claude account's own folder"). Their own
+ * file, so no account lookup ever reads one as connected.
  */
 const SIGNED_OUT_FILE = "claude-signed-out.json";
 
@@ -19,7 +17,7 @@ export type SignedOutClaudeAccount = {
   key: string;
   settings: Pick<
     AccountRecord,
-    "id" | "createdAt" | "enabled" | "crewMayUse" | "keepGoingOnCredits"
+    "id" | "createdAt" | "enabled" | "useOn" | "crewMayUse" | "keepGoingOnCredits"
   >;
   /** It held the "prefer for crew work" pin, and no pin was chosen since. */
   pinned?: boolean;
@@ -87,7 +85,7 @@ export function keepSignedOutClaude(
       id: row.id,
       createdAt: row.createdAt,
       enabled: row.enabled,
-      ...(row.crewMayUse === false ? { crewMayUse: false } : {}),
+      ...(row.useOn ? { useOn: [...row.useOn] } : {}),
       ...(row.keepGoingOnCredits ? { keepGoingOnCredits: true } : {}),
     },
     ...(held.pinned ? { pinned: true } : {}),
@@ -99,16 +97,25 @@ export function keepSignedOutClaude(
   writeSignedOutClaude(accountsDir, [...others, entry]);
 }
 
-/** The kept id and settings over a fresh sign-in, whose store keeps its own name. */
-function revivedClaudeRecord(fresh: AccountRecord, kept: SignedOutClaudeAccount): AccountRecord {
-  const { crewMayUse: _newAccountDefault, ...login } = fresh;
-  const { crewMayUse, ...settings } = kept.settings;
-  return {
-    ...login,
-    ...settings,
-    storeId: fresh.id,
-    ...(crewMayUse === false ? { crewMayUse } : {}),
-  };
+/**
+ * The same carry for removed accounts' kept settings as for connected ones
+ * (`carryProjectPicks`); `picked` says some project had picked accounts.
+ */
+export function carrySignedOutUseOn(
+  accountsDir: string,
+  picked: boolean,
+  limitFor: (account: { id: string; crewMayUse?: boolean }) => string[] | undefined,
+): void {
+  const kept = readSignedOutClaude(accountsDir);
+  if (!picked && !kept.some((entry) => entry.settings.crewMayUse !== undefined)) return;
+  writeSignedOutClaude(
+    accountsDir,
+    kept.map((entry) => {
+      const { crewMayUse, ...settings } = entry.settings;
+      const useOn = settings.useOn ?? limitFor(entry.settings);
+      return { ...entry, settings: { ...settings, ...(useOn ? { useOn } : {}) } };
+    }),
+  );
 }
 
 function dropSignedOutClaude(accountsDir: string, key: string): void {
@@ -119,28 +126,29 @@ function dropSignedOutClaude(accountsDir: string, key: string): void {
 }
 
 /**
- * Saves a fresh sign-in as the removed account it is. The store stays where
- * the login just filled it, since a client's folder cannot be relied on to
- * survive a move.
+ * Saves a fresh sign-in as the removed account it is. Its vault folder takes
+ * the kept id; the Claude folder holding the login stays where it is, since
+ * the record in the vault folder names it by its full path.
  */
 export function reviveSignedOutClaude(
   accountsDir: string,
   fresh: AccountRecord,
   kept: SignedOutClaudeAccount,
   vault: {
-    registry: Registry;
+    registry: { accounts: AccountRecord[]; pins: Record<string, string> };
     /** What was read about each account, by id. */
     seen: Map<string, unknown>[];
     backend: AccountBackend;
+    moveStore: (fromId: string, toId: string) => void;
     save: () => void;
   },
 ): AccountRecord & { wasFirstMate?: boolean } {
-  const record = revivedClaudeRecord(fresh, kept);
+  const record: AccountRecord = { ...fresh, ...kept.settings };
   vault.backend.forget?.(fresh.id);
+  vault.moveStore(fresh.id, record.id);
   for (const map of vault.seen) moveKey(map, fresh.id, record.id);
   vault.registry.accounts.push(record);
-  if (kept.pinned && record.crewMayUse !== false)
-    vault.registry.pins[record.providerId] ??= record.id;
+  if (kept.pinned) vault.registry.pins[record.providerId] ??= record.id;
   vault.save();
   dropSignedOutClaude(accountsDir, kept.key);
   return { ...record, ...(kept.firstMate ? { wasFirstMate: true } : {}) };

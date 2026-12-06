@@ -1,5 +1,4 @@
 import type { CutOffClass } from "@shared/authFailure";
-import type { BatchRecord } from "@shared/batches";
 import { type Card, cardWord } from "@shared/cards";
 import type { ProofAwaitingReader } from "@shared/liveValidation";
 import { answeringAgainLine, providerOutageFold } from "@shared/plainProblem";
@@ -32,7 +31,7 @@ import {
   type RunningJob,
   timedWaitOver,
 } from "./jobWakes";
-import { waitingInLine } from "./mergeAuthorization";
+import { keptMergeRests } from "./mergeAuthorization";
 import { NextMove } from "./nextMove";
 import {
   CUT_OFF_ONCE_PREFIX,
@@ -50,12 +49,6 @@ import { type IdleRule, type IdleTurn, idleTurn, reworking, type Witnesses } fro
 import { wakeBuiltOn } from "./reportWakes";
 import { asksAbout } from "./reviewCard";
 import { proofAwaitingReaderOf } from "./reviewCarry";
-import {
-  type AccountServeability,
-  leaveSpentAccounts,
-  type SpareAccount,
-  type TaskAccount,
-} from "./servingAccounts";
 import { carryWaitsOn } from "./startWakes";
 import { waitingGuidance } from "./waitingGuidance";
 import type { TypedWake, WakeFacts, WakeTask } from "./wakes";
@@ -141,7 +134,34 @@ const FIRSTMATE_ACTS: ReadonlySet<string> = new Set([
 
 export type { RunningJob } from "./jobWakes";
 
-export type { AccountServeability, TaskAccount };
+/** What says which account serves a task: this Mac's own on its record, or where it runs. */
+export type TaskAccount = Pick<TaskRecord, "id" | "accountId" | "deviceId">;
+
+/**
+ * What crew delivery reads of an account's serveability (the cut-off
+ * contract, docs/quota.md "Typed cut-offs"): the typed cut-off standing on
+ * it - the one predicate the hold and the wakes read - from the vault.
+ */
+export type AccountServeability = {
+  /** The cut-off standing on the account, if any (`AccountVault.cutOff`). */
+  cutOff(accountId: string): { class: CutOffClass; since: number; resetsAt?: number } | undefined;
+  /**
+   * A hold on one model of the account, for usage credits the plan does not
+   * cover (`AccountVault.modelHolds`, or a computer's row of its own account); absent, none.
+   */
+  modelHeld?(accountId: string, model: string): { since: number; resetsAt: number } | undefined;
+  /** The account's provider as the captain names it. */
+  providerName(accountId: string): string;
+  /**
+   * Whether what stands on the account can be read now; absent, always. A
+   * computer that runs work that has said nothing of its sign-ins since
+   * this Mac started is not known yet, so a cut-off it told of is neither
+   * held nor called over.
+   */
+  known?(accountId: string): boolean;
+  /** Whether a task on the cut-off account moves by itself to another (`claudeRunOutTarget`). */
+  movesByItself?(taskId: string, accountId: string): boolean;
+};
 
 /**
  * The ref an account's cut-off wakes go out under: none, since they are
@@ -151,13 +171,14 @@ export type { AccountServeability, TaskAccount };
 const ACCOUNT_WAKE_REF = "";
 
 /** What the ladder needs from the supervisor that composes it. */
-export type IdleLadderHost = {
+export type IdleLadderHost = Pick<
+  import("./idleDependencySteers").DependencySteersHost,
+  "batchOf" | "stackDisposition"
+> & {
   /** The host's one clock (the ticker's). */
   now: () => number;
   tasks: TaskService;
   inbox: InboxStore;
-  /** A project's batch record, where it keeps one (`DependencySteersHost.batchOf`). */
-  batchOf?: (repoId: string) => BatchRecord | undefined;
   /** Guidance on the task's lane a turn will serve, inside its bound (`CrewFacts.servesTurn`). */
   servesTurn(taskId: string, now: number): boolean;
   runtime(taskId: string):
@@ -206,8 +227,6 @@ export type IdleLadderHost = {
   dispatchQueuedTask(taskId: string): Promise<unknown>;
   /** Accounts' serveability; absent = every account serves (no cut-off watch). */
   serveability?: AccountServeability;
-  /** Whether a task on a spent account has another to go on, and its move there. */
-  spareAccount?: SpareAccount;
   /**
    * The account a task on a computer that runs work is served by there, as
    * `serveability` keys it (`CrewMachines.accountOf`); absent = none is.
@@ -233,7 +252,7 @@ export type IdleLadderHost = {
    * no card is raised for one.
    */
   accountBack?: (taskId: string) => void;
-  quotaGateCleared?: (ref: string) => boolean;
+  quotaGateCleared?: (ref: string, deviceId: string | null) => boolean | Promise<boolean>;
   /**
    * An Automatic task held on its own level's reset, which a computer other
    * than this one may end first: only its choice reads that, so the sweep
@@ -347,7 +366,7 @@ export class IdleLadder {
       // check-back with nothing running counts only inside its bound.
       timedWait: gate?.kind === "at-time" && !(record && this.timerPastBound(record, now)),
       checksWatched: record ? this.host.checksWatched?.(record) === true : false,
-      mergeInLine: waitingInLine(record?.delivery) !== undefined,
+      mergeInLine: keptMergeRests(record?.delivery),
       accountHeld: record ? this.cutOffHolds(record) : false,
       outOfReach: this.host.outOfReach?.(taskId) === true,
       ...(record ? this.waitWitnesses(record) : { waitsOnUnstarted: false }),
@@ -982,8 +1001,8 @@ export class IdleLadder {
    * says not connected) holds nothing: the turn is attempted and fails the
    * way it always has, so someone hears it. A task on another computer is
    * served there by that computer's own sign-in (docs/helper.md, "Its own
-   * sign-ins"), so a cut-off that computer says stands on it holds the
-   * task, and none on this Mac's accounts does.
+   * sign-ins"), so a cut-off, or a hold on the task's model, that computer
+   * says stands on it holds the task, and none on this Mac's accounts does.
    */
   cutOffHolds(record: TaskAccount): boolean {
     return this.heldBy(record) !== undefined;
@@ -999,8 +1018,7 @@ export class IdleLadder {
     if (!account) return undefined;
     const cutOff = this.host.serveability?.cutOff(account);
     if (cutOff) return { account, cutOff };
-    // A task on another computer is held there by that computer's own facts.
-    const model = record.deviceId ? undefined : this.modelOf(record.id);
+    const model = this.modelOf(record.id);
     const held = model ? this.host.serveability?.modelHeld?.(account, model) : undefined;
     return held
       ? {
@@ -1036,8 +1054,7 @@ export class IdleLadder {
    * the second: a cut-off heard about and not yet over is read back from
    * those names. The end makes the lanes' kept rows due at once and
    * delivers them. Nothing here changes a crewmate's model - the Firstmate
-   * decides that with its own tools. A task on a spent account with a spare
-   * one moves there (`leaveSpentAccounts`) and is not named in the wake.
+   * decides that with its own tools.
    *
    * Runs on the tick, at boot, when a turn meets a cut-off, and when the
    * vault records or clears one; every run is idempotent.
@@ -1052,18 +1069,17 @@ export class IdleLadder {
         this.checkModelHolds(accountId, tasks);
         continue;
       }
-      const staying = cutOff.class === "no_headroom" ? leaveSpentAccounts(this.host, tasks) : tasks;
-      if (staying.length === 0) continue;
       if (this.host.inbox.woken(ACCOUNT_WAKE_REF, cutOffOnce(accountId, cutOff.since))) continue;
       const wake = providerCutOffWake(
         { id: accountId, provider: serveability.providerName(accountId) },
         cutOff,
-        staying,
+        tasks,
+        (task) => serveability.movesByItself?.(task.id, accountId) === true,
       );
       this.recordAccountWake(
-        staying,
+        tasks,
         wake,
-        `its account stopped serving (${cutOff.class}), so its lane holds with its guidance kept; the first mate heard it once for the account.`,
+        `its account stopped serving (${cutOff.class}), so its lane holds with its guidance kept, or moves by itself between turns to an account with room whose Use on allows its project; the first mate heard it once for the account.`,
         "provider-cut-off",
       );
     }
@@ -1113,38 +1129,28 @@ export class IdleLadder {
     if (!serveability?.modelHeld) return;
     const byModel = new Map<string, WakeTask[]>();
     for (const task of tasks) {
-      const model = this.host.tasks.get(task.id)?.deviceId ? undefined : this.modelOf(task.id);
+      const model = this.modelOf(task.id);
       if (!model) continue;
       byModel.set(model, [...(byModel.get(model) ?? []), task]);
     }
     for (const [model, onModel] of byModel) {
       const held = serveability.modelHeld(accountId, model);
       if (!held) continue;
-      const staying = leaveSpentAccounts(this.host, onModel);
-      if (staying.length === 0) continue;
       const once = cutOffOnce(modelHoldKey(accountId, model), held.since);
       if (this.host.inbox.woken(ACCOUNT_WAKE_REF, once)) continue;
       const wake = providerCutOffWake(
         { id: accountId, provider: serveability.providerName(accountId), model },
         { class: "no_headroom", since: held.since, resetsAt: held.resetsAt },
-        staying,
+        onModel,
       );
       this.recordAccountWake(
-        staying,
+        onModel,
         wake,
         // i18n-exempt: the decision ledger's reason, read by no person
         `its model ${model} needs usage credits that are used up, so its lane holds with its guidance kept; the first mate heard it once for the model.`,
         "provider-cut-off",
       );
     }
-  }
-
-  /** Whether a task's cut-off holds it only until it moves to another account (`leaveSpentAccounts`). */
-  movesOff(task: TaskAccount): boolean {
-    return (
-      this.heldBy(task)?.cutOff.class === "no_headroom" &&
-      this.host.spareAccount?.has(task.id) === true
-    );
   }
 
   accountOf(taskId: string): string | undefined {
@@ -1682,7 +1688,8 @@ export class IdleLadder {
         case "quota-reset": {
           if (
             gate.ref &&
-            (this.host.quotaGateCleared?.(gate.ref) || this.host.heldOnItsLevel?.(record))
+            ((await this.host.quotaGateCleared?.(gate.ref, record.deviceId ?? null)) ||
+              this.host.heldOnItsLevel?.(record))
           ) {
             await this.host.dispatchQueuedTask(record.id);
           }

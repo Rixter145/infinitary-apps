@@ -26,18 +26,17 @@ import type { CredentialHealth, RenewalOutcome, RenewReason } from "./credential
 /**
  * The one value the vault produces for a spawn or attach. Locations only.
  * `pi-runtime` is in-process (one ModelRuntime per account's auth file);
- * `own-folder` is a Claude account that runs in a config folder other than
- * the terminal's, through CLAUDE_CONFIG_DIR: one made for it in the person's
- * home folder, or one the person chose (`ownSettings`: that folder's
- * `settings.json` is the person's settings tier for it, not `~/.claude`'s);
- * `default-login` is a Claude account with neither, which runs in the
- * terminal's login (`~/.claude`, the variable unset). `antigravity-login` is
- * the sign-in the installed Antigravity program keeps for this user, which
- * only the program reads.
+ * `own-folder` is a Claude account's own Claude Code config folder in the
+ * person's home folder, which its client runs in through CLAUDE_CONFIG_DIR;
+ * `default-login` is a Claude account connected before accounts had folders
+ * of their own, which runs in the terminal's login (`~/.claude`, the
+ * variable unset) until its one sign-in moves it. `antigravity-login` is the
+ * sign-in the installed Antigravity program keeps for this user, which only
+ * the program reads.
  */
 export type AccountBinding =
   | { via: "pi-runtime"; authPath: string; modelsPath: string }
-  | { via: "own-folder"; configDir: string; ownSettings?: boolean }
+  | { via: "own-folder"; configDir: string }
   | { via: "default-login" }
   | { via: "antigravity-login" };
 
@@ -49,8 +48,8 @@ export type AccountStatus = {
    * when the backend has one. Claude reports an email address and a plan;
    * Pi reports a Copilot account's GitHub username, read when it signs in.
    */
-  /** `side`: whether the plan is a work seat or personal, and `organization`: which organization the login signs in under, when the backend can say (Claude). */
-  identity?: { label?: string; plan?: string; side?: "work" | "personal"; organization?: string };
+  /** `organization`: which organization the login signs in under, when the backend can say (Claude). */
+  identity?: { label?: string; plan?: string; organization?: string };
   /** Where a Claude account's access comes from, when not a subscription (CredentialHealth). */
   access?: ClaudeAccessSource;
   /** Who set the address a Claude subscription's requests go to (CredentialHealth). */
@@ -81,12 +80,6 @@ export type AccountRef = {
   accountId: string;
   /** The account's isolated store directory (already created, 0700). */
   dir: string;
-  /**
-   * The Claude config folder the person chose for this account
-   * (claudeFolderAccounts.ts), resolved and absolute. Absent, the backend
-   * says where the account's login lives. Only Claude has one.
-   */
-  configDir?: string;
 };
 
 /** What signing an account out did to the login its vendor's client keeps for the whole macOS user. */

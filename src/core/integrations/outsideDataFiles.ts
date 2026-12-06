@@ -93,8 +93,6 @@ export class ClaudeFiles {
   constructor(
     private readonly configDirs: readonly string[],
     private readonly listAll: boolean,
-    /** The config folders accounts carry besides the default login's: a session may be in any of them. */
-    private readonly others: readonly string[] = [],
   ) {}
 
   filesOf(sessionId: string, cwd: string): string[] {

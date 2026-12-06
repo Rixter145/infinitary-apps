@@ -5,8 +5,9 @@
   "placeOnOther": "en la otra computadora",
   "placeOther": "La otra computadora",
   "placePremiumModelWait": "Esperando: {model}, el modelo indicado para esta tarea, ahora está en Premium, y no se pidió Premium. El trabajo existente se queda donde empezó.",
-  "placeProjectAccountsWait": "Esperando: ninguna de las cuentas elegidas en «Cuentas que pueden trabajar aquí» para {project} puede encargarse ahora de esta tarea. No usará otra cuenta.",
   "placeRunningAs": "Se ejecuta como {user}",
   "placeTaskWait": "«{title}»: {wait}",
-  "placeThisComputer": "esta computadora"
+  "placeThisComputer": "esta computadora",
+  "placeUseOnNoneHere": "Ninguna cuenta de este ordenador tiene permitido ejecutar el trabajo de este proyecto. Añade el proyecto al «Usar en» de una cuenta en Configuración → Inteligencia.",
+  "placeUseOnWait": "Esperando: ninguna cuenta que pueda usar tiene permitido ejecutar {project}. Añade {project} al «Usar en» de una cuenta en Configuración → Inteligencia."
 }

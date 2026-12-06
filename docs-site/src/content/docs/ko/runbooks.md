@@ -1,5 +1,25 @@
 ---
-source: 5fd224ac58250390
+source:
+  start:
+    "363a59988a0fbe60"
+  "#where-runbooks-live":
+    "aa84e75e33b67321"
+  "#turn-a-runbook-on-or-off":
+    "4a743c64bda75e82"
+  "#the-built-in-runbooks":
+    "a707d4a19ed01725"
+  "#read-a-runbook":
+    "24bd42779c54ae45"
+  "#make-your-own":
+    "e8f69a71c316a9d6"
+  "#make-a-built-in-runbook-yours":
+    "33383ed4e56637b8"
+  "#add-a-runbook-someone-shared":
+    "6959af2be494a9d1"
+  "#from-another-computer":
+    "3dcf50c7e7a414fe"
+  "#use-the-keyboard":
+    "5a468dbc69944e02"
 title: 런북
 description: 일등항해사와 선원들이 일의 종류마다 따르는 글로 된 안내와, 그것을 켜고 끄고, 읽고, 직접 만들거나 추가하는 방법이에요.
 ---
@@ -60,6 +80,7 @@ Infinitary에는 기본 런북이 있고, 더 만들거나 추가할 수 있어�
   분명한 수정은 스스로 하고, 분명하지 않은 것은 선택지로 선장님께 가져와요.
 - **Outside work items**: Infinitary 밖에 있는 이슈, 티켓, 요청에 답하는 일이 있으면, 그 일만 맡은 작업이 일이 출시된 뒤 그 항목에 답하고 닫아요.
   답장과 닫기는 선장님이 허용하지 않았다면 선장님의 클릭을 기다려요.
+  이슈를 읽는 선원이 무엇을 제안할 수 있는지와 그 카드가 주는 선택지도 정해요. 예를 들어 아이디어에는 **끌어오기 요청 환영**이 있어요: 아무것도 등록되지 않고, 선원이 프로젝트의 방식대로 끌어오기 요청을 환영한다고 답해도 되는지 물어요.
   [일을 기다리는 단계](/ko/tasks-and-crewmates/#a-step-that-waits-on-work)를 보세요.
 - **Heartbeat**: 알려 줄 것 없이 일이 기다리기 시작하거나 오래 조용하면, 일등항해사가 기다리는 일을 살펴보고 진행하거나 선장님께 한 번 물어요.
   설정 → **자동화**에서 일시 중지할 수 있는 자동화를 가져오고, 런북을 끄면 그 자동화도 사라져요.

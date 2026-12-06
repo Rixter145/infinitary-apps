@@ -39,17 +39,14 @@ export class MachineLogins {
    * Holds the provider's one sign-in, or refuses a second while it runs.
    * Answers its release, or nothing for a provider with no machine login.
    */
-  claim(providerId: string, folder?: string): (() => void) | undefined {
+  claim(providerId: string): (() => void) | undefined {
     const machine = MACHINE_LOGINS[providerId];
     if (!machine) return undefined;
-    // A Claude account on its own folder signs in per folder: another
-    // folder's sign-in does not hold this one up.
-    const key = folder ? `${providerId}\0${folder}` : providerId;
-    if (this.running.has(key)) {
+    if (this.running.has(providerId)) {
       throw new Error(`${machine.aSignIn} is already in progress on ${HERE.this}.`);
     }
-    this.running.add(key);
-    return () => this.running.delete(key);
+    this.running.add(providerId);
+    return () => this.running.delete(providerId);
   }
 }
 

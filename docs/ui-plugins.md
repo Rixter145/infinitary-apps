@@ -647,6 +647,7 @@ An app panel, one a runbook ships with the app, holds the grant its own manifest
 The Batches panel is the first: it names `project-batch-control` and `project-batch-answer` (`docs/forge.md`, "Batch controls").
 A panel with the grant gets `PanelProps.settings.change(action, value)` (`panelSettings.ts`), whose value is the line's own value, as the first mate's `app_change` takes it.
 A change counts only while the captain's click or key is in the page: the panel's frame holds the window's focus, the same gate as a task move.
+The gate reads the window's page first and, when the page never names the panel's frame, asks where Chromium itself keeps focus (`frameHoldsFocus`, `inf:frames:focused`): after the shell put focus on a card's frame itself, such as closing command search back into it, the page goes on naming that card when the captain's click moves focus straight into the panel.
 A change asked without it answers "Only your own click or key press in this panel changes a setting.
 Nothing was changed.", and nothing is written.
 Focus is the gate rather than a count of presses, because a frame's own script can send `pressed` itself, so while the captain's focus stays in the panel it may make more than one granted change.
@@ -876,6 +877,11 @@ Every panel's place is one saved arrangement ("Preferences by talking"), and the
   On a Mac that controls another, the tab arranges that Mac's own layout and writes nothing to the first mate's computer (`docs/view.md`, "Settings on a view").
 - **The first mate's `panel` action** moves one panel to a slot's middle, or just above or below another, makes one a full rail's More pick, which moves it to its slot's edge, or, with `reset` alone, does what Reset to defaults does (`resetLayout`) ("Preferences by talking").
   A reset is the one first mate change that may move several panels at once, and only while it keeps every panel's visibility and collapse.
+
+**Removing a panel by hand.**
+While one of the captain's own or added panels is held on the rails, a remove zone shows above the message box, as wide as it (`removeZoneAbove`, `src/renderer/src/plugins/panelDrag.ts`); over it the zone names the panel and the ghost and line go, and letting go there puts the panel back and asks in the zone's place (`PanelRemoveBar.tsx`). ⌫ or Delete on the panel's chevron asks the same, and a Settings → Panels row asks in the row from its Remove button or ⌫.
+The question's Cancel has focus, Escape or a press outside it closes it, and only its Remove removes, through the one step every door takes (`stepRemove`, `panelRemoveFlow.ts`) and the core's one removal (`inf:plugins:remove`, `docs/personal-panels.md`, "Fix forward, remove").
+After a removal, focus goes to the next panel's chevron on that rail, or the row now in the removed row's place; the app's own panels and a runbook's offer no zone and no Remove, and their rows say why on ⌫ (the captain's pick: no zone for the app's own panels).
 
 A move names one panel on the Activity feed, with where it now sits ("Tokyo moved to the right rail, top, above Tasks"); a change that moves several at once is one line, and so is a More pick or a reset that moved nothing on screen.
 Two neighbours that trade places read the same either way, so the window's write names the panel the captain moved (`LayoutMove`, the optional second part of `inf:settings:layout:set`), and the first mate's `panel` action names its own.

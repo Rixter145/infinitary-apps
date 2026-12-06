@@ -7,6 +7,7 @@ import { HOME_ADDRESSES_FILE, JoinedHome } from "../devices/joinedHome";
 import { HOME_ARRIVING_DIR } from "../homeMove/arriving";
 import { removeAll } from "../removeWhole";
 import { STANDBY_DIR } from "../standby/keeper";
+import { holdsUnmergedWork } from "../workspace/unmergedWork";
 import {
   type BackgroundContext,
   forgetInstalled,
@@ -85,6 +86,8 @@ const ALWAYS = [
   "pi-agent",
   "pi-base",
   "tasks",
+  // A closed task's working files kept apart; no home sends their removal order after this one lets go.
+  "kept-files",
   "bundles",
   "artifacts",
   "worktree-pool",
@@ -100,13 +103,14 @@ const CLONES = ["repos", "default-workspace"] as const;
 
 /**
  * What a finished removal also takes, beside the route the home's SSH
- * connection published: the logs, Electron's own files, and the
+ * connection published: the logs, the `logs/` folder's records, Electron's own files, and the
  * `launch-fact.json` protocol 9.0 kept, which nothing reads now. None of it
  * is the person's.
  */
 const LEFTOVERS = [
   "work.log",
   "service.log",
+  "logs",
   "chromium",
   "display.auth",
   "launch-fact.json",
@@ -180,8 +184,7 @@ export async function cleanUp(options: CleanUpOptions): Promise<CleanUpResult> {
     // One that cannot be read is kept: nobody can tell it holds nothing.
     const status = await copies.status(task).catch(() => null);
     if (!status) unreadable.push(copies.dir(task));
-    if (!status || (status.present && (status.dirty || status.unlandedCommits > 0)))
-      kept.push(copies.dir(task));
+    if (!status || (status.present && holdsUnmergedWork(status))) kept.push(copies.dir(task));
   }
   // Before its account's folder goes with the rest.
   const claude = await claudeLogin(dataDir, options.signOutClaude);

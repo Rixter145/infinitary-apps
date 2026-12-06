@@ -106,10 +106,8 @@ import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
  *   session copies what the client appended to its own
  *   transcript, so the record outlives the client's 30-day sweep, and
  *   stamps the spec's contract, when it has one, in a sidecar. A resume
- *   reads the client's own file, which with several account folders the
- *   app's copy first brings up to date (`openRolling`); with none, the
- *   session starts fresh under a new id (and the app's copy of the old one
- *   stays). A
+ *   reads the client's own file; when that is gone, the session starts
+ *   fresh under a new id (and the app's copy of the old one stays). A
  *   resumed client serves the system prompt it recorded when the session
  *   started, and the tools it had then as they were described then, not
  *   the ones it is handed, so a session with a contract whose prompt array
@@ -186,27 +184,15 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
     clock: SessionClock,
     env: NodeJS.ProcessEnv,
   ): Promise<ModelSession> => {
-    const store = records(record.dir);
     // The client resumes what it has recorded. An id it has no transcript
     // for (a crash before its first turn, or the client's own sweep) cannot
     // resume, so the session starts fresh under a new id rather than failing
     // every attach on a stale one; the app's copy of the old one stays.
     const requested = record.resume?.backend === "claude" ? record.resume.sessionId : undefined;
     const transcripts = new ClaudeTranscriptLookup(configDirFor(deps, accountId), spec.cwd);
-    let recorded =
+    const recorded =
       requested !== undefined &&
       (await carryTranscript(transcripts, deps.loginFolders?.() ?? [], spec.cwd, requested));
-    // With accounts on several folders, the one this session opens in may hold
-    // only the start of a conversation another continued: the app's copy goes
-    // there before the client is asked what it has.
-    if (requested !== undefined && (deps.loginFolders?.().length ?? 0) > 1) {
-      try {
-        recorded = (await transcripts.carry(requested, store.transcriptPath(requested))) !== null;
-      } catch (caught) {
-        // i18n-exempt: a line in the session's own log, for a developer.
-        noteTo(deps)(`the conversation could not follow this account's folder: ${String(caught)}`);
-      }
-    }
     if (requested !== undefined && !recorded) {
       noteTo(deps)(`the client has no transcript for session ${requested}; starting fresh`);
     }
@@ -220,7 +206,7 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
       {
         accountId,
         env,
-        store,
+        store: records(record.dir),
         stamp: record.stamp,
         clock,
       },
@@ -277,7 +263,7 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
       // Held for the session's life: the client refreshes its own login
       // inside the run, and the refresh token behind it is single use.
       const release = await acquireSessionLease(configDirFor(deps, binding.accountId));
-      const access = await deps.accessSettings?.(binding.accountId).catch(() => undefined);
+      const access = await deps.accessSettings?.().catch(() => undefined);
       return new ClaudeOneShotSession(spec, binding.accountId, env, deps, release, access);
     },
   };

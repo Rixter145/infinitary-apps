@@ -1,5 +1,7 @@
-import { posix } from "node:path";
-import { describe, expect, it } from "vitest";
+import { cpSync, mkdirSync } from "node:fs";
+import { createRequire } from "node:module";
+import { dirname, join, posix } from "node:path";
+import { describe, expect, it, vi } from "vitest";
 import { readCheckFiles, readMainPush, sortBatchPull } from "../scripts/batch.mjs";
 import {
   confirmPlan,
@@ -21,7 +23,15 @@ import {
 } from "../scripts/batch-pull.mjs";
 import { verifyBatchEvidence } from "../scripts/main-alpha-proof.mjs";
 import { runJobNames, type Scenario } from "./helpers/ciJobNames";
-import { loadYamlFile, workflowString, workflowValue } from "./helpers/releaseWorkflows";
+import {
+  githubScript,
+  hookedClient,
+  loadYamlFile,
+  root,
+  workflowString,
+  workflowValue,
+} from "./helpers/releaseWorkflows";
+import { scratchDir } from "./helpers/scratchDirs";
 
 // INF-3759's approved plan, pieces 2 and 3 (the captain: "Approve and build",
 // "all seven answers as proposed"): a pull request whose branch starts with
@@ -645,6 +655,140 @@ describe("a Linux test group's own confirm", () => {
   });
 });
 
+// Batch run 47241410907: GitHub answered a test group's confirm's read of
+// the run's jobs 502 after about ten seconds, and the step, which sent each
+// read once, failed the confirm of a group whose tests had passed. Each step
+// that runs the failure reader is run here as GitHub runs it, from only the
+// files its own checkout writes.
+describe("the failure reader's steps when GitHub does not answer", () => {
+  const failed = `${BATCH_PULL_CHECKS}${FAILED_JOB}`;
+  const group = FAILED_JOB.slice(FAILED_JOB.lastIndexOf(" · ") + " · ".length);
+  const jobsUrl = `https://api.github.com/repos/${REPOSITORY}/actions/runs/${rehearsal.run}/jobs?per_page=100`;
+  /** Octokit's RequestError as github-script printed it in that run. */
+  const answer = (status: number, url: string) =>
+    Object.assign(new Error(status === 502 ? "Server Error" : "Not Found"), {
+      name: "HttpError",
+      status,
+      request: { method: "GET", url },
+    });
+  const steps = [
+    {
+      name: "verify.yml's linux-tests-confirm",
+      job: workflow("verify.yml").jobs["linux-tests-confirm"]!,
+      env: { GROUP: group },
+      confirmed: "success",
+      outputs: { found: "confirm", files: FAILED_FILE },
+    },
+    {
+      name: "batch-checks.yml's failures",
+      job: workflow("batch-checks.yml").jobs.failures!,
+      env: { REPLACED: "[]" },
+      // The group's own confirm never ran, so this step leaves the file to the later confirm.
+      confirmed: "skipped",
+      outputs: { left: "confirm", jobs: FAILED_JOB, files: FAILED_FILE, grouped: "passed" },
+    },
+  ];
+
+  /** The step's job's first checkout, as GitHub writes it: only the files it names. */
+  const checkedOut = (job: Job) => {
+    const checkout = job.steps!.find((step) => step.uses?.startsWith("actions/checkout@"))!;
+    expect(checkout.with?.["sparse-checkout-cone-mode"]).toBe(false);
+    const workspace = scratchDir("batch-failures-workspace-");
+    for (const file of String(checkout.with?.["sparse-checkout"]).trim().split("\n")) {
+      mkdirSync(dirname(join(workspace, file)), { recursive: true });
+      cpSync(join(root, file), join(workspace, file));
+    }
+    return workspace;
+  };
+
+  /** Runs the step's script on fake timers until it ends, with GitHub's answers in `errors` first. */
+  async function readStep(step: (typeof steps)[number], errors: { jobs: Error[]; log: Error[] }) {
+    const jobs = jobsOf(confirmedRun, [failed]);
+    jobs.find((job) => job.name === groupConfirmOf(FAILED_JOB))!.conclusion = step.confirmed;
+    const asked: string[] = [];
+    const lines: string[] = [];
+    const outputs = new Map<string, string>();
+    const github = hookedClient({
+      rest: {
+        actions: {
+          listJobsForWorkflowRun: "jobs",
+          downloadJobLogsForWorkflowRun: async ({ job_id }: { job_id: number }) => {
+            asked.push(
+              job_id === jobs.find((job) => job.name === failed)!.id ? "log" : "other log",
+            );
+            const error = errors.log.shift();
+            if (error) throw error;
+            return { data: FAILED_LOG };
+          },
+        },
+      },
+      paginate: async () => {
+        asked.push("jobs");
+        const error = errors.jobs.shift();
+        if (error) throw error;
+        return jobs;
+      },
+    });
+    const script = step.job.steps!.find((each) => each.id === "read")!.with!.script as string;
+    let failure: unknown;
+    vi.useFakeTimers();
+    try {
+      let ended = false;
+      const ran = githubScript(script, ["github", "context", "core", "process", "require"])(
+        github,
+        { repo, runId: rehearsal.run },
+        {
+          notice: () => {},
+          info: (line: string) => lines.push(line),
+          setOutput: (name: string, value: string) => outputs.set(name, value),
+        },
+        { env: { GITHUB_WORKSPACE: checkedOut(step.job), ...step.env } },
+        createRequire(import.meta.url),
+      ).then(
+        () => {
+          ended = true;
+        },
+        (error: unknown) => {
+          ended = true;
+          failure = error;
+        },
+      );
+      // Each tick also lets the step's imports of its checked-out scripts load.
+      for (let tick = 0; tick < 100 && !ended; tick++) await vi.advanceTimersByTimeAsync(5_000);
+      await ran;
+    } finally {
+      vi.useRealTimers();
+    }
+    return { asked, lines, outputs: Object.fromEntries(outputs), failure };
+  }
+
+  it("asks again after a server error for the run's jobs or a failed job's log", async () => {
+    const logUrl = `https://api.github.com/repos/${REPOSITORY}/actions/jobs/1/logs`;
+    for (const step of steps) {
+      const read = await readStep(step, {
+        jobs: [answer(502, jobsUrl)],
+        log: [answer(502, logUrl)],
+      });
+      expect(read.failure, step.name).toBeUndefined();
+      expect(read.outputs, step.name).toEqual(step.outputs);
+      expect(read.asked.slice(0, 4), step.name).toEqual(["jobs", "jobs", "log", "log"]);
+      expect(read.lines, step.name).toEqual([
+        `GitHub gave HTTP 502 for GET ${jobsUrl} after 0s; it is not answering, so the read is tried again in 30s.`,
+        `GitHub gave HTTP 502 for GET ${logUrl} after 0s; it is not answering, so the read is tried again in 30s.`,
+      ]);
+    }
+  });
+
+  it("still fails at once on an answer about the run, such as a 404", async () => {
+    for (const step of steps) {
+      const read = await readStep(step, { jobs: [answer(404, jobsUrl)], log: [] });
+      expect(read.failure, step.name).toMatchObject({ status: 404 });
+      expect(read.asked, step.name).toEqual(["jobs"]);
+      expect(read.lines, step.name).toEqual([]);
+    }
+  });
+});
+
 // Batch #135 held on a Mac journey and the Windows installer check, and its
 // failures job read the Windows check's log too, which names its test file
 // as Windows prints it, so it found no file and the Mac journey's confirm
@@ -1195,7 +1339,10 @@ describe("the batch's verdict and the alpha's proof, as they stood with the firs
   const unit = `${SWEEP}${FAILED_JOB.slice(FAILED_JOB.lastIndexOf(" · ") + " · ".length)}`;
   const macJourneys = `${SWEEP}Desktop journeys (Mac; group 2/2)`;
   const macNative = `${SWEEP}Native tests, replay and package (Mac)`;
-  const linuxJourney = `${SWEEP}Linux journeys / Merge batch · App journeys (Linux; serial group 3/3)`;
+  const linuxJourney = runJobNames("batch-pull-request.yml", passedRun)
+    .findLast((name) => name.includes("App journeys (Linux; serial group "))
+    ?.slice(BATCH_PULL_CHECKS.length);
+  if (!linuxJourney) throw new Error("The batch did not list a Linux serial journey group");
   const codeChecks = `${SWEEP}Code checks and build (Linux)`;
   const noFile = "2026-11-08T08:05:48.9690171Z ##[error]Process completed with exit code 1.\n";
   // A Mac lane whose journey failed and whose package step failed after it:

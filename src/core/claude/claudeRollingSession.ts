@@ -717,7 +717,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       const project = await this.projectResources();
       const folder = recorded ? this.shellFolder() : undefined;
       await assertClaudeWorkSettings(this.deps.resolveWorkSettings);
-      const access = await this.deps.accessSettings?.(this.config.accountId).catch(() => undefined);
+      const access = await this.deps.accessSettings?.().catch(() => undefined);
       // A company's reporting keys in the launch environment are a setup the
       // receiver passes records on to (`claudeReporting.ts`), not a reason
       // to step aside; any other reporting choice there still is.
@@ -1023,6 +1023,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       this.emit({ type: "request_started" });
     }
     if (result.rateLimit) this.deps.onRateLimit?.(this.config.accountId, result.rateLimit);
+    if (result.failure?.limitRefused) this.deps.onLimitRefused?.(this.config.accountId);
   }
 
   /**

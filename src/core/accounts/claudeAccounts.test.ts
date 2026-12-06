@@ -120,8 +120,6 @@ function vault(access: () => Promise<ClaudeAccessRead> = async () => ({})) {
       ],
       modelsForAccount: ({ providerId }) =>
         providerId === CLAUDE_PROVIDER_ID ? claudeAvailableModels() : [],
-      // These cases are the one-login computers; Windows' several accounts are accountVault.claudeFolders.test.ts.
-      claudeFolders: { offered: () => false },
     }),
   };
 }

@@ -43,6 +43,7 @@ Until it is made, Infinitary's work is read where it is, in Firstmate 3000's fol
 | `left.json` | The home that removed it, which `status` says while the removal has not finished or unmerged work is kept; it goes once nothing is kept |
 | `running.lock` | The process that works from the folder now |
 | `tasks/<task>/` | One crewmate conversation the home opened here (below), written by `PlacedTasks` (`src/core/helper/placedTasks.ts`), the one writer of `tasks/` |
+| `kept-files/<task key>/` | A closed task's working files kept apart while its home keeps them longer than a week, with `index.json` and each task's `.kept.json`, written by `KeptFilesStore` (`src/core/tasks/keptFilesStore.ts`), its one writer (below, "Kept working files") |
 | `repos/` | One bare clone per project the home gave it work in, from where the project lives (below, "Its working copies") |
 | `worktrees/<task>/` | One task's working copy, on the task's branch (below, "Its working copies") |
 | `worktree-pool/`, `worktree-trash/` | Warm working copies between tasks, and retired ones being deleted, as the home keeps its own |
@@ -61,6 +62,7 @@ Until it is made, Infinitary's work is read where it is, in Firstmate 3000's fol
 | `automatic-startup.json` | The last Linux automatic-startup outcome, which an explicit worker reports on reconnect; kept separately so an older app can still read and remove its installed service |
 | `work.log` | Notes about the conversations held here, and every console note, which Terminal never shows |
 | `service.log` | What the run the background started says |
+| `logs/` | `claude-renewals.jsonl`, how each Claude sign-in renewal here ended, newest 200, never sent, written by `ClaudeRenewalRecord` (`docs/claude-renew-probe.md`, "The record"); a removal takes it |
 | `display.auth` | On Linux, the key to the work mode's own display (below, "No screen needed") |
 | `chromium/` | What Electron itself writes, even with no window, kept out of the app's own userData; the task browsers' kept profile lives there, the built-in engine's partition and Chrome's `task-browser-chrome-kept` folder, holding the sites the captain signed in to on this computer (`docs/task-browser.md`, "Signed-in sites") |
 | `web-sign-ins/` | The list of those signed-in sites and the captain's rule for each, with no cookie or page storage in it, written by `WebSignIns` (`src/core/browser/webSignIns.ts`), its one writer |
@@ -91,6 +93,7 @@ Anything else prints how to use it and exits 2.
 Ctrl-C or a stop signal quits the app; the command ends first, says so, and the app exits with its code.
 That holds once it loaded its own sign-ins too: the work mode listens for SIGINT, SIGTERM and SIGHUP itself from its start, so a module that listens later (Pi's sign-in store, through signal-exit) never ends the process by the signal instead (`src/main/work.ts`).
 A stop tells its conversations first, then closes the link to the home, so the home stops reading this computer as in reach at once and every request still waiting on it is refused, a change already sent as one that may be done; then everything here lets go and writes what it holds, for at most `HELPER_LET_GO_MS` (`src/core/helper/run.ts`), after which the run ends with what is left, so a crewmate's tool call or program that ignores the stop never keeps the process alive.
+Once the stop began, sign-ins and conversations that had not loaded yet never load: an order or a conversation that asks for them is refused, so nothing writes into the work folder after the stop let go, even after a removal took it away.
 
 ## Joining
 
@@ -247,7 +250,7 @@ Nothing reads the agent's text or the home's SSH session for it, and nothing rea
 Its run dials the home through macOS's own nc, as every dial of the join does (`docs/devices.md`, "Through macOS's own nc"); over a private network service's address, or to a home on the same network once that Mac has been granted local network access, it reaches the home with nobody at this Mac's screen, while on a local-network address alone, a launchd agent's dial is gated by local network privacy, which a headless Mac has no one to answer.
 A run whose home reaches it through the home's own SSH connection dials the route that connection keeps instead, a private socket on this Mac, with no nc and no network dial (below, "Through the home's SSH").
 The join loads it at once (`launchctl bootout`, then `bootstrap gui/<uid>`).
-A job launchd took and never started is asked once to start directly, and one still not started reads as refused (`loadAgent`, `docs/run.md`, "The window starts it").
+A job launchd took and never started is asked once to start directly, and one still not started reads as refused (`loadAgent`, `src/core/helper/serviceLifecycle.ts`; `docs/run.md`, "The window starts it").
 When launchd refuses it, the join asks for that user's login session (`launchctl print gui/<uid>`), never reading launchctl's words.
 A Terminal that has no session to give it to (one reached over SSH while that user is not logged in at the screen) leaves it to start at the next login, and says so, as the home does for a Mac it added over Remote Login.
 A session that is there and refused it is `failed`, as is an agent that could not be written, since no login mends either: the join says it could not set itself to start in the background, and so does the home.
@@ -479,6 +482,9 @@ A copy from before the restart prints its usage and exits 2, which the home read
 ### Saving its work before an update
 
 A run whose hello lists `work-update-saving` saves its own crew's work before its home updates it, by any of the home's routes, the way the home's own update saves the home's work (`UpdateSaves.saveForUpdate`, `src/core/helper/updateSaves.ts`; `docs/alpha.md`, "Saving work before an update").
+If the home does not list `antigravity-on-computers` and a running Antigravity turn or a pending event needs that change, this computer refuses before holding new turns.
+It keeps the pending events in order and sends them when a home that lists the change reconnects.
+
 This computer, not the home, decides when its work is saved:
 
 1. The home asks `inf:session:save-for-update` once the update goes ahead.
@@ -489,6 +495,8 @@ This computer, not the home, decides when its work is saved:
 4. It answers once every stopped turn's end is written here and the home has taken every event written by then (`flushed`), naming each task whose turn it stopped.
    The home writes what it took before it answers, so each stopped turn's outcome is kept on both sides before anything here stops, and the home keeps answering the crew's tool calls until then.
 5. The same save asked again, such as after the home went out of reach and came back, joins the first and answers the same.
+
+Its stops and its wait for them are the ones the home's own update uses (`UpdateStops`, `src/core/session/updateStops.ts`), with neither a limit nor Update now of its own.
 
 The save lasts until the update ends this run, and this run sets no limit of its own: the home counts the save's limit (`UPDATE_SAVE_LIMIT_MS`) and lets the update go once it passes.
 When the update did not replace this copy, the captain chose Update later, or the save's limit let the update go, the home asks `inf:session:release-update`: a stop still waiting is withdrawn and its turn goes on as if never asked, turns start here again, and the answer names the same stopped tasks and, under `withdrawn`, each task whose stop it withdrew.
@@ -689,7 +697,7 @@ No new kind of message carries it: both directions ride the connection's own `in
 A home opens one for a task whose record names this computer (`task_execution.device_id`, below), which a project's Runs on sets (below, "Runs on").
 
 - **What runs here.**
-  The real Pi or Claude conversation, with the crewmate's file tools and shell in the task's own working copy here (below, "Its working copies"), and this Mac's own sign-ins: Claude on this macOS user's own client and each account's own folder, or the token command set up for Claude Code here (`docs/claude-client.md`, "Access a company set up"), and Pi with an agent folder of its own (`startConversations`, `src/core/helper/conversations.ts`).
+  The real Pi, Claude, or Antigravity conversation, with the crewmate's file tools and shell in the task's own working copy here (below, "Its working copies"), and this Mac's own sign-ins: Claude on this macOS user's own client and each account's own folder, or the token command set up for Claude Code here (`docs/claude-client.md`, "Access a company set up"), Pi with an agent folder of its own, or Antigravity on this computer’s installed program and Google sign-in when both peers list `antigravity-on-computers` (`startConversations`, `src/core/helper/conversations.ts`).
   A Pi conversation binds to one of this computer's own accounts for its provider (`bindHere`): the one the home named when it is this computer's, else the one preferred here, else the first that can serve; with none it is refused as having no sign-in here, and never borrows the home's.
   A Claude conversation names this computer's own Claude account the same way, from the sign-ins it already keeps without loading them for it, and with none here it runs on this user's login under no account (`CLAUDE_LOGIN_HERE`), never under the home's.
   The conversation's state names that account to the home (`PlacedState.accountId`), so what its turns spend and meet is that account's (below, "Its own sign-ins").
@@ -702,8 +710,8 @@ A home opens one for a task whose record names this computer (`task_execution.de
   A task the home sends `files` has `infinitary-files-axi` on the same channel, and each listing and copy is asked of the home, which delivers a copy into the task's hand-over folder here (`docs/files.md`).
   A long command in the crewmate's shell is a background job here, and its end crosses as a request.
   Each job keeps a row in its task's folder while it runs (`jobs.json`, written by `PlacedTasks`, the one writer there), this computer's stop marks the row of each job it kills, and a job that exits keeps its row, with its exit, until the home answers that end.
-  `SessionHost` sends each end under the job's own call id and forgets the row only once the home answers or the request's deadline withdraws it (below); at the next start, before any conversation opens, every row left is sent the same way - an exit the home had not answered as that exit, and a job the last run's end cut off as an end saying it never exited (`interrupted`: `quit` when the stop killed it, `crash` when the run ended without one, so the command may have run on).
-  A stop before an answer asks again at the following start, and the home answers it from what it kept, so its crewmate is told once and never waits for an exit that cannot come; a closed conversation's rows go untold.
+  `SessionHost` sends each end under the job's own call id, by the rules the home keeps for its own jobs (`JobEnds`, `src/core/session/conversationRules.ts`), and forgets the row only once the home answers or refuses it; while the link is down the request waits and is asked again on each new connection, and an end left unanswered - this computer stopped, or the request's deadline withdrew it (below) - keeps its row; at the next start, before any conversation opens, every row left is sent the same way - an exit the home had not answered as that exit, and a job the last run's end cut off as an end saying it never exited (`interrupted`: `quit` when the stop killed it, `crash` when the run ended without one, so the command may have run on).
+  A stop before an answer asks again at the following start, and the home keeps each job's end once by its id, so its crewmate is told once and never waits for an exit that cannot come; a closed conversation's rows go untold.
   A Claude crewmate's background work runs inside its own client, which ends with this computer's stop: each task the client lists as running keeps a row the same way while it is listed (`background_work_changed`'s `tasks`, which stay here while only the count crosses), the stop marks those rows as it ends the client, and the next start tells each the same way, by the id the model was given and the description it gave the task.
   A task the client stops listing loses its row, since the client tells its own model how it ended, and a remote task, which does not run inside the client, never gets one.
   A client that ends while this computer runs on - the home lets go of it (`detach`, as its quit or restart does), a moved contract reopens the conversation, or the client stops by itself - ends every task it still listed: each row keeps that end and is sent at once the same way (`interrupted: client`), so the crewmate is told once and never waits on it, and a close tells nothing.
@@ -765,6 +773,7 @@ A home opens one for a task whose record names this computer (`task_execution.de
   Its `files` names the files from outside, such as a saved Gmail attachment, due in the task's hand-over folder here, which this computer removes first, whatever the conversation is doing.
   It reads the conversation's record and this Mac's own Claude client's files for it (`claudeConfigDir`), and answers `waiting` while a turn runs, the conversation opens or carries on by itself, or its client runs work of its own.
   A conversation open here is let go of first, so its files have no writer and nothing of them stays in memory, and its due files are written again through a temporary file and one rename.
+  It reads every file of the conversation whole, since only the home keeps when each was last read, and it does not check again after letting go, as the home's own pass does, because this computer answers a task's orders one at a time, so no open reaches the conversation while the pass runs.
   A home that asks `holdReopen` (`reattach-only-open.md`) opens it again itself, routed first: this computer answers `reopen` and opens nothing.
   A computer without that change opens it again by itself with what the home opened it with, from its record (`state`); its home lets go of its own session for that conversation before it asks, reads no `state` from the answer, and the next words open the conversation through an ordinary open, checked as new (`PlacedSessions.deleteOutside`).
   The home asks neither while an open of that conversation there is still unanswered, or answered but not yet accepted by the home's check, so no conversation it lets go of reaches this Mac afterwards; it asks again on a later pass.
@@ -784,6 +793,14 @@ A home opens one for a task whose record names this computer (`task_execution.de
 - **Loaded only with work.**
   The conversations' code is its own chunk, loaded when a home opens one or one from an earlier run is still on disk, so a computer that is never given work never loads a model's code.
   Measured on the built app on Apple silicon: 177 MB for the work mode with nothing open; with one Claude conversation open and idle, 180 MB for the work mode and 385 MB for the Claude client beside it.
+
+### A crewmate tool there
+
+Each crewmate tool a conversation here serves is declared once, in `WORK_TOOL_REQUESTS` (`src/shared/workTools.ts`): one entry per work request, naming the tool that asks it, the host callback the home answers it with (`slot`, a member of `CrewmateToolDelegate` or of its knowledge binding), the request fields that callback takes in order (`carries`, or `"fields"` for the request's own fields as one object), the request's effect and its shapes.
+Everything else is read off that entry (`src/core/session/toolCrossing.ts`): the request `workRequests` publishes, the forwarder here (`toolCallbacks`), the home's answer (`answerCall`, `src/core/placed/placedCallbacks.ts`), the home's limit on each request (`CrewToolHooks.limited`), which tools a conversation here serves (`APP_TOOL_REQUESTS`), and which of them are reads the app may answer "ask again".
+Only what a tool must do first stays written beside its forwarder or answer: a card's and a report's files sent ahead of it, a story's media, `check_change`'s repair-impact rewrite, `github_write`'s refusal of a release file, a field an older home would drop, refused in words before anything is sent, and, at the home, the card's answer and the `check_change` gate for an older computer.
+A crewmate tool the home never serves here is listed in `HOME_ONLY_TOOLS` (`src/core/pi/crewmateTaskTools.ts`) with why, and the build fails for a tool in neither list (`CrewmateToolPlaces`) and for a callback field its request has no place for, a callback taking another count of arguments than its request carries plus the tool's cancellation or ending in anything but that cancellation, and a carried name that is not a request field (`PlacedToolFieldCoverage`), naming the request and the fault.
+So a new tool takes its definition, its entry and the home's callback, and a new field takes its place in the entry's schema, with a minor contract change (`src/shared/contract-changes/README.md`) and, where an older home would drop it, a refusal here until the home lists that change.
 
 ## The home's side
 
@@ -833,7 +850,7 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
 - **Whether a turn works there.**
   The computer answers it from the task's live session, never from notes of its own: its roster row says working while a prompt it took has not ended or its session streams, which covers a turn Claude carries on by itself (INF-2332).
   A conversation is busy while it works or an open is in flight (`SessionHost.busy`); while busy, a home's detach leaves its client running, a move to another computer is refused, and a reopen for moved instructions or another model keeps the conversation as it is and answers that it still streams.
-  The idle form of the detach (`idle: true`, contract change `idle-let-go`), which the home sends a waiting Claude crewmate after 5 minutes (`docs/claude-client.md`, "A waiting client lets go"), also leaves the client running while it is working by `SessionHost.working`, which counts the client's own background tasks, and answers `letGo` with whether no client runs for the conversation once it is done; the home sends it only to a computer that lists the change.
+  The idle form of the detach (`idle: true`, contract change `idle-let-go`), which the home sends a waiting Claude crewmate after 5 minutes (`docs/claude-client.md`, "A waiting client lets go"), also leaves the client running while it is working by `conversationWorking` (`src/core/session/conversationRules.ts`, the rule the home's idle let-go reads too), which counts the client's own background tasks, and answers `letGo` with whether no client runs for the conversation once it is done; the home sends it only to a computer that lists the change.
   An idle conversation an open names another model or another account of that computer's for, because the home routed it off a model that left every level, opens again on that model and account (`SessionHost.contractMoved`; `docs/routing.md`, "A model that left every level").
   A reattach-only open keeps a held idle conversation on whatever model it runs and answers it, opening nothing new.
   The home then asks that open again once the turn ends here - its end taken, or an answer of not working with every event in - and never on an event mid-turn (`PlacedSessions.reopenIfOwed`); one that fails stays owed for the next end, so a conversation that starts over for the moved instructions reaches the supervisor as any reopen's does: the record names it, the timeline says why, and the next turn hears the brief and where the earlier transcript is ("That computer restarts", below).
@@ -858,7 +875,7 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   Guidance kept on the lane for the next turn, as a review's always is (`docs/delivery-rigor.md`), is named there as queued too; the inbox sweep leaves it on the lane until the turn ends.
   Guidance queued after the quiet stretch's `quiet` wake went wakes the first mate once at the next twenty-minute pass (`steer-queued`), saying an interrupt lets it in; guidance that wake already named wakes nothing more.
   The `quiet` wake for a turn a steer cannot reach says only an interrupt reaches it, and counts the turns before it in a row that went quiet and were interrupted, so a third quiet turn reads as the third.
-  At the twenty-minute pass the app answers its own declared reads "ask again" (`OpenReads`, src/core/session/openReads.ts): a tool of the app's own whose work request declares `effect: "read"` (`APP_TOOL_REQUESTS`), never a change the app was making and never a call the crewmate started itself, such as a shell command or a helper agent.
+  At the twenty-minute pass the app answers its own declared reads "ask again" (`OpenReads`, src/core/session/openReads.ts): a tool of the app's own whose every work request declares `effect: "read"` (`APP_TOOL_REQUESTS`, `src/core/session/toolCrossing.ts`), never a change the app was making and never a call the crewmate started itself, such as a shell command or a helper agent.
   The read is answered on the computer that runs the conversation, so a home that hung, a request lost on the way and an answer lost on its way back all end the same wait.
   On this Mac a read open since the quiet stretch began is answered; on a computer that runs work the home asks `inf:session:answer-reads` with the newest event it has taken (`through`), and that computer answers each read that began by that event, so neither clock decides.
   The timeline notes each read answered, and no "may be stuck" alert goes on that pass.
@@ -877,7 +894,8 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   A turn on another computer went on without it, so the boot neither marks its row interrupted (`interruptLeftRunning`) nor puts its in-flight rows back on the lane (`InboxStore.resetInFlight`).
   The roster's running turn is followed as a continuation that delivers its rows; a turn its crewmate carries on by itself, which the roster says streams, is followed as carried on (`PlacedSession.adopt`); and a report it gave before the restart is given to that turn again from the kept answers.
 - **That computer restarts.**
-  A turn it cut off ends as `interrupted`, which the home reads as a failed turn in its own words; its rows go back for the honest retry, and the lane runs them again there in the conversation reopened from its record.
+  A turn it cut off ends as `interrupted`, which the home reads as a cut turn (`turn_failed` with `cut`), as its own quit cuts one: its rows go back with their attempts given back and the cut counted (`InboxStore.releaseCut`, the rule `resetInFlight` keeps), each opens its replay with the restart note, and the lane runs them again there in the conversation reopened from its record.
+  A turn whose end never arrived stays a failed turn in the home's own words, its rows on the honest retry.
   An update the home asked is the exception: the home paused the turn for it, so its end is a pause, its rows go back due at once with no attempt spent, and the `turn-resumed` row its pause left carries the crewmate on once the update is over (`docs/devices.md`, "Updating").
   The computer records an errored `continuation_ended` before detaching a continuation at shutdown, or on recovery if a crash cut it off, so the home ends its autonomous turn and stops repeat copies after reconnect.
   Its optional `interrupted` fact lets the home use its own interruption wording with that computer's name, without interpreting the helper's error text; a closed task records no extra ending.
@@ -926,10 +944,28 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
 
 A task runs in a working copy of its own on the computer that runs it, made from where its project lives with the app's own git there, and its work comes to the home over the connection, never through where the project lives.
 
+**One rule on every computer.**
+The home's own working copies and each computer's that runs work go by the same code:
+
+- **What a copy holds that never merged** has one reading (`unmergedWork`, `src/core/workspace/unmergedWork.ts`): its uncommitted edits, tracked or untracked, and the commits of its checkout and of its task branch that are on neither the main line nor in the commit its work was kept in.
+  The home's close, a discard's warning, `inf:working-copy:status` and `retire`, the leftover rules and uninstalling a computer that runs work all read it there (`holdsUnmergedWork`).
+- **Removing a copy** at a task's close or in a leftover pass has one rule (`retireCopy`, `src/core/computers/copies.ts`), over the copies side of the computer port (`ComputerCopiesSide`: list, status, keep, take, retire): what never merged is saved as one commit where the copy is, that commit is brought to the home's repository, and only then is the copy removed, by a side that checks first it holds nothing beyond the kept commit (`refuseUnkeptWork`).
+  A save that fails, a copy holding work the save did not, or a kept commit with no repository at the home keeps the copy as it was.
+  The home's side answers by direct calls (`homeCopies`, `src/core/computers/homeCopies.ts`); another computer's by orders over the connection (`PlacedCopies.copiesOn`).
+  The other removals keep their own owners and do not go through it: a person's discard, a start that failed before the task ran, a purge and a project's move.
+- **A closed task's copy** goes by that rule wherever it is, and the record follows the same way (`retireClosedCopy`, `src/core/computers/copyClose.ts`): removed with a quiet note naming what was saved first, or kept with a feed line at the home; a copy on another computer that is kept is tried again the next time that computer is back.
+  An answer task's work is saved first like any other task's.
+- **An empty folder** a task left, such as one a failed `worktree add` leaves, holds nothing and is removed on either computer.
+- **The copy keeper** (`WorkspaceService`) is built on each computer by one function (`copyKeeper`, `src/core/workspace/copyKeeper.ts`) whose naming rule, known hosts, pool of warm copies and fetch timeout are each required.
+  A computer that runs work states no naming rule: the naming runbook lives at the home, and a commit made there is a kept save the home reads, never a change it publishes.
+- **The clone** of a project is one routine (`cloneProject`, `src/core/workspace/clone.ts`): it takes the default branch `origin` declares, every remote step bound by a timeout with no terminal prompt.
+  The home's clone is git's own `git clone`, holding every branch and tag with its default branch checked out and tracking `origin`, bound by an hour; a computer that runs work's is bare and holds the default branch alone, bound by two minutes.
+  An `origin` with no branch at all answers empty: the home seeds its first commit, as for a new project, on the branch `origin` names and already tracking it, and a computer that runs work refuses in words, "The project's origin holds no commits yet."
+
 **On the computer** (`WorkingCopies`, `src/core/helper/workingCopies.ts`, the one writer of `repos/`, `worktrees/`, `worktree-pool/`, `worktree-trash/`, `default-workspace/`, `bundles/` and `artifacts/`):
 
 - **The clone.**
-  A project is cloned here once, the first time the home gives this computer a task in it: a bare repository in `repos/`, named for its origin, that fetches only the default branch `origin` declares.
+  A project is cloned here once, the first time the home gives this computer a task in it: a bare repository in `repos/`, named for its origin, that fetches only the default branch `origin` declares (above, "The clone").
   It is made under a temporary name and takes its own only once whole, so a failed clone leaves nothing behind.
   A later task in the project uses it only while the clone's saved `origin` is the project's address exactly, read as saved and never as this computer's git rewrites it (`url.<base>.insteadOf`), so a computer whose git fetches SSH addresses over HTTPS keeps using its clone of a project added by its SSH address.
   Its git answers GitHub with this computer's own sign-in in `forges/` when it has one (above, "Running"); a GitHub refusal reads as GitHub's sign-in being needed (`forgeAuthRequired`), and git never waits on a terminal.
@@ -1108,10 +1144,11 @@ This placement applies in every build, without a development gate.
 - **Code to read.**
   `reviewFacts` asks the builder's computer for its committed head, complete changed-file list, change reading and files' tree id (`inf:working-copy:revision`).
   The head is the commit its working copy has checked out, which that computer names first (`inf:working-copy:status`); one that names no checkout answers its task branch's head.
-  The reading and the tree id are optional: a computer on an older contract omits them, and a pass from that computer does not carry by them.
-  The list, the reading and the counted lines are measured from the default branch the clone's `origin` names, except for a task whose own remote names another address, as one that followed its project to a new address does (`WorkspaceService.routedReviewBase`).
+  The reading and the tree id are optional: a computer on an older contract omits them, and the home then reads the reading in its own folder when the version is there, or the pass does not carry by it.
+  The list is measured from the default branch the clone's `origin` names, and the counted lines and the reading from the nearest batch version the home names with the ask that the version holds, else from that default branch (`docs/delivery-rigor.md`, "The review"), except for a task whose own remote names another address, as one that followed its project to a new address does (`WorkspaceService.routedReviewBase`).
   That task's computer fetches the new address's declared default branch into the task remote's own tracking ref, never `origin`'s, and answers its full ref as `base`; the brief names that ref in place of the default branch, so the reviewer's own diff reads the same base.
   The clone's `origin` and every other task's remote stay as they were.
+  An ask whose reading the home compares with another says so (`freshReading`), and the computer brings its default branch up to date first when its last-read tip is part of the version; a read for a line count alone never fetches.
   An unreadable address falls back to the default branch that computer last fetched from it; with none, the read refuses rather than measuring against the former project.
   A computer on an older contract names no `base` and measures from `origin`'s default branch.
   An open pull request does not replace that head: the review reads the builder's committed version, which must exist on that computer.
@@ -1167,7 +1204,8 @@ A task whose model the captain named (`override_model_id`, rule R0) runs only on
 When no computer whose models were read serves it, the task waits with words naming the model (`placementNamedModelWait`) and the first mate hears it once (`named-model-wait`) and asks the captain whether to keep waiting or name another model, with `update_task override_model_id`.
 The computer Automatic already chose waits the same way when it stops serving the model before the crewmate opens, and its Activity line names the model.
 It keeps its commitment and reservation, since a committed task never moves to another computer and its preparation may already be under way.
-Every other start waits too: a task on This computer or a named computer whose routing does not serve the named model waits with the same words and wake (`routesNamed`), and never falls back to another model; Activity says that wait once, however often the ready sweep tries again.
+A name that is the whole provider/model key on one computer and only another provider's model's own id on another names the key: while any computer serves the key, a computer serving only the other model is refused (`model-unavailable`), even when the decision model picks it, and the computer Automatic chose waits when its routing would now open, as another model's own id, another offering than the one it committed to; the name's exact whole key, or a model the committed one no longer answers to after a rename, starts there.
+Every other start waits too: a task on This computer or a named computer whose routing does not serve the named model waits with the same words and wake (`TaskPlacement.servesNamed`), and never falls back to another model; Activity says that wait once, however often the ready sweep tries again.
 On this computer, a start routing placed on no model opens on the account-less runtime, so a named model that runtime serves, such as a models.json provider's, counts as served and the session opens on it (`TaskPlacement.accountlessNamed`).
 A review, which runs on its builder's computer and has no queue to wait in, carries the named model as its pin, and when that computer does not serve it nothing starts and the spawn tells the first mate to ask the captain.
 
@@ -1196,6 +1234,8 @@ A project-access failure remains unknown; a generic forge sign-in cannot prove a
 
 Placement renews demand on the existing `ComputerResourceFeed`, shared with screens and permitted panels; it creates no sampler or second timer.
 A start awaits the shared in-flight resource round through `readCurrent`, so an initially empty cache cannot repeatedly miss the ready sweep.
+It finishes that round before it starts its probes of each computer (`readPlacementFacts`), never beside them: a quiet feed's first window is a quarter second, which the processes those probes start can fill, so a reading taken beside them counts Automatic's own probes as the computer's load.
+A computer whose reading covers less than a second and leaves it short of processors for the task is read again over the feed's next round (`readNext`) before Automatic can refuse it: a quarter second can fall wholly inside a short burst of other work, while the next round measures on from its end, nearly two seconds.
 `TaskService.placement.commitPlacement` evaluates all durable pending commitments and writes the choice and stable preparation order in one transaction before asynchronous preparation.
 Commitment records one bounded historical snapshot with the chosen computer, model, demand, candidate reading ages, pending capacity and typed rejection reasons.
 `preparationStarted` is written before work begins; a closed unsent commitment can be released without guessing.
@@ -1405,12 +1445,17 @@ Nothing moves on its own, and a move between two computers in reach is unchanged
 
 ## Its own sign-ins
 
+When both computers list `antigravity-on-computers`, a work computer offers its own Antigravity sign-in and runs Gemini crewmates on it (see [On a computer that runs work](antigravity-client.md#on-a-computer-that-runs-work)).
+
 A computer that runs work signs in to its own subscriptions, and a task it runs uses only those (design skill `components/devices/SignInOnAMac`).
 A computer also signs in to GitHub for its own clones and pushes, with a code or through its own GitHub CLI's sign-in, to GitHub Enterprise and GitLab with a key or GitLab's browser code, and to Bitbucket Cloud with an API token and Bitbucket Data Center with an HTTP access token (`docs/forge.md`, "A computer's own sign-in").
 Nothing of the home's sign-ins is sent here, and nothing of these goes to the home but the account rows, the allowance read here, and who GitHub says it is.
 
 - **The stores.**
   `startComputerAccounts` (`src/core/helper/accounts.ts`) keeps an `AccountVault` over `work/accounts/`, with Pi's accounts and each Claude account in a folder of its own, and `startComputerForges` (`src/core/helper/forges.ts`) a `ForgeSignIns` over `work/forges/`.
+  The accounts are built by `createOwnAccounts` (`src/core/accounts/ownAccounts.ts`), the one function the home's `createServices` calls for its own: the vault and its model lists, credential health, the allowance reads with their plan watch and deferred list retry, cut-off recording and Keep going on credits.
+  Claude’s `mayAsk` is false here because nobody may sit at this screen (below, "Claude's allowance, never asking").
+  The same build supplies the Antigravity backend, allowance reader, and background model-offer check; the work computer publishes their results alongside its own account rows.
   They are loaded with the first order about sign-ins, the first conversation, or at start when either store already holds a sign-in, so a computer that signs in to nothing never loads them, and a short-lived GitHub sign-in keeps renewing with nobody asking.
 - **The flow runs here, and is drawn at the home.**
   The home asks the orders in `src/shared/signIns.ts`: `inf:sign-ins:list`, `start`, `answer`, `cancel` and `remove`, and for GitHub `forge` and `forge-out`, from `computer-forge-servers` `forge-key` and `forge-browser`, and from `CUSTOM_API_SIGN_INS_SINCE` the `custom-*` orders (`SignInHost`, `src/core/helper/signIns.ts`).
@@ -1423,10 +1468,11 @@ Nothing of the home's sign-ins is sent here, and nothing of these goes to the ho
   A Claude account there lists what this computer's own Claude Code answers, else Claude's shipped catalog (`claudeAvailableModels`), and a Codex or Grok account lists Pi's catalog narrowed by the account's own list.
   The safety rail protects the models the captain kept, which only the home's record holds, so the home judges a Codex or Grok account's own list there: this computer reports Pi's catalog for the account with the ids its own list named (`accountList`), and the home narrows that catalog by the same rail and protected ids as its own accounts (`narrowServedThere`, `src/core/models/piAccountLists.ts`), wherever it reads what this computer serves.
   A model the captain pins or places in a level stays listed there whenever the account's own list leaves it out, as it does here.
-  Each account's own list is read when this computer first holds the account, after a sign-in, and once a day after its last try, whether that try succeeded or failed, as the home reads its own.
+  Each account's own list is read when this computer first holds the account, after a sign-in, and once a day after its last try, whether that try succeeded or failed; the home also reads its own on each catalog pass and when Settings opens (`docs/model-lists.md`, "Where "served" comes from").
   A Codex or Grok account's list is also read on each catalog pass, right after pi.dev is asked again, as at the home (`docs/model-lists.md`, "Where "served" comes from").
   An allowance read starts a list read only when the account has never been tried or its last try is a day old, since Claude's read starts its client and holds the login's store.
   A read that could not start while a session held that store is not a try, so the next allowance read starts it again.
+  An allowance reading that names a different plan than the account's previous reading did (Claude's saved `subscriptionType`, Codex's `plan_type`) starts that account's list read once, as at the home (`PlanWatch`).
   For a custom model, the home opens only the account-free control plane and names this computer's checked account; this computer builds the runtime on its own connection.
   After the home restarts, it adopts the conversation with this computer's account again, without requiring a matching custom connection at the home.
   If this computer no longer offers that custom account, reopening is refused rather than choosing another server.
@@ -1434,6 +1480,8 @@ Nothing of the home's sign-ins is sent here, and nothing of these goes to the ho
   A computer older than that contract omits both, and the home shows the chip disabled.
   A sign-in runs the provider's own flow into this computer's store, and each step - a prompt, a link or a code to read, its end - goes to the home once as `inf:work:sign-in`, asked while the home is in reach and never again.
   Nothing opens a browser here: the link is the captain's to open, on the home's screen.
+  The home draws this computer's accounts with the same group as its own (`AccountGroup`, `src/renderer/src/settings/AccountGroup.tsx`): the same order, rows, menu and sign-in step (`SignInStep`), a refused change's words under its row, and the same custom connection block (`CustomConnection`); only the paste-back step, the capability and out-of-reach notes, Retry, the first mate's own account and model controls, the connection file and the home's Use on buttons that copy a connection to another computer differ by place; each row's and block's Use on project list is the same on both.
+  A card's Sign in for an account here lands on its row in this computer's group; while this computer is reconnecting, out of reach or older, its row says so, and the sign-in starts once when it is back while Settings stays open (`arrivalNext`).
   A browser sign-in whose link sends the browser back to the Mac it opens on (Codex's `localhost:1455`, OpenRouter's own; `returnsToLoopback`, `src/shared/signIns.ts`) waits for that return here, where the captain's browser on another Mac never comes: its page cannot be reached there, so the home asks for that page's address, which Pi's flow takes whole, never a code its page does not show.
   Another user on the home's Mac shares its loopback, so the return reaches the sign-in here and it usually finishes by itself, with the address as the way back when it does not.
   Codex's code to read (Pi's "Device code login") needs no paste, but only once the person turns on device code login in ChatGPT's security settings, so the choice stays the captain's.
@@ -1456,14 +1504,16 @@ Nothing of the home's sign-ins is sent here, and nothing of these goes to the ho
   The answer carries what happened (`login`: `signed-out`, `kept`, or `not-signed-out` when a login Infinitary made was not signed out), and the home's feed says it (`device_signed_out`): "Infinitary signed Mac mini out of the Claude login it made.", "Infinitary stopped using Mac mini's Claude login.
   It stays, since Infinitary did not make it.", or the warning "Infinitary stopped using Mac mini's Claude login, but could not sign it out."
   The home's Disconnect of any other account says "Mac mini is signed out of Codex."
-- **Claude work, ranked within this computer's own accounts.**
-  A task placed here binds the account the home ranks first among this computer's own (`actualComputerPool`, `src/core/routing/computerPool.ts`): the Prefer for crew work pin, then the allowance band and spend priority of the reading this computer took; equal ranks keep the order this computer lists, since it says nothing of when it last picked each.
-  A conversation reopened here keeps the account it last ran on while that account is enabled, signed in and still lists the task's model, so a spent allowance waits for its reset rather than moving by itself (`keepsThere`).
+- **Claude work, chosen within this computer's own accounts.**
+  A task placed here binds the account the home's one account rule picks among this computer's own (`docs/quota.md`, "Which account serves"; `AccountSelectors.at`): the Prefer for crew work pin while it has room, then the allowance band, spend priority and headroom of the reading this computer took, an account whose allowance is spent passed over, and equal accounts taking turns by when the home last picked each.
+  A conversation reopened here keeps the account it last ran on while that account is on, signed in, still lists the task's model and its Use on still allows the task's project, so a reopened conversation never changes account by itself while it can serve (`reselectForResume`); one that can no longer serve binds the rule's pick instead, and one whose computer has not said its sign-ins since a restart keeps it until it does; a spent allowance moves its tasks only through the home's run-out move below.
+  Use on holds at every binding here, the home's pick and a reopen alike: the home sends each conversation's project on its spec, no account whose Use on leaves that project out binds it, and with none left the open is refused in words naming Settings → Intelligence, a `notOpened` answer carrying `leftOut` so the home says its own Use on wait; a home too old to send a project reads no limit (`bindHere`, `UseOnLeftOut`).
+  A conversation already held here is checked against its account's Use on as this computer's store says it now, before the home has heard a change: its newest open's project stays on it when a later open reattaches it, so a conversation first opened by a home that sent none is checked once a home sends one; an idle one asked to open again lets go and binds afresh, and a turn sent to it ends failed before any model takes it, unstarted with `leftOut` and its words unread, so the home lets that conversation go with the words still waiting and reopens it on an allowed account or waits, without sending it there again (`heldAccountLeavesOut`, `UseOnRefusal`, `releaseLeftOut`).
   That account outlives a restart on either side: the computer keeps it in the task's state and names it on the task's roster row while no conversation is open (`accountId`), and the home reads it there (`PlacedSessions.accountOf`).
-  A task starting here first leaves out each account whose row names the other plan side from its project's (`keptToSide`; `docs/claude-client.md`, "On a computer that runs work"), and this computer names each Claude account's side on its row only for a home that lists `claude-plan-side-on-rows` (`rowsForHome`).
-  When an account here runs out, the home's switch card can move the tasks waiting on it to another account here with room (`roomThere`); only the captain's click moves them, and the reopened conversation binds that account (`TaskMoves.switchAccount`).
+  A task starting here first leaves out each account whose Use on leaves out its project (`AccountSelector.offers`; `docs/subscriptions-tab.md`, "Use on"), and this computer sends each account's Use on on its row only to a home that lists `account-use-on` (`rowsForHome`).
+  When a spent allowance cuts an account here off, the home moves each task on it by itself between turns to the account here with the most room that serves its model and allows its project (`AccountSelector.runOutTarget`); when none has room, the home's switch card offers only an allowed account with room (`AccountSelector.roomElsewhere`) and moves them on the captain's click; either way the reopened conversation binds that account (`TaskMoves.switchAccount`).
   The task's record keeps no account of the home's: the account here stays the one this computer names.
-  Each Claude account still on this computer's Terminal login gets one card at the home asking for the sign-in that moves it into a folder of its own (`ClaudeAccountCardsThere`); a sign-in that fails there does not raise the card again, and the row's own Sign in stays.
+  Each Claude account still on this computer's Terminal login gets one card at the home asking for the sign-in that moves it into a folder of its own, naming the organization its row sends (`ClaudeAccountCards`, the home's own rule); a sign-in there that leaves it on the Terminal's login raises the card again, and the row's own Sign in stays.
 - **GitHub** (`src/core/helper/forges.ts`; `docs/forge.md`, "A computer's own sign-in"): this computer's own sign-in for its clones and pushes, kept in `forges/` by its own `ForgeSignIns`.
   GitHub's device flow runs here, its code to read goes home as a notice, the captain enters it on GitHub's page there, and this computer asks GitHub until it says yes and keeps the sign-in.
   `inf:sign-ins:cancel` stops it, and so does a newer one, since only one code is on screen at a time.
@@ -1474,7 +1524,7 @@ Nothing of the home's sign-ins is sent here, and nothing of these goes to the ho
 - **Allowance and renewal, here alone.**
   This computer reads each account's allowance with its own store every five minutes and after a sign-in, and tells the home its sign-ins whole as `inf:work:sign-ins` after any change.
   A 401 is handled here, and non-Claude proactive renewal runs on this computer's own clock (`CredentialHealthService`); the home holds no store for these accounts, so it cannot renew one.
-  Claude sessions renew themselves here too; only an idle rejection asks the client once, with no health-tick status poll or renewal wait.
+  Claude sessions renew themselves here too; an idle rejection asks the client once, and while it stays held again every 30 minutes on this computer's own timer, with no health-tick status poll or renewal wait (`docs/quota.md`, "A rejected sign-in is held").
   The captain's Refresh in Subscriptions asks each computer in reach that lists `computer-account-settings` to read its allowance now (`inf:sign-ins:read-allowance`, a `demand` read here that still never lets macOS ask), then list its sign-ins again (`DeviceSignIns.readAllowance`); an older computer is only listed again.
 - **Keep going on credits, saved here.**
   A Claude or Codex account here carries its own Keep going on credits switch (`docs/quota.md`, "Keep going on credits"), saved in this computer's own store; the home turns it with the `inf:sign-ins:keep-going` order, sent only to a computer that lists the `computer-keep-going` change (`DeviceSignIns.keepGoing`).
@@ -1494,19 +1544,24 @@ Nothing of the home's sign-ins is sent here, and nothing of these goes to the ho
   The home turns an account's crew preference, its name and its pause with the `inf:sign-ins:pin`, `rename` and `set-enabled` orders, sent only to a computer that lists the `computer-account-settings` change (`DeviceSignIns.setAccount`, its `accountSettings` view).
   This computer refuses an account it does not hold, saves each in its own store with the same `AccountVault` calls the home uses for its own, and tells the home its sign-ins whole; the home keeps none of them.
   The row's menu at the home and the first mate's account actions (`account-prefer`, `account-rename`, `account-pause`, each with the computer's `deviceId`) reach the same orders, and a computer without the change shows those items dimmed, with a note to update Infinitary there first.
+  An account's Use on is saved here the same way, with the `inf:sign-ins:use-on` order, sent only to a computer that lists the `account-use-on` change; the row's Use on item and the first mate's `account-use-on` with its `deviceId` reach it, and a computer without the change shows the item dimmed with "update Infinitary there first" (`DeviceSignIns.setUseOn`; `docs/subscriptions-tab.md`, "Use on").
   The first mate's `account-disconnect` with a `deviceId` signs this computer out of an account as the row's Disconnect does (`inf:sign-ins:remove`), and its `device-sign-in` read lists each account's id, whether it is paused or preferred, and the hosts this computer is signed in to.
 - **A turn's facts are this computer's.**
-  A typed cut-off a conversation here meets - a lost sign-in, a refusal, a spent allowance - is recorded on the account it is bound to, in this computer's own store (`AccountVault.noteCutOff`, through `ownAccounts` in `src/core/helper/conversations.ts`), where its own health reads clear it as the home's clear its own: its minute's read sees a login signed in again here, a good allowance reading or a turn that succeeded on it clears a sign-out, and a spent allowance ends at its reset.
+  A typed cut-off a conversation here meets - a lost sign-in, a refusal, a spent allowance - is recorded on the account it is bound to, in this computer's own store (`recordOwnCutOff` in `src/core/accounts/ownAccounts.ts`, the home's own way, reached through `ownAccounts` in `src/core/helper/conversations.ts`), where its own health reads clear it as the home's clear its own: its minute's read sees a login signed in again here, a good allowance reading or a turn that succeeded on it clears a sign-out, and a spent allowance ends at its reset.
   The home records none of it on its own accounts, so its first mate and crew keep serving from its own subscriptions, and no cut-off on the home's accounts holds a task that runs here either.
 - **A cut-off here holds its task there, as the home holds its own** (captain's pick on FI3-1001: "skip that sign-in, hold the task, and go on by itself once you sign in there").
   Each account row this computer tells the home carries the cut-off standing on it (`AccountView.cutOff`: its class, when it was seen, and a spent allowance's reset), and this computer tells the home its sign-ins whole as soon as one is recorded or cleared (`AccountVault.onCutOffChange`).
   The home skips that sign-in when it routes a task here (below, "A task's model"), and holds the lane of a task whose conversation here is bound to it, on the one predicate the home's own accounts use (`docs/inbox.md`, "A lane on a withheld account"): no turn is attempted, nothing is set aside, the idle ladder neither nudges it nor calls it stuck, a steer is kept (`recorded-held`), and the card thread's waiting line names where to sign in again ("Claude needs you to sign in again on Mac mini.").
   Only the turn that met it raises the sign-in card, and the first mate hears the cut-off once for the account and its end once ("Claude on Mac mini").
   Once it is gone the lane's kept guidance goes out as one turn, the sign-in card comes down, and a task that waited for that sign-in starts here at the next ready sweep.
+  A hold on one model of an account here (`docs/quota.md`, "A hold on one model") rides the same row (`AccountView.modelHolds`, sent only to a home that lists `model-holds-on-rows`), and the home holds the lane of a task here on that model, and only that model, until the hold ends, as it holds one on its own account's held model.
+  A task here waiting for an allowance's reset (a `quota-reset` gate) goes on once this computer's own sign-ins have room again, read from the models it serves and its own readings (`quotaGateWhere`, `src/core/computers/quotaGateWhere.ts`), never from the home's.
   The home books each turn's usage on the account the conversation's state names (`CrewMachines.servingAccount`), or on none when it names none, and its sign-in card for that task says to sign in again on this computer ("on Mac mini").
   A task an earlier build started here may still name one of the home's accounts on its record, and the home reads nothing of that account for it.
 - **Claude's allowance, never asking.**
   While a token command is set up for Claude Code here, Claude's allowance is not measured and nothing below is read for it, as at the home (`docs/claude-client.md`, "Access a company set up").
+  An allowance reader the person saved for such an account here runs here, from this macOS user's home folder, on this computer's own ticks, and a 429 a turn here meets asks it here (`docs/quota.md`, "An allowance reader"); the home saves or removes it with the `inf:sign-ins:allowance-reader` order and runs Check now with `inf:sign-ins:allowance-reader-check`, through the computer port's `allowance-reader` change and `checkReader` as for its own accounts, sent only to a computer that lists the `allowance-reader` change, and the command is kept only in this computer's own store.
+  A computer that does not list it shows the row's Allowance reader item dimmed, with a line to update Infinitary there.
   Otherwise Claude's is read with this macOS user's own login, the way the home reads its own (`docs/quota.md`): its file, else the saved passwords through the app's child-process reader (`src/main/host/electronKeychain.ts`), which the work mode loads with the first read (`savedPasswords`, `src/main/work.ts`).
   Nothing here ever lets macOS ask: nobody may be at this screen to answer, and the read would wait on the dialog.
   So a sign-in asks nothing, every read here passes `allowPrompt: false`, the child-process adapter forces interaction off, and the work mode offers no unlock.
@@ -1536,7 +1591,8 @@ Nothing of the home's sign-ins is sent here, and nothing of these goes to the ho
   Automatic fills in neither.
   Automatic selection takes those only by the slot record, as it takes the home's own custom models: the captain's placements on the Models board, where they are tagged with this computer, or, when nothing this computer serves is placed, the record's fallback (`ModelSlots.routable`), which for a computer signed in only to OpenRouter takes OpenRouter's listed rows at medium.
   It is cut from what this computer last said of its sign-ins, and the home asks `inf:sign-ins:list` once when it has said nothing yet.
-  The home's routing decision records it ("routed among Mac mini's own sign-ins (anthropic-claude): 4 models"), the home selects no account of its own for the task, and its binding names this computer's own account that lists the chosen model - its pin, else the first - or, on a computer too old to list its models, its account for that provider - its pin, else the first that serves - which `bindHere` binds here.
+  The home's routing decision records it ("routed among Mac mini's own sign-ins (anthropic-claude): 4 models"), the home selects no account of its own for the task, and its binding names the account the home's one account rule picks among this computer's own that list the chosen model (`docs/quota.md`, "Which account serves"), or, on a computer too old to list its models, among its accounts for that provider; the start records that pick as one on this Mac does, every account there with why each was passed over.
+  `bindHere` binds the account the binding names while it serves here, and otherwise picks here by the same rule over this computer's own vault (`pickHere` in `src/core/helper/conversations.ts`).
   A task whose computer lists no account at all waits as queued work until it reports one (above, "Runs on"); one whose computer lists accounts but none that can take it does not start, and nothing is made here for it: "Mac mini has no subscription of its own that can take this task now.
   Sign it in to one in Settings → Intelligence."
   When a cut-off alone withholds the sign-in that would serve it (`heldThere`, `PlacedAccounts.signInWait`), the task waits as queued work instead, and starts once that sign-in serves again (above, "Runs on").
@@ -1553,7 +1609,7 @@ The client's side of the paste-a-code path works with no terminal; a real code's
 
 ## Removed
 
-Once its home removed it - at once, when it is next in reach of a home that removed it while it was out of reach (`docs/devices.md`, "Remove"), or when a new command from that home says so (above, "Finding the home again") - or once it leaves a home that is gone (above, "Leaving a home that is gone"), it lets every conversation and sign-in go, then removes what Infinitary set up here (`cleanUp`, `src/core/helper/cleanUp.ts`): its sign-ins (`accounts/`, `forges/`), the conversations (`tasks/`, `pi-agent/`, `pi-base/`) and their tasks' command keys (`task-channel/`), the home's personal instructions and skills (`personal/`), its clones and working copies, the pieces in flight (`bundles/`, `artifacts/`, the pool and the trash), a moving first mate's files (`home-arriving/`), a kept copy of the record (`standby/`), the copy of Infinitary in `app/`, and last the background agent, which ends this process when it is the agent's.
+Once its home removed it - at once, when it is next in reach of a home that removed it while it was out of reach (`docs/devices.md`, "Remove"), or when a new command from that home says so (above, "Finding the home again") - or once it leaves a home that is gone (above, "Leaving a home that is gone"), it lets every conversation and sign-in go, then removes what Infinitary set up here (`cleanUp`, `src/core/helper/cleanUp.ts`): its sign-ins (`accounts/`, `forges/`), the conversations (`tasks/`, `pi-agent/`, `pi-base/`) and their tasks' command keys (`task-channel/`), closed tasks' kept working files (`kept-files/`), the home's personal instructions and skills (`personal/`), its clones and working copies, the pieces in flight (`bundles/`, `artifacts/`, the pool and the trash), a moving first mate's files (`home-arriving/`), a kept copy of the record (`standby/`), the copy of Infinitary in `app/`, and last the background agent, which ends this process when it is the agent's.
 It touches nothing the person put on this Mac: only `installed.json`'s agent and copy, the data folder's own folders, and the Claude logins Infinitary made here.
 
 **The Claude logins Infinitary made here** (above, "Its own sign-ins"), each account's own folder and a terminal login an earlier version made, are signed out with the vendor's own client before their account's folder goes, each own folder is removed, and a login that was here before Infinitary stays.
@@ -1586,6 +1642,40 @@ The next run finishes it, whichever starts first: the agent at the next login (`
 A working copy an earlier try began to remove is removed without being read again, since a copy half removed no longer reads as one.
 Once nothing is left, the note keeps only which home removed it.
 A new join clears the note, and nothing tries again on its own; a join that finds the home removed it says what stays (above, "Finding the home again").
+
+## A new feature
+
+A rule about what every computer keeps is written once, for every computer (`docs/principles.md`; `docs/architecture.md` §14, rev-13).
+A feature that touches what a computer holds, its sign-ins, allowance, models, clones, working copies, task files, jobs, browsers or resources, is built in four places, each once:
+
+1. **The owner.**
+   The part that holds the data is one class, built on every computer by one function that the home's `createServices` (`src/core/services.ts`) and this mode's `startHelper` (`src/core/helper/run.ts`) both call, with every option that carries a rule required, so neither side can leave one out.
+2. **The report.**
+   The computer says what it holds in one typed shape per area, built by one function on every computer; the home builds the same shape of itself in process, as `signInsReport` (`src/core/computers/signInsReport.ts`) builds `ComputerSignIns` for `SignInHost.list` there and for the home's own adapter here.
+3. **The rule.**
+   The rule lives at the home and reads those facts and sends its orders through the computer port, `ComputerPort.at(deviceId or null)` (`src/core/computers/computers.ts`), where null names the home: one adapter answers the home by direct calls (`homeComputer.ts`), the other a computer that runs work by its last report and orders over the connection (`deviceComputer.ts`).
+   A `Computer` there carries its place words, its reach, the contract changes it supports, and its sign-ins: what it last said with its age, asking now, and each change to one of its own accounts.
+   One suite (`tests/helpers/computerContract.ts`) runs on both adapters, as `tests/helpers/sessionContract.ts` does for `SessionFactories` with `PlacedSessions.factories`; `ComputerResources` (`src/core/placed/computerResources.ts`) works the same way.
+4. **The differences.**
+   What differs between computers is a fact on the port, which the rule reads for every computer: the computer is out of reach, its report has an age, its contract is older and lacks a change, or nobody sits at it to answer a prompt or a browser, so the home draws the step.
+   The rule handles each fact the same way wherever the work runs and never asks whether it runs at the home.
+
+Pieces already built once for every computer: an account owner (`createOwnAccounts`, above, "Its own sign-ins"), the receive of a task's evidence, source and handed files, a card's recording and a working copy's seed, artifact and bundle, with its gap, overrun and short-write guards (`writePiece`, `src/core/files/pieces.ts`), one queue of turns per key (`KeyedTurns`, `src/core/keyedTurns.ts`), the git hosts a sign-in answers (`forgeGitHosts`), a secret request's one operation (`oneOperation`), whether a run reaches the real fseventsd (`reachesNoFseventsd`) and a crewmate turn's retry count (`CREWMATE_RETRIES`).
+
+A difference between "this computer" and "a computer that runs work" stands only for one of the seven listed reasons (`docs/principles.md`): owns, one record, link, older, nobody there, platform or captain.
+A plan or a change that keeps two paths names its reason, and a channel, a card, a view or a catalog key does not come in a second copy for another computer: it takes the computer as a parameter, as `ProviderChips` and `CustomApiForm` take a place.
+
+`node scripts/second-copies.ts`, which `pnpm check` and `pnpm check:changed` run, holds the second copies the code has today and every branch on where a task or account lives outside the adapter folders `src/core/placed`, `src/core/helper`, `src/core/devices` and `src/core/computers`, in `scripts/second-copies-ledger.ts`.
+A branch counts when a line compares anything with the home's id, `LOCAL_MACHINE_ID` or `RUNS_ON_THIS_MAC`, as in `machineOf(task.id) === LOCAL_MACHINE_ID`.
+It also counts when a line tests `deviceId`, `machineId` or `outOfReach` for being set, makes one a boolean with `Boolean(...)`, keeps or finds list items by one in a `filter`, `some`, `every` or `find` arrow, or compares one with `null` or `undefined`.
+`machine` counts the same way only in a file that names `LOCAL_MACHINE_ID`, where it is a computer's id.
+Each file's count is split into slices: a slice that merges names the plan part that removes it, and a slice that stands names its listed reason and why.
+The count in the code must equal the ledger's, and a new branch needs a slice that stands with a reason.
+What each part merges, summed over the whole ledger, never grows against the branch's base, so a split may carry a part's slice to the new file.
+Each pair of second copies names its sides by file and by the declaration that carries the copy, or by its exact text where no declaration of its own does, such as a guard inside a larger function.
+A side counts as gone once its file is gone or the file no longer declares the name, so a part that leaves only an import or a call of the one shared version may delete the entry.
+The check refuses a pair whose entry is gone while every side remains, an entry whose file or declaration is gone, a new pair that does not stand with a reason, and an exported name that is a place-named copy of another export (with a prefix `device`, `placed` or `remote`, or a suffix `There`, `Here`, `Elsewhere`, `Anywhere` or `Remote`) unless a pair or the ledger's list of names that only share a word holds it.
+A part that merges a pair or a branch deletes its entry in the same change.
 
 ## The checks
 
@@ -1707,6 +1797,16 @@ The home verifies filenames, ownership, bytes and content digests before recordi
 The reviewer receives verified copies through the existing source-file transport on the computer that owns its review.
 Both session backends use the same report and decision declarations.
 The contract version must support those declarations; the existing same-major work rule prevents an older helper from silently dropping them.
+
+### Kept working files
+
+While the home keeps a closed task's working files longer than a week (`docs/task-retention.md`, "Keeping working files longer"), its `inf:session:clean-temp` and `inf:session:clean-files` orders carry a `keep`, and this computer moves what they would delete into `kept-files/<task key>/` in its work folder instead, outside the task's folder (`KeptFilesStore`, `src/core/tasks/keptFilesStore.ts`, the same owner the home's own kept files use).
+The folder and each task's folder in it are owner-only, and each task's folder holds the note the home writes, `ABOUT THESE FILES.txt`, in the language this computer's app speaks.
+Before a move it deletes the hand-over files the `keep` names, the long tool answers in `temp/answers/`, and what the app derives in the task's folder, `jobs.json` included; the task folder's own parts never move.
+It keeps `index.json`, each kept task's close, bytes and when the home's clock first kept them, beside each task's `.kept.json`; both writers in its process read and write the index from disk in one step, holding nothing between calls.
+It deletes kept files only on the home's `inf:computer:kept-files` order, never on its own clock: each task's whose close is at or before the order's `closedBy`, and each one kept at or before its `keptBy`, the person's last Remove; a `keep` that names a later Remove than the files kept for that task first takes those away.
+A computer that does not list `kept-files-there` gets no `keep` and keeps nothing apart.
+A removal, or leaving a home that is gone, deletes `kept-files/` with the rest (above, "Removed"), since no home sends its order after that.
 
 ## Source on the executing computer
 

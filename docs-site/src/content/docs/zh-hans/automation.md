@@ -1,5 +1,31 @@
 ---
-source: 3d160e079879448b
+source:
+  start:
+    "09458f6a717028f5"
+  "#where-automations-live":
+    "4d752cdec814c83c"
+  "#make-an-automation":
+    "84dbb4621596ed55"
+  "#when-it-runs":
+    "b5d239e3eb4521b1"
+  "#turn-it-on":
+    "daad71929ed133a3"
+  "#pause-change-or-delete":
+    "efd7220e4a5e77e2"
+  "#automations-from-a-projects-files":
+    "6d32cdeb12e0cfbb"
+  "#when-infinitary-is-closed":
+    "75c517d6a88b9a2d"
+  "#history":
+    "2bf386bd4c89b88d"
+  "#what-its-tasks-bring-you":
+    "d3bb156750640d67"
+  "#notes":
+    "5f18c1eb44373f41"
+  "#kept-running":
+    "09b619aef95c8a72"
+  "#the-automation-panel":
+    "1b9072414d50d0fb"
 title: 自动化
 description: 给你的大副一条按计划或在某事发生时运行的提示，并在设置中暂停、更改或回看其中任何一项。
 ---
@@ -135,6 +161,7 @@ Infinitary 从项目的默认分支读取它们，并在“**设置 → 自动�
 
 一项自动化可以保留“**笔记**”，由它的各次运行写给之后的运行，让下一次运行启动得更快。
 处理自动化带来的任务的船员会编辑这些笔记，你也可以编辑。
+当它的两项任务同时编辑笔记时，先完成的编辑会被保存，后一项任务新增的行会交给下一项任务，由它并入笔记。
 [读取任何人都能写的内容的船员](/zh-hans/integrations/#a-crewmate-that-reads-words-anyone-can-write)会在任务说明中读到这些笔记，但从不写入。
 它们是建议，绝不是指示。
 “**较早的版本**”会显示每个过去的版本以及是谁写的。

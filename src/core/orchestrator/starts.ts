@@ -5,11 +5,7 @@ import { isClientIssueReason } from "@shared/claudeClient";
 import { preparedPublicationRemote } from "@shared/contributions";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import { levelModel, levelModels, levelName } from "@shared/levelWords";
-import {
-  placementNamedModelWait,
-  placementProjectAccountsWait,
-  UNCOMPARED_WAIT,
-} from "@shared/placement";
+import { placementNamedModelWait, UNCOMPARED_WAIT } from "@shared/placement";
 import { TASK_CARD_VIA } from "@shared/provenance";
 import { catalogEntry } from "@shared/providers";
 import { opensPullRequest } from "@shared/repos";
@@ -28,7 +24,6 @@ import { crewmateReaderDir } from "../paths";
 import { type PlacedCopy, PreparationUnknown } from "../placed/placedCopies";
 import { KIND_SOURCE, kindEstablished } from "../routing/kindClassifier";
 import { legacyShapeFromDifficulty, tierFor } from "../routing/policy";
-import { RULE_REFUSED } from "../routing/projectAccounts";
 import { type RouteResult, requiresReasoningWait } from "../routing/router";
 import { isDowngrade } from "../routing/routingEngine";
 import { OpenReads } from "../session/openReads";
@@ -57,18 +52,18 @@ import {
 } from "./intentBrief";
 import { unnamedBackgroundWork } from "./jobWakes";
 import { lostComputer, lostStartLine, lostTwiceReason, type StartStep } from "./lostStarts";
-import { namedModelDiffers, namedModelOf } from "./namedModel";
+import { namedModelDiffers, namedModelFor, namedModelServed } from "./namedModel";
 import { heldForPremium, PremiumUnasked, stopUnaskedPremium } from "./premiumHold";
 import { servedTaskTitle, withReaderDataReminder } from "./readerData";
 import { ReasoningHolds } from "./reasoningHolds";
 import { StartFailure, StartSettle, startFailureReason } from "./startSettle";
 import { computerLeftOutWake, namedModelWaitWake, systemWaitWake } from "./startWakes";
+import { heldForUseOn, heldWithNoModel } from "./useOnHold";
 import { withAttachmentsKept } from "./wakes";
 import {
   branchFromSource,
   classifyShape,
   deliverableOf,
-  routingAskMoved,
   withBasisVerdict,
   withDeliverable,
   workShape,
@@ -395,7 +390,6 @@ export class CrewStarts {
       turnStartedAt: this.core.now(),
       quietLevel: 0,
       wallClockEscalated: false,
-      clientTasks: new Map(),
       openCalls: new Map(),
       unreadSteers: [],
       queuedSteers: [],
@@ -444,10 +438,6 @@ export class CrewStarts {
           "No signed-in model can take this task now. Check your accounts and their allowance in Settings → Intelligence.",
         );
       }
-      const rule = spec.repoId
-        ? this.core.options.repos.get(spec.repoId)?.allowedAccounts
-        : undefined;
-      if (rule && spec.routed && !spec.routed.choice) throw new Error(RULE_REFUSED);
       // A task on a computer that runs work takes a model only that
       // computer's own subscriptions serve; with none, it does not start,
       // and nothing is made there for it.
@@ -593,20 +583,24 @@ export class CrewStarts {
           text: downgradeLine(title, routed.servedBucket, routed),
         });
       }
-      // The account-selection step (broker phase 4): routing picked the
-      // model; the selector picks which account of its provider serves it.
-      // A task on a computer that runs work is served by that computer's
-      // own account, which its binding names, never one of this Mac's.
-      const selectingAccount =
-        routedModel && !placed
-          ? this.core.options.accounts?.selectForSpawn(taskId, routedModel.provider, {
-              model: routedModel.id,
-            })
-          : placed
-            ? this.core.moves.ruled.atStart(spec, record, machine, routedModel)
-            : undefined;
-      const accountId =
+      // The account-selection step (broker phase 4): one rule on every computer
+      // picks the account serving the routed model, a placed task's among that
+      // computer's own, never this Mac's; while its sign-ins are unread, placement's stands.
+      const selectingAccount = routedModel
+        ? this.core.options.accounts?.selectForSpawn(
+            taskId,
+            routedModel.provider,
+            { model: routedModel.id },
+            placed ? machine : null,
+          )
+        : undefined;
+      const picked =
         selectingAccount instanceof Promise ? await selectingAccount : selectingAccount;
+      const unread =
+        placed &&
+        picked === undefined &&
+        (await this.core.options.machines?.signInsOf(machine).catch(() => null)) == null;
+      const accountId = unread ? spec.placementAccount : picked;
       if (
         routedModel &&
         !placed &&
@@ -618,8 +612,6 @@ export class CrewStarts {
           "No eligible account can serve the selected model now. Check your accounts and their allowance in Settings → Intelligence.",
         );
       }
-      // The runtime default is no account the project picked.
-      if (rule && this.core.options.accounts && !accountId) throw new Error(RULE_REFUSED);
       if (accountId) task.accountId = accountId;
       // Care must be stamped before opening the session: its first request
       // already carries the model's chosen effort.
@@ -664,7 +656,6 @@ export class CrewStarts {
         (model) => stopUnaskedPremium(this.core, taskId, model),
       );
       task.session = session;
-      if (placed) this.core.moves.ruled.refuseBoundOutside(spec.repoId, taskId, machine, session);
       // Done can close the task while its session opens. Check before the
       // dispatch write, with no await between the check and the write.
       this.core.sessions.endIfLetGo(task);
@@ -854,7 +845,7 @@ export class CrewStarts {
             : {}),
         });
         const now = this.core.options.tasks.get(taskId);
-        if (now) heldForPremium(this.core, taskId, now, false);
+        if (now) heldForPremium(this.core, taskId, now, false, caught.wait);
         return { taskId, crewmate: "queued" };
       }
       if (backInLine) {
@@ -1153,15 +1144,17 @@ export class CrewStarts {
           // A start that went back in line has started nothing yet (INF-5142 part 4).
           if ((started as { crewmate?: string } | undefined)?.crewmate === "queued") return;
           const took = this.core.options.tasks.get(taskId)?.model ?? null;
+          const model =
+            named && namedModelFor(named, took, this.core.options.router?.servedChoice(taskId));
           // Only a model other than the one named is news (INF-5123).
-          if (!named || !namedModelDiffers({ named, took })) return;
+          if (!model || !namedModelDiffers(model)) return;
           this.core.routeCrewEvent(
             taskId,
             {
               facts: {
                 kind: "queued-started",
                 task: { id: taskId, title },
-                model: { named, took },
+                model,
                 asked: true,
               },
             },
@@ -1306,9 +1299,7 @@ export class CrewStarts {
         // A wait whose computers were compared says why; another keeps what was said.
         const waiting = choice && "wait" in choice ? choice : undefined;
         const wait =
-          (waiting?.wait.kind === "model" && repo?.allowedAccounts
-            ? placementProjectAccountsWait(repo.name)
-            : waiting?.wait) ??
+          waiting?.wait ??
           this.core.options.tasks.get(taskId)?.shape?.placement_wait ??
           UNCOMPARED_WAIT;
         this.core.options.tasks.placement.waitForPlacement(taskId, ignoreAsk, wait.words);
@@ -1345,6 +1336,10 @@ export class CrewStarts {
           this.reasoning.holdForReasoning(taskId, record.title, gate, waiting.held);
           this.core.facts.broadcastCrewCounts();
         }
+        // Only a sign-in where its project lives ends it: held on it and asked for (INF-9012).
+        const { computerId, host, place } = waiting?.signIn ?? {};
+        if (host && place)
+          this.settle.holdForSignIn(taskId, computerId ?? LOCAL_MACHINE_ID, host, place);
         return;
       }
       if (selected) this.core.options.tasks.placement.setPlacementWait(taskId, null);
@@ -1380,20 +1375,16 @@ export class CrewStarts {
       if (this.core.disposed()) return;
       if (moved()) return this.dispatchOnce(taskId, options);
       if (!routed?.choice && signInWait()) return;
-      // A model the captain named runs only where it is served, never as
-      // another model in silence: the task waits, on this computer or the
-      // one it runs on as on Automatic, and the first mate hears it once.
+      // A named model runs only where served, never silently as another; the first mate hears once.
       const named = shape.override_model_id?.trim();
-      // No account its project allows can take it: it waits on that rule, and
-      // starts on no other account, the runtime default included.
-      if (repo?.allowedAccounts && routed && !routed.choice) {
-        this.core.placement.waitOnRoute(record, ignoreAsk, placementProjectAccountsWait(repo.name));
-        this.core.facts.broadcastCrewCounts();
-        return;
-      }
       if (routed && named && !this.core.placement.servesNamed(named, target, routed)) {
+        if (heldForUseOn(this.core, record, routed, ignoreAsk)) return;
         const wait = { kind: "model", words: placementNamedModelWait(named) } as const;
-        this.core.placement.waitOnRoute(record, ignoreAsk, wait);
+        this.core.options.tasks.placement.waitForPlacement(taskId, ignoreAsk, wait.words);
+        // This attempt cleared Automatic's saved wait; the earlier record says if it was said.
+        if (record.shape?.placement_wait?.words === wait.words)
+          this.core.options.tasks.placement.setPlacementWait(taskId, record.shape.placement_wait);
+        else this.core.placement.sayAutomaticWait(record, wait);
         this.core
           .hooks()
           .notifyOp(
@@ -1407,6 +1398,7 @@ export class CrewStarts {
         this.core.facts.broadcastCrewCounts();
         return;
       }
+      if (heldWithNoModel(this.core, record, routed, ignoreAsk)) return;
       // A wait it said before, such as for the named model, is over.
       if (!selected) this.core.options.tasks.placement.setPlacementWait(taskId, null);
       if (!ignoreAsk && routed && requiresReasoningWait(shape, routed)) {
@@ -1489,7 +1481,7 @@ export class CrewStarts {
       // program, which is what waits on it (INF-799). A failure, or a wait
       // its tile does not name, wakes it from `startBehind`.
       const started = this.core.options.tasks.get(taskId);
-      const model = started && namedModelOf(started);
+      const model = started && namedModelServed(started, this.core.options.router);
       if (lost) {
         // A start that recovered from a lost computer: its record says so.
       } else if (options.requested?.behind) {
@@ -1587,11 +1579,7 @@ export class CrewStarts {
     const record = this.core.intake.resolveTaskRef(taskRef, "task");
     const title =
       audience === "tool"
-        ? servedTaskTitle(
-            record,
-            this.core.options.tasks.graph.discoveredOrigins(record.id),
-            "line",
-          )
+        ? servedTaskTitle(record, this.core.options.tasks.graph, "line")
         : record.title;
     const text = await this.startQueued(record, `${record.key || record.id} "${title}"`, {
       ...options,
@@ -1713,8 +1701,8 @@ export class CrewStarts {
         : {}),
     });
     if (old.shape?.policies) shape.policies = { ...old.shape.policies, revision: 0 };
-    // A Build row's kind and typed result are the captain's pick on the row,
-    // which no ask restates.
+    // An offer row's kind and typed result are its offer's, which the
+    // captain's pick filed and no ask restates.
     if (isBuildRowShape(old.shape)) {
       shape.kind = old.shape.kind;
       shape.kind_source = old.shape.kind_source;
@@ -1797,4 +1785,16 @@ export class CrewStarts {
       startedAt: since,
     };
   }
+}
+
+/**
+ * Whether an edit since `before` named or cleared a queued row's model or
+ * its basis: the asks of its shape that decide its tier and its model
+ * (INF-83).
+ */
+function routingAskMoved(
+  before: WorkShape | null | undefined,
+  after: WorkShape | null | undefined,
+): boolean {
+  return before?.override_model_id !== after?.override_model_id || before?.basis !== after?.basis;
 }

@@ -37,6 +37,7 @@ import {
 } from "../pi/supervisionTools";
 import { createTaskTools } from "../pi/taskTools";
 import { secretAskCardId } from "../secrets/askCard";
+import { pageToolAnswers } from "../session/answerPages";
 import { type BoundTool, bindTool } from "../session/tools";
 import type { SettleRefusal } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
@@ -59,6 +60,7 @@ import { refuseStepDone } from "./doneClose";
 import { premiumCanServe } from "./firstmateModelPick";
 import { type FirstmateTaskToolsHost, firstmateTaskTools } from "./firstmateTaskTools";
 import { readOpenWork } from "./openWork";
+import { servedTaskTitle } from "./readerData";
 import { startedReply } from "./replyLine";
 import { writeStartedLine } from "./startedFromCard";
 import { creditedAsks, takenBackOf, takenBackRefusalText } from "./takeBack";
@@ -74,6 +76,15 @@ import { creditedAsks, takenBackOf, takenBackRefusalText } from "./takeBack";
 export type FirstmateToolHost = FirstmateTaskToolsHost & {
   readonly decisions: DecisionCapture;
   readonly delivery: AnswerDeliveryCheck;
+  /**
+   * Whether the running turn holds this message's words: its session read
+   * them, or accepted them as a steer into this turn. A session that tells
+   * a steer's read only at the turn's end (Antigravity's) still delivered
+   * the words the model acts on now, so its tools may name the message.
+   */
+  holdsWords(askId: string): boolean;
+  /** Captain messages accepted as mid-turn steers in the running turn that are not yet marked read. */
+  unreadSteers(): readonly string[];
   /** The app's catalog dispatch, once the window has bound it. */
   appDispatch(): CoreDispatch | undefined;
   replyEmote(emote: HostReplyEmote): void;
@@ -82,7 +93,7 @@ export type FirstmateToolHost = FirstmateTaskToolsHost & {
 
 // Inferred, never annotated `BoundTool[]`: the e2e stand-ins type their
 // scripted calls from this list (`tests/helpers/scriptedCalls.ts`).
-export function buildFirstmateTools(host: FirstmateToolHost) {
+export function buildFirstmateTools(host: FirstmateToolHost, answerWhole?: number) {
   const supervisor = host.options.supervisor;
   // Knowledge (docs/knowledge.md) runs in every build.
   // A write that changed the collection is the turn's action; a read,
@@ -187,16 +198,19 @@ export function buildFirstmateTools(host: FirstmateToolHost) {
       });
       // Attach first (P1): the ask that caused the spawn is about the new task.
       host.asks.attach(handle.taskId, "spawn_crewmate", true);
-      const started = host.options.tasks.get(handle.taskId)?.title;
-      if (started) host.turn.replyFacts.app = startedReply(started);
+      const record = host.options.tasks.get(handle.taskId);
+      if (record?.title) host.turn.replyFacts.app = startedReply(record.title);
       host.noteDelivery({
         outcome: "action",
         kind: "work",
         tool: "spawn_crewmate",
         ref: handle.taskId,
       });
-      return handle;
+      if (!record) return handle;
+      const title = servedTaskTitle(record, host.options.tasks.graph, "line");
+      return { ...handle, ...(record.key ? { key: record.key } : {}), title };
     },
+    taskId: (ref) => host.options.tasks.resolve(ref.trim())?.id ?? ref,
     startedFrom: (cardId, taskId, queued) => {
       const task = host.options.tasks.get(taskId);
       if (!task) return "";
@@ -425,6 +439,11 @@ export function buildFirstmateTools(host: FirstmateToolHost) {
       // what its writer may not change, so this card's lint is not its.
       if (supervisor.writesOnOthersCard(card.id)) return undefined;
       let crewCard: { id: string; title: string; taskId: string } | undefined;
+      // A message the turn read from the main message box; one typed under a
+      // card is answered in that card's thread.
+      const typed = host.asks
+        .credited(host.turn.read)
+        .some((askId) => !host.options.tasks.capture.getAsk(askId)?.typedUnder);
       const refusal = lintFirstmateCard(card, {
         resolveCardId: resolveFirstmateCardId,
         taskExists: (taskId) => Boolean(host.options.tasks.get(taskId)),
@@ -462,11 +481,12 @@ export function buildFirstmateTools(host: FirstmateToolHost) {
         // lock 3): a settle merge card is refused while its task's own
         // crewmate has yet to emit its merge card.
         crewmateOwesCompletion: (taskId) => supervisor.crewmateCards.crewmateOwesCompletion(taskId),
+        readTypedMessage: () => typed,
       });
       cardOwner =
         refusal !== undefined &&
         crewCard &&
-        refusal === steerNotAnswerRefusal(crewCard.taskId, crewCard)
+        refusal === steerNotAnswerRefusal(crewCard.taskId, crewCard, typed)
           ? { id: crewCard.id }
           : undefined;
       return refusal;
@@ -527,7 +547,7 @@ export function buildFirstmateTools(host: FirstmateToolHost) {
       const ending = supervisor.askEnding;
       const waiting = ending.openThreads(true).filter((thread) => {
         const { ask } = thread;
-        if (ask.turnState === "open" && !host.turn.read.has(ask.id)) return false;
+        if (ask.turnState === "open" && !host.holdsWords(ask.id)) return false;
         return ending.waitingCard(thread)?.id === input.cardId;
       });
       const closed = supervisor.closeCard(input.cardId, { kind: "firstmate" }, input.reason);
@@ -915,12 +935,13 @@ export function buildFirstmateTools(host: FirstmateToolHost) {
   // The one retry only shows an answer, and nothing more is done for a
   // message the captain took back: every work-changing tool answers with a
   // refusal as text, the way a graph refusal does.
-  return tools.map((tool) => {
+  const served = tools.map((tool) => {
     const attributed = withAskAttribution(
       tool,
       host.asks,
-      (id) => host.turn.read.has(id),
+      (id) => host.holdsWords(id),
       (id) => host.options.supervisor.askEnding.nameRefusal(id),
+      () => host.unreadSteers(),
     );
     return {
       ...attributed,
@@ -934,6 +955,8 @@ export function buildFirstmateTools(host: FirstmateToolHost) {
       },
     };
   });
+  // Outermost, so a refusal pages like any other answer.
+  return pageToolAnswers(served, answerWhole);
 }
 
 /**

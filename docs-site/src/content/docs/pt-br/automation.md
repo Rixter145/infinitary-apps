@@ -1,5 +1,31 @@
 ---
-source: 3d160e079879448b
+source:
+  start:
+    "09458f6a717028f5"
+  "#where-automations-live":
+    "4d752cdec814c83c"
+  "#make-an-automation":
+    "84dbb4621596ed55"
+  "#when-it-runs":
+    "b5d239e3eb4521b1"
+  "#turn-it-on":
+    "daad71929ed133a3"
+  "#pause-change-or-delete":
+    "efd7220e4a5e77e2"
+  "#automations-from-a-projects-files":
+    "6d32cdeb12e0cfbb"
+  "#when-infinitary-is-closed":
+    "75c517d6a88b9a2d"
+  "#history":
+    "2bf386bd4c89b88d"
+  "#what-its-tasks-bring-you":
+    "d3bb156750640d67"
+  "#notes":
+    "5f18c1eb44373f41"
+  "#kept-running":
+    "09b619aef95c8a72"
+  "#the-automation-panel":
+    "1b9072414d50d0fb"
 title: Automação
 description: Dê ao seu imediato um pedido que roda em um horário marcado ou quando algo acontece, e pause, mude ou releia qualquer um deles em Ajustes.
 ---
@@ -135,6 +161,7 @@ Se você mesmo iniciar uma dessas tarefas, o resultado volta para você.
 
 Uma automação pode guardar **Notas** que as execuções escrevem para as próximas, para que a execução seguinte comece mais rápido.
 Um tripulante numa tarefa que uma automação gerou as edita, e você também pode editá-las.
+Quando duas das tarefas dela editam as notas ao mesmo tempo, a primeira edição é salva, e as linhas que a segunda acrescentou vão para a próxima tarefa, que as incorpora.
 Um [tripulante que lê textos que qualquer pessoa pode escrever](/pt-br/integrations/#a-crewmate-that-reads-words-anyone-can-write) as lê no seu pedido, mas nunca as escreve.
 Elas são conselhos, nunca instruções.
 **Versões anteriores** mostra cada versão passada e quem a escreveu.

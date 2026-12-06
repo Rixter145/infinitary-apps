@@ -4,7 +4,9 @@ import { type CostLimit, costLimitSchema, DEFAULT_COST_LIMIT } from "@shared/cos
 import { type CrewCapSetting, crewCapSettingSchema, DEFAULT_CREW_CAP } from "@shared/crewCap";
 import {
   DEFAULT_DECISIONS,
+  type DecisionRefusals,
   type DecisionsSettings,
+  decisionRefusalsSchema,
   decisionsSettingsSchema,
 } from "@shared/decisions";
 import { type DecisionUseSwitches, decisionUseSwitchesSchema } from "@shared/decisionUses";
@@ -16,6 +18,13 @@ import {
 } from "@shared/dictation";
 import { EMPTY_FIRST_RUN, type FirstRunRecord, firstRunRecordSchema } from "@shared/firstRun";
 import { fontChoicesSchema } from "@shared/fonts";
+import {
+  DEFAULT_KEPT_FILES_LENGTH,
+  type KeptFilesLength,
+  type KeptFilesThere,
+  keptFilesLengthSchema,
+  keptFilesThereSchema,
+} from "@shared/keptFiles";
 import { readSavedKeymap, type SavedKeymap, type SavedKeymapRead } from "@shared/keymap";
 import {
   DEFAULT_LOCAL_ORCHESTRATOR_SETTING,
@@ -65,10 +74,10 @@ import {
   releaseTrackingSchema,
   UNKNOWN_RELEASE_TRACKING,
 } from "@shared/releaseTracking";
-import { type ProjectAccount, projectAccountSchema } from "@shared/repos";
 import { DEFAULT_SHARING, type Sharing, sharingSchema } from "@shared/sharing";
 import { DEFAULT_SUMMARY_POINT, type SummaryPoint, summaryPointSchema } from "@shared/summaryPoint";
 import { tagCheckReachSchema } from "@shared/tagCheck";
+import { usageWrappedSavedSchema } from "@shared/wrappedPicture";
 import { z } from "zod";
 import { runbookStateSchema } from "../../shared/runbooks";
 import { type SeatDigestEntry, seatDigestEntrySchema } from "../orchestrator/seatDigest";
@@ -78,7 +87,21 @@ const personalSeenSchema = z.object({ version: z.string(), since: z.number() });
 
 const dockSchema = z.object({ showInDock: z.boolean() });
 
-const projectAccountsSchema = z.array(projectAccountSchema).min(1);
+const retiredProjectPickSchema = z.array(z.object({ id: z.string().min(1) })).min(1);
+
+const carriedPicksSchema = z.object({
+  projects: z.array(z.object({ id: z.string(), repos: z.array(z.string()) })),
+  picks: z.record(z.string(), z.array(z.string())),
+  computers: z.record(z.string(), z.record(z.string(), z.array(z.string()))),
+});
+
+/**
+ * The retired project picks as they stood when carried over, for accounts on
+ * other computers: each project with its repositories, `picks` by repository
+ * id, and per computer the Use on each of its accounts still waits to have
+ * saved there.
+ */
+export type CarriedPicks = z.infer<typeof carriedPicksSchema>;
 
 const projectsFolderSchema = z.object({ path: z.string().min(1) });
 
@@ -145,6 +168,9 @@ const panelCardWidthsRowSchema = z.strictObject({ widths: panelCardWidthsSchema 
 
 /** The `language` row: the language the captain chose (docs/i18n.md, "The language choice"). */
 const languageRowSchema = z.strictObject({ language: languageChoiceSchema });
+
+/** The `usage-wrapped` row: the Wrapped view's last options (docs/usage.md, "Wrapped"). */
+const usageWrappedRowSchema = z.strictObject({ choices: usageWrappedSavedSchema });
 
 /** The `fonts` row: the fonts the captain chose (docs/fonts.md). */
 const fontsRowSchema = z.strictObject({ fonts: fontChoicesSchema });
@@ -380,6 +406,21 @@ export class SettingsStore {
     this.decisionsChanged();
   }
 
+  /**
+   * The provider decision models whose test question was refused on this
+   * home (`src/shared/decisions.ts`), a row of its own for the same reason as
+   * the use switches. Absent or unreadable: none.
+   */
+  getDecisionRefusals(): DecisionRefusals {
+    const parsed = decisionRefusalsSchema.safeParse(this.get("decision-refusals"));
+    return parsed.success ? parsed.data : {};
+  }
+
+  setDecisionRefusals(refusals: DecisionRefusals): void {
+    this.set("decision-refusals", refusals);
+    this.decisionsChanged();
+  }
+
   private decisionsChanged(): void {
     for (const listener of this.decisionListeners) {
       try {
@@ -432,6 +473,7 @@ export class SettingsStore {
     const panelWidths = panelCardWidthsRowSchema.safeParse(this.get("panel-card-widths"));
     const language = languageRowSchema.safeParse(this.get("language"));
     const fonts = fontsRowSchema.safeParse(this.get("fonts"));
+    const wrapped = usageWrappedRowSchema.safeParse(this.get("usage-wrapped"));
     const ambient = ambientMusicRowSchema.safeParse(this.get("ambient-music"));
     const style = ambientStyleRowSchema.safeParse(this.get("ambient-style"));
     const own = ambientOwnRowSchema.safeParse(this.get("ambient-own-styles"));
@@ -461,10 +503,12 @@ export class SettingsStore {
       ...(ambient.data?.on && this.get("ambient-paused") === true ? { ambientPaused: true } : {}),
       ...(this.get("ambient-away-plays") === true ? { ambientPlaysWhenAway: true } : {}),
       ...(this.get("crew-grouping") === "project" ? { crewGrouping: "project" as const } : {}),
+      ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
       ...(ambient.success
         ? { ambientMusic: ambient.data.on, ambientVolume: ambient.data.volume }
         : {}),
       ...(style.success ? { ambientStyle: style.data.style } : {}),
+      ...(wrapped.success ? { usageWrapped: wrapped.data.choices } : {}),
       ...(own.success && own.data.styles.length > 0 ? { ambientOwnStyles: own.data.styles } : {}),
       ...(ownThemes.success && ownThemes.data.themes.length > 0
         ? { ownColorThemes: ownThemes.data.themes }
@@ -489,7 +533,8 @@ export class SettingsStore {
    * (`ambient-music`), and a look without them keeps the saved ones; its
    * style goes to `ambient-style` the same way. Keep playing while away is
    * `ambient-away-plays`, kept only while on, and grouping the crew by
-   * project is `crew-grouping`, kept only while chosen. A look saved paused, by this
+   * project is `crew-grouping`, kept only while chosen, as the list view is
+   * `card-view`. A look saved paused, by this
    * build's read of the old `ambient-paused` row or by an older view, is
    * saved off and the row removed (`foldAmbientPause`). The person's own styles go to
    * `ambient-own-styles`; a look without them keeps the saved ones, and an
@@ -501,6 +546,8 @@ export class SettingsStore {
    * one, turned off if the look changes Default card size. Panel cards' own
    * widths go to `panel-card-widths`; a look without them keeps the saved
    * ones, and an empty record removes the row.
+   * The Wrapped view's options go to `usage-wrapped`, and a look without them,
+   * such as an older view's, keeps the saved ones.
    */
   setAppearance(appearance: Appearance): void {
     const {
@@ -530,6 +577,8 @@ export class SettingsStore {
       crewGrouping,
       customCardWidth,
       panelCardWidths,
+      cardView,
+      usageWrapped,
       ...look
     } = foldAmbientPause({
       ...was,
@@ -541,6 +590,7 @@ export class SettingsStore {
         volume: ambientVolume ?? DEFAULT_AMBIENT_VOLUME,
       });
     if (ambientStyle !== undefined) this.set("ambient-style", { style: ambientStyle });
+    if (usageWrapped !== undefined) this.set("usage-wrapped", { choices: usageWrapped });
     if (ambientOwnStyles !== undefined) {
       if (ambientOwnStyles.length === 0) this.remove("ambient-own-styles");
       else this.set("ambient-own-styles", { styles: ambientOwnStyles });
@@ -558,6 +608,8 @@ export class SettingsStore {
     else this.remove("ambient-away-plays");
     if (crewGrouping === "project") this.set("crew-grouping", "project");
     else this.remove("crew-grouping");
+    if (cardView === "list") this.set("card-view", "list");
+    else this.remove("card-view");
     if (colorTheme === undefined) this.remove("color-theme");
     else this.set("color-theme", { theme: colorTheme, base: look.theme });
     if (language === undefined) this.remove("language");
@@ -769,6 +821,51 @@ export class SettingsStore {
   }
 
   /**
+   * How long a closed task's working files stay after its close (Settings →
+   * General; docs/task-retention.md, "Keeping working files longer"): a
+   * week until the person picks a longer time. A value this build does not
+   * offer reads as a week, the rule it had before.
+   */
+  getKeptFilesLength(): KeptFilesLength {
+    const parsed = keptFilesLengthSchema.safeParse(this.get("kept-files-length"));
+    return parsed.success ? parsed.data : DEFAULT_KEPT_FILES_LENGTH;
+  }
+
+  setKeptFilesLength(length: KeptFilesLength): void {
+    this.set("kept-files-length", keptFilesLengthSchema.parse(length));
+  }
+
+  /**
+   * When the person last removed every kept working file, by Remove or a
+   * purge, on this computer's clock: a computer that runs work deletes what
+   * it kept before then (`kept-files-there.md`); undefined before the first.
+   */
+  getKeptFilesRemovedAt(): number | undefined {
+    const parsed = z.number().safeParse(this.get("kept-files-removed-at"));
+    return parsed.success ? parsed.data : undefined;
+  }
+
+  setKeptFilesRemovedAt(at: number): void {
+    this.set("kept-files-removed-at", at);
+  }
+
+  /**
+   * Each computer's last answer about the working files it keeps, by device
+   * id, so the row and a shorter choice's count still name them after a
+   * restart before that computer answers again (`kept-files-there.md`).
+   */
+  getKeptFilesThere(): Record<string, KeptFilesThere[]> {
+    const parsed = z
+      .record(z.string(), z.array(keptFilesThereSchema))
+      .safeParse(this.get("kept-files-there"));
+    return parsed.success ? parsed.data : {};
+  }
+
+  setKeptFilesThere(held: Record<string, readonly KeptFilesThere[]>): void {
+    this.set("kept-files-there", held);
+  }
+
+  /**
    * The home's personal set as it last read it: its fingerprint and since
    * when it has had it (docs/personal-resources.md, "One set, kept on each
    * computer"); undefined before the first read.
@@ -796,17 +893,23 @@ export class SettingsStore {
     this.set("task-cost-limit", costLimitSchema.parse(limit));
   }
 
-  /** A project's account rule (docs/fleet.md, "A project's own accounts"). */
-  getProjectAccounts(repoId: string): ProjectAccount[] | undefined {
-    const parsed = projectAccountsSchema.safeParse(this.get(`project-accounts:${repoId}`));
+  /** The account ids a project was limited to before Use on (`carryProjectPicks`). */
+  getRetiredProjectPick(repoId: string): string[] | undefined {
+    const parsed = retiredProjectPickSchema.safeParse(this.get(`project-accounts:${repoId}`));
+    return parsed.success ? parsed.data.map((account) => account.id) : undefined;
+  }
+
+  dropRetiredProjectPick(repoId: string): void {
+    this.remove(`project-accounts:${repoId}`);
+  }
+
+  getCarriedPicks(): CarriedPicks | undefined {
+    const parsed = carriedPicksSchema.safeParse(this.get("carried-project-picks"));
     return parsed.success ? parsed.data : undefined;
   }
 
-  /** An empty list ends the rule. */
-  setProjectAccounts(repoId: string, accounts: readonly ProjectAccount[]): void {
-    if (accounts.length)
-      this.set(`project-accounts:${repoId}`, projectAccountsSchema.parse(accounts));
-    else this.remove(`project-accounts:${repoId}`);
+  setCarriedPicks(carried: CarriedPicks): void {
+    this.set("carried-project-picks", carriedPicksSchema.parse(carried));
   }
 
   /**

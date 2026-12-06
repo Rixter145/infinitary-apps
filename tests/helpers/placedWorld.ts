@@ -27,6 +27,7 @@ import { WorkingCopies } from "../../src/core/helper/workingCopies";
 import { JobManager } from "../../src/core/jobs/jobManager";
 import type { AccountVault } from "../../src/core/pi/accountVault";
 import { CREWMATE_TOOLS } from "../../src/core/pi/crewmateTaskTools";
+import { catalogRefreshesSettled } from "../../src/core/pi/modelRuntime";
 import { createPiSessionFactory } from "../../src/core/pi/sessionFactory";
 import type { ModelRuntime } from "../../src/core/pi/types";
 import type { CrewmateTool } from "../../src/core/session/tools";
@@ -99,6 +100,10 @@ export function placedWorldHooks(file: { now: () => number; reset: () => void })
   afterAll(stopPlacedModel);
   afterEach(async () => {
     for (const stop of stops.splice(0).reverse()) await stop();
+    // A computer's catalog refresh reads Pi's sign-in file in its work folder
+    // as it lands, and Pi writes that file back, folder and all, when it is
+    // missing: the folder is removed at the file's end, after this.
+    await catalogRefreshesSettled();
     file.reset();
     vi.unstubAllEnvs();
   });
@@ -334,6 +339,10 @@ export function signedInTo(
     // What its accounts' allowance reads there; absent, nothing is read yet.
     allowance,
     readAllowance: async () => allowance(),
+    // Keep going is saved in a vault this stand-in does not keep.
+    setKeepGoingOnCredits: () => {},
+    // Its conversations record cut-offs through their own stand-in below.
+    noteCutOff: () => {},
     close: () => {},
   } satisfies ComputerAccounts;
   const forges = {
@@ -493,8 +502,6 @@ export async function world(
   let run: HelperRun | undefined;
   /** The computer refuses to open a conversation, as one with no sign-in for its provider does. */
   let refusing = false;
-  /** The account of its own the computer binds whatever the home names. */
-  let boundInstead: string | undefined;
   let workOrderRefusal: Error | undefined;
   /** The contract the running computer's hello names. */
   let protocolVersion = options.protocolVersion;
@@ -568,7 +575,7 @@ export async function world(
         let host: SessionHost | undefined;
         const jobs = options.jobs
           ? new JobManager({
-              rows: tasks.jobRows,
+              rows: tasks.jobRowStore,
               onChange: () => host?.jobsChanged(),
               onExit: (exit) => host?.jobExit(exit),
               belowUi: false,
@@ -627,11 +634,9 @@ export async function world(
           bind: async (binding) => {
             bound.push(binding);
             if (refusing) throw new Error(`This computer has no sign-in for ${PROVIDER} here.`);
+            if (binding.backend === "claude" && options.claude) return options.claude.binding;
             // Signed in there, it binds the account of its own the home named.
-            const named = boundInstead ?? binding.accountId;
-            const own = options.signedInTo?.find((account) => account.id === named);
-            if (binding.backend === "claude" && options.claude)
-              return { ...options.claude.binding, ...(own ? { accountId: own.id } : {}) };
+            const own = options.signedInTo?.find((account) => account.id === binding.accountId);
             return {
               backend: "pi",
               runtime: options.runtime ?? runtime,
@@ -784,13 +789,6 @@ export async function world(
     /** Every binding the home asked the computer to resolve, oldest first. */
     bound,
     ordered,
-    /**
-     * The computer binds this account of its own whatever the home names, as
-     * it does when the named one stopped serving there (`bindHere`).
-     */
-    bindsInstead: (accountId: string) => {
-      boundInstead = accountId;
-    },
     refuseOpens: (on: boolean) => {
       refusing = on;
     },

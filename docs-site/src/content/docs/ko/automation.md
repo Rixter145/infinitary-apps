@@ -1,5 +1,31 @@
 ---
-source: 3d160e079879448b
+source:
+  start:
+    "09458f6a717028f5"
+  "#where-automations-live":
+    "4d752cdec814c83c"
+  "#make-an-automation":
+    "84dbb4621596ed55"
+  "#when-it-runs":
+    "b5d239e3eb4521b1"
+  "#turn-it-on":
+    "daad71929ed133a3"
+  "#pause-change-or-delete":
+    "efd7220e4a5e77e2"
+  "#automations-from-a-projects-files":
+    "6d32cdeb12e0cfbb"
+  "#when-infinitary-is-closed":
+    "75c517d6a88b9a2d"
+  "#history":
+    "2bf386bd4c89b88d"
+  "#what-its-tasks-bring-you":
+    "d3bb156750640d67"
+  "#notes":
+    "5f18c1eb44373f41"
+  "#kept-running":
+    "09b619aef95c8a72"
+  "#the-automation-panel":
+    "1b9072414d50d0fb"
 title: 자동화
 description: 정해진 일정에, 또는 무언가 일어날 때 실행되는 메시지를 일등항해사에게 주고, 설정에서 일시 정지하거나 바꾸거나 다시 읽어 보세요.
 ---
@@ -135,6 +161,7 @@ Infinitary는 이 파일들을 프로젝트의 기본 브랜치에서 읽어 **�
 
 자동화는 실행이 다음 실행을 위해 쓰는 **메모**를 보관할 수 있어서, 다음 실행이 더 빨리 시작해요.
 자동화로 생긴 작업의 선원이 메모를 고치고, 선장님도 고칠 수 있어요.
+같은 자동화의 두 작업이 동시에 메모를 고치면 먼저 고친 내용이 저장되고, 나중 작업이 더한 줄은 다음 작업에 넘어가 메모에 합쳐져요.
 [누구나 쓸 수 있는 글을 읽는 선원](/ko/integrations/#a-crewmate-that-reads-words-anyone-can-write)은 지시 안에서 메모를 읽지만, 쓰지는 않아요.
 메모는 조언일 뿐, 지시가 아니에요.
 **이전 버전**은 지난 버전마다 누가 썼는지 보여 줘요.

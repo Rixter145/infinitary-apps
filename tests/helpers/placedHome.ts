@@ -48,7 +48,6 @@ import type { QuotaService } from "../../src/core/quota/quotaService";
 import { computerBoardModels } from "../../src/core/routing/computerPool";
 import { type AccountModels, ModelSlots } from "../../src/core/routing/modelSlots";
 import { PlacedWorkScores } from "../../src/core/routing/placedWork";
-import { projectAccounts } from "../../src/core/routing/projectAccounts";
 import { Router } from "../../src/core/routing/router";
 import type { PiModelRef } from "../../src/core/routing/routingEngine";
 import type { Runbooks } from "../../src/core/runbooks/runbooks";
@@ -79,6 +78,7 @@ import {
   parseInvokeRequest,
 } from "../../src/shared/ipc";
 import { type CatalogModelView, servedProviderOf } from "../../src/shared/quota";
+import { computerSelectors } from "./accountSelectors";
 import { STAND_IN_CLIENT_ID, STAND_IN_CLIENT_SECRET } from "./googleStandIn";
 import { integrationKeys } from "./integrationKeys";
 
@@ -256,14 +256,7 @@ export function startPlacedHome(options: {
   const paths = appPathsFor(options.userData);
   // The task service reads each task's policies through the same projects
   // the crew does, as the app wires them.
-  const settings = new SettingsStore(db);
-  // A project's account rule can name an account of this Mac or of a computer, as the app saves it.
-  const repos = new RepoRegistry(db, paths.fleetDir, {
-    settings,
-    accountLabel: (id) =>
-      homeAccounts(options.routing?.available ?? []).find((account) => account.accountId === id)
-        ?.accountLabel ?? signIns.accountLabel(id),
-  });
+  const repos = new RepoRegistry(db, paths.fleetDir);
   const tasks = new TaskService({ db, repos, now });
   const cardStore = new CardStore(db);
   const inbox = new InboxStore(db, { now });
@@ -289,6 +282,7 @@ export function startPlacedHome(options: {
   });
   const decisions = new DecisionStore(db);
   const routing = options.routing;
+  const settings = new SettingsStore(db);
   if (options.personal) settings.setPersonalResourcesEnabled(true);
   const homePersonalSet = options.personal
     ? homePersonalSetOver(settings, {
@@ -324,12 +318,6 @@ export function startPlacedHome(options: {
         decisions,
         availableModels: () => routing.available,
         slots,
-        allowedAccounts: (repoId) =>
-          projectAccounts({
-            repoOfTask: (taskId) => tasks.get(taskId)?.repoId,
-            saved: (id) => repos.get(id)?.allowedAccounts,
-            repoIds: () => repos.list().map((repo) => repo.id),
-          }).of(repoId),
         // Each model is ranked on the account bound to serve it, as `createServices` routes.
         placedWork: new PlacedWorkScores(db, settings),
       })
@@ -338,7 +326,12 @@ export function startPlacedHome(options: {
   const workspace = options.here
     ? new WorkspaceService(paths, { pool: false })
     : homeWorkspace(paths);
+  const accountSelectors = computerSelectors((deviceId) => signIns.lastSaid(deviceId), {
+    now,
+    decisions,
+  });
   const placed = new PlacedSessions({
+    selectors: () => accountSelectors,
     tasks,
     paths,
     devices,

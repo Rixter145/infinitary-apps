@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import type { ResolvedSettings, ResolveSettingsOptions } from "@anthropic-ai/claude-agent-sdk";
 import type { ClaudeAccessSource } from "@shared/claudeAccess";
 import { loginPathCapture } from "../hostEnv";
@@ -73,39 +72,6 @@ export type ResolveClaudeSettings = (options: ResolveSettingsOptions) => Promise
  */
 export const resolveSettings: ResolveClaudeSettings = async (options) =>
   (await import("@anthropic-ai/claude-agent-sdk")).resolveSettings(options);
-
-/**
- * The settings reader for an account that carries its own config folder. The
- * client library reads the person's user tier from the process's own
- * folder and takes no folder option, so that tier is read from the
- * account's `settings.json` here and every other tier stays the library's.
- */
-export function resolveSettingsIn(
-  folder: string,
-  resolve: ResolveClaudeSettings = resolveSettings,
-): ResolveClaudeSettings {
-  return async (options) => {
-    const wantsUser = options.settingSources?.includes("user") ?? false;
-    const base = await resolve({
-      ...options,
-      settingSources: (options.settingSources ?? []).filter((s) => s !== "user"),
-    });
-    if (!wantsUser) return base;
-    const path = join(folder, "settings.json");
-    let settings: Record<string, unknown> = {};
-    try {
-      const parsed: unknown = JSON.parse(await readFile(path, "utf8"));
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed))
-        settings = parsed as Record<string, unknown>;
-    } catch {
-      // No user settings file in this folder: the tier is empty.
-    }
-    return {
-      ...base,
-      sources: [...base.sources, { source: "user", settings, path }],
-    };
-  };
-}
 
 /** The development fixture stands in only for the server-managed policy payload. */
 export function resolvePlacedClaudePolicyFixture(path: string): ResolveClaudeSettings {

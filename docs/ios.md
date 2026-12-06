@@ -148,6 +148,7 @@ The panels' pages hear the replayed pushes at that same point, all of them in or
 Once a connection's catch-up shows, its replay read or its first reads answered, the phone tells a computer whose welcome lists `catch-up-shown` how long that took from its hello, which the computer keeps in its catch-up log line only (`docs/connection.md`, "The catch-up log").
 `PhoneCatchUpTests` reconnects to the test home after six board updates, a card and a reaction (`away-traffic`) and checks the board and cards change once, the board matches a fresh read, the panels hear every board update in order and the newest card list in one call, the reaction stays silent and a live one (`emote`) plays.
 Each frame from the computer is parsed, and its board, delta, card, feed and presence payloads decoded, off the main thread (`PhoneFrame.decode`, INF-2566); the session then reads the decoded frames on the main actor in the order they arrived.
+While a page of the computer's panels hears its pushes, a push it hears, the board among them, is also read into the form the panels take there, so the panels' copy of a large board is not read again on the main thread at every task write (INF-8811).
 A read waits on the connection from the greeting until the connection ends, also while earlier frames are still being read, because URLSession keeps the computer's close code only for a read already waiting when the close arrives: a send after the close with no read waiting fails the connection without its code (INF-6476).
 A payload that cannot decode fails only where the session reads it, as decoding in place did.
 Only a delta whose base is not the board held requests a coalesced full board, the published resynchronization path.
@@ -196,6 +197,14 @@ The phone then follows the home to the computer that took over by its higher num
 A removal close, or the removal frame before it (`removal-notice`, `docs/connection.md` "Closing"), or repeated authenticated refusal clears cards and feed and forgets that computer; with no other computer kept it offers joining with a new link on a screen shaped like the first one, with one prominent Join again.
 A failed address with no HTTP response does not erase an earlier authenticated refusal; a welcome or a different HTTP response does.
 Neither reconnection nor discovery queues or retries a mutation.
+
+### Smooth while the crew works
+
+While the crew works, the computer pushes the task board at each task write, and nothing Home shows draws again for a push that changes nothing it shows (INF-8811, the captain's "i want the app to feel buttery smooth all the time").
+The session keeps what Home reads of the board as values of its own (`PhoneHomeReadings`): the Filter's pills, the project focus that holds, the cards the focus holds back and, for each card on the phone about a task, that task's key and what its crewmate is doing (`PhoneCardTask`).
+It works them out again when the board, the cards or the saved focus change, and Observation tells a view only when a value it reads differs, so a push that changes none of them leaves Home, its card row and the shown card's head as they were.
+Activity's lines read the feed and the board in a view of their own, so a push draws those lines again and not the screen around them.
+`PhoneHomeStillTests` adds tasks to the test home's board under a crewmate's card about a task and checks that none of Home's readings changes, then that the note's Done, which answers the task and takes its card off Home, changes them.
 
 ## Cards on the phone
 
@@ -284,7 +293,7 @@ The words a phone card shows come from the Mac's owners through `PhoneCardWords.
 The footer choices are the Mac's row (`PhoneChoiceStyle` in `PhoneChoiceRow`): rounded rectangles with 16-point words, drawn about 37 points tall inside a 44-point touch area, each keeping its own width at the trailing edge and wrapping onto another line when they do not fit.
 As on the Mac (`footerGroups`), the default is drawn last, filled with the accent; a danger choice has a red outline and the rest a hairline outline.
 The answers line (`answersLine.ts`) sits in mono at the start of the first line, and a hairline sits above the row while the body runs on beneath it.
-On a decision whose body is not a preview the answers line is the Mac's stepper through its questions (`docs/keyboard.md`, "Moving between a card's questions"): a tap on it goes to the next question with no answer, and from two questions on a chevron before it goes to the previous question and one after it to the next, each going round past either end.
+When the frame reports reachable questions, the answers line is the Mac's stepper through them, including on a playable preview (`docs/keyboard.md`, "Moving between a card's questions"): a tap on it goes to the next question with no answer, and from two questions on a chevron before it goes to the previous question and one after it to the next, each going round past either end.
 A step brings the question into the card's view with the revision highlight for a moment and leaves the keyboard where it was; ⌘J and ⇧⌘J from a keyboard step too and give the question focus, so Enter, Shift+Enter and the number keys answer it, and the scroller follows a body's own Enter or Shift+Enter to the question it reached.
 WebKit gives a number key or Return no keydown inside the body even while its frame holds that focus, so the body's view hands each one it receives to the body's bridge, which presses it on the focused question's control.
 While a required question has no answer the default choice is drawn muted, and a press of it asks for the missing answer; a pressed choice shows a pending mark while its answers are read from the body.
@@ -587,7 +596,7 @@ It also holds `SensoryFeedback.phone`, the one soft tap played when the computer
 Join, Leave and Forget ask in alerts, which keep the cancel choice in view; on iOS 26 a confirmation dialog becomes a popover that hides it, and the Join request has no button to anchor to.
 
 `PhoneCharacter` draws the Mac's character natively with the numbers of the Mac's own character code (`src/renderer/src/character`), so the two move alike.
-At rest the tesseract drifts slowly and the eyes blink every few seconds and wander; listening breathes as two counter-rotating hexagons; working speeds up with the Mac's ember, shimmer and halo, with white-hot cores.
+At rest the tesseract drifts slowly and the eyes blink every few seconds and wander; listening holds two hexagons still in the app icon's pose while their light breathes slowly (`CharacterCalm`, the desktop's `calm` numbers in the generated scene data; `docs/renderer.md`); working speeds up with the Mac's ember, shimmer and halo, with white-hot cores.
 It plays the desktop repertoire natively: greet, celebrate, ponder, confused and the five reply reactions, with the roll, yawn, orbit, constellation, Saturn, galaxy, Algol and black-hole fidgets.
 The first character a person sees after opening or joining greets once (`CharacterCues.greetOnNextSight`).
 A turn that starts mid-greeting lets the greeting play on as the ember eases in, then the character works, as on the Mac.
@@ -628,10 +637,11 @@ The join stage uses idle; the empty stage follows the Mac's published busy snaps
 Homes on `SCENE_OBSERVATIONS_SINCE` (`src/shared/contractFeatures.ts`, major 12) or later, and older homes that advertise `native-scene-observations`, answer `inf:conversation:state` and the public `inf:computers:presence` read/push; the latter contains only each work computer's id, name and reach, never addresses or management facts.
 A numbered push supersedes an older pending read; an older home retains event-only busy observation and unknown remote reach without sending unsupported requests.
 Joining shows only the first mate until real board facts arrive, and the accessibility value names unknown conversation activity until the home supplies a reading.
-`PhoneCrewScene` renders home's formation and every other computer's at the desktop's share of it in a continuous native scroller, with touch panning and arrow keys rather than paging or shrinking the entire scene, and no scroll bars.
+`PhoneCrewScene` renders home's formation and every other computer's at the desktop's share of it in a continuous native scroller, with touch and arrow-key panning rather than paging, and no scroll bars.
 The scroller is the stage between the top bar and the message area, and it keeps the touch; the drawing is Home's bottom layer across the whole window (`PhoneSceneBackdrop`, INF-3462, the captain's "never clipped" and "it can sit underneath other elements").
 The stage hands its frame and the drawing's inputs up as a preference, and Home draws the scene from them under the top bar, the reach line, the last turn, the message box, the sidebar and the keyboard, so a short stage, as with the keyboard up or a phone on its side, cuts nothing flat.
-The first mate still sits in the middle of the stage, so it moves up with the keyboard.
+The first mate still sits in the middle of the stage, so it moves up with the keyboard; the desktop likewise fits and slides its scene into the room its open side panels leave (`docs/crew-orbits.md`, "The room the panels leave"), while the phone opens the scene at its own size.
+A pinch zooms at the fingers between stage fit and full size, and a drag pans without scroll bars.
 On Home the reach line has no band of its own, the message box's glass blurs the crew that pass behind it, and the captain's bubble in the last turn is solid in the colour it always showed, so the crew behind it are hidden.
 With a card up the stage leaves Home, and nothing is drawn.
 While the computer's Appearance groups the crew animation by project (`docs/crew-orbits.md`, "Grouping by project"), the crew scene seats each crewmate in the group the desktop's rule picks (`PhoneCrewGroups`, a port of `crewGroups.ts`), and `PhoneCrewGroupsTests` replays that rule's own readings (`PhoneCrewGroups.generated.json`, from `scripts/generate-phone-scene.ts`).
@@ -656,7 +666,7 @@ The crew summary shows a filled pin beside a pinned task's key.
 `PhoneOrbitSeatsTests` replays the desktop's own seat choices, recorded by `scripts/generate-phone-scene.ts`.
 `PhoneFixedStarsTests` replays the desktop's own star places and settled stages, recorded the same way.
 `PhoneCardDepartureTests` replays the desktop stack's own choice of the card that comes up after a close, recorded the same way.
-Its native Browse crew command, Shift-Command-C, enters app-owned browsing with an accent viewport outline; arrow keys pan it, Tab selects a real crewmate and Space opens that crewmate's preview.
+Its native Browse crew command, Shift-Command-C, enters app-owned browsing with an accent viewport outline; arrow keys pan it, Plus and Minus zoom, 0 returns to its opening view, Tab selects a crewmate, and Space opens that crewmate's preview.
 While a crewmate's summary sheet is open, or browsing selects a crewmate, the scene lights that crewmate's project on every computer: every other project's crewmate keeps a quarter of its light, as on the desktop's stage, and nothing moves (INF-6951, `PhoneFocusLight`, a port of the desktop's `focusLight.ts`).
 The quarter comes from the desktop's `OUT_OF_FOCUS_LIGHT` through `scripts/generate-phone-scene.ts`, the light eases over the surface move (`PhoneTheme.surfaceSeconds`, `--dur-med`) on the display's clock even while the open summary holds the scene's clock, and it is a cut under Reduce Motion; `PhoneFocusLightTests` replays the desktop's own light for one board.
 Otherwise the scene lights the project the phone is focused on ("The project filter" below), and every crewmate at All projects.
@@ -1532,6 +1542,7 @@ The reconnect and reopen recordings crop the top of the phone view around the co
 An encoded demo retains real speed and holds the final frame for five seconds, within a fifteen-second cap; a raw capture preserves the complete recorded interaction.
 The runner creates and deletes its own simulator, scratch HOME, real-core home, mock provider, data and keys, never borrows or erases a person's simulator, and saves logs and the result bundle outside the working copy.
 The test home uses the real stores, dispatcher, pairing and TLS connection, with sample cards, feed lines and a task; its control interface listens only on loopback behind a fresh per-run token.
+A task record's background-work wait, in each of the three states the phone's record words differently, is seeded with `POST background-wait-fixture` and a body naming the state: `started` (a known start and no check-back, read `Background work · running since <time>`), `check-back` (a crewmate's check-back owns the wait and the job began earlier, read as its check-back) and `unknown` (running with no known start, read as the bare label); the answer names the task, its key and title, the job's start (absent when unknown) and the wait as the board read gives it (`tests/phone-background-waits.test.ts`).
 It attaches each connection it starts to the core, as the app does, so the core's phone door answers the address part's link only once that connection listens for it.
 The simulator never ends an app's background time, so the journey sets `INFINITARY_TEST_BACKGROUND_TIME` to the seconds after which the app ends it itself, standing in for iOS; a phone always waits for iOS.
 The simulator-only `INFINITARY_ISOLATED_PHONE_TEST` environment value disables real Bonjour browsing and the network sweep, so an offline fixture never causes attempts against a person's discovered Macs; physical discovery remains a captain check.

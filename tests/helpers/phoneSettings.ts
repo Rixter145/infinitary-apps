@@ -208,7 +208,7 @@ function seedWork(userData: string, now: number): void {
   let clock = now - (WORK.length * 3 + 1) * DAY;
   const tasks = new TaskService({ db, strict: true, now: () => clock });
   const usage = new UsageStore(db);
-  const model = { provider: "openai-codex", id: starterFor("openai-codex", "medium") };
+  const model = workModel();
   WORK.forEach(([title, project, kind, tokens, usd], index) => {
     clock += 3 * DAY;
     const id = `phone-usage-${index}`;
@@ -266,6 +266,9 @@ function seedWork(userData: string, now: number): void {
   });
   db.close();
 }
+
+/** The model the recorded work ran on. */
+const workModel = () => ({ provider: "openai-codex", id: starterFor("openai-codex", "medium") });
 
 const allowanceDir = (root: string) => join(root, "allowance");
 
@@ -361,6 +364,9 @@ export async function seedPhoneAutomations(core: Core): Promise<Record<string, s
     spec: { kind: "weekly", days: [5], hour: 16, minute: 0, timeZone: "America/Los_Angeles" },
     prompt: "Write a short summary of this week's finished tasks.",
   });
+  // The reminder below wakes the first mate, whose turn records usage whenever it ends, before or after
+  // a reader's usage summary. On the recorded work's model it adds no second model either way.
+  await core.dispatch("inf:settings:firstmate-model:set", [workModel()]);
   const due = Date.now() + 60_000;
   const once = await save({
     name: "Release notes reminder",

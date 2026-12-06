@@ -1,5 +1,31 @@
 ---
-source: 99b224f008c8b858
+source:
+  start:
+    "ffd055e0083c7e6c"
+  "#add-a-project":
+    "ca32eb548c326b3b"
+  "#your-github-gitlab-or-bitbucket-sign-in":
+    "b100558eb59d9466"
+  "#several-repositories-in-one-project":
+    "32a59e372a5d527f"
+  "#move-a-repository-to-another-project":
+    "c8f36ce7b626de8d"
+  "#tags":
+    "6943174dfe3fb49d"
+  "#working-copies":
+    "d41ec02a271c0d74"
+  "#focus-on-one-project":
+    "905424f3ec9139a0"
+  "#how-changes-reach-your-project":
+    "55f015262c96ec01"
+  "#settings-from-a-projects-files":
+    "411b92cca3d5d56c"
+  "#the-accounts-a-project-uses":
+    "a5e960276b4c3c6e"
+  "#remove-a-project":
+    "075fb61057ceb150"
+  "#next":
+    "064e29330dd32907"
 title: Projekte
 description: Wie du ein Projekt zu Infinitary hinzufügst, mehrere Repositorys in einem zusammenfasst, ihm Tags gibst, das Fenster auf eines konzentrierst, wählst, wie seine Änderungen zusammengeführt werden, und es entfernst.
 ---
@@ -149,21 +175,6 @@ Das Telefon behält für jeden Computer seinen eigenen Fokus, getrennt von dem a
 Solange er an ist, nennt eine Zeile unter der oberen Leiste das Projekt; tipp auf ihr **×**, um wieder alle Projekte zu sehen.
 Wie auf deinem Computer warten Karten zu anderen Projekten außerhalb von **Übersicht**, bis du ihr Projekt oder **Alle Projekte** wählst; tipp auf die Mitteilung einer Karte, um sie trotzdem zu sehen.
 
-## Konten, die hier arbeiten dürfen {#accounts-that-may-work-here}
-
-Ist mehr als ein Konto verbunden, kannst du festlegen, welche davon ein Projekt nutzt.
-Öffne das Projekt unter **Einstellungen → Projekte** und wähle unter **Konten, die hier arbeiten dürfen** ein oder mehrere Konten aus.
-Ist keines ausgewählt, nutzt das Projekt jedes Konto, das die Crew nutzen darf.
-Die Liste bietet auch die Konten an, die auf deinen anderen Computern, die Arbeit ausführen, angemeldet sind, jedes mit seinem Computer benannt.
-
-Mit einer Auswahl starten die Aufgaben des Projekts nur auf diesen Konten, auch ihre Reviews.
-Ein ausgewähltes Konto arbeitet für dieses Projekt auch dann, wenn sein Schalter **Crew darf nutzen** aus ist.
-Kann keines davon eine Aufgabe übernehmen, etwa weil das Kontingent aufgebraucht ist oder sie pausiert sind, wartet die Aufgabe und sagt warum.
-Sie nutzt nie ein anderes Konto.
-Eine Aufgabe läuft nur dann auf einem Computer, wenn dort ein ausgewähltes Konto angemeldet ist, und eine schon offene Unterhaltung behält ihr Konto, bis sie neu startet.
-Entfernst du ein ausgewähltes Konto, sagt das Projekt das und behält die übrigen.
-Ist keines mehr da, warten seine Aufgaben, bis du neu auswählst oder **Jedes Konto nutzen** drückst.
-
 ## Wie Änderungen in dein Projekt kommen {#how-changes-reach-your-project}
 
 Öffne ein Projekt unter **Einstellungen → Projekte**, um zu wählen, wie seine fertige Arbeit zusammengeführt wird.
@@ -185,10 +196,15 @@ Bei einem Projekt mit gebündelten Pull Requests lässt dich das Panel **Bündel
 **Stoppen** schließt nach einer Rückfrage das Bündel, das gerade überprüft wird: Seine Änderungen kommen zurück an den Anfang der Reihe, behalten ihre Genehmigung und warten pausiert, bis du sie startest.
 Seine noch laufenden Überprüfungen werden dort, wo das Projekt liegt, abgebrochen, außer bei Bitbucket Data Center, dessen Überprüfungen ein anderer Dienst ausführt.
 **Erneut versuchen** lässt die Überprüfungen eines angehaltenen Bündels noch einmal laufen.
+Während Änderungen auf das nächste Bündel warten, zeigt das Panel **Bündel** außerdem, wie viele passen und welche wegen eines Konflikts bereits neu aufgebaut werden, auch wenn gegen den Stand eines angehaltenen Bündels geprüft wird, ohne wartende Arbeit in dessen Reparatur zu mischen.
 
 **Vor dem Zusammenführen fragen** entscheidet, wer zusammenführt.
 Bei einem neuen Projekt ist es an, damit fertige Arbeit auf dein Wort wartet.
 Schalte es aus, und Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.
+
+**Zusammenführen braucht ein Review** schaltet sich von selbst ein, wenn die Regeln des Projekts oder sein erster Pull Request zeigen, dass ein Zusammenführen auf das Review einer Person wartet, und du kannst es auch selbst ein- oder ausschalten.
+Solange es an ist, öffnet sich jeder Pull Request als Entwurf, und **Zum Review senden** auf seiner Karte markiert ihn als bereit zum Review.
+Wo der Host des Projekts Entwürfe ablehnt, öffnet sich der Pull Request erst, wenn du dies ausschaltest.
 
 **Sorgfalt** legt fest, wie gründlich Arbeit geprüft wird: **Schnell**, **Standard** oder **Sorgfältig**.
 Die Beschreibung eines Pull Requests enthält die Geschichte der Änderung ohne versteckte Zeilen.
@@ -197,6 +213,34 @@ Auf GitHub endet sie bei einer **Sorgfältig** geprüften Änderung nur dann mit
 **KI-Unterstützung offenlegen** ist bei einem Projekt an, dessen Änderungen über Pull Requests laufen.
 Wenn ein Crewmitglied den Pull Request einer anderen Person prüft, beginnt sein Kommentar mit einer Zeile, die sagt, dass ein Infinitary-Crewmitglied ihn geschrieben hat.
 Ändere die Zeile und drücke **Speichern**, oder schalte den Schalter aus, um sie wegzulassen.
+
+## Einstellungen aus den Dateien eines Projekts {#settings-from-a-projects-files}
+
+Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt** und **Überprüfungen für Pull Requests verlangen** in `.infinitary/settings.json` auf seinem Standard-Branch festlegen.
+
+```json
+{
+  "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
+  "scope": "The website and its blog.",
+  "rigor": "reviewed",
+  "requireChecks": true
+}
+```
+
+`rigor` ist `quick`, `standard` oder `reviewed`, für **Schnell**, **Standard** oder **Sorgfältig**.
+
+- Eine Einstellung, die die Datei nennt, steht auf der Seite des Projekts unter **Einstellungen → Projekte** mit der Datei und der Version, aus der sie stammt, und ändert sich nur in der Datei.
+- Eine Einstellung, die die Datei weglässt, änderst du weiter in den Einstellungen, und wenn du eine Einstellung aus der Datei entfernst, gilt wieder der Wert, den die Einstellungen behalten haben.
+- In einem Projekt mit mehreren Repositorys legt jede Datei nur ihr eigenes Repository fest.
+- Eine Änderung, die du selbst zusammengeführt hast, gilt sofort.
+  Jede andere Änderung wartet auf der Seite des Repositorys mit **Vorher**, **Nachher** und **Übernehmen**.
+- Tags, **Wohin Änderungen gehen**, **Vor dem Zusammenführen fragen** und das Kostenlimit bleiben in den Einstellungen.
+
+## Die Konten eines Projekts {#the-accounts-a-project-uses}
+
+Sobald ein Konto mit **Verwenden für** eingeschränkt ist, zeigt die Seite eines Projekts in **Einstellungen → Projekte** eine Zeile **Konten**: die Konten, auf denen seine Arbeit laufen darf, auf diesem Computer und auf deinen anderen Computern.
+Um das zu ändern, öffne das Menü des Kontos in **Einstellungen → Intelligenz** und wähle **Verwenden für**; siehe [Wählen, welches Konto was tut](/de/subscriptions-and-quota/#choose-which-account-does-what).
+Darf kein Konto das Projekt ausführen, wartet seine Arbeit, bis eines es darf.
 
 ## Ein Projekt entfernen {#remove-a-project}
 

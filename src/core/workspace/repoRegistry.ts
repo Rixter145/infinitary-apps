@@ -22,14 +22,21 @@ import { type ForgeKind, forgeOf, type KnownForgeHost } from "@shared/forge";
 import { changeRequestHost } from "@shared/forgeKinds";
 import { AUTOMATIC_COMPUTER, placementRequirementsSchema } from "@shared/placement";
 import {
+  type AppliedFileSettings,
+  appliedFileSettingsSchema,
+  type ProjectFileSettings,
+  sameSettings,
+  settingKeysOf,
+} from "@shared/projectFiles";
+import {
   BATCH_HOST_REFUSAL,
   BATCHES_OFF_REFUSAL,
   deliveryChoices,
+  type FileSettingsChange,
   NO_CHECKS_REFUSAL,
   type NoChecksChange,
   type NoChecksRecord,
   noChecksRecordSchema,
-  type ProjectAccount,
   type ProjectsFolderView,
   type RepoDelivery,
   type RepoKind,
@@ -40,8 +47,11 @@ import {
   type RepoSetupResult,
   type RepoSetupSpec,
   type RepoView,
+  type ReviewGateRecord,
   readsPullRequestChecks,
   repoHostFrom,
+  reviewGateOn,
+  reviewGateRecordSchema,
   runsHereOnly,
 } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
@@ -58,8 +68,15 @@ import {
 } from "../storage/projectStore";
 import type { SettingsStore } from "../storage/settingsStore";
 import { prepared } from "../storage/statements";
+import { cloneProject } from "./clone";
 import { APP_GIT_IDENTITY, git, isGitRepo } from "./git";
 import { composedName } from "./naming";
+import {
+  appliedFileSettingsOf,
+  fileManages,
+  fileSettingsRefusal,
+  withFileSettings,
+} from "./repoFileSettings";
 import { applyRepositoryMove, planRepositoryMove, type RepositoryMove } from "./repositoryMove";
 
 /** A fleet-root link to a project folder: a junction on Windows (`folderLinkType`). */
@@ -87,15 +104,7 @@ export type RepoRegistryOptions = {
    * Where the person's choice of projects folder is kept. Without it every
    * new project goes in the fleet root and the choice is refused.
    */
-  settings?: Pick<
-    SettingsStore,
-    "getProjectsFolder" | "setProjectsFolder" | "getProjectAccounts" | "setProjectAccounts"
-  >;
-  /**
-   * The connected account's label, or undefined when no account has the id.
-   * Without it no project can take an account rule.
-   */
-  accountLabel?: (accountId: string) => string | undefined;
+  settings?: Pick<SettingsStore, "getProjectsFolder" | "setProjectsFolder">;
   /**
    * The app's own data folder (userData). A projects folder is never inside
    * it: its working copies, sessions and fleet entries are the app's.
@@ -145,13 +154,18 @@ type Row = {
   no_checks_json?: string | null;
   batch_gap_minutes?: number | null;
   contributor_disclosure?: string | null;
+  file_settings_json?: string | null;
+  review_gate_json?: string | null;
 };
 
 /** Where a new repository goes: a task key of its own, or the existing project it joins by key. */
 type Into = { key?: string | undefined; project?: string | undefined };
 
+/** A large project over a slow line clones in this; a remote that never answers does not hold the setup forever. */
+const CLONE_TIMEOUT_MS = 60 * 60 * 1000;
+
 const ROW_COLUMNS =
-  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure";
+  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json, review_gate_json";
 
 function fromRow(
   row: Row,
@@ -190,7 +204,18 @@ function fromRow(
     ...(row.contributor_disclosure != null
       ? { contributorDisclosure: row.contributor_disclosure }
       : {}),
+    ...(row.review_gate_json ? reviewGateOf(row.review_gate_json) : {}),
   };
+}
+
+/** Whether the project's merges need a review; a garbled value reads as nothing said, so pull requests open ready. */
+function reviewGateOf(json: string): { reviewGate?: ReviewGateRecord } {
+  try {
+    const parsed = reviewGateRecordSchema.safeParse(JSON.parse(json));
+    return parsed.success ? { reviewGate: parsed.data } : {};
+  } catch {
+    return {};
+  }
 }
 
 /** The record that the project runs no checks; a garbled value reads as none, so checks hold. */
@@ -335,6 +360,19 @@ export class RepoRegistry {
   private readonly batchListeners = new Set<(repo: RepoView) => void>();
   /** Who hears the app start or end a project's no-checks record (`onNoChecks`). */
   private readonly noChecksListeners = new Set<(repo: RepoView, change: NoChecksChange) => void>();
+  /** Who hears a repository's settings from its own file change or wait (`onFileSettings`). */
+  private readonly fileSettingsListeners = new Set<
+    (repo: RepoView, change: FileSettingsChange) => void
+  >();
+  /**
+   * Each repository's change to `.infinitary/settings.json` waiting for the
+   * captain's Apply, as the reader last found it; never saved, since the
+   * next read finds it again.
+   */
+  private readonly fileSettingsWaiting = new Map<
+    string,
+    { commit: string; settings: ProjectFileSettings }
+  >();
   /**
    * Each project's batch record as last parsed, beside the saved text it came
    * from. A held batch's record runs to hundreds of kilobytes, and the app
@@ -478,14 +516,88 @@ export class RepoRegistry {
 
   private viewOf(row: Row, offered: boolean | undefined): RepoView {
     const limit = row.kind === "personal" ? null : this.costLimits.limitOf("project", row.id);
-    const allowed =
-      row.kind === "personal" ? undefined : this.options.settings?.getProjectAccounts(row.id);
-    return {
-      ...fromRow(row, (json) => this.parsedBatch(row.id, json)),
-      ...(allowed ? { allowedAccounts: allowed } : {}),
-      ...(row.kind === "personal" ? {} : { costLimit: limit }),
-      ...(offered !== undefined && row.kind !== "personal" ? { batchesOffered: offered } : {}),
+    return withFileSettings(
+      {
+        ...fromRow(row, (json) => this.parsedBatch(row.id, json)),
+        ...(row.kind === "personal" ? {} : { costLimit: limit }),
+        ...(offered !== undefined && row.kind !== "personal" ? { batchesOffered: offered } : {}),
+      },
+      appliedFileSettingsOf(row.file_settings_json),
+      this.fileSettingsWaiting.get(row.id),
+    );
+  }
+
+  /** The settings a repository's own file last applied, or undefined. */
+  fileSettings(id: string): AppliedFileSettings | undefined {
+    // i18n-exempt: SQL, never shown
+    const row = prepared(this.db, "SELECT file_settings_json FROM repos WHERE id = ?").get(id) as
+      | { file_settings_json: string | null }
+      | undefined;
+    return appliedFileSettingsOf(row?.file_settings_json);
+  }
+
+  /**
+   * Apply what a repository's `.infinitary/settings.json` sets at `commit`
+   * (docs/project-files.md, "Which settings apply"), the reader's alone to
+   * call. The app's own saved values stay as they are beneath it. A change
+   * that left `requireChecks` as it was keeps when it applied.
+   */
+  applyFileSettings(
+    id: string,
+    commit: string,
+    settings: ProjectFileSettings,
+  ): RepoView | undefined {
+    const repo = this.get(id);
+    if (!repo || repo.kind === "personal") return undefined;
+    const before = this.fileSettings(id);
+    const at =
+      before && before.settings.requireChecks === settings.requireChecks ? before.at : Date.now();
+    // i18n-exempt: SQL, never shown
+    this.db
+      .prepare("UPDATE repos SET file_settings_json = ? WHERE id = ?")
+      .run(JSON.stringify(appliedFileSettingsSchema.parse({ commit, at, settings })), id);
+    const waited = this.fileSettingsWaiting.delete(id);
+    // A read that only moved the commit, with the same settings, tells nobody.
+    const moved = waited || !sameSettings(before?.settings ?? {}, settings);
+    const kind = settingKeysOf(settings).length === 0 ? "cleared" : "applied";
+    return this.fileSettingsChanged(id, moved ? { kind, commit } : undefined);
+  }
+
+  /** Record, or clear with undefined, a change to a repository's settings file waiting for Apply. */
+  waitFileSettings(
+    id: string,
+    pending: { commit: string; settings: ProjectFileSettings } | undefined,
+  ): void {
+    const kept = this.fileSettingsWaiting.get(id);
+    if (
+      kept?.commit === pending?.commit &&
+      sameSettings(kept?.settings ?? {}, pending?.settings ?? {})
+    )
+      return;
+    if (pending) this.fileSettingsWaiting.set(id, pending);
+    else this.fileSettingsWaiting.delete(id);
+    const kind =
+      kept && pending && sameSettings(kept.settings, pending.settings) ? "moved" : "waiting";
+    this.fileSettingsChanged(id, pending ? { kind, commit: pending.commit } : undefined);
+  }
+
+  /** Hears a repository's settings from its own file change, or a change to them start waiting. */
+  onFileSettings(listener: (repo: RepoView, change: FileSettingsChange) => void): () => void {
+    this.fileSettingsListeners.add(listener);
+    return () => {
+      this.fileSettingsListeners.delete(listener);
     };
+  }
+
+  private fileSettingsChanged(
+    id: string,
+    change: FileSettingsChange | undefined,
+  ): RepoView | undefined {
+    this.projection?.delete(id);
+    const next = this.get(id);
+    if (next && change)
+      for (const listener of [...this.fileSettingsListeners]) listener(next, change);
+    return next;
   }
 
   private parsedBatch(id: string, json: string): { batch?: BatchRecord } {
@@ -761,7 +873,12 @@ export class RepoRegistry {
             where.host,
             changes.delivery ?? repo.delivery,
             (changes.autonomy ?? repo.autonomy) ? 1 : 0,
-            changes.rigor === undefined ? repo.rigor : changes.rigor,
+            // A value the repository's own file sets never reaches the app's saved one.
+            changes.rigor === undefined || fileManages(repo, "rigor")
+              ? repo.fileSettings
+                ? repo.fileSettings.saved.rigor
+                : repo.rigor
+              : changes.rigor,
             origin && repo.kind === "project"
               ? repo.origin
                 ? repo.runsOn
@@ -772,7 +889,11 @@ export class RepoRegistry {
                 ? (repo.placementRequirements ?? null)
                 : changes.placementRequirements,
             ),
-            changes.scope === undefined ? (repo.scope ?? null) : changes.scope,
+            changes.scope === undefined || fileManages(repo, "scope")
+              ? repo.fileSettings
+                ? repo.fileSettings.saved.scope
+                : (repo.scope ?? null)
+              : changes.scope,
             id,
           );
         if (
@@ -786,16 +907,22 @@ export class RepoRegistry {
           this.db.prepare("UPDATE repos SET contribution_json = NULL WHERE id = ?").run(id);
         if (changes.costLimit !== undefined)
           this.costLimits.setLimit("project", id, changes.costLimit, Date.now());
-        if (changes.allowedAccounts !== undefined)
-          this.options.settings?.setProjectAccounts(
-            id,
-            this.pickedAccounts(repo, changes.allowedAccounts),
-          );
         // Off keeps a record already there, with the task and evidence that started it.
         if (changes.requireChecks !== undefined && changes.requireChecks === !!repo.noChecks)
           this.db
             .prepare("UPDATE repos SET no_checks_json = ? WHERE id = ?")
             .run(changes.requireChecks ? null : JSON.stringify({ at: Date.now() }), id);
+        // The person's own switch, kept either way: an off is never turned on
+        // again by a reading, even one said before anything was recorded.
+        if (
+          changes.reviewGate !== undefined &&
+          (repo.reviewGate === undefined || changes.reviewGate !== reviewGateOn(repo))
+        )
+          this.writeReviewGate(id, {
+            state: changes.reviewGate ? "on" : "off",
+            at: Date.now(),
+            from: "person",
+          });
         if (changes.batchGap !== undefined)
           this.db
             .prepare("UPDATE repos SET batch_gap_minutes = ? WHERE id = ?")
@@ -834,26 +961,6 @@ export class RepoRegistry {
       : null;
   }
 
-  /**
-   * A removed account stays in the rule under the label it had, so a rule can
-   * be saved again without it silently dropping; only a connected account can
-   * be added.
-   */
-  private pickedAccounts(repo: RepoView, ids: readonly string[]): ProjectAccount[] {
-    return [...new Set(ids)].map((id) => {
-      const label =
-        this.options.accountLabel?.(id) ??
-        repo.allowedAccounts?.find((account) => account.id === id)?.label;
-      if (label === undefined) throw new Error(`No connected account has the id "${id}".`);
-      return { id, label };
-    });
-  }
-
-  /** The name of a connected account, or undefined when none has the id. */
-  accountName(accountId: string): string | undefined {
-    return this.options.accountLabel?.(accountId);
-  }
-
   /** Check a patch without changing the registry, links, or git configuration. */
   checkConfigure(id: string, changes: RepoPolicyPatch): RepoView {
     const repo = this.get(id);
@@ -864,8 +971,9 @@ export class RepoRegistry {
           ? "The personal workspace builds in place; its details and settings cannot change."
           : "The personal workspace builds in place; its delivery, autonomy and rigor cannot change.",
       );
+    const fromFile = fileSettingsRefusal(repo, changes);
+    if (fromFile) throw new Error(fromFile);
     const name = changes.name ?? repo.name;
-    if (changes.allowedAccounts) this.pickedAccounts(repo, changes.allowedAccounts);
     let ownFolder = repo.path;
     if (changes.path !== undefined) {
       let path: string;
@@ -1029,7 +1137,8 @@ export class RepoRegistry {
   recordNoChecks(id: string, record: NoChecksRecord): RepoView | undefined {
     const repo = this.get(id);
     if (!repo || repo.kind === "personal") return undefined;
-    if (repo.noChecks) return repo;
+    // The repository's own file decides, so nothing the app reads moves it.
+    if (repo.noChecks || fileManages(repo, "requireChecks")) return repo;
     this.db
       .prepare("UPDATE repos SET no_checks_json = ? WHERE id = ?")
       .run(JSON.stringify(noChecksRecordSchema.parse(record)), id);
@@ -1041,13 +1150,36 @@ export class RepoRegistry {
   }
 
   /**
+   * Record that a project's merges need a person's review, from its default
+   * branch's rule sets or a pull request its host read as needing one
+   * (docs/forge.md, "A project whose merges need a review"). Anything
+   * already recorded is kept as it is, the person's own off included, so
+   * only the first finding writes.
+   */
+  recordReviewGate(id: string, record: Omit<ReviewGateRecord, "state">): RepoView | undefined {
+    const repo = this.get(id);
+    if (!repo || repo.kind === "personal") return undefined;
+    if (repo.reviewGate) return repo;
+    this.writeReviewGate(id, reviewGateRecordSchema.parse({ ...record, state: "on" }));
+    this.projection?.delete(id);
+    return this.get(id);
+  }
+
+  private writeReviewGate(id: string, record: ReviewGateRecord): void {
+    // i18n-exempt: SQL, never shown
+    this.db
+      .prepare("UPDATE repos SET review_gate_json = ? WHERE id = ?")
+      .run(JSON.stringify(record), id);
+  }
+
+  /**
    * End a project's no-checks record because a check ran on one of its
    * changes: its checks hold the merge again. `check` names that check and
    * `change` the change it ran on, in the host's words.
    */
   endNoChecks(id: string, ran: { check: string; change: string }): RepoView | undefined {
     const repo = this.get(id);
-    if (!repo?.noChecks) return undefined;
+    if (!repo?.noChecks || fileManages(repo, "requireChecks")) return undefined;
     this.db.prepare("UPDATE repos SET no_checks_json = NULL WHERE id = ?").run(id);
     this.projection?.delete(id);
     const next = this.get(id) as RepoView;
@@ -1213,12 +1345,10 @@ export class RepoRegistry {
     }
     const repoName = this.uniqueName(name ?? nameFromOrigin(origin), parent);
     const target = join(parent, repoName);
-    // "--" so an origin starting with "-" can never be read as a git option.
-    await git(parent, ["clone", "--", origin, repoName]);
+    const cloned = await cloneProject(origin, target, { bare: false, timeoutMs: CLONE_TIMEOUT_MS });
     this.linkFromFleetRoot(parent, repoName);
-    // An empty remote clones with an unborn HEAD; seed it like init so task
-    // worktrees can branch.
-    const createdInitialCommit = await this.ensureInitialCommit(target);
+    // An empty remote's answer here: seed it like init so task worktrees can branch.
+    const createdInitialCommit = cloned.empty && (await this.ensureInitialCommit(target));
     const repo = await this.insertReading({
       name: repoName,
       path: target,
