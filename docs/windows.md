@@ -9,6 +9,7 @@ The earlier hosted investigation and what it observed are `docs/windows-feasibil
 ## What is built
 
 `electron-builder.win.yml` extends the shared `electron-builder.yml` and builds one NSIS installer, `Infinitary-<version>-windows-x64-setup.exe`.
+The version is the release's own for a release, a build of its own's `X.Y.Z-own.N` for a by-hand run in a project other than the release source's (`docs/alpha.md`, "Builds of its own"), and otherwise `package.json`'s.
 It keeps only Windows x64's own native code: the speech library, koffi's addon, the SQLite build and the terminal helper.
 Native modules are not rebuilt, as on Linux: better-sqlite3 carries a Node-API build for Windows x64 that Electron loads as it is.
 The load supervisor (`scripts/load-supervisor.c`) is a POSIX program, so a Windows build skips it and the installer ships no `load-bin`.

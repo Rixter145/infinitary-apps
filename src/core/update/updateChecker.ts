@@ -1,6 +1,12 @@
 import type { AppFollowReason, AppFollowResult } from "@shared/appFollow";
 import { settingFrom } from "@shared/envSettings";
-import { isAlphaVersion, isNewerVersion, isStableVersion, parseSemver } from "@shared/semver";
+import {
+  isAlphaVersion,
+  isNewerVersion,
+  isOwnVersion,
+  isStableVersion,
+  parseSemver,
+} from "@shared/semver";
 import type {
   UpdateChannel,
   UpdateInstallOptions,
@@ -345,7 +351,11 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
       : null;
   }
 
+  // A build of its own reads no release: every published one would replace its own changes.
+  const ownBuild = isOwnVersion(options.currentVersion);
+
   async function readOffer(channel: UpdateChannel, tap: TapNames): Promise<Offer | null> {
+    if (ownBuild) return null;
     if (linux)
       return readBuildsOffer(channel, {
         system: "linux",
@@ -378,6 +388,7 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   }
 
   const noticeFor = (offer: Offer | null, channel: UpdateChannel): Pick<UpdateStatus, "notice"> => {
+    if (ownBuild) return { notice: UPDATE_NOTICES.own };
     if (offer && isNewerVersion(offer.version, options.currentVersion)) return {};
     return {
       notice: !offer

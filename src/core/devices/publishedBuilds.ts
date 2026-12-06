@@ -15,6 +15,7 @@ import { join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { DeviceChip } from "@shared/devices";
+import { releaseVersionOf } from "@shared/semver";
 import type { SystemPackageKind } from "@shared/workUpdate";
 import { BUILDS_FILE, BUILDS_URL, parseBuilds } from "../update/releaseBuilds";
 import { PUBLIC_RELEASE_NAMES, publicBuildsUrl } from "../update/releaseSource";
@@ -102,7 +103,12 @@ export class PublishedBuilds {
   private readonly fetchImpl: typeof fetch;
   private readonly getting = new Map<string, Promise<PublishedBuild>>();
 
-  constructor(private readonly options: PublishedBuildsOptions) {
+  private readonly options: PublishedBuildsOptions;
+
+  constructor(options: PublishedBuildsOptions) {
+    // A build of its own is never published: its computers get its upstream
+    // release's builds (docs/alpha.md, "Builds of its own").
+    this.options = { ...options, version: releaseVersionOf(options.version) };
     this.fetchImpl = options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
   }
 

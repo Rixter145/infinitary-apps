@@ -145588,6 +145588,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Update now`;
   }
+  function updateOwnBuild() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذه نسخة مبنية خصيصًا، لذا لا تأخذ أي تحديث منشور.`;
+      case "de":
+        return `Dies ist ein eigener Build, daher übernimmt er kein veröffentlichtes Update.`;
+      case "es":
+        return `Esta es una compilación propia, así que no recibe ninguna actualización publicada.`;
+      case "fr":
+        return `Ceci est une version compilée à part ; elle ne reçoit donc aucune mise à jour publiée.`;
+      case "ja":
+        return `これは独自のビルドのため、公開されたアップデートは適用されません。`;
+      case "ko":
+        return `이것은 자체 빌드이므로 게시된 업데이트를 받지 않습니다.`;
+      case "pt-BR":
+        return `Esta é uma versão própria, então não recebe nenhuma atualização publicada.`;
+      case "zh-Hans":
+        return `这是自行构建的版本，因此不会接收已发布的更新。`;
+      case "zh-Hant":
+        return `這是自行建置的版本，因此不會接收已發佈的更新。`;
+      case "en-XA":
+        return `[Ţĥîš îš á ƀûîļð öƒ îţš öŵñ, šö îţ ţáķéš ñö þûƀļîšĥéð ûþðáţé. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This is a build of its own, so it takes no published update.‬`;
+    }
+    return `This is a build of its own, so it takes no published update.`;
+  }
   function updateSavingUntil(input2) {
     const time2 = input2.time;
     switch (currentLanguage()) {
@@ -154168,6 +154195,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateLetGoLimit,
     updateLetGoLimitUnnamed,
     updateNow,
+    updateOwnBuild,
     updateSavingUntil,
     updateSourceAhead,
     updateSourceAlreadyUpdating,
@@ -159015,6 +159043,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateLetGoLimit": ["minutes", "tasks"],
     "updateLetGoLimitUnnamed": ["minutes"],
     "updateNow": [],
+    "updateOwnBuild": [],
     "updateSavingUntil": ["time"],
     "updateSourceAhead": ["branch"],
     "updateSourceAlreadyUpdating": [],

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "own-build-no-published-update",
+      "kind": "improvement",
+      "area": "updates",
+      "title": "A Windows build made from a copy of Infinitary keeps its own version",
+      "body": "A Windows installer built by hand from a copy of Infinitary's source now reports the release it carries with its own build number, such as 0.8.15-own.3, and never offers a published update that would replace it. Settings says it is a build of its own. Your other computers still get the published release it carries.",
+      "noPicture": "Only a build made from a copy of the source shows the change, and the app has no way to start under such a version for a picture.",
+      "noDocsSite": "The docs site describes the published builds only; builds made from a copy of the source are described in the project's own documentation.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -80,6 +80,10 @@ export const UPDATE_NOTICES = {
   available: (version: string) => `Version ${version} is available.`,
   /** After a failed check or install: the version the last read found still installs. */
   stillAvailable: (version: string) => `Version ${version} is still available.`,
+  /** A build of its own (`X.Y.Z-own.N`), which reads no release (docs/alpha.md, "Builds of its own"). */
+  get own() {
+    return m.updateOwnBuild();
+  },
 } as const;
 
 /**

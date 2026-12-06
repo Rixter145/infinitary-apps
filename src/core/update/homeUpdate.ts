@@ -1,5 +1,6 @@
 import { type HomeUpdate, type HomeUpdateStops, homeUpdateOf } from "@shared/homeUpdate";
 import * as m from "@shared/i18n/messages.generated";
+import { releaseVersionOf } from "@shared/semver";
 import type { UpdateInstallOptions, UpdateStatus } from "@shared/update";
 import type { UpdateChecker } from "./updateChecker";
 
@@ -145,7 +146,10 @@ export function createHomeUpdates(options: HomeUpdatesOptions): {
   const said = (status: UpdateStatus): HomeUpdate => {
     const install = status.install;
     const fromAfar = install !== undefined && !install.asksPassword;
-    return homeUpdateOf(status, options.stops(), {
+    // A view elsewhere follows this version with a published download, so a
+    // build of its own names its published base (docs/alpha.md, "Builds of its own").
+    const toward = { ...status, currentVersion: releaseVersionOf(status.currentVersion) };
+    return homeUpdateOf(toward, options.stops(), {
       fromAfar,
       why:
         install?.asksPassword === true

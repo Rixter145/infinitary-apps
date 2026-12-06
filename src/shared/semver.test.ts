@@ -3,8 +3,10 @@ import {
   compareSemver,
   isAlphaVersion,
   isNewerVersion,
+  isOwnVersion,
   isStableVersion,
   parseSemver,
+  releaseVersionOf,
 } from "./semver";
 
 describe("compareSemver", () => {
@@ -49,5 +51,29 @@ describe("channel version shapes", () => {
     }
     expect(isAlphaVersion("0.1.25-alpha.3.1")).toBe(false);
     expect(isAlphaVersion("0.1.25-alpha.3+sha")).toBe(false);
+  });
+});
+
+// A build of its own from a copy of the project carrying upstream's release
+// (docs/alpha.md, "Builds of its own").
+describe("builds of their own", () => {
+  it("reads only X.Y.Z-own.N as a build of its own", () => {
+    expect(isOwnVersion("0.8.15-own.21")).toBe(true);
+    for (const notOwn of [
+      "0.8.15",
+      "0.8.15-alpha.2",
+      "0.8.15-own",
+      "0.8.15-own.x",
+      "0.8.15-own.2.1",
+      "0.8.15-own.2+sha",
+    ]) {
+      expect(isOwnVersion(notOwn)).toBe(false);
+    }
+  });
+
+  it("stands for its upstream release toward other computers, and any other version for itself", () => {
+    expect(releaseVersionOf("0.8.15-own.21")).toBe("0.8.15");
+    expect(releaseVersionOf("0.8.15-alpha.2")).toBe("0.8.15-alpha.2");
+    expect(releaseVersionOf("0.8.15")).toBe("0.8.15");
   });
 });

@@ -5152,6 +5152,7 @@
   {"said":{"m":"updateLetGoLimit","a":{"minutes":"‹minutes›","tasks":"‹tasks›"}},"words":"The update was let go: ‹tasks› still ran after ‹minutes› minutes, and your work carries on. Update now stops that work and updates; it carries on after the restart."},
   {"said":{"m":"updateLetGoLimitUnnamed","a":{"minutes":"‹minutes›"}},"words":"The update was let go: work still ran after ‹minutes› minutes, and it carries on. Update now stops that work and updates; it carries on after the restart."},
   {"said":{"m":"updateNow"},"words":"Update now"},
+  {"said":{"m":"updateOwnBuild"},"words":"This is a build of its own, so it takes no published update."},
   {"said":{"m":"updateSavingUntil","a":{"time":"‹time›"}},"words":"If work still runs at ‹time›, the update is let go and waits for you."},
   {"said":{"m":"updateSourceAhead","a":{"branch":"‹branch›"}},"words":"This copy has commits that ‹branch› does not have, so it cannot move forward."},
   {"said":{"m":"updateSourceAlreadyUpdating"},"words":"This copy is already updating."},

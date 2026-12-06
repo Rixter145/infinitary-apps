@@ -991,6 +991,39 @@ describe("updates on Windows", () => {
     expect((await f.updates.checkNow()).problem).toBeUndefined();
   });
 
+  // A build of its own carries changes no published release has (docs/alpha.md,
+  // "Builds of its own"): even the same release must not replace it.
+  it("offers a build of its own no published release, and reads no feed", async () => {
+    let read = 0;
+    const updates = createUpdateChecker({
+      currentVersion: "0.8.15-own.21",
+      channel: () => "stable",
+      windows: { chip: "x64" },
+      buildsUrl: BUILDS,
+      fetchImpl: (async () => {
+        read += 1;
+        return Response.json({
+          schemaVersion: 1,
+          channels: { stable: entry("0.8.15"), alpha: entry("0.8.16-alpha.1") },
+        });
+      }) as typeof fetch,
+      openExternal: () => {},
+      installWindows: async () => {
+        throw new Error("A build of its own installed a published release.");
+      },
+    });
+    expect(await updates.checkNow()).toMatchObject({
+      updateAvailable: false,
+      latestVersion: null,
+      notice: UPDATE_NOTICES.own,
+    });
+    expect(await updates.install()).toEqual({
+      ok: false,
+      problem: "There is no update this app can install itself.",
+    });
+    expect(read).toBe(0);
+  });
+
   it("lets the saved work carry on when the download is refused", async () => {
     const f = windows("alpha", { alpha: entry("0.8.3-alpha.4") });
     const refusing = createUpdateChecker({
