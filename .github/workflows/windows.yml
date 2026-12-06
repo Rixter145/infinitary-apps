@@ -364,10 +364,30 @@ jobs:
           ROUNDS: ${{ inputs.rounds }}
         run: |
           node -e 'const n = Number(process.env.ROUNDS || "1"); if (!Number.isInteger(n) || n < 1) { console.error("rounds must be a whole number of at least 1, not " + process.env.ROUNDS); process.exit(1); } console.log("rounds=" + JSON.stringify(Array.from({ length: n }, (_, i) => i + 1)))' >> "$GITHUB_OUTPUT"
+      # A by-hand build in any project but the release source's is a build of
+      # its own, labelled X.Y.Z-own.N from the release tags its commit holds
+      # (docs/alpha.md, "Builds of its own"), so it reads no published update.
       - id: version
         env:
           RELEASE_VERSION: ${{ inputs.version }}
-        run: echo "version=${RELEASE_VERSION:-$(node -p 'require("./package.json").version')}" >> "$GITHUB_OUTPUT"
+          BY_HAND: ${{ github.event_name == 'workflow_dispatch' && github.workflow == 'windows' && !inputs.update_check }}
+          REPOSITORY: ${{ github.repository }}
+          TOKEN: ${{ github.token }}
+        run: |
+          source=$(node -p 'require("./packaging/release-source.json").repository')
+          if [ -n "$RELEASE_VERSION" ] || [ "$BY_HAND" != true ] || [ "$REPOSITORY" = "$source" ]; then
+            echo "version=${RELEASE_VERSION:-$(node -p 'require("./package.json").version')}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # The checkout is one commit deep: the count needs the history back
+          # to the release tag. The token rides this fetch alone, never the
+          # saved config.
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 | tr -d '\n')
+          echo "::add-mask::$auth"
+          GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$GITHUB_SERVER_URL/.extraheader" GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" \
+            git -c protocol.version=2 fetch --quiet --unshallow --no-tags --no-recurse-submodules origin '+refs/tags/v*:refs/tags/v*'
+          version=$(node scripts/own-version.ts)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: ./.release-tooling/.github/actions/electron-builder-tools
         if: ${{ !steps.reuse.outputs.run }}
       # electron-builder reads Electron's zip from the cache the install's
