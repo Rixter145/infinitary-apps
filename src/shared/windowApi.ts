@@ -1,4 +1,5 @@
 import type { AccountView } from "./accounts";
+import type { AllowanceReaderCheck } from "./allowanceReader";
 import type { ChosenFile, DroppedPath, SentPictureOwner, SentPictureRead } from "./attachments";
 import type {
   AutomationList,
@@ -90,11 +91,13 @@ import type {
 } from "./integrations";
 import type { AppInfo, InvokeResponse, RecordedKey } from "./ipc";
 import type { JoinAtAnswer, JoinAtOptions, SetUpHere, SetUpReads } from "./joinByAddress";
+import type { KeptFilesComputers, KeptFilesLength, KeptFilesView } from "./keptFiles";
 import type { KeptJobsView, KeptJobView, KeptRemoveResult } from "./keptJobs";
 import type { MainCommandId, PanelCommand, PanelCommandId, ShellCommandId } from "./keyboard";
 import type { KeymapSnapshot, SavedKeymap } from "./keymap";
 import type { LastTurn } from "./lastTurn";
 import type { LocalOrchestratorSetting, LocalOrchestratorView } from "./localOrchestrator";
+import type { ModelCheck } from "./modelCheck";
 import type { ModelSlotsView, ReasoningChoice, Slot } from "./modelSlots";
 import type { NearbyMacsView } from "./nearbyMacs";
 import type { ObserveSessionDetail, ObserveSessionSummary } from "./observe";
@@ -110,6 +113,7 @@ import type {
   PersonalStoreResponse,
 } from "./personal/manifest";
 import type { PanelMounts } from "./personal/mounts";
+import type { OffPanel, PanelRemoveAnswer } from "./personal/panelRemoval";
 import type { MediatedFetchCall, MediatedFetchResult } from "./plugins/fetch";
 import type { FrameMountAnswer, FrameMountRequest } from "./plugins/frameDocument";
 import type {
@@ -250,6 +254,8 @@ export type FirstmateApi = {
     chooseFolder: (startAt?: string) => Promise<string | null>;
     /** The system's picker for one file: its path, or null when cancelled. */
     chooseFile: (startAt?: string) => Promise<string | null>;
+    /** Wrapped's Save picture: the save sheet, then the PNG (base64) where the person chose; null when cancelled. */
+    savePicture: (name: string, png: string) => Promise<{ savedAs: string } | null>;
     /**
      * Start it here, on the notice over a window whose command stopped
      * (`ThisMac.command`): the app starts again as this computer's own
@@ -425,6 +431,8 @@ export type FirstmateApi = {
     move: (repoIds: string[], target: RepoMoveTarget) => Promise<RepoMoveResult>;
     list: () => Promise<RepoView[]>;
     configure: (repoId: string, changes: RepoPolicyPatch) => Promise<RepoView>;
+    /** Apply a waiting change to the repository's own settings file, at the commit shown. */
+    applyFileSettings: (repoId: string, commit: string) => Promise<RepoView>;
     /** Answer a held batch of the captain's own approved changes: try again, or send changes back. */
     batchAnswer: (repoId: string, answer: BatchAnswer) => Promise<{ ok: true }>;
     /** Where new projects go. */
@@ -1046,6 +1054,8 @@ export type FirstmateApi = {
     /** Re-read model/use/readiness state after any confirmed model mutation. */
     onChanged: (listener: () => void) => () => void;
     available: () => Promise<PiModelRefView[]>;
+    /** Check for new models: one account's model list read now, with no model turn. */
+    check: (accountId: string) => Promise<ModelCheck>;
     /** The slot-first Settings board. */
     slots: () => Promise<ModelSlotsView>;
     /** Adds or removes one slot from an offering's membership; returns the refreshed view. */
@@ -1120,6 +1130,14 @@ export type FirstmateApi = {
     scope: () => Promise<{ knowledge: boolean; kept?: KeptOutsideData[] }>;
     /** Replace the Google content every saved conversation holds with a note (INF-952). */
     deleteOutside: () => Promise<OutsideDataDeleted>;
+    /** Keep a closed task's working files: its length and what is kept (docs/task-retention.md). */
+    keptFiles: () => Promise<KeptFilesView>;
+    setKeptFiles: (length: KeptFilesLength) => Promise<KeptFilesView>;
+    removeKeptFiles: () => Promise<KeptFilesView>;
+    /** What each computer keeps, this one first (`kept-files-there.md`). */
+    keptFilesComputers: () => Promise<KeptFilesComputers>;
+    /** Shows the Kept working files folder; only a window on the first mate's computer can. */
+    openKeptFiles: () => Promise<{ ok: true }>;
   };
   knowledge: {
     /**
@@ -1173,16 +1191,8 @@ export type FirstmateApi = {
     add: (
       providerId: string,
       type: "oauth" | "api_key",
-      options?: {
-        enterpriseHost?: string;
-        /** A Claude account beside the default login: a folder already signed in, or a new one. */
-        claudeFolder?: { adopt: string } | { make: true };
-      },
+      options?: { enterpriseHost: string },
     ) => Promise<AccountView>;
-    /** The signed-in Claude folders on this computer that are not accounts yet. */
-    claudeFolders: () => Promise<Array<{ folder: string; identity?: string; plan?: string }>>;
-    /** Whether the crew may run work on this Claude account. */
-    setCrew: (accountId: string, on: boolean) => Promise<{ ok: true }>;
     /**
      * Sign an existing account in again, into its own store; nothing else
      * moves. `another` signs in with another account of the provider's.
@@ -1196,6 +1206,24 @@ export type FirstmateApi = {
     /** Keep going on credits once the allowance is spent (docs/quota.md), on or off. */
     /** With `deviceId`, the account is that computer that runs work's own. */
     keepGoing: (accountId: string, on: boolean, deviceId?: string) => Promise<{ ok: true }>;
+    /** Saves (a command) or removes (null) an account's allowance reader (docs/quota.md, "An allowance reader"). */
+    setAllowanceReader: (
+      accountId: string,
+      command: string | null,
+      deviceId?: string,
+    ) => Promise<{ ok: true }>;
+    /** Check now: runs a reader once on the computer the account is on, saving nothing. */
+    checkAllowanceReader: (command: string, deviceId?: string) => Promise<AllowanceReaderCheck>;
+    /**
+     * Use on (docs/subscriptions-tab.md, "Use on"): the projects the account
+     * may serve, by id, or null for All projects. With `deviceId`, the
+     * account is that computer that runs work's own.
+     */
+    setUseOn: (
+      accountId: string,
+      projects: string[] | null,
+      deviceId?: string,
+    ) => Promise<{ ok: true }>;
     /**
      * Uses one of a Codex account's saved resets through the Codex CLI
      * (docs/codex-client.md); with `signIn`, Codex may sign in first.
@@ -1257,8 +1285,8 @@ export type FirstmateApi = {
     ) => Promise<{ id: string; view: IntegrationsView }>;
     /** Sign an MCP server's row in again in the person's browser; Always allow on its actions ends. */
     signInAgain: (id: string) => Promise<IntegrationsView>;
-    /** Open the waiting sign-in's page once more. */
-    openSignInPage: () => Promise<IntegrationsView>;
+    /** Open the waiting sign-in's page once more; with `attempt`, only that attempt's page. */
+    openSignInPage: (only?: { attempt: string }) => Promise<IntegrationsView>;
     /**
      * Sign in to a kind that signs in in the person's browser (Google): it
      * opens the page there and answers once the browser comes back. A kind
@@ -1268,8 +1296,8 @@ export type FirstmateApi = {
       kind: IntegrationKind,
       consent?: IntegrationSignInConsent,
     ) => Promise<{ id: string; view: IntegrationsView }>;
-    /** End the sign-in waiting for the browser. */
-    cancelSignIn: () => Promise<IntegrationsView>;
+    /** End the sign-in waiting for the browser; with `attempt`, only that attempt. */
+    cancelSignIn: (only?: { attempt: string }) => Promise<IntegrationsView>;
     /**
      * On a computer that controls a first mate: the address the browser ended
      * on, pasted, for the sign-in there whose return this computer could not
@@ -1309,6 +1337,8 @@ export type FirstmateApi = {
     unmountFrame: (mountId: string) => Promise<{ ok: true }>;
     /** Answers once the main process runs; the frame watchdog asks it each tick. */
     mainAlive: () => Promise<{ ok: true }>;
+    /** The name of the window's frame Chromium has focus in, or null for the window's own page. */
+    focusedFrame: () => Promise<string | null>;
     /**
      * Executes one read-catalog entry (src/shared/reads.ts) by name. `grant`
      * is what the plugin host adds from the plugin's manifest (the views a
@@ -1337,6 +1367,9 @@ export type FirstmateApi = {
       update: (extensionId: string) => Promise<boolean>;
       /** The captain's Ask the first mate on a panel whose reads keep failing. */
       askFirstmate: (extensionId: string) => Promise<boolean>;
+      /** The captain's Remove of their own or an added panel, after its question. */
+      offPanels: () => Promise<OffPanel[]>;
+      remove: (extensionId: string, confirmed?: OffPanel) => Promise<PanelRemoveAnswer>;
       /** The captain's Ask again on a panel's integration call waiting on him or turned down. */
       askAgain: (extensionId: string, integration: string, action: string) => Promise<boolean>;
     };

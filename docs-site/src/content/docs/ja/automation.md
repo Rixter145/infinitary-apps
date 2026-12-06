@@ -1,5 +1,31 @@
 ---
-source: 3d160e079879448b
+source:
+  start:
+    "09458f6a717028f5"
+  "#where-automations-live":
+    "4d752cdec814c83c"
+  "#make-an-automation":
+    "84dbb4621596ed55"
+  "#when-it-runs":
+    "b5d239e3eb4521b1"
+  "#turn-it-on":
+    "daad71929ed133a3"
+  "#pause-change-or-delete":
+    "efd7220e4a5e77e2"
+  "#automations-from-a-projects-files":
+    "6d32cdeb12e0cfbb"
+  "#when-infinitary-is-closed":
+    "75c517d6a88b9a2d"
+  "#history":
+    "2bf386bd4c89b88d"
+  "#what-its-tasks-bring-you":
+    "d3bb156750640d67"
+  "#notes":
+    "5f18c1eb44373f41"
+  "#kept-running":
+    "09b619aef95c8a72"
+  "#the-automation-panel":
+    "1b9072414d50d0fb"
 title: 自動化
 description: スケジュールどおり、または何かが起きたときに実行されるプロンプトを一等航海士に渡し、設定でどれでも一時停止、変更、確認できます。
 ---
@@ -135,6 +161,7 @@ Infinitary はそれをプロジェクトのデフォルトブランチから読
 
 自動化には、実行のたびにあとの実行のために書き残す **メモ** を持たせられるので、次の実行が早く始められます。
 自動化から生まれたタスクの乗組員がメモを編集し、あなたも編集できます。
+同じ自動化の 2 つのタスクが同時にメモを編集すると、先の編集が保存され、後のタスクが加えた行は次のタスクに渡されて、そこでメモに取り込まれます。
 [誰でも書ける文章を読む乗組員](/ja/integrations/#a-crewmate-that-reads-words-anyone-can-write)は、指示の中でメモを読みますが、書くことはありません。
 メモは助言であり、指示ではありません。
 **以前の版** には、過去の各版と、それを書いたのが誰かが表示されます。

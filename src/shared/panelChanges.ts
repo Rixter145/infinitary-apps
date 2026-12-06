@@ -86,6 +86,7 @@ export const PANEL_CHANGES = {
   contribution: ["consent", "Contribution is the captain's consent to share"],
   "sharing-ask": ["consent", "The sharing ask is the captain's own answer"],
   purge: ["destructive", "Erases this conversation"],
+  "kept-files": ["destructive", "A shorter time deletes kept working files at once"],
   "panels-switch": ["consent", "The panels switch is the captain's consent to run panels at all"],
   dictation: true,
   "firstmate-model": true,
@@ -100,6 +101,7 @@ export const PANEL_CHANGES = {
   "account-rename": true,
   "account-pause": true,
   "account-prefer": true,
+  "account-use-on": true,
   "account-keep-going": ["consent", "Keep going on credits spends money past the plan"],
   "account-use-reset": ["consent", "Spends one of an account's saved resets"],
   "account-use-saved-resets": [
@@ -144,6 +146,10 @@ export const PANEL_CHANGES = {
   "automation-notes": ["crew-only", "An automation's notes are written by its run's crewmate"],
   "automation-delete": ["destructive", "Deletes an automation and its run history"],
   "automation-apply": ["consent", "Applies a project file's change the captain looked at"],
+  "project-file-apply": [
+    "consent",
+    "Applies a change to a repository's settings file the captain looked at",
+  ],
   "kept-job-remove": ["destructive", "Runs a kept job's remove"],
   "device-change-address": ["other-computer", "Changes how this computer reaches another"],
   "home-move": ["other-computer", "Moves the first mate's whole record to another computer"],
@@ -156,6 +162,7 @@ export const PANEL_CHANGES = {
   "show-settings": ["crew-only", "A panel opens Settings through its own pointing"],
   "update-channel": true,
   "update-check": true,
+  "models-check": true,
   "inbox-link": true,
   "panel-retry": [
     "consent",

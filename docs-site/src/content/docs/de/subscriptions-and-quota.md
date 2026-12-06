@@ -1,5 +1,45 @@
 ---
-source: f2a3348e5a094eb4
+source:
+  start:
+    "d12644a3b9a4eb38"
+  "#add-a-subscription":
+    "ef953b053cf8d858"
+  "#name-your-accounts":
+    "0bbdd5b2064b8f9c"
+  "#more-than-one-claude-subscription":
+    "4d8701f23ec98b6f"
+  "#your-google-ai-plan-through-antigravity":
+    "4e05643403a23f26"
+  "#read-your-plans-allowance":
+    "768b25fe184bdda6"
+  "#claude-code-access-through-a-hub":
+    "d07234a332419e52"
+  "#amazon-bedrock-through-your-organization":
+    "7018e53e6dc805ec"
+  "#choose-which-account-does-what":
+    "7ed2b41ebc94a5cc"
+  "#new-models":
+    "b1f2cf4c64080fe7"
+  "#when-an-allowance-runs-out":
+    "16dffff33b0481de"
+  "#saved-codex-resets":
+    "3df18a1eafaf612a"
+  "#sign-in-again":
+    "8db1c0aa66b73938"
+  "#custom-api":
+    "77daca82a3b2677b"
+  "#reasoning-on-your-own-server":
+    "fda4c9a1d406c7f4"
+  "#a-custom-apis-allowance":
+    "cb66cde74bd78cbc"
+  "#connections-from-a-file":
+    "db93c0184ee2b71b"
+  "#on-your-other-computers":
+    "4687a2d45ad0cb59"
+  "#usage":
+    "cef88c2f7f423bb5"
+  "#long-conversations":
+    "929a6d93f00adcc5"
 title: Abos und Kontingent
 description: Wie du deine KI-Abos hinzufügst, das Kontingent deines Tarifs ablesen kannst und was deine Crew tut, wenn es aufgebraucht ist.
 ---
@@ -33,9 +73,9 @@ Jedes muss dein eigenes Claude-Abo sein, und dasselbe Claude-Konto lässt sich n
 Ein Claude-Konto, das du vorher hinzugefügt hast, nutzt weiter die Claude-Anmeldung deines Terminals, bis es sich noch einmal anmeldet; eine Karte bittet darum, und die Anmeldung deines Terminals bleibt, wie sie ist.
 Deine eigene Claude-Code-Einrichtung, etwa deine Anweisungen, Skills und Plugins, kommt weiter aus deinem Claude-Code-Ordner.
 
-Ist das Kontingent eines Claude-Kontos mitten in einer Aufgabe aufgebraucht, wartet diese Aufgabe, bis es zurückgesetzt wird.
-Hat ein anderes Claude-Konto Kontingent, bietet dir dein erster Offizier auf einer Karte an, die wartende Arbeit dorthin zu verschieben, und die Unterhaltung geht weiter.
-Ein beruflicher Platz, etwa ein Claude-Team- oder Enterprise-Tarif, und ein privater Tarif werden getrennt gehalten: Deine Crew wechselt nie von selbst zwischen ihnen.
+Ist das Kontingent eines Claude-Kontos aufgebraucht, wechseln die Aufgaben darauf von selbst zwischen zwei Runden zu dem Claude-Konto mit dem meisten Kontingent, das ihr Projekt nutzen darf, und jede Unterhaltung geht dort weiter.
+Dein erster Offizier wechselt genauso, nur zu einem Konto mit **Alle Projekte**, und Aktivität sagt es jedes Mal; nichts wechselt zurück, wenn das erste Konto zurückgesetzt wird.
+Hat kein Konto, das das Projekt nutzen darf, noch Kontingent, wartet die Arbeit auf das Zurücksetzen.
 
 ## Mehr als ein Claude-Abo {#more-than-one-claude-subscription}
 
@@ -46,31 +86,32 @@ Drück unter diesem Computer in **Einstellungen → Intelligenz** unter **Konto 
 Jedes Konto bewahrt seine Anmeldung dort in einem eigenen Ordner auf, sodass die Claude-Anmeldung, die ein Terminal dort nutzt, bleibt, wie sie ist.
 Um dort ein weiteres Claude-Abo hinzuzufügen, drück **Weiteres Claude-Konto hinzufügen** und melde dich auf dieselbe Weise an.
 Arbeit, die auf diesem Computer läuft, nutzt dessen eigene Claude-Konten, zuerst das Konto, das auf **Für Crew-Arbeit bevorzugen** gesetzt ist, dann das mit dem meisten verbleibenden Kontingent.
-Ein beruflicher Platz und ein privater Tarif bleiben auch dort getrennt: Die Arbeit eines Projekts startet auf einem Konto derselben Seite wie die übrige Arbeit des Projekts.
-Wenn ein Konto dort mitten in einer Aufgabe sein Kontingent aufbraucht und ein anderes Konto dort Kontingent hat, bietet dir dein erster Offizier auf einer Karte an, die wartende Arbeit dorthin zu verschieben, und die Arbeit bleibt auf diesem Computer.
+Die Arbeit dort nutzt nur die Konten dort, deren **Verwenden für** ihr Projekt enthält.
+Wenn ein Konto dort mitten in einer Aufgabe sein Kontingent aufbraucht, wechseln die Aufgaben darauf von selbst zwischen zwei Zügen zu einem anderen Claude-Konto dort, das noch Kontingent hat und das ihr Projekt nutzen darf, und die Arbeit bleibt auf diesem Computer.
 **Trennen** meldet den Ordner dieses Kontos dort ab.
 
 Ein Claude-Konto, das dort schon vorher verbunden war, behält die Anmeldung des Terminals, mit **Claude-Anmeldung auf** und dem Namen dieses Computers unter seinem Namen.
 Dein erster Offizier fragt einmal auf einer Karte, es noch einmal anzumelden: Drück **Anmelden**, öffne den Link und füge den Code ein, und das Konto zieht dort in einen eigenen Ordner um.
+Die Karte nennt die Organisation, unter der sich das Konto zuletzt angemeldet hat, und fragt erneut, wenn eine Anmeldung das Konto bei der Anmeldung des Terminals lässt.
+Legst du die Karte vorher weg, behält das Konto dort in seiner Zeile sein eigenes **Anmelden**.
 Siehe [Ein Computer, der Arbeit ausführt](/de/your-other-computers/#a-computer-that-runs-work).
 
 Jedes Claude-Konto muss dein eigenes Abo sein.
 Die Bedingungen von Anthropic erlauben nicht, eine Anmeldung zu teilen, und seine Tariflimits setzen eine gewöhnliche, persönliche Nutzung voraus.
 
-Unter Windows kannst du weitere Claude-Konten hinzufügen.
-Wähl unter **Konto hinzufügen** Claude und dann einen Claude-Ordner, in dem du auf deinem Computer schon angemeldet bist, oder melde hier ein weiteres Konto an.
-Jedes hinzugefügte Konto zeigt seine eigene E-Mail-Adresse, und sein Menü enthält **Crew darf nutzen**, zunächst aus.
-Wenn eine Aufgabe auf einem Konto nicht weiterkommt, wechselt sie nur zwischen Konten mit **Crew darf nutzen** und behält ihr Gespräch.
-Deine Claude-Code-Anmeldung wird durch Hinzufügen oder Entfernen weder geändert noch abgemeldet.
-
 ## Dein Google-AI-Tarif über Antigravity {#your-google-ai-plan-through-antigravity}
 
 Wenn Googles Antigravity auf deinem Computer installiert ist, bietet **Konto hinzufügen** auch **Antigravity** an, damit deine Crewmitglieder mit den Gemini-Modellen deines Google-AI-Tarifs arbeiten können.
+
+Ein gekoppelter Arbeitscomputer kann auch seine eigene Antigravity-Installation und Google-Anmeldung verwenden.
+Aktualisiere beide Computer und wähle dann **Antigravity** unter den Optionen zum Hinzufügen eines Kontos für diesen Computer.
+Infinitary nutzt nach Möglichkeit die bestehende Anmeldung; andernfalls öffne den Google-Link und füge den Code in den Einstellungen ein.
 Auch dein erster Offizier kann damit arbeiten: Wähle unter **Modell des ersten Offiziers** ein Gemini-Modell.
 Solange er über Antigravity läuft, liest dein erster Offizier Gmail, Kalender und andere Google-Inhalte nicht selbst, weil Antigravity eine eigene Kopie des Gesprächs behält, die **Google-Inhalte löschen** nicht erreicht; deine Crewmitglieder lesen sie weiterhin.
 Bevor du dich anmeldest, zeigt Infinitary, was Googles Bedingungen sagen: Sie erlauben einer anderen App, Antigravity unverändert auszuführen, und wenn Google entscheidet, dass eine Nutzung gegen die Bedingungen verstößt, kann es deinen Zugang zu Antigravity sperren, wogegen du Einspruch einlegen kannst.
 Antigravitys eigene Google-Anmeldung meldet dich an, sodass Infinitary dein Passwort oder deine Tokens nie sieht, und du kannst ein Antigravity-Konto verbinden.
 Ist Antigravity auf deinem Computer schon angemeldet, nutzt **Mit Google anmelden** diese Anmeldung, ohne Googles Seite zu öffnen, und das Konto zeigt deinen Tarif, etwa Antigravity Starter Quota.
+Infinitary fragt Antigravity beim Start, alle paar Stunden und wenn du in den Einstellungen **Intelligenz** öffnest, welche Gemini-Modelle dein Tarif anbietet, ohne eine Nachricht zu senden, sodass ein Modell, das Google deinem Tarif hinzufügt, von selbst erscheint.
 Um ein anderes Google-Konto zu nutzen, wähle im Menü des Kontos **Mit einem anderen Google-Konto anmelden**; das wechselt auch das Konto, das Antigravity in deinem Terminal nutzt.
 Sein Kontingent wird alle fünf Minuten gelesen, solange deine Crew oder dein erster Offizier damit arbeitet, und wenn du **Intelligenz** öffnest.
 
@@ -89,12 +130,33 @@ Halt den Zeiger auf eine Anzeige, um zu sehen, wann sie zurückgesetzt wird.
 - **Stand: vor 3 Std.** heißt, dass die letzte Ablesung alt ist, deshalb sind ihre Zahlen abgedunkelt.
   Eine Ablesung von Claude bleibt alt, solange Claude die gespeicherte Anmeldung ablehnt oder Infinitary bittet zu warten, denn Infinitary liest sie dann nicht mehr ab.
   Sie wird wieder abgelesen, sobald sich die Anmeldung ändert oder Arbeit auf diesem Konto läuft, nach Claudes Wartezeit oder wenn du **Aktualisieren** drückst.
+  Solange Claude die Anmeldung ablehnt, bittet Infinitary außerdem alle 30 Minuten Claude Code, sie zu erneuern, und liest wieder ab, sobald das gelingt.
 - Ein Strich bedeutet, dass dieses Kontingent nicht gelesen wurde.
 - Ein Codex-Konto mit [gespeicherten Resets](#saved-codex-resets) sagt unter seinen Anzeigen, wie viele es hat.
 
 **Aktualisieren** oben in der Liste liest jedes Kontingent erneut.
-Infinitary liest kein Kontingent für OpenRouter oder eine eigene API, und die Zeile sagt das.
+Infinitary liest kein Kontingent für OpenRouter oder eine eigene API ohne Kontingent-Leser, und die Zeile sagt das.
 Amazon Bedrock wird nach Nutzung über dein AWS-Konto abgerechnet; seine Zeile zeigt die Schätzung dieses Monats aus der Arbeit, die Infinitary erfasst hat.
+
+### Claude-Code-Zugang über einen Hub {#claude-code-access-through-a-hub}
+
+Wenn die Claude-Code-Einstellungen deiner Firma dir Zugang über deren eigenen Hub geben, kann die Zeile **Claude Code access** dieses Kontingent nicht selbst ablesen.
+Wähle **Kontingent-Leser** im Menü der Zeile oder suche nach **Kontingent-Leser festlegen**, und gib einen Befehl ein, der deinen Hub fragt, wie viel noch übrig ist.
+**Jetzt prüfen** führt ihn einmal aus und zeigt, was er gelesen hat.
+**Sichern** zeigt zuerst den ganzen Befehl, und erst **Ausführen und sichern** legt ihn fest.
+Infinitary führt ihn dann alle fünf Minuten und beim Drücken von **Aktualisieren** aus, aus deinem Benutzerordner auf dem Computer, der das Konto hält, und stoppt ihn nach einer Minute.
+Die Zeile zeigt, was er gelesen hat, wie alt dieser Stand ist, und eine Marke **Leser**.
+Wenn der Hub Arbeit ablehnt, führt Infinitary den Leser sofort aus, und ein Kontingent, das er mit 0 % abliest, pausiert das Konto, bis dieses Kontingent zurückgesetzt wird.
+
+Der Befehl gibt einen Stand als JSON aus:
+
+```json
+{"windows":[{"id":"seven_day","left_percent":62,"resets_at":"2026-12-07T17:00:00Z","window_seconds":604800}],"plan":"optional"}
+```
+
+Jedes Fenster braucht eine `id` und einen `left_percent` von 0 bis 100; `resets_at`, `window_seconds` und `label` sind optional.
+Die IDs `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet` und `monthly` behalten ihre übliche Bedeutung, und jede andere ID gilt für das ganze Konto.
+Wenn der Befehl fehlschlägt oder etwas anderes ausgibt, behält die Zeile ihren letzten Stand mit dessen Alter, nie eine Null.
 
 ## Amazon Bedrock über deine Organisation {#amazon-bedrock-through-your-organization}
 
@@ -115,11 +177,26 @@ Seine Einstellungen stehen oben, jede mit einem Schalter, der zeigt, ob sie an i
 - **Für Crew-Arbeit bevorzugen** lässt deine Crew zuerst dieses Konto nutzen.
   Ein ✱ markiert es.
 - **Pausiert** hält alle Arbeit auf diesem Konto an, solange sein Schalter an ist.
+- **Verwenden für** legt fest, welche Projekte dieses Konto nutzen dürfen: **Alle Projekte**, die Voreinstellung, oder **Ausgewählte Projekte**, die du in einer Liste unter der Zeile ankreuzt.
+  Ein eingeschränktes Konto zeigt, wie viele es sind, etwa **2 Projekte**.
 - **Trennen** entfernt das Konto aus Infinitary.
   Ein Claude-Konto, das du mit derselben E-Mail-Adresse erneut hinzufügst, kommt mit seinen früheren Einstellungen zurück, und Projekte, die darauf beschränkt sind, nutzen es wieder.
 
+Die Arbeit eines Projekts nutzt nur Konten mit **Alle Projekte** oder solche, die das Projekt nennen, auf diesem Computer und auf deinen anderen Computern.
+Arbeit, die zu keinem Projekt gehört, etwa die Unterhaltung deines ersten Offiziers, nutzt nur Konten mit **Alle Projekte**, und dein erster Offizier bleibt auf dem Konto, das du für ihn wählst.
+Darf kein Konto ein Projekt ausführen, wartet seine Arbeit, und eine Zeile in deinem Feed nennt das Projekt und wo du ein Konto freigibst.
+
 Wenn du zwei oder mehr Konten des Anbieters hast, den dein erster Offizier nutzt, lässt dich Einstellungen wählen, auf welchem dein erster Offizier antwortet.
 Ein Etikett **Offizier** markiert dieses Konto.
+
+## Neue Modelle {#new-models}
+
+Wenn ein Anbieter einem deiner Konten ein neues Modell anbietet, erscheint es unter **Nicht in Gebrauch** in **Modelle**, und eine Zeile in deinem Feed sagt es dir.
+Infinitary prüft die Modelle jedes Kontos beim Start, etwa alle vier Stunden, kurz nachdem sich dein Tarif ändert, und wenn du **Intelligenz** öffnest.
+Eine Prüfung sendet keinen Prompt und verbraucht daher nichts von deinem Kontingent.
+Amazon Bedrock und Verbindungen über eine eigene API werden so nicht geprüft.
+Um ein Konto sofort zu prüfen, öffne sein Menü **⋯** und wähle **Nach neuen Modellen suchen**.
+Das verbraucht kein Kontingent, und die Zeile sagt danach **Gerade geprüft** oder warum die Prüfung nicht laufen konnte.
 
 ## Wenn ein Kontingent aufgebraucht ist {#when-an-allowance-runs-out}
 
@@ -163,6 +240,7 @@ Eine Anmeldung kann ablaufen.
 Dann sagt die Zeile des Kontos **erneut anmelden** und zeigt eine Schaltfläche **Anmelden**.
 Wähl sie und melde dich so an wie beim ersten Mal.
 Das erneuert dasselbe Konto, mit seiner Bezeichnung und seinen Einstellungen.
+Dein erster Offizier fragt auch auf einer Karte, die den Computer nennt, wenn das Konto auf einem anderen Computer ist, der Arbeit ausführt.
 
 ## Eigene API {#custom-api}
 
@@ -175,11 +253,23 @@ Danach wählst du auf der **Modelltafel**, ob deine Crew diese Modelle nutzt.
 ### Denkaufwand auf deinem eigenen Server {#reasoning-on-your-own-server}
 
 Passt kein **Denkaufwand-Profil**, lass **Beim Prüfen ermitteln** ausgewählt, damit Speichern eine vom Server beachtete Einstellung sucht.
-Speichern übernimmt eine Einstellung erst, wenn es eine Änderung im Denken beobachtet und die angebotenen Stufen geprüft hat. Dabei kann es je Modell bis zu vier kurze Suchanfragen senden, die ein kostenpflichtiger Server berechnen kann.
+Speichern übernimmt eine Einstellung, wenn es eine Änderung im Denken beobachtet und die angebotenen Stufen geprüft hat, oder bei Stufen, die dein Server nennt, sobald der Server sie annimmt, wie unten beschrieben. Dabei kann es je Modell bis zu vier kurze Suchanfragen senden, die ein kostenpflichtiger Server berechnen kann.
 Bei einem Treffer steht in der Modellzeile **Folgt deiner Denkaufwand-Stufe** oder **Denkt auf jeder Stufe**, wenn der Server nur einen Schalter anbietet.
+Nennt die Modellliste deines Servers die Denkaufwand-Stufen eines Modells, zeigt seine Zeile **Server nennt** und diese Stufen, und Speichern probiert genau diese, **Sehr hoch** und **Max.** eingeschlossen, mit je zwei kurzen Anfragen. Das Modell bietet dann nur die genannten Stufen an, die der Server angenommen hat; eine abgelehnte Stufe nennt die Zeile nach **Nicht angeboten: Der Server hat … abgelehnt**.
+Zeigt keine Antwort, dass die Einstellung das Denken des Modells ändert, etwa weil der Server es verbirgt, bietet das Modell trotzdem die genannten Stufen an, die der Server angenommen hat, und seine Zeile zeigt **Stufe gesendet · Denken nicht sichtbar**.
 Mit **Modellstandard · nichts gesendet** überspringst du die Suche. Bei dieser Wahl oder ohne Treffer sendet Infinitary keine Einstellung.
 Die **Modelltafel** zeigt seinen Denkaufwand dann als **Modellstandard**: Ob und wie viel das Modell denkt, entscheidet sein Server.
 Sieht **Speichern** das Modell trotzdem denken, zeigt seine Zeile **Denkt von sich aus**.
+
+### Das Kontingent einer eigenen API {#a-custom-apis-allowance}
+
+Wenn sich eine eigene API über **Verbinden mit → Token-Befehl** verbindet, kann sie auch einen **Kontingent-Leser** haben: einen Befehl, der den Server fragt, wie viel Kontingent übrig ist, und es im selben JSON ausgibt wie [ein Leser für den Claude-Code-Zugang](#claude-code-access-through-a-hub).
+Das Feld steht unter dem Token-Befehl, und **JSON-Format ansehen** öffnet dieses JSON.
+**Speichern** zeigt den ganzen Leser neben dem Token-Befehl und genehmigt beide; wenn du nur den Leser änderst, wird kein Modell erneut geprüft.
+Infinitary führt ihn dann alle fünf Minuten aus, und die Verbindung zeigt, was er gelesen hat, wie alt dieser Stand ist, und eine Marke **Leser**.
+Deine Crew gewichtet die Modelle dieser Verbindung dann nach dem übrigen Kontingent, wie bei einem Abo.
+Wenn der Server Arbeit wegen zu vieler Anfragen ablehnt, führt Infinitary den Leser sofort aus, und ein Kontingent, das er mit 0 % abliest, pausiert die Verbindung, bis dieses Kontingent zurückgesetzt wird.
+Ohne Leser bleibt das Kontingent der Verbindung unbekannt.
 
 ### Verbindungen aus einer Datei {#connections-from-a-file}
 
@@ -217,6 +307,13 @@ Eine steigende Linie heißt, dass Aufgaben mehr Arbeit brauchen als zuvor.
 **Projekte** und **Arten** grenzen das Diagramm auf die Arbeit ein, die du vergleichen willst.
 
 **Letzte Aufgaben** listet auf, was jede Aufgabe genutzt hat.
+
+**Wrapped** neben den Meilensteinen zeichnet ein Bild davon, was deine Crew geschafft hat, zum Posten.
+Wähl einen **Stil**, **Farben** und einen **Zeitraum**, und füg auf Wunsch deinen Namen hinzu.
+Drück eine Zahl auf dem Bild, um eine andere an ihre Stelle zu setzen; **Zahlen zurücksetzen** stellt sie wieder her.
+**Bild speichern…** fragt, wo es hin soll, und beginnt in Downloads, und **Bild kopieren** legt es in die Zwischenablage.
+Wrapped merkt sich deine Auswahl fürs nächste Mal.
+Es wird auf deinem Computer gezeichnet, und nichts wird hochgeladen.
 
 Unter **Intelligenz** legt **Fragen, bevor eine Aufgabe mehr ausgibt als** einen Betrag fest.
 Eine Aufgabe, die ihn überschreitet, hält an einem sicheren Punkt an und fragt dich auf einer Karte, bevor sie mehr ausgibt.

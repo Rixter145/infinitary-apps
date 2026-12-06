@@ -19,7 +19,7 @@ import {
 import { fencedListReminder } from "@shared/outsideData";
 import { keptRecoveryWaySchema, workWaitSchema } from "@shared/recovery";
 import { deliveryFor } from "@shared/repos";
-import { type PlanItem, readPlanItems } from "@shared/taskPlan";
+import { type PlanItem, planOf, readPlanItems } from "@shared/taskPlan";
 import { taskTitleRefusal } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
 import { crewmateCardPicturesDir } from "../paths";
@@ -31,6 +31,7 @@ import { ORDINARY_NOTE_READ_ACK } from "../prompts/cardContract";
 import type { FollowupInput } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecords";
 import { keptYeses } from "../tasks/alreadyAllowed";
+import { DELIVERED_ASK_LIMIT, deliveredAsk, type WholeAsks } from "../tasks/reportEntry";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
 import { resultRefusal } from "../tasks/taskResult";
 import { TaskService } from "../tasks/taskService";
@@ -46,7 +47,8 @@ import { type PersonalBriefFacts, renderFollowupBrief } from "./intentBrief";
 import { checkBackReceipt } from "./jobWakes";
 import { READER_DATA_LABEL, readerDataAnswer, readerDataLine } from "./readerData";
 import { implausibleReport } from "./reportPlausibility";
-import { carryPassedReview } from "./reviewCarry";
+import { carryPassedReview, taskChangeReader } from "./reviewCarry";
+import { planOpen, savedPlanText } from "./savedPlan";
 import { carryTakenOverReview } from "./takeoverCarry";
 
 /** What the report intake reaches of the supervisor beyond its options. */
@@ -272,6 +274,7 @@ export class ReportIntake {
       record,
       repoDir: record.repoDir,
       head,
+      read: taskChangeReader(this.options, record),
     });
     return head;
   }
@@ -504,6 +507,11 @@ export class ReportIntake {
     this.host.noteTaskActivity(task);
     if (responseReceipts.length) this.host.pokeInbox();
     const receipt = ["Reported."];
+    const cut = wholeAsksReceipt(
+      declaration?.whole,
+      this.options.tasks.get(task.id)?.key || task.id,
+    );
+    if (cut) receipt.push(cut);
     if (responseReceipts.length)
       receipt.push(
         ...responseReceipts.map(
@@ -580,6 +588,14 @@ export class ReportIntake {
         "It goes on your task's record when this turn ends; whether the first mate is woken for it depends on your task's state. If the first mate must act on it, report again with needs_firstmate.",
       );
     }
+    // A fold can drop the list from the crewmate's conversation (INF-9143), so
+    // while an item is still to be done its answer hands the saved list back.
+    const plan = planOf(this.options.tasks.timeline(task.id));
+    if (plan && planOpen(plan))
+      // i18n-exempt: a receipt served to the crewmate's model, never shown to a person
+      receipt.push(
+        `Your ${savedPlanText(plan, this.options.now?.() ?? Date.now())}. If your work has moved past it, send the whole list with note_progress.`,
+      );
     return receipt.join(" ");
   }
 
@@ -669,12 +685,17 @@ export class ReportIntake {
       );
     }
     const ask = declared?.needsFirstmate?.replace(/\s+/g, " ").trim();
+    const record = this.options.tasks.get(task.id);
+    const taskKey = record?.key || task.id;
+    const whole: WholeAsks = {};
     // A reader's ask and reason arrive cut and marked (`readerReport`): a
     // second cut would drop its words and their closing mark.
-    const kept = (words: string) =>
-      this.options.tasks.get(task.id)?.shape?.unsafe_data_reader === true
-        ? words
-        : cutText(words, 300);
+    const kept = (words: string, field: string, name: keyof WholeAsks) => {
+      if (record?.shape?.unsafe_data_reader === true) return words;
+      const cut = deliveredAsk(words, field, taskKey);
+      if (cut.whole) whole[name] = cut.whole;
+      return cut.delivered;
+    };
     if (declared?.needsFirstmate !== undefined && !ask) {
       throw new Error(
         "Report refused: needs_firstmate needs a reason - what the first mate must do.",
@@ -686,7 +707,10 @@ export class ReportIntake {
       ? declared.recoveryWays.map((way) => keptRecoveryWaySchema.parse(way))
       : undefined;
     const result = this.checkResult(task, declared);
-    const checkBack = checkBackOf(declared);
+    const checkBack = checkBackOf(declared, (words) =>
+      // i18n-exempt: a field name in the mark served to the first mate's model.
+      kept(words, "check_back waiting_for", "waitingFor"),
+    );
     const waitsOn = this.reportedWaits(task, declared);
     const responses = declared?.responses?.map((response) => crewResponseSchema.parse(response));
     for (const response of responses ?? []) {
@@ -699,13 +723,14 @@ export class ReportIntake {
       ...(waitsOn ? { waitsOn } : {}),
       ...(workWait ? { workWait } : {}),
       ...(recoveryWays ? { recoveryWays } : {}),
-      ...(ask ? { needsFirstmate: kept(ask) } : {}),
+      ...(ask ? { needsFirstmate: kept(ask, "needs_firstmate", "needsFirstmate") } : {}),
       ...(captainWords ? { captainWordsFrom: captainWords.from, captainWords } : {}),
       ...(result ? { result } : {}),
       ...(checkBack ? { checkBack } : {}),
     };
-    if (declared?.finished) return { finished: true, ...needs };
-    if (!wait) return Object.keys(needs).length > 0 ? needs : undefined;
+    const withWhole = () => (Object.keys(whole).length ? { whole } : {});
+    if (declared?.finished) return { finished: true, ...needs, ...withWhole() };
+    if (!wait) return Object.keys(needs).length > 0 ? { ...needs, ...withWhole() } : undefined;
     const reason = wait.reason.replace(/\s+/g, " ").trim();
     if (!reason) {
       throw new Error(
@@ -714,7 +739,13 @@ export class ReportIntake {
     }
     const named = wait.cardId?.trim();
     const cardId = named ? this.ownOpenCard(task, named) : undefined;
-    return { wait: { reason: kept(reason), ...(cardId ? { cardId } : {}) }, ...needs };
+    // i18n-exempt: a field name in the mark served to the first mate's model.
+    const waitReason = kept(reason, "waiting_on_captain reason", "waitReason");
+    return {
+      wait: { reason: waitReason, ...(cardId ? { cardId } : {}) },
+      ...needs,
+      ...withWhole(),
+    };
   }
 
   /**
@@ -903,8 +934,9 @@ export class ReportIntake {
    * note_progress: one line on the crewmate's own timeline; proof of life
    * too. A note that carries a list replaces the plan; one that omits it
    * keeps the last list standing rather than being refused (INF-484 move 5:
-   * never refuse a shape). Only a list no surface could draw is refused in
-   * words, writing nothing.
+   * never refuse a shape), and its answer hands that list back, since a fold
+   * may have dropped it from the conversation (INF-9143). Only a list no
+   * surface could draw is refused in words, writing nothing.
    */
   noteProgress(task: TaskRuntime, text: string, plan?: unknown): string {
     const line = text.replace(/\s+/g, " ").trim();
@@ -921,15 +953,7 @@ export class ReportIntake {
       if ("refusal" in read) return read.refusal;
       items = read.items;
     }
-    const planned =
-      !items &&
-      this.options.tasks
-        .timeline(task.id)
-        .some(
-          (event) =>
-            (event.kind === "progress" || event.kind === "compacted") &&
-            !("refusal" in readPlanItems(event.data?.plan)),
-        );
+    const saved = items ? null : planOf(this.options.tasks.timeline(task.id));
     const kept = cutText(line, 500);
     // An unsafe data reader's line is marked after the cut, so no cut splits its marks.
     this.options.tasks.noteProgress(
@@ -940,10 +964,28 @@ export class ReportIntake {
     );
     this.host.noteTaskActivity(task);
     if (items) return "Noted on your task's timeline, with your plan.";
-    return planned
-      ? "Noted on your task's timeline; your last plan stands."
+    // i18n-exempt: an answer served to the crewmate's model, never shown to a person
+    return saved
+      ? `Noted on your task's timeline; your ${savedPlanText(saved, this.options.now?.() ?? Date.now())}. If an item has moved, send the whole list with your next note.`
       : "Noted on your task's timeline.";
   }
+}
+
+/**
+ * What the crewmate hears when a declared field was longer than the
+ * first mate and the task's wait receive: each field's counts, and the
+ * read that returns its whole words.
+ */
+function wholeAsksReceipt(whole: WholeAsks | undefined, taskKey: string): string | undefined {
+  // i18n-exempt: served to the crewmate's model, which reads English.
+  const fields = [
+    ["needs_firstmate", whole?.needsFirstmate],
+    ["waiting_on_captain reason", whole?.waitReason],
+    ["check_back waiting_for", whole?.waitingFor],
+  ].flatMap(([field, words]) => (words ? [`${field} (${words.length} characters)`] : []));
+  if (!fields.length) return undefined;
+  // i18n-exempt: served to the crewmate's model, which reads English.
+  return `Delivered cut to its first ${DELIVERED_ASK_LIMIT} characters, with a mark naming its counts: ${fields.join(", ")}. This report keeps the whole words; you and the first mate read them with tasks key ${taskKey} field reports.`;
 }
 
 /**
@@ -952,6 +994,7 @@ export class ReportIntake {
  */
 function checkBackOf(
   declared: ReportDeclaration | undefined,
+  kept: (words: string) => string,
 ): ReportDeclaration["checkBack"] | undefined {
   const back = declared?.checkBack;
   if (!back) return undefined;
@@ -964,7 +1007,7 @@ function checkBackOf(
   if (!waitingFor) {
     throw new Error("Report refused: check_back needs waiting_for - what you wait for.");
   }
-  return { minutes: back.minutes, waitingFor: cutText(waitingFor, 300) };
+  return { minutes: back.minutes, waitingFor: kept(waitingFor) };
 }
 
 /**

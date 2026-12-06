@@ -9,7 +9,6 @@ import {
   type ResolveClaudeSettings,
   readClaudeAccess,
   readClaudeBedrockSetup,
-  resolveSettingsIn,
 } from "./claudeAccess";
 
 /**
@@ -230,54 +229,5 @@ describe("Claude Code's Amazon Bedrock settings", () => {
         throw new Error("plutil failed");
       }),
     ).toBeUndefined();
-  });
-});
-
-// SCR-46 part 1: an account's own folder holds its own token command and gateway.
-describe("access read from an account's own folder", () => {
-  function folderWith(settings: Record<string, unknown>): string {
-    const dir = scratchDir("infinitary-claude-own-access-");
-    writeFileSync(join(dir, "settings.json"), JSON.stringify(settings));
-    return dir;
-  }
-
-  const emptyPolicy: ResolveClaudeSettings = async () => ({
-    effective: {},
-    provenance: {},
-    sources: [],
-  });
-
-  it("takes the token command and address from that folder's settings, not the process's", async () => {
-    const own = folderWith({
-      apiKeyHelper: "get-work-token",
-      env: { ANTHROPIC_BASE_URL: "https://gateway.example.test" },
-    });
-    const read = await readClaudeAccess(resolveSettingsIn(own, emptyPolicy), () => undefined);
-    expect(read.access?.source).toBe("claude-settings");
-    expect(read.settings).toEqual({
-      apiKeyHelper: "get-work-token",
-      env: { ANTHROPIC_BASE_URL: "https://gateway.example.test" },
-    });
-  });
-
-  it("reads a folder without settings as no access, and one of its own never leaks to another", async () => {
-    const withAccess = folderWith({ apiKeyHelper: "get-work-token" });
-    const without = scratchDir("infinitary-claude-own-access-");
-    expect(
-      (await readClaudeAccess(resolveSettingsIn(without, emptyPolicy), () => undefined)).access,
-    ).toBeUndefined();
-    expect(
-      (await readClaudeAccess(resolveSettingsIn(withAccess, emptyPolicy), () => undefined)).access,
-    ).toBeDefined();
-  });
-
-  it("asks the library for no user tier, so the process's own folder is never mixed in", async () => {
-    const seen: unknown[] = [];
-    const own = folderWith({});
-    await resolveSettingsIn(own, async (options) => {
-      seen.push(options.settingSources);
-      return { effective: {}, provenance: {}, sources: [] };
-    })({ settingSources: ["user"] });
-    expect(seen).toEqual([[]]);
   });
 });

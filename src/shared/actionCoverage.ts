@@ -67,9 +67,21 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "credential",
     "The captain's ticks on a bring card the app drew, sent with its one-time pass; it carries no value and is never a first mate operation",
   ],
+  "inf:accounts:allowance-reader": [
+    "consent",
+    "Sets the command Infinitary runs every five minutes; only the person's own Save after seeing the whole command sets it, and the first mate may only open the sheet",
+  ],
+  "inf:accounts:allowance-reader-check": [
+    "consent",
+    "Runs a command the person typed, once, on their Check now; the first mate never runs one",
+  ],
   "inf:quota:opened": [
     "not-a-setting",
     "The person opening Subscriptions, which reads an allowance read only on a press; the asked refresh-usage reads it all",
+  ],
+  "inf:retention:kept-files:remove": [
+    "destructive",
+    "Deletes every kept working file for good, on the captain's Remove in Settings → General",
   ],
   "inf:automation:kept-forget": [
     "destructive",
@@ -130,11 +142,6 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:accounts:custom:recheck": ["credential", "Sign-in check"],
   "inf:accounts:custom:discover": ["credential", "Sign-in discovery"],
   "inf:accounts:custom:cancel": ["credential", "Sign-in cancellation"],
-  "inf:accounts:set-crew": [
-    "consent",
-    // i18n-exempt: an inventory reason the channel parity test reads, never shown
-    "The captain's own Crew may use switch in a Claude account's menu, which grants the crew that account or takes it back; the first mate never changes it",
-  ],
   "inf:forges:cancel": ["credential", "Sign-in cancellation"],
   "inf:integrations:sign-in-again": [
     "credential",
@@ -356,6 +363,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "crew-only",
     "The captain's Update panel on a panel whose background work the app refused; it tells the first mate, which starts the update, and nothing is set",
   ],
+  "inf:plugins:remove": [
+    "destructive",
+    "The captain's own Remove of a panel after its question deletes its files and saved data; the first mate removes one through personalize",
+  ],
   "inf:plugins:ask-firstmate": [
     "crew-only",
     "The captain's Ask the first mate on a panel whose reads keep failing; it tells the first mate, which looks into them, and nothing is set",
@@ -463,8 +474,20 @@ export const ACTION_FIELD_EXCEPTIONS: Partial<
       "credential",
       "Opens the server's sign-in in the captain's browser from Settings; the first mate's add never passes it, and integration-add hands the captain the form",
     ],
+    attempt: [
+      "not-a-setting",
+      "The window's own name for its sign-in wait, so a refilled form ends only that wait; the first mate's add starts no sign-in",
+    ],
   },
   "inf:settings:appearance:set": {
+    cardView: [
+      "window",
+      "Captain-only card presentation: the stack or the list, picked by the switch beside the pager or its key; it changes no card",
+    ],
+    usageWrapped: [
+      "window",
+      "The Wrapped picture's look, colors, name and order of numbers, picked in Usage's Wrapped view; it changes nothing but that picture",
+    ],
     panelCardWidths: [
       "window",
       "A panel card's width is the captain's drag on that card's edge, and its double click or Enter puts it back; Settings has no row for it",
@@ -617,6 +640,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
     "window",
     "Opens a page in the browser of the computer whose window asked; the first mate puts a link on a card",
   ],
+  "inf:app:open-kept-files": [
+    "window",
+    "Shows the Kept working files folder on the first mate's computer whose window asked",
+  ],
   "inf:app:open-runbook-folder": [
     "window",
     "Shows a runbook's folder on the computer whose window asked",
@@ -698,6 +725,10 @@ export const HOST_ACTION_EXCEPTIONS: Partial<Record<HostInvokeChannel, ActionExc
   "inf:app:choose-folder": [
     "window",
     "The system's folder picker on the computer the person is at",
+  ],
+  "inf:app:save-picture": [
+    "window",
+    "Wrapped's save sheet on the computer the person is at, and the picture written where they chose",
   ],
   "inf:app:choose-file": [
     "window",

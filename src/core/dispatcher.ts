@@ -463,6 +463,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       }
     },
 
+    "inf:repos:apply-file-settings": async (repoId, commit) => {
+      await services.projectFiles.applySettings(repoId, commit);
+      const repo = services.repos.get(repoId);
+      if (!repo) throw new Error(`Unknown repo_id "${repoId}".`);
+      return repo;
+    },
+
     "inf:repos:offer-folder": (path) => services.projectSetups.offerFolder(path),
 
     // Where new projects go: refused folders throw their reason, which
@@ -853,6 +860,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       services.activity.clear();
       services.knowledge?.purge();
       await services.personal.purge();
+      // The captain's purge answer on INF-8658: kept working files go with the tasks.
+      await services.keptFiles.removeAll();
       return { purgedTasks };
     },
 
@@ -865,6 +874,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // on this computer, and every other word stays (docs/task-retention.md,
     // "Words from outside").
     "inf:retention:delete-outside": () => services.savedOutsideData.deleteNow(),
+
+    // Keep a closed task's working files (docs/task-retention.md, "Keeping
+    // working files longer"): the row's view, its length and Remove.
+    "inf:retention:kept-files:get": () => services.keptFiles.view(),
+    "inf:retention:kept-files:set": (length) => services.keptFiles.setLength(length),
+    "inf:retention:kept-files:remove": () => services.keptFiles.removeAll(),
+    "inf:retention:kept-files:computers": () => services.keptFiles.computers(),
 
     // The Knowledge browser (docs/knowledge.md, "The browser") is available
     // in every build. Isolated callers without a service refuse each read
@@ -998,8 +1014,14 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     },
 
     // Opening Subscriptions reads the allowances only a press reads.
-    "inf:quota:opened": async () =>
-      (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null,
+    "inf:quota:opened": async () => {
+      void services.deviceSignIns.readAllowance("opened");
+      return (await services.allowanceOpened?.()) ?? services.quota.latest() ?? null;
+    },
+
+    "inf:models:check": async (accountId) => ({
+      outcome: (await services.checkModels?.(accountId)) ?? "none",
+    }),
 
     "inf:quota:models": () => services.quota.latestModels() ?? null,
 
@@ -1290,7 +1312,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return { ok: true as const };
     },
 
-    ...accountHandlers(services, emit),
+    ...accountHandlers(services),
     ...resetHandlers(services, host),
 
     // The sign-ins where projects live (git integration PR 1.2): the
@@ -1326,9 +1348,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // Integrations (docs/integrations.md): Settings and app_change alike.
     "inf:integrations:list": () => services.integrations.view(),
     "inf:integrations:add": (server, how) =>
-      services.integrations.add("mcp", server, how?.signIn === true),
+      services.integrations.add("mcp", server, how?.signIn === true, how?.attempt),
     "inf:integrations:sign-in-again": (id) => services.integrations.signInAgain(id),
-    "inf:integrations:sign-in-page": () => services.integrations.openSignInPage(),
+    "inf:integrations:sign-in-page": (only) => services.integrations.openSignInPage(only?.attempt),
     "inf:integrations:sign-in": async (kind, consent) => {
       const signedIn = await services.integrations.signIn(kind, consent);
       // Adding the inbox turns its rule on with it (docs/integrations.md, "The inbox").
@@ -1342,8 +1364,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       if (!options.signInReturns) throw new Error(SIGN_IN_RETURN_WORDS.gone);
       return options.signInReturns.deliver(id, address);
     },
-    "inf:integrations:sign-in-cancel": () => {
-      services.integrations.cancelSignIn();
+    "inf:integrations:sign-in-cancel": (only) => {
+      services.integrations.cancelSignIn(only?.attempt);
       return services.integrations.view();
     },
     "inf:integrations:inbox-link": () => {
@@ -1437,6 +1459,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:usage:summary": (query) => services.usage.summary(query),
     "inf:usage:tasks": (query) => services.usage.tasks(query),
     "inf:usage:task-costs": (query) => services.usage.taskCosts(query),
+    "inf:usage:wrapped": (query) => services.usage.wrapped(query),
     "inf:usage:reporting": () => services.usage.reporting(),
 
     "inf:plugins:fetch": (call) => services.pluginFetch(call),
@@ -1500,6 +1523,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:plugins:retry": (extensionId, options) => services.personal.retry(extensionId, options),
     "inf:plugins:update": (extensionId) => services.personal.askUpdate(extensionId),
     "inf:plugins:ask-firstmate": (extensionId) => services.personal.askFirstmate(extensionId),
+    "inf:plugins:off-panels": () => services.personal.offPanels(),
+    "inf:plugins:remove": (extensionId, source) => services.removePanel(extensionId, source),
     "inf:plugins:integrations": (extensionId, request, options) =>
       services.personal.integrationsRequest(extensionId, request, options),
     "inf:plugins:ask-again": (extensionId, integration, action) =>

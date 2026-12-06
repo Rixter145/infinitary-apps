@@ -25,14 +25,20 @@ import { ProviderDecisionModel } from "./providerDecisionModel";
  * a typed, bounded question of. Its default answerer is the ADAPTER - one
  * bounded call on the cheapest slotted model, with the same
  * non-flagship-first account walk S3 shipped - served by Pi in process or,
- * since W1 S10, by the machine's own Claude client on the account's login.
+ * since W1 S10, by the machine's own Claude client on its default login.
  */
 export function startHomeDecisions(options: {
   paths: Pick<AppPaths, "firstmateHomeDir" | "userData">;
   standIns: Pick<StandIns, "jevUrl" | "openRouterDecisionsBaseUrl" | "openCodeGoDecisionsBaseUrl">;
   settings: Pick<
     SettingsStore,
-    "getFirstmateAccount" | "getDecisions" | "setDecisions" | "getDecisionUses" | "setDecisionUses"
+    | "getFirstmateAccount"
+    | "getDecisions"
+    | "setDecisions"
+    | "getDecisionUses"
+    | "setDecisionUses"
+    | "getDecisionRefusals"
+    | "setDecisionRefusals"
   >;
   vault: Pick<AccountVault, "runtimeFor" | "list" | "connectedSync" | "piModelRuntimes" | "renew">;
   baseRuntime: ModelRuntime;
@@ -81,6 +87,10 @@ export function startHomeDecisions(options: {
     adapted: adaptedDecisionModel,
     pinState: (offering) => adaptedDecisionModel.pinState(offering),
     providers: {
+      refusals: {
+        get: () => settings.getDecisionRefusals(),
+        set: (next) => settings.setDecisionRefusals(next),
+      },
       // A provider is offered only while one of its accounts is enabled and
       // signed in, and only with the models its Pi catalog lists.
       signedIn: () =>

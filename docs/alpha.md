@@ -114,7 +114,7 @@ A Linux installation updates through the one update reader (`src/core/update/upd
 - **A deb or an rpm.**
   The panel offers Install.
   The app downloads the build into its own data folder, refuses bytes whose SHA-256 is not the published one, saves the crew's work ("Saving work before an update" below), and asks the system for the person's password (`pkexec`).
-  The command that runs then copies the package into a folder only the superuser can write, checks that copy's checksum again, so the bytes it installs are the bytes it checked, and hands it to `apt-get` or `dnf`, which bring anything the package needs.
+  The command that runs then copies the package into a folder only the superuser can write, checks that copy's checksum again before the folder opens for the installer to read, so the bytes it installs are the bytes it checked, and hands it to `apt-get` or `dnf`, which bring anything the package needs; it is the one root install a computer that runs work runs too (`rootInstallScript`, `src/core/update/rootInstall.ts`).
   The app then writes its channel marker with the version it installed and starts again.
 - **An AppImage.**
   The panel offers Install; the app downloads the build beside the AppImage it runs from, checks its checksum, saves the crew's work, replaces the file in one rename and starts the new one, with no password.
@@ -168,7 +168,7 @@ A Windows installation updates through the same update reader, from the builds f
 ## Saving work before an update
 
 An update of this computer's own copy saves the crew's work here before anything replaces the copy (INF-2245, the stop-and-resume update the captain approved on INF-2223).
-The update asks the crew's work (`CrewWorkForUpdate`, `src/core/update/updateWork.ts`), which `CrewUpdates.saveForUpdate` answers.
+The update asks the crew's work (`CrewWorkForUpdate`, `src/core/update/updateWork.ts`), which `CrewUpdates.saveForUpdate` answers, through the stops and wait a computer that runs work uses too (`UpdateStops`, `src/core/session/updateStops.ts`).
 The Mac updater asks once the download is done and before native installation; the Linux updater asks once the download's checksum is checked and before the password prompt or the AppImage's rename (`beforeReplace`, `src/core/update/linuxInstall.ts`), and the Windows updater once the installer's checksum is checked and before it hands the installer over (`src/core/update/windowsInstall.ts`).
 
 - **Nothing new starts.**
@@ -308,12 +308,12 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   It then lays out the Linux files (`linux-files`) from that copy and uploads them beside the zip to every place, adopting any package a retry finds already published on one of them.
   The publication job fetches every Linux file back from each place like the zip - the public copies without a credential - and compares it and its sidecar with the upload job's list before the feed commit writes the builds file.
 - **Full alpha checks, inherited stable checks (FI3-482).**
-  Every alpha needs every Playwright journey passed on its exact files, on Linux in shards (`docs/testing.md`, "The Linux source desktop") and on the Mac, since main runs none of the old journey set (INF-2480, the captain: "old set at the release check only, from the first piece on").
-  An automatic alpha whose files a green swept batch checked with every journey reuses that batch's run and runs no lane itself (the captain on INF-2508: "Keep every journey in the batch, and let an alpha reuse them"; `docs/testing.md`, "The swept batch").
+  Every alpha needs every Playwright journey passed on its exact files, on Linux in shards (`docs/testing.md`, "The Linux source desktop") and on the Mac where its sweep requires it, since main runs none of the old journey set (INF-2480, the captain: "old set at the release check only, from the first piece on").
+  An automatic alpha whose files a green swept batch checked with every journey reuses that run, including its Linux-only coverage of pure renderer journeys in a mixed Mac batch, and runs no lane itself (the captain on INF-2508: "Keep every journey in the batch, and let an alpha reuse them"; `docs/testing.md`, "The swept batch").
   Any other automatic alpha calls `verify.yml` with `part: journeys` for them, and reuses the rest of the completed rolling-main run's full check without running it again: its Linux checks, the `linux-checks` lane's typecheck, lint, adherence lint and build and every Linux test group's unit, integration, probe and browser tests, and its Mac lanes' macOS unit tests, tests tagged `MAC_ONLY_TAG`, installed Claude client check, replay gate, and development package with its signature, data-folder and bundled-git checks.
   Since INF-2779 the full check's Mac work is native tests, replay and package; parallel journeys; and, since INF-6249, desktop journeys in two groups (`docs/testing.md`, "E2E scheduling and launch diagnostics").
   The journeys part runs only the two journey jobs, each with only the install, the build, the recorder and the suite.
-  The release also runs the update check (`mac-update.yml`, "The update check" below) on Apple silicon: the real update from the signing job's handoff, once every check passed, before publication.
+  The release also runs the update check (`mac-update.yml`, "The update check" below) on Apple silicon: the real update from the signing job's zip, once every check passed, before publication.
   There is no Linux-only bypass.
   Performance grading stays on request (`verify.yml` with explicit `full_system=true`, task/source/reason and `perf=true`; `docs/forge.md`, "Verification workflow requests").
   A stable omits verify and inherits its alpha's checks: the resolve job reads the published alpha's release run, found by its run number (the alpha's suffix), because a run dispatched from main records main's commit rather than the candidate it built.
@@ -336,6 +336,7 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   The signing job waits only for the notes it packages and the phone check; it builds, signs and notarizes while the verify lanes and the Linux packages are still checked.
   Its token only reads: it records, uploads and publishes nothing, so a failed check leaves no tag, release or public file behind.
   The update check and the upload job wait for every check, the verify lanes and the Linux packages included; recording the zip is the upload job's first effect.
+  The update check starts from the zip while the signing job still finishes the disk image, and the upload job waits for both.
   A stable has no lanes to wait for, so its signing starts once the phone and release-notes checks pass.
   The signing job holds the real Mac while the release's Mac lanes run, so those lanes take a virtual place or wait for the real Mac (`docs/testing.md`, "The real Mac's place").
 - **Signing on the real Mac, uploads on a hosted machine, checks in a virtual Mac (INF-1716, INF-2498).**
@@ -360,7 +361,8 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
 - **Signing steps that overlap (INF-3193).**
   Most of the disk image's time is Apple's notarization wait, so the signing job starts the disk image in the background once the zip is built and the record read.
   Meanwhile it runs the zip's Gatekeeper and launch gates and uploads the zip's artifact; then it waits for the disk image, prints its log, fails on its exit status, and uploads the manifest and the disk image.
-  The update check fetches only the zip's artifact.
+  The update check fetches only the zip's artifact, so it need not wait for the rest: the `zip` job reads the run every half minute until the signing job's latest attempt lists its zip artifact, then hands its id to the update check (`scripts/release-zip.mjs`).
+  The upload job checks that the zip the update check tested is the one the signing job handed over; when the signing job ran again after its zip passed the update check, the upload job refuses and asks for every job to run again.
 - **Notarization survives a dropped connection to Apple.**
   The app and the disk image are each notarized through the workflow's own `scripts/notarize.ts`, so a release that builds an older commit notarizes the same way.
   It uploads the archive, saves the submission ID Apple assigns, reads that submission until Apple accepts or rejects it, then staples the ticket and validates it.
@@ -370,7 +372,7 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   The wait has no budget of its own: the signing job's time limit bounds it, as it bounded `notarytool submit --wait`.
   Each failed request's output goes to the job's log.
 - **Release notes are checked first (`docs/release-notes.md`).**
-  The `notes` job runs before `verify` or any signing, on the resolved source with full history.
+  The `notes` job runs before `verify` or any signing, beside the phone job, on the resolved source with its full history, main and the release tags; it fetches no other branch.
   Every source change since the previous release needs a note or a reviewed exclusion, reviewed with its change before merge.
   An automatic alpha validates its exact-main source with `--verified-main`; it makes no new notes commit that would invalidate the reused main check.
   The existing published-release reader derives historical manifests from immutable tags when no committed record exists.
@@ -388,7 +390,7 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   Locally, run only affected spec files (with `--no-deps` for renderer/application specs).
 - **Failed alpha checks.**
   Nothing is recorded or published: the signing job may have finished, but its signed files stay only in the run's handoff artifact, which expires after seven days.
-  The cut stops at its first failed job, a rehearsal's too (INF-6038's approved plan): its `watch` job, `<trigger> · Watch for a stop`, reads the run every half minute (`scripts/batch-stop.mjs`, the cut's rule), and once any job before the upload failed or timed out, its `stop` jobs enter the concurrency group of every job that can still be running - the verify lanes, test groups and journey groups, the signing job, the Linux package build and install checks, the Windows build and check, the signed installer build (which also checks the fresh copies), and the update check - with cancel-in-progress, the merge batch's stop ("The swept batch" in `docs/testing.md`).
+  The cut stops at its first failed job, a rehearsal's too (INF-6038's approved plan): its `watch` job, `<trigger> · Watch for a stop`, reads the run every half minute (`scripts/batch-stop.mjs`, the cut's rule), and once any job before the upload failed or timed out, its `stop` jobs enter the concurrency group of every job that can still be running - the verify lanes, test groups and journey groups, the signing job, the Linux package build and install checks, the Windows build and check, the signed installer build (which also checks the fresh copies), the job finding the signed zip and the update check - with cancel-in-progress, the merge batch's stop ("The swept batch" in `docs/testing.md`).
   The cut does not request reused installer copies, so their separate check has no stop in the cut.
   Each cancelled job shows as cancelled, each stop passes, and the watch then fails itself, `Stopped the cut after <job> failed`, so the cut's red lines are the failed job and the watch, and the Mac and Windows machines are free about two minutes after the failure.
   GitHub may end the stopped run cancelled rather than failed; GitHub's "A workflow run fails" event still tells a run that ended cancelled with a failed job in its latest attempt (`docs/integrations.md`, "GitHub's events"), so a stopped cut still reaches its repair.
@@ -534,6 +536,8 @@ A push that merged an outside contributor's pull request cuts no alpha of its ow
    It requires the full-check owners, the Linux checks (the `linux-checks` lane and every Linux test group) and `mac`, at exactly the source being released.
    A covered main run, whose files a passed swept batch already checked, names that batch run instead; the resolver then reads the batch run's two owners and requires the tree its batch checks name to be the source's tree, and accepts a batch that passed on its confirm, whose failed jobs the confirm ran again (`docs/testing.md`, "The swept batch").
    The batch run is a batch pull request's own (`docs/testing.md`, "A batch pull request"), or, for a source merged before then, a run of the team queue.
+   Each GitHub read in the resolve job's scripts (the gate's, this proof's and a stable's inherited verification) waits out a server error (HTTP 5xx, 408 or 429) or a lost connection, 30 seconds apart for up to 30 minutes, naming each wait in the job's log, as the phone job's reads do (`scripts/github-patience.mjs`), since GitHub answers server errors for many minutes during its own incidents.
+   Any other answer, such as a 404, fails the read at once.
 2. **Keep the same source.**
    The notes check validates committed declarations without a separate notes-review commit.
    Existing immutable tags supply published manifests through the same ledger reader when they have not been committed afterward.
@@ -618,7 +622,7 @@ A phone build keeps changing things on a release when the release's view floor r
 
 - **Alpha.**
   The release run's phone job (`scripts/phone-order.ts`) looks for such a build on TestFlight: an `ios-release.yml` run whose availability job passed, also while its external testing job still runs, or a later status check of its build that passed.
-  The release-notes checks start only after the phone job passes; the shared release workflow applies this order to stable releases too.
+  The signing job, the Linux packages and the Windows check start only after the phone job passes, and the release-notes checks run beside it; the shared release workflow applies this order to stable releases too.
   A build Apple once confirmed stays enough, and the job does not ask Apple whether it is still on TestFlight (the captain's "A past success is enough").
   Such a release run also tags its source commit `phone-v<version>`, which no desktop release reads, so work can wait on the phone's tags with `^phone-v` and on desktop releases with `^v[0-9]` (`docs/ios.md`, "The phone's tag").
   A major that kept views leaves the build already on TestFlight enough, so the alpha waits for nothing.
@@ -781,10 +785,10 @@ It reads the published alpha feed, `feeds/alpha-mac.yml`, for the version alpha 
 It downloads that version's public disk image, checks it against its published checksum and copies the app into `/Applications` the way a person installs it, with its direct-installation receipt.
 It then serves a local copy of the alpha feed that offers the release, under the same private local root, hosts entry and isolation guard as the five-copy check below; no production override enters either app.
 
-The `update` job runs after the signing job and every check, from its handoff, and publication waits for it.
+The `update` job runs after every check, from the signing job's zip as soon as that job lists it, while the signing job finishes the disk image; publication waits for it.
 It is the release's only update check: the rehearsal that ran before signing repeated only its first checks, so INF-2498's plan removed it.
 
-- The handoff's zip must be the one the signing job handed over.
+- The handoff's zip must be the one the signing job handed over, and the upload job publishes only the zip the update check tested.
 - The release must be newer than the version alpha subscribers have, or the check stops before installing anything and names both versions.
 - The installed app must trust the local feed and offer the release on Alpha without downloading anything before consent.
 - A real streaming turn through a local custom connection is running when the installed app takes the update; the release's own signed zip must replace it natively, the app must restart on its own as the new version on Alpha, with a valid signature and its direct receipt.

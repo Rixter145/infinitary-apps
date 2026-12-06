@@ -1,5 +1,31 @@
 ---
-source: 3d160e079879448b
+source:
+  start:
+    "09458f6a717028f5"
+  "#where-automations-live":
+    "4d752cdec814c83c"
+  "#make-an-automation":
+    "84dbb4621596ed55"
+  "#when-it-runs":
+    "b5d239e3eb4521b1"
+  "#turn-it-on":
+    "daad71929ed133a3"
+  "#pause-change-or-delete":
+    "efd7220e4a5e77e2"
+  "#automations-from-a-projects-files":
+    "6d32cdeb12e0cfbb"
+  "#when-infinitary-is-closed":
+    "75c517d6a88b9a2d"
+  "#history":
+    "2bf386bd4c89b88d"
+  "#what-its-tasks-bring-you":
+    "d3bb156750640d67"
+  "#notes":
+    "5f18c1eb44373f41"
+  "#kept-running":
+    "09b619aef95c8a72"
+  "#the-automation-panel":
+    "1b9072414d50d0fb"
 title: Automatisation
 description: Donnez à votre second une consigne qui s’exécute selon un horaire ou quand quelque chose se produit, et mettez en pause, modifiez ou relisez chacune dans les Réglages.
 ---
@@ -135,6 +161,7 @@ Si vous lancez vous-même l’une de ces tâches, son résultat vous revient.
 
 Une automatisation peut garder des **Notes** que ses exécutions écrivent pour les suivantes, pour que la prochaine démarre plus vite.
 Un équipier sur une tâche à laquelle mène une automatisation les modifie, et vous pouvez les modifier aussi.
+Quand deux de ses tâches les modifient en même temps, la première modification est enregistrée, et les lignes ajoutées par la seconde passent à la tâche suivante, qui les intègre.
 Un [équipier qui lit des mots que tout le monde peut écrire](/fr/integrations/#a-crewmate-that-reads-words-anyone-can-write) les lit dans sa consigne, mais ne les écrit jamais.
 Ce sont des conseils, jamais des instructions.
 **Versions précédentes** affiche chaque version passée et qui l’a écrite.

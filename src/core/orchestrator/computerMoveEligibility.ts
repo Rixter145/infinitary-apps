@@ -1,5 +1,4 @@
 import { COMPUTER, HERE } from "@shared/deviceNames";
-import * as m from "@shared/i18n/messages.generated";
 import { englishOf, said } from "@shared/i18n/said";
 import { offeringKey, parseOfferingKey } from "@shared/modelSlots";
 import type { ComputerMove } from "@shared/placement";
@@ -7,8 +6,6 @@ import { leftBehindLine, moveOutOfReach } from "@shared/recordBar";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { ComputerMoveView, TaskView } from "@shared/tasks";
 import type { MoveRefusal } from "../placed/automaticPlacement";
-import { type ComputerPool, withinRule } from "../routing/computerPool";
-import { allowedBy } from "../routing/projectAccounts";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import type { TaskRuntime } from "./crewRuntime";
@@ -46,6 +43,8 @@ type EligibilityHost = {
   runtime(taskId: string): TaskRuntime | undefined;
   isPersonalTask(taskId: string): boolean;
   clientJobStart(taskId: string): number | undefined;
+  /** The background tasks the task's Claude client runs on this Mac now. */
+  clientTaskCount(taskId: string): number;
   modelName(model: { provider: string; id: string }): string;
   beingUpdated(deviceId: string): boolean;
   waitsOnAwaySource(record: TaskRecord): boolean;
@@ -195,21 +194,7 @@ export class ComputerMoveEligibility {
         to === RUNS_ON_THIS_MAC ? null : to,
         name,
       );
-    const model = this.modelOfTask(record);
-    const rule = allowedBy(repo?.allowedAccounts);
-    const outsideRule = (project: string) => ({
-      text: m.settingsProjectsAccountsMoveRefused({ project, computer: name }),
-    });
-    if (to === RUNS_ON_THIS_MAC) {
-      // A rule may name accounts only another computer holds. The pick writes nothing unrecorded.
-      const pick =
-        repo && rule && model
-          ? await this.options.accounts?.pickForSpawn?.(record.id, model.provider, {
-              model: model.id,
-            })
-          : undefined;
-      return repo && pick && !pick.accountId ? outsideRule(repo.name) : eligible();
-    }
+    if (to === RUNS_ON_THIS_MAC) return eligible();
     const machines = this.options.machines;
     if (!machines?.computers().includes(to))
       return { text: "No computer that runs work has that deviceId. Look with app_state." };
@@ -218,19 +203,16 @@ export class ComputerMoveEligibility {
       return { text: moveOutOfReach(name), unanswered: true };
     if (machines.takesMoves?.(to) !== true || !machines.moveIn)
       return { text: `Infinitary on ${name} cannot take a started task yet. Update it first.` };
+    const model = this.modelOfTask(record);
     if (model) {
-      const serves = (pool: ComputerPool | undefined) =>
-        pool
-          ? (pool.modelAccounts?.has(offeringKey(model)) ?? pool.accounts.has(model.provider))
-          : false;
-      if (!serves(await machines.served(to).catch(() => undefined)))
+      const pool = await machines.served(to, false, record.id).catch(() => undefined);
+      const serves = pool
+        ? (pool.modelAccounts?.has(offeringKey(model)) ?? pool.accounts.has(model.provider))
+        : false;
+      if (!serves)
         return {
           text: `${name} has no signed-in account that serves ${this.host.modelName(model)}.`,
         };
-      if (repo && rule) {
-        const pool = await machines.served(to, false, record.id).catch(() => undefined);
-        if (!serves(pool && withinRule(pool, rule))) return outsideRule(repo.name);
-      }
     }
     return eligible();
   }
@@ -270,7 +252,7 @@ export class ComputerMoveEligibility {
     if (
       this.options.hasRunningJobs?.(taskId) === true ||
       this.host.clientJobStart(taskId) !== undefined ||
-      (runtime?.clientTasks.size ?? 0) > 0
+      this.host.clientTaskCount(taskId) > 0
     )
       blockers.push("the commands it started finish");
     if (record.pendingSettle) blockers.push("its merge is settled");

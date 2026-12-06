@@ -32,6 +32,8 @@ import {
   isHeldEntry,
   isPanelCard,
   isTaskTab,
+  LIST_LEAST,
+  listRests,
   type NewPass,
   NO_NEW_PASS,
   newCardIndex,
@@ -95,6 +97,17 @@ export type StackSlice = {
    * row; the size a drag saves for every card is the look's `customCardWidth`.
    */
   cardDrags: Record<string, CardDrag>;
+  /**
+   * In the list view, whether an entry is open in front of the list
+   * (docs/renderer.md, "The list view"): window memory, read only there.
+   */
+  listOpen: boolean;
+  /** Shows the list again in front of the entry open over it, which stays its lit row. */
+  showList: () => void;
+  /** Lights a row of the list without opening it or marking it seen. */
+  lightListRow: (index: number) => void;
+  /** Opens a row of the list: its entry comes forward in front of the list. */
+  openListRow: (index: number) => void;
   /**
    * Opens or focuses one task's front stack entry, from the card `from`
    * names when it was the card's key or its Show Info (docs/task-card-tabs.md,
@@ -160,6 +173,8 @@ export type StackSlice = {
   closePanelCards: (panel: string) => void;
   /** Hide or Esc: closes the shown record, past card, conversation, browser view, Crewmate tab or panel card, if one is shown. */
   closeRecord: () => void;
+  /** Closes one held view wherever it sits, as its own Hide does; the shown entry stays shown unless it was that view. */
+  closeHeldEntry: (entryId: string) => void;
   /** Closes one task's record wherever it sits; the shown entry stays shown. */
   closeTaskRecord: (taskId: string) => void;
   /** Closes one past card wherever it sits; the shown entry stays shown. */
@@ -265,8 +280,13 @@ function toFront(
   s: Pick<ShellState, "records">,
   held: OpenRecord,
   replaces: (record: OpenRecord) => boolean,
-): Pick<ShellState, "records" | "cardIndex"> {
-  return { records: [held, ...s.records.filter((record) => !replaces(record))], cardIndex: 0 };
+): Pick<ShellState, "records" | "cardIndex" | "listOpen"> {
+  return {
+    records: [held, ...s.records.filter((record) => !replaces(record))],
+    cardIndex: 0,
+    // In the list view a view comes forward in front of the list.
+    listOpen: true,
+  };
 }
 
 /**
@@ -294,14 +314,26 @@ function closeHeld(s: ShellState, match: (held: OpenRecord) => boolean): Partial
       : indexKeeping(shown, entry);
   let cardDrags = s.cardDrags;
   for (const id of closingIds) cardDrags = withoutKey(cardDrags, id);
+  // The list view's return rule: a shown view put away shows the list,
+  // unless it returns to the card it came from; a lit row of the resting
+  // list put away opens nothing.
+  const shownClosing = entry !== undefined && closingIds.has(entry.id);
+  const listOpen =
+    shown.length < LIST_LEAST
+      ? true
+      : shownClosing
+        ? (s.listOpen ?? false) && opener >= 0
+        : s.listOpen;
+  const unreadCardIds = s.unreadCardIds.filter((id) => !closingIds.has(id));
   return {
     records,
     cardIndex,
     cardDrags,
-    unreadCardIds: withoutShown(
-      { ...s, records, unreadCardIds: s.unreadCardIds.filter((id) => !closingIds.has(id)) },
-      cardIndex,
-    ),
+    listOpen,
+    // The resting list's lit row is not shown, so it stays new.
+    unreadCardIds: listRests({ cardView: s.cardView, listOpen })
+      ? unreadCardIds
+      : withoutShown({ ...s, records, unreadCardIds }, cardIndex),
   };
 }
 
@@ -409,6 +441,29 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     letThroughFocus: null,
     cardsSeeded: false,
     cardDrags: {},
+    listOpen: false,
+    showList: () => set((s) => ({ listOpen: stackOf(s).length < LIST_LEAST })),
+    lightListRow: (index) =>
+      set((s) => {
+        const count = stackOf(s).length;
+        return count === 0 ? {} : { cardIndex: Math.min(Math.max(0, index), count - 1) };
+      }),
+    openListRow: (index) =>
+      set((s) => {
+        const count = stackOf(s).length;
+        if (count === 0) return {};
+        const cardIndex = Math.min(Math.max(0, index), count - 1);
+        // The opened entry takes the keyboard once it is drawn, as a card
+        // pointed at from anywhere does (`focusCard`).
+        return {
+          cardIndex,
+          listOpen: true,
+          unreadCardIds: withoutShown(s, cardIndex),
+          cardFocusRequest: s.cardFocusRequest + 1,
+          cardFocusTarget: stackOf(s)[cardIndex]?.id ?? null,
+          cardFocusPresses: pressesSoFar(),
+        };
+      }),
     goingAsideCardIds: [],
     seenIntents: [],
     ownedCards: [],
@@ -581,8 +636,9 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     closePanelCards: (panel) => set((s) => closeHeld(s, (held) => isPanelCard(held, panel))),
     keepPanelCard: (panel, id, kept) => set((s) => patchPanelCard(s, panel, id, { kept })),
     aimPanelCard: (panel, id, aim) => set((s) => patchPanelCard(s, panel, id, { aim })),
-    closeRecord: () => {
-      const entry = shownEntry(get());
+    closeRecord: () => get().closeHeldEntry(shownEntry(get())?.id ?? ""),
+    closeHeldEntry: (entryId) => {
+      const entry = stackOf(get()).find((held) => held.id === entryId);
       // A record, a past card and the conversation each let go of their reading place as they close.
       if (entry?.recordTaskId) get().closeTaskRecord(entry.recordTaskId);
       else if (entry?.pastCardId) get().closePastCard(entry.pastCardId);
@@ -635,6 +691,8 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       const letThrough = letThroughUnder(now);
       set((s) => ({
         cardIndex: index,
+        // Pointed at from anywhere, it opens in front of the list.
+        listOpen: true,
         cardFocusRequest: s.cardFocusRequest + 1,
         cardFocusTarget: cardId,
         cardFocusPresses: since,
@@ -770,6 +828,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       set({
         records: [],
         cardIndex: 0,
+        listOpen: false,
         cardDrags,
         unreadCardIds: s.unreadCardIds.filter((id) => !heldIds.has(id)),
         goingAsideCardIds: [...new Set([...s.goingAsideCardIds, ...ids])],

@@ -1,5 +1,31 @@
 ---
-source: 99b224f008c8b858
+source:
+  start:
+    "ffd055e0083c7e6c"
+  "#add-a-project":
+    "ca32eb548c326b3b"
+  "#your-github-gitlab-or-bitbucket-sign-in":
+    "b100558eb59d9466"
+  "#several-repositories-in-one-project":
+    "32a59e372a5d527f"
+  "#move-a-repository-to-another-project":
+    "c8f36ce7b626de8d"
+  "#tags":
+    "6943174dfe3fb49d"
+  "#working-copies":
+    "d41ec02a271c0d74"
+  "#focus-on-one-project":
+    "905424f3ec9139a0"
+  "#how-changes-reach-your-project":
+    "55f015262c96ec01"
+  "#settings-from-a-projects-files":
+    "411b92cca3d5d56c"
+  "#the-accounts-a-project-uses":
+    "a5e960276b4c3c6e"
+  "#remove-a-project":
+    "075fb61057ceb150"
+  "#next":
+    "064e29330dd32907"
 title: Projetos
 description: Como adicionar um projeto ao Infinitary, reunir vários repositórios em um só, criar etiquetas para ele, focar a janela em um deles, escolher como as mudanças dele são mescladas e removê-lo.
 ---
@@ -149,21 +175,6 @@ O celular guarda o próprio foco para cada computador, separado do foco no seu c
 Enquanto ele está ativo, uma linha abaixo da barra superior diz o nome do projeto; toque no **×** dela para ver todos os projetos de novo.
 Como no seu computador, os cartões sobre outros projetos esperam fora do **Início** até você escolher o projeto deles ou **Todos os projetos**; toque na notificação de um cartão para vê-lo mesmo assim.
 
-## Contas que podem trabalhar aqui {#accounts-that-may-work-here}
-
-Com mais de uma conta conectada, você pode dizer quais delas um projeto usa.
-Abra o projeto em **Ajustes → Projetos** e escolha uma ou mais contas em **Contas que podem trabalhar aqui**.
-Sem nenhuma escolhida, o projeto usa todas as contas que a tripulação pode usar.
-A lista também oferece as contas conectadas nos seus outros computadores que executam trabalho, cada uma com o nome do computador.
-
-Com uma escolha, as tarefas do projeto começam somente nessas contas, inclusive as revisões.
-Uma conta escolhida trabalha para este projeto mesmo com a chave **A tripulação pode usar** desligada.
-Quando nenhuma delas pode assumir uma tarefa, como quando a cota acabou ou estão pausadas, a tarefa aguarda e diz por quê.
-Ela nunca usa outra conta.
-Uma tarefa roda em um computador somente enquanto uma conta escolhida estiver conectada nele, e uma conversa já aberta mantém a conta até começar de novo.
-Se você remover uma conta escolhida, o projeto avisa e mantém as demais.
-Se não restar nenhuma, as tarefas aguardam até você escolher de novo ou pressionar **Usar todas as contas**.
-
 ## Como as mudanças chegam ao seu projeto {#how-changes-reach-your-project}
 
 Abra um projeto em **Ajustes → Projetos** para escolher como o trabalho terminado dele é mesclado.
@@ -185,10 +196,15 @@ Em um projeto com solicitações de pull em lote, o painel **Lotes** deixa você
 **Parar** fecha o lote em verificação depois de perguntar: as mudanças dele voltam para o começo da fila, mantêm a aprovação e esperam pausadas até você começá-las.
 As verificações dele ainda em andamento onde o projeto fica são canceladas, exceto no Bitbucket Data Center, cujas verificações outro serviço executa.
 **Tentar de novo** roda de novo as verificações de um lote retido.
+Enquanto as mudanças esperam o próximo lote, o painel **Lotes** também mostra quantas se encaixam e quais já estão sendo reconstruídas por conflito, inclusive quando verificadas contra o instantâneo de um lote retido sem misturar o trabalho em espera no reparo dele.
 
 **Perguntar antes de mesclar** decide quem mescla.
 Ele vem ligado em um projeto novo, então o trabalho terminado espera a sua palavra.
 Desligue-o, e o trabalho que passa nas verificações pode ser mesclado sem perguntar a você.
+
+**Mesclagens precisam de revisão** liga sozinho quando as regras do projeto, ou a primeira solicitação de pull dele, mostram que uma mesclagem espera a revisão de uma pessoa, e você também pode ligar ou desligar.
+Enquanto está ligado, cada solicitação de pull abre como rascunho, e **Enviar para revisão** no cartão dela a marca como pronta para revisão.
+Se o serviço do projeto recusa rascunhos, a solicitação de pull não abre até você desligar esta opção.
 
 **Cuidado** define o quanto o trabalho é verificado: **Rápido**, **Padrão** ou **Cuidadoso**.
 A descrição de uma solicitação de pull traz a história da mudança sem linhas ocultas.
@@ -197,6 +213,34 @@ No GitHub, uma mudança **Cuidadoso** termina a descrição com um registro de r
 **Informar a ajuda de IA** fica ligado em um projeto cujas mudanças passam por solicitações de pull.
 Quando um tripulante revisa a solicitação de pull de outra pessoa, o comentário que ele publica começa com uma linha dizendo que um tripulante do Infinitary o escreveu.
 Mude a linha e pressione **Salvar**, ou desligue a chave para deixá-la de fora.
+
+## Ajustes a partir dos arquivos de um projeto {#settings-from-a-projects-files}
+
+Um repositório pode definir seu próprio **Escopo**, **Cuidado** e **Exigir verificações nas solicitações de pull** em `.infinitary/settings.json` no seu branch padrão.
+
+```json
+{
+  "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
+  "scope": "The website and its blog.",
+  "rigor": "reviewed",
+  "requireChecks": true
+}
+```
+
+`rigor` é `quick`, `standard` ou `reviewed`, para **Rápido**, **Padrão** ou **Cuidadoso**.
+
+- Um ajuste que o arquivo nomeia aparece na página do projeto em **Ajustes → Projetos** com o arquivo e a versão de onde veio, e só muda no arquivo.
+- Um ajuste que o arquivo deixa de fora continua sendo seu para mudar em Ajustes, e remover um ajuste do arquivo traz de volta o valor que Ajustes guardou.
+- Num projeto de vários repositórios, cada arquivo define só o próprio repositório.
+- Uma alteração que você mesmo mesclou vale na hora.
+  Qualquer outra alteração espera na página do repositório com **Antes**, **Depois** e **Aplicar**.
+- Etiquetas, **Para onde vão as alterações**, **Perguntar antes de mesclar** e o limite de custo ficam em Ajustes.
+
+## As contas de um projeto {#the-accounts-a-project-uses}
+
+Assim que uma conta é limitada com **Usar em**, a página de um projeto em **Ajustes → Projetos** mostra uma linha **Contas**: as contas em que o trabalho dele pode rodar, neste computador e nos seus outros computadores.
+Para mudar, abra o menu da conta em **Ajustes → Inteligência** e escolha **Usar em**; veja [Escolher o que cada conta faz](/pt-br/subscriptions-and-quota/#choose-which-account-does-what).
+Se nenhuma conta puder rodar o projeto, o trabalho dele espera até que alguma possa.
 
 ## Remover um projeto {#remove-a-project}
 

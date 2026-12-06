@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, isAbsolute, join, relative } from "node:path";
+import { lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { basename, dirname, isAbsolute, join } from "node:path";
 import type { MachineLoginOutcome } from "@shared/accounts";
 import { CLAUDE_ACCESS_IN_USE_TEXT, type ClaudeAccessSource } from "@shared/claudeAccess";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeChipInstallNote } from "@shared/claudeClient";
@@ -20,12 +20,7 @@ import type { CredentialHealth, RenewalOutcome, RenewReason } from "../accounts/
 import { askedFromAView } from "../askedFromAView";
 import { absentKeychain, type HostKeychain } from "../host";
 import { hostPlatform } from "../platform";
-import {
-  type ClaudeAccess,
-  type ClaudeAccessRead,
-  readClaudeAccess,
-  resolveSettingsIn,
-} from "./claudeAccess";
+import { type ClaudeAccess, type ClaudeAccessRead, readClaudeAccess } from "./claudeAccess";
 import {
   CLAUDE_AUTH_STATUS_ARGS,
   type ClaudeClientCheck,
@@ -39,7 +34,6 @@ import {
   resolveClaudeExecutable,
   runClaude,
 } from "./claudeCli";
-import { folderKey } from "./claudeFolder";
 import {
   type ClaudeStoreRead,
   claudeCredentialStamp,
@@ -50,9 +44,17 @@ import {
   type ReadClaudeStoreOptions,
   readClaudeStore,
 } from "./claudeQuota";
+import {
+  type ClaudeRenewalLine,
+  type ClaudeRenewalRecord,
+  type ClaudeRenewalStep,
+  claudeRenewalRecordAt,
+  cleanRenewalText,
+  refreshLineCollector,
+} from "./claudeRenewalRecord";
 import { runExclusiveStoreTask, tryExclusiveStoreTask } from "./claudeStoreLease";
 import { OWN_FOLDER_PREFIX } from "./claudeTranscript";
-import { askClaudeUsage } from "./claudeUsageRead";
+import { askClaudeUsage, renewalStepEnd } from "./claudeUsageRead";
 
 /**
  * The Claude account backend (account-broker phase 7). Each Claude account
@@ -62,12 +64,11 @@ import { askClaudeUsage } from "./claudeUsageRead";
  * CLAUDE_CONFIG_DIR. Infinitary never mints or refreshes Anthropic OAuth and
  * never copies the terminal's login. The vault keeps a bookkeeping directory
  * per account row, which records the account's folder (`CLAUDE_FOLDER_FILE`)
- * and is not itself a credential store. A row may instead carry the folder
- * the person chose for it (`AccountRef.configDir`, claudeFolderAccounts.ts),
- * which counts ahead of any record. An account with neither runs in the
- * terminal's own login (`~/.claude` + the bare Keychain item) until its next
- * sign-in moves it into a folder of its own. The same Claude login cannot
- * back two accounts (`refuseRepeatedLogin`).
+ * and is not itself a credential store. An account connected before
+ * accounts had folders has no record and runs in the terminal's own login
+ * (`~/.claude` + the bare Keychain item) until its next sign-in moves it
+ * into a folder of its own. The same Claude login cannot back two accounts
+ * (`refuseRepeatedLogin`).
  *
  * The client those runs spawn is the one installed on the machine (F14):
  * Infinitary ships none. A missing or too-old client is a fact about the
@@ -123,6 +124,18 @@ export function readOwnFolder(accountDir: string): string | undefined {
       : undefined;
   } catch {
     return undefined;
+  }
+}
+
+/**
+ * Whether an account's folder is a link to a folder the person already had
+ * (`carryClaudeFolders`). Removing it removes the link alone.
+ */
+function isLinkedFolder(folder: string): boolean {
+  try {
+    return lstatSync(folder).isSymbolicLink();
+  } catch {
+    return false;
   }
 }
 
@@ -246,11 +259,22 @@ export type ClaudeAuthBackendOptions = {
    */
   access?: () => Promise<ClaudeAccessRead>;
   /**
-   * The idle renewal step in an account's folder (`askClaudeUsage`).
-   * Injectable for tests; a test that injects `available` and not this gets
-   * a step that fails, so no unit test spawns the developer's real client.
+   * The idle renewal step in an account's folder (`askClaudeUsage`), handed
+   * this run's client output. Injectable for tests; a test that injects
+   * `available` and not this gets a step that fails, so no unit test spawns
+   * the developer's real client. A stand-in that resolves answered, with
+   * nothing when it has no plan windows to tell of; one that throws did not.
    */
-  usageRead?: (configDir: string) => Promise<void>;
+  usageRead?: (
+    configDir: string,
+    output: (text: string) => void,
+    // biome-ignore lint/suspicious/noConfusingVoidType: a stand-in that answered may resolve with nothing.
+  ) => Promise<{ planWindows: boolean } | void>;
+  /**
+   * The local file each renewal's record goes to (`claudeRenewalRecord.ts`);
+   * absent, nothing is recorded.
+   */
+  renewalRecord?: string;
 };
 
 export class ClaudeAuthBackend implements AccountBackend {
@@ -261,13 +285,13 @@ export class ClaudeAuthBackend implements AccountBackend {
   private readonly readStore: NonNullable<ClaudeAuthBackendOptions["readStore"]>;
   private readonly configDir: () => string;
   private readonly pasteCode: boolean;
-  private readonly readAccess: (folder?: string) => Promise<ClaudeAccessRead>;
-  private readonly usageRead: (configDir: string) => Promise<void>;
+  private readonly readAccess: () => Promise<ClaudeAccessRead>;
+  private readonly usageRead: NonNullable<ClaudeAuthBackendOptions["usageRead"]>;
+  private readonly renewalRecord: ClaudeRenewalRecord | undefined;
 
   constructor(options: ClaudeAuthBackendOptions = {}) {
     const keychain = options.keychain ?? absentKeychain;
-    const run = options.run ?? runClaude;
-    this.run = run;
+    this.run = options.run ?? runClaude;
     this.available = options.available ?? (() => resolveClaudeExecutable() !== undefined);
     // An injected `available` is a test's stand-in for the client PROBE, not
     // for the install: with it and no `client`, the client counts as fine so
@@ -285,16 +309,17 @@ export class ClaudeAuthBackend implements AccountBackend {
     this.pasteCode = options.pasteCode ?? false;
     this.readAccess =
       options.access ??
-      (options.readStore || options.available
-        ? async () => ({})
-        : (folder) => readClaudeAccess(folder ? resolveSettingsIn(folder) : undefined));
+      (options.readStore || options.available ? async () => ({}) : () => readClaudeAccess());
     this.usageRead =
       options.usageRead ??
       (options.available
         ? async () => {
             throw new Error("A test that stands in for the client names its usage read.");
           }
-        : (configDir) => askClaudeUsage({ configDir, utilityQos: true }));
+        : (configDir, output) => askClaudeUsage({ configDir, utilityQos: true, output }));
+    this.renewalRecord = options.renewalRecord
+      ? claudeRenewalRecordAt(options.renewalRecord)
+      : undefined;
   }
 
   /**
@@ -302,8 +327,8 @@ export class ClaudeAuthBackend implements AccountBackend {
    * or the person set one up for Claude Code. It comes ahead of a
    * subscription sign-in, as it does in the client.
    */
-  async access(folder?: string): Promise<ClaudeAccess | undefined> {
-    return (await this.readAccess(folder)).access;
+  async access(): Promise<ClaudeAccess | undefined> {
+    return (await this.readAccess()).access;
   }
 
   /**
@@ -330,8 +355,7 @@ export class ClaudeAuthBackend implements AccountBackend {
    * sign-in of an account that runs in the terminal's login, sign in into a
    * new folder of the account's own (`signInIntoOwnFolder`): the terminal's
    * login is neither used nor replaced. An account with a folder signs in
-   * again into that folder. A first connect of a folder the person chose
-   * uses a login already in it, with no browser.
+   * again into that folder.
    *
    * On a computer that runs work (`pasteCode`) the same holds, signing in
    * with a code pasted back at the home in place of the browser here.
@@ -353,7 +377,7 @@ export class ClaudeAuthBackend implements AccountBackend {
     // The access an organization or the person set up for Claude Code is
     // what the client signs in with: nothing to sign in to here, no browser,
     // on Connect and on the row's Try again alike.
-    const access = await this.access(request.configDir);
+    const access = await this.access();
     if (access) {
       request.bridge.notify({
         providerId: request.providerId,
@@ -363,31 +387,21 @@ export class ClaudeAuthBackend implements AccountBackend {
       });
       return;
     }
-    const own = request.configDir ?? readOwnFolder(request.dir);
+    const own = readOwnFolder(request.dir);
     if (own === undefined) {
       await this.signInIntoOwnFolder(request);
       return;
     }
     mkdirSync(own, { recursive: true, mode: 0o700 });
-    // A chosen folder's first connect may use the login already in it.
-    const again = request.configDir === undefined || request.again === true;
-    await this.signInto(request, own, false, again);
-    // A folder the person already had is theirs: its login is never signed out
-    // here. One made inside the account's vault folder is the app's.
-    const theirs = request.configDir !== undefined && !isWithin(request.dir, request.configDir);
-    await this.refuseRepeatedLogin(request, own, theirs);
+    await this.signInto(request, own, false);
+    await this.refuseRepeatedLogin(request, own, false);
   }
 
   /** The vendor's own sign-in into `dir`: a pasted code where work runs, else the browser here. */
-  private signInto(
-    request: AccountLoginRequest,
-    dir: string,
-    fresh: boolean,
-    again = true,
-  ): Promise<void> {
+  private signInto(request: AccountLoginRequest, dir: string, fresh: boolean): Promise<void> {
     return this.pasteCode
-      ? this.loginWithPastedCode(request, dir, fresh, again)
-      : this.loginWithBrowser(request, dir, fresh, again);
+      ? this.loginWithPastedCode(request, dir, fresh)
+      : this.loginWithBrowser(request, dir, fresh);
   }
 
   /**
@@ -429,16 +443,15 @@ export class ClaudeAuthBackend implements AccountBackend {
    * allowance, and routing between them would move work nowhere. The login
    * is the digest of its account and organization (`claudeCredentialStamp`),
    * so a work seat and a personal plan under one email address stay two
-   * logins. A repeat is refused in a sentence, and signed out of the folder
-   * it was just written to unless `keep` leaves that to someone else: a new
-   * folder to `signInIntoOwnFolder`, which also deletes it, and a folder the
-   * person already had to the person.
+   * logins. A repeat is signed out of the folder it was just written to
+   * (a new folder by `signInIntoOwnFolder`, which also deletes it) and
+   * refused in a sentence.
    * Another account's store that cannot be read now is not compared.
    */
   private async refuseRepeatedLogin(
     request: AccountLoginRequest,
     folder: string,
-    keep: boolean,
+    fresh: boolean,
   ): Promise<void> {
     const { login } = claudeCredentialStamp(
       await this.readStore(folder, { bypassCache: true }).catch(
@@ -453,26 +466,31 @@ export class ClaudeAuthBackend implements AccountBackend {
         (): ClaudeStoreRead => ({ state: "unreadable" }),
       );
       if (claudeCredentialStamp(read).login !== login) continue;
-      if (!keep) await this.signOutFolderLogin(folder);
+      // A new folder is signed out and deleted by its caller's catch.
+      if (!fresh) await this.signOutFolderLogin(folder);
       throw new Error(m.accountsClaudeAlreadyConnected());
     }
   }
 
-  /** The folder an account's login lives in: the one it carries or records, or the terminal's. */
+  /** The folder an account's login lives in: its own, or the terminal's. */
   private folderOf(account: AccountRef): string {
-    return account.configDir ?? readOwnFolder(account.dir) ?? this.configDir();
+    return readOwnFolder(account.dir) ?? this.configDir();
   }
 
-  /** The vendor's own sign-out of one folder's login, under its store lease. */
+  /**
+   * The vendor's own sign-out of one folder's login, under its store lease. A
+   * linked folder (`isLinkedFolder`) keeps its login: it is the person's own.
+   */
   private async signOutFolderLogin(folder: string): Promise<MachineLoginOutcome> {
-    const outcome = await runExclusiveStoreTask(folder, async (): Promise<MachineLoginOutcome> => {
+    const signOut = async (): Promise<MachineLoginOutcome> => {
       try {
         await this.run(["auth", "logout"], folder);
       } catch {
         return "not-signed-out";
       }
       return (await this.statusNow(folder))?.connected === false ? "signed-out" : "not-signed-out";
-    });
+    };
+    const outcome = isLinkedFolder(folder) ? "kept" : await runExclusiveStoreTask(folder, signOut);
     clearKeychainLock(folder);
     clearClaudeCredentialCache(folder);
     return outcome;
@@ -562,7 +580,6 @@ export class ClaudeAuthBackend implements AccountBackend {
     request: AccountLoginRequest,
     dir: string,
     fresh: boolean,
-    again: boolean,
   ): Promise<void> {
     const started = Date.now();
     const { bridge } = request;
@@ -587,7 +604,7 @@ export class ClaudeAuthBackend implements AccountBackend {
         // login to use, so its sign-in always runs.
         const decision: LoginDecision = fresh
           ? { kind: "login", before: await this.readStore(dir, { bypassCache: true }) }
-          : await this.loginDecision(dir, again);
+          : await this.loginDecision(dir, true);
         if (decision.kind !== "login") return decision;
         const left = LOGIN_TIMEOUT_MS - (Date.now() - started);
         if (left <= 0) throw timedOut();
@@ -678,7 +695,6 @@ export class ClaudeAuthBackend implements AccountBackend {
     request: AccountLoginRequest,
     dir: string,
     fresh: boolean,
-    again: boolean,
   ): Promise<void> {
     const { bridge } = request;
     let pasted: (code: string) => void = () => {};
@@ -697,7 +713,7 @@ export class ClaudeAuthBackend implements AccountBackend {
       const outcome = await runExclusiveStoreTask(dir, async (): Promise<LoginOutcome> => {
         const decision: LoginDecision = fresh
           ? { kind: "login", before: await this.readStore(dir, { bypassCache: true }) }
-          : await this.loginDecision(dir, again);
+          : await this.loginDecision(dir, true);
         if (decision.kind !== "login") return decision;
         let ran: Awaited<ReturnType<RunClaude>>;
         try {
@@ -763,11 +779,10 @@ export class ClaudeAuthBackend implements AccountBackend {
    */
   async logout(account: AccountRef): Promise<LogoutOutcome> {
     const own = readOwnFolder(account.dir);
-    const made = await this.signOutMadeLogin(join(account.dir, MADE_LOGIN_FILE), account.configDir);
-    const here = account.configDir ?? this.configDir();
-    clearKeychainLock(here);
-    clearClaudeCredentialCache(here);
-    if (own === undefined || account.configDir) return { login: made };
+    const made = await this.signOutMadeLogin(join(account.dir, MADE_LOGIN_FILE));
+    clearKeychainLock(this.configDir());
+    clearClaudeCredentialCache(this.configDir());
+    if (own === undefined) return { login: made };
     const login = await this.signOutOwnFolder(own);
     return { login: made === "not-signed-out" ? made : login };
   }
@@ -783,10 +798,10 @@ export class ClaudeAuthBackend implements AccountBackend {
    * session, since the client keeps the login in that session's Keychain
    * (docs/helper.md, "Removed").
    */
-  async signOutMadeLogin(file: string, folder?: string): Promise<MachineLoginOutcome> {
+  async signOutMadeLogin(file: string): Promise<MachineLoginOutcome> {
     const made = readMadeLogin(file);
     if (!made) return "kept";
-    const dir = folder ?? this.configDir();
+    const dir = this.configDir();
     return runExclusiveStoreTask(dir, async (): Promise<MachineLoginOutcome> => {
       // Gone already: signed out by hand, or by an earlier try.
       if ((await this.statusNow(dir))?.connected === false) return "signed-out";
@@ -816,30 +831,81 @@ export class ClaudeAuthBackend implements AccountBackend {
    */
   async renew(account: AccountRef, reason: RenewReason): Promise<RenewalOutcome> {
     if (reason !== "vendor_rejected") return { outcome: "unsupported" };
+    const started = Date.now();
+    const { step, ...outcome } = await this.renewOnce(account);
+    await this.recordRenewal(account, outcome, step, Date.now() - started);
+    return outcome;
+  }
+
+  /** The outcome, and the client step when one ran. */
+  private async renewOnce(
+    account: AccountRef,
+  ): Promise<RenewalOutcome & { step?: ClaudeRenewalStep }> {
     // The client runs the token command again itself after a refusal; the
     // app has nothing of its own to renew.
-    if (await this.access(account.configDir)) return { outcome: "unsupported" };
+    if (await this.access()) return { outcome: "unsupported" };
     const dir = this.folderOf(account);
-    const claimed = await tryExclusiveStoreTask(dir, async (): Promise<RenewalOutcome> => {
-      const options = { preferKeychain: true, bypassCache: true };
-      const before = await this.readStore(dir, options);
-      if (before.state !== "present") {
-        return { outcome: before.state === "absent" ? "no_credential" : "unreadable" };
-      }
-      const answered = await this.usageRead(dir).then(
-        () => true,
-        () => false,
-      );
-      const after = await this.readStore(dir, options);
-      if (after.state !== "present") return { outcome: "unreadable" };
-      if (credentialMarker(after.auth) !== credentialMarker(before.auth)) {
-        return { outcome: "renewed" };
-      }
-      return { outcome: answered ? "unchanged" : "failed" };
-    });
+    const claimed = await tryExclusiveStoreTask(
+      dir,
+      async (): Promise<RenewalOutcome & { step?: ClaudeRenewalStep }> => {
+        const options = { preferKeychain: true, bypassCache: true };
+        const before = await this.readStore(dir, options);
+        if (before.state !== "present") {
+          return { outcome: before.state === "absent" ? "no_credential" : "unreadable" };
+        }
+        const output = refreshLineCollector();
+        const step = await this.usageRead(dir, output.write).then(
+          (answer): ClaudeRenewalStep => ({
+            ended: "answered",
+            ...(answer ? { planWindows: answer.planWindows } : {}),
+            lines: output.lines(),
+          }),
+          (caught: unknown): ClaudeRenewalStep => ({
+            ended: renewalStepEnd(caught),
+            lines: output.lines(),
+            error: cleanRenewalText(caught instanceof Error ? caught.message : String(caught)),
+          }),
+        );
+        const after = await this.readStore(dir, options);
+        if (after.state !== "present") return { outcome: "unreadable", step };
+        if (credentialMarker(after.auth) !== credentialMarker(before.auth)) {
+          return { outcome: "renewed", step };
+        }
+        return { outcome: step.ended === "answered" ? "unchanged" : "failed", step };
+      },
+    );
     return claimed.ran
       ? claimed.value
       : { outcome: claimed.refusal === "session_active" ? "deferred_session" : "deferred_busy" };
+  }
+
+  /**
+   * One line in the local renewal record: typed outcomes, the client's
+   * version and the step's cleaned lines, the account by its internal id.
+   * The usage answer's windows are noted as present or not and never read
+   * as an allowance reading (docs/claude-renew-probe.md, "The record").
+   */
+  private async recordRenewal(
+    account: AccountRef,
+    outcome: RenewalOutcome,
+    step: ClaudeRenewalStep | undefined,
+    ms: number,
+  ): Promise<void> {
+    if (!this.renewalRecord) return;
+    const client = await this.client().catch(() => undefined);
+    const version = client && client.state !== "missing" ? client.version : undefined;
+    const line: ClaudeRenewalLine = {
+      at: new Date().toISOString(),
+      account: account.accountId,
+      outcome: outcome.outcome,
+      ...(step ? { step: step.ended } : {}),
+      ...(step?.planWindows !== undefined ? { planWindows: step.planWindows } : {}),
+      ...(version ? { client: version } : {}),
+      ms,
+      ...(step && step.lines.length > 0 ? { lines: step.lines } : {}),
+      ...(step?.error ? { error: step.error } : {}),
+    };
+    await this.renewalRecord.append(line);
   }
 
   /**
@@ -850,7 +916,7 @@ export class ClaudeAuthBackend implements AccountBackend {
   async health(account: AccountRef): Promise<CredentialHealth> {
     const client = await this.client();
     const version = client.state === "missing" ? undefined : client.version;
-    const { access, gateway } = await this.readAccess(account.configDir);
+    const { access, gateway } = await this.readAccess();
     // A token command set up for Claude Code is what the client signs in
     // with, ahead of any subscription in the store: the store is not read,
     // and the access's digest is the login a refusal is recorded under. An
@@ -888,8 +954,7 @@ export class ClaudeAuthBackend implements AccountBackend {
       ...(await this.storeHealth(this.folderOf(account), version)),
       ...(gateway ? { gateway } : {}),
     };
-    const own = account.configDir ?? readOwnFolder(account.dir);
-    return { ...health, claudeLogin: own ? "own-folder" : "terminal" };
+    return { ...health, claudeLogin: readOwnFolder(account.dir) ? "own-folder" : "terminal" };
   }
 
   /** Health, identity and the real-refusal stamp from one silent read of the store. */
@@ -909,12 +974,7 @@ export class ClaudeAuthBackend implements AccountBackend {
       const identity = {
         ...(read.identity.label ? { label: read.identity.label } : {}),
         ...(read.identity.organization ? { organization: read.identity.organization } : {}),
-        ...(read.auth.subscriptionType
-          ? {
-              plan: planLabel(read.auth.subscriptionType),
-              side: planSide(read.auth.subscriptionType),
-            }
-          : {}),
+        ...(read.auth.subscriptionType ? { plan: planLabel(read.auth.subscriptionType) } : {}),
       };
       return {
         state: "healthy",
@@ -942,8 +1002,6 @@ export class ClaudeAuthBackend implements AccountBackend {
   }
 
   binding(account: AccountRef): AccountBinding {
-    if (account.configDir)
-      return { via: "own-folder", configDir: account.configDir, ownSettings: true };
     const own = readOwnFolder(account.dir);
     return own === undefined ? { via: "default-login" } : { via: "own-folder", configDir: own };
   }
@@ -978,7 +1036,7 @@ function parseJsonStatus(stdout: string): AccountStatus | undefined {
       ? {
           ...(email ? { label: email } : {}),
           ...(organization ? { organization } : {}),
-          ...(subscription ? { plan: planLabel(subscription), side: planSide(subscription) } : {}),
+          ...(subscription ? { plan: planLabel(subscription) } : {}),
         }
       : undefined;
   return {
@@ -986,12 +1044,6 @@ function parseJsonStatus(stdout: string): AccountStatus | undefined {
     authType: record.authMethod === "apiKey" ? "api_key" : "oauth",
     ...(identity ? { identity } : {}),
   };
-}
-
-/** Whether `path` lies inside `dir`. */
-function isWithin(dir: string, path: string): boolean {
-  const from = relative(folderKey(dir), folderKey(path));
-  return from !== "" && !from.startsWith("..") && !isAbsolute(from);
 }
 
 /** Plan names as the user knows them, not as the API spells them. */
@@ -1003,15 +1055,6 @@ function planLabel(subscriptionType: string): string {
     enterprise: "Enterprise",
   };
   return known[subscriptionType] ?? subscriptionType;
-}
-
-/**
- * Which side of the person's life a plan serves (docs/claude-client.md,
- * "Work and personal plans"): an organization's Team or Enterprise seat is
- * work, and every plan a person buys for themselves is personal.
- */
-function planSide(subscriptionType: string): "work" | "personal" {
-  return subscriptionType === "team" || subscriptionType === "enterprise" ? "work" : "personal";
 }
 
 /**

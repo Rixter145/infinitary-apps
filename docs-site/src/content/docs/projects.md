@@ -148,21 +148,6 @@ The phone keeps its own focus for each computer, apart from the one on your comp
 While it is on, a row under the top bar names the project; tap its **×** to see every project again.
 As on your computer, cards about other projects wait off **Home** until you pick their project or **All projects**; tap a card's notification to see it anyway.
 
-## Accounts that may work here
-
-With more than one account connected, you can say which of them a project uses.
-Open the project in **Settings → Projects** and pick one or more accounts under **Accounts that may work here**.
-With none picked, the project uses every account the crew may use.
-The list also offers the accounts signed in on your other computers that run work, each named with its computer.
-
-With a pick, the project's tasks start only on those accounts, their reviews included.
-A picked account works for this project even when its **Crew may use** switch is off.
-When none of them can take a task, such as when they are out of allowance or paused, the task waits and says why.
-It never uses another account.
-A task runs on a computer only while an account you picked is signed in there, and a conversation already open keeps its account until it next starts.
-If you remove a picked account, the project says so and keeps the rest.
-With none left, its tasks wait until you pick again or press **Use every account**.
-
 ## How changes reach your project
 
 Open a project in **Settings → Projects** to choose how its finished work is merged.
@@ -184,10 +169,15 @@ On a project with batched pull requests, the **Batches** panel lets you run its 
 **Stop** closes the batch being checked after asking: its changes go back to the front of the line, keep their approval, and wait paused until you start them.
 Its checks still running where the project lives are cancelled, except on Bitbucket Data Center, whose checks another service runs.
 **Try again** runs a held batch's checks again.
+While changes wait for the next batch, the **Batches** panel also shows how many fit and which ones are already rebuilding for a conflict, including when checked against a held batch's snapshot without mixing waiting work into its repair.
 
 **Ask before merging** decides who merges.
 It is on for a new project, so finished work waits for your word.
 Turn it off, and work that passes the checks may merge without asking you.
+
+**Merges need a review** turns on by itself when the project's rules, or its first pull request, show that a merge waits for a person's review, and you can turn it on or off yourself.
+While it is on, each pull request opens as a draft, and **Send for review** on its merge card marks it ready for review.
+Where the project's host refuses drafts, the pull request does not open until you turn this off.
 
 **Rigor** sets how thoroughly work is checked: **Quick**, **Default** or **Careful**.
 A pull request's description holds the change's story with no hidden lines.
@@ -196,6 +186,34 @@ On GitHub, a **Careful** change ends it with a review record only when the proje
 **Disclose AI assistance** is on for a project whose changes go through pull requests.
 When a crewmate reviews someone else's pull request, the comment it posts opens with a line saying an Infinitary crewmate wrote it.
 Change the line and press **Save**, or turn the switch off to leave it out.
+
+## Settings from a project's files
+
+A repository can set its own **Scope**, **Rigor** and **Require pull request checks** in `.infinitary/settings.json` on its default branch.
+
+```json
+{
+  "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
+  "scope": "The website and its blog.",
+  "rigor": "reviewed",
+  "requireChecks": true
+}
+```
+
+`rigor` is `quick`, `standard` or `reviewed`, for **Quick**, **Default** or **Careful**.
+
+- A setting the file names shows on the project's page in **Settings → Projects** with the file and the version it came from, and changes only in the file.
+- A setting the file leaves out stays yours to change in Settings, and removing a setting from the file brings back the value Settings kept.
+- In a project of several repositories, each file sets only its own repository.
+- A change you merged yourself takes effect at once.
+  Any other change waits on the repository's page with **Before**, **After** and **Apply**.
+- Tags, **Where changes go**, **Ask before merging** and the cost limit stay in Settings.
+
+## The accounts a project uses
+
+Once an account is limited with **Use on**, a project's page in **Settings → Projects** shows an **Accounts** line: the accounts its work may run on, on this computer and on your other computers.
+To change it, open the account's menu in **Settings → Intelligence** and choose **Use on**; see [Choose which account does what](/subscriptions-and-quota/#choose-which-account-does-what).
+If no account may run the project, its work waits until one does.
 
 ## Remove a project
 

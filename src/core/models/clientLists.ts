@@ -1,5 +1,5 @@
 import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
-import { accessFlagSettings, readClaudeAccess, resolveSettingsIn } from "../claude/claudeAccess";
+import { accessFlagSettings, readClaudeAccess } from "../claude/claudeAccess";
 import { claudeClientVersion, resolveClaudeExecutable } from "../claude/claudeCli";
 import {
   type ClaudeModelRow,
@@ -26,20 +26,16 @@ import type { CatalogAccount, CatalogReader } from "./servedModels";
  */
 export function claudeListReader(options: {
   configDir: (account: CatalogAccount) => string;
-  /** The folder whose `settings.json` is this account's own settings tier, when it has one. */
-  settingsDir?: (account: CatalogAccount) => string | undefined;
-  read?: (configDir: string, settingsDir?: string) => Promise<ClaudeModelRow[]>;
+  read?: (configDir: string) => Promise<ClaudeModelRow[]>;
   clientVersion?: () => Promise<string | undefined>;
 }): CatalogReader {
   const read =
     options.read ??
-    (async (configDir: string, settingsDir?: string) =>
+    (async (configDir: string) =>
       readClaudeModelCatalog({
         configDir,
         utilityQos: true,
-        settings: accessFlagSettings(
-          await readClaudeAccess(settingsDir ? resolveSettingsIn(settingsDir) : undefined),
-        ),
+        settings: accessFlagSettings(await readClaudeAccess()),
       }));
   const version =
     options.clientVersion ??
@@ -49,15 +45,13 @@ export function claudeListReader(options: {
     });
   return async (account) => {
     const configDir = options.configDir(account);
-    const settingsDir = options.settingsDir?.(account);
     const claimed = await tryExclusiveStoreTask(
       configDir,
       async (): Promise<
         { ok: true; rows: ClaudeModelRow[]; version?: string } | { ok: false; error: string }
       > => {
         try {
-          const rows = await (settingsDir ? read(configDir, settingsDir) : read(configDir));
-          return { ok: true, rows, version: await version() };
+          return { ok: true, rows: await read(configDir), version: await version() };
         } catch (caught) {
           return { ok: false, error: caught instanceof Error ? caught.message : String(caught) };
         }

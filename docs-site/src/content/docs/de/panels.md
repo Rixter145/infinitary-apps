@@ -1,5 +1,21 @@
 ---
-source: 11c2d8b438003ebf
+source:
+  start:
+    "36cb9da5d82b7fde"
+  "#the-apps-own-panels":
+    "34f3e368de2569f9"
+  "#arrange-your-panels":
+    "4bda5ea6d9ff8bf1"
+  "#make-a-rail-wider-or-narrower":
+    "00f9fadcfd6efebd"
+  "#remove-a-panel":
+    "2ff4bf3ec6a9225b"
+  "#use-the-keyboard":
+    "8f105bc859d03d84"
+  "#panels-your-first-mate-builds-for-you":
+    "9364095e5ee5a5d7"
+  "#turn-your-panels-off":
+    "eb9704164cae1067"
 title: Panels
 description: Panels sitzen links und rechts im Fenster und zeigen deine Aufgaben, die Aktivität deiner Crew und alles, was du deinen ersten Offizier bauen lässt.
 ---
@@ -65,6 +81,21 @@ Mit der Tastatur erreichst du den Rand mit Tab, oder du wählst **Breite der lin
 Die Pfeiltasten nach links und rechts verschieben den Rand, Home und End springen zur schmalsten und breitesten Stellung, und Enter stellt die übliche Breite wieder her.
 Du kannst auch deinen ersten Offizier bitten, zum Beispiel „Mach die rechte Leiste breiter“.
 
+## Ein Panel entfernen {#remove-a-panel}
+
+Du kannst ein Panel entfernen, um das du gebeten hast, oder eines, das du hinzugefügt hast.
+
+- **Auf den Leisten.**
+  Zieh die Kopfzeile des Panels auf das Feld **Hier ablegen zum Entfernen**, das über dem Nachrichtenfeld erscheint, und lass los.
+- **In den Einstellungen.**
+  Öffne **Einstellungen** und dann **Panels**, und klick auf den Papierkorb am Ende der Zeile des Panels.
+- **Mit der Tastatur.**
+  Drück ⌫ auf dem Pfeil in der Kopfzeile des Panels oder auf seiner Zeile unter **Einstellungen**, **Panels**.
+
+Infinitary fragt zuerst: **Entfernen** nimmt das Panel mit seinen gespeicherten Daten weg, und **Abbrechen** behält es.
+Solange ein Crewmitglied das Panel baut, bleibt es; entferne es, sobald die Runde dieser Aufgabe endet.
+Die eigenen Panels der App lassen sich nicht entfernen, nur ausblenden, und ein Panel, das mit einem Leitfaden kam, geht, wenn du den Leitfaden ausschaltest.
+
 ## Die Tastatur benutzen {#use-the-keyboard}
 
 - Drück F6, um zum nächsten Teil des Fensters zu springen, auch zu einem Panel.
@@ -88,7 +119,7 @@ Mit **Ausblenden** darin räumst du ihn für immer weg.
 Ein Panel, um das du gebeten hast, landet oben auf der linken Leiste, wenn du nichts anderes sagst.
 Du verschiebst es wie jedes andere Panel.
 Um es zu ändern, sag deinem ersten Offizier, was anders sein soll.
-Um es zu entfernen, bitte deinen ersten Offizier darum.
+Um es zu entfernen, geh vor wie unter [Ein Panel entfernen](#remove-a-panel), oder bitte deinen ersten Offizier darum.
 
 ## Deine Panels ausschalten {#turn-your-panels-off}
 
@@ -108,3 +139,7 @@ Bleib mit dem Zeiger auf dem Punkt, oder erreiche ihn mit Tab, um eine Zeile daz
 Drück den Punkt, oder drück Enter, um seine Details zu öffnen, und nutze dann die Schaltfläche dort: **Erneut versuchen**, **Panel aktualisieren**, **Erneut fragen** oder **Ersten Offizier fragen**.
 Drück Esc, um die Details zu schließen.
 Die Infinitary-App auf deinem iPhone oder iPad zeigt denselben Punkt; tipp darauf, um die Details zu lesen.
+
+Du kannst ein eigenes oder hinzugefügtes Panel direkt aus der Liste entfernen, ohne die Panels wieder einzuschalten, auch im abgesicherten Modus.
+Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in **Einstellungen → Allgemein**. Wähle neben dem Panel **Entfernen** und bestätige das Entfernen.
+Wenn ein anderes Panel dieselben gespeicherten Daten nutzt, bleiben sie bei diesem Panel.

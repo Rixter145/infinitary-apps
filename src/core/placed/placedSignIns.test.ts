@@ -3,17 +3,15 @@ import { join } from "node:path";
 import type { AccountView } from "@shared/accounts";
 import {
   deviceForgeGateRef,
-  deviceForgeSignInCardId,
   deviceForgeWaitLine,
   deviceSetupCardId,
   noSignInsWaitLine,
 } from "@shared/deviceSetup";
-import { GITHUB_ENTERPRISE, GITLAB } from "@shared/forges";
+import { forgeSignInCardId, GITHUB_ENTERPRISE, GITLAB } from "@shared/forges";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
-import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { ComputerForges } from "@shared/signIns";
 import { workOrders } from "@shared/work";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { piStubRuntime } from "../../../tests/helpers/piStubRuntime";
 import type { PlacedHome } from "../../../tests/helpers/placedHome";
 import {
@@ -25,9 +23,7 @@ import {
   GROK_THERE,
   gate,
   gitProject,
-  MODEL,
   model,
-  PROVIDER,
   placedWorldHooks,
   type ServedThere,
   said,
@@ -36,12 +32,9 @@ import {
   world,
 } from "../../../tests/helpers/placedWorld";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import {
-  scriptedClaudeCleanup,
-  scriptedClaudeWorld,
-} from "../../../tests/helpers/scriptedClaudeContract";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
 import { Router } from "../routing/router";
+import { SCRATCH_PROJECT_ID } from "../storage/projectStore";
 import { SettingsStore } from "../storage/settingsStore";
 import { couldNotStartOf, seedTask } from "../tasks/seedTask";
 import { git } from "../workspace/git";
@@ -78,8 +71,6 @@ vi.setConfig({ testTimeout: 10_000 });
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
-
-afterEach(scriptedClaudeCleanup);
 
 /** The home's one clock: the wall clock, moved on when a case waits out a backoff. */
 let ahead = 0;
@@ -236,7 +227,9 @@ describe("a task that runs on a computer that runs work", () => {
     );
     // The computer was asked to bind its own account for that provider,
     // and no account of this Mac's serves the task.
-    expect(at.bound).toEqual([{ backend: "pi", provider: "xai", accountId: "acct_grok_there" }]);
+    expect(at.bound).toEqual([
+      { backend: "pi", provider: "xai", accountId: "acct_grok_there", project: SCRATCH_PROJECT_ID },
+    ]);
     expect(home.tasks.get("t-routed")?.accountId).toBeNull();
     expect(
       home.tasks.timeline("t-routed").find((event) => event.kind === "dispatched")?.text,
@@ -277,7 +270,12 @@ describe("a task that runs on a computer that runs work", () => {
     );
     await expect.poll(() => home.tasks.get("t-served")?.outcome).toBe("The footer is fixed.");
     expect(at.bound).toEqual([
-      { backend: "pi", provider: "openai-codex", accountId: "acct_codex_there" },
+      {
+        backend: "pi",
+        provider: "openai-codex",
+        accountId: "acct_codex_there",
+        project: SCRATCH_PROJECT_ID,
+      },
     ]);
   });
 
@@ -294,7 +292,12 @@ describe("a task that runs on a computer that runs work", () => {
     const [routed] = home.decisions.routing({ taskIds: ["t-account"], chosen: true });
     expect(routed).toMatchObject({ provider: "openai-codex", model: CODEX_MEDIUM_STARTER });
     expect(at.bound).toEqual([
-      { backend: "pi", provider: "openai-codex", accountId: "acct_codex_other" },
+      {
+        backend: "pi",
+        provider: "openai-codex",
+        accountId: "acct_codex_other",
+        project: SCRATCH_PROJECT_ID,
+      },
     ]);
   });
 
@@ -376,7 +379,12 @@ describe("a task that runs on a computer that runs work", () => {
     await at.start("t-resumed");
     await expect.poll(() => at.home().tasks.get("t-resumed")?.activity).toBe("idle");
     expect(at.bound).toEqual([
-      { backend: "pi", provider: "openai-codex", accountId: "acct_codex_other" },
+      {
+        backend: "pi",
+        provider: "openai-codex",
+        accountId: "acct_codex_other",
+        project: SCRATCH_PROJECT_ID,
+      },
     ]);
 
     // Neither side holds the conversation any more: this Mac resumes it from
@@ -462,7 +470,12 @@ describe("a task that runs on a computer that runs work", () => {
       `routed among ${who}'s own sign-ins (openrouter): 451 models`,
     );
     expect(at.bound).toEqual([
-      { backend: "pi", provider: "openrouter", accountId: "acct_or_there" },
+      {
+        backend: "pi",
+        provider: "openrouter",
+        accountId: "acct_or_there",
+        project: SCRATCH_PROJECT_ID,
+      },
     ]);
     expect(home.tasks.get("t-openrouter")?.accountId).toBeNull();
     expect(said(api.requests[requests])).toContain("Fix the footer.");
@@ -535,7 +548,14 @@ describe("a task that runs on a computer that runs work", () => {
     await expect.poll(() => home.tasks.get("t-none")?.status).toBe("active");
     await expect
       .poll(() => at.bound)
-      .toEqual([{ backend: "pi", provider: "xai", accountId: "acct_grok_there" }]);
+      .toEqual([
+        {
+          backend: "pi",
+          provider: "xai",
+          accountId: "acct_grok_there",
+          project: SCRATCH_PROJECT_ID,
+        },
+      ]);
     await expect
       .poll(() => feed(home))
       .toContain(`website's next task started ${home.placed.placeOf(at.deviceId).where}.`);
@@ -578,7 +598,7 @@ describe("a task that runs on a computer that runs work", () => {
         (line) => line === deviceForgeWaitLine(`${repo.name}'s next task`, place.who),
       ),
     ).toHaveLength(1);
-    const cardId = deviceForgeSignInCardId("github.com", at.deviceId);
+    const cardId = forgeSignInCardId("github.com", at.deviceId);
     await expect
       .poll(() => home.cards().find((card) => card.id === cardId))
       .toMatchObject({
@@ -648,7 +668,7 @@ describe("a task that runs on a computer that runs work", () => {
     expect(feed(home)).toContain(
       deviceForgeWaitLine(`${repo.name}'s next task`, place.who, "GitLab"),
     );
-    const cardId = deviceForgeSignInCardId("gitlab.com", at.deviceId);
+    const cardId = forgeSignInCardId("gitlab.com", at.deviceId);
     await expect
       .poll(() => home.cards().find((card) => card.id === cardId))
       .toMatchObject({
@@ -708,7 +728,7 @@ describe("a task that runs on a computer that runs work", () => {
     expect(feed(home)).toContain(deviceForgeWaitLine(`${repo.name}'s next task`, place.who));
     await expect
       .poll(() =>
-        home.cards().some((card) => card.id === deviceForgeSignInCardId("github.com", at.deviceId)),
+        home.cards().some((card) => card.id === forgeSignInCardId("github.com", at.deviceId)),
       )
       .toBe(true);
     model([{ text: "Done." }]);
@@ -759,11 +779,11 @@ describe("a task that runs on a computer that runs work", () => {
     );
     await expect
       .poll(() =>
-        home.cards().some((card) => card.id === deviceForgeSignInCardId("gitlab.com", at.deviceId)),
+        home.cards().some((card) => card.id === forgeSignInCardId("gitlab.com", at.deviceId)),
       )
       .toBe(true);
     expect(
-      home.cards().some((card) => card.id === deviceForgeSignInCardId("github.com", at.deviceId)),
+      home.cards().some((card) => card.id === forgeSignInCardId("github.com", at.deviceId)),
     ).toBe(false);
     // GitLab's sign-in there releases it; GitHub's would not.
     await home.supervisor.placement.resumeDeviceForgeSignInTasks(at.deviceId, "github.com");
@@ -786,172 +806,5 @@ describe("a task that runs on a computer that runs work", () => {
     await home.supervisor.starts.dispatchQueuedTask("t-waits");
     expect(home.tasks.get("t-waits")?.status).toBe("open");
     expect(home.placed.ready("a-mac-on-another-version", "t-waits")).toBe(false);
-  });
-});
-
-// The reported gap: a project's allowed accounts could not name a work
-// computer's own account. Its tasks are placed and run there under that rule
-// (docs/fleet.md, "A project's own accounts").
-describe("a project limited to an account of a computer that runs work", () => {
-  /** Two Grok accounts there, of which the provider's pinned one is not the one allowed. */
-  async function twoGrokThere() {
-    const grok = await piStubRuntime(api.url, { provider: "xai", id: "grok-stub" });
-    const served = [{ provider: "xai", id: "grok-stub", name: "Grok stub" }];
-    const project = await gitProject();
-    const at = await world(() => project.forge(Buffer.from("")), {
-      routing: THIS_MAC_ON_CODEX,
-      signedInTo: [
-        computerAccount("acct_grok_pinned", "xai", { pinned: true }),
-        computerAccount("acct_grok_allowed", "xai"),
-      ],
-      served: [
-        { accountId: "acct_grok_pinned", models: served },
-        { accountId: "acct_grok_allowed", models: served },
-      ],
-      runtime: grok,
-    });
-    const { repo } = await adoptHere(at.home().repos, project.home);
-    await at.home().signIns.refresh(at.deviceId);
-    return { at, repo };
-  }
-
-  const ALLOWED = { backend: "pi", provider: "xai", accountId: "acct_grok_allowed" };
-
-  it("starts its task there on that account, and binds it again after both computers restart", async () => {
-    const { at, repo } = await twoGrokThere();
-    at.home().repos.configure(repo.id, { allowedAccounts: ["acct_grok_allowed"] });
-    model([
-      { text: "Started on the footer." },
-      { tools: [{ name: "report", args: { text: "The header is fixed too." } }] },
-    ]);
-    await at.start("t-limited", "Fix the footer.", repo.id);
-    await expect.poll(() => at.home().tasks.get("t-limited")?.activity).toBe("idle");
-    expect(at.bound).toEqual([ALLOWED]);
-
-    await at.stopComputer();
-    await at.restartHome();
-    await at.restartComputer();
-    await at.inReach("t-limited");
-    await at.home().supervisor.steer.steerCrewmate("t-limited", "Fix the header too.");
-    await expect
-      .poll(() => at.home().tasks.get("t-limited")?.outcome)
-      .toBe("The header is fixed too.");
-    expect(at.bound.map((binding) => binding.accountId)).toEqual([
-      "acct_grok_allowed",
-      "acct_grok_allowed",
-    ]);
-  });
-
-  it("starts its task there on the Claude account allowed, beside the pinned one it does not allow", async () => {
-    const claude = await scriptedClaudeWorld();
-    const models = CLAUDE_CATALOG.map(({ provider, id }) => ({ provider, id }));
-    const project = await gitProject();
-    const at = await world(() => project.forge(Buffer.from("")), {
-      claude,
-      routing: {
-        ...THIS_MAC_ON_CODEX,
-        catalogModels: [...THIS_MAC_ON_CODEX.catalogModels, ...CLAUDE_CATALOG],
-      },
-      signedInTo: [
-        computerAccount("acct_claude_pinned", CLAUDE_PROVIDER_ID, { pinned: true }),
-        computerAccount("acct_claude_allowed", CLAUDE_PROVIDER_ID),
-      ],
-      served: [
-        { accountId: "acct_claude_pinned", models },
-        { accountId: "acct_claude_allowed", models },
-      ],
-    });
-    const { repo } = await adoptHere(at.home().repos, project.home);
-    await at.home().signIns.refresh(at.deviceId);
-    at.home().repos.configure(repo.id, { allowedAccounts: ["acct_claude_allowed"] });
-    claude.answer({ text: "Started on the footer." });
-    await at.start("t-limited-claude", "Fix the footer.", repo.id);
-    await expect.poll(() => at.home().tasks.get("t-limited-claude")?.activity).toBe("idle");
-    expect(at.bound).toMatchObject([{ backend: "claude", accountId: "acct_claude_allowed" }]);
-    expect(claude.served()).toHaveLength(1);
-  });
-
-  it("runs nothing there when that computer binds another account than the one allowed", async () => {
-    const { at, repo } = await twoGrokThere();
-    at.home().repos.configure(repo.id, { allowedAccounts: ["acct_grok_allowed"] });
-    at.bindsInstead("acct_grok_pinned");
-    const requests = api.requests.length;
-    seedTask(at.home().tasks, {
-      id: "t-elsewise",
-      title: "website",
-      prompt: "Fix the footer.",
-      status: "queued",
-      deviceId: at.deviceId,
-      repoId: repo.id,
-    });
-    await at.home().supervisor.starts.dispatchQueuedTask("t-elsewise");
-    expect(at.bound).toEqual([ALLOWED]);
-    expect(at.home().tasks.get("t-elsewise")?.status).toBe("open");
-    expect(api.requests).toHaveLength(requests);
-  });
-
-  it("moves its task back there only while the rule names the account that would serve it", {
-    timeout: 60_000,
-  }, async () => {
-    const project = await gitProject();
-    const served = [{ provider: PROVIDER, id: MODEL }];
-    const at = await world(() => project.forge(Buffer.from("")), {
-      runsHere: true,
-      signedInTo: [
-        computerAccount("acct_placed_there", PROVIDER),
-        computerAccount("acct_grok_there", "xai"),
-      ],
-      served: [
-        { accountId: "acct_placed_there", models: served },
-        { accountId: "acct_grok_there", models: [{ provider: "xai", id: "grok-stub" }] },
-      ],
-    });
-    const home = at.home();
-    const { repo } = await adoptHere(home.repos, project.home);
-    await home.signIns.refresh(at.deviceId);
-    model([{ text: "Started on the footer." }]);
-    await at.start("t-ruled-move", "Make the footer blue.", repo.id);
-    await expect.poll(() => home.tasks.get("t-ruled-move")?.activity).toBe("idle");
-    const settled = () =>
-      expect
-        .poll(() => home.tasks.get("t-ruled-move")?.shape?.computer_move, { timeout: 15_000 })
-        .toBeUndefined();
-    await home.supervisor.moves.requestComputerMove("t-ruled-move", RUNS_ON_THIS_MAC, "captain");
-    await settled();
-    expect(home.tasks.get("t-ruled-move")?.deviceId ?? null).toBeNull();
-    const back = async () => {
-      const options = await home.supervisor.moves.moveOptions("t-ruled-move");
-      return options.ok ? options.destinations.find((row) => row.id === at.deviceId) : options;
-    };
-
-    home.repos.configure(repo.id, { allowedAccounts: ["acct_grok_there"] });
-    expect(await back()).toMatchObject({
-      unavailable: expect.stringContaining("lets only the accounts picked for it"),
-    });
-
-    home.repos.configure(repo.id, { allowedAccounts: ["acct_placed_there"] });
-    expect(await back()).not.toHaveProperty("unavailable");
-    expect(
-      await home.supervisor.moves.requestComputerMove("t-ruled-move", at.deviceId, "captain"),
-    ).toMatchObject({ ok: true });
-    await settled();
-    expect(home.tasks.get("t-ruled-move")?.deviceId).toBe(at.deviceId);
-    expect(at.bound.at(-1)?.accountId).toBe("acct_placed_there");
-  });
-
-  it("starts nothing there for a project that allows only an account of this Mac", async () => {
-    const { at, repo } = await twoGrokThere();
-    at.home().repos.configure(repo.id, { allowedAccounts: ["acct_here_openai-codex"] });
-    seedTask(at.home().tasks, {
-      id: "t-here-only",
-      title: "website",
-      prompt: "Fix the footer.",
-      status: "queued",
-      deviceId: at.deviceId,
-      repoId: repo.id,
-    });
-    await at.home().supervisor.starts.dispatchQueuedTask("t-here-only");
-    expect(at.home().tasks.get("t-here-only")?.status).toBe("open");
-    expect(at.bound).toEqual([]);
   });
 });

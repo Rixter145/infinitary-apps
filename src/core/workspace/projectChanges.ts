@@ -14,11 +14,11 @@ import type { CoreInvokeChannel } from "@shared/ipc";
 import { AUTOMATIC_COMPUTER, AUTOMATIC_WORD, type PlacementRequirements } from "@shared/placement";
 import {
   opensPullRequest,
-  type ProjectAccount,
   type RepoMoveTarget,
   type RepoPolicyPatch,
   type RepoView,
   RUNS_ON_THIS_MAC,
+  reviewGateOn,
 } from "@shared/repos";
 import { devicePlace } from "@shared/signIns";
 import { AUTONOMY_WORDS, PROJECT_DELIVERY_WORDS, RIGOR_WORDS } from "@shared/vocabulary";
@@ -140,7 +140,7 @@ export class ProjectChanges {
       id: cardId,
       title,
       meta: FIRSTMATE_CARD_META,
-      body: `<p>Your first mate asks for this project change. Nothing changes until you click Apply change.</p>${changeRows(offer, this.options.devices(), (id) => this.options.repos.accountName(id))}<p>Your project keeps its history and key.</p>`,
+      body: `<p>Your first mate asks for this project change. Nothing changes until you click Apply change.</p>${changeRows(offer, this.options.devices())}<p>Your project keeps its history and key.</p>`,
       actions: [
         {
           id: `apply-${offer.token}`,
@@ -387,11 +387,7 @@ function moveBody(plan: RepositoryMove, joining: MoveImpact): string {
   return `${saidMark(said("projectsMoveAsks", { count: plan.repos.length }), "p")}<table><thead><tr>${saidMark(said("projectsMoveColumnRepository"), "th")}${saidMark(said("projectsMoveColumnNow"), "th")}${saidMark(said("projectsMoveColumnAfter"), "th")}</tr></thead><tbody>${rows}</tbody></table>${saidMark(said("projectsMoveKeeps"), "p")}${parts.join("")}`;
 }
 
-function changeRows(
-  offer: Offer,
-  devices: readonly DeviceView[],
-  accountName: (accountId: string) => string | undefined,
-): string {
+function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
   const previous = offer.before as RepoView & { path?: string };
   const changes: Record<string, unknown> =
     offer.action === "project-settings"
@@ -418,33 +414,22 @@ function changeRows(
     runsOn: "Runs on",
     placementRequirements: "Computer requirements",
     requireChecks: "Require pull request checks",
+    reviewGate: m.settingsProjectsReviewGate(),
     batchGap: BATCH_GAP_WORDS.title,
     contributorDisclosure: m.settingsProjectsDisclosure(),
-    allowedAccounts: m.settingsProjectsAccountsTitle(),
   };
   // Each detail as the project has it now; the project keeps Require pull
   // request checks as its record that it runs none.
   const now = (key: string): unknown =>
-    key === "requireChecks" ? !previous.noChecks : previous[key as keyof typeof previous];
+    key === "requireChecks"
+      ? !previous.noChecks
+      : key === "reviewGate"
+        ? reviewGateOn(previous)
+        : previous[key as keyof typeof previous];
   const words = (key: string, value: unknown): string => {
     if (key === "costLimit") {
       const limit = value as CostLimit | null | undefined;
       return !limit ? "Follow the app" : "usd" in limit ? formatUsd(limit.usd) : "No limit";
-    }
-    if (key === "allowedAccounts") {
-      // Now, the rule's saved picks; after, the ids asked for.
-      const picks = (value ?? []) as readonly (string | ProjectAccount)[];
-      return picks.length
-        ? picks
-            .map((pick) =>
-              typeof pick === "string"
-                ? (accountName(pick) ??
-                  previous.allowedAccounts?.find((account) => account.id === pick)?.label ??
-                  pick)
-                : pick.label,
-            )
-            .join(", ")
-        : m.settingsProjectsAccountsEveryCrew();
     }
     if (key === "scope") return value == null || value === "" ? "Not set" : String(value);
     if (key === "delivery") return PROJECT_DELIVERY_WORDS[value as RepoView["delivery"]];
@@ -452,7 +437,7 @@ function changeRows(
     if (key === "rigor")
       return RIGOR_WORDS[(value ?? "standard") as NonNullable<RepoView["rigor"]>];
     if (key === "origin" && value === null) return "Kept on this computer";
-    if (key === "requireChecks") return value ? "On" : "Off";
+    if (key === "requireChecks" || key === "reviewGate") return value ? "On" : "Off";
     if (key === "batchGap") return BATCH_GAP_WORDS.label(value as number | null | undefined);
     if (key === "contributorDisclosure")
       return value == null

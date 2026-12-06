@@ -7,6 +7,7 @@ import {
   AMBIENT_PAUSE,
   AMBIENT_STYLE,
   CARD_CUSTOM_WIDTH,
+  CARD_VIEW,
   COLOR_THEME,
   COMPUTER_RESTARTING,
   COMPUTER_UPDATING,
@@ -20,8 +21,10 @@ import {
   PANEL_CARD_WIDTH,
   RAIL_WIDTHS,
   SETTINGS_CURRENT,
+  SIGN_IN_ATTEMPTS,
   SYSTEM_PACKAGE_HELLO,
   UPDATE_LET_GO_CHANGE,
+  USAGE_WRAPPED_CHOICES,
   WORK_UPDATE_SAVING,
 } from "./cardCompatibility";
 import { listsChange } from "./contractChanges";
@@ -100,8 +103,10 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, CARD_CUSTOM_WIDTH) ? [] : ["customCardWidth"]),
     ...(listsChange(hello.changes, PANEL_CARD_WIDTH) ? [] : ["panelCardWidths"]),
     ...(listsChange(hello.changes, RAIL_WIDTHS) ? [] : ["railWidths"]),
+    ...(listsChange(hello.changes, CARD_VIEW) ? [] : ["cardView"]),
     ...(listsChange(hello.changes, COLOR_THEME) ? [] : ["colorTheme"]),
     ...(listsChange(hello.changes, OWN_COLOR_THEMES) ? [] : ["ownColorThemes"]),
+    ...(listsChange(hello.changes, USAGE_WRAPPED_CHOICES) ? [] : ["usageWrapped"]),
     ...(listsChange(hello.changes, SETTINGS_CURRENT) ? [] : ["settings.current"]),
     ...(listsChange(hello.changes, AMBIENT_OWN_STYLES) &&
     listsChange(hello.changes, AMBIENT_OWN_STYLES_UNCAPPED)
@@ -125,5 +130,7 @@ export function unreadLook(hello: ViewHello): string[] {
     // A computer's package install order and its line, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, PACKAGE_INSTALL_ORDER) ? [] : ["packageOrder", "packageLine"]),
     ...(listsChange(hello.changes, MCP_COMMAND_EDIT) ? [] : ["runsRevision"]),
+    // A browser sign-in's attempt, which an older view's strict integrations view cannot read.
+    ...(listsChange(hello.changes, SIGN_IN_ATTEMPTS) ? [] : ["signInAttempt"]),
   ];
 }

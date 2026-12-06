@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "fork-account-limits-use-on",
+      "kind": "removal",
+      "area": "subscriptions",
+      "title": "Use on replaces a project's account picks and Crew may use",
+      "body": "A project's Accounts that may work here, an account's Crew may use switch and adding a Claude account from a folder you choose are gone. Each account's Use on now says which projects it serves. Your saved choices carry over by themselves, and Claude accounts added from a folder stay signed in.",
+      "noPicture": "The Use on menu is pictured in its own note; this one records what it replaces.",
+      "docsSite": [
+        "subscriptions-and-quota",
+        "projects"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

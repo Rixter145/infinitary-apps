@@ -24,16 +24,6 @@ export type AccountRecord = {
   login?: string;
   /** A Claude row's last seen login, as `claudeSignInKey` names it. */
   signInKey?: string;
-  /** The name of its vault folder where that is not its id: an account that came back. */
-  storeId?: string;
-  /** A Claude row's config folder: absolute when adopted, else relative to its vault folder. */
-  configFolder?: string;
-  /**
-   * Whether crew work may use this Claude account. Absent is yes, as on the
-   * default login; an added account starts at false (docs/claude-client.md,
-   * "Several accounts").
-   */
-  crewMayUse?: boolean;
   /**
    * A typed cut-off standing on this account (`noteCutOff`). Absent on a row
    * written before it existed, which is simply no cut-off.
@@ -54,6 +44,14 @@ export type AccountRecord = {
    * off, as on a row written before it existed.
    */
   useSavedResets?: boolean;
+  /**
+   * Use on (`src/shared/accountUseOn.ts`): the projects this account may
+   * serve, by id. Absent is All projects, as on a row written before it
+   * existed.
+   */
+  useOn?: string[];
+  /** This fork's retired "Crew may use" switch, read once by `carryProjectPicks`. */
+  crewMayUse?: boolean;
   /**
    * The captain tried a spent allowance anyway (`tryPastSpent`): the
    * account goes by its provider's answers, not its allowance reading,
@@ -76,6 +74,13 @@ export type AccountRecord = {
    * changed login ends it. Absent is no wait, as on an older row.
    */
   quotaWait?: QuotaWait;
+  /**
+   * The allowance reader the person saved for this account in Settings
+   * (docs/quota.md, "An allowance reader"): a command whose output says how
+   * much of Claude Code access a hub sets is left. Only their Save writes
+   * it. Absent is none, as on an older row.
+   */
+  allowanceReader?: string;
 };
 
 /** A saved allowance wait (`AccountRecord.quotaWait`). */
@@ -120,15 +125,3 @@ export type AccountCutOff = {
 
 /** What the sensor showed when a spent allowance was held (`noteCutOff`). */
 export type HoldSeen = { leftPercent?: number; creditsLeft?: number };
-
-/**
- * How strict each cut-off's way back is: a refusal clears only on the
- * captain's word or a changed login or client, a lost sign-in also on a
- * rewritten store, a spent allowance at a time. A looser one never replaces
- * a stricter one that stands.
- */
-export const CUT_OFF_RANK: Record<CutOffClass, number> = {
-  no_headroom: 0,
-  signed_out: 1,
-  refused: 2,
-};

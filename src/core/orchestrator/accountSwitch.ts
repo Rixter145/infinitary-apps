@@ -30,20 +30,25 @@ export type AccountSwitchDeps = {
   providerName(provider: string): string;
 };
 
+/** The task, the account it moves to, and the spent account it leaves when the host moves it by itself. */
+export type SwitchMove = [taskId: string, accountId: string, ranOut?: { fromLabel: string }];
+
 /**
  * Move an idle task to another account of the provider it runs on, on the
  * same model (docs/claude-client.md, "Moving work between Claude
- * accounts"): the captain's click on the switch card. A task on a computer
- * that runs work moves only to another of that computer's own accounts,
- * named by its key (`accountKey`), and its record keeps no account of this
- * Mac's. Nothing routes again; one timeline row says so, and the same
- * conversation reopens on the new account. A crewmate mid-turn is never
- * cut short, so a busy task is refused.
+ * accounts"). A task on a computer that runs work moves only to another of
+ * that computer's own accounts, named by its key (`accountKey`), and its
+ * record keeps no account of this Mac's. Nothing routes again; one timeline
+ * row says so, and the same conversation reopens on the new account. A
+ * crewmate mid-turn is never cut short, so a busy task is refused, and an
+ * account whose Use on leaves out the task's project is refused.
+ * `ranOut` names the spent account when the host moves the task by itself
+ * because that account ran out (`ClaudeRunoutMoves`); otherwise the move is
+ * the captain's click on the switch card.
  */
 export async function switchTaskAccount(
   deps: AccountSwitchDeps,
-  taskId: string,
-  accountId: string,
+  ...[taskId, accountId, ranOut]: SwitchMove
 ): Promise<{ ok: boolean; said: Said }> {
   const { options, host, moving } = deps;
   const record = options.tasks.get(taskId);
@@ -57,6 +62,9 @@ export async function switchTaskAccount(
   const current = there ? options.machines?.accountOf(machine, taskId) : record.accountId;
   if (current === accountId)
     return { ok: false, said: said("crewmateSwitchAlreadyThere", { task }) };
+  // Use on holds for every move, the captain's click included.
+  if (options.accounts?.allowsTask?.(accountId, taskId) === false)
+    return { ok: false, said: said("crewmateSwitchNotForProject", { task }) };
   const routed = options.router?.servedChoice(taskId);
   if (!routed) return { ok: false, said: said("crewmateSwitchNoModel", { task }) };
   if (moving.has(taskId)) return { ok: false, said: said("crewmateSwitchMoving", { task }) };
@@ -73,11 +81,15 @@ export async function switchTaskAccount(
       host.releaseSession(runtime);
       host.forgetRuntime(taskId);
     }
-    const line = saidLine(said("crewmateClaudeSwitched", { account: label }));
+    const line = saidLine(
+      ranOut
+        ? said("crewmateClaudeRanOutMoved", { from: ranOut.fromLabel, account: label })
+        : said("crewmateClaudeSwitched", { account: label }),
+    );
     options.tasks.placement.recordMove(taskId, {
       model: routed.model,
       accountId: there ? null : accountId,
-      actor: "captain",
+      actor: ranOut ? "host" : "captain",
       text: line.text,
       data: {
         moved: { from: record.model, to: offeringKey(routed.model), accountId },
