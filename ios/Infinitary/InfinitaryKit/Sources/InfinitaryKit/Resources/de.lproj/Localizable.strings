@@ -5726,6 +5726,7 @@
 "updateLetGoLimit" = "Das Update wurde zurückgestellt: %2$@ lief nach %1$@ Minuten noch, und deine Arbeit läuft weiter. „Jetzt aktualisieren“ hält diese Arbeit an und aktualisiert; nach dem Neustart geht sie weiter.";
 "updateLetGoLimitUnnamed" = "Das Update wurde zurückgestellt: Nach %1$@ Minuten lief noch Arbeit, und sie läuft weiter. „Jetzt aktualisieren“ hält diese Arbeit an und aktualisiert; nach dem Neustart geht sie weiter.";
 "updateNow" = "Jetzt aktualisieren";
+"updateOwnBuild" = "Dies ist ein eigener Build, daher übernimmt er kein veröffentlichtes Update.";
 "updateSavingUntil" = "Läuft um %1$@ noch Arbeit, wird das Update zurückgestellt und wartet auf dich.";
 "updateSourceAhead" = "Diese Kopie hat Commits, die %1$@ nicht hat, und kann daher nicht vorrücken.";
 "updateSourceAlreadyUpdating" = "Diese Kopie wird bereits aktualisiert.";

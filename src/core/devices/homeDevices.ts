@@ -24,6 +24,7 @@ import { overridePasses } from "@shared/holds";
 import { saidLine } from "@shared/i18n/said";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
+import { releaseVersionOf } from "@shared/semver";
 import type { ComputerResourcesView } from "@shared/resources";
 import { interfacesFromAddresses } from "../connection/addresses";
 import type { CoreEventSink } from "../events";
@@ -210,6 +211,9 @@ export async function startHomeDevices(options: {
 }): Promise<HomeDevices> {
   const { host, paths, standIns, tasks, emit, broadcastEvent } = options;
   const packaged = host.app.packaged;
+  // Other computers run published builds, so a build of its own stands for its
+  // upstream release toward them (docs/alpha.md, "Builds of its own").
+  const releaseVersion = releaseVersionOf(host.app.version);
   const workDevices = new WorkDevices();
   const loadOverridden = (taskId: string): boolean => {
     const delivery = tasks.get(taskId)?.delivery;
@@ -516,7 +520,7 @@ export async function startHomeDevices(options: {
             ? { windows: { localAppData: process.env.LOCALAPPDATA ?? "" } }
             : {}),
           ...(download ? { download: { ...download, expiresAt: invite.expiresAt } } : {}),
-          version: host.app.version,
+          version: releaseVersion,
           // The one line that updates an older Ubuntu package there (captain's pick on INF-1181).
           ...(ubuntuPackage
             ? {
@@ -581,7 +585,7 @@ export async function startHomeDevices(options: {
     flavor,
     appBundle: () => appBundle,
     builds: farBuilds,
-    version: host.app.version,
+    version: releaseVersion,
     listening: () => workDevices.settled(),
     inReach: (deviceId) => workDevices.inReach(deviceId),
     connections: sshConnections,
@@ -753,7 +757,7 @@ export async function startHomeDevices(options: {
         // the connection (docs/devices.md, "Updating"). A run from source on
         // the person's own data names no release, so only contracts compare.
         home: {
-          ...(host.app.sourceOnOwnData ? {} : { app: host.app.version }),
+          ...(host.app.sourceOnOwnData ? {} : { app: releaseVersion }),
           contract: PROTOCOL_VERSION,
           // A run `pnpm dev`'s starter started is matched by its commit (docs/devices.md, "Matching the home's build").
           ...(options.homeBuild ? { build: options.homeBuild } : {}),
@@ -903,7 +907,7 @@ export async function startHomeDevices(options: {
       // (docs/devices.md, "Updating by itself").
       const nudge = new DeviceUpdateNudge({
         devices: () => list.list(),
-        homeApp: () => (host.app.sourceOnOwnData ? undefined : host.app.version),
+        homeApp: () => (host.app.sourceOnOwnData ? undefined : releaseVersion),
         failedHere: (deviceId) => list.failedHere(deviceId),
         sourceAllowed: (deviceId) => list.sourceAllowed(deviceId),
         update: (deviceId) => list.update(deviceId),

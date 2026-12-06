@@ -99,3 +99,31 @@ export function isAlphaVersion(version: string): boolean {
       NUMERIC.test(parsed.prerelease[1] as string),
   );
 }
+
+/**
+ * A build of its own (docs/alpha.md, "Builds of its own"): exactly
+ * `X.Y.Z-own.N`, made from a copy of the project that carries upstream's
+ * `X.Y.Z` release and changes of its own. No channel publishes it, so it
+ * takes no published update, and N orders that copy's builds of one release.
+ */
+export function isOwnVersion(version: string): boolean {
+  const parsed = parseSemver(version);
+  return Boolean(
+    parsed &&
+      parsed.build.length === 0 &&
+      parsed.prerelease.length === 2 &&
+      parsed.prerelease[0] === "own" &&
+      NUMERIC.test(parsed.prerelease[1] as string),
+  );
+}
+
+/**
+ * The published release a version stands for toward other computers: a
+ * build of its own's upstream `X.Y.Z`, whose published builds and version
+ * those computers take; any other version itself.
+ */
+export function releaseVersionOf(version: string): string {
+  if (!isOwnVersion(version)) return version;
+  const { major, minor, patch } = parseSemver(version) as SemVer;
+  return `${major}.${minor}.${patch}`;
+}

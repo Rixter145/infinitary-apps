@@ -165,6 +165,20 @@ A Windows installation updates through the same update reader, from the builds f
 - **Development and tests.**
   Only an unpackaged run reads `INFINITARY_UPDATE_BUILDS_URL` and `INFINITARY_UPDATE_WINDOWS_INSTALLER=1`, which stand in for the download source and for an installed copy; a run from source on Windows without them reads what a Mac reads.
 
+## Builds of its own
+
+A copy of this project that carries a published release and changes of its own builds its own installers, which no channel publishes.
+
+- **Its version.**
+  It is `X.Y.Z-own.N` (`isOwnVersion`, `src/shared/semver.ts`): `X.Y.Z` is the newest stable release tag its commit holds, and `N` counts the commits on its first-parent line since that tag, so each merge adds one (`scripts/own-version.ts`).
+  A by-hand `windows.yml` run in any project but the one `packaging/release-source.json` names fetches the history back to that tag and builds at that version; a run naming a version, a batch's check and the update check keep theirs (`docs/windows.md`, "What is built").
+- **No published update.**
+  SemVer puts `X.Y.Z-own.N` below `X.Y.Z`, so every published release would read as newer and replace the copy's changes.
+  The update reader therefore reads no feed for it, offers nothing, and its Version row says "This is a build of its own, so it takes no published update." (`src/core/update/updateChecker.ts`).
+  A newer build of its own is installed by hand.
+- **Toward other computers.**
+  Every other computer runs a published build, so this computer stands for `X.Y.Z` there (`releaseVersionOf`): Devices compares their versions with `X.Y.Z`, the update nudge and Remote Login bring them to `X.Y.Z`, a computer of another system gets `X.Y.Z`'s published copy ("Infinitary for another system" in `docs/devices.md`), and a window or phone paired with it reads `X.Y.Z` as this computer's version, which a window on another computer follows (`src/core/update/homeUpdate.ts`).
+
 ## Saving work before an update
 
 An update of this computer's own copy saves the crew's work here before anything replaces the copy (INF-2245, the stop-and-resume update the captain approved on INF-2223).

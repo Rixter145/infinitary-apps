@@ -108,6 +108,22 @@ describe("the first mate's computer's update, as a paired view sees it", () => {
     expect(await nothingKnown.status()).toMatchObject({ step: "current", offered: null });
   });
 
+  // A view on another computer follows the version it reads here with a
+  // published download (docs/alpha.md, "Builds of its own").
+  it("names a build of its own's upstream release to a view, and keeps its own version for its own window", async () => {
+    const own = updater(
+      macStatus({
+        currentVersion: "0.8.15-own.21",
+        channel: "stable",
+        latestVersion: null,
+        updateAvailable: false,
+      }),
+    );
+    const home = createHomeUpdates({ updates: own.updates, stops });
+    expect(await home.status()).toMatchObject({ version: "0.8.15", step: "current", offered: null });
+    expect((await home.own()).currentVersion).toBe("0.8.15-own.21");
+  });
+
   it("starts nothing when nothing newer is offered", async () => {
     const mac = updater(macStatus({ updateAvailable: false, latestVersion: "0.7.2-alpha.577" }));
     const home = createHomeUpdates({ updates: mac.updates, stops });

@@ -5946,6 +5946,7 @@ public enum PhoneMessages {
     public static func `updateLetGoLimit`(`minutes`: String, `tasks`: String) -> String { PhoneWords.format("updateLetGoLimit", [`minutes`, `tasks`]) }
     public static func `updateLetGoLimitUnnamed`(`minutes`: String) -> String { PhoneWords.format("updateLetGoLimitUnnamed", [`minutes`]) }
     public static func `updateNow`() -> String { PhoneWords.format("updateNow", []) }
+    public static func `updateOwnBuild`() -> String { PhoneWords.format("updateOwnBuild", []) }
     public static func `updateSavingUntil`(`time`: String) -> String { PhoneWords.format("updateSavingUntil", [`time`]) }
     public static func `updateSourceAhead`(`branch`: String) -> String { PhoneWords.format("updateSourceAhead", [`branch`]) }
     public static func `updateSourceAlreadyUpdating`() -> String { PhoneWords.format("updateSourceAlreadyUpdating", []) }
@@ -12026,6 +12027,7 @@ extension PhoneWords {
         "updateLetGoLimit": ["minutes", "tasks"],
         "updateLetGoLimitUnnamed": ["minutes"],
         "updateNow": [],
+        "updateOwnBuild": [],
         "updateSavingUntil": ["time"],
         "updateSourceAhead": ["branch"],
         "updateSourceAlreadyUpdating": [],

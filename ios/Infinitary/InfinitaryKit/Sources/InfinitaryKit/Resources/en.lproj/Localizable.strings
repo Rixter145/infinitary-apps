@@ -5726,6 +5726,7 @@
 "updateLetGoLimit" = "The update was let go: %2$@ still ran after %1$@ minutes, and your work carries on. Update now stops that work and updates; it carries on after the restart.";
 "updateLetGoLimitUnnamed" = "The update was let go: work still ran after %1$@ minutes, and it carries on. Update now stops that work and updates; it carries on after the restart.";
 "updateNow" = "Update now";
+"updateOwnBuild" = "This is a build of its own, so it takes no published update.";
 "updateSavingUntil" = "If work still runs at %1$@, the update is let go and waits for you.";
 "updateSourceAhead" = "This copy has commits that %1$@ does not have, so it cannot move forward.";
 "updateSourceAlreadyUpdating" = "This copy is already updating.";
