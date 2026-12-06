@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "win-package-koffi-check",
+      "reason": "Build check: the Windows package build now fails when the packaged koffi addon is missing or does not load under the pinned Electron; no app behavior changes."
+    }
+  ]
+}
