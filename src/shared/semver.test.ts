@@ -59,7 +59,14 @@ describe("channel version shapes", () => {
 describe("builds of their own", () => {
   it("reads only X.Y.Z-own.N as a build of its own", () => {
     expect(isOwnVersion("0.8.15-own.21")).toBe(true);
-    for (const notOwn of ["0.8.15", "0.8.15-alpha.2", "0.8.15-own", "0.8.15-own.x", "0.8.15-own.2.1", "0.8.15-own.2+sha"]) {
+    for (const notOwn of [
+      "0.8.15",
+      "0.8.15-alpha.2",
+      "0.8.15-own",
+      "0.8.15-own.x",
+      "0.8.15-own.2.1",
+      "0.8.15-own.2+sha",
+    ]) {
       expect(isOwnVersion(notOwn)).toBe(false);
     }
   });

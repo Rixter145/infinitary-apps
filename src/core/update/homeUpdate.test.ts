@@ -120,7 +120,11 @@ describe("the first mate's computer's update, as a paired view sees it", () => {
       }),
     );
     const home = createHomeUpdates({ updates: own.updates, stops });
-    expect(await home.status()).toMatchObject({ version: "0.8.15", step: "current", offered: null });
+    expect(await home.status()).toMatchObject({
+      version: "0.8.15",
+      step: "current",
+      offered: null,
+    });
     expect((await home.own()).currentVersion).toBe("0.8.15-own.21");
   });
 
