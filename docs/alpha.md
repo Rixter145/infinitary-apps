@@ -174,7 +174,7 @@ A copy of this project that carries a published release and changes of its own b
   A by-hand `windows.yml` run in any project but the one `packaging/release-source.json` names fetches the history back to that tag and builds at that version; a run naming a version, a batch's check and the update check keep theirs (`docs/windows.md`, "What is built").
 - **No published update.**
   SemVer puts `X.Y.Z-own.N` below `X.Y.Z`, so every published release would read as newer and replace the copy's changes.
-  The update reader therefore reads no feed for it, offers nothing, and its Version row says "This is a build of its own, so it takes no published update." (`src/core/update/updateChecker.ts`).
+  The update reader therefore reads no feed for it, offers nothing, and its Version row says it is a build of its own, which takes no published update (`src/core/update/updateChecker.ts`).
   A newer build of its own is installed by hand.
 - **Toward other computers.**
   Every other computer runs a published build, so this computer stands for `X.Y.Z` there (`releaseVersionOf`): Devices compares their versions with `X.Y.Z`, the update nudge and Remote Login bring them to `X.Y.Z`, a computer of another system gets `X.Y.Z`'s published copy ("Infinitary for another system" in `docs/devices.md`), and a window or phone paired with it reads `X.Y.Z` as this computer's version, which a window on another computer follows (`src/core/update/homeUpdate.ts`).
