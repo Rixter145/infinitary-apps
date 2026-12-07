@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "takeover-carries-claude-account-conversation",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Taking over or moving the home keeps the first mate's latest Claude turns",
+      "body": "When the first mate's conversation had gone on under another of your Claude accounts, taking over from a standby computer or moving the home to another computer now brings the whole conversation. Before, the first mate there could pick up from an older copy and miss its latest turns.",
+      "noPicture": "Nothing on screen changes: the first mate resumes with the turns it had, which a picture cannot show.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -14,7 +14,7 @@ import {
   rmSync,
 } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
-import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
+import { claudeSessionFolders, encodeClaudeProjectDir } from "../claude/claudeTranscript";
 
 /** The old home's staging folder for a move, with its mark; set aside with the record once answered. */
 export const HOME_MOVING = "home-moving";
@@ -244,11 +244,43 @@ function* recordEntries(
     }
   }
   for (const root of RECORD_ROOTS) yield* add(join(userData, ...root.split("/")), root);
-  if (claudeDir)
+  if (!claudeDir) return;
+  // A conversation that went on under another Claude account has its newest
+  // transcript in that account's folder, and only an older one in the
+  // Terminal's: each file crosses from the folder that wrote it last, the
+  // rule `carryTranscript` resumes by.
+  const newest = new Map<string, RecordEntry>();
+  for (const configDir of claudeSessionFolders(claudeDir))
     for (const [index, folder] of CLAUDE_FOLDERS.entries()) {
-      const dir = join(claudeDir, "projects", encodeClaudeProjectDir(join(userData, folder)));
-      if (existsSync(dir)) yield* walk(dir, `${CLAUDE_PREFIX}/${index}`);
+      const dir = join(configDir, "projects", encodeClaudeProjectDir(join(userData, folder)));
+      if (!existsSync(dir)) continue;
+      for (const entry of walk(dir, `${CLAUDE_PREFIX}/${index}`)) {
+        const kept = newest.get(entry.path);
+        if (!kept || entry.mtimeMs > kept.mtimeMs) newest.set(entry.path, entry);
+      }
     }
+  yield* newest.values();
+}
+
+/**
+ * Where a record path under `claude/` lives on this computer now: the copy
+ * written last across every Claude folder (`recordEntries`), or the
+ * Terminal folder's place for it when no folder holds one.
+ */
+export function claudeCopyOf(path: string, userData: string, claudeDir: string): string | null {
+  let found: { abs: string; at: number } | null = null;
+  for (const configDir of claudeSessionFolders(claudeDir)) {
+    const abs = landingOf(path, userData, configDir);
+    if (abs === null) return null;
+    let at: number;
+    try {
+      at = lstatSync(abs).mtimeMs;
+    } catch {
+      continue;
+    }
+    if (!found || at > found.at) found = { abs, at };
+  }
+  return found?.abs ?? landingOf(path, userData, claudeDir);
 }
 
 /** Where a record path lands on the destination: in its data folder, or Claude's own folder. */

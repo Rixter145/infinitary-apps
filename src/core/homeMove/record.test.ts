@@ -1,9 +1,18 @@
 import { createHash } from "node:crypto";
-import { createReadStream, mkdirSync, type ReadStream, writeFileSync } from "node:fs";
+import {
+  createReadStream,
+  mkdirSync,
+  type ReadStream,
+  readFileSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { hashFile, listRecord } from "./record";
+import { ownFolderFor } from "../claude/claudeAuth";
+import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
+import { hashFile, landingOf, listRecord } from "./record";
 
 /**
  * INF-4260's plan, piece 11: Windows refuses to rename or remove a folder
@@ -51,5 +60,42 @@ describe("the record a move carries", () => {
       `panel-files/reports/${"a".repeat(64)}.file`,
       "panel-files/reports/kept.json",
     ]);
+  });
+});
+
+/**
+ * A first mate's conversation that went on under another Claude account
+ * keeps its later turns in that account's own folder: a move carries that
+ * copy, and lands it where the new home's Terminal folder resumes it.
+ */
+describe("the first mate's Claude conversation a move carries", () => {
+  it("crosses from the account folder that wrote it last, landing in the Terminal's folder", () => {
+    const userData = scratchDir("infinitary-record-claude-");
+    const claudeDir = join(scratchDir("infinitary-record-claude-home-"), ".claude");
+    const projects = encodeClaudeProjectDir(join(userData, "firstmate", "claude"));
+    const terminal = join(claudeDir, "projects", projects);
+    const added = join(ownFolderFor(claudeDir, "acct_second"), "projects", projects);
+    const both = "5f0c2a1e-8d1b-4c35-9a52-3a0f1b7c9d11.jsonl";
+    const terminalOnly = "0b7e6f43-2c9a-4d8e-b1f5-6a3c2d9e8f70.jsonl";
+    const earlier = '{"type":"user","message":"plan the release"}\n';
+    const later = `${earlier}{"type":"assistant","message":"three steps"}\n`;
+    mkdirSync(terminal, { recursive: true });
+    mkdirSync(added, { recursive: true });
+    writeFileSync(join(terminal, both), earlier);
+    writeFileSync(join(terminal, terminalOnly), earlier);
+    const minuteAgo = new Date(Date.now() - 60_000);
+    utimesSync(join(terminal, both), minuteAgo, minuteAgo);
+    writeFileSync(join(added, both), later);
+
+    const claude = listRecord(userData, claudeDir, { kinds: false }).filter(({ path }) =>
+      path.startsWith("claude/"),
+    );
+    expect(claude.map(({ path }) => path).sort()).toEqual([
+      `claude/3/${terminalOnly}`,
+      `claude/3/${both}`,
+    ]);
+    const carried = claude.find(({ path }) => path === `claude/3/${both}`);
+    expect(readFileSync(carried?.abs ?? "", "utf8")).toBe(later);
+    expect(landingOf(`claude/3/${both}`, userData, claudeDir)).toBe(join(terminal, both));
   });
 });

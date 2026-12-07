@@ -33,12 +33,13 @@ import {
 import { PLACED_COPY_CHUNK_BYTES } from "@shared/work";
 import Database from "better-sqlite3";
 import { z } from "zod";
-import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
+import { claudeSessionFolders, encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { writePrivate } from "../devices/identity";
 import {
   CLAUDE_FOLDERS,
   CLAUDE_PREFIX,
+  claudeCopyOf,
   DATABASE_SIDECARS,
   hashFile,
   listRecord,
@@ -629,6 +630,8 @@ export class StandbyStream {
   private abs(path: string): string {
     const parts = path.split("/");
     if (parts[0] === CLAUDE_PREFIX && this.host.claudeDir) {
+      const copy = claudeCopyOf(path, this.host.userData, this.host.claudeDir);
+      if (copy) return copy;
       const folder = CLAUDE_FOLDERS[Number(parts[1])] ?? "";
       return join(
         this.host.claudeDir,
@@ -788,16 +791,17 @@ export class StandbyStream {
       return path;
     }
     if (!this.host.claudeDir) return null;
-    for (const [index, folder] of CLAUDE_FOLDERS.entries()) {
-      const dir = join(
-        this.host.claudeDir,
-        "projects",
-        encodeClaudeProjectDir(join(this.host.userData, folder)),
-      );
-      const inClaude = relative(dir, abs);
-      if (!inClaude.startsWith("..") && inClaude !== "")
-        return `${CLAUDE_PREFIX}/${index}/${inClaude.split(sep).join("/")}`;
-    }
+    for (const configDir of claudeSessionFolders(this.host.claudeDir))
+      for (const [index, folder] of CLAUDE_FOLDERS.entries()) {
+        const dir = join(
+          configDir,
+          "projects",
+          encodeClaudeProjectDir(join(this.host.userData, folder)),
+        );
+        const inClaude = relative(dir, abs);
+        if (!inClaude.startsWith("..") && inClaude !== "")
+          return `${CLAUDE_PREFIX}/${index}/${inClaude.split(sep).join("/")}`;
+      }
     return null;
   }
 
@@ -831,15 +835,12 @@ export class StandbyStream {
       }
     }
     if (this.host.claudeDir)
-      for (const folder of CLAUDE_FOLDERS)
-        at(
-          join(
-            this.host.claudeDir,
-            "projects",
-            encodeClaudeProjectDir(join(this.host.userData, folder)),
-          ),
-          true,
-        );
+      for (const configDir of claudeSessionFolders(this.host.claudeDir))
+        for (const folder of CLAUDE_FOLDERS)
+          at(
+            join(configDir, "projects", encodeClaudeProjectDir(join(this.host.userData, folder))),
+            true,
+          );
     this.watchLogs();
   }
 

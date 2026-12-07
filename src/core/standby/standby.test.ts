@@ -8,6 +8,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  utimesSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
@@ -26,6 +27,8 @@ import Database from "better-sqlite3";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { recordDigest } from "../../../tests/helpers/recordDigest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { ownFolderFor } from "../claude/claudeAuth";
+import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { createKeyIdentity } from "../devices/identity";
 import { PACK_BYTES, packBytes, sha256Of } from "../homeMove/packs";
@@ -144,6 +147,7 @@ function stream(
     StandbyStreamHost,
     "speaksTakeOver" | "homeFacts" | "nameOf" | "addressesChanged"
   >,
+  claudeDir: string | null = null,
 ) {
   const listeners = new Set<(deviceId: string) => void>();
   let views: StandbyView[] = [];
@@ -152,7 +156,7 @@ function stream(
   const stagingDir = join(scratchDir("infinitary-standby-staging-"), "standby-stream");
   const s = new StandbyStream({
     userData: at.userData,
-    claudeDir: null,
+    claudeDir,
     stagingDir,
     pagesDatabases: () => [
       { path: "firstmate.db", connection: () => at.db },
@@ -324,6 +328,40 @@ describe("keeping a copy on other computers", () => {
     await until(() => readStandbyState(one.workDir).seq > before, "the save in the copy");
     await until(() => state("one")?.state === "in-sync", "in sync again");
     expect(recordDigest(copyOf(one))).toEqual(recordDigest(at.userData));
+  });
+
+  // A first mate's conversation that went on under another Claude account
+  // keeps its later turns in that account's own folder, and only the earlier
+  // ones in the Terminal's: a takeover resumes from what the copy holds.
+  it("a first mate's conversation that went on under another Claude account reaches the copy whole, and its next turn too", async () => {
+    const at = home();
+    const claudeDir = join(scratchDir("infinitary-standby-claude-"), ".claude");
+    const projects = encodeClaudeProjectDir(join(at.userData, "firstmate", "claude"));
+    const terminal = join(claudeDir, "projects", projects);
+    const added = join(ownFolderFor(claudeDir, "acct_second"), "projects", projects);
+    const file = "5f0c2a1e-8d1b-4c35-9a52-3a0f1b7c9d11.jsonl";
+    const earlier = '{"type":"user","message":"plan the release"}\n';
+    const later = `${earlier}{"type":"assistant","message":"three steps"}\n`;
+    mkdirSync(terminal, { recursive: true });
+    mkdirSync(added, { recursive: true });
+    writeFileSync(join(terminal, file), earlier);
+    const minuteAgo = new Date(Date.now() - 60_000);
+    utimesSync(join(terminal, file), minuteAgo, minuteAgo);
+    writeFileSync(join(added, file), later);
+    const one = computer("one");
+    const { s, state } = stream(at, [one], undefined, claudeDir);
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    const copied = join(copyOf(one), "claude", "3", file);
+    expect(readFileSync(copied, "utf8")).toBe(later);
+
+    const next = '{"type":"user","message":"start step one"}\n';
+    appendFileSync(join(added, file), next);
+    await until(
+      () => existsSync(copied) && readFileSync(copied, "utf8") === later + next,
+      "the next turn in the copy",
+    );
   });
 
   it("the home's own write of the list reaches a copy back from away before it reads in sync, though the watch names nothing", async () => {
