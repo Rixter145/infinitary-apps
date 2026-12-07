@@ -364,6 +364,46 @@ describe("keeping a copy on other computers", () => {
     );
   });
 
+  // An added account's folder usually appears only when a conversation first
+  // goes on under that account, after the stream started: the look over that
+  // finds it also watches it, so the turns after reach the copy at once.
+  it("an added Claude account's folder that appears after the stream started is watched from the look over that finds it", async () => {
+    const at = home();
+    const claudeDir = join(scratchDir("infinitary-standby-claude-"), ".claude");
+    const projects = encodeClaudeProjectDir(join(at.userData, "firstmate", "claude"));
+    const terminal = join(claudeDir, "projects", projects);
+    const file = "5f0c2a1e-8d1b-4c35-9a52-3a0f1b7c9d11.jsonl";
+    const earlier = '{"type":"user","message":"plan the release"}\n';
+    mkdirSync(terminal, { recursive: true });
+    writeFileSync(join(terminal, file), earlier);
+    const minuteAgo = new Date(Date.now() - 60_000);
+    utimesSync(join(terminal, file), minuteAgo, minuteAgo);
+    const one = computer("one");
+    const { s, state } = stream(at, [one], undefined, claudeDir);
+    s.start();
+    s.name("one", true);
+    await until(() => state("one")?.state === "in-sync", "in sync");
+    const copied = join(copyOf(one), "claude", "3", file);
+    expect(readFileSync(copied, "utf8")).toBe(earlier);
+
+    const added = join(ownFolderFor(claudeDir, "acct_second"), "projects", projects);
+    const later = `${earlier}{"type":"assistant","message":"three steps"}\n`;
+    mkdirSync(added, { recursive: true });
+    writeFileSync(join(added, file), later);
+    await s.rescan();
+    await until(
+      () => existsSync(copied) && readFileSync(copied, "utf8") === later,
+      "the added account's copy",
+    );
+
+    const next = '{"type":"user","message":"start step one"}\n';
+    appendFileSync(join(added, file), next);
+    await until(
+      () => existsSync(copied) && readFileSync(copied, "utf8") === later + next,
+      "the next turn in the copy",
+    );
+  });
+
   it("the home's own write of the list reaches a copy back from away before it reads in sync, though the watch names nothing", async () => {
     const at = home();
     const one = computer("one");

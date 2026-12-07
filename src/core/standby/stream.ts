@@ -184,6 +184,8 @@ export class StandbyStream {
   private readonly followers = new Map<string, Follower>();
   private readonly dirty = new Set<string>();
   private watchers: FSWatcher[] = [];
+  /** The folders `watchers` watch, so a look over watches only folders that appeared since. */
+  private watched = new Set<string>();
   /**
    * A watch on each database's own log: a folder's watch on a Mac names a
    * file added or removed in it, never one written, so a save to a log at
@@ -585,6 +587,7 @@ export class StandbyStream {
     if (!this.active) return;
     this.active = false;
     for (const watcher of this.watchers.splice(0)) watcher.close();
+    this.watched.clear();
     for (const path of [...this.logWatchers.keys()]) this.unwatchLog(path);
     if (this.rescanTimer) clearInterval(this.rescanTimer);
     this.rescanTimer = null;
@@ -805,9 +808,14 @@ export class StandbyStream {
     return null;
   }
 
+  /**
+   * Watches each record folder not watched yet. A folder can appear after the
+   * stream starts, such as an added Claude account's on its first
+   * conversation, so each look over calls this again.
+   */
   private watch(): void {
     const at = (dir: string, recursive: boolean) => {
-      if (!existsSync(dir)) return;
+      if (this.watched.has(dir) || !existsSync(dir)) return;
       try {
         const watcher = watch(dir, { recursive, persistent: false }, (_event, name) => {
           if (name === null) {
@@ -818,6 +826,7 @@ export class StandbyStream {
         });
         watcher.on("error", () => void this.rescan());
         this.watchers.push(watcher);
+        this.watched.add(dir);
       } catch (error) {
         this.host.log(
           `could not watch ${dir}; the record is looked over instead: ${String(error)}`,
@@ -975,6 +984,7 @@ export class StandbyStream {
     }
     for (const path of this.snapshot.keys()) if (!now.has(path)) this.dirty.add(path);
     this.snapshot = now;
+    this.watch();
     if (this.dirty.size) this.schedule();
     // A home that stops without closing knows when each copy was last whole, at most a look old.
     for (const follower of this.followers.values())

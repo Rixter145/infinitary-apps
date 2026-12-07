@@ -248,18 +248,55 @@ function* recordEntries(
   // A conversation that went on under another Claude account has its newest
   // transcript in that account's folder, and only an older one in the
   // Terminal's: each file crosses from the folder that wrote it last, the
-  // rule `carryTranscript` resumes by.
-  const newest = new Map<string, RecordEntry>();
-  for (const configDir of claudeSessionFolders(claudeDir))
+  // rule `carryTranscript` resumes by. Each path is settled as the walk first
+  // meets it, so the walk keeps yielding and `walkRecordInTurns` can pace it.
+  const folders = claudeSessionFolders(claudeDir);
+  const seen = new Set<string>();
+  for (const configDir of folders)
     for (const [index, folder] of CLAUDE_FOLDERS.entries()) {
       const dir = join(configDir, "projects", encodeClaudeProjectDir(join(userData, folder)));
       if (!existsSync(dir)) continue;
       for (const entry of walk(dir, `${CLAUDE_PREFIX}/${index}`)) {
-        const kept = newest.get(entry.path);
-        if (!kept || entry.mtimeMs > kept.mtimeMs) newest.set(entry.path, entry);
+        if (seen.has(entry.path)) continue;
+        seen.add(entry.path);
+        const newest = newestClaudeCopy(entry.path, userData, folders);
+        if (!newest || newest.abs === entry.abs) yield entry;
+        else
+          yield {
+            ...entry,
+            abs: newest.abs,
+            size: newest.size,
+            mtimeMs: newest.mtimeMs,
+            database: kinds && isDatabaseFile(newest.abs),
+          };
       }
     }
-  yield* newest.values();
+}
+
+/**
+ * The copy of a `claude/` record path written last across `folders`, the
+ * Terminal's first so a tie keeps its copy; null when no folder holds one
+ * or the path names no Claude folder.
+ */
+function newestClaudeCopy(
+  path: string,
+  userData: string,
+  folders: string[],
+): { abs: string; size: number; mtimeMs: number } | null {
+  let found: { abs: string; size: number; mtimeMs: number } | null = null;
+  for (const configDir of folders) {
+    const abs = landingOf(path, userData, configDir);
+    if (abs === null) return null;
+    let facts: ReturnType<typeof lstatSync>;
+    try {
+      facts = lstatSync(abs);
+    } catch {
+      continue;
+    }
+    if (!found || facts.mtimeMs > found.mtimeMs)
+      found = { abs, size: facts.size, mtimeMs: facts.mtimeMs };
+  }
+  return found;
 }
 
 /**
@@ -268,19 +305,10 @@ function* recordEntries(
  * Terminal folder's place for it when no folder holds one.
  */
 export function claudeCopyOf(path: string, userData: string, claudeDir: string): string | null {
-  let found: { abs: string; at: number } | null = null;
-  for (const configDir of claudeSessionFolders(claudeDir)) {
-    const abs = landingOf(path, userData, configDir);
-    if (abs === null) return null;
-    let at: number;
-    try {
-      at = lstatSync(abs).mtimeMs;
-    } catch {
-      continue;
-    }
-    if (!found || at > found.at) found = { abs, at };
-  }
-  return found?.abs ?? landingOf(path, userData, claudeDir);
+  return (
+    newestClaudeCopy(path, userData, claudeSessionFolders(claudeDir))?.abs ??
+    landingOf(path, userData, claudeDir)
+  );
 }
 
 /** Where a record path lands on the destination: in its data folder, or Claude's own folder. */
