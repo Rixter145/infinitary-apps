@@ -1,5 +1,4 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
 import { join, sep } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { CLAUDE_USAGE_URL } from "../src/core/quota/providers/claude";
@@ -74,39 +73,17 @@ describe("the hermetic environment", () => {
 
   // A journey started on Windows must not read the person's own Claude login
   // or other sign-in folders: Windows names the home, application data and
-  // temporary folders by their own variables, not HOME.
+  // temporary folders by their own variables, not HOME. The launcher sets them
+  // on every system, so this holds wherever the test runs.
   it("names the scratch home as a launched app's home, data and temporary folders on any system", () => {
     const home = temporaryCheckout();
     const env = hermeticEnv({ userDataDir: home, homeDir: home, loopbackPort: "40123" });
 
-    // Node reads these variables on each call, as the launched app's own
-    // process does at its start.
-    const names = ["HOME", "USERPROFILE", "TMPDIR", "TEMP", "TMP", "APPDATA", "LOCALAPPDATA"];
-    const saved = Object.fromEntries(names.map((name) => [name, process.env[name]]));
-    let seen: { home: string; tmp: string; roaming?: string; local?: string };
-    try {
-      for (const name of names) {
-        const value = env[name];
-        if (value === undefined) delete process.env[name];
-        else process.env[name] = value;
-      }
-      seen = {
-        home: homedir(),
-        tmp: tmpdir(),
-        roaming: process.env.APPDATA,
-        local: process.env.LOCALAPPDATA,
-      };
-    } finally {
-      for (const name of names) {
-        const value = saved[name];
-        if (value === undefined) delete process.env[name];
-        else process.env[name] = value;
-      }
-    }
-
-    expect(seen.home).toBe(home);
-    expect(seen.roaming?.startsWith(home + sep)).toBe(true);
-    expect(seen.local?.startsWith(home + sep)).toBe(true);
-    expect(seen.tmp).toBe(env.TMPDIR);
+    expect(env.HOME).toBe(home);
+    expect(env.USERPROFILE).toBe(home);
+    expect(env.APPDATA?.startsWith(home + sep)).toBe(true);
+    expect(env.LOCALAPPDATA?.startsWith(home + sep)).toBe(true);
+    expect(env.TEMP).toBe(env.TMPDIR);
+    expect(env.TMP).toBe(env.TMPDIR);
   });
 });
