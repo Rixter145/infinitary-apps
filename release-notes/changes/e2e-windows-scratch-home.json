@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "e2e-windows-scratch-home",
-      "reason": "End-to-end test launches on Windows now use the scratch home for USERPROFILE, APPDATA, LOCALAPPDATA and the temporary folder; test-only, no app behavior changes."
+      "reason": "End-to-end test launches on Windows now use the scratch home for USERPROFILE, APPDATA, LOCALAPPDATA, the temporary folder and Electron's home, Downloads and Documents; test-only, no app behavior changes."
     }
   ]
 }

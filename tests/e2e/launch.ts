@@ -553,6 +553,28 @@ export function hermeticEnv(input: {
 }
 
 /**
+ * Windows hands Electron its home, Downloads and Documents from the system's
+ * known folders, which no environment variable moves, so a card file a
+ * journey saves would land in the person's own Downloads. Moving them once
+ * the window is open is early enough: nothing in the app reads them at
+ * startup, and it reads Downloads only when it saves.
+ */
+async function keepKnownFoldersInHome(app: ElectronApplication, homeDir: string): Promise<void> {
+  const folders = {
+    home: homeDir,
+    downloads: join(homeDir, "Downloads"),
+    documents: join(homeDir, "Documents"),
+  };
+  // setPath refuses a folder that does not exist.
+  for (const folder of Object.values(folders)) mkdirSync(folder, { recursive: true });
+  await app.evaluate(({ app: electron }, named) => {
+    for (const [name, folder] of Object.entries(named)) {
+      electron.setPath(name as "home" | "downloads" | "documents", folder);
+    }
+  }, folders);
+}
+
+/**
  * Launches the built app (out/) against a throwaway userData dir and a
  * throwaway HOME so e2e runs never touch real state - and provably never
  * touch ~/.pi. Callers use close() to shut everything down.
@@ -702,6 +724,7 @@ export async function launchApp(options: LaunchOptions = {}): Promise<LaunchedAp
     page = await app.firstWindow();
     keysWaitForCards(page);
     if (options.frameFocus !== false) emulateFocusInFrames(page);
+    if (process.platform === "win32") await keepKnownFoldersInHome(app, homeDir);
     if (process.platform === "linux") await paintLikeAMac(app);
     await page.waitForLoadState("domcontentloaded");
     // The page loads before the shell has drawn, and the key of a command
