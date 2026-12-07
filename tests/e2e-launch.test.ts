@@ -1,5 +1,6 @@
+import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { CLAUDE_USAGE_URL } from "../src/core/quota/providers/claude";
 import { readStandIns } from "../src/core/standIns";
@@ -69,5 +70,29 @@ describe("the hermetic environment", () => {
     const asked = readStandIns(false, env).pushRelayUrl ?? PHONE_PUSH_RELAY;
 
     expect(asked).toBe("http://127.0.0.1:9/v1/push");
+  });
+
+  // A journey started on Windows must not read the person's own Claude login
+  // or other sign-in folders: Windows names the home, application data and
+  // temporary folders by their own variables, not HOME.
+  it("gives a program it starts the scratch home as its home and data folders on any system", () => {
+    const home = temporaryCheckout();
+    const env = hermeticEnv({ userDataDir: home, homeDir: home, loopbackPort: "40123" });
+
+    const seen = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [
+          "-e",
+          "const os = require('node:os'); process.stdout.write(JSON.stringify({ home: os.homedir(), tmp: os.tmpdir(), roaming: process.env.APPDATA, local: process.env.LOCALAPPDATA }))",
+        ],
+        { env, encoding: "utf8" },
+      ),
+    ) as Record<string, string>;
+
+    expect(seen.home).toBe(home);
+    expect(seen.roaming.startsWith(home + sep)).toBe(true);
+    expect(seen.local.startsWith(home + sep)).toBe(true);
+    expect(seen.tmp).toBe(env.TMPDIR);
   });
 });

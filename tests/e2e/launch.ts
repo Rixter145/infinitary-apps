@@ -1,5 +1,12 @@
 import type { ChildProcess } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
@@ -442,6 +449,15 @@ export function hermeticEnv(input: {
   loopbackPort: string;
 }): Record<string, string> {
   const { userDataDir, homeDir, loopbackPort } = input;
+  const appTmp = scratchDir("infinitary-app-tmp-");
+  const roamingAppData = join(homeDir, "AppData", "Roaming");
+  const localAppData = join(homeDir, "AppData", "Local");
+  // Windows programs expect their known folders to exist and do not make
+  // them; a real profile always has both.
+  if (process.platform === "win32") {
+    mkdirSync(roamingAppData, { recursive: true });
+    mkdirSync(localAppData, { recursive: true });
+  }
   return {
     // Nothing of the session that ran the tests (tests/helpers/runnerSession.ts),
     // even when this launch runs outside the e2e global setup.
@@ -452,8 +468,23 @@ export function hermeticEnv(input: {
     HOME: homeDir,
     // Chromium's own Linux temporary files belong to this app, not the
     // run root, including when a process aborts during startup.
-    TMPDIR: scratchDir("infinitary-app-tmp-"),
+    TMPDIR: appTmp,
     CFFIXED_USER_HOME: homeDir,
+    // Windows reads the home folder from USERPROFILE, not HOME (Node's
+    // os.homedir() and the Claude client among them), its application data
+    // from APPDATA and LOCALAPPDATA, and its temporary folder from TEMP and
+    // TMP. Without these a launch on Windows reads the person's own Claude
+    // login and other sign-in folders.
+    USERPROFILE: homeDir,
+    APPDATA: roamingAppData,
+    LOCALAPPDATA: localAppData,
+    TEMP: appTmp,
+    TMP: appTmp,
+    // A program that finds no USERPROFILE joins these two instead: the
+    // drive ("C:") and the rest of the path ("\Users\...").
+    ...(process.platform === "win32"
+      ? { HOMEDRIVE: homeDir.slice(0, 2), HOMEPATH: homeDir.slice(2) }
+      : {}),
     // Linux desktop libraries follow XDG rather than HOME when these are
     // inherited. Keep every app's caches and configuration private too.
     XDG_CONFIG_HOME: join(homeDir, ".config"),
