@@ -1,5 +1,5 @@
-import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join, sep } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { CLAUDE_USAGE_URL } from "../src/core/quota/providers/claude";
@@ -75,24 +75,38 @@ describe("the hermetic environment", () => {
   // A journey started on Windows must not read the person's own Claude login
   // or other sign-in folders: Windows names the home, application data and
   // temporary folders by their own variables, not HOME.
-  it("gives a program it starts the scratch home as its home and data folders on any system", () => {
+  it("names the scratch home as a launched app's home, data and temporary folders on any system", () => {
     const home = temporaryCheckout();
     const env = hermeticEnv({ userDataDir: home, homeDir: home, loopbackPort: "40123" });
 
-    const seen = JSON.parse(
-      execFileSync(
-        process.execPath,
-        [
-          "-e",
-          "const os = require('node:os'); process.stdout.write(JSON.stringify({ home: os.homedir(), tmp: os.tmpdir(), roaming: process.env.APPDATA, local: process.env.LOCALAPPDATA }))",
-        ],
-        { env, encoding: "utf8" },
-      ),
-    ) as Record<string, string>;
+    // Node reads these variables on each call, as the launched app's own
+    // process does at its start.
+    const names = ["HOME", "USERPROFILE", "TMPDIR", "TEMP", "TMP", "APPDATA", "LOCALAPPDATA"];
+    const saved = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+    let seen: { home: string; tmp: string; roaming?: string; local?: string };
+    try {
+      for (const name of names) {
+        const value = env[name];
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+      seen = {
+        home: homedir(),
+        tmp: tmpdir(),
+        roaming: process.env.APPDATA,
+        local: process.env.LOCALAPPDATA,
+      };
+    } finally {
+      for (const name of names) {
+        const value = saved[name];
+        if (value === undefined) delete process.env[name];
+        else process.env[name] = value;
+      }
+    }
 
     expect(seen.home).toBe(home);
-    expect(seen.roaming.startsWith(home + sep)).toBe(true);
-    expect(seen.local.startsWith(home + sep)).toBe(true);
+    expect(seen.roaming?.startsWith(home + sep)).toBe(true);
+    expect(seen.local?.startsWith(home + sep)).toBe(true);
     expect(seen.tmp).toBe(env.TMPDIR);
   });
 });
