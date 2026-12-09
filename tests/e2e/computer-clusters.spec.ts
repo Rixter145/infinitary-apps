@@ -503,6 +503,7 @@ test("grouped by project, a working project fills the active page and a backlog-
     await expect(docs).toContainText("4 in backlog");
     await page.getByRole("button", { name: "Previous projects" }).click();
     await expect(pages).toContainText("Active · 1 / 2");
+    await expect(docs).toHaveCount(0);
   } finally {
     await app.close();
   }

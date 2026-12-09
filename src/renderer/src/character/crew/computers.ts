@@ -212,6 +212,10 @@ export class ComputerOrbits extends CrewOrbit {
     const next = Math.max(0, Math.min(this.pages - 1, page));
     if (next === this.pageIndex) return;
     this.pageIndex = next;
+    // The bump re-renders the group names from the seats before any frame
+    // settles them, and a quiet group draws no crew that would bump again:
+    // unsettled, the page just left keeps its quiet group's name here.
+    this.settleSeats(0, false);
     this.bump();
   }
   configure(devices: readonly DeviceView[], homeName: string = HERE.This): void {
