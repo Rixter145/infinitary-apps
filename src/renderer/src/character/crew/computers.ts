@@ -212,10 +212,6 @@ export class ComputerOrbits extends CrewOrbit {
     const next = Math.max(0, Math.min(this.pages - 1, page));
     if (next === this.pageIndex) return;
     this.pageIndex = next;
-    // The bump re-renders the group names from the seats before any frame
-    // settles them, and a quiet group draws no crew that would bump again:
-    // unsettled, the page just left keeps its quiet group's name here.
-    this.settleSeats(0, false);
     this.bump();
   }
   configure(devices: readonly DeviceView[], homeName: string = HERE.This): void {
@@ -567,6 +563,10 @@ export class ComputerOrbits extends CrewOrbit {
   /** The clusters that show their name: those on this page with a name and
    * crew or a count, and none while home's are the only ones. */
   labeled(): ComputerCluster[] {
+    // A bump renders the names before any frame settles the seats, and a quiet
+    // group draws no crew that would bump again: unsettled, a group that left
+    // the page (a page turn, a regroup, a placement) keeps its name.
+    this.settleSeats(0, false);
     const crewed = new Set(this.present().map((id) => this.groupOf(id)));
     const named = this.clusters().filter(
       (cluster) => cluster.name && (crewed.has(cluster.id) || cluster.quiet),
