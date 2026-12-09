@@ -1269,6 +1269,8 @@ composerTooLargeForHome
 composerTooLongShorten		
 composerWordsOnly		
 crewAPart		
+crewActivePage	page,pages	
+crewBacklogPage	page,pages	
 crewFirstmateLabel	state	
 crewModelNames		
 crewNextComputers		
@@ -1280,6 +1282,9 @@ crewPreviousComputers
 crewPreviousProjects		
 crewProgramsAndParts		
 crewProjectGroups		
+crewQuietBacklog	count	count
+crewQuietQueued	count	count
+crewQuietWaiting	count	count
 crewStateIdle		
 crewStateWorking		
 crewSummaryAnotherTask		

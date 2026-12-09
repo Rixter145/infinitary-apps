@@ -1380,6 +1380,8 @@
     <string name="composerTooLongShorten">太長了，無法傳送。請先縮短。</string>
     <string name="composerWordsOnly">在 Infinitary 更新之前只能傳送文字。請移除圖片和檔案後再傳送。</string>
     <string name="crewAPart">一個部分</string>
+    <string name="crewActivePage">進行中 · %1$s / %2$s</string>
+    <string name="crewBacklogPage">待辦清單 · %1$s / %2$s</string>
     <string name="crewFirstmateLabel">大副 - %1$s</string>
     <string name="crewModelNames">船員的模型名稱</string>
     <string name="crewNextComputers">下一組電腦</string>
@@ -1391,6 +1393,15 @@
     <string name="crewPreviousProjects">上一組專案</string>
     <string name="crewProgramsAndParts">程序及其部分</string>
     <string name="crewProjectGroups">專案分組</string>
+    <plurals name="crewQuietBacklog">
+        <item quantity="other">待辦清單 %1$s 項</item>
+    </plurals>
+    <plurals name="crewQuietQueued">
+        <item quantity="other">排入佇列 %1$s 項</item>
+    </plurals>
+    <plurals name="crewQuietWaiting">
+        <item quantity="other">等你處理 %1$s 項</item>
+    </plurals>
     <string name="crewStateIdle">閒置</string>
     <string name="crewStateWorking">工作中</string>
     <string name="crewSummaryAnotherTask">另一項任務</string>

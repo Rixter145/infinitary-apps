@@ -1380,6 +1380,8 @@
     <string name="composerTooLongShorten">너무 길어서 보낼 수 없어요. 먼저 줄여 주세요.</string>
     <string name="composerWordsOnly">Infinitary가 업데이트될 때까지는 글만 보낼 수 있어요. 보내려면 사진과 파일을 빼 주세요.</string>
     <string name="crewAPart">부분</string>
+    <string name="crewActivePage">활성 · %1$s / %2$s</string>
+    <string name="crewBacklogPage">백로그 · %1$s / %2$s</string>
     <string name="crewFirstmateLabel">일등항해사 - %1$s</string>
     <string name="crewModelNames">선원 모델 이름</string>
     <string name="crewNextComputers">다음 컴퓨터</string>
@@ -1391,6 +1393,15 @@
     <string name="crewPreviousProjects">이전 프로젝트</string>
     <string name="crewProgramsAndParts">프로그램과 그 부분</string>
     <string name="crewProjectGroups">프로젝트 그룹</string>
+    <plurals name="crewQuietBacklog">
+        <item quantity="other">백로그 %1$s개</item>
+    </plurals>
+    <plurals name="crewQuietQueued">
+        <item quantity="other">대기열 %1$s개</item>
+    </plurals>
+    <plurals name="crewQuietWaiting">
+        <item quantity="other">선장님을 기다림 %1$s개</item>
+    </plurals>
     <string name="crewStateIdle">대기</string>
     <string name="crewStateWorking">작업 중</string>
     <string name="crewSummaryAnotherTask">다른 작업</string>

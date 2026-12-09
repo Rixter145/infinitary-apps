@@ -45700,6 +45700,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `활성 · ${page} / ${pages}`;
       case "pt-BR":
         return `Ativos · ${page} / ${pages}`;
+      case "ru":
+        return `Активные · ${page} / ${pages}`;
+      case "vi":
+        return `Đang hoạt động · ${page} / ${pages}`;
       case "zh-Hans":
         return `进行中 · ${page} / ${pages}`;
       case "zh-Hant":
@@ -45729,6 +45733,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `백로그 · ${page} / ${pages}`;
       case "pt-BR":
         return `Backlog · ${page} / ${pages}`;
+      case "ru":
+        return `Бэклог · ${page} / ${pages}`;
+      case "vi":
+        return `Kho chờ · ${page} / ${pages}`;
       case "zh-Hans":
         return `待办 · ${page} / ${pages}`;
       case "zh-Hant":
@@ -46149,6 +46157,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           default:
             return `${count} no backlog`;
         }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} в бэклоге`;
+          case "few":
+            return `${count} в бэклоге`;
+          case "many":
+            return `${count} в бэклоге`;
+          default:
+            return `${count} в бэклоге`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} trong kho chờ`;
+        }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
@@ -46243,6 +46267,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           default:
             return `${count} na fila`;
         }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} в очереди`;
+          case "few":
+            return `${count} в очереди`;
+          case "many":
+            return `${count} в очереди`;
+          default:
+            return `${count} в очереди`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} đang xếp hàng`;
+        }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
@@ -46336,6 +46376,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             return `${count} aguardando você`;
           default:
             return `${count} aguardando você`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} ждёт вас`;
+          case "few":
+            return `${count} ждут вас`;
+          case "many":
+            return `${count} ждут вас`;
+          default:
+            return `${count} ждут вас`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} đang chờ bạn`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {

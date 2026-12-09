@@ -7,7 +7,7 @@ source:
   "#general":
     "dc60d6e31ea377f5"
   "#appearance":
-    "ab2db7813aa64607"
+    "4a84c8623ea2d62b"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
@@ -91,6 +91,7 @@ Trên máy tính nơi thuyền phó của bạn sống, chúng nằm dưới **T
 - **Giữ thẻ ở trạng thái phóng to** giữ mọi thẻ ở trạng thái phóng to sau khi bạn phóng to một thẻ, cho đến khi bạn thu nhỏ lại một thẻ.
 - **Tên mô hình của thủy thủ đoàn** hiện tên mô hình khi các thủy thủ của bạn chỉ dùng một quỹ đạo.
 - **Nhóm hoạt ảnh thủy thủ đoàn theo dự án** xếp thủy thủ đoàn của mỗi dự án ngồi cùng nhau trong hoạt ảnh thủy thủ đoàn, dù máy tính nào đang chạy họ.
+  Các dự án có thủy thủ đang làm, hoặc vừa dừng trong năm phút qua, lấp đầy trang đầu, ghi **Đang hoạt động**; các dự án còn lại bắt đầu trang tiếp theo, ghi **Kho chờ**, nơi một dự án không có thủy thủ nào hiện tên và số tác vụ của nó.
   Mặc định công tắc này tắt, và chỉ hiện khi bạn có từ hai dự án trở lên.
   Tìm kiếm lệnh và thuyền phó cũng có thể chuyển nó.
 - **Lớp phủ cửa sổ**, trên máy Mac, đặt mức màu chủ đề phủ lên nền mờ.

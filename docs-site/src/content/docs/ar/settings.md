@@ -7,7 +7,7 @@ source:
   "#general":
     "dc60d6e31ea377f5"
   "#appearance":
-    "ab2db7813aa64607"
+    "4a84c8623ea2d62b"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":

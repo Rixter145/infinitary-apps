@@ -1,5 +1,7 @@
 {
   "crewAPart": "Một phần",
+  "crewActivePage": "Đang hoạt động · {page} / {pages}",
+  "crewBacklogPage": "Kho chờ · {page} / {pages}",
   "crewFirstmateLabel": "Thuyền phó - {state}",
   "crewModelNames": "Tên mô hình của thủy thủ đoàn",
   "crewNextComputers": "Các máy tính tiếp theo",
@@ -11,6 +13,18 @@
   "crewPreviousProjects": "Các dự án trước",
   "crewProgramsAndParts": "Các chương trình và các phần của chúng",
   "crewProjectGroups": "Các nhóm dự án",
+  "crewQuietBacklog": {
+    "plural": "count",
+    "other": "{count} trong kho chờ"
+  },
+  "crewQuietQueued": {
+    "plural": "count",
+    "other": "{count} đang xếp hàng"
+  },
+  "crewQuietWaiting": {
+    "plural": "count",
+    "other": "{count} đang chờ bạn"
+  },
   "crewStateIdle": "Đang nghỉ",
   "crewStateWorking": "Đang làm",
   "crewSummaryAnotherTask": "một tác vụ khác",
