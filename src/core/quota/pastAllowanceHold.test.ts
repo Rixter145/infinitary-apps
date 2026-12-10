@@ -236,6 +236,26 @@ describe("an account past its allowance while its provider allows extra usage", 
     });
   });
 
+  // Review finding: the captain's Try again on the spent-allowance card set
+  // the account to go by its provider's answers, and a provider allowing
+  // extra usage never refuses, so the switch-off hold never came back.
+  it("holds the account again after the captain's Try again while its session answers on extra usage", async () => {
+    const run = await boot();
+    reading.session = 100;
+    await onExtraUsage(run);
+    expect(run.vault.cutOff(ACCOUNT)?.class).toBe("no_headroom");
+
+    run.vault.tryPastSpent(ACCOUNT);
+    await tick();
+    expect(run.vault.cutOff(ACCOUNT)).toBeUndefined();
+
+    await onExtraUsage(run);
+    expect(run.vault.cutOff(ACCOUNT)).toMatchObject({
+      class: "no_headroom",
+      resetsAt: SESSION_RESET,
+    });
+  });
+
   it("keeps serving on extra usage when the captain turned the switch on", async () => {
     const run = await boot();
     run.vault.setKeepGoingOnCredits(ACCOUNT, true);

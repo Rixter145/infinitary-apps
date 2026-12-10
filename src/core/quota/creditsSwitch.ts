@@ -115,10 +115,17 @@ export type PastAllowanceHold = { accountId: string; resetsAt: number };
  * provider allows, so each is held as a spent allowance until the latest
  * such reset - its overage never answers a turn. An account with no reset
  * ahead is not held: nothing would end the hold.
+ *
+ * An account that goes by its provider's answers (`byAnswers`,
+ * `AccountRecord.goesByAnswers`) may answer on a login its polled windows do
+ * not describe, so only its session's own word that it answers on extra
+ * usage holds it; a provider allowing extra usage never refuses it, so
+ * nothing else would.
  */
 export function pastAllowanceHolds(
   snapshot: QuotaSnapshotView,
   switchOn: (accountId: string) => boolean,
+  byAnswers: (accountId: string) => boolean,
   now: number,
 ): PastAllowanceHold[] {
   const holds: PastAllowanceHold[] = [];
@@ -134,7 +141,9 @@ export function pastAllowanceHolds(
         window.resetsAtMs !== undefined &&
         window.resetsAtMs > now,
     );
-    const spent = bounding.filter((window) => (window.percentRemaining ?? 0) <= 0);
+    const spent = byAnswers(accountId)
+      ? []
+      : bounding.filter((window) => (window.percentRemaining ?? 0) <= 0);
     // On extra usage with no spent window read yet: the window with the
     // least left is the one it went past.
     const past =

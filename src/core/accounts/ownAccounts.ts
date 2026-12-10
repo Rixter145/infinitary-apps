@@ -585,11 +585,11 @@ export function ownAllowance(
       const at = now();
       // An account past its allowance with its switch off is held as a
       // spent allowance even while its provider would answer on extra usage
-      // (`pastAllowanceHolds`). One that goes by its provider's answers is
-      // read under another login, so its reading says nothing of it.
+      // (`pastAllowanceHolds`).
       for (const { accountId, resetsAt } of pastAllowanceHolds(
         snapshot,
-        (id) => vault.keepsGoingOnCredits(id) || vault.goesByAnswers(id),
+        (id) => vault.keepsGoingOnCredits(id),
+        (id) => vault.goesByAnswers(id),
         at,
       )) {
         if (vault.cutOff(accountId)?.class === "no_headroom") continue;
