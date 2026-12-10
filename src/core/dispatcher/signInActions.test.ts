@@ -241,7 +241,11 @@ function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT
             boundAccount: () => null,
             isBusy: () => false,
           },
-          sessions: { disconnectAccount: async () => {}, accountHasActiveTurns: () => false },
+          sessions: {
+            disconnectAccount: async () => {},
+            accountHasActiveTurns: () => false,
+            leaveAccount: () => {},
+          },
           emit: () => {},
         },
         firstRun: () => ({ reconcile: () => {} }),

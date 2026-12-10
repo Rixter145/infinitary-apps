@@ -25,6 +25,7 @@ import { gitFailure } from "../workspace/git";
 import { installText } from "../workspace/installText";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import { AccountRefusals } from "./accountRefusals";
+import { leaveWhenIdle } from "./accountStops";
 import type { CrewCore } from "./crewCore";
 import { handedDirections, servesDirections } from "./crewDirections";
 import { isStandingNotice } from "./crewFacts";
@@ -1213,6 +1214,9 @@ export class CrewTurns {
     } else if (paused?.cost && !report) {
       // Its cost limit stopped it: the hold's card already asks the
       // captain, and the lane carries it on once they answer.
+    } else if (paused?.account && !report) {
+      // Its account stopped serving it: the hold's wake tells the first
+      // mate, a pause was the captain's own, and the lane carries it on.
     } else if (paused?.notOpen && !report) {
       // Its conversation did not open there again: the let-go or the wait
       // for a model says why, and no update is announced for it.
@@ -1267,7 +1271,9 @@ export class CrewTurns {
     // A captured settle owns this idle boundary: the one waiting goes on now,
     // and no other queued guidance turn starts before its close/CI gates run.
     const settleWaited = this.core.settling.locks.turnEnded(task.id);
-    const deliver = () => this.deliverPendingToTask(task, { announce: true });
+    const deliver = () => {
+      if (!leaveWhenIdle(this.core, task)) this.deliverPendingToTask(task, { announce: true });
+    };
     if (settleWaited || this.core.options.tasks.get(task.id)?.pendingSettle) {
       // The settle's own outcome speaks for this boundary.
     } else if (recoverContext) {

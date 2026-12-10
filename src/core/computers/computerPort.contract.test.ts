@@ -190,7 +190,11 @@ async function homeWorld(prefix: string) {
         boundAccount: () => null,
         isBusy: () => false,
       },
-      sessions: { disconnectAccount: async () => {}, accountHasActiveTurns: () => false },
+      sessions: {
+        disconnectAccount: async () => {},
+        accountHasActiveTurns: () => false,
+        leaveAccount: () => {},
+      },
       emit: () => {
         told.modelsChanged += 1;
       },

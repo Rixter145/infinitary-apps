@@ -156,6 +156,7 @@ Its settings come first, each with a switch that shows whether it is on; picking
 - **Prefer for crew work** makes your crew use this account first.
   A ✱ marks it.
 - **Paused** stops all work on this account while its switch is on.
+  A crewmate working on it stops at a safe point and carries on with another account.
 - **Use on** sets which projects may use this account: **All projects**, the default, or **Selected projects**, ticked in a list that opens under the row.
   A limited account shows how many, such as **2 projects**.
 - **Disconnect** removes the account from Infinitary.
@@ -191,6 +192,7 @@ If a recheck finds nothing changed, the card also offers to try your provider ag
 Some providers can keep answering on credits you set up with them.
 For a Claude or Codex account, the menu holds **Keep going on credits**.
 Your crew then spends credits only after every included allowance.
+While it is off, work on the account stops when its included allowance runs out, even if your provider would keep answering on credits, and goes on when the allowance resets or on another account.
 Infinitary never buys credits or sets their limit; the provider's own site does.
 
 ### Saved Codex resets

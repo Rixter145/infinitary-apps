@@ -46,6 +46,7 @@ import {
 } from "../tasks/handoverFiles";
 import { TaskService } from "../tasks/taskService";
 import { provisionTaskTemp } from "../tasks/taskTemp";
+import { leaveAccount } from "./accountStops";
 import { openInWords } from "./crewAppCommands";
 import type { CrewCore } from "./crewCore";
 import { foldRecoveryText, foldTold, heardFold } from "./crewFolds";
@@ -1693,6 +1694,11 @@ export class CrewSessions {
     return [...this.core.tasks.values()].some(
       (task) => task.accountId === accountId && (task.turn.busy || task.session?.isStreaming()),
     );
+  }
+
+  /** The captain paused one of this Mac's accounts: its crew leaves it (`leaveAccount`). */
+  leaveAccount(accountId: string): void {
+    leaveAccount(this.core, accountId);
   }
 
   /** Disconnect preserves task/session history and stops this account's work only. */
