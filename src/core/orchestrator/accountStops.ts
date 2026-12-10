@@ -1,5 +1,6 @@
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
+import { stopTurnSafely } from "./safeStop";
 
 /**
  * Crew turns stop at a safe point on an account that must not serve them
@@ -10,7 +11,7 @@ import type { TaskRuntime } from "./crewRuntime";
  * when the included allowance ran out would go on billing extra usage the
  * provider allows.
  *
- * Each stop is the cost limit's (`CostLimits.stopSafely`): the calls the
+ * Each stop is the cost limit's (`stopTurnSafely`): the calls the
  * turn runs finish and keep their results, and a `turn-resumed` row on its
  * lane carries it on. A spent allowance's hold keeps that row until the
  * account serves again or the task moves to another account
@@ -22,24 +23,6 @@ import type { TaskRuntime } from "./crewRuntime";
 /** A turn the app can stop now: running, and not already closing or paused. */
 function stoppable(task: TaskRuntime): boolean {
   return task.turn.running && !task.turn.closing && task.turn.pause === undefined;
-}
-
-/**
- * This Mac cannot ask a session on another computer for its safe stop: its
- * abort ends a call still waiting on this Mac, as Interrupt does
- * (docs/helper.md, "Lost contact").
- */
-function stopAtSafePoint(core: CrewCore, task: TaskRuntime): void {
-  const session = task.session;
-  if (!session) return;
-  const row = core.options.inbox.enqueue(task.id, {
-    facts: { kind: "turn-resumed", stopped: "account" },
-  });
-  task.turn.hold({ row, account: true });
-  const stopped = session.stopSafely ? session.stopSafely() : session.abort();
-  void Promise.resolve(stopped).catch((caught: unknown) => {
-    console.warn("[crew] a turn on an account that stopped serving could not be stopped:", caught);
-  });
 }
 
 /**
@@ -58,7 +41,7 @@ export function stopOnHeldAccounts(core: CrewCore): void {
       deviceId: record.deviceId ?? null,
     });
     if (held?.cutOff.class !== "no_headroom" || held.cutOff.model !== undefined) continue;
-    stopAtSafePoint(core, task);
+    stopTurnSafely(core.options.inbox, task, "account");
   }
 }
 
@@ -74,7 +57,7 @@ export function leaveAccount(core: CrewCore, accountId: string): void {
   for (const task of [...core.tasks.values()]) {
     if (task.accountId !== accountId || task.turn.closing) continue;
     task.leavingAccount = true;
-    if (stoppable(task)) stopAtSafePoint(core, task);
+    if (stoppable(task)) stopTurnSafely(core.options.inbox, task, "account");
     else if (!task.turn.busy) leaveWhenIdle(core, task);
   }
 }
