@@ -24,6 +24,11 @@ async function sync(path: string): Promise<void> {
   const handle = await open(path, "r");
   try {
     await handle.sync();
+  } catch (error) {
+    // Windows answers fsync on a folder with EPERM. The native commit still
+    // selects the generation by an atomic rename, so skipping the folder sync
+    // loses no crash safety there; a refused file sync is still a failure.
+    if (!(await handle.stat()).isDirectory()) throw error;
   } finally {
     await handle.close();
   }
