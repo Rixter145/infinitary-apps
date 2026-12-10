@@ -1,4 +1,3 @@
-import { LOCAL_MACHINE_ID } from "../session/session";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
 
@@ -67,13 +66,13 @@ export function stopOnHeldAccounts(core: CrewCore): void {
  * The captain paused one of this Mac's accounts: each crewmate on it here
  * stops its running turn at a safe point, and lets its conversation go as
  * soon as it is idle (`leaveWhenIdle`), so its next turn opens on another
- * account. A task on a computer that runs work runs on that computer's own
- * accounts, never this Mac's.
+ * account. A task on a computer that runs work is bound to that computer's
+ * own account, never this Mac's, so it never matches (`disconnectAccount`
+ * reads the same binding).
  */
 export function leaveAccount(core: CrewCore, accountId: string): void {
   for (const task of [...core.tasks.values()]) {
     if (task.accountId !== accountId || task.turn.closing) continue;
-    if (core.facts.machineOf(task.id) !== LOCAL_MACHINE_ID) continue;
     task.leavingAccount = true;
     if (stoppable(task)) stopAtSafePoint(core, task);
     else if (!task.turn.busy) leaveWhenIdle(core, task);

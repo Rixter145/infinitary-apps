@@ -6,7 +6,7 @@ import { fakeClockEachTest, tick } from "../../../tests/helpers/firstmateHarness
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ownAllowance } from "../accounts/ownAccounts";
 import { ClaudeAuthBackend } from "../claude/claudeAuth";
-import { fmEventsFromClaudeMessage, createNormalizerState } from "../claude/claudeEvents";
+import { createNormalizerState, fmEventsFromClaudeMessage } from "../claude/claudeEvents";
 import { claudeAvailableModels } from "../claude/claudeModels";
 import { absentKeychain } from "../host";
 import { appPathsFor } from "../paths";
