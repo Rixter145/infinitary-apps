@@ -4,11 +4,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { stageRecovery } from "./recoveryStage";
 
-// Intent: INA-28 found that Windows refuses fsync on a folder with EPERM, which
-// made taking over, restoring and starting Secrets over answer "unavailable".
-// Staging keeps going past a refused folder sync; a refused file sync still
-// fails it. The real filesystem runs; only the refusal is injected, as Windows
-// gives it.
+// Intent: Windows refuses fsync on a folder with EPERM, which made taking
+// over, restoring and starting Secrets over answer "unavailable". Staging keeps
+// going past a refused folder sync; a refused sync of a file the stage writes
+// (the journal, private files) still fails it. The real filesystem runs; only
+// the refusal is injected, as Windows gives it.
 const refusal = vi.hoisted(() => ({ on: "none" as "none" | "directory" | "file" }));
 vi.mock("node:fs/promises", async (importOriginal) => {
   const real = await importOriginal<typeof import("node:fs/promises")>();

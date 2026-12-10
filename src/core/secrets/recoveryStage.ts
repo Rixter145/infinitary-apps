@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, open, rm } from "node:fs/promises";
+import { mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { type ApprovalDevice, ProtectedAuthority } from "./authority";
-import { type CustodySlot, RootKeys, type SecretCustody } from "./custody";
+import { type CustodySlot, RootKeys, type SecretCustody, syncDirectory } from "./custody";
 import { type JournalSnapshot, UseJournal } from "./journal";
 import type { RecoveryContents } from "./recoveryArchive";
 import {
@@ -19,20 +19,6 @@ export type StagedRecovery = {
   commit: (native: SecretCustody, expected: HomeWitness) => Promise<HomeCommit>;
   dispose: () => Promise<void>;
 };
-
-async function sync(path: string): Promise<void> {
-  const handle = await open(path, "r");
-  try {
-    await handle.sync();
-  } catch (error) {
-    // Windows answers fsync on a folder with EPERM. The native commit still
-    // selects the generation by an atomic rename, so skipping the folder sync
-    // loses no crash safety there; a refused file sync is still a failure.
-    if (!(await handle.stat()).isDirectory()) throw error;
-  } finally {
-    await handle.close();
-  }
-}
 
 /**
  * Build and verify a fresh sealed generation before touching native custody.
@@ -129,10 +115,10 @@ export async function stageRecovery(
         })),
       },
     );
-    if ((contents?.values.length ?? 0) > 0) await sync(join(dir, "values"));
-    await sync(dir);
-    await sync(parent);
-    await sync(base);
+    if ((contents?.values.length ?? 0) > 0) await syncDirectory(join(dir, "values"));
+    await syncDirectory(dir);
+    await syncDirectory(parent);
+    await syncDirectory(base);
     return {
       commit: async (native, expected) => {
         if (spent) return "invalid";
