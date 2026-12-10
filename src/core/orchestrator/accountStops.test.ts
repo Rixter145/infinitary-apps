@@ -159,6 +159,25 @@ describe("a crew turn on an account that stops serving it", () => {
     await h.supervisor.disposeAll();
   });
 
+  // Review finding: only the plain boundary let the conversation go, so a
+  // turn whose end a settle owned took its next words on the paused account.
+  it("lets the conversation go before its next words when a settle owned the paused turn's end", async () => {
+    const h = await runningTask();
+    h.pause(SPENT);
+    // Stand-in: a settle waiting on this turn owns its idle boundary.
+    vi.spyOn(h.supervisor.settling.locks, "turnEnded").mockReturnValueOnce(true);
+    h.crewmate.stops[0]?.();
+    await tick();
+    expect(h.crewmate.promptCalls).toHaveLength(1);
+
+    await h.supervisor.steer.steerCrewmate(h.taskId, "and the tests");
+    await tick();
+    expect(h.crewmate.dispose).toHaveBeenCalled();
+    expect(h.crewmate.promptCalls).toHaveLength(1);
+    expect(h.reopened.promptCalls).toHaveLength(1);
+    await h.supervisor.disposeAll();
+  });
+
   it("lets an idle crewmate's conversation go when the captain pauses its account", async () => {
     const h = await runningTask();
     h.crewmate.finishPrompt();

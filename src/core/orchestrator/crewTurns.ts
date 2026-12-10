@@ -1271,9 +1271,7 @@ export class CrewTurns {
     // A captured settle owns this idle boundary: the one waiting goes on now,
     // and no other queued guidance turn starts before its close/CI gates run.
     const settleWaited = this.core.settling.locks.turnEnded(task.id);
-    const deliver = () => {
-      if (!leaveWhenIdle(this.core, task)) this.deliverPendingToTask(task, { announce: true });
-    };
+    const deliver = () => this.deliverPendingToTask(task, { announce: true });
     if (settleWaited || this.core.options.tasks.get(task.id)?.pendingSettle) {
       // The settle's own outcome speaks for this boundary.
     } else if (recoverContext) {
@@ -1444,6 +1442,10 @@ export class CrewTurns {
     // A runtime let go as its turn ended takes no more turns.
     if (this.core.tasks.get(task.id) !== task) return;
     if (task.turn.closing || !task.session || task.turn.busy) return;
+    // Every boundary delivers through here, whoever owns it (a settle, a
+    // context recovery, a move): a crewmate on a paused account lets its
+    // conversation go before any turn reaches it there.
+    if (leaveWhenIdle(this.core, task)) return;
     if (this.core.facts.laneHeld(task.id)) return;
     // In the backlog or stopped, only rows a send let through go (`CrewFacts.admit`), none after.
     const admitted = this.core.facts.admitted(task.id);
