@@ -49,6 +49,7 @@ import {
   listRecordInTurns,
   RECORD_ROOTS,
 } from "../homeMove/record";
+import { hostPlatformProfile } from "../platform";
 import type { AppDatabase } from "../storage/db";
 import { type CopyFile, CopySender } from "./copyPacks";
 import { packPages } from "./keeper";
@@ -160,7 +161,7 @@ const RESCAN_MS = 60_000;
  * open names nothing, on the file's watch or its folder's.
  */
 const LOG_POLL_MS = 1_000;
-const LOGS_UNNAMED = process.platform === "win32";
+const LOGS_UNNAMED = hostPlatformProfile().windows;
 /**
  * How long the home first waits before asking a computer that cannot keep a
  * copy yet, or one that refused, again; each failure in a row doubles it, to
