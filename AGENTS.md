@@ -69,6 +69,7 @@ Product vision and interaction model: `.claude/skills/infinitary-design/readme.m
 | A release, an alpha, signing, packaging | `docs/alpha.md`, `docs/local-code-signing.md`, `tests/release-contract.test.ts` |
 | A failing main or a held batch | `docs/testing.md`, "A main repair's priority label" and "A held batch's repair" |
 | The iPhone and iPad app | `docs/ios.md` |
+| A push or merge in this fork, which runs no GitHub Actions, and its Windows installer | `docs/fork-checks.md` |
 | Saved data and where state lives | `docs/saved-data-compatibility.md` |
 | The license and outside contributions | `LICENSE`, `NOTICE`, `CONTRIBUTING.md`, `docs/sharing.md` |
 

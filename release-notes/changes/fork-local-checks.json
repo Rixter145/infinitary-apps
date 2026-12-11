@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-local-checks",
+      "reason": "Run the local checks on Windows and before each push, and build the Windows installer from a script; only how the project is checked and built changes."
+    }
+  ]
+}

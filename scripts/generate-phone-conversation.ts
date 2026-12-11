@@ -220,7 +220,9 @@ try {
     const stable = new Map<string, string>();
     const files = new Map<string, string>();
     const text = `${JSON.stringify(reading, null, 2)}\n`
-      .replaceAll(kept, "/kept")
+      // The reading is JSON, which doubles a Windows folder's backslashes.
+      .replaceAll(JSON.stringify(kept).slice(1, -1), "/kept")
+      .replace(/\/kept(?:\\\\[\w.-]+)+/g, (path) => path.replaceAll("\\\\", "/"))
       .replace(/(\/kept\/overflow\/[a-z-]+-)([0-9a-f]{8})\.txt/g, (_, name, id) => {
         if (!files.has(id)) files.set(id, String(files.size + 1).padStart(8, "0"));
         return `${name}${files.get(id)}.txt`;

@@ -16,3 +16,9 @@ resources/runbooks/architecture/skills/advanced-architecture/parts/map-page.html
 # wsl.yml runs this script in Linux from its checkout on Windows, where git
 # can write the CRLF line endings bash refuses.
 scripts/wsl-computer.sh text eol=lf
+
+# Every checkout holds the LF bytes the repository stores, whatever
+# core.autocrlf says: the generated-file checks compare a checkout's bytes with
+# what a generator writes, and several lints read lines ending in LF. With
+# Git for Windows' default, `pnpm check:changed` failed on untouched main.
+* text=auto eol=lf
