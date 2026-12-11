@@ -124,6 +124,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `local-code-signing.md`: local code signing on macOS.
 - `mac-installation.md`: installing and updating Infinitary on a Mac.
 - `windows.md`: the Windows installer and its checks.
+- `fork-checks.md`: this fork's checks before a push and a merge, and its Windows installer script, in place of GitHub Actions.
 - `windows-private-files.md`: private files on Windows.
 - `windows-feasibility.md`: observations from the Windows feasibility work.
 - `linux-packages.md`: Linux packages, their recipes and clean-system checks, and the disposable WSL 2 computer a check can request, on GitHub or on a PC of your own.
