@@ -1539,10 +1539,11 @@ describe("a quit while the seat attaches: nothing it started writes after the qu
   });
 });
 
-// Reported: with Keep going on credits off, a first-mate turn already running
-// when its account's included allowance ran out went on billing the extra
-// usage the provider allowed until it ended (docs/quota.md, "Keep going on
-// credits"; docs/subscriptions-tab.md, "Pausing an account").
+// With Keep going on credits off, a first-mate turn already running when its
+// account's included allowance runs out, or when the captain pauses that
+// account, stops at a safe point rather than billing extra usage the provider
+// allows until it ends (docs/quota.md, "Switch off holds the account";
+// docs/subscriptions-tab.md, "Pausing an account").
 describe("a turn running on the seat's account when that account stops serving it", () => {
   /** The seat's turn is running; its session stops at a safe point when asked, as a real one waits for its running call. */
   async function runningSeat() {

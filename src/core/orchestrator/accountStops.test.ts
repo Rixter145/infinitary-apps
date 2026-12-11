@@ -159,8 +159,8 @@ describe("a crew turn on an account that stops serving it", () => {
     await h.supervisor.disposeAll();
   });
 
-  // Review finding: only the plain boundary let the conversation go, so a
-  // turn whose end a settle owned took its next words on the paused account.
+  // Every turn boundary delivers through one path, so a paused turn whose
+  // end a settle owns still lets its conversation go before its next words.
   it("lets the conversation go before its next words when a settle owned the paused turn's end", async () => {
     const h = await runningTask();
     h.pause(SPENT);

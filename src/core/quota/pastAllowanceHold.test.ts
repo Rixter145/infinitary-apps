@@ -236,9 +236,9 @@ describe("an account past its allowance while its provider allows extra usage", 
     });
   });
 
-  // Review finding: the captain's Try again on the spent-allowance card set
-  // the account to go by its provider's answers, and a provider allowing
-  // extra usage never refuses, so the switch-off hold never came back.
+  // The captain's Try again sets the account to go by its provider's answers,
+  // and a provider allowing extra usage never refuses: the session's own word
+  // that it answers on extra usage still holds the account.
   it("holds the account again after the captain's Try again while its session answers on extra usage", async () => {
     const run = await boot();
     reading.session = 100;
