@@ -147,7 +147,7 @@ export function unreported(
   const ran = new Set(
     (report?.testResults ?? []).map((result) => relative(root, result.name).replaceAll("\\", "/")),
   );
-  return files.filter((file) => !ran.has(file));
+  return files.filter((file) => !ran.has(file.replaceAll("\\", "/")));
 }
 
 /**

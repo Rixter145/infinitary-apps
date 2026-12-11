@@ -294,7 +294,9 @@ export function directUnitReach(
   }
   options.paths = paths;
   const cache = ts.createModuleResolutionCache(root, (file) => file, options);
-  const subjects = new Set(changed.filter((file) => !VITEST_FILE.test(file)));
+  const subjects = new Set(
+    changed.filter((file) => !VITEST_FILE.test(file)).map((file) => file.replaceAll("\\", "/")),
+  );
   if (subjects.size === 0) return [];
   const data = [...subjects].filter((file) => !CODE_FILE.test(file) || servedText(file));
   // A module is imported without its extension; data keeps its own.
