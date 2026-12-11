@@ -11,6 +11,7 @@ import {
   takeHeavyRunPlace,
 } from "./heavy-run-place.ts";
 import { jobCores, jobMemory } from "./job-cores.ts";
+import { pnpmExec } from "./pnpm-exec.ts";
 import { rebaseRecheck, recordProof, workingTree } from "./rebase-recheck.ts";
 
 /**
@@ -110,7 +111,7 @@ function run(
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<{ step: Step; ok: boolean; output: string }> {
   return new Promise((done) => {
-    const child = spawn(step.command, step.args, { env, stdio: ["ignore", "pipe", "pipe"] });
+    const child = spawn(...pnpmExec(step.command, step.args), { env, stdio: ["ignore", "pipe", "pipe"] });
     let output = "";
     child.stdout.on("data", (chunk) => {
       output += chunk;

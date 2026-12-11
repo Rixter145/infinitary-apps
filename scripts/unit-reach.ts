@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { basename, dirname, join, normalize, relative, resolve } from "node:path";
+import { basename, dirname, join, posix, relative, resolve } from "node:path";
 import ts from "typescript";
 
 /** INF-2394 measure 3: direct edges only, never the importers of an importer. */
@@ -25,7 +25,8 @@ export function unitFiles(root: string): string[] {
     .flatMap((dir) =>
       readdirSync(join(root, dir), { recursive: true, withFileTypes: true })
         .filter((entry) => entry.isFile())
-        .map((entry) => join(entry.parentPath, entry.name).slice(root.length + 1))
+        // Repository paths take forward slashes, as git names a change, on Windows too.
+        .map((entry) => join(entry.parentPath, entry.name).slice(root.length + 1).replaceAll("\\", "/"))
         .filter((file) => VITEST_FILE.test(file)),
     )
     .sort();
@@ -311,7 +312,7 @@ export function directUnitReach(
     const resolved =
       ts.resolveModuleName(bare, from, options, host, cache).resolvedModule?.resolvedFileName ??
       (bare.startsWith(".") ? resolve(dirname(from), bare) : undefined);
-    const file = resolved === undefined ? undefined : relative(root, resolved);
+    const file = resolved === undefined ? undefined : relative(root, resolved).replaceAll("\\", "/");
     return file && !file.startsWith("..") ? file : undefined;
   };
   const specifiers = (node: ts.Node): string | undefined => {
@@ -375,7 +376,7 @@ export function directUnitReach(
       let reached = false;
       const pathMatches = (value: string) => {
         if (!value) return false;
-        const candidates = [normalize(value), normalize(join(dirname(file), value))];
+        const candidates = [posix.normalize(value), posix.join(posix.dirname(file), value)];
         return [...subjects].some(
           (subject) =>
             candidates.includes(subject) ||
@@ -412,7 +413,7 @@ export function directUnitReach(
             const parts = node.arguments
               .filter((arg) => ts.isStringLiteral(arg) || ts.isNoSubstitutionTemplateLiteral(arg))
               .map((arg) => arg.text);
-            if (parts.length && pathMatches(join(...parts))) reached = true;
+            if (parts.length && pathMatches(posix.join(...parts))) reached = true;
           }
         }
         ts.forEachChild(node, visit);

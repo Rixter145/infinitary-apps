@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { changedPaths, PROBE_FILES } from "./affected-probes.ts";
 import { takeHeavyRunPlace, vitestRunNeeds } from "./heavy-run-place.ts";
 import { MAC_UNIT_FILES } from "./mac-unit-tests.ts";
+import { pnpmExec } from "./pnpm-exec.ts";
 import { prRuns } from "./pr-paths.ts";
 import {
   balanceShards,
@@ -142,7 +143,10 @@ export function unreported(
   report: { testResults?: { name: string }[] } | undefined,
   root = ROOT,
 ): string[] {
-  const ran = new Set((report?.testResults ?? []).map((result) => relative(root, result.name)));
+  // Repository paths take forward slashes; Windows answers `relative` with backslashes.
+  const ran = new Set(
+    (report?.testResults ?? []).map((result) => relative(root, result.name).replaceAll("\\", "/")),
+  );
   return files.filter((file) => !ran.has(file));
 }
 
@@ -524,7 +528,7 @@ async function main(): Promise<void> {
     if (!args.includes("--run")) return;
     process.exitCode = runLinuxReach(
       mine,
-      (command) => spawnSync("pnpm", command, { cwd: ROOT, stdio: "inherit" }).status,
+      (command) => spawnSync(...pnpmExec("pnpm", command), { cwd: ROOT, stdio: "inherit" }).status,
       report,
     );
     return;
@@ -552,7 +556,8 @@ async function main(): Promise<void> {
     process.exitCode = runLocalUnits(
       selection,
       shard,
-      (command) => spawnSync("pnpm", command, { cwd: ROOT, stdio: "inherit", env: childEnv }).status,
+      (command) =>
+        spawnSync(...pnpmExec("pnpm", command), { cwd: ROOT, stdio: "inherit", env: childEnv }).status,
       report,
       effectiveWorkers,
     );
