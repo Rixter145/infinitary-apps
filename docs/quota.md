@@ -452,6 +452,7 @@ The row's menu offers it, and the provider's own limit is the only cap: Infinita
   The hold lasts until that window's reset, as a refused turn's would, so crew lanes and the first mate's seat hold on it the same way ("The cut-off on the account" above; `docs/inbox.md`, "A lane on a withheld account").
   An account that goes by its provider's answers after a Try again (`goesByAnswers`) may answer on a login its polled windows do not describe, so only its session's own word that it answers on extra usage holds it.
   A crew turn already running on the account when the hold is recorded stops at a safe point, as a cost limit stops one, and goes on when the account serves again or the task moves to another account (`stopOnHeldAccounts` in `src/core/orchestrator/accountStops.ts`).
+  So does a first-mate turn running on it: a `turn-resumed` row (`stopped: "account"`) on the first mate's lane carries it on once its seat serves again (`FirstmateAgent.stopOnAccount`, on each cut-off change).
 - **A real refusal still holds.**
   A spent allowance the provider refused stands until its reset, switch on or not (`no_headroom` on the account, "The cut-off on the account" above): the row carries no switch while it stands, and the switch serves again once the hold ends.
   A later reading whose credits read `available` after `spent` or `off` ends that hold early (`AccountVault.noteCreditsAvailable`), and so does turning the switch on while the credits read `available`.

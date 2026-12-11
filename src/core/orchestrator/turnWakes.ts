@@ -177,7 +177,8 @@ export type TurnFacts =
       /**
        * `cost-limit`: the task passed its cost limit and the captain let it go on (docs/usage.md).
        * `account`: the account it ran on stopped serving it - its included allowance ran out
-       * while Keep going on credits was off, or the captain paused it (`accountStops.ts`).
+       * while Keep going on credits was off, or the captain paused it (`accountStops.ts`); the first
+       * mate's lane carries it too (`FirstmateAgent.stopOnAccount`).
        * `time-limit`: one of the first mate's own time limits cut its last turn (`seat.ts`); only
        * the first mate's lane carries it.
        */

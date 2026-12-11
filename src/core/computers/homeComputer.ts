@@ -43,6 +43,8 @@ export type HomeUpkeep = {
     disconnectAccount: (accountId: string) => Promise<unknown>;
     boundAccount: () => string | null | undefined;
     isBusy: () => boolean;
+    /** A paused account's running first-mate turn stops at a safe point (`FirstmateAgent.leaveAccount`). */
+    leaveAccount: (accountId: string) => void;
   };
   sessions: {
     disconnectAccount: (accountId: string) => Promise<unknown>;
@@ -263,7 +265,10 @@ async function setHere(options: HomeComputerOptions, change: AccountChange): Pro
     case "set-enabled": {
       const { accountId, enabled } = change;
       vault.setEnabled(accountId, enabled);
-      if (!enabled) upkeep.sessions.leaveAccount(accountId);
+      if (!enabled) {
+        upkeep.sessions.leaveAccount(accountId);
+        upkeep.firstmate.leaveAccount(accountId);
+      }
       if (enabled && isCustomApiProvider(vault.get(accountId)?.providerId ?? ""))
         await vault.runtimeFor(accountId);
       if (enabled) void upkeep.served.refresh(accountId);

@@ -240,6 +240,7 @@ function makeServices(deviceSignIns: DeviceSignIns, homeAccounts = [MINI_ACCOUNT
             disconnectAccount: async () => {},
             boundAccount: () => null,
             isBusy: () => false,
+            leaveAccount: () => {},
           },
           sessions: {
             disconnectAccount: async () => {},

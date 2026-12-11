@@ -189,6 +189,7 @@ async function homeWorld(prefix: string) {
         disconnectAccount: async () => {},
         boundAccount: () => null,
         isBusy: () => false,
+        leaveAccount: () => {},
       },
       sessions: {
         disconnectAccount: async () => {},
