@@ -537,6 +537,7 @@ After that setup, a separately authorized alpha proves public fetch-back, both t
 A rolling `main.yml` run that passed automatically starts an alpha at that exact commit (INF-2259, the captain's accepted override).
 The alpha cuts only when no earlier alpha is still being cut, no stable is being promoted or rehearsed, and something the desktop app is built from changed since the previous release ("An alpha with nothing new to build", below).
 Main's last job, once every check before it passed, dispatches `release.yml` with `channel` alpha, the checked source as `candidate`, and its own run as `main_run` and `main_run_number`.
+It reads each check's own result as `success`, not merely as no failure: a Mac job GitHub never placed leaves its called workflow's result `abandoned`, which neither `failure()` nor `cancelled()` reads (`docs/testing.md`, "A job GitHub never placed"), so that failed run starts no cut.
 It starts the cut by dispatch, naming its own run, rather than by a completion trigger on `release.yml` (INF-3738).
 A check started by hand dispatches nothing.
 The dispatched release uses the checked source, not main's newer head, waits for that main run to end, since it starts during the run's last job, and runs only the journeys part of the full check, which main leaves to the release (INF-2480, the captain: "old set at the release check only, from the first piece on").
