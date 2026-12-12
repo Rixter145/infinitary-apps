@@ -1353,8 +1353,6 @@
 "correctionOfferUntilMerges" = "Ela vale a partir de agora e fica até %1$@ ser mesclada; então o app a encerra.";
 "correctionOfferYourCorrection" = "Sua correção";
 "crewAPart" = "Uma parte";
-"crewActivePage" = "Ativos · %1$@ / %2$@";
-"crewBacklogPage" = "Backlog · %1$@ / %2$@";
 "crewFirstmateLabel" = "Imediato - %1$@";
 "crewModelNames" = "Nomes dos modelos da tripulação";
 "crewNextComputers" = "Próximos computadores";

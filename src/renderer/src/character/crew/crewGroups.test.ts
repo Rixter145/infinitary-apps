@@ -1,6 +1,5 @@
 import type { DeviceView } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
-import type { TaskView } from "@shared/tasks";
 import { describe, expect, it } from "vitest";
 import { ComputerOrbits, HOME_COMPUTER } from "./computers";
 import {
@@ -10,7 +9,6 @@ import {
   type GroupProject,
   groupOf,
   groupPlanOf,
-  quietWorkOf,
 } from "./crewGroups";
 import { applyCrewEvent } from "./crewSignal";
 import { lightFrame, OUT_OF_FOCUS_LIGHT, restedLight } from "./focusLight";
@@ -19,10 +17,9 @@ import { lightFrame, OUT_OF_FOCUS_LIGHT, restedLight } from "./focusLight";
 // project"), as the captain approved it on INF-6955: the middle ring holds the
 // only project of their own with crew, else the focused one; "the default
 // built-in projects should always stay with first mate"; an away computer's
-// crew keep its frozen group. Active and backlog pages follow the approved
-// plan for them: a project with a crewmate working now, held five minutes
-// after it stops, fills the first page; an idle or backlog-only one starts the
-// second, shown by its name and a quiet line.
+// crew keep its frozen group. The order follows #398 as its maintainer
+// narrowed it on review: working projects' groups come first, held there five
+// minutes after they stop, and the middle rule stays as it is.
 
 const PROJECTS: GroupProject[] = [
   { id: "scratch", name: "Scratch", builtIn: true },
@@ -90,8 +87,8 @@ describe("the group rule", () => {
       middle: null,
       active: ["website", "shop"],
       groups: [
-        { id: "project:website", name: "website", backlog: false },
-        { id: "project:shop", name: "shop", backlog: false },
+        { id: "project:website", name: "website" },
+        { id: "project:shop", name: "shop" },
       ],
     });
     expect(groups).toEqual({
@@ -136,95 +133,45 @@ describe("the group rule", () => {
   });
 });
 
-/** A board row, as the grouping reads one: queued unless `more` says otherwise. */
-function row(projectId: string, more: Partial<TaskView> = {}) {
-  return {
-    projectId,
-    kind: "work",
-    status: "open",
-    requiredAction: null,
-    waitingCardId: null,
-    minimizedCardId: null,
-    captainWait: null,
-    startPolicy: "when-ready",
-    startAttempt: null,
-    activity: null,
-    ...more,
-  } as TaskView;
-}
-const docs: GroupProject = { id: "docs", name: "docs", builtIn: false };
-const withDocs = (quiet: GroupProject["quiet"], focus: string | null = null) => ({
-  ...input(focus),
-  projects: [...PROJECTS, { ...docs, quiet }],
-});
-const QUIET_DOCS = { backlog: 4, queued: 0, waiting: 0 };
-
-describe("active and backlog projects", () => {
-  it("counts each project's live tasks that put no crewmate on the stage, by their Tasks group", () => {
-    const quiet = quietWorkOf([
-      row("website", { startPolicy: "on-request" }),
-      row("website", { startPolicy: "on-request" }),
-      row("website"),
-      row("website", { kind: "decision", waitingCardId: "card-1" }),
-      // A started work task is a crewmate on the stage, whatever it waits on.
-      row("website", { status: "active", activity: "idle", waitingCardId: "card-2" }),
-      row("website", { kind: "question", status: "active", activity: "running" }),
-      row("website", { status: "done" }),
-      row("shop", { status: "dropped" }),
-      row("shop", { status: "done" }),
-    ]);
-    expect(Object.fromEntries(quiet)).toEqual({ website: { backlog: 2, queued: 1, waiting: 1 } });
-  });
+describe("working projects first", () => {
+  const more: GroupProject[] = [
+    ...PROJECTS,
+    { id: "docs", name: "docs", builtIn: false },
+    { id: "api", name: "api", builtIn: false },
+  ];
+  const byName = {
+    ...input(),
+    projects: more,
+    projectOf: (id: string) => PROJECT_OF[id] ?? id.split("-")[0],
+  };
 
   it("puts working projects' groups before idle ones, each in the board's order", () => {
-    const projects = [...PROJECTS, docs, { id: "api", name: "api", builtIn: false }];
-    const projectOf = (id: string) => PROJECT_OF[id] ?? id.split("-")[0];
-    const plan = groupPlanOf({ ...input(), projects, projectOf }, [
+    const plan = groupPlanOf(byName, [
       crewAt("web-home", false),
       crewAt("shop-home"),
       crewAt("docs-studio", false),
       crewAt("api-studio"),
     ]);
-    expect(plan?.groups.map((group) => [group.id, group.backlog])).toEqual([
-      ["project:shop", false],
-      ["project:api", false],
-      ["project:website", true],
-      ["project:docs", true],
+    expect(plan?.groups.map((group) => group.id)).toEqual([
+      "project:shop",
+      "project:api",
+      "project:website",
+      "project:docs",
     ]);
   });
 
-  it.each([
-    { quiet: { backlog: 4, queued: 2, waiting: 1 }, line: { kind: "backlog", count: 4 } },
-    { quiet: { backlog: 0, queued: 2, waiting: 1 }, line: { kind: "queued", count: 2 } },
-    { quiet: { backlog: 0, queued: 0, waiting: 1 }, line: { kind: "waiting", count: 1 } },
-  ])("gives a project with live tasks and no crew a backlog group counting $line.kind", (each) => {
-    const plan = groupPlanOf(withDocs(each.quiet), [crewAt("web-home"), crewAt("shop-home")]);
-    expect(plan?.groups.at(-1)).toEqual({
-      id: "project:docs",
-      name: "docs",
-      backlog: true,
-      quiet: each.line,
-    });
-  });
-
-  it("gives a project with no live task and no crew no group", () => {
-    const plan = groupPlanOf(withDocs(undefined), [crewAt("web-home"), crewAt("shop-home")]);
-    expect(plan?.groups.map((group) => group.id)).toEqual(["project:website", "project:shop"]);
-  });
-
-  it("seats the only working project with the first mate, whatever idle ones have crew or tasks", () => {
-    const plan = groupPlanOf(withDocs(QUIET_DOCS, "shop"), [
-      crewAt("web-home"),
-      crewAt("shop-home", false),
+  it("keeps a held project in front, and an away computer's working crew put none there", () => {
+    const crew = [crewAt("web-home", false), crewAt("shop-home", false), crewAt("web-away")];
+    expect(groupPlanOf(input(), crew)?.active).toEqual([]);
+    expect(groupPlanOf(input(), crew, new Set(["shop"]))?.groups.map((g) => g.id)).toEqual([
+      "project:shop",
+      "project:website",
     ]);
-    expect(plan?.middle).toBe("website");
-    expect(plan?.groups.map((group) => group.id)).toEqual(["project:shop", "project:docs"]);
   });
 
-  it("keeps a held project active, and an away computer's working crew makes none", () => {
-    const crew = [crewAt("web-home", false), crewAt("shop-home"), crewAt("web-away")];
-    expect(groupPlanOf(input(), crew)?.active).toEqual(["shop"]);
-    expect(groupPlanOf(input(), crew, new Set(["website"]))?.active).toEqual(["website", "shop"]);
+  it("seats a lone project with crew with the first mate while its crew are idle", () => {
+    const plan = groupPlanOf(byName, [crewAt("web-home", false), crewAt("web-studio", false)]);
+    expect(plan).toEqual({ middle: "website", active: [], groups: [] });
   });
 });
 
@@ -478,15 +425,10 @@ describe("the stage grouped by project", () => {
     expect(look("web-studio")).toEqual({ group: HOME_COMPUTER, work: 0, wait: 1, batch: true });
   });
 
-  const sides = (model: ComputerOrbits) => model.clusters().map((c) => [c.id, c.backlog]);
+  const order = (model: ComputerOrbits) => model.clusters().map((cluster) => cluster.id);
 
-  it("keeps a project active for five minutes after its last crewmate stops, then moves it to the backlog", () => {
-    const model = stage(["web-home", "web-studio", "shop-home", "shop-studio"]);
-    const both = [
-      [HOME_COMPUTER, undefined],
-      ["project:website", false],
-      ["project:shop", false],
-    ];
+  it("keeps a project's group in front for five minutes after its last crewmate stops", () => {
+    const model = stage(["web-home", "web-studio", "shop-home"]);
     model.update(1000);
     model.setStatus("web-home", "idle");
     // One crewmate of the project still works, so no hold starts.
@@ -494,24 +436,9 @@ describe("the stage grouped by project", () => {
     model.setStatus("web-studio", "idle");
     expect(model.holdEnd()).toBe(1000 + ACTIVE_HOLD_MS);
     model.update(ACTIVE_HOLD_MS);
-    expect(sides(model)).toEqual(both);
+    expect(order(model)).toEqual([HOME_COMPUTER, "project:website", "project:shop"]);
     model.update(1000 + ACTIVE_HOLD_MS);
-    // Shop is now the only active project: it takes the middle and keeps the
-    // first page to itself, and the idle project starts the second.
-    expect(model.groupOf("shop-studio")).toBe(HOME_COMPUTER);
-    expect([model.pages, model.pageName, sides(model)]).toEqual([
-      2,
-      "active",
-      [[HOME_COMPUTER, undefined]],
-    ]);
-    model.setPage(1);
-    expect([model.pageName, sides(model)]).toEqual([
-      "backlog",
-      [
-        [HOME_COMPUTER, undefined],
-        ["project:website", true],
-      ],
-    ]);
+    expect(order(model)).toEqual([HOME_COMPUTER, "project:shop", "project:website"]);
     expect(model.holdEnd()).toBeNull();
   });
 
@@ -523,41 +450,35 @@ describe("the stage grouped by project", () => {
     model.setStatus("web-home", "working");
     expect(model.holdEnd()).toBeNull();
     model.update(2 * ACTIVE_HOLD_MS);
-    expect(sides(model)).toEqual([
-      [HOME_COMPUTER, undefined],
-      ["project:website", false],
-      ["project:shop", false],
-    ]);
+    expect(order(model)).toEqual([HOME_COMPUTER, "project:website", "project:shop"]);
   });
 
   // A reduced-motion stage draws no further frames, so only the stage clock moves.
   it("ends a run-out hold by the stage clock without a frame", () => {
     let time = 0;
     const model = new ComputerOrbits(0, Math.random, () => time);
-    for (const id of ["web-home", "shop-home"]) model.spawn(id, "working", 0, true, "high");
+    for (const id of ["web-home", "shop-home"]) {
+      model.setPlacement(id, null);
+      model.spawn(id, "working", 0, true, "high");
+    }
     model.settleBootRoster(0);
     model.setGrouping(input());
     model.setStatus("web-home", "idle");
     time = ACTIVE_HOLD_MS - 1;
     model.settleHolds();
-    expect(model.groupOf("shop-home")).toBe("project:shop");
+    expect(order(model)).toEqual([HOME_COMPUTER, "project:website", "project:shop"]);
     time = ACTIVE_HOLD_MS;
     model.settleHolds();
-    expect(model.groupOf("shop-home")).toBe(HOME_COMPUTER);
+    expect(order(model)).toEqual([HOME_COMPUTER, "project:shop", "project:website"]);
   });
 
-  it("names a project with only tasks, and its count, in a backlog group on the second page", () => {
-    const model = stage(["web-home", "shop-home"], null, withDocs(QUIET_DOCS));
-    model.update(0, true);
-    expect(model.pages).toBe(2);
-    expect(model.pageName).toBe("active");
-    expect(model.labeled().map((c) => c.id)).toEqual(["project:website", "project:shop"]);
-    model.setPage(1);
-    model.update(0, true);
-    expect(model.pageName).toBe("backlog");
-    expect(model.labeled()).toMatchObject([
-      { id: "project:docs", name: "docs", quiet: { kind: "backlog", count: 4 } },
-    ]);
+  it("keeps a lone project's idle crew on the first mate's ring past the hold", () => {
+    const model = stage(["web-home", "web-studio"]);
+    model.setStatus("web-home", "idle");
+    model.setStatus("web-studio", "idle");
+    model.update(2 * ACTIVE_HOLD_MS);
+    expect(model.groupOf("web-home")).toBe(HOME_COMPUTER);
+    expect(model.groupOf("web-studio")).toBe(HOME_COMPUTER);
   });
 
   it("goes back to each computer's group when the switch turns off", () => {

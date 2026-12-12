@@ -1,32 +1,32 @@
 {
+  "projects": [
+    {
+      "id": "scratch",
+      "name": "Scratch",
+      "builtIn": true
+    },
+    {
+      "id": "workspace",
+      "name": "Workspace",
+      "builtIn": true
+    },
+    {
+      "id": "website",
+      "name": "website",
+      "builtIn": false
+    },
+    {
+      "id": "shop",
+      "name": "shop",
+      "builtIn": false
+    }
+  ],
   "rosters": [
     {
       "name": "by computer",
       "grouping": "computer",
       "focus": null,
       "held": [],
-      "projects": [
-        {
-          "id": "scratch",
-          "name": "Scratch",
-          "builtIn": true
-        },
-        {
-          "id": "workspace",
-          "name": "Workspace",
-          "builtIn": true
-        },
-        {
-          "id": "website",
-          "name": "website",
-          "builtIn": false
-        },
-        {
-          "id": "shop",
-          "name": "shop",
-          "builtIn": false
-        }
-      ],
       "crew": [
         {
           "id": "web-home",
@@ -51,28 +51,6 @@
       "grouping": "project",
       "focus": null,
       "held": [],
-      "projects": [
-        {
-          "id": "scratch",
-          "name": "Scratch",
-          "builtIn": true
-        },
-        {
-          "id": "workspace",
-          "name": "Workspace",
-          "builtIn": true
-        },
-        {
-          "id": "website",
-          "name": "website",
-          "builtIn": false
-        },
-        {
-          "id": "shop",
-          "name": "shop",
-          "builtIn": false
-        }
-      ],
       "crew": [
         {
           "id": "web-home",
@@ -122,28 +100,6 @@
       "grouping": "project",
       "focus": null,
       "held": [],
-      "projects": [
-        {
-          "id": "scratch",
-          "name": "Scratch",
-          "builtIn": true
-        },
-        {
-          "id": "workspace",
-          "name": "Workspace",
-          "builtIn": true
-        },
-        {
-          "id": "website",
-          "name": "website",
-          "builtIn": false
-        },
-        {
-          "id": "shop",
-          "name": "shop",
-          "builtIn": false
-        }
-      ],
       "crew": [
         {
           "id": "web-home",
@@ -190,13 +146,11 @@
         "groups": [
           {
             "id": "project:website",
-            "name": "website",
-            "backlog": false
+            "name": "website"
           },
           {
             "id": "project:shop",
-            "name": "shop",
-            "backlog": false
+            "name": "shop"
           }
         ]
       },
@@ -213,28 +167,6 @@
       "grouping": "project",
       "focus": "shop",
       "held": [],
-      "projects": [
-        {
-          "id": "scratch",
-          "name": "Scratch",
-          "builtIn": true
-        },
-        {
-          "id": "workspace",
-          "name": "Workspace",
-          "builtIn": true
-        },
-        {
-          "id": "website",
-          "name": "website",
-          "builtIn": false
-        },
-        {
-          "id": "shop",
-          "name": "shop",
-          "builtIn": false
-        }
-      ],
       "crew": [
         {
           "id": "web-home",
@@ -274,8 +206,7 @@
         "groups": [
           {
             "id": "project:website",
-            "name": "website",
-            "backlog": false
+            "name": "website"
           }
         ]
       },
@@ -291,28 +222,6 @@
       "grouping": "project",
       "focus": "scratch",
       "held": [],
-      "projects": [
-        {
-          "id": "scratch",
-          "name": "Scratch",
-          "builtIn": true
-        },
-        {
-          "id": "workspace",
-          "name": "Workspace",
-          "builtIn": true
-        },
-        {
-          "id": "website",
-          "name": "website",
-          "builtIn": false
-        },
-        {
-          "id": "shop",
-          "name": "shop",
-          "builtIn": false
-        }
-      ],
       "crew": [
         {
           "id": "web-home",
@@ -345,13 +254,11 @@
         "groups": [
           {
             "id": "project:website",
-            "name": "website",
-            "backlog": false
+            "name": "website"
           },
           {
             "id": "project:shop",
-            "name": "shop",
-            "backlog": false
+            "name": "shop"
           }
         ]
       },
@@ -366,28 +273,6 @@
       "grouping": "project",
       "focus": null,
       "held": [],
-      "projects": [
-        {
-          "id": "scratch",
-          "name": "Scratch",
-          "builtIn": true
-        },
-        {
-          "id": "workspace",
-          "name": "Workspace",
-          "builtIn": true
-        },
-        {
-          "id": "website",
-          "name": "website",
-          "builtIn": false
-        },
-        {
-          "id": "shop",
-          "name": "shop",
-          "builtIn": false
-        }
-      ],
       "crew": [
         {
           "id": "web-home",
@@ -427,13 +312,11 @@
         "groups": [
           {
             "id": "project:website",
-            "name": "website",
-            "backlog": false
+            "name": "website"
           },
           {
             "id": "project:shop",
-            "name": "shop",
-            "backlog": false
+            "name": "shop"
           }
         ]
       },
@@ -449,28 +332,6 @@
       "grouping": "project",
       "focus": null,
       "held": [],
-      "projects": [
-        {
-          "id": "scratch",
-          "name": "Scratch",
-          "builtIn": true
-        },
-        {
-          "id": "workspace",
-          "name": "Workspace",
-          "builtIn": true
-        },
-        {
-          "id": "website",
-          "name": "website",
-          "builtIn": false
-        },
-        {
-          "id": "shop",
-          "name": "shop",
-          "builtIn": false
-        }
-      ],
       "crew": [
         {
           "id": "web-home",
@@ -503,13 +364,11 @@
         "groups": [
           {
             "id": "project:website",
-            "name": "website",
-            "backlog": false
+            "name": "website"
           },
           {
             "id": "project:shop",
-            "name": "shop",
-            "backlog": false
+            "name": "shop"
           }
         ]
       },
@@ -524,91 +383,6 @@
       "grouping": "project",
       "focus": null,
       "held": [],
-      "projects": [
-        {
-          "id": "scratch",
-          "name": "Scratch",
-          "builtIn": true
-        },
-        {
-          "id": "workspace",
-          "name": "Workspace",
-          "builtIn": true
-        },
-        {
-          "id": "website",
-          "name": "website",
-          "builtIn": false
-        },
-        {
-          "id": "shop",
-          "name": "shop",
-          "builtIn": false
-        }
-      ],
-      "crew": [
-        {
-          "id": "web-home",
-          "computer": "home",
-          "away": false,
-          "working": false,
-          "project": "website"
-        },
-        {
-          "id": "shop-home",
-          "computer": "home",
-          "away": false,
-          "working": true,
-          "project": "shop"
-        }
-      ],
-      "plan": {
-        "middle": "shop",
-        "active": [
-          "shop"
-        ],
-        "groups": [
-          {
-            "id": "project:website",
-            "name": "website",
-            "backlog": true
-          }
-        ]
-      },
-      "groups": {
-        "web-home": "project:website",
-        "shop-home": "home"
-      }
-    },
-    {
-      "name": "a stopped project still held",
-      "grouping": "project",
-      "focus": null,
-      "held": [
-        "website"
-      ],
-      "projects": [
-        {
-          "id": "scratch",
-          "name": "Scratch",
-          "builtIn": true
-        },
-        {
-          "id": "workspace",
-          "name": "Workspace",
-          "builtIn": true
-        },
-        {
-          "id": "website",
-          "name": "website",
-          "builtIn": false
-        },
-        {
-          "id": "shop",
-          "name": "shop",
-          "builtIn": false
-        }
-      ],
       "crew": [
         {
           "id": "web-home",
@@ -628,19 +402,16 @@
       "plan": {
         "middle": null,
         "active": [
-          "website",
           "shop"
         ],
         "groups": [
           {
-            "id": "project:website",
-            "name": "website",
-            "backlog": false
+            "id": "project:shop",
+            "name": "shop"
           },
           {
-            "id": "project:shop",
-            "name": "shop",
-            "backlog": false
+            "id": "project:website",
+            "name": "website"
           }
         ]
       },
@@ -650,31 +421,11 @@
       }
     },
     {
-      "name": "nothing working, one focused",
+      "name": "a stopped project still held",
       "grouping": "project",
-      "focus": "shop",
-      "held": [],
-      "projects": [
-        {
-          "id": "scratch",
-          "name": "Scratch",
-          "builtIn": true
-        },
-        {
-          "id": "workspace",
-          "name": "Workspace",
-          "builtIn": true
-        },
-        {
-          "id": "website",
-          "name": "website",
-          "builtIn": false
-        },
-        {
-          "id": "shop",
-          "name": "shop",
-          "builtIn": false
-        }
+      "focus": null,
+      "held": [
+        "shop"
       ],
       "crew": [
         {
@@ -693,179 +444,62 @@
         }
       ],
       "plan": {
-        "middle": "shop",
-        "active": [],
+        "middle": null,
+        "active": [
+          "shop"
+        ],
         "groups": [
           {
+            "id": "project:shop",
+            "name": "shop"
+          },
+          {
             "id": "project:website",
-            "name": "website",
-            "backlog": true
+            "name": "website"
           }
         ]
       },
       "groups": {
         "web-home": "project:website",
-        "shop-home": "home"
+        "shop-home": "project:shop"
       }
     },
     {
-      "name": "a project with only backlog tasks",
+      "name": "a lone project with idle crew",
       "grouping": "project",
-      "focus": null,
+      "focus": "shop",
       "held": [],
-      "projects": [
-        {
-          "id": "scratch",
-          "name": "Scratch",
-          "builtIn": true
-        },
-        {
-          "id": "workspace",
-          "name": "Workspace",
-          "builtIn": true
-        },
-        {
-          "id": "website",
-          "name": "website",
-          "builtIn": false
-        },
-        {
-          "id": "shop",
-          "name": "shop",
-          "builtIn": false,
-          "quiet": {
-            "backlog": 4,
-            "queued": 2,
-            "waiting": 1
-          }
-        }
-      ],
       "crew": [
         {
           "id": "web-home",
           "computer": "home",
           "away": false,
-          "working": true,
+          "working": false,
+          "project": "website"
+        },
+        {
+          "id": "web-studio",
+          "computer": "studio",
+          "away": false,
+          "working": false,
           "project": "website"
         }
       ],
       "plan": {
         "middle": "website",
-        "active": [
-          "website"
-        ],
-        "groups": [
-          {
-            "id": "project:shop",
-            "name": "shop",
-            "backlog": true,
-            "quiet": {
-              "kind": "backlog",
-              "count": 4
-            }
-          }
-        ]
+        "active": [],
+        "groups": []
       },
       "groups": {
-        "web-home": "home"
+        "web-home": "home",
+        "web-studio": "home"
       }
     },
     {
-      "name": "only queued and waiting tasks",
+      "name": "an away computer's working crew",
       "grouping": "project",
       "focus": null,
       "held": [],
-      "projects": [
-        {
-          "id": "scratch",
-          "name": "Scratch",
-          "builtIn": true
-        },
-        {
-          "id": "workspace",
-          "name": "Workspace",
-          "builtIn": true
-        },
-        {
-          "id": "website",
-          "name": "website",
-          "builtIn": false,
-          "quiet": {
-            "backlog": 0,
-            "queued": 2,
-            "waiting": 1
-          }
-        },
-        {
-          "id": "shop",
-          "name": "shop",
-          "builtIn": false,
-          "quiet": {
-            "backlog": 0,
-            "queued": 0,
-            "waiting": 1
-          }
-        }
-      ],
-      "crew": [],
-      "plan": {
-        "middle": null,
-        "active": [],
-        "groups": [
-          {
-            "id": "project:website",
-            "name": "website",
-            "backlog": true,
-            "quiet": {
-              "kind": "queued",
-              "count": 2
-            }
-          },
-          {
-            "id": "project:shop",
-            "name": "shop",
-            "backlog": true,
-            "quiet": {
-              "kind": "waiting",
-              "count": 1
-            }
-          }
-        ]
-      },
-      "groups": {}
-    },
-    {
-      "name": "an away crewmate makes nothing active",
-      "grouping": "project",
-      "focus": null,
-      "held": [],
-      "projects": [
-        {
-          "id": "scratch",
-          "name": "Scratch",
-          "builtIn": true
-        },
-        {
-          "id": "workspace",
-          "name": "Workspace",
-          "builtIn": true
-        },
-        {
-          "id": "website",
-          "name": "website",
-          "builtIn": false,
-          "quiet": {
-            "backlog": 3,
-            "queued": 0,
-            "waiting": 0
-          }
-        },
-        {
-          "id": "shop",
-          "name": "shop",
-          "builtIn": false
-        }
-      ],
       "crew": [
         {
           "id": "web-away",
@@ -875,33 +509,38 @@
           "project": "website"
         },
         {
+          "id": "web-home",
+          "computer": "home",
+          "away": false,
+          "working": false,
+          "project": "website"
+        },
+        {
           "id": "shop-home",
           "computer": "home",
           "away": false,
-          "working": true,
+          "working": false,
           "project": "shop"
         }
       ],
       "plan": {
-        "middle": "shop",
-        "active": [
-          "shop"
-        ],
+        "middle": null,
+        "active": [],
         "groups": [
           {
             "id": "project:website",
-            "name": "website",
-            "backlog": true,
-            "quiet": {
-              "kind": "backlog",
-              "count": 3
-            }
+            "name": "website"
+          },
+          {
+            "id": "project:shop",
+            "name": "shop"
           }
         ]
       },
       "groups": {
         "web-away": "away-mac",
-        "shop-home": "home"
+        "web-home": "project:website",
+        "shop-home": "project:shop"
       }
     }
   ]

@@ -443,67 +443,57 @@ test("grouping the crew animation by project seats each project's crew together 
   }
 });
 
-/** The website with a crewmate that can be set working, and docs with only backlog tasks. */
-function activeAndBacklogFixture(): string {
+const SIX_PROJECTS = ["api", "docs", "infra", "mobile", "shop", "website"];
+
+/** Six projects in the board's order, each with one idle crewmate on the home computer. */
+function sixProjectFixture(): string {
   const dir = clusterFixture([0]);
   const db = openDatabase(dir);
-  seedProject(db, { id: "repo-web", name: "website", path: join(dir, "website"), addedAt: 1 });
-  seedProject(db, { id: "repo-docs", name: "docs", path: join(dir, "docs"), addedAt: 2 });
   const tasks = new TaskService({ db, strict: true });
-  const worktreeDir = join(dir, "crew", "web-home");
-  mkdirSync(worktreeDir, { recursive: true });
-  seedTask(tasks, {
-    id: "web-home",
-    title: "Build the gallery",
-    status: "idle",
-    repoId: "repo-web",
-    worktreeDir,
-    sessionFile: join(dir, "crew", "web-home.jsonl"),
-    outcome: "Waiting for the captain.",
-  });
-  for (let i = 0; i < 4; i++)
+  SIX_PROJECTS.forEach((name, i) => {
+    seedProject(db, { id: `repo-${name}`, name, path: join(dir, name), addedAt: i + 1 });
+    const worktreeDir = join(dir, "crew", name);
+    mkdirSync(worktreeDir, { recursive: true });
     seedTask(tasks, {
-      id: `docs-${i}`,
-      title: `Docs page ${i}`,
-      status: "queued",
-      repoId: "repo-docs",
-      startPolicy: "on-request",
+      id: `${name}-home`,
+      title: `Work on ${name}`,
+      status: "idle",
+      repoId: `repo-${name}`,
+      worktreeDir,
+      sessionFile: join(dir, "crew", `${name}.jsonl`),
+      outcome: "Waiting for the captain.",
     });
+  });
   db.close();
   return dir;
 }
 
-// The approved plan for active and backlog pages: a project with a crewmate
-// working now is on the first page, a backlog-only one starts the second,
-// shown by its name and a quiet line, and the page number says which it is.
-test("grouped by project, a working project fills the active page and a backlog-only one the backlog page", async () => {
+// #398 as its maintainer narrowed it on review: a working project's group
+// moves onto the first page, a new page starts only when one holds five
+// groups, and the page controls show the page number alone.
+test("grouped by project, a working project's group moves onto the first page", async () => {
   const app = await launchApp({
-    userDataDir: activeAndBacklogFixture(),
+    userDataDir: sixProjectFixture(),
     withMockProvider: true,
     scenarios: [activeProjectTurn],
   });
   try {
     const { page } = app;
     await runFromSearch(app.app, page, "crew-grouping.toggle");
-    const docs = page.locator('[data-computer-cluster^="project:"]:has-text("docs")');
+    const groups = page.locator('[data-computer-cluster^="project:"]');
     const pages = page.getByRole("navigation", { name: "Project groups" });
-    // Nothing works yet, so the first page is the backlog's, and the only one.
-    await expect(docs).toContainText("4 in backlog");
-    await expect(pages).toHaveCount(0);
+    await expect.poll(async () => (await groups.allTextContents()).sort()).toEqual(SIX_PROJECTS.slice(0, 5));
+    await expect(pages).toHaveText(/^\s*Previous projects\s*1 \/ 2\s*Next projects\s*$/);
 
-    await page.evaluate(
-      (words) => window.infinitary.task.steer("web-home", words),
-      ACTIVE_PROJECT_MARKER,
-    );
-    await expect(pages).toContainText("Active · 1 / 2");
-    await expect(docs).toHaveCount(0);
+    await page.evaluate((words) => window.infinitary.task.steer("website-home", words), ACTIVE_PROJECT_MARKER);
+    await expect
+      .poll(async () => (await groups.allTextContents()).sort())
+      .toEqual(["api", "docs", "infra", "mobile", "website"]);
+    await expect(pages).toHaveText(/^\s*Previous projects\s*1 \/ 2\s*Next projects\s*$/);
 
     await page.getByRole("button", { name: "Next projects" }).click();
-    await expect(pages).toContainText("Backlog · 2 / 2");
-    await expect(docs).toContainText("4 in backlog");
-    await page.getByRole("button", { name: "Previous projects" }).click();
-    await expect(pages).toContainText("Active · 1 / 2");
-    await expect(docs).toHaveCount(0);
+    await expect.poll(async () => groups.allTextContents()).toEqual(["shop"]);
+    await expect(pages).toHaveText(/^\s*Previous projects\s*2 \/ 2\s*Next projects\s*$/);
   } finally {
     await app.close();
   }

@@ -1303,66 +1303,6 @@
       <string>%1$ld строки</string>
     </dict>
   </dict>
-  <key>crewQuietBacklog</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld в бэклоге</string>
-      <key>few</key>
-      <string>%1$ld в бэклоге</string>
-      <key>many</key>
-      <string>%1$ld в бэклоге</string>
-      <key>other</key>
-      <string>%1$ld в бэклоге</string>
-    </dict>
-  </dict>
-  <key>crewQuietQueued</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld в очереди</string>
-      <key>few</key>
-      <string>%1$ld в очереди</string>
-      <key>many</key>
-      <string>%1$ld в очереди</string>
-      <key>other</key>
-      <string>%1$ld в очереди</string>
-    </dict>
-  </dict>
-  <key>crewQuietWaiting</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld ждёт вас</string>
-      <key>few</key>
-      <string>%1$ld ждут вас</string>
-      <key>many</key>
-      <string>%1$ld ждут вас</string>
-      <key>other</key>
-      <string>%1$ld ждут вас</string>
-    </dict>
-  </dict>
   <key>crewmateCut</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

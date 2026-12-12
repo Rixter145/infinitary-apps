@@ -2,10 +2,10 @@ import { HERE } from "@shared/deviceNames";
 import { memo, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { setCharacterBehindCards } from "../character/behindCards";
 import { CrewOrbit } from "../character/crew/CrewOrbit";
-import { builtInProject, quietWorkOf } from "../character/crew/crewGroups";
+import { builtInProject } from "../character/crew/crewGroups";
 import { crewOrbit } from "../character/crew/crewSignal";
 import type { SummaryRoom } from "../character/crew/hover";
-import { useBoardProjects, useBoardTasks, useCrewBoard } from "../character/crew/useCrewBoard";
+import { useBoardProjects, useCrewBoard } from "../character/crew/useCrewBoard";
 import { requestStageClearedFidget } from "../character/emoteSignal";
 import { Firstmate } from "../character/Firstmate";
 import { motionToken } from "../design/motion";
@@ -151,8 +151,6 @@ export const HomeMate = memo(function HomeMate() {
   // by project"): the focused project, not a rest, picks the middle.
   const crewGrouping = useShellStore((s) => s.crewGrouping);
   const projects = useBoardProjects();
-  const tasks = useBoardTasks();
-  const quiet = useMemo(() => quietWorkOf(tasks), [tasks]);
   const grouping = useMemo(
     () =>
       crewGrouping === "project"
@@ -162,14 +160,12 @@ export const HomeMate = memo(function HomeMate() {
               id: project.id,
               name: project.name,
               builtIn: builtInProject(project),
-              // An archived project's leftover tasks are not a backlog to show.
-              quiet: project.archived ? undefined : quiet.get(project.id),
             })),
             projectOf: (taskId: string) => facts[taskId]?.task.projectId,
             focus,
           }
         : null,
-    [crewGrouping, projects, quiet, facts, focus],
+    [crewGrouping, projects, facts, focus],
   );
   useEffect(() => orbit.setGrouping(grouping), [orbit, grouping]);
   const openRecord = useShellStore((s) => s.openRecord);

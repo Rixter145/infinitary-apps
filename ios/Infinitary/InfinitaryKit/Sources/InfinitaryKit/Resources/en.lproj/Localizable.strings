@@ -1353,8 +1353,6 @@
 "correctionOfferUntilMerges" = "It applies now and is kept until %1$@ merges, when the app retires it.";
 "correctionOfferYourCorrection" = "Your correction";
 "crewAPart" = "A part";
-"crewActivePage" = "Active · %1$@ / %2$@";
-"crewBacklogPage" = "Backlog · %1$@ / %2$@";
 "crewFirstmateLabel" = "First mate - %1$@";
 "crewModelNames" = "Crew model names";
 "crewNextComputers" = "Next computers";

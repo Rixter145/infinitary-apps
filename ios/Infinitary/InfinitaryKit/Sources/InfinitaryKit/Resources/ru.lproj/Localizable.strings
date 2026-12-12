@@ -1353,8 +1353,6 @@
 "correctionOfferUntilMerges" = "Указание действует сразу и сохраняется, пока %1$@ не будет слита; тогда приложение его снимет.";
 "correctionOfferYourCorrection" = "Ваша поправка";
 "crewAPart" = "Часть";
-"crewActivePage" = "Активные · %1$@ / %2$@";
-"crewBacklogPage" = "Бэклог · %1$@ / %2$@";
 "crewFirstmateLabel" = "Старпом — %1$@";
 "crewModelNames" = "Названия моделей экипажа";
 "crewNextComputers" = "Следующие компьютеры";

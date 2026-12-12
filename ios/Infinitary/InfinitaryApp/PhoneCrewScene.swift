@@ -271,7 +271,6 @@ struct PhoneCrewScene: View {
                     .accessibilityLabel(PhoneMessages.phoneSceneCloseComputerPreview())
             }
             if !computer.reachable { Text(PhoneMessages.phoneSceneActivityUnknown()).foregroundStyle(PhoneTheme.secondary) }
-            if let quiet = computer.quiet { Text(quiet.words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary) }
             ForEach(computer.tasks) { task in
                 Button { preview = task; previewComputer = computer.id; computerPreview = nil } label: {
                     VStack(alignment: .leading, spacing: 4) {
@@ -325,11 +324,8 @@ struct PhoneSceneControls: View {
                         // A finger can land on this button before the stage recognizes a two-finger pinch.
                         .disabled(magnifying)
                         .accessibilityIdentifier("crew-computer-" + computer.id)
-                        if let quiet = computer.quiet { Text(quiet.words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted) }
                         if !computer.reachable { Text(PhoneMessages.phoneSceneActivityUnknown()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted) }
-                    }.position(x: computer.x * scale + offset.width,
-                               // With no orbits to sit under, a quiet group's words take its center.
-                               y: (roster.height / 2 + (computer.quiet == nil ? computer.radius + 24 : 0)) * scale + offset.height)
+                    }.position(x: computer.x * scale + offset.width, y: (roster.height / 2 + computer.radius + 24) * scale + offset.height)
                 }
             }
         }

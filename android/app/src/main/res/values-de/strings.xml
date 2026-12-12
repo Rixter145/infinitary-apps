@@ -1615,8 +1615,6 @@
     <string name="correctionOfferUntilMerges">Sie gilt ab sofort und bleibt, bis %1$s zusammengeführt ist; dann beendet die App sie.</string>
     <string name="correctionOfferYourCorrection">Deine Korrektur</string>
     <string name="crewAPart">Ein Teil</string>
-    <string name="crewActivePage">Aktiv · %1$s / %2$s</string>
-    <string name="crewBacklogPage">Backlog · %1$s / %2$s</string>
     <string name="crewFirstmateLabel">Erster Offizier – %1$s</string>
     <string name="crewModelNames">Modellnamen der Crew</string>
     <string name="crewNextComputers">Nächste Computer</string>
@@ -1628,18 +1626,6 @@
     <string name="crewPreviousProjects">Vorherige Projekte</string>
     <string name="crewProgramsAndParts">Programme und ihre Teile</string>
     <string name="crewProjectGroups">Projektgruppen</string>
-    <plurals name="crewQuietBacklog">
-        <item quantity="one">%1$s im Backlog</item>
-        <item quantity="other">%1$s im Backlog</item>
-    </plurals>
-    <plurals name="crewQuietQueued">
-        <item quantity="one">%1$s eingereiht</item>
-        <item quantity="other">%1$s eingereiht</item>
-    </plurals>
-    <plurals name="crewQuietWaiting">
-        <item quantity="one">%1$s wartet auf dich</item>
-        <item quantity="other">%1$s warten auf dich</item>
-    </plurals>
     <string name="crewStateIdle">Frei</string>
     <string name="crewStateWorking">Arbeitet</string>
     <string name="crewSummaryAnotherTask">eine andere Aufgabe</string>

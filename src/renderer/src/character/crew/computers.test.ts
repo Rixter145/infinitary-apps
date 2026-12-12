@@ -792,14 +792,13 @@ describe("the multi-computer stage (FI3-1519)", () => {
   });
 });
 
-// The approved plan for active and backlog pages: working projects fill pages
-// of five groups, the first backlog group starts a fresh page, and with nothing
-// working the first page is the backlog's.
-describe("the pages of active and backlog projects", () => {
+// #398 as its maintainer narrowed it on review: working projects' groups come
+// first, and a new page starts only when a page holds five groups.
+describe("the pages of projects grouped by project", () => {
   const names = ["api", "docs", "infra", "mobile", "shop", "site", "tools", "web"];
   function projects(working: string[], idle: string[]) {
     const model = new ComputerOrbits(0);
-    for (const name of [...working, ...idle]) seed(model, name, null);
+    for (const name of [...idle, ...working]) seed(model, name, null);
     model.settleBootRoster(0);
     model.setGrouping({
       grouping: "project",
@@ -816,18 +815,17 @@ describe("the pages of active and backlog projects", () => {
     Array.from({ length: model.pages }, (_, page) => {
       model.setPage(page);
       model.update(2 * ACTIVE_HOLD_MS, true);
-      return [model.pageName, model.labeled().map((cluster) => cluster.name)];
+      return model.labeled().map((cluster) => cluster.name);
     });
 
-  it("starts a fresh page at the first backlog group, after six working projects", () => {
-    expect(paged(projects(names.slice(0, 6), names.slice(6)))).toEqual([
-      ["active", ["api", "docs", "infra", "mobile", "shop"]],
-      ["active", ["site"]],
-      ["backlog", ["tools", "web"]],
+  it("fills pages of five with working projects first", () => {
+    expect(paged(projects(["shop", "web"], ["api", "docs", "infra", "mobile", "site"]))).toEqual([
+      ["shop", "web", "api", "docs", "infra"],
+      ["mobile", "site"],
     ]);
   });
 
-  it("makes the first page the backlog's while no project is working", () => {
-    expect(paged(projects([], names.slice(0, 2)))).toEqual([["backlog", ["api", "docs"]]]);
+  it("keeps a working and an idle project on one page", () => {
+    expect(paged(projects(["web"], ["api"]))).toEqual([["web", "api"]]);
   });
 });

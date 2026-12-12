@@ -1875,8 +1875,6 @@
     <string name="correctionOfferUntilMerges">تسري هذه التعليمة الآن وتبقى حتى دمج %1$s، ثم يوقفها التطبيق.</string>
     <string name="correctionOfferYourCorrection">تصحيحك</string>
     <string name="crewAPart">جزء</string>
-    <string name="crewActivePage">النشطة · %1$s / %2$s</string>
-    <string name="crewBacklogPage">المؤجلة · %1$s / %2$s</string>
     <string name="crewFirstmateLabel">نائب القبطان - %1$s</string>
     <string name="crewModelNames">أسماء نماذج الطاقم</string>
     <string name="crewNextComputers">الحواسيب التالية</string>
@@ -1888,30 +1886,6 @@
     <string name="crewPreviousProjects">المشاريع السابقة</string>
     <string name="crewProgramsAndParts">البرامج وأجزاؤها</string>
     <string name="crewProjectGroups">مجموعات المشاريع</string>
-    <plurals name="crewQuietBacklog">
-        <item quantity="zero">%1$s في المؤجلة</item>
-        <item quantity="one">%1$s في المؤجلة</item>
-        <item quantity="two">%1$s في المؤجلة</item>
-        <item quantity="few">%1$s في المؤجلة</item>
-        <item quantity="many">%1$s في المؤجلة</item>
-        <item quantity="other">%1$s في المؤجلة</item>
-    </plurals>
-    <plurals name="crewQuietQueued">
-        <item quantity="zero">%1$s في قائمة الانتظار</item>
-        <item quantity="one">%1$s في قائمة الانتظار</item>
-        <item quantity="two">%1$s في قائمة الانتظار</item>
-        <item quantity="few">%1$s في قائمة الانتظار</item>
-        <item quantity="many">%1$s في قائمة الانتظار</item>
-        <item quantity="other">%1$s في قائمة الانتظار</item>
-    </plurals>
-    <plurals name="crewQuietWaiting">
-        <item quantity="zero">%1$s بانتظارك</item>
-        <item quantity="one">%1$s بانتظارك</item>
-        <item quantity="two">%1$s بانتظارك</item>
-        <item quantity="few">%1$s بانتظارك</item>
-        <item quantity="many">%1$s بانتظارك</item>
-        <item quantity="other">%1$s بانتظارك</item>
-    </plurals>
     <string name="crewStateIdle">خامل</string>
     <string name="crewStateWorking">يعمل</string>
     <string name="crewSummaryAnotherTask">مهمة أخرى</string>

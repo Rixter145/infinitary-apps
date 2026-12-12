@@ -1353,8 +1353,6 @@
 "correctionOfferUntilMerges" = "この指示はすぐに適用され、%1$@ がマージされるまで保持されます。マージされると、アプリがこの指示を終了します。";
 "correctionOfferYourCorrection" = "あなたの訂正";
 "crewAPart" = "パート";
-"crewActivePage" = "アクティブ · %1$@ / %2$@";
-"crewBacklogPage" = "バックログ · %1$@ / %2$@";
 "crewFirstmateLabel" = "一等航海士 - %1$@";
 "crewModelNames" = "乗組員のモデル名";
 "crewNextComputers" = "次のコンピューター";

@@ -1,7 +1,5 @@
 {
   "crewAPart": "Часть",
-  "crewActivePage": "Активные · {page} / {pages}",
-  "crewBacklogPage": "Бэклог · {page} / {pages}",
   "crewFirstmateLabel": "Старпом — {state}",
   "crewModelNames": "Названия моделей экипажа",
   "crewNextComputers": "Следующие компьютеры",
@@ -13,27 +11,6 @@
   "crewPreviousProjects": "Предыдущие проекты",
   "crewProgramsAndParts": "Программы и их части",
   "crewProjectGroups": "Группы проектов",
-  "crewQuietBacklog": {
-    "plural": "count",
-    "one": "{count} в бэклоге",
-    "few": "{count} в бэклоге",
-    "many": "{count} в бэклоге",
-    "other": "{count} в бэклоге"
-  },
-  "crewQuietQueued": {
-    "plural": "count",
-    "one": "{count} в очереди",
-    "few": "{count} в очереди",
-    "many": "{count} в очереди",
-    "other": "{count} в очереди"
-  },
-  "crewQuietWaiting": {
-    "plural": "count",
-    "one": "{count} ждёт вас",
-    "few": "{count} ждут вас",
-    "many": "{count} ждут вас",
-    "other": "{count} ждут вас"
-  },
   "crewStateIdle": "Свободен",
   "crewStateWorking": "Работает",
   "crewSummaryAnotherTask": "другой задачи",

@@ -1,7 +1,5 @@
 {
   "crewAPart": "パート",
-  "crewActivePage": "アクティブ · {page} / {pages}",
-  "crewBacklogPage": "バックログ · {page} / {pages}",
   "crewFirstmateLabel": "一等航海士 - {state}",
   "crewModelNames": "乗組員のモデル名",
   "crewNextComputers": "次のコンピューター",
@@ -13,18 +11,6 @@
   "crewPreviousProjects": "前のプロジェクト",
   "crewProgramsAndParts": "プログラムとそのパート",
   "crewProjectGroups": "プロジェクトのグループ",
-  "crewQuietBacklog": {
-    "plural": "count",
-    "other": "バックログ {count} 件"
-  },
-  "crewQuietQueued": {
-    "plural": "count",
-    "other": "待機中 {count} 件"
-  },
-  "crewQuietWaiting": {
-    "plural": "count",
-    "other": "あなた待ち {count} 件"
-  },
   "crewStateIdle": "待機中",
   "crewStateWorking": "作業中",
   "crewSummaryAnotherTask": "別のタスク",

@@ -1353,8 +1353,6 @@
 "correctionOfferUntilMerges" = "這條指示現在就生效，保留到 %1$@ 合併為止，屆時應用程式會將其停用。";
 "correctionOfferYourCorrection" = "你的修正";
 "crewAPart" = "一個部分";
-"crewActivePage" = "進行中 · %1$@ / %2$@";
-"crewBacklogPage" = "待辦清單 · %1$@ / %2$@";
 "crewFirstmateLabel" = "大副 - %1$@";
 "crewModelNames" = "船員的模型名稱";
 "crewNextComputers" = "下一組電腦";

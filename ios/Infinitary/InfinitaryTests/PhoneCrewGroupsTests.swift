@@ -7,33 +7,25 @@ import InfinitaryKit
 /// the captain's answers on the middle ring and an away computer (scripts/generate-phone-scene.ts).
 final class PhoneCrewGroupsTests: XCTestCase {
     func testThePhonesGroupsMatchTheDesktopsForEachRoster() throws {
-        struct Quiet: Decodable { let backlog: Int; let queued: Int; let waiting: Int }
-        struct Line: Decodable { let kind: String; let count: Int }
-        struct Project: Decodable { let id: String; let name: String; let builtIn: Bool; let quiet: Quiet? }
+        struct Project: Decodable { let id: String; let name: String; let builtIn: Bool }
         struct Member: Decodable { let id: String; let computer: String; let away: Bool; let working: Bool; let project: String? }
-        struct Group: Decodable { let id: String; let name: String; let backlog: Bool; let quiet: Line? }
+        struct Group: Decodable { let id: String; let name: String }
         struct Plan: Decodable { let middle: String?; let active: [String]; let groups: [Group] }
         struct Roster: Decodable {
             let name: String; let grouping: String; let focus: String?; let held: [String]
-            let projects: [Project]; let crew: [Member]; let plan: Plan?; let groups: [String: String]?
+            let crew: [Member]; let plan: Plan?; let groups: [String: String]?
         }
-        struct Readings: Decodable { let rosters: [Roster] }
+        struct Readings: Decodable { let projects: [Project]; let rosters: [Roster] }
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "PhoneCrewGroups.generated", withExtension: "json"))
         let readings = try JSONDecoder().decode(Readings.self, from: Data(contentsOf: url))
+        let projects = readings.projects.map { PhoneCrewGroups.Project(id: $0.id, name: $0.name, builtIn: $0.builtIn) }
         for roster in readings.rosters {
-            let projects = roster.projects.map { project in
-                PhoneCrewGroups.Project(id: project.id, name: project.name, builtIn: project.builtIn,
-                                        quiet: project.quiet.map { .init(backlog: $0.backlog, queued: $0.queued, waiting: $0.waiting) })
-            }
             let projectOf = Dictionary(uniqueKeysWithValues: roster.crew.compactMap { m in m.project.map { (m.id, $0) } })
             let crew = roster.crew.map { PhoneCrewGroups.Crew(id: $0.id, computer: $0.computer, away: $0.away, working: $0.working) }
             let plan = PhoneCrewGroups.plan(grouping: roster.grouping, projects: projects, projectOf: { projectOf[$0] },
                                             focus: roster.focus, crew: crew, held: Set(roster.held))
             XCTAssertEqual(plan?.middle, roster.plan?.middle, roster.name)
             XCTAssertEqual(plan?.active, roster.plan?.active, roster.name)
-            XCTAssertEqual(plan?.groups.map(\.backlog), roster.plan?.groups.map(\.backlog), roster.name)
-            XCTAssertEqual(plan?.groups.map { $0.quiet.map { "\($0.kind.rawValue) \($0.count)" } ?? "" },
-                           roster.plan?.groups.map { $0.quiet.map { "\($0.kind) \($0.count)" } ?? "" }, roster.name)
             XCTAssertEqual(plan?.groups.map(\.id), roster.plan?.groups.map(\.id), roster.name)
             XCTAssertEqual(plan?.groups.map(\.name), roster.plan?.groups.map(\.name), roster.name)
             guard let plan, let groups = roster.groups else {
@@ -46,20 +38,18 @@ final class PhoneCrewGroupsTests: XCTestCase {
         }
     }
 
-    /// The approved plan for active and backlog groups: a project stays active five minutes after its last crewmate
-    /// stops, though the board says nothing more, and a project with only backlog tasks has a group of its own.
-    @MainActor func testAStoppedProjectStaysActiveForFiveMinutesAndABacklogOnlyOneKeepsAGroup() throws {
+    /// #398 as its maintainer narrowed it on review: a project's group stays in front five minutes after its last
+    /// crewmate stops, though the board says nothing more, then falls behind the working ones.
+    @MainActor func testAStoppedProjectsGroupStaysInFrontForFiveMinutes() throws {
         func task(_ id: String, _ project: String, activity: String) -> [String: Any] {
             ["id": id, "key": id, "projectId": project, "kind": "work", "title": id, "status": "active",
              "createdAt": 0.0, "blockedBy": [String](), "activity": activity]
         }
         func board(north: String, seq: Int) throws -> PhoneBoard {
-            let queued: [String: Any] = ["id": "docs-page", "key": "docs-page", "projectId": "docs", "kind": "work", "title": "docs-page",
-                                         "status": "open", "createdAt": 0.0, "blockedBy": [String](), "startPolicy": "on-request"]
             let json: [String: Any] = [
                 "seq": seq, "links": [[String: Any]](),
-                "tasks": [task("north-crew", "north", activity: north), task("south-crew", "south", activity: "running"), queued],
-                "projects": ["north", "south", "docs"].map { ["id": $0, "name": $0, "repo": ["name": $0, "kind": "git"]] as [String: Any] },
+                "tasks": [task("north-crew", "north", activity: north), task("south-crew", "south", activity: "running")],
+                "projects": ["north", "south"].map { ["id": $0, "name": $0, "repo": ["name": $0, "kind": "git"]] as [String: Any] },
             ]
             return try JSONDecoder().decode(PhoneBoard.self, from: JSONSerialization.data(withJSONObject: json))
         }
@@ -69,15 +59,13 @@ final class PhoneCrewGroupsTests: XCTestCase {
                        grouping: "project", now: now)
         }
         let working = read(try board(north: "running", seq: 1), at: 0)
-        XCTAssertEqual(working.computers.map(\.id), ["home", "project:north", "project:south", "project:docs"])
-        XCTAssertEqual(working.computers.last?.quiet, .init(kind: .backlog, count: 1))
+        XCTAssertEqual(working.computers.map(\.id), ["home", "project:north", "project:south"])
         XCTAssertNil(working.holdEnd)
         let stopped = try board(north: "idle", seq: 2)
         XCTAssertEqual(read(stopped, at: 10).holdEnd, 310)
-        XCTAssertEqual(read(stopped, at: 309).computers.map(\.id), ["home", "project:north", "project:south", "project:docs"])
+        XCTAssertEqual(read(stopped, at: 309).computers.map(\.id), ["home", "project:north", "project:south"])
         let ended = read(stopped, at: 310)
-        XCTAssertEqual(ended.computers.map(\.id), ["home", "project:north", "project:docs"],
-                       "South is the only active project, so it takes the middle, and north is backlog")
+        XCTAssertEqual(ended.computers.map(\.id), ["home", "project:south", "project:north"])
         XCTAssertNil(ended.holdEnd)
     }
 

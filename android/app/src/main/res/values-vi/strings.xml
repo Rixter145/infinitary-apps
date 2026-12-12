@@ -1550,8 +1550,6 @@
     <string name="correctionOfferUntilMerges">Chỉ dẫn áp dụng ngay và được giữ đến khi %1$s được gộp, lúc đó ứng dụng sẽ ngừng dùng nó.</string>
     <string name="correctionOfferYourCorrection">Chỉnh sửa của bạn</string>
     <string name="crewAPart">Một phần</string>
-    <string name="crewActivePage">Đang hoạt động · %1$s / %2$s</string>
-    <string name="crewBacklogPage">Kho chờ · %1$s / %2$s</string>
     <string name="crewFirstmateLabel">Thuyền phó - %1$s</string>
     <string name="crewModelNames">Tên mô hình của thủy thủ đoàn</string>
     <string name="crewNextComputers">Các máy tính tiếp theo</string>
@@ -1563,15 +1561,6 @@
     <string name="crewPreviousProjects">Các dự án trước</string>
     <string name="crewProgramsAndParts">Các chương trình và các phần của chúng</string>
     <string name="crewProjectGroups">Các nhóm dự án</string>
-    <plurals name="crewQuietBacklog">
-        <item quantity="other">%1$s trong kho chờ</item>
-    </plurals>
-    <plurals name="crewQuietQueued">
-        <item quantity="other">%1$s đang xếp hàng</item>
-    </plurals>
-    <plurals name="crewQuietWaiting">
-        <item quantity="other">%1$s đang chờ bạn</item>
-    </plurals>
     <string name="crewStateIdle">Đang nghỉ</string>
     <string name="crewStateWorking">Đang làm</string>
     <string name="crewSummaryAnotherTask">một tác vụ khác</string>

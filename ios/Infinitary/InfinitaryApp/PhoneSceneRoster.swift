@@ -84,8 +84,6 @@ struct PhoneSceneRoster {
         /// The share of home's size this computer's group draws at, as on the desktop.
         let share: Double
         let radius: Double
-        /// A project group with no crew: the count under its name.
-        let quiet: PhoneCrewGroups.QuietLine?
         var x: Double = 0
         /// Its group's reach from its center: its orbits, and its stars when it has any, which hang past them.
         var extent: Double { max(radius, skyReach) }
@@ -153,7 +151,7 @@ struct PhoneSceneRoster {
     /// while it is grouped by computer.
     let groups: [String: String]
     var byProject: Bool { !groups.isEmpty }
-    /// When the next held project turns backlog, so the scene reads again then; nil while none is held.
+    /// When the next held project leaves the front, so the scene reads again then; nil while none is held.
     var holdEnd: Double?
 
     var books: [String: SeatBook] { Dictionary(uniqueKeysWithValues: computers.map { ($0.id, $0.book) }) }
@@ -176,10 +174,8 @@ struct PhoneSceneRoster {
         // The fixed stars, as the desktop's pinnedCrewOf reads them: the Tasks list's own Pinned rows, in its order.
         let pinnedOrder = Self.pinnedOrder(board)
         let held = Set(grouped.keys).union(retainedPrograms.values.flatMap { $0 })
-        // Grouped by project, as the desktop's: home, each active project group, each backlog one, then each away computer.
-        let quiet = Dictionary((plan?.plan.groups ?? []).compactMap { group in group.quiet.map { (group.id, $0) } },
-                               uniquingKeysWith: { first, _ in first })
-        let projectGroups = (plan?.plan.groups ?? []).map(\.id).filter { held.contains($0) || quiet[$0] != nil }
+        // Grouped by project, as the desktop's: home, each working or held project's group, each other one, then each away computer.
+        let projectGroups = (plan?.plan.groups ?? []).map(\.id).filter { held.contains($0) }
         let ids = ["home"] + projectGroups + held.filter { $0 != "home" && !projectGroups.contains($0) }.sorted()
         let groupNames = Dictionary((plan?.plan.groups ?? []).map { ($0.id, $0.name) }, uniquingKeysWith: { first, _ in first })
         // Grouped by project, the first mate's ring holds crew from every computer, so it takes the name of the middle
@@ -199,16 +195,14 @@ struct PhoneSceneRoster {
             let programReach = roots.flatMap(\.rings).map(\.radius).max() ?? 0
             // Past 48 crew the galaxy's outer rim is the formation's edge (PhoneLargeFleet).
             let reach = PhoneLargeFleet.large(members.count) ? PhoneLargeFleet.tuning.outerRadiusPx * Self.ringScale : Self.planeRadius(0, counts: book.counts)
-            // The area follows the first orbit's current size; a group with no crew keeps only its words' room.
-            let radius = quiet[id] != nil ? Self.quietRadius
-                : book.isEmpty ? 140 : reach * share + programReach
+            let radius = book.isEmpty ? 140 : reach * share + programReach
             let parts = Set(roots.flatMap { $0.parts.map(\.id) }), ids = Set(members.map(\.id))
             let pinned = pinnedOrder.filter { ids.contains($0) && !parts.contains($0) }
             let sky = PhoneFixedStars.places(pinned.count, orbits: PhoneFixedStars.orbits(counts: book.counts))
             let skyReach: Double = sky.points.map { Double(max(abs($0.x), abs($0.y))) * Self.ringScale * share }.max() ?? 0
             return Computer(id: id, name: id == "home" ? homeLabel : groupNames[id] ?? observed?.name ?? all.first(where: { Self.computerID($0) == id })?.place?.name ?? PhoneMessages.phoneSceneComputerFallback(),
                             reachable: inReach && (id == "home" || groupNames[id] != nil || observed?.inReach == true), tasks: members, programs: roots, ordinary: ordinary, programParts: parts,
-                            pinned: pinned, sky: sky, skyReach: skyReach, book: book, share: share, radius: radius, quiet: quiet[id])
+                            pinned: pinned, sky: sky, skyReach: skyReach, book: book, share: share, radius: radius)
         }
         var left = -computers[0].width / 2, right = computers[0].width / 2
         for i in computers.indices where i > 0 {
@@ -220,8 +214,6 @@ struct PhoneSceneRoster {
         for i in computers.indices { computers[i].x -= left }
         height = max(320, (computers.map(\.extent).max() ?? 140) * 2 + 64)
     }
-    /// The reach of a project group with no crew: half its widest name, points.
-    static let quietRadius = 68.0
     /// Every task the Tasks list shows under Pinned, in its order: each pinned task, oldest pin first, with its parts under it.
     static func pinnedOrder(_ board: PhoneBoard?) -> [String] {
         guard board?.tasks.contains(where: { $0.pinnedAt != nil }) == true else { return [] }

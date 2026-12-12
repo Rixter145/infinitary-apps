@@ -1680,8 +1680,6 @@
     <string name="correctionOfferUntilMerges">Elle s’applique dès maintenant et reste jusqu’à la fusion de %1$s, puis l’app la retire.</string>
     <string name="correctionOfferYourCorrection">Votre correction</string>
     <string name="crewAPart">Une partie</string>
-    <string name="crewActivePage">Actifs · %1$s / %2$s</string>
-    <string name="crewBacklogPage">Réserve · %1$s / %2$s</string>
     <string name="crewFirstmateLabel">Second – %1$s</string>
     <string name="crewModelNames">Noms des modèles de l’équipage</string>
     <string name="crewNextComputers">Ordinateurs suivants</string>
@@ -1693,21 +1691,6 @@
     <string name="crewPreviousProjects">Projets précédents</string>
     <string name="crewProgramsAndParts">Programmes et leurs parties</string>
     <string name="crewProjectGroups">Groupes de projets</string>
-    <plurals name="crewQuietBacklog">
-        <item quantity="one">%1$s en réserve</item>
-        <item quantity="many">%1$s en réserve</item>
-        <item quantity="other">%1$s en réserve</item>
-    </plurals>
-    <plurals name="crewQuietQueued">
-        <item quantity="one">%1$s en attente</item>
-        <item quantity="many">%1$s en attente</item>
-        <item quantity="other">%1$s en attente</item>
-    </plurals>
-    <plurals name="crewQuietWaiting">
-        <item quantity="one">%1$s en attente de vous</item>
-        <item quantity="many">%1$s en attente de vous</item>
-        <item quantity="other">%1$s en attente de vous</item>
-    </plurals>
     <string name="crewStateIdle">Au repos</string>
     <string name="crewStateWorking">Au travail</string>
     <string name="crewSummaryAnotherTask">une autre tâche</string>

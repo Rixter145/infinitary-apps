@@ -1353,8 +1353,6 @@
 "correctionOfferUntilMerges" = "Chỉ dẫn áp dụng ngay và được giữ đến khi %1$@ được gộp, lúc đó ứng dụng sẽ ngừng dùng nó.";
 "correctionOfferYourCorrection" = "Chỉnh sửa của bạn";
 "crewAPart" = "Một phần";
-"crewActivePage" = "Đang hoạt động · %1$@ / %2$@";
-"crewBacklogPage" = "Kho chờ · %1$@ / %2$@";
 "crewFirstmateLabel" = "Thuyền phó - %1$@";
 "crewModelNames" = "Tên mô hình của thủy thủ đoàn";
 "crewNextComputers" = "Các máy tính tiếp theo";

@@ -1353,8 +1353,6 @@
 "correctionOfferUntilMerges" = "Elle s’applique dès maintenant et reste jusqu’à la fusion de %1$@, puis l’app la retire.";
 "correctionOfferYourCorrection" = "Votre correction";
 "crewAPart" = "Une partie";
-"crewActivePage" = "Actifs · %1$@ / %2$@";
-"crewBacklogPage" = "Réserve · %1$@ / %2$@";
 "crewFirstmateLabel" = "Second – %1$@";
 "crewModelNames" = "Noms des modèles de l’équipage";
 "crewNextComputers" = "Ordinateurs suivants";

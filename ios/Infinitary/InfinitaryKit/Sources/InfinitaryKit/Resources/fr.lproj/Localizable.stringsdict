@@ -1173,60 +1173,6 @@
       <string>%1$ld lignes</string>
     </dict>
   </dict>
-  <key>crewQuietBacklog</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld en réserve</string>
-      <key>many</key>
-      <string>%1$ld en réserve</string>
-      <key>other</key>
-      <string>%1$ld en réserve</string>
-    </dict>
-  </dict>
-  <key>crewQuietQueued</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld en attente</string>
-      <key>many</key>
-      <string>%1$ld en attente</string>
-      <key>other</key>
-      <string>%1$ld en attente</string>
-    </dict>
-  </dict>
-  <key>crewQuietWaiting</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>%1$ld en attente de vous</string>
-      <key>many</key>
-      <string>%1$ld en attente de vous</string>
-      <key>other</key>
-      <string>%1$ld en attente de vous</string>
-    </dict>
-  </dict>
   <key>crewmateCut</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

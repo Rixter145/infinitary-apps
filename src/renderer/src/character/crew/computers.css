@@ -14,11 +14,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The one count under a project with no crew: data, a step quieter than its name. */
-.fm-computer-name .fm-computer-quiet {
-  font: var(--text-xs) / var(--leading-body) var(--font-mono);
-  opacity: 0.8;
-}
 .fm-computer-name .fm-computer-unreachable {
   color: var(--warn);
 }
@@ -49,7 +44,6 @@
   gap: var(--space-3);
   color: var(--fg-3);
   font: var(--text-xs) / var(--leading-body) var(--font-mono);
-  white-space: nowrap;
   pointer-events: auto;
 }
 .fm-computer-pages button {

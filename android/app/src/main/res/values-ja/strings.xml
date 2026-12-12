@@ -1550,8 +1550,6 @@
     <string name="correctionOfferUntilMerges">この指示はすぐに適用され、%1$s がマージされるまで保持されます。マージされると、アプリがこの指示を終了します。</string>
     <string name="correctionOfferYourCorrection">あなたの訂正</string>
     <string name="crewAPart">パート</string>
-    <string name="crewActivePage">アクティブ · %1$s / %2$s</string>
-    <string name="crewBacklogPage">バックログ · %1$s / %2$s</string>
     <string name="crewFirstmateLabel">一等航海士 - %1$s</string>
     <string name="crewModelNames">乗組員のモデル名</string>
     <string name="crewNextComputers">次のコンピューター</string>
@@ -1563,15 +1561,6 @@
     <string name="crewPreviousProjects">前のプロジェクト</string>
     <string name="crewProgramsAndParts">プログラムとそのパート</string>
     <string name="crewProjectGroups">プロジェクトのグループ</string>
-    <plurals name="crewQuietBacklog">
-        <item quantity="other">バックログ %1$s 件</item>
-    </plurals>
-    <plurals name="crewQuietQueued">
-        <item quantity="other">待機中 %1$s 件</item>
-    </plurals>
-    <plurals name="crewQuietWaiting">
-        <item quantity="other">あなた待ち %1$s 件</item>
-    </plurals>
     <string name="crewStateIdle">待機中</string>
     <string name="crewStateWorking">作業中</string>
     <string name="crewSummaryAnotherTask">別のタスク</string>

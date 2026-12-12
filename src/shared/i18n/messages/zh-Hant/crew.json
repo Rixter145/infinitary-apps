@@ -1,7 +1,5 @@
 {
   "crewAPart": "一個部分",
-  "crewActivePage": "進行中 · {page} / {pages}",
-  "crewBacklogPage": "待辦清單 · {page} / {pages}",
   "crewFirstmateLabel": "大副 - {state}",
   "crewModelNames": "船員的模型名稱",
   "crewNextComputers": "下一組電腦",
@@ -13,18 +11,6 @@
   "crewPreviousProjects": "上一組專案",
   "crewProgramsAndParts": "程序及其部分",
   "crewProjectGroups": "專案分組",
-  "crewQuietBacklog": {
-    "plural": "count",
-    "other": "待辦清單 {count} 項"
-  },
-  "crewQuietQueued": {
-    "plural": "count",
-    "other": "排入佇列 {count} 項"
-  },
-  "crewQuietWaiting": {
-    "plural": "count",
-    "other": "等你處理 {count} 項"
-  },
   "crewStateIdle": "閒置",
   "crewStateWorking": "工作中",
   "crewSummaryAnotherTask": "另一項任務",

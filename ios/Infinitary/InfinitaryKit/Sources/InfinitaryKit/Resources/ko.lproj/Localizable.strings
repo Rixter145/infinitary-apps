@@ -1353,8 +1353,6 @@
 "correctionOfferUntilMerges" = "이 지시는 지금부터 적용되고 %1$@이(가) 병합될 때까지 유지돼요. 병합되면 앱이 이 지시를 종료해요.";
 "correctionOfferYourCorrection" = "내가 한 수정";
 "crewAPart" = "부분";
-"crewActivePage" = "활성 · %1$@ / %2$@";
-"crewBacklogPage" = "백로그 · %1$@ / %2$@";
 "crewFirstmateLabel" = "일등항해사 - %1$@";
 "crewModelNames" = "선원 모델 이름";
 "crewNextComputers" = "다음 컴퓨터";
