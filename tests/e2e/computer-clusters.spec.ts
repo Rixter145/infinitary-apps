@@ -7,6 +7,7 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { seedProject } from "../../src/core/workspace/seedProject";
 import { COMPUTERS_PER_PAGE } from "../../src/renderer/src/character/crew/computers";
 import type { DeviceGrant } from "../../src/shared/devices";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { connectClient } from "../helpers/connectionClient";
 import { scratchDir } from "../helpers/scratchDirs";
 import { clusterFixture } from "./clusterFixture";
@@ -445,6 +446,14 @@ test("grouping the crew animation by project seats each project's crew together 
 
 const SIX_PROJECTS = ["api", "docs", "infra", "mobile", "shop", "website"];
 
+/** The project page controls' whole text: the two buttons and the page number, with no page name between. */
+function pageControls(page: number, pages: number): RegExp {
+  const words = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(
+    `^\\s*${words(m.crewPreviousProjects())}\\s*${page} / ${pages}\\s*${words(m.crewNextProjects())}\\s*$`,
+  );
+}
+
 /** Six projects in the board's order, each with one idle crewmate on the home computer. */
 function sixProjectFixture(): string {
   const dir = clusterFixture([0]);
@@ -481,19 +490,24 @@ test("grouped by project, a working project's group moves onto the first page", 
     const { page } = app;
     await runFromSearch(app.app, page, "crew-grouping.toggle");
     const groups = page.locator('[data-computer-cluster^="project:"]');
-    const pages = page.getByRole("navigation", { name: "Project groups" });
-    await expect.poll(async () => (await groups.allTextContents()).sort()).toEqual(SIX_PROJECTS.slice(0, 5));
-    await expect(pages).toHaveText(/^\s*Previous projects\s*1 \/ 2\s*Next projects\s*$/);
+    const pages = page.getByRole("navigation", { name: m.crewProjectGroups() });
+    await expect
+      .poll(async () => (await groups.allTextContents()).sort())
+      .toEqual(SIX_PROJECTS.slice(0, 5));
+    await expect(pages).toHaveText(pageControls(1, 2));
 
-    await page.evaluate((words) => window.infinitary.task.steer("website-home", words), ACTIVE_PROJECT_MARKER);
+    await page.evaluate(
+      (words) => window.infinitary.task.steer("website-home", words),
+      ACTIVE_PROJECT_MARKER,
+    );
     await expect
       .poll(async () => (await groups.allTextContents()).sort())
       .toEqual(["api", "docs", "infra", "mobile", "website"]);
-    await expect(pages).toHaveText(/^\s*Previous projects\s*1 \/ 2\s*Next projects\s*$/);
+    await expect(pages).toHaveText(pageControls(1, 2));
 
-    await page.getByRole("button", { name: "Next projects" }).click();
+    await page.getByRole("button", { name: m.crewNextProjects() }).click();
     await expect.poll(async () => groups.allTextContents()).toEqual(["shop"]);
-    await expect(pages).toHaveText(/^\s*Previous projects\s*2 \/ 2\s*Next projects\s*$/);
+    await expect(pages).toHaveText(pageControls(2, 2));
   } finally {
     await app.close();
   }
