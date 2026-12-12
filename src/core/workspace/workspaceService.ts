@@ -55,6 +55,7 @@ import {
 } from "./taskBranches";
 import {
   assertCheckoutRoot,
+  commitRefsAmong,
   countCommits,
   type UnmergedWork,
   unmergedWork,
@@ -1753,66 +1754,7 @@ async function trackedIntegrationRefs(
     // No remote-tracking refs.
   }
 
-  const resolved = await resolveRefs(repoDir, [...candidates]);
-  if (resolved) {
-    return [...candidates].filter((candidate) => {
-      const ref = resolved.get(candidate);
-      return ref !== undefined && !taskRemoteRefs.has(candidate) && !taskRemoteRefs.has(ref.target);
-    });
-  }
-
-  const integrationRefs: string[] = [];
-  for (const candidate of candidates) {
-    let destination = candidate;
-    try {
-      destination = await git(repoDir, ["symbolic-ref", "--quiet", candidate]);
-    } catch {
-      // A direct remote-tracking ref is expected to be non-symbolic.
-    }
-    if (taskRemoteRefs.has(candidate) || taskRemoteRefs.has(destination)) continue;
-    try {
-      await git(repoDir, ["rev-parse", "--verify", "--quiet", `${candidate}^{commit}`]);
-      integrationRefs.push(candidate);
-    } catch {
-      // A stale optional ref must not poison the valid destinations.
-    }
-  }
-  return integrationRefs;
-}
-
-/**
- * Each of `refs` that exists and names a commit, with the ref a symbolic one
- * points at, read in one git call: a git start costs tens of milliseconds on
- * Windows, and a working copy's reading checked each candidate with two.
- * A missing ref, or a symbolic one whose target is gone, is left out, as
- * `rev-parse --verify` refused it. Undefined when git refuses the listing
- * as a whole (a ref naming a missing object can fail it), so the caller
- * checks each ref on its own and one bad ref hides no others.
- */
-async function resolveRefs(
-  repoDir: string,
-  refs: readonly string[],
-): Promise<Map<string, { target: string }> | undefined> {
-  let listing: string;
-  try {
-    listing = await git(repoDir, [
-      "for-each-ref",
-      "--format=%(refname)%00%(symref)%00%(objecttype)%00%(*objecttype)",
-      ...refs,
-    ]);
-  } catch {
-    return undefined;
-  }
-  const wanted = new Set(refs);
-  const resolved = new Map<string, { target: string }>();
-  for (const line of listing.split("\n")) {
-    const [name = "", symref = "", type = "", peeled = ""] = line.split("\0");
-    // for-each-ref matches a pattern's whole path and everything under it; only exact names count.
-    if (!wanted.has(name)) continue;
-    if (type !== "commit" && peeled !== "commit") continue;
-    resolved.set(name, { target: symref || name });
-  }
-  return resolved;
+  return commitRefsAmong(repoDir, candidates, taskRemoteRefs);
 }
 
 /** The last meaningful line of a failed install, for a timeline-sized reason. */

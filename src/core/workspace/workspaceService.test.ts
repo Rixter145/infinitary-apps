@@ -961,7 +961,10 @@ describe("taskWorkStatus (P1: what a discard would destroy)", () => {
     await git(repo, ["fetch", "origin", "main"]);
     expect(await workspace.taskWorkStatus(task)).toEqual({ dirty: false, unlandedCommits: 0 });
 
-    writeFileSync(join(repo, ".git", "refs", "remotes", "origin", "missing"), `${"1".repeat(40)}\n`);
+    writeFileSync(
+      join(repo, ".git", "refs", "remotes", "origin", "missing"),
+      `${"1".repeat(40)}\n`,
+    );
     await git(repo, ["symbolic-ref", "refs/remotes/stale/HEAD", "refs/remotes/origin/missing"]);
     expect(await workspace.taskWorkStatus(task)).toEqual({ dirty: false, unlandedCommits: 0 });
   });

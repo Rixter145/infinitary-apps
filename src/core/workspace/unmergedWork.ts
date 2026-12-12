@@ -121,6 +121,61 @@ export async function countCommits(
 }
 
 /**
+ * Each of `candidates` that names a commit, in their order, leaving out each
+ * one in `excluded` and each symbolic one that points into it. One git call
+ * reads them all, since a git start costs tens of milliseconds on Windows.
+ * A missing ref, or a symbolic one whose target is gone, is left out. When
+ * git refuses the listing as a whole (a ref naming a missing object fails
+ * it), each ref is checked on its own, so one bad ref hides no others.
+ */
+export async function commitRefsAmong(
+  repoDir: string,
+  candidates: Iterable<string>,
+  excluded: ReadonlySet<string>,
+): Promise<string[]> {
+  const refs = [...candidates];
+  let listing: string | undefined;
+  try {
+    listing = await git(repoDir, [
+      "for-each-ref",
+      "--format=%(refname)%00%(symref)%00%(objecttype)%00%(*objecttype)",
+      ...refs,
+    ]);
+  } catch {
+    // Checked one by one below.
+  }
+  if (listing !== undefined) {
+    const kept = new Set<string>();
+    for (const line of listing.split("\n")) {
+      const [name = "", symref = "", type = "", peeled = ""] = line.split("\0");
+      if (type !== "commit" && peeled !== "commit") continue;
+      if (excluded.has(name) || excluded.has(symref)) continue;
+      kept.add(name);
+    }
+    // A pattern also matches every ref under its path; only the exact names count.
+    return refs.filter((ref) => kept.has(ref));
+  }
+
+  const commitRefs: string[] = [];
+  for (const ref of refs) {
+    let destination = ref;
+    try {
+      destination = await git(repoDir, ["symbolic-ref", "--quiet", ref]);
+    } catch {
+      // A direct ref is not symbolic.
+    }
+    if (excluded.has(ref) || excluded.has(destination)) continue;
+    try {
+      await git(repoDir, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
+      commitRefs.push(ref);
+    } catch {
+      // A stale optional ref must not poison the valid destinations.
+    }
+  }
+  return commitRefs;
+}
+
+/**
  * Refuses a directory that is not the root of its own checkout: `git -C`
  * walks up to any enclosing repository, and reading THAT repository's
  * status would say nothing about this tree.
