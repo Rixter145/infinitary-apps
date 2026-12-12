@@ -927,6 +927,16 @@ cardPicturesUnreadReader	model
 cardPicturesUnreadSettings		
 cardPicturesUnreadTitle		
 cardPicturesUnreadWaits	model	
+cardPlanCritique		
+cardPlanCritiqueAgain		
+cardPlanCritiqueBlocked	reason	
+cardPlanCritiqueDone	model,serious,worthRaising	
+cardPlanCritiqueEarlier	model	
+cardPlanCritiqueFailed		
+cardPlanCritiqueNoModel		
+cardPlanCritiqueRunning	model	
+cardPlanCritiqueStarting		
+cardPlanCritiqueStopped		
 cardQuickAnswer		
 cardReaderAsksTitle	place	
 cardReaderCallChanges		
@@ -5266,6 +5276,8 @@ settingsHooksFileNotText
 settingsHooksFileUnreadable		
 settingsHooksFoundIn	file,source	
 settingsHooksHideFile		
+settingsHooksIfIgnored	rule	
+settingsHooksManagedOnly		
 settingsHooksNone		
 settingsHooksNotRunEvent		
 settingsHooksNotRunLargeFile		
@@ -5276,6 +5288,17 @@ settingsHooksNotRunTimeout
 settingsHooksNotRunTooMany		
 settingsHooksNotRunType		
 settingsHooksNotRunWorkingCopyFile		
+settingsHooksOrganization		
+settingsHooksOrganizationClaudeNote		
+settingsHooksOrganizationNote		
+settingsHooksOrganizationRuns		
+settingsHooksOrganizationStops		
+settingsHooksProblemArgs		
+settingsHooksProblemMatcher		
+settingsHooksProblemNoCommand		
+settingsHooksProblemNotAbsolute		
+settingsHooksProblemTimeout		
+settingsHooksProblemWorkingCopy		
 settingsHooksReadFile		
 settingsHooksRefusedCannotRun		
 settingsHooksRefusedChanged		
@@ -5606,6 +5629,8 @@ settingsPolicyDiagnostics
 settingsPolicyDiagnosticsOff		
 settingsPolicyFrom	sources	
 settingsPolicyHeading		
+settingsPolicyHooks		
+settingsPolicyHooksRun		
 settingsPolicyIntro		
 settingsPolicyLimited		
 settingsPolicyListAllowedNone		
@@ -5621,6 +5646,8 @@ settingsPolicyLockedFrom	sources
 settingsPolicyLockedOn		
 settingsPolicyLoopbackMcp		
 settingsPolicyLoopbackMcpLimited		
+settingsPolicyManagedHooksOnly		
+settingsPolicyManagedHooksOnlyOff		
 settingsPolicyOff		
 settingsPolicyOn		
 settingsPolicyPersonal		

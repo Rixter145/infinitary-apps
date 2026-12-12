@@ -103,6 +103,15 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     POLICY_LIST_ITEMS_MAX: physical(
       "a source's list over 256 items is unreadable rather than cut, which fails closed; a block list that needs more splits across drop-in files, whose lists add up",
     ),
+    POLICY_HOOKS_MAX: physical(
+      "a source's hooks over 256 hooks or matcher groups is unreadable rather than cut, which fails closed; more split across drop-in files, whose hooks join",
+    ),
+    POLICY_HOOK_EVENT_MAX: physical(
+      "an event name over 64 characters makes its source unreadable rather than cut, which fails closed; Claude Code's event names are under 30",
+    ),
+    POLICY_HOOK_MATCHER_MAX: physical(
+      "a matcher over 1,024 characters makes its source unreadable rather than cut, which fails closed; it is the person's hooks' own matcher limit",
+    ),
     POLICY_LIST_ITEM_LENGTH_MAX: physical(
       "a list item over 2,048 characters, the longest address browsers keep, makes its source unreadable rather than cut, which fails closed",
     ),
@@ -973,6 +982,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "matches HANDOVER_FILE_BYTES (1 GB); files over 1 GB are refused in a notice beside the field",
     ),
     CHOSEN_FILES_MAX: physical("files past twenty are silently not read; choose them again"),
+  },
+  "src/shared/linkify.ts": {
+    FRAME_LINK_HREF_MAX: physical(
+      "2,048 characters, the longest address browsers keep, bounds a frame's link message; a card body keeps a longer address as words to select and copy",
+    ),
+    OPEN_EXTERNAL_HREF_MAX: physical(
+      "bounds the open-external request a window may send; a thread keeps a longer address as words to select and copy",
+    ),
   },
   "src/shared/cardNotes.ts": {
     NOTE_LINE_POINTS_MAX: physical("a longer line is thinned evenly as it is drawn; its start and end are kept"),

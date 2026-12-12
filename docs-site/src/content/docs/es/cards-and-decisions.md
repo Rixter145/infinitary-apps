@@ -31,9 +31,11 @@ source:
   "#finding-words-in-a-card":
     "b8d71a7e044ef381"
   "#links-in-a-card":
-    "258c94a7e72b5fe8"
+    "385e226415cbfc72"
   "#merge-cards":
     "2d88f0eeb6edcf79"
+  "#critique-a-plan":
+    "b0dd380476e9a04a"
   "#things-only-you-can-do":
     "025ed1270e1337c3"
   "#past-cards":
@@ -253,6 +255,7 @@ Una dirección web en una tarjeta se abre en tu navegador predeterminado cuando 
 Eso incluye una dirección que un tripulante escribió como texto normal, como un paso que dice que abras una página de inicio de sesión, en tu computadora y en tu iPhone o iPad.
 Se aplica a las direcciones que empiezan por https:// y a las direcciones http:// de tu propia computadora.
 Una dirección larga se ajusta dentro de la tarjeta.
+Una dirección que la app no puede abrir se queda como texto, en la tarjeta y en su hilo, para que nunca parezca un enlace que no hace nada.
 Una dirección en el hilo de una tarjeta, en tus respuestas y en las de la tripulación, se abre de la misma manera.
 
 ## Tarjetas de fusión {#merge-cards}
@@ -285,6 +288,15 @@ Un archivo del cambio sale de la versión que se ofrece, y la fila indica cuánd
 Cuando el servidor del proyecto todavía necesita la revisión de una persona, el botón dice **Fusionar cuando se apruebe**: tu clic se guarda, la tarea espera a los revisores que nombra, y el cambio se fusiona en cuanto lo aprueban. Si GitHub permite a tu sesión fusionar sin la revisión, el botón sigue diciendo **Fusionar la solicitud de incorporación de cambios**, la línea **Aprobación** dice que tu sesión puede fusionar sin ella, y tu clic fusiona en el acto.
 Cuando las fusiones de un proyecto necesitan revisión, su solicitud de incorporación de cambios se abre como un borrador, y el botón dice **Enviar a revisión**: tu clic la marca como lista para las personas que nombra la tarjeta, o la tarjeta dice quién puede aprobarla cuando el servicio no pide revisión a nadie, y el cambio se fusiona cuando se aprueba.
 Consulta [Tu primera tarea](/es/your-first-task/) para saber qué hace cada botón mientras las comprobaciones están en curso o después de que fallan.
+
+## Criticar un plan {#critique-a-plan}
+
+Una tarjeta de plan lista para aprobar tiene un botón **Criticar** a la izquierda de su botón principal.
+Púlsalo para que un revisor independiente lea el plan antes de aprobarlo: lee la tarjeta, tus palabras y el informe del planificador, nunca su conversación, y mira si la dirección y la forma del plan son correctas.
+No se aprueba ni se cierra nada, y la tarjeta sigue visible con una línea de crítica que dice qué modelo la está leyendo.
+Cuando la crítica termina, la línea cuenta sus hallazgos según su gravedad, y el planificador revisa la misma tarjeta: cambia el plan donde está de acuerdo, te pregunta donde solo tu elección lo decide y pliega los hallazgos en la tarjeta.
+Después de que el plan cambie, el botón dice **Criticar de nuevo**.
+Decidir automáticamente y deslizar nunca lo pulsan.
 
 ## Cosas que solo tú puedes hacer {#things-only-you-can-do}
 

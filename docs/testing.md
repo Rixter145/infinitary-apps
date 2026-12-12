@@ -80,6 +80,7 @@ Record the version, selection reasons, files or parts, required platforms or dev
   The owner `src/shared/cards.ts` re-exports, `src/shared/cardAnswers.ts` (what a card's footer click carries: its answers, question definitions and press details), is linked the same way to the tests that read it through `cards.ts`, also a hub: those that name what it exports, those, browser tests included, that parse or call it as they run, and those that fail when one of its bounds or words changes.
   The shell's owners, `src/main/shellJoin.ts`, `src/main/shellHome.ts` and `src/main/shellOptions.ts`, are linked to the shell tests that drive them through `tests/helpers/viewShell.ts` or `tests/helpers/besideShell.ts`, three hops away.
   `src/core/pi/failedTurns.ts` selects the Pi tests that exercise retry, overflow, timeout, usage and failed-turn cleanup through the session entry point, a hub over `TWO_HOP_IMPORTER_CAP`.
+  So are the thread and evidence owners `CardStore` keeps behind its own methods, `src/core/storage/cardThreadStore.ts` and `src/core/storage/cardEvidenceStore.ts`, each to the tests that drive its tables through `cardStore.ts`, a hub over `TWO_HOP_IMPORTER_CAP`.
   An inventory test declares additional indirect files in an `inventoryFiles` literal array of project-relative file paths in its own test file, as `src/shared/actions.test.ts` does for its settings request schemas.
   A generated file's freshness test that reads its source only through the generator's path constant declares that source the same way, as `src/core/personal/infinitaryEnv.test.ts` does for `src/shared/personal/contracts.ts`.
   A test that pins a file's output it reaches only through another module declares that file the same way: `src/shared/publishedContract.test.ts` declares `docs/contract.json`, and `src/core/orchestrator/crewFacts.test.ts` the modules whose feed and timeline lines it pins (INF-3545).
@@ -1283,6 +1284,14 @@ The test writes a real Chrome policy file in `/etc/opt/chrome/policies/managed` 
 No pull request starts it: a task whose change edits `src/main/host/chrome/` or the workflow requests it once at its final version with `POST /repos/{owner}/{repo}/actions/workflows/installed-browser-policy.yml/dispatches` and `{"ref":"<branch>","return_run_details":true}` ("What a task branch requests").
 It checks the forced extension's start before the first page, `URLBlocklist`, `DownloadRestrictions`, `RemoteDebuggingAllowed` set to `false`, and a forced extension that cannot install.
 
+## The Claude managed tier check on request
+
+`claude-managed-tier.yml` runs `src/core/claude/claudeHooks.integration.test.ts` on GitHub's hosted `ubuntu-24.04` against the bundled Claude client's real managed tier (`docs/hooks.md`, "An organization's hooks").
+The run makes `/etc/claude-code/managed-settings.json` writable with `sudo` and names it in `INFINITARY_CLAUDE_MANAGED_TIER_FILE`; the folder stays root's, so the test rewrites the file and never removes it, and the workflow never runs on `LINUX_RUNNER`.
+Everywhere else the variable is unset and the real-tier cases skip.
+No pull request starts it: a task whose change edits `src/core/claude/claudeOrganizationHooks.ts`, the managed tier's reading in `src/core/claude/claudePermissionMode.ts`, the `@anthropic-ai/claude-agent-sdk` version or the workflow requests it once at its final version with `POST /repos/{owner}/{repo}/actions/workflows/claude-managed-tier.yml/dispatches` and `{"ref":"<branch>","return_run_details":true}` ("What a task branch requests").
+It checks that the client runs its tier's hooks in a crewmate's session, so a hook the tier and the organization's policy both hold runs once, and that the tier's deny stops the crewmate's command.
+
 ## What a pull request runs
 
 A change's version runs one check, `ci.yml`'s branch check (INF-2915's plan, the captain's direction B with the light profile): each push of a task's branch starts it, and so does a pull request ("A pushed branch").
@@ -1432,6 +1441,7 @@ So a journey the change only reaches some other way, by a word, a helper most jo
 | The phone check | its change selects the phone gate ("Native phone checks") | `phone.yml` with `affected: "true"`, or named `parts`; every part only with `task` and `reason` |
 | The Android check | its change touches `android/`, a phone generator or the Android check ("The Android check on request") | `android.yml` with `affected: "true"` |
 | The installed browser policy check | its change edits `src/main/host/chrome/` or the check's own workflow ("The installed browser policy check on request") | `installed-browser-policy.yml` on the task's branch |
+| The Claude managed tier check | its change edits `src/core/claude/claudeOrganizationHooks.ts`, the managed tier's reading in `src/core/claude/claudePermissionMode.ts`, the Claude SDK's version or the check's own workflow ("The Claude managed tier check on request") | `claude-managed-tier.yml` on the task's branch |
 | The replay gate | its change touches a replay trigger (`docs/replay-harness.md`, "The gate") | `replay.yml` |
 | The Linux package check | its change edits how the Linux packages are made (`docs/linux-packages.md`, "The checks", lists the files) | `linux-packages.yml`, which no pull request starts (INF-2834) |
 | Full verification | never, outside a named exception ("When to request full verification") | `verify.yml` with `full_system`, or `mac_only` for its Mac jobs alone, task and reason |

@@ -366,6 +366,60 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "The captain pressed Review carefully on your merge card, and the app could not start its review: INF-2696 has no commits on its branch to review yet. The first mate heard this with the reason and starts the review or tells the captain what stops it, so do not ask it again.",
     },
   ],
+  "plan-critique-findings": [
+    {
+      name: "findings go to the planner once, with the captain's press words (#426)",
+      wake: {
+        facts: {
+          kind: "plan-critique-findings",
+          task: { id: TASK.id, key: "INF-426", title: TASK.title },
+          cardId: "card-9c09d82d",
+          earlier: false,
+          verdict: "findings",
+          findings: [
+            {
+              id: "F1",
+              seriousness: "serious",
+              where: "part phone-sync",
+              sentence: "The plan syncs the phone before the desktop keeps the record.",
+              instead: "Keep the record on the desktop first and let the phone read it.",
+              way: "change-plan",
+              evidence: "docs/ios.md says the phone adds no feature the desktop lacks.",
+            },
+            {
+              id: "F2",
+              seriousness: "worth-raising",
+              where: "section Why",
+              sentence:
+                "The plan picks a weekly digest without asking how often the captain wants it.",
+              instead: "Ask the captain whether daily or weekly fits.",
+              way: "ask-captain",
+              evidence: "The captain's words name no frequency.",
+            },
+          ],
+          model: "Opus 5.5",
+          words: "Check the phone part",
+        },
+      },
+      words:
+        "The captain pressed Critique on your plan card card-9c09d82d, and an independent critic on Opus 5.5 read it, without your session. Their words with the press, verbatim: \"Check the phone part\". Its findings:\n- F1 (serious, you can settle it from the code and the captain's words) at part phone-sync: The plan syncs the phone before the desktop keeps the record. Instead: Keep the record on the desktop first and let the phone read it. Evidence: docs/ios.md says the phone adds no feature the desktop lacks.\n- F2 (worth-raising, only the captain's choice settles it) at section Why: The plan picks a weekly digest without asking how often the captain wants it. Instead: Ask the captain whether daily or weekly fits. Evidence: The captain's words name no frequency.\n\nWeigh each one yourself against the code and the captain's words; you hear these findings once and no second critique reads your answer. Where you agree, change the plan. Where it is a real tradeoff only the captain can settle, ask it on the card as a question with both views, yours and the critic's. Where you disagree, say why in one sentence. Then revise the same card, under the same id, and add one folded section, <details><summary>Critique findings</summary>, holding each finding in a line with what you did about it. Report once the card is revised.",
+    },
+    {
+      name: "a clear critique of an earlier version (#426)",
+      wake: {
+        facts: {
+          kind: "plan-critique-findings",
+          task: { id: TASK.id, key: "INF-426", title: TASK.title },
+          cardId: "card-9c09d82d",
+          earlier: true,
+          verdict: "clear",
+          findings: [],
+        },
+      },
+      words:
+        "The captain pressed Critique on your plan card card-9c09d82d, and an independent critic read it, without your session. It read an earlier version than the card shows now; weigh each finding against the current plan. It found the plan's direction and shape sound and raised nothing. The card already says so; leave it as it is unless you see something yourself.",
+    },
+  ],
   "task-override-changed": [
     {
       name: "standing",
@@ -1069,7 +1123,14 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
   "kept-merge-guidance": [
     {
       name: "over prose",
-      wake: { facts: { kind: "kept-merge-guidance", guidance: "Rename the test too.", mark: 3 } },
+      wake: {
+        facts: {
+          kind: "kept-merge-guidance",
+          issuer: "captain",
+          guidance: "Rename the test too.",
+          mark: 3,
+        },
+      },
       words:
         "Rename the test too.\n\n[kept merge] The captain's merge approval on this task stands, so these words of theirs hold its merge until you declare their impact: check_change captainGuidance with mark 3 - none if they leave the approved work as it was, changed-work if they change it (then put up a new merge card when the work is ready).",
     },
@@ -1078,6 +1139,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       wake: {
         facts: {
           kind: "kept-merge-guidance",
+          issuer: "captain",
           guidance: {
             kind: "thread-reply",
             card: { id: "card-a", title: "Split the wakes file" },
@@ -1096,6 +1158,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       wake: {
         facts: {
           kind: "kept-merge-stopped",
+          issuer: "captain",
           wait: "conflict",
           head: "0123456789abcdef0123456789abcdef01234567",
           place: "GitHub",
@@ -1110,6 +1173,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       wake: {
         facts: {
           kind: "kept-merge-stopped",
+          issuer: "captain",
           wait: "host-removed",
           head: "0123456789abcdef0123456789abcdef01234567",
           place: "GitHub",
@@ -1145,6 +1209,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
           restart: {
             from: "s-77",
             changed: "repair",
+            issuer: "captain",
             level: "normal",
             head: "0123456789abcdef0123456789abcdef01234567",
             at: 1700000000000,
@@ -1155,7 +1220,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "Your conversation has restarted: the captain approved your change, and while it waited to merge your earlier conversation ended. Something now needs the approved change repaired, so you continue in a new conversation that repairs it. Your earlier conversation is not in this one.\n\nYou are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with tasks (key INF-2696) before you act, and do not redo work it shows done. If you need more, the transcript of your earlier conversation is saved at crewmates/479823ee/s-77.jsonl; read only the parts you need.\n\nThe captain's merge approval covers version 0123456789abcdef0123456789abcdef01234567, and the change's story is saved on your task's record as it was approved: keep its title and What changed unless the repair changes the work.\n\nRepair only what the message below asks: bring the branch up to date, fix what failed, or answer what the host reports. Never redo the approved work. When you push a new version, declare it with check_change conflictRepair from the approved version (or the last accepted repair): impact none keeps the captain's approval, and the app merges once checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card for the captain; unknown holds the merge until an independent crewmate assesses it. Compare behavior, never only the files or the line count.\n\nOnce the version waits to merge again, this conversation ends; the captain's words bring back the conversation that built the change.\n\nYour task's brief, as you first received it:\n\nBring wakes.ts under 2,000 lines.\n\nThe message that brought you back follows.",
+        "Your conversation has restarted: the captain approved your change, and while it waited to merge your earlier conversation ended. Something now needs the approved change repaired, so you continue in a new conversation that repairs it. Your earlier conversation is not in this one.\n\nYou are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with tasks (key INF-2696) before you act, and do not redo work it shows done. If you need more, the transcript of your earlier conversation is saved at crewmates/479823ee/s-77.jsonl; read only the parts you need.\n\nThe captain's merge approval covers version 0123456789abcdef0123456789abcdef01234567, and the change's story is saved on your task's record as it was approved: keep its title and What changed unless the repair changes the work.\n\nRepair only what the message below asks: bring the branch up to date, fix what failed, or answer what the host reports. Never redo the approved work. When you push a new version, declare it with check_change conflictRepair from the approved version (or the last accepted repair): impact none keeps the captain's approval, and the app merges once checks pass, with no new merge card; changed-work ends the approval and you put up a new merge card under the task's current policy; unknown holds the merge until an independent crewmate assesses it. Compare behavior, never only the files or the line count.\n\nOnce the version waits to merge again, this conversation ends; the captain's words bring back the conversation that built the change.\n\nYour task's brief, as you first received it:\n\nBring wakes.ts under 2,000 lines.\n\nThe message that brought you back follows.",
     },
     {
       name: "renewed instructions, with its brief and transcript",

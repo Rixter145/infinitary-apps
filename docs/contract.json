@@ -15119,6 +15119,29 @@
                                     "warning",
                                     "critical"
                                   ]
+                                },
+                                "wslMachine": {
+                                  "type": "object",
+                                  "properties": {
+                                    "residentBytes": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "totalBytes": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "availableBytes": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "residentBytes"
+                                  ]
                                 }
                               },
                               "required": [
@@ -19908,6 +19931,67 @@
                           "additionalProperties": {
                             "type": "boolean"
                           }
+                        },
+                        "hooks": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "additionalProperties": {
+                            "maxItems": 256,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "matcher": {
+                                  "type": "string",
+                                  "maxLength": 1024
+                                },
+                                "hooks": {
+                                  "maxItems": 256,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "command": {
+                                        "type": "string",
+                                        "maxLength": 8192
+                                      },
+                                      "timeout": {
+                                        "type": "number"
+                                      },
+                                      "args": {
+                                        "maxItems": 256,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "maxLength": 8192
+                                        }
+                                      },
+                                      "if": {
+                                        "type": "string",
+                                        "maxLength": 8192
+                                      }
+                                    },
+                                    "required": [
+                                      "type"
+                                    ]
+                                  }
+                                }
+                              },
+                              "required": [
+                                "hooks"
+                              ]
+                            }
+                          }
+                        },
+                        "allowManagedHooksOnly": {
+                          "type": "boolean"
                         }
                       }
                     },
@@ -20072,6 +20156,67 @@
                           "additionalProperties": {
                             "type": "boolean"
                           }
+                        },
+                        "hooks": {
+                          "type": "object",
+                          "propertyNames": {
+                            "type": "string",
+                            "maxLength": 64
+                          },
+                          "additionalProperties": {
+                            "maxItems": 256,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "matcher": {
+                                  "type": "string",
+                                  "maxLength": 1024
+                                },
+                                "hooks": {
+                                  "maxItems": 256,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "maxLength": 64
+                                      },
+                                      "command": {
+                                        "type": "string",
+                                        "maxLength": 8192
+                                      },
+                                      "timeout": {
+                                        "type": "number"
+                                      },
+                                      "args": {
+                                        "maxItems": 256,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string",
+                                          "maxLength": 8192
+                                        }
+                                      },
+                                      "if": {
+                                        "type": "string",
+                                        "maxLength": 8192
+                                      }
+                                    },
+                                    "required": [
+                                      "type"
+                                    ]
+                                  }
+                                }
+                              },
+                              "required": [
+                                "hooks"
+                              ]
+                            }
+                          }
+                        },
+                        "allowManagedHooksOnly": {
+                          "type": "boolean"
                         }
                       }
                     },
@@ -20289,6 +20434,69 @@
                     "additionalProperties": {
                       "type": "boolean"
                     }
+                  },
+                  "hooks": {
+                    "default": {},
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "maxLength": 64
+                    },
+                    "additionalProperties": {
+                      "maxItems": 32768,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "matcher": {
+                            "type": "string",
+                            "maxLength": 1024
+                          },
+                          "hooks": {
+                            "maxItems": 32768,
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
+                                  "maxLength": 64
+                                },
+                                "command": {
+                                  "type": "string",
+                                  "maxLength": 8192
+                                },
+                                "timeout": {
+                                  "type": "number"
+                                },
+                                "args": {
+                                  "maxItems": 256,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "maxLength": 8192
+                                  }
+                                },
+                                "if": {
+                                  "type": "string",
+                                  "maxLength": 8192
+                                }
+                              },
+                              "required": [
+                                "type"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "hooks"
+                        ]
+                      }
+                    }
+                  },
+                  "allowManagedHooksOnly": {
+                    "default": false,
+                    "type": "boolean"
                   }
                 }
               }
@@ -32735,6 +32943,10 @@
                     "type": "string",
                     "const": "checks"
                   },
+                  "critique": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "declines": {
                     "type": "boolean",
                     "const": true
@@ -34510,6 +34722,10 @@
                       "type": "string",
                       "const": "checks"
                     },
+                    "critique": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "declines": {
                       "type": "boolean",
                       "const": true
@@ -35330,6 +35546,10 @@
                     "passes": {
                       "type": "string",
                       "const": "checks"
+                    },
+                    "critique": {
+                      "type": "boolean",
+                      "const": true
                     },
                     "declines": {
                       "type": "boolean",
@@ -39456,6 +39676,10 @@
                       "type": "string",
                       "const": "checks"
                     },
+                    "critique": {
+                      "type": "boolean",
+                      "const": true
+                    },
                     "declines": {
                       "type": "boolean",
                       "const": true
@@ -41375,6 +41599,10 @@
                 "passes": {
                   "type": "string",
                   "const": "checks"
+                },
+                "critique": {
+                  "type": "boolean",
+                  "const": true
                 },
                 "declines": {
                   "type": "boolean",
@@ -80129,6 +80357,29 @@
                                         "warning",
                                         "critical"
                                       ]
+                                    },
+                                    "wslMachine": {
+                                      "type": "object",
+                                      "properties": {
+                                        "residentBytes": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "totalBytes": {
+                                          "type": "integer",
+                                          "exclusiveMinimum": 0,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "availableBytes": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "maximum": 9007199254740991
+                                        }
+                                      },
+                                      "required": [
+                                        "residentBytes"
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -90527,6 +90778,67 @@
                       "additionalProperties": {
                         "type": "boolean"
                       }
+                    },
+                    "hooks": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "additionalProperties": {
+                        "maxItems": 256,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "matcher": {
+                              "type": "string",
+                              "maxLength": 1024
+                            },
+                            "hooks": {
+                              "maxItems": 256,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "maxLength": 64
+                                  },
+                                  "command": {
+                                    "type": "string",
+                                    "maxLength": 8192
+                                  },
+                                  "timeout": {
+                                    "type": "number"
+                                  },
+                                  "args": {
+                                    "maxItems": 256,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 8192
+                                    }
+                                  },
+                                  "if": {
+                                    "type": "string",
+                                    "maxLength": 8192
+                                  }
+                                },
+                                "required": [
+                                  "type"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "hooks"
+                          ]
+                        }
+                      }
+                    },
+                    "allowManagedHooksOnly": {
+                      "type": "boolean"
                     }
                   }
                 },
@@ -90692,6 +91004,67 @@
                       "additionalProperties": {
                         "type": "boolean"
                       }
+                    },
+                    "hooks": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "additionalProperties": {
+                        "maxItems": 256,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "matcher": {
+                              "type": "string",
+                              "maxLength": 1024
+                            },
+                            "hooks": {
+                              "maxItems": 256,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "maxLength": 64
+                                  },
+                                  "command": {
+                                    "type": "string",
+                                    "maxLength": 8192
+                                  },
+                                  "timeout": {
+                                    "type": "number"
+                                  },
+                                  "args": {
+                                    "maxItems": 256,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 8192
+                                    }
+                                  },
+                                  "if": {
+                                    "type": "string",
+                                    "maxLength": 8192
+                                  }
+                                },
+                                "required": [
+                                  "type"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "hooks"
+                          ]
+                        }
+                      }
+                    },
+                    "allowManagedHooksOnly": {
+                      "type": "boolean"
                     }
                   }
                 },
@@ -90916,6 +91289,69 @@
                 "additionalProperties": {
                   "type": "boolean"
                 }
+              },
+              "hooks": {
+                "default": {},
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "additionalProperties": {
+                  "maxItems": 32768,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "matcher": {
+                        "type": "string",
+                        "maxLength": 1024
+                      },
+                      "hooks": {
+                        "maxItems": 32768,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "maxLength": 64
+                            },
+                            "command": {
+                              "type": "string",
+                              "maxLength": 8192
+                            },
+                            "timeout": {
+                              "type": "number"
+                            },
+                            "args": {
+                              "maxItems": 256,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 8192
+                              }
+                            },
+                            "if": {
+                              "type": "string",
+                              "maxLength": 8192
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "hooks"
+                    ]
+                  }
+                }
+              },
+              "allowManagedHooksOnly": {
+                "default": false,
+                "type": "boolean"
               }
             },
             "required": [
@@ -90933,7 +91369,9 @@
               "allowRemoteAccess",
               "autoReview",
               "updateChannel",
-              "runbooks"
+              "runbooks",
+              "hooks",
+              "allowManagedHooksOnly"
             ]
           }
         },
@@ -113272,12 +113710,119 @@
                 "command"
               ]
             }
+          },
+          "organization": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "event": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "matcher": {
+                  "type": "string",
+                  "maxLength": 1024
+                },
+                "type": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "command": {
+                  "type": "string",
+                  "maxLength": 8192
+                },
+                "timeout": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "location": {
+                        "type": "string",
+                        "maxLength": 4096
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "location"
+                    ]
+                  }
+                },
+                "notRun": {
+                  "type": "string",
+                  "enum": [
+                    "event",
+                    "type"
+                  ]
+                },
+                "problem": {
+                  "type": "string",
+                  "enum": [
+                    "no-command",
+                    "not-absolute",
+                    "working-copy",
+                    "matcher",
+                    "timeout",
+                    "args"
+                  ]
+                },
+                "if": {
+                  "type": "string",
+                  "maxLength": 8192
+                }
+              },
+              "required": [
+                "id",
+                "event",
+                "matcher",
+                "type",
+                "command",
+                "timeout",
+                "sources"
+              ]
+            }
+          },
+          "managedOnly": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "location": {
+                  "type": "string",
+                  "maxLength": 4096
+                }
+              },
+              "required": [
+                "kind",
+                "location"
+              ]
+            }
           }
         },
         "required": [
           "enabled",
           "rows",
-          "written"
+          "written",
+          "organization"
         ]
       }
     },
@@ -113803,12 +114348,119 @@
                 "command"
               ]
             }
+          },
+          "organization": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "event": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "matcher": {
+                  "type": "string",
+                  "maxLength": 1024
+                },
+                "type": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "command": {
+                  "type": "string",
+                  "maxLength": 8192
+                },
+                "timeout": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "sources": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "location": {
+                        "type": "string",
+                        "maxLength": 4096
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "location"
+                    ]
+                  }
+                },
+                "notRun": {
+                  "type": "string",
+                  "enum": [
+                    "event",
+                    "type"
+                  ]
+                },
+                "problem": {
+                  "type": "string",
+                  "enum": [
+                    "no-command",
+                    "not-absolute",
+                    "working-copy",
+                    "matcher",
+                    "timeout",
+                    "args"
+                  ]
+                },
+                "if": {
+                  "type": "string",
+                  "maxLength": 8192
+                }
+              },
+              "required": [
+                "id",
+                "event",
+                "matcher",
+                "type",
+                "command",
+                "timeout",
+                "sources"
+              ]
+            }
+          },
+          "managedOnly": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "location": {
+                  "type": "string",
+                  "maxLength": 4096
+                }
+              },
+              "required": [
+                "kind",
+                "location"
+              ]
+            }
           }
         },
         "required": [
           "enabled",
           "rows",
-          "written"
+          "written",
+          "organization"
         ]
       }
     },
@@ -155893,6 +156545,10 @@
                     "type": "string",
                     "const": "checks"
                   },
+                  "critique": {
+                    "type": "boolean",
+                    "const": true
+                  },
                   "declines": {
                     "type": "boolean",
                     "const": true
@@ -168808,6 +169464,29 @@
                                     "warning",
                                     "critical"
                                   ]
+                                },
+                                "wslMachine": {
+                                  "type": "object",
+                                  "properties": {
+                                    "residentBytes": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "totalBytes": {
+                                      "type": "integer",
+                                      "exclusiveMinimum": 0,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "availableBytes": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "residentBytes"
+                                  ]
                                 }
                               },
                               "required": [
@@ -169873,6 +170552,67 @@
                       "additionalProperties": {
                         "type": "boolean"
                       }
+                    },
+                    "hooks": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "additionalProperties": {
+                        "maxItems": 256,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "matcher": {
+                              "type": "string",
+                              "maxLength": 1024
+                            },
+                            "hooks": {
+                              "maxItems": 256,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "maxLength": 64
+                                  },
+                                  "command": {
+                                    "type": "string",
+                                    "maxLength": 8192
+                                  },
+                                  "timeout": {
+                                    "type": "number"
+                                  },
+                                  "args": {
+                                    "maxItems": 256,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 8192
+                                    }
+                                  },
+                                  "if": {
+                                    "type": "string",
+                                    "maxLength": 8192
+                                  }
+                                },
+                                "required": [
+                                  "type"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "hooks"
+                          ]
+                        }
+                      }
+                    },
+                    "allowManagedHooksOnly": {
+                      "type": "boolean"
                     }
                   }
                 },
@@ -170038,6 +170778,67 @@
                       "additionalProperties": {
                         "type": "boolean"
                       }
+                    },
+                    "hooks": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "additionalProperties": {
+                        "maxItems": 256,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "matcher": {
+                              "type": "string",
+                              "maxLength": 1024
+                            },
+                            "hooks": {
+                              "maxItems": 256,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "maxLength": 64
+                                  },
+                                  "command": {
+                                    "type": "string",
+                                    "maxLength": 8192
+                                  },
+                                  "timeout": {
+                                    "type": "number"
+                                  },
+                                  "args": {
+                                    "maxItems": 256,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "maxLength": 8192
+                                    }
+                                  },
+                                  "if": {
+                                    "type": "string",
+                                    "maxLength": 8192
+                                  }
+                                },
+                                "required": [
+                                  "type"
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "hooks"
+                          ]
+                        }
+                      }
+                    },
+                    "allowManagedHooksOnly": {
+                      "type": "boolean"
                     }
                   }
                 },
@@ -170262,6 +171063,69 @@
                 "additionalProperties": {
                   "type": "boolean"
                 }
+              },
+              "hooks": {
+                "default": {},
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                "additionalProperties": {
+                  "maxItems": 32768,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "matcher": {
+                        "type": "string",
+                        "maxLength": 1024
+                      },
+                      "hooks": {
+                        "maxItems": 32768,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "type": {
+                              "type": "string",
+                              "maxLength": 64
+                            },
+                            "command": {
+                              "type": "string",
+                              "maxLength": 8192
+                            },
+                            "timeout": {
+                              "type": "number"
+                            },
+                            "args": {
+                              "maxItems": 256,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "maxLength": 8192
+                              }
+                            },
+                            "if": {
+                              "type": "string",
+                              "maxLength": 8192
+                            }
+                          },
+                          "required": [
+                            "type"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "hooks"
+                    ]
+                  }
+                }
+              },
+              "allowManagedHooksOnly": {
+                "default": false,
+                "type": "boolean"
               }
             },
             "required": [
@@ -170279,7 +171143,9 @@
               "allowRemoteAccess",
               "autoReview",
               "updateChannel",
-              "runbooks"
+              "runbooks",
+              "hooks",
+              "allowManagedHooksOnly"
             ]
           }
         },
@@ -175413,6 +176279,14 @@
                             "type": "string",
                             "maxLength": 512
                           },
+                          "organization": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "refuse": {
+                            "type": "string",
+                            "maxLength": 512
+                          },
                           "event": {
                             "type": "string",
                             "enum": [
@@ -175859,6 +176733,14 @@
                         "maxLength": 128
                       },
                       "name": {
+                        "type": "string",
+                        "maxLength": 512
+                      },
+                      "organization": {
+                        "type": "boolean",
+                        "const": true
+                      },
+                      "refuse": {
                         "type": "string",
                         "maxLength": 512
                       },
@@ -190646,6 +191528,29 @@
                         "normal",
                         "warning",
                         "critical"
+                      ]
+                    },
+                    "wslMachine": {
+                      "type": "object",
+                      "properties": {
+                        "residentBytes": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "totalBytes": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "availableBytes": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "residentBytes"
                       ]
                     }
                   },

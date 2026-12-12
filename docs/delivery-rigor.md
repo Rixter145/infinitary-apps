@@ -253,6 +253,32 @@ A pass on the version already pushed brings a new merge card once its checks rea
 The new card reads Care Careful and the review's verdict, with no Review carefully button.
 Review and repair stopping decisions belong to agent guidance, and asking the first mate in words still works.
 
+### Critiquing a plan
+
+A ready plan card carries a Critique button left of its default choice, keyed ⌘2, in every catalog language (#426).
+A ready plan card is an open answer task's decision that is a plan, by its task's shape or the parts it declares, that asks nothing more and is no design-only preview, with exactly one default and no host effect (`isReadyPlanCard` in `src/core/orchestrator/planCritiques.ts`).
+The host adds the button as the card goes up (`withPlanCritique` in `planCritiques.ts`) as an action with `critique: true` and no effect, after the plan's own choices; no agent declares it, a body's script cannot press it, and the card lint does not count it among the author's two or three choices.
+The button shows while no critique runs on the version shown and none finished at it, and reads Critique again once a finished critique read an earlier version.
+A plan card's version is a digest of what its planner wrote on it (`planCardVersion`), recorded on the planner as `delivery.planCritique.shown` when the card goes up, so the host's own redraws are the same version and a planner's revision is a new one.
+
+The press closes, approves and files nothing: `CardActions.act` starts the critique and returns, the card stays up, the planner hears no choice (`taskResultResponse` is false for it), and Decide automatically and a phone's swipe never press it, while it never stops them deciding the card's own choices.
+The app critiques no plan on its own: a critique starts only from the press, or from `review_of` naming the planning task (below).
+The critique is a review child of the planner, `kind_source: host:plan-critique` (`TaskIntake.commissionCritique`), working in a fresh copy of the default branch, never the planner's.
+Its brief carries the captain's words, the plan card handed over whole as a file on whichever computer the critique runs, the card's thread, the words sent with the press, the planner's report and the planner's task, whose record names its evidence folder, and never the planner's session.
+`review_of` naming a planning task starts the same critique instead of refusing a task with no commits, and is refused when no ready plan card is up.
+Its model is the reviewer question's (`reviewerChoice.ts`), which reads how it started and the words sent with the press, then the usual review route, which prefers another provider than the planner's (R9); a premium model only when the captain names one.
+The critique and its findings never wait on allowance: with no model to take it, nothing starts and the card's line says so.
+
+The critique's one report carries a typed verdict, its task's result shape (`PLAN_CRITIQUE_VERDICT_SCHEMA` in `src/shared/planCritique.ts`): clear, findings or blocked, at most three findings, each serious or worth raising, each naming a part or a section of the card, its way (the planner can change the plan, or only the captain's choice settles it) and its evidence.
+The host records the counts on the planner, sends the findings to the planner once in a `plan-critique-findings` notice and closes the critique; no second critique reads the planner's answer.
+The planner changes the plan where it agrees, asks the captain a real tradeoff with both views, says why where it disagrees, and revises the same card with a folded Critique findings section.
+The code-review machinery leaves the critique out, as it does a repair assessment (`isHostAssessment`).
+
+The card carries one Critique line once the captain pressed it, in the app's words: running with the model, done with the model and the counts by seriousness, done on an earlier version, or not run and why.
+The host draws it with the plan's own strips and redraws it with the button through `refreshPlanCard` on the press, the start, the verdict and the critique's close.
+The host sends the findings to an idle planner as a steer that starts its turn, and to a running one into that turn.
+The critic's words and its answer shape are scored by the evaluation kept in `tests/plan-critique-eval/`, so a later wording is scored the same way.
+
 ## The evidence contract
 
 A Default or Careful report, and a legacy PR body, carry five headings, in this order:
@@ -537,6 +563,11 @@ Three rows take no autonomy at all, for the reason they take no care - there is 
 **A kept merge approval (FI3-304).**
 The captain's merge click on a merge card is an approval of that change, and a refusal that is not a verdict on the work does not spend it.
 `src/core/orchestrator/mergeAuthorization.ts` holds its closed facts; `KeptApproval` (`keptApproval.ts`) keeps its state on the task and `KeptMerge` (`keptMerge.ts`) runs it.
+The crew reads who approved the version: the captain or autonomy.
+Autonomy is not a captain click.
+When checks fail under autonomy, the crewmate diagnoses them and fixes failures in its change.
+If only the captain can pass what remains, the crewmate reports `needs_firstmate` with the failed checks and diagnoses and asks for the task to ask first.
+A failed batch still needs a repair.
 
 - **The baseline.**
   When a crewmate offers a merge, that offer itself expresses the crew's judgment that the work is ready; no separate ready/red declaration is required or recorded.
@@ -704,7 +735,9 @@ The captain's merge click on a merge card is an approval of that change, and a r
   The approval keeps its generation, the change keeps its place in line, and nothing is posted on the pull request.
   An approval waiting its turn behind another covers its version the same way (`standingApprovals`).
   The version is the one the card offers: the committed version `show_merge_card` verified pushed, or the saved story's on `emit_card`, never a record a check reading has not caught up with.
-  What the refusal says to do comes from one place (`coveredNextStep`): while the captain's newer words hold that approval, declare them with `check_change captainGuidance`; while its batch failed that version alone or left it out, which no checks override passes, fix the cause in a new version declared with `conflictRepair`, which joins the project's next batch (`docs/forge.md` "Batches of your own"); while the pull request's own checks failed there, push a fix and declare it with `conflictRepair`, record a rerun, or report a Merge anyway case so the first mate records the captain's override; otherwise end the turn, since the app runs the merge once nothing holds it.
+  What the refusal says to do comes from one place (`coveredNextStep`): while the captain's newer words hold that approval, declare them with `check_change captainGuidance`; while its batch failed that version alone or left it out, which no checks override passes, fix the cause in a new version declared with `conflictRepair`, which joins the project's next batch (`docs/forge.md` "Batches of your own"); while the pull request's own checks failed there, push a fix and declare it with `conflictRepair`, record a rerun, or, under a captain approval, report a Merge anyway case so the first mate records the captain's override.
+  Under autonomy, the crewmate fixes its own failures and reports `needs_firstmate` with the checks and diagnoses when only the captain can pass what remains, asking for the task to ask first.
+  With none of these holds, end the turn, since the app runs the merge once nothing holds it.
   A card after a choice other than Merge under the same id still goes up with a new id, its answer naming the earlier choice; a card after the approval ended, or for a pull request merged outside the app, goes up as before.
   The check watch sends no wake for a version the approval covers once every check passed there, and runs the approval in its place, since that wake's turn was what ran it (`CheckWatcher.withApproval`, `runKept`); any other check-watch wake at that version carries the approval's line and the refusal's next step.
   Once the approval's own pull request reads merged outside the app, neither the crewmate's `check_change` reading nor a check-watch wake carries the approval's line: nothing is left for it to merge or repair, and the reading's merged words say what follows (INF-4161).

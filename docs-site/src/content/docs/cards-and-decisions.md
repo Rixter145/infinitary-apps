@@ -214,6 +214,7 @@ A web address in a card opens in your default browser when you click it, tap it 
 That includes an address a crewmate wrote as plain words, such as a step that says to open a sign-in page, on your computer and on your iPhone or iPad.
 It takes addresses that start with https://, and http:// addresses on your own computer.
 A long address wraps inside the card.
+An address the app cannot open stays as words, in the card and in its thread, so it never looks like a link that does nothing.
 An address in a card's thread, in your replies and in the crew's, opens the same way.
 
 ## Merge cards
@@ -246,6 +247,15 @@ A file in the change comes from the version on offer, and the row says when a fi
 When the project's host still needs a person's review, the button reads **Merge once approved**: your click is kept, the task waits on the reviewers it names, and the change merges once they approve. If GitHub lets your sign-in merge without the review, the button keeps **Merge the pull request**, the Approval line says your sign-in may merge without it, and your click merges at once.
 When a project's merges need a review, its pull request opens as a draft, and the button reads **Send for review**: your click marks it ready for the reviewers the card names, or says who may approve where the host asks no one, and the change merges once approved.
 See [Your first task](/your-first-task/) for what each button does while the checks run or after they fail.
+
+## Critique a plan
+
+A plan card that is ready to approve has a **Critique** button left of its main button.
+Press it to have an independent reviewer read the plan before you approve it: it reads the card, your words and the planner's report, never the planner's conversation, and looks at whether the plan's direction and shape are right.
+Nothing is approved or closed, and the card stays up with a Critique line that says which model is reading it.
+When the critique is done, the line counts its findings by how serious they are, and the planner revises the same card: it changes the plan where it agrees, asks you where only your choice settles it, and folds the findings into the card.
+After the plan changes, the button reads **Critique again**.
+Decide automatically and swiping never press it.
 
 ## Things only you can do
 
