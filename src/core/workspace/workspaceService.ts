@@ -5,13 +5,13 @@ import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import { contributionOriginMatches } from "@shared/contributions";
-import { HERE } from "@shared/deviceNames";
 import type { FolderRefreshCause, FolderRefreshRefusal } from "@shared/folderRefresh";
 import type { KnownForgeHost } from "@shared/forge";
 import { forgeOf } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
 import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
 import { cutText } from "@shared/textCut";
+import { SINCE_READ_COMMITS, SINCE_READ_PATHS, type SinceRead } from "@shared/work";
 import type { NamingRule } from "../../shared/runbooks";
 import { retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
@@ -41,6 +41,7 @@ import {
   releaseTaskRemote,
   taskRemoteName,
 } from "./git";
+import { countChangeLines, type LineTotals } from "./lineCount";
 import { landBesideFolder } from "./localLand";
 import { composedName, requireNamedRange } from "./naming";
 import {
@@ -91,8 +92,11 @@ export type TaskWorkspace = {
 /** What a change adds and deletes in text lines, against the commit it was read from. */
 export type ChangeLineCount = {
   base: string;
+  /** Lines in files the project does not mark generated. */
   added: number;
   deleted: number;
+  /** Lines in files `.gitattributes` marks `linguist-generated`; absent when none changed. */
+  generated?: LineTotals;
   /** What the change does under `.infinitary/`, for the merge card's line (docs/project-files.md). */
   projectFiles?: ProjectFileChange[];
   /** What it does to each setting `settings.json` sets, when it changes that file. */
@@ -487,6 +491,54 @@ export class WorkspaceService {
     });
   }
 
+  /**
+   * The commits and paths from `from` to `to` (`SinceRead`), for a handoff
+   * to a reviewer conversation that last read `from`; null when either
+   * commit is not here. Rename detection stays off so both sides of a
+   * rename are named, as the checklist names them.
+   */
+  async sinceRead(repoDir: string, from: string, to: string): Promise<SinceRead | null> {
+    const fromSha = await resolveCommit(repoDir, from);
+    const toSha = await resolveCommit(repoDir, to);
+    if (!fromSha || !toSha) return null;
+    if (!(await isAncestor(repoDir, fromSha, toSha)))
+      return {
+        from: fromSha,
+        ancestor: false,
+        commits: [],
+        commitCount: 0,
+        paths: [],
+        pathCount: 0,
+      };
+    const log = await git(repoDir, [
+      "log",
+      "--no-color",
+      "--format=%H%x00%s",
+      `${fromSha}..${toSha}`,
+    ]);
+    const commits = log
+      .split("\n")
+      .filter(Boolean)
+      .map((line) => {
+        const [sha = "", subject = ""] = line.split("\0");
+        return { sha, subject: subject.slice(0, 300) };
+      });
+    const diff = await git(
+      repoDir,
+      ["diff", "--ignore-submodules=none", "--no-renames", "--name-only", "-z", fromSha, toSha],
+      { trim: false },
+    );
+    const paths = diff.split("\0").filter(Boolean);
+    return {
+      from: fromSha,
+      ancestor: true,
+      commits: commits.slice(0, SINCE_READ_COMMITS),
+      commitCount: commits.length,
+      paths: paths.slice(0, SINCE_READ_PATHS),
+      pathCount: paths.length,
+    };
+  }
+
   /** The commit's git tree id (`readFilesTree`); null when the commit is not here. */
   async filesTree(repoDir: string, headSha: string): Promise<string | null> {
     return readFilesTree(repoDir, headSha);
@@ -495,7 +547,6 @@ export class WorkspaceService {
   /**
    * The offered change's net text edits. A batch it was rebuilt on is not
    * part of the change, so prefer that verified ancestor to the fork point.
-   * Histogram keeps repetitive regenerated text aligned.
    */
   async changeLines(
     repoDir: string,
@@ -518,26 +569,8 @@ export class WorkspaceService {
       const batch = await nearestAncestor(repoDir, headSha, batchBases);
       const base =
         batch && !(await isAncestor(repoDir, batch, startingPoint)) ? batch : startingPoint;
-      const out = await git(repoDir, [
-        "diff",
-        "--numstat",
-        "--diff-algorithm=histogram",
-        "-M",
-        "--ignore-submodules=none",
-        "--no-ext-diff",
-        "--no-textconv",
-        base,
-        headSha,
-      ]);
-      let added = 0;
-      let deleted = 0;
-      for (const line of out.split("\n")) {
-        // `-` in both columns is a binary file: no text lines.
-        const [plus, minus] = line.split("\t");
-        if (plus && /^\d+$/.test(plus)) added += Number(plus);
-        if (minus && /^\d+$/.test(minus)) deleted += Number(minus);
-      }
-      return { base, added, deleted, ...(await projectFolderChanges(repoDir, base, headSha)) };
+      const lines = await countChangeLines(repoDir, base, headSha);
+      return { base, ...lines, ...(await projectFolderChanges(repoDir, base, headSha)) };
     } catch {
       return null;
     }

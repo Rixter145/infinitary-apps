@@ -691,12 +691,14 @@ export class SettleFacts {
     // strip words it in its own language and a reader that does not shows
     // the English. A section the host draws from its record, such as a
     // runbook's Live validation, counts the record as its card draws it.
+    // Every open card's strip is drawn again on each refresh, so the lookup
+    // reads the kept runbook walk (`Runbooks.cardSection`).
     const story = this.options.tasks.delivery
       .changePresentation(taskId, scoped?.branch, scoped?.prNumber)
       ?.revisions.at(-1);
     if (story && (offered === undefined || story.head === offered)) {
       const records = recordSections(story, (id) =>
-        this.options.runbooks?.cardSection(id, record.repoId ?? undefined),
+        this.options.runbooks?.cardSection(id, record.repoId ?? undefined, { kept: true }),
       );
       for (const section of [...records, ...(story.cardSections ?? [])]) {
         if (!section.foot) continue;
@@ -751,12 +753,20 @@ export class SettleFacts {
     // git by the host, beside the change it measures: the signed counts in
     // the open, the words on rest. Shown only while it was read at the
     // version on offer; an unread change shows nothing, never a zero.
+    // Files the project marks generated are counted apart and named after
+    // the written lines, so a regenerated table neither swells the count nor
+    // hides.
     const lines = factsDelivery?.changeLines;
     if (lines && (offered === undefined || lines.head === offered)) {
+      const made = lines.generated;
       ref(
         "lines",
-        changeLinesShortWords(lines.added, lines.deleted),
-        changeLinesWords(lines.added, lines.deleted),
+        made
+          ? `${changeLinesShortWords(lines.added, lines.deleted)} · ${saidMark(said("settleLinesGenerated", { lines: changeLinesShortWords(made.added, made.deleted) }))}`
+          : changeLinesShortWords(lines.added, lines.deleted),
+        made
+          ? `${changeLinesWords(lines.added, lines.deleted)} · ${englishOf(said("settleLinesGeneratedRest", { lines: changeLinesWords(made.added, made.deleted) }))}`
+          : changeLinesWords(lines.added, lines.deleted),
       );
     }
     // What merging changes in the repository's own rules (docs/project-files.md,
@@ -940,6 +950,8 @@ export class SettleFacts {
         kept.base === reading.base &&
         kept.added === reading.added &&
         kept.deleted === reading.deleted &&
+        kept.generated?.added === reading.generated?.added &&
+        kept.generated?.deleted === reading.generated?.deleted &&
         JSON.stringify(kept.projectFiles ?? []) === JSON.stringify(reading.projectFiles ?? []) &&
         JSON.stringify(kept.projectSettings ?? []) === JSON.stringify(reading.projectSettings ?? [])
       )

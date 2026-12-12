@@ -415,14 +415,17 @@ Disconnect or an applied replacement meanwhile ends it.
 A crewmate or the first mate that cannot reach its custom connection raises the usual sign-in card, which names the connection and says to press Edit and then Save in Settings → Intelligence to check it again (`CrewServing.signInCardBody`, `FirstmateSeat.signInCardBody`).
 Like every sign-in card, it never quotes the failure: Pi's own text names its terminal sign-in and paths into the app's files, so the raw text stays on the task's timeline or the first mate turn's records.
 Every consumer (turns, compaction and decision/background sessions) uses this same guarded stream; custom sessions disable automatic provider retries.
-Infinitary does not estimate a first mate request's tokens or refuse it for the documented window before it is sent.
-A crewmate's prompt is the exception: it is measured with Pi's character estimate before it is sent, shortened first, and never sent past the window (`docs/inbox.md`, "The honest retry").
+Infinitary does not estimate each request's tokens or refuse it for the documented window before it is sent.
+A first mate's or crewmate's prompt is the exception: it is measured with Pi's character estimate before it is sent, shortened first, and never sent past the window less the smaller of Pi's 16,384 and the session's compaction reserve (`docs/inbox.md`, "The honest retry").
 Pi sizes each request and compacts a rolling session from the server's reported count when it sends one.
 When it sends none, the token counts stay zero rather than an invalid number, and Pi compacts from its own character estimate.
 A server overflow is recognized from the error reply and raised as the context refusal Pi already compacts and retries once.
 Custom rolling sessions budget compaction at each prompt boundary in that same count, against the current model's window, bounded output, instructions and tool schemas.
 Kept turns are a quarter of the remaining history room, and never more than Pi's default of 20,000.
 The reserve is sized so the summary is that quarter, and never more than Pi's default of 16,384.
+The rolling session tries each summary with an output budget of four fifths of that reserve, rounded down to at least one token, when that budget is smaller than the output limit the summary request asks, which `guardSummaries` raises to the connection's own limit.
+If the capped attempt fails or stops at its output limit, the session discards that result and tries once at the model's normal output limit, unless the request was cancelled, ran out of time or was refused as too large: a larger limit fits no prompt the window refused and wakes no silent server, so those two end the summary (`docs/firstmate-runaway-hardening.md`, "Conversation length").
+An earlier compaction trigger for price or conversation length does not increase the first attempt's output budget; ordinary requests keep their own limits.
 A model whose window is larger still summarizes at the summary point chosen in Settings, by default the app's 300,000-token limit or below the first price step of the catalog entry whose prices it takes; price steps written in the file are not read (`docs/firstmate-runaway-hardening.md`, "Conversation length").
 The refusal is worded as a context overflow Pi recognizes, so a rolling session compacts and retries the refused turn once instead of failing it, and the refused attempt never reaches the captain as a failed turn.
 Only a request the server still refuses after that compaction, or a trimmed reply whose retry fails the same way, is shown.

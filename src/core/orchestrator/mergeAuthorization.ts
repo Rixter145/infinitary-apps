@@ -8,6 +8,7 @@ import {
   type MergeRepairImpact,
   repairImpact,
 } from "@shared/checkRepair";
+import { failsAllowed, isRedCheckState, waitsToStart } from "@shared/checkSnapshot";
 import { hasChangeRequests } from "@shared/forge";
 import { changeHostOf, changeRequestHost, changeRequestHostAt } from "@shared/forgeKinds";
 import { englishOf, type Said, said, saidLine, saidPart } from "@shared/i18n/said";
@@ -28,6 +29,12 @@ import type {
 } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import type { TaskService } from "../tasks/taskService";
+import {
+  carefulRepairFrom,
+  carefulRepairHistory,
+  currentCarefulApproval,
+  endedCarefulHistory,
+} from "./carefulRepair";
 import type { PrOutcome } from "./changeMerge";
 import { BATCH_SENT_BACK_WORDS } from "./deliveryWakes";
 import { publicationRepo } from "./publicationRepo";
@@ -283,6 +290,57 @@ export function candidateHead(authorization: MergeAuthorization): string {
   return TaskGraph.newestApproved(authorization);
 }
 
+/** Whether `head` is the approved head or a repair the approval accepted. */
+function coversVersion(authorization: MergeAuthorization, head: string): boolean {
+  return (
+    authorization.approvedHead === head ||
+    authorization.lineage.some((step) => step.toHead === head)
+  );
+}
+
+/**
+ * Whether the approval's newest send-back still waits on its crewmate
+ * (`MergeAuthorization.sentBack`): no repair was accepted after it and the
+ * crewmate has not declared a newer covered version answers it. A repair
+ * accepted in the same millisecond counts as before it, so the crewmate is
+ * woken rather than left resting.
+ */
+export function sendBackOwed(authorization: MergeAuthorization): boolean {
+  const sent = authorization.sentBack;
+  if (!sent || sent.answered !== undefined) return false;
+  return !authorization.lineage.some((step) => step.at > sent.at);
+}
+
+/** The approval with the send-back of `head` at `at` recorded, when it covers `head`. */
+export function withSentBack(
+  authorization: MergeAuthorization,
+  head: string,
+  at: number,
+): MergeAuthorization {
+  if (authorization.status !== "standing" || !coversVersion(authorization, head))
+    return authorization;
+  return { ...authorization, sentBack: { head, at } };
+}
+
+/**
+ * Records a send-back of `head` from the project's batch on every standing
+ * approval of the task that covers it, the one in front and those waiting
+ * their turn: until its crewmate answers it, the kept merge does not rest
+ * (INF-12070), so a passed run, the idle watch and the heartbeat reach it.
+ */
+export function recordSentBack(tasks: TaskService, taskId: string, head: string, at: number): void {
+  const top = tasks.get(taskId)?.delivery?.mergeAuthorization;
+  if (!top) return;
+  const queued = top.queued?.map((other) => withSentBack(other, head, at));
+  const front = withSentBack(top, head, at);
+  const changed =
+    front !== top || (queued ?? []).some((other, index) => other !== top.queued?.[index]);
+  if (!changed) return;
+  tasks.delivery.recordPermissionRecords(taskId, {
+    mergeAuthorization: { ...front, ...(queued ? { queued } : {}) },
+  });
+}
+
 /**
  * Every standing approval on the task (INF-2746): the one in front and the
  * others waiting their turn, each carrying the guidance marks the front
@@ -322,11 +380,46 @@ export function waitingInLine(
 }
 
 /**
+ * The waits a kept merge rests on (INF-10951): each moves without its
+ * crewmate - the batch line, the host's merge queue, the review the host
+ * requires, checks still running, or the host still working out the merge.
+ * Every other wait needs the crewmate or a person.
+ */
+const RESTING_WAITS: ReadonlySet<MergeWait> = new Set([
+  "queue",
+  "host-queue",
+  "review",
+  "checks",
+  "computing",
+]);
+
+/** Whether a kept merge's wait is one it rests on (`RESTING_WAITS`). */
+export function restsOn(wait: MergeWait): boolean {
+  return RESTING_WAITS.has(wait);
+}
+
+/**
+ * The checks read on `head` are still running with none failed and none
+ * waiting for a person to start it: a red check needs a repair, and a manual
+ * one a person, so neither rests. An unread version does not rest either.
+ */
+function checksRunningClean(delivery: TaskDelivery | null | undefined, head: string): boolean {
+  const reading = delivery?.checks;
+  if (!reading || reading.headSha !== head || reading.problem) return false;
+  return reading.items.every(
+    (item) => !waitsToStart(item) && (!isRedCheckState(item.state) || failsAllowed(item)),
+  );
+}
+
+/**
  * Whether the task's kept merge rests where the host or the batch merges it
- * on its own, so its idle crewmate is not stalled: in a line
- * (`waitingInLine`), or with every standing approval waiting at its current
- * version on the review its host requires (INF-8759), which the host reads
- * again on its own and the first mate hears of. `current` is what the
+ * on its own, so its idle crewmate is not stalled and its conversation can
+ * end (INF-10951; docs/forge.md, "A requested merge"): every standing
+ * approval waits at its current version on one of `RESTING_WAITS` - in a
+ * line (`waitingInLine`), on the review its host requires (INF-8759), on
+ * checks still running with none failed, or on the host still working out
+ * whether it can merge - and none owes its crewmate an answer to a
+ * send-back from its batch (`sendBackOwed`, INF-12070). `current` is what the
  * record names as the task's current version (`currentVersions`): once any
  * of it is a version no standing approval covers, the builder has moved past
  * the approved one, and the wait on that newer version is its own
@@ -343,10 +436,20 @@ export function keptMergeRests(
     all.flatMap((kept) => [kept.approvedHead, ...kept.lineage.map((step) => step.toHead)]),
   );
   if (current.some((head) => !approved.has(head))) return false;
-  if (waitingInLine(delivery)) return true;
   return (
     all.length > 0 &&
-    all.every((kept) => kept.waiting?.on === "review" && kept.waiting.head === candidateHead(kept))
+    all.every((kept) => {
+      // A send-back its crewmate has not answered owes work the line never does for it.
+      if (sendBackOwed(kept)) return false;
+      const head = candidateHead(kept);
+      const on = kept.waiting?.on;
+      return (
+        on !== undefined &&
+        RESTING_WAITS.has(on) &&
+        kept.waiting?.head === head &&
+        (on !== "checks" || checksRunningClean(delivery, head))
+      );
+    })
   );
 }
 
@@ -595,7 +698,7 @@ export function strandedGuidance(authorization: MergeAuthorization): number | un
 /** Who sent a steer and how, in the typed terms the supervisor records. */
 export type GuidanceSource = {
   actor: "firstmate" | "captain" | "supervisor";
-  /** The Firstmate steered in a turn that carries the captain's own words. */
+  /** The Firstmate's steer named the captain's own words as its source. */
   captainWords?: boolean;
 };
 
@@ -603,7 +706,7 @@ export type GuidanceSource = {
  * Whether a steer is the captain's guidance (FI3-662), from typed facts
  * alone - never his words: his reply under a crewmate's card, his choice on
  * one, a line he types in the task's Crewmate tab,
- * and the Firstmate's steer in a turn that carries his words. His close of a
+ * and the Firstmate's steer that names his words as its source. His close of a
  * card is not a choice, and Continue is the host's own nudge, so neither
  * carries guidance.
  */
@@ -680,7 +783,8 @@ export function declareMergeGuidance(
   if (input.impact === "changed-work") {
     const reason =
       "its crewmate declared that the captain's newer guidance changes the approved work";
-    tasks.delivery.recordPermissionRecords(taskId, {
+    tasks.delivery.recordApprovedChangeReading(taskId, {
+      ...endedCarefulHistory(task, authorization.card.offerId),
       mergeAuthorization: {
         ...authorization,
         status: "invalidated",
@@ -856,6 +960,7 @@ export function declareMergeRepair(
   facts: LineageFacts,
   now: number,
   batch?: BatchRecord,
+  repairAtTarget = false,
 ): { text: string; read: boolean } {
   const task = tasks.get(taskId);
   if (!task) return { read: false, text: "Repair declaration refused: task not found." };
@@ -883,6 +988,25 @@ export function declareMergeRepair(
     };
   }
   if (input.toHead === input.fromHead) {
+    // A batch sent back an older version after the approval already covered this newer one:
+    // nothing new to push, so declaring this version, once proved, answers the send-back.
+    const tip = candidateHead(authorization);
+    const sent = authorization.sentBack;
+    if (
+      sendBackOwed(authorization) &&
+      sent &&
+      sent.head !== tip &&
+      input.toHead.trim() === tip &&
+      impact === "none"
+    ) {
+      tasks.delivery.recordPermissionRecords(taskId, {
+        mergeAuthorization: { ...authorization, sentBack: { ...sent, answered: now } },
+      });
+      return {
+        read: true,
+        text: `Recorded: ${tip} answers the send-back of ${sent.head}. The approval still covers ${tip}, which waits in line for the next batch; end your turn.`,
+      };
+    }
     return {
       read: false,
       text: "Repair declaration refused: toHead must be the new head you pushed, not the one you started from.",
@@ -902,6 +1026,32 @@ export function declareMergeRepair(
     at: now,
     ...(repairedReading ? { changeReading: repairedReading } : {}),
   };
+  const approval = currentCarefulApproval(task);
+  const tip = candidateHead(authorization);
+  const told = batch?.rebuilds?.find((entry) => entry.taskId === taskId && entry.head === tip);
+  const retired =
+    told &&
+    [told, ...(told.earlier ?? [])].some(
+      (base) => base.on === step.newBase && base.restoredApproval === authorization.id,
+    );
+  const qualifies =
+    approval &&
+    repairAtTarget &&
+    !retired &&
+    outstandingGuidance(authorization) === undefined &&
+    approval.target.branch === authorization.target.branch &&
+    approval.target.prNumber === authorization.target.prNumber &&
+    carefulRepairFrom(approval) === step.fromHead &&
+    tip === step.fromHead &&
+    facts.known &&
+    facts.toHeadHere &&
+    facts.baseInTo &&
+    unaccountedPaths(facts, step.changedPaths).length === 0;
+  const history = qualifies
+    ? carefulRepairHistory(task, approval, step)
+    : approval && step.impact === "changed-work"
+      ? endedCarefulHistory(task, approval.offerId)
+      : {};
   const patch = (
     next: Partial<MergeAuthorization>,
     note: string | { text: string; said: Said },
@@ -920,6 +1070,7 @@ export function declareMergeRepair(
         ...next,
       },
       ...(approvedReading || repairedReading ? { versionReadings } : {}),
+      ...history,
     });
     const line = typeof note === "string" ? { text: note } : note;
     tasks.note(taskId, line.text, {
@@ -952,7 +1103,6 @@ export function declareMergeRepair(
       text: `Recorded: ${whoseApproval(authorization)} kept merge approval no longer covers this change. Drive the checks green and put up a new merge card; ${holds ? "the captain decides again" : "this task merges on its own, so the app approves that card once its checks pass, unless that card asks the captain first"}.`,
     };
   }
-  const tip = candidateHead(authorization);
   const undecided = authorization.undecided;
   // An unknown is the crewmate's last word on that repair: an independent
   // assessment decides it, never the crewmate's own later none.
@@ -976,12 +1126,6 @@ export function declareMergeRepair(
       text: `Repair declaration refused: a repair starts from ${tip}, the newest head the captain's approval covers. Declare the repair from that head, or changed-work if the work changed.`,
     };
   }
-  const told = batch?.rebuilds?.find((entry) => entry.taskId === taskId && entry.head === tip);
-  const retired =
-    told &&
-    [told, ...(told.earlier ?? [])].some(
-      (base) => base.on === step.newBase && base.restoredApproval === authorization.id,
-    );
   // An already-undecided repair prevents reconciliation; a later unknown must not start an assessment here either.
   if (retired)
     return {
@@ -1122,6 +1266,14 @@ export function decideMergeRepair(
     return { decided: "stale" };
   }
   const assessment = { ...undecided.assessment, verdict, decidedAt: now };
+  const builder = tasks.get(builderId);
+  const approval = currentCarefulApproval(builder);
+  const history =
+    builder && approval?.repair?.impact === "unknown" && approval.repair.toHead === undecided.toHead
+      ? verdict === "none" || verdict === "changed-work"
+        ? carefulRepairHistory(builder, approval, { ...undecided, impact: verdict })
+        : endedCarefulHistory(builder, approval.offerId)
+      : {};
   if (verdict === "none") {
     const step: MergeRepairStep = {
       ...undecided,
@@ -1142,7 +1294,8 @@ export function decideMergeRepair(
       ],
       assessment,
     };
-    tasks.delivery.recordPermissionRecords(builderId, {
+    tasks.delivery.recordApprovedChangeReading(builderId, {
+      ...history,
       mergeAuthorization: {
         ...authorization,
         lineage: [...authorization.lineage, step],
@@ -1162,7 +1315,8 @@ export function decideMergeRepair(
   const reason = assessmentEndReason(verdict);
   const assessed = { ...undecided, assessment };
   const holds = changedWorkHolds(tasks, builderId);
-  tasks.delivery.recordPermissionRecords(builderId, {
+  tasks.delivery.recordApprovedChangeReading(builderId, {
+    ...history,
     mergeAuthorization: {
       ...authorization,
       status: "invalidated",
@@ -1304,7 +1458,8 @@ export function keptNote(
     case "repair":
       return `${kept} The pull request is past the version the approval covers (${head}), or the task's branch holds commits past it that were never pushed. Steer the crewmate to push any such commits and declare what changed. ${declare}`;
     case "evidence":
-      return `${kept} The crewmate declared its repair from ${head} unknown, so an independent read decides it once its turn ends: on Careful work whose repaired version no passed review covers, that version's review answers it with its first line - start the review if none is open - and the host has a separate crewmate assess it only if the review leaves it unanswered within an hour; otherwise the host has that crewmate assess it at once. none keeps the approval and the host merges; any other answer ends it, and the host tells the crewmate to put up a new merge card.`;
+      // i18n-exempt: tool guidance served only to the first mate
+      return `${kept} The crewmate declared its repair from ${head} unknown. The host starts an independent impact assessment once its turn ends. Only when the task's current report says Careful review is owed does that review answer first; start it if none is open. The host starts the assessment if the review leaves it unanswered within an hour. Do not commission a review for a repair the host routes without routine review. none keeps the approval and the host merges after the gates pass; any other answer ends it and requires a new merge card.`;
     case "checks":
       return checks === "red"
         ? `${kept} For ${head}, the checks failed and the merge waits for a fix. The crewmate reads failed logs and fixes the cause; a changed version is declared as a repair.${batchNote ? ` ${batchNote}` : ""} ${declare}`
@@ -1355,6 +1510,23 @@ export function keptNote(
   }
 }
 
+/**
+ * The kept-merge stops the host sends the task itself as a typed repair row
+ * (INF-10951 part 2; docs/forge.md, "A repair of an approved change"): only
+ * a new version clears them, and nobody but the crewmate makes one.
+ */
+export type RepairStop = "conflict" | "repair" | "host-removed";
+
+export function isRepairStop(wait: MergeWait): wait is RepairStop {
+  return wait === "conflict" || wait === "repair" || wait === "host-removed";
+}
+
+/** What the first mate is told of a repair stop the host already sent the crewmate. */
+export function keptStopSentNote(head: string): string {
+  // i18n-exempt: served to the first mate, never shown to a person
+  return `${KEPT_APPROVAL_WORDS} The host sent this stop at ${head} to the task's own crewmate as a repair: when the builder's conversation has ended while the approval waited, the repair opens in a fresh conversation on the same task. Nothing is needed from you: steer nothing about it unless the crewmate asks.`;
+}
+
 /** Waits the tick reads again on its own, and how soon. */
 const TIMED_WAITS: Partial<Record<MergeWait, number>> = {
   // An independent assessment that stopped without answering, or ran past
@@ -1372,6 +1544,9 @@ const TIMED_WAITS: Partial<Record<MergeWait, number>> = {
   queue: 10 * 60_000,
   // The host's own merge queue tells the app nothing: its place there is read again.
   "host-queue": 60_000,
+  // The check watch stops at its bound, and a resting builder has no turn to
+  // read the checks again (INF-10951), so the kept merge reads them itself.
+  checks: 10 * 60_000,
 };
 
 const MAX_RETRY_MS = 30 * 60_000;

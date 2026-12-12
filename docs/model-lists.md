@@ -92,7 +92,7 @@ Neither endpoint can be verified from here without the credentials Infinitary ne
 **The accepted cost:** in-app dead-default detection comes only from the Claude read; the CI check still covers Pi defaults.
 `CODEX_MODELS_CLIENT_VERSION` is pinned beside the Pi SDK version - review the two together.
 Codex answers the list as a client of the version asked would see it, leaving out every model whose `minimal_client_version` is newer.
-So the paired list request is Codex client version 0.169.0, at or above every served model's floor: GPT-6.2 Sol and Astra need 0.166.0, and an older version hides them even once Pi can run them.
+So the paired list request is Codex client version 0.177.0, at or above every served model's floor: GPT-6.3 Astra needs 0.177.0 and GPT-6.2 Sol and Astra need 0.166.0, and an older version hides them even once Pi can run them.
 The account-list safety rail still applies if a particular account does not serve a starter.
 Pi bundles GPT-6.1 Terra in its Codex catalog, so Terra starts in medium in place of GPT-6.1 Sol, which keeps high (captain, 2026-11-02: "it should replace 6.1 sol in the default medium bucket").
 Pi's Codex catalog leaves out GPT-5.5 and GPT-5.3 Codex Spark, which Pi reports always fail for ChatGPT accounts.
@@ -198,6 +198,8 @@ OpenAI's Codex rate card prices cached input at a twentieth of fresh input and c
   - Its note says where the model is used now, since the starter map may already have placed it (`newModelNote`).
 - **A departure:** one feed line when a model that was listed, or is kept, is gone from an account's **successful** read compared with its **previous successful** read (`ModelSlots.departures`).
   The baseline per account is the `served-baselines` settings row.
+  - Every computer's accounts count alike (`reconcileModelNews`): the home's own from its reads, and each computer that runs work's from the lists its sign-ins report marks read (`read`, `listRead`), keyed by `<accountId>@<deviceId>`, checked again when its report arrives.
+    A computer older than `reported-list-reads` marks no list read, so none of its accounts says a model left.
   - The first read only records a baseline.
   - An empty answer is never a read.
   - A kept model keeps its slots, so it resumes if it returns.

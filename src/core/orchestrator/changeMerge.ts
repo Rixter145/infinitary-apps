@@ -19,6 +19,7 @@ import { type KeptPullReview, type PullReview, reviewHolds, reviewWho } from "@s
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import { branchWorkGoesInto, resolvedWorkBranch } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
+import { loopNotePlain } from "../batches/line";
 import {
   BATCH_WAITING_WORDS,
   type Forge,
@@ -29,6 +30,7 @@ import {
   type ForgePull,
   type ForgeReadiness,
   type ForgeRuleset,
+  ForgeWriteError,
   forkStoryForge,
   isRedCheckState,
   isSignInForgeFailure,
@@ -101,7 +103,7 @@ export type MergeAttempt = PrOutcome & {
   transient?: boolean;
   dispatched?: boolean;
   baseMoved?: boolean;
-  /** A merge request whose answer never came on a host whose merge names no version: never sent again. */
+  /** An uncertain sent write cannot be retried from a failed confirmation reading. */
   noResend?: boolean;
 };
 
@@ -541,22 +543,25 @@ export class ChangeMerge {
       }
       const message = caught instanceof Error ? caught.message : String(caught);
       const repoId = this.options.tasks.get(taskId)?.repoId;
-      const stop = guard
+      // A failed confirmation read cannot undo a write that already left.
+      const sent = dispatched && !(caught instanceof ForgeError && caught.beforeSend);
+      const unbound = sent && caught instanceof ForgeWriteError && caught.outcome === "uncertain";
+      if (unbound) guard?.markUnbound?.();
+      const refusal = guard
         ? await this.refusalStop(forge, guard, caught, message, taskId)
         : undefined;
+      const stop = unbound ? "outcome" : refusal;
       // The main branch moved while the host merged: tried again unless the
       // pull request's own state already says why it cannot merge.
       const baseMoved =
         caught instanceof ForgeBaseMoved && (stop === undefined || stop === "computing");
-      // A request the host says never left sent nothing, whatever was marked.
-      const sent = dispatched && !(caught instanceof ForgeError && caught.beforeSend);
       return {
         ok: false,
         text: `Cannot merge: ${message}`,
         problem: message,
         ...(isTransientForgeFailure(caught) ? { transient: true } : {}),
         ...(sent ? { dispatched: true } : {}),
-        ...(sent && forge.mergeNamesNoVersion && isTransientForgeFailure(caught)
+        ...(unbound || (sent && forge.mergeNamesNoVersion && isTransientForgeFailure(caught))
           ? { noResend: true }
           : {}),
         ...(caught instanceof ForgeMergeUnconfirmed && caught.mergeTask
@@ -813,6 +818,16 @@ export class ChangeMerge {
           ? undefined
           : batchPlaceAttempt(forge, place, { head: change.headSha });
       if (elsewhere) return elsewhere;
+      if (place?.state === "waiting" && place.loop) {
+        const note = loopNotePlain(place.loop);
+        return {
+          ok: false,
+          // i18n-exempt: served to the crewmate in the merge answer, stays English
+          text: `Approved and in line: ${note}. The change stays in line until that loop breaks, then merges with this project's next batch, as one commit of its own.`,
+          plain: note,
+          stop: "queue",
+        };
+      }
       return {
         ok: false,
         text: `Approved and in line: ${BATCH_WAITING_WORDS.toLowerCase()}. The change merges with this project's next batch, as one commit of its own.`,
@@ -928,6 +943,17 @@ export class ChangeMerge {
     // As for a change of the person's own: the reading now carries its place in the batch, so
     // the check watch follows it and wakes the review's crewmate if the batch fails it.
     await this.checks.run(taskId).catch(() => {});
+    const place = batches.standing(repo.id, taskId, change.headSha);
+    if (place?.state === "waiting" && place.loop) {
+      const note = loopNotePlain(place.loop);
+      return {
+        ok: false,
+        // i18n-exempt: served to the crewmate in the merge answer, stays English
+        text: `Approved and in line: ${note}. ${numberLabel(forge, review.number)} stays in line until that loop breaks, then merges with this project's next batch, which carries its author's own commits unchanged under a merge commit.`,
+        plain: note,
+        stop: "queue",
+      };
+    }
     return {
       ok: false,
       // i18n-exempt: served to the crewmate in the merge answer, stays English

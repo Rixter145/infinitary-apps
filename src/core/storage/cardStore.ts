@@ -36,7 +36,7 @@ import {
   savedAnswerer,
 } from "@shared/cards";
 import { cardWrittenText } from "@shared/cardWrittenText";
-import { type CardEnded, cardEndedSchema } from "@shared/endedCard";
+import { type CardEnded, cardEndedSchema, SETTLED_BY_REPLY_ACTION_ID } from "@shared/endedCard";
 import { isFeedbackRequest } from "@shared/feedback";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
@@ -51,6 +51,7 @@ import type { MessageFile } from "../overflow";
 import { attachmentOf, filesOf, liveReadsOf, riskOf } from "./cardRowReaders";
 import { MESSAGE_COLUMNS, type MessageRow, messageOf, withWords } from "./cardThreadRows";
 import type { AppDatabase } from "./db";
+import { QuietUpdates } from "./quietUpdates";
 import { prepared } from "./statements";
 
 /**
@@ -112,6 +113,13 @@ type Row = {
 };
 
 /** One superseded version of a card revised in place (WI-12). */
+/** What `CardStore.newestHeadForTask` reads of a card: its id, state and how many actions it offers. */
+export type CardHead = Pick<Card, "id" | "status" | "awaiting"> & {
+  answering: boolean;
+  continues: boolean;
+  actions: number;
+};
+
 export type CardRevision = {
   cardId: string;
   revision: number;
@@ -322,7 +330,15 @@ export type CaptainCardInput = {
 
 export class CardStore {
   private readonly captainListeners = new Set<(observation: string) => void>();
-  constructor(private readonly db: AppDatabase) {}
+  /** Which released updates are quiet, and which updates a sighting reads through. */
+  readonly quiet: QuietUpdates;
+  constructor(private readonly db: AppDatabase) {
+    this.quiet = new QuietUpdates(
+      db,
+      (cardId, offerId) => this.offer(cardId, offerId)?.payload,
+      this.updateSeen.bind(this),
+    );
+  }
 
   /** Factual new-input notification inside the enclosing write, not a history scan. */
   onCaptainInteraction(listener: (observation: string) => void): () => void {
@@ -769,17 +785,45 @@ export class CardStore {
    */
   newestForTask(taskId: string, author?: Card["author"]): Card | undefined {
     const row = author
-      ? (this.db
-          .prepare(
-            "SELECT * FROM cards WHERE task_id = ? AND author = ? ORDER BY created_at DESC, id DESC LIMIT 1",
-          )
-          .get(taskId, author) as Row | undefined)
-      : (this.db
-          .prepare(
-            "SELECT * FROM cards WHERE task_id = ? ORDER BY created_at DESC, id DESC LIMIT 1",
-          )
-          .get(taskId) as Row | undefined);
+      ? (prepared(
+          this.db,
+          "SELECT * FROM cards WHERE task_id = ? AND author = ? ORDER BY created_at DESC, id DESC LIMIT 1",
+        ).get(taskId, author) as Row | undefined)
+      : (prepared(
+          this.db,
+          "SELECT * FROM cards WHERE task_id = ? ORDER BY created_at DESC, id DESC LIMIT 1",
+        ).get(taskId) as Row | undefined);
     return row ? fromRow(row) : undefined;
+  }
+
+  /**
+   * The few columns of a task's newest card from `author` that say whether
+   * it is a saved answer note (`CardService.answerNoteForTask`), read
+   * without its body or a parse of the whole card: the presentation refresh
+   * asks this of every started answer task each time it runs, and the whole
+   * row's read and parse was a measured share of its time (INF-10903).
+   */
+  newestHeadForTask(taskId: string, author: Card["author"]): CardHead | undefined {
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown
+      `SELECT id, status, answering, continues, awaiting, json_array_length(actions_json) AS actions
+       FROM cards WHERE task_id = ? AND author = ? ORDER BY created_at DESC, id DESC LIMIT 1`,
+    ).get(taskId, author) as
+      | (Pick<Row, "id" | "status" | "answering" | "continues"> & {
+          awaiting: Card["awaiting"] | null;
+          actions: number;
+        })
+      | undefined;
+    if (!row) return undefined;
+    return {
+      id: row.id,
+      status: row.status,
+      answering: row.answering === 1,
+      continues: row.continues === 1,
+      ...(row.awaiting ? { awaiting: row.awaiting } : {}),
+      actions: row.actions,
+    };
   }
 
   /**
@@ -864,16 +908,20 @@ export class CardStore {
   /**
    * A task's cards the captain closed or chose on, as they stand on their
    * rows (INF-2461): what they already read about the work. A card closed
-   * by its author, the first mate or the host is not theirs. Pure read.
+   * by its author, the first mate or the host is not theirs, unless
+   * `settled` asks for those its author ended as settled by their reply
+   * too (#454). Pure read.
    */
-  closedByCaptain(taskId: string): Card[] {
+  closedByCaptain(taskId: string, settled = false): Card[] {
     const ids = (
       this.db
         .prepare("SELECT id FROM cards WHERE task_id = ? AND resolved_at IS NOT NULL")
         .all(taskId) as { id: string }[]
     ).map((row) => row.id);
     return ids.flatMap((id) => {
-      if (this.past(id)?.ending.by !== "captain") return [];
+      const ending = this.past(id)?.ending;
+      const reply = settled && ending?.actionId === SETTLED_BY_REPLY_ACTION_ID;
+      if (ending?.by !== "captain" && !reply) return [];
       const card = this.get(id);
       return card ? [card] : [];
     });
@@ -1645,8 +1693,9 @@ export class CardStore {
    * The cards of a task whose current version the captain saw, each with
    * when they last saw it (INF-2845): what "an answer you saw" reads once a
    * message's work has ended. Only a sighting of the card's current offer
-   * counts, and of its current update once one was released, since an older
-   * sighting cannot prove the latest answer was read (docs/card-evidence.md);
+   * counts, and of its current update once one was released, or of an update
+   * in its quiet run (`QuietUpdates.through`), since an older sighting cannot
+   * prove the latest answer was read (docs/card-evidence.md);
    * a lifecycle its own author withdrew never counts.
    */
   seenCards(taskId: string): { cardId: string; at: number }[] {
@@ -1673,7 +1722,10 @@ export class CardStore {
         withdrawn.add(`${row.card_id}\u0000${row.lifecycle_id}`);
       }
     }
-    const current = new Map<string, { lifecycleId?: string; offerId?: string; update?: string }>();
+    const current = new Map<
+      string,
+      { lifecycleId?: string; offerId?: string; through?: Set<string> }
+    >();
     const seen = new Map<string, number>();
     for (const row of rows) {
       if (row.kind !== "seen" || withdrawn.has(`${row.card_id}\u0000${row.lifecycle_id}`)) continue;
@@ -1686,12 +1738,18 @@ export class CardStore {
         };
         if (version.lifecycleId && version.offerId) {
           const update = this.currentUpdate(row.card_id, version.lifecycleId, version.offerId);
-          if (update) version.update = update;
+          if (update)
+            version.through = new Set(this.quiet.through(row.card_id, version.lifecycleId, update));
         }
         current.set(row.card_id, version);
       }
-      if (row.lifecycle_id !== version.lifecycleId || row.offer_id !== version.offerId) continue;
-      if (version.update && row.update_id !== version.update) continue;
+      if (row.lifecycle_id !== version.lifecycleId) continue;
+      if (
+        version.through
+          ? !version.through.has(row.update_id ?? "")
+          : row.offer_id !== version.offerId
+      )
+        continue;
       seen.set(row.card_id, Math.max(seen.get(row.card_id) ?? 0, row.recorded_at));
     }
     return [...seen].map(([cardId, at]) => ({ cardId, at }));
@@ -1736,6 +1794,6 @@ export class CardStore {
   }
 
   private row(cardId: string): Row | undefined {
-    return this.db.prepare("SELECT * FROM cards WHERE id = ?").get(cardId) as Row | undefined;
+    return prepared(this.db, "SELECT * FROM cards WHERE id = ?").get(cardId) as Row | undefined;
   }
 }

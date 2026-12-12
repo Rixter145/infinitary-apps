@@ -1688,7 +1688,7 @@ export function CrewOrbit({
           >
             {byProject ? m.crewPreviousProjects() : m.crewPreviousComputers()}
           </ComputerPageButton>
-          <span>{pageWords(computers)}</span>
+          <span dir="ltr">{pageWords(computers)}</span>
           <ComputerPageButton
             command="computers.next"
             disabled={computers.page + 1 === computers.pages || !interactive}

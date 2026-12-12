@@ -440,6 +440,10 @@ export function setup(
     moreBranchNames?: readonly string[];
     /** The project lives on a host that runs no checks, as a plain Git host. */
     hostWithoutChecks?: boolean;
+    /** An interruption here tests delivery persistence after receipt lookup but before completion. */
+    beforeCreditRead?: () => void;
+    /** A task as the batch's words name it, as the app names it by key. */
+    name?: (taskId: string) => string | undefined;
   } = {},
 ) {
   const db = openInMemoryDatabase();
@@ -486,6 +490,8 @@ export function setup(
   const clashingOpen = new Set<string>();
   /** Who wrote a change's own commits, as git reads its branch (combine.test.ts, `changeCredit`). */
   const credits = new Map<string, BatchCredit>();
+  /** The generated files a change's merge kept the batch's copy of, as git reads it (combine.generated.test.ts). */
+  const generatedKept = new Map<string, string[]>();
   /** The credited people a change's landed commit no longer names (combine.test.ts, `missingCredit`). */
   const lostCredit = new Map<string, CreditPerson[]>();
   /** Whether a push leaves the app and never comes back, as when it stops or the network drops. */
@@ -513,8 +519,13 @@ export function setup(
     pushes: [] as { branch: string; head: string; expected: string | null }[],
     /** The held versions each combine was given (`CombineInput.held`). */
     combinedOn: [] as (readonly string[] | undefined)[],
+    /** Whether each combine settles a clash only in generated files (`CombineInput.regenerates`). */
+    combinedRegenerates: [] as (boolean | undefined)[],
+    /** Whether each line pass try did (`clashesWithBatch`'s `regenerates`). */
+    triedRegenerates: [] as (boolean | undefined)[],
     excludedHeads: [] as (readonly string[] | undefined)[],
     landedReads: 0,
+    landedMembers: [] as (readonly BatchMember[])[],
     /** The commit the host said each merge wrote, as the credit check was given it (`missingCredit`). */
     creditMerged: [] as (string | undefined)[],
     /** Each time the open batch's checks reading changed (`BatchesOptions.checksRead`). */
@@ -596,6 +607,7 @@ export function setup(
       // As git reads it (combine.test.ts): the open batch version a change's branch builds on.
       builtOnVersion: async (input) =>
         input.versions.find((version) => builtOn.get(input.head) === version),
+      ...(opts.name ? { name: opts.name } : {}),
       ...(opts.rebuilding
         ? {
             rebuild: ({ change, reason, told }) =>
@@ -607,6 +619,7 @@ export function setup(
               }),
             clashes: async (input) => {
               heard.tried.push({ head: input.head, batch: input.batch });
+              heard.triedRegenerates.push(input.regenerates);
               return clashingOpen.has(input.head);
             },
           }
@@ -615,6 +628,7 @@ export function setup(
         duringCombine?.();
         duringCombine = undefined;
         heard.combinedOn.push(input.held);
+        heard.combinedRegenerates.push(input.regenerates);
         heard.excludedHeads.push(input.excludeHeads);
         const base = host.branches.get(input.defaultBranch) as string;
         let head = base;
@@ -690,10 +704,12 @@ export function setup(
           head = id(`${head} ${change.head} ${input.at}`);
           commits.push({ sha: head, title: change.title });
           const credit = credits.get(change.taskId);
+          const kept = generatedKept.get(change.taskId);
           members.push({
             ...change,
             commit: head,
             ...(credit ? { credit } : {}),
+            ...(kept ? { generatedKept: kept } : {}),
           });
         }
         host.carried.set(head, commits);
@@ -731,6 +747,7 @@ export function setup(
       },
       landed: async (input) => {
         heard.landedReads += 1;
+        heard.landedMembers.push(structuredClone(input.members));
         return new Map(
           input.members.map((member) => [
             member.taskId,
@@ -739,6 +756,7 @@ export function setup(
         );
       },
       creditLost: async (input) => {
+        opts.beforeCreditRead?.();
         heard.creditMerged.push(input.merged);
         return new Map(
           input.members.flatMap((member) => {
@@ -754,6 +772,7 @@ export function setup(
   let batches = start();
   return {
     host,
+    forge,
     repos,
     heard,
     approvals,
@@ -772,6 +791,7 @@ export function setup(
     broughtUp,
     builtOn,
     credits,
+    generatedKept,
     lostCredit,
     /** Pushes from now on never come back, or come back again. */
     stopPushes(stop: boolean) {

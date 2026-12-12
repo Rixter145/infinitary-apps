@@ -61,6 +61,7 @@ import { IDLE_WORDS, type IdleFacts } from "./idleWakes";
 import { JOB_WORDS, type JobFacts } from "./jobWakes";
 import { NOTICE_WORDS, type NoticeFacts } from "./noticeWakes";
 import { OUTAGE_WORDS, type OutageFacts } from "./outageWakes";
+import { QUIET_LOOK_WORDS, type QuietLookFactsKind } from "./quietLook";
 import { REPORT_WORDS, type ReportFacts } from "./reportWakes";
 import { START_WORDS, type StartFacts } from "./startWakes";
 import { type TagSuggestionFacts, tagSuggestionNote } from "./tagSuggestionNote";
@@ -209,7 +210,8 @@ export type WakeFacts =
   | CaptainFacts
   | TurnFacts
   | StartFacts
-  | NoticeFacts;
+  | NoticeFacts
+  | QuietLookFactsKind;
 
 /**
  * A wake whose facts are typed, with the ways out when it is a hold. `once`
@@ -403,7 +405,11 @@ const WAKE_WORDS: KindWords<WakeFacts> = {
   ...TURN_WORDS,
   ...START_WORDS,
   ...NOTICE_WORDS,
+  ...QUIET_LOOK_WORDS,
 };
+
+/** Every wake kind, read off the map the compiler holds complete (`WAKE_WORDS`). */
+export const WAKE_KINDS = Object.keys(WAKE_WORDS) as WakeFacts["kind"][];
 
 function renderFacts(
   facts: WakeFacts,
@@ -484,7 +490,11 @@ export function laneText(rows: readonly InboxRow[]): string {
 }
 
 /** The rows a lane's turn opens with: why its conversation is new, then why its last turn stopped. */
-const LEADING_KINDS: readonly string[] = ["conversation-restart", "turn-resumed"];
+const LEADING_KINDS: readonly string[] = [
+  "conversation-restart",
+  "turn-resumed",
+  "repair-returned",
+];
 
 /** A lane's rows in the order its turn reads them: the `LEADING_KINDS` first, the rest as they came. */
 export function leadingFirst<Row extends Pick<InboxRow, "facts">>(rows: readonly Row[]): Row[] {
@@ -629,14 +639,37 @@ export function guidanceOf(
       ...(facts.leads !== undefined ? { leads: facts.leads } : {}),
       ...(facts.refused !== undefined ? { refused: facts.refused } : {}),
     };
+  const inner = wrappedOf(facts);
+  return inner ? guidanceOf(inner) : undefined;
+}
+
+/** A lane row's own kind beneath the wrappers a send puts on it. */
+export function innerKindOf(facts: WakeFacts | undefined): WakeFacts["kind"] | undefined {
+  const inner = wrappedOf(facts);
+  return inner ? innerKindOf(inner) : facts?.kind;
+}
+
+/** The message a row carries under every wrapper a send put on it. */
+export function innerFactsOf(facts: WakeFacts | undefined): WakeFacts | undefined {
+  const inner = wrappedOf(facts);
+  return inner ? innerFactsOf(inner) : facts;
+}
+
+/**
+ * The message one wrapper a send puts on a lane row carries - its guidance mark, its pictures, a
+ * tracked answer's request or cancellation - if it carries one; `guidanceOf` and `innerKindOf`
+ * both unwrap through it, so a crew stop's hold (#357) and the mark order read the same rows.
+ */
+function wrappedOf(facts: WakeFacts | undefined): WakeFacts | undefined {
   if (
-    (facts?.kind === "attachments-kept" ||
+    (facts?.kind === "kept-merge-guidance" ||
+      facts?.kind === "attachments-kept" ||
       facts?.kind === "attachments-dropped" ||
       facts?.kind === "response-request" ||
       facts?.kind === "responses-cancelled") &&
     typeof facts.guidance !== "string"
   )
-    return guidanceOf(facts.guidance);
+    return facts.guidance;
   return undefined;
 }
 
