@@ -936,6 +936,36 @@ describe("taskWorkStatus (P1: what a discard would destroy)", () => {
     expect(await workspace.taskWorkStatus(task)).toEqual({ dirty: false, unlandedCommits: 1 });
   });
 
+  // trackedIntegrationRefs' rules: the task branch's own tracking ref is never
+  // a destination, even through a remote's HEAD, and a stale ref hides no
+  // valid destination, whether git skips it or refuses to list it.
+  it("protects commits a remote HEAD reaches only through the task's own branch, and lands them once on main past broken refs", async () => {
+    const { paths, workspace } = await serviceWithRemote();
+    const repo = paths.defaultWorkspaceDir;
+    const task = await workspace.createTaskWorktree("statremote4");
+    writeFileSync(join(task.cwd, "remote.txt"), "pushed only\n");
+    await git(task.cwd, ["add", "-A"]);
+    await git(task.cwd, ["commit", "-m", "feat: pushed but unmerged"]);
+    await git(task.cwd, ["push", "origin", task.branch]);
+    await git(repo, ["fetch", "origin", task.branch]);
+    await git(repo, [
+      "symbolic-ref",
+      "refs/remotes/mirror/HEAD",
+      `refs/remotes/origin/${task.branch}`,
+    ]);
+    await git(repo, ["symbolic-ref", "refs/remotes/stale/HEAD", "refs/remotes/stale/gone"]);
+
+    expect(await workspace.taskWorkStatus(task)).toEqual({ dirty: false, unlandedCommits: 1 });
+
+    await git(task.cwd, ["push", "origin", `${task.branch}:main`]);
+    await git(repo, ["fetch", "origin", "main"]);
+    expect(await workspace.taskWorkStatus(task)).toEqual({ dirty: false, unlandedCommits: 0 });
+
+    writeFileSync(join(repo, ".git", "refs", "remotes", "origin", "missing"), `${"1".repeat(40)}\n`);
+    await git(repo, ["symbolic-ref", "refs/remotes/stale/HEAD", "refs/remotes/origin/missing"]);
+    expect(await workspace.taskWorkStatus(task)).toEqual({ dirty: false, unlandedCommits: 0 });
+  });
+
   it("uses a valid remote default when the checked-out upstream is stale", async () => {
     const { paths, workspace } = await serviceWithRemote();
     const task = await workspace.createTaskWorktree("statremote3");

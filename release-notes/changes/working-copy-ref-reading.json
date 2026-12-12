@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "working-copy-ref-reading",
+      "reason": "Reads a working copy's candidate integration refs with one git call instead of two per ref, so the computer port contract's working-copy shape test stays inside its budget on Windows; what a reading answers is unchanged, and the saved time is too small for a person to notice."
+    }
+  ]
+}
