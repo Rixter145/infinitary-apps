@@ -1,5 +1,6 @@
 import type { AppFollowReport } from "@shared/appFollow";
-import { isNewerVersion } from "@shared/semver";
+import * as m from "@shared/i18n/messages.generated.ts";
+import { isNewerVersion, isStableVersion } from "@shared/semver";
 import type { UpdateChecker } from "./updateChecker";
 
 /**
@@ -30,6 +31,16 @@ export type AppFollowsHomeOptions = {
   nobodyHere: () => boolean;
   /** Whether a window of this app holds words not yet sent, which even the row's Update waits for. */
   wordsLeft: () => boolean;
+  /**
+   * Whether the home knows the `policy` reason (`policy-locked-values`); an
+   * older home hears `installation` with the policy's words as the problem.
+   */
+  hearsPolicy?: () => boolean;
+  /**
+   * Whether the home knows the `home-first` reason (`app-follow-home-first`);
+   * an older home hears `package-manager`.
+   */
+  hearsHomeFirst?: () => boolean;
   /** Runs `run` again and again while a download moves; answers its stop. */
   every?: (ms: number, run: () => void) => () => void;
 };
@@ -100,11 +111,28 @@ export class AppFollowsHome {
     if (this.waiting && this.free(this.now)) this.resume();
   }
 
-  /** This app no longer controls that home: its own channel's newest is its offer again. */
-  dispose(): void {
+  /**
+   * The window shows another first mate now: what this one started ends,
+   * and this app's own channel's newest is its offer again until the next
+   * `connected`.
+   */
+  stepAside(): void {
+    this.lost();
+    // A connection heard while its download ran would read its home's version again once that ends.
+    this.again = false;
+    this.options.updates.unfollow?.();
+  }
+
+  /**
+   * This app no longer controls that home: its own channel's newest is its
+   * offer again. `unfollow` false ends this follower alone, for one that
+   * stepped aside already while another first mate's follower may be
+   * getting a version.
+   */
+  dispose(unfollow = true): void {
     this.disposed = true;
     this.lost();
-    this.options.updates.unfollow?.();
+    if (unfollow) this.options.updates.unfollow?.();
   }
 
   /**
@@ -162,11 +190,28 @@ export class AppFollowsHome {
     const { updates } = this.options;
     const home = await this.options.homeVersion().catch(() => null);
     if (!home || !this.current(connection)) return;
-    const own = (await updates.getStatus()).currentVersion;
+    const status = await updates.getStatus();
+    const own = status.currentVersion;
     if (!this.current(connection)) return;
     if (!isNewerVersion(home, own)) {
       // The home runs this version or an older one again: nothing to follow.
       updates.unfollow?.();
+      return;
+    }
+    // An organization that keeps this computer on Stable keeps it off an
+    // alpha home too (docs/managed-policy.md, "The update channel").
+    if (status.channelLock && status.channel === "stable" && !isStableVersion(home)) {
+      updates.unfollow?.();
+      this.tell(
+        this.options.hearsPolicy?.()
+          ? { version: home, step: "cannot", reason: "policy" }
+          : {
+              version: home,
+              step: "cannot",
+              reason: "installation",
+              problem: m.devicesAppWhyPolicy(),
+            },
+      );
       return;
     }
     if (!updates.follow) {
@@ -192,7 +237,10 @@ export class AppFollowsHome {
           ? {
               version: home,
               step: "cannot",
-              reason: ready.reason,
+              reason:
+                ready.reason === "home-first" && !this.options.hearsHomeFirst?.()
+                  ? "package-manager"
+                  : ready.reason,
               ...(ready.problem ? { problem: ready.problem.slice(0, 400) } : {}),
             }
           : { version: home, step: "failed", problem: ready.failed.slice(0, 400) },

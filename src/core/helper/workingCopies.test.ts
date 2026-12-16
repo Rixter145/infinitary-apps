@@ -96,6 +96,71 @@ function readBundle(copies: WorkingCopies, task: string, ref: "branch" | "kept",
 }
 
 describe("the working copies a computer that runs work keeps", () => {
+  it("starts a new working copy from the working branch the prepare order names", async () => {
+    const { origin, main, seed } = await project();
+    await git(seed, ["checkout", "-b", "staging"]);
+    writeFileSync(join(seed, "STAGING.md"), "staging\n");
+    await commitAll(seed, "feat: stage the site");
+    await git(seed, ["push", "--quiet", "origin", "HEAD:staging"]);
+    const staging = await git(seed, ["rev-parse", "HEAD"]);
+    const { copies } = computer();
+    const made = await copies.prepare(
+      "t-staged",
+      { origin },
+      undefined,
+      undefined,
+      undefined,
+      "staging",
+    );
+    expect(made.acquired?.base).toMatchObject({
+      sha: staging,
+      ref: "origin/staging",
+      fetch: "fetched",
+    });
+    expect(await git(made.dir, ["rev-parse", "HEAD"])).toBe(staging);
+    expect(staging).not.toBe(main);
+  });
+
+  // The captain's choice on the review of a project's working branch: a
+  // review measures the change from the working branch, so its file list
+  // holds the task's own work, not the commits staging holds beyond main.
+  it("reads a review from the working branch the revision order names", async () => {
+    const { origin, seed } = await project();
+    await git(seed, ["checkout", "-b", "staging"]);
+    writeFileSync(join(seed, "STAGING.md"), "staging\n");
+    await commitAll(seed, "feat: stage the site");
+    await git(seed, ["push", "--quiet", "origin", "HEAD:staging"]);
+    const staging = await git(seed, ["rev-parse", "HEAD"]);
+    const { copies } = computer();
+    const made = await copies.prepare(
+      "t-staged-review",
+      { origin },
+      undefined,
+      undefined,
+      undefined,
+      "staging",
+    );
+    writeFileSync(join(made.dir, "FOOTER.md"), "footer\n");
+    await commitAll(made.dir, "fix: add the footer");
+    const read = await copies.revision(
+      "t-staged-review",
+      undefined,
+      undefined,
+      undefined,
+      false,
+      "staging",
+    );
+    expect(read).toMatchObject({
+      base: "refs/remotes/origin/staging",
+      changedFiles: ["FOOTER.md"],
+      changeLines: { base: staging, added: 1, deleted: 0 },
+    });
+    expect((await copies.revision("t-staged-review")).changedFiles).toEqual([
+      "FOOTER.md",
+      "STAGING.md",
+    ]);
+  });
+
   it("clones a project once, and gives each task a working copy on its branch from the origin's default branch", async () => {
     const { origin, main } = await project();
     const { dataDir, copies } = computer();
@@ -223,6 +288,36 @@ describe("the working copies a computer that runs work keeps", () => {
       changeLines: { base: main, added: 1, deleted: 1 },
     });
     await expect(copies.revision("t-lines", "f".repeat(40))).rejects.toThrow();
+  });
+
+  // INF-11899's plan, part b: a reviewer on another computer that read an earlier head is
+  // handed the commits since it, read where the working copy lives.
+  it("answers the commits and paths since the version a reviewer last read, only when asked", async () => {
+    const { origin } = await project();
+    const { copies } = computer();
+    const { dir } = await copies.prepare("t-since", { origin });
+    writeFileSync(join(dir, "README.md"), "# website\nA footer for the website.\n");
+    const first = await commitAll(dir, "fix: describe the footer");
+    writeFileSync(join(dir, "README.md"), "# revised website\n");
+    const second = await commitAll(dir, "fix: revise the website");
+    const read = await copies.revision(
+      "t-since",
+      second,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      first,
+    );
+    expect(read.since).toEqual({
+      from: first,
+      ancestor: true,
+      commits: [{ sha: second, subject: "fix: revise the website" }],
+      commitCount: 1,
+      paths: ["README.md"],
+      pathCount: 1,
+    });
+    expect((await copies.revision("t-since", second)).since).toBeUndefined();
   });
 
   // INF-4517 piece 3 and the independent review's finding on it: a part built on an earlier
@@ -363,6 +458,7 @@ describe("the working copies a computer that runs work keeps", () => {
       dirty: true,
       unlandedCommits: 1,
       origin,
+      folder: copies.dir("t-keep"),
       checkedOut: { branch: "fm/task-t-keep", head: tip, dirty: true },
     });
 
@@ -465,6 +561,7 @@ describe("the working copies a computer that runs work keeps", () => {
       dirty: false,
       unlandedCommits: 2,
       origin,
+      folder: copies.dir(task),
       checkedOut: { branch: null, head: checkedOut, dirty: false },
     });
 
@@ -589,6 +686,7 @@ describe("the working copies a computer that runs work keeps", () => {
       dirty: true,
       unlandedCommits: 0,
       origin,
+      folder: copies.dir(task),
       checkedOut: { branch: `fm/task-${task}`, head: main, dirty: true },
     });
     const { kept } = await copies.keep(task);
@@ -774,6 +872,7 @@ describe("the working copies a computer that runs work keeps", () => {
       dirty: true,
       unlandedCommits: 1,
       origin: null,
+      folder: copies.dir("t-meter"),
       checkedOut: { branch: "fm/task-t-meter", head, dirty: true },
     });
     const { kept } = await copies.keep("t-meter");

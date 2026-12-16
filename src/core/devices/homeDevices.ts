@@ -1,8 +1,8 @@
 import { stat } from "node:fs/promises";
-import { userInfo } from "node:os";
+import { hostname, userInfo } from "node:os";
 import { join } from "node:path";
 import type { BuildIdentity } from "@shared/buildIdentity";
-import { CONNECTION_PORT } from "@shared/connection";
+import { joinedWithOnly } from "@shared/deviceAbilities";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
   type ComputerReach,
@@ -23,19 +23,29 @@ import type { FmEvent } from "@shared/events";
 import { overridePasses } from "@shared/holds";
 import { saidLine } from "@shared/i18n/said";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import {
+  inviteKinds,
+  NETWORK_KINDS,
+  type RemoteKind,
+  remoteAllowed,
+  someRemoteAllowed,
+} from "@shared/remoteAccess";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import type { ComputerResourcesView } from "@shared/resources";
 import { releaseVersionOf } from "@shared/semver";
+import type { SystemPackageKind } from "@shared/workUpdate";
 import { interfacesFromAddresses } from "../connection/addresses";
 import type { CoreEventSink } from "../events";
+import type { StepRunner } from "../freeze/passSteps";
 import { appLauncher } from "../helper/launcher";
 import { bootedAt } from "../helper/lock";
+import { joinFailedBeside } from "../homeMove/joinHere";
 import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
 import type { AppPaths } from "../paths";
-import { ComputerLoads } from "../placed/computerLoads";
+import { ComputerLoads, placedPriorities } from "../placed/computerLoads";
 import { ComputerResourceFeed } from "../placed/computerResourceFeed";
 import { ComputerResources } from "../placed/computerResources";
 import { diskPausesAt } from "../placed/diskPauses";
@@ -48,10 +58,12 @@ import {
 import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fseventsdReading";
 import { LoadLine } from "../placed/loadLine";
 import type { PlacedSessions } from "../placed/placedSessions";
-import { readProcesses } from "../placed/processResources";
+import { physicalComputerId } from "../placed/placementFacts";
+import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
 import { WorkDevices } from "../placed/workDevices";
 import { hostPlatform, thisDeviceSystem } from "../platform";
+import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import {
   AppDataWatch,
   runPrivacyLog,
@@ -59,14 +71,17 @@ import {
   systemProcessReader,
   taskOfProcess,
 } from "../privacy/appDataWatch";
+import { restClock } from "../restClock";
 import type { StandIns } from "../standIns";
 import type { SettingsStore } from "../storage/settingsStore";
+import { keptLoadRunOf } from "../tasks/keptLoadRuns";
+import { movingOffLine } from "../tasks/movingOffLine";
 import type { TaskService } from "../tasks/taskService";
 import { TEMP_DIR_NAME } from "../tasks/taskTemp";
 import { linuxUpdateCommand, readLinuxInstallation } from "../update/linuxInstall";
 import { findOnPath } from "../userBin";
 import type { RepoRegistry } from "../workspace/repoRegistry";
-import { dnsSdAnnounceArgs, HomeAnnouncement } from "./announce";
+import { announcedFor, dnsSdAnnounceArgs, HomeAnnouncement } from "./announce";
 import { avahiAnnounceArgs } from "./avahi";
 import { CardAdds } from "./cardAdds";
 import { CarriedUseOn } from "./carriedUseOn";
@@ -80,7 +95,7 @@ import { thisDeviceUser } from "./deviceUser";
 import { runDnsSd, runDnsSdHeld, SYSTEM_DNS_SD } from "./dnsSd";
 import { type FarBuild, FarBuilds } from "./farBuilds";
 import { farSystemNamed } from "./farSystems";
-import { firewallKeepsOut, windowsFirewallKeepsOut } from "./firewall";
+import { ownFirewallLook } from "./firewall";
 import { appBundleOf, joinCommand } from "./joinCommand";
 import { NearbyMacs } from "./nearby";
 import { DevicePairing } from "./pairing";
@@ -140,7 +155,7 @@ export type HomeDevices = {
   cardAdds: CardAdds;
   nearbyMacs: NearbyMacs;
   homeAnnouncement: HomeAnnouncement;
-  phoneDoor?: PhoneDoor;
+  stopPhoneDoor: () => void;
   privacyWatch: AppDataWatch | null;
   /** Each computer that runs work signing in to its own subscriptions. */
   signIns: DeviceSignIns;
@@ -197,6 +212,9 @@ export async function startHomeDevices(options: {
     "userData" | "devicesDir" | "phoneDoorDir" | "crewmatesDir" | "worktreesDir"
   >;
   standIns: StandIns;
+  /** Whether a computer's said policy keeps it on stable releases (`ComputersOptions.keepsStable`). */
+  keepsStable?: (deviceId: string) => boolean;
+  policy: ManagedPolicyOwner;
   /** Whether an enabled runbook offers the file change service watch (`FSEVENTSD_WATCH_OFFER`). */
   fseventsdWatched?: () => boolean;
   tasks: TaskService;
@@ -204,12 +222,23 @@ export async function startHomeDevices(options: {
   broadcastEvent: (event: FmEvent) => void;
   /** The ids this Mac's rail protects for a provider: a computer's Codex and Grok lists are judged by it. */
   protectedIds: DeviceSignInsOptions["protectedIds"];
+  /** What this Mac lays over what a computer said (`DeviceSignInsOptions.laid`). */
+  laid?: DeviceSignInsOptions["laid"];
   /** The board's presentation refresh, set up with the crew. */
   scheduleWorkPresentation: () => void;
+  /** Times the heavy-run line's and resource feed's timers for the freeze recorder (`PassSteps.run`). */
+  step?: StepRunner;
   /** This run's build when `pnpm dev`'s starter started it (`starterBuild`); absent otherwise. */
   homeBuild?: BuildIdentity;
 }): Promise<HomeDevices> {
   const { host, paths, standIns, tasks, emit, broadcastEvent } = options;
+  // Each remote path follows the kind the organization's policy leaves open
+  // (src/shared/remoteAccess.ts); every kind closed is remote access off.
+  const remoteAllows = (kind: RemoteKind) =>
+    remoteAllowed(options.policy.current().effective, kind);
+  const remoteAccessDisabled = () => !someRemoteAllowed(options.policy.current().effective);
+  const networkClosed = () => !someRemoteAllowed(options.policy.current().effective, NETWORK_KINDS);
+  const workClosed = () => !remoteAllows("work-computers");
   const packaged = host.app.packaged;
   // Other computers run published builds, so a build of its own stands for its
   // upstream release toward them (docs/alpha.md, "Builds of its own").
@@ -226,14 +255,19 @@ export async function startHomeDevices(options: {
   const loadLine = new LoadLine({
     stateFile: join(paths.userData, "load", "holds.json"),
     overridden: loadOverridden,
-    moving: (taskId) => tasks.movingOffComputer(RUNS_ON_THIS_MAC).includes(taskId),
-    changed: () => tasks.invalidatePresentation(),
+    moving: (taskId) => movingOffLine(tasks, RUNS_ON_THIS_MAC).includes(taskId),
+    // Waiting runs start by their task's priority, then join time (docs/heavy-runs.md).
+    priority: (taskId) => tasks.get(taskId)?.priority,
+    changed: () => tasks.invalidatePresentation("load-line"),
+    ...(options.step ? { step: options.step } : {}),
     crewRoom: () => crewCaps?.room(),
   });
   const computerResources = new ComputerResources({
     work: workDevices,
     local: new ResourceSampler({
-      memory: host.resourceMemory,
+      ...(host.resourceMemory
+        ? { memory: () => host.resourceMemory?.({ lineHoldsRun: () => loadLine.active }) ?? null }
+        : {}),
       fseventsd: standIns.fseventsdFixture
         ? fseventsdFixture(standIns.fseventsdFixture)
         : standIns.isolatedResources
@@ -241,7 +275,7 @@ export async function startHomeDevices(options: {
           : fseventsdSampler(
               withAutomatic(readFseventsd, () => readAutoRestart(fseventsdHelperPath(host.app))),
             ),
-      processes: readProcesses,
+      processes: readProcessPass,
       disk: {
         pauses: diskPausesAt(paths.userData),
         discovery: host.diskDiscovery,
@@ -267,6 +301,7 @@ export async function startHomeDevices(options: {
               };
             }),
       },
+      repeat: restClock.every,
       observed: (observation, processes, started, window, cpuWindow) =>
         loadLine.observe(observation, processes, started, window, cpuWindow),
     }),
@@ -275,13 +310,22 @@ export async function startHomeDevices(options: {
   const computerLoads = new ComputerLoads({
     local: loadLine,
     work: workDevices,
-    changed: () => tasks.invalidatePresentation(),
+    changed: () => tasks.invalidatePresentation("computer-loads"),
+    ...(options.step ? { step: options.step } : {}),
     overrides: (computerId) => tasks.passingOverridesForComputer(computerId, "load-line"),
-    moving: (computerId) => tasks.movingOffComputer(computerId),
+    moving: (computerId) => movingOffLine(tasks, computerId),
+    priority: (taskId) => tasks.get(taskId)?.priority,
+    priorities: (computerId) => placedPriorities(tasks.listLive(), computerId),
+    // A run that left any line is kept on its task once (docs/heavy-runs.md, "A run that ended").
+    ended: (computerId, runs, at) =>
+      tasks.keepLoadRuns(
+        runs.map((run) => ({ taskId: run.taskId, run: keptLoadRunOf(run, computerId, at) })),
+      ),
     cap: (computerId) => crewCaps?.orderFor(computerId),
     follow: (computerId) => crewCaps?.followFor(computerId),
     followed: (computerId, sent, answer) => crewCaps?.followed(computerId, sent, answer),
   });
+  computerLoads.follow(tasks);
   // Made once the supervisor holds the stack (`attachCrew`).
   let computers: Computers | undefined;
   let deviceSetup: DeviceSetup | undefined;
@@ -312,9 +356,15 @@ export async function startHomeDevices(options: {
         ownSid = null;
       },
     );
+  const computer = (await physicalComputerId()) ?? (hostname() || null);
+  const firewall = ownFirewallLook();
   const devices = new DevicePairing({
     dir: paths.devicesDir,
+    remoteAccessDisabled,
+    remoteAllows,
+    computer,
     ownSid: () => ownSid,
+    repeat: restClock.every,
     // Dev/e2e may keep the connection to loopback at a port of its own
     // (tests/e2e/launch.ts): with no private address in view, a link names
     // 127.0.0.1 at that port, so a test never listens on this Mac's network,
@@ -330,11 +380,7 @@ export async function startHomeDevices(options: {
     leaveWithWork: (device) => leaveWithWork(device),
     // A Linux or Windows home says when its own firewall may keep devices
     // out (docs/devices.md, "A home's firewall"); a Mac's asks its person.
-    ...(hostPlatform() === "linux"
-      ? { firewall: () => firewallKeepsOut({ port: CONNECTION_PORT }) }
-      : hostPlatform() === "win32"
-        ? { firewall: () => windowsFirewallKeepsOut(CONNECTION_PORT, process.execPath) }
-        : {}),
+    ...(firewall ? { firewall } : {}),
     // A Windows PC's own ssh keeps no control connection, which adding by an address needs.
     ...(hostPlatform() === "win32" ? { addsByAddress: false as const } : {}),
     // One feed line when a device joins, or finds this Mac again; it names
@@ -351,6 +397,7 @@ export async function startHomeDevices(options: {
         ...(found ? { found } : {}),
         ...(again ? { again } : {}),
         ...(device.reachedOn ? { reachedOn: device.reachedOn } : {}),
+        ...(again ? {} : joinedWithOnly(device)),
       });
       deviceSetup?.joined(device, found, again, window);
     },
@@ -379,6 +426,7 @@ export async function startHomeDevices(options: {
     idleDisk: {
       poll: (id, accept) => computerResources.pollDisk(id, accept),
       observe: (sample) => observeDisk(sample),
+      repeat: restClock.every,
     },
     computers: () => [
       { computerId: null, label: HERE.This },
@@ -402,6 +450,7 @@ export async function startHomeDevices(options: {
       emit("inf:computers:resources", view);
       observePressure(view);
     },
+    ...(options.step ? { step: options.step } : {}),
   });
   if (standIns.networkName) {
     devices.noteNetworkName(standIns.networkName);
@@ -455,6 +504,11 @@ export async function startHomeDevices(options: {
     const build = await farBuilds.for(far, on, kind);
     return "refusal" in build ? null : build;
   };
+  // The line that updates a Linux system package there by hand, by chip and package kind.
+  const packageLine = async (chip: DeviceChip, kind: SystemPackageKind): Promise<string | null> => {
+    const published = await farBuilds.linuxPackageDownload(chip, kind);
+    return published ? linuxUpdateCommand({ chip, package: kind }, published) : null;
+  };
   const launcher = appLauncher({
     packaged,
     platform: hostPlatform(),
@@ -465,6 +519,8 @@ export async function startHomeDevices(options: {
     program: true,
   });
   const inviteDevice = async (request: DeviceInviteRequest): Promise<DeviceInvite> => {
+    const signal = options.policy.remoteAccessSignal(inviteKinds(request));
+    signal.throwIfAborted();
     // Every Mac added now can both control and run work, so no new link
     // makes one that only controls (docs/devices.md, "The link").
     if (request.kind === "view")
@@ -494,18 +550,22 @@ export async function startHomeDevices(options: {
     // (docs/devices.md, "Joining by a command"); a development or
     // unpublished one gets it from here, with a link of the usual lifetime.
     const mac = farSystemNamed("macos");
-    const [download, ubuntuPackage] =
+    const [download, updateX64, updateArm64] =
       request.command === "another-mac" && mac
         ? await Promise.all([
             farBuilds.downloadFor(mac, Object.values(mac.chips)[0] ?? "arm64"),
-            farBuilds.linuxPackageDownload(),
+            packageLine("x64", "deb"),
+            packageLine("arm64", "deb"),
           ])
-        : [null, null];
+        : [null, null, null];
+    signal.throwIfAborted();
+    if (!request.command) return devices.invite(request);
+    const homeName = await ownComputerName({ packaged, env: process.env });
+    signal.throwIfAborted();
     const invite = devices.invite(
       request,
       download ? { lastsMs: DOWNLOAD_COMMAND_LINK_TTL_MS } : {},
     );
-    if (!request.command) return invite;
     return {
       ...invite,
       command: {
@@ -513,7 +573,7 @@ export async function startHomeDevices(options: {
         text: joinCommand({
           for: request.command,
           link: invite.link,
-          homeName: await ownComputerName({ packaged, env: process.env }),
+          homeName,
           launcher,
           // Another user on a Windows PC runs their own Infinitary from PowerShell.
           ...(hostPlatform() === "win32"
@@ -521,11 +581,13 @@ export async function startHomeDevices(options: {
             : {}),
           ...(download ? { download: { ...download, expiresAt: invite.expiresAt } } : {}),
           version: releaseVersion,
-          // The one line that updates an older Ubuntu package there (captain's pick on INF-1181).
-          ...(ubuntuPackage
+          // The one line that updates an older Ubuntu package there, by chip (captain's pick on INF-1181).
+          ...(updateX64 || updateArm64
             ? {
-                update:
-                  linuxUpdateCommand({ chip: "x64", package: "deb" }, ubuntuPackage) ?? undefined,
+                update: {
+                  ...(updateX64 ? { x64: updateX64 } : {}),
+                  ...(updateArm64 ? { arm64: updateArm64 } : {}),
+                },
               }
             : {}),
         }),
@@ -534,7 +596,10 @@ export async function startHomeDevices(options: {
   };
   // The captain's own SSH, or a development run's stand-in for it, so a test
   // never reaches a real Mac (docs/devices.md, "Adding a computer by its address").
-  const ssh = standIns.ssh ? { program: standIns.ssh, args: [] } : systemSsh();
+  const ssh = {
+    ...(standIns.ssh ? { program: standIns.ssh, args: [] } : systemSsh()),
+    remoteAccessSignal: () => options.policy.remoteAccessSignal(["work-computers"]),
+  };
   // The computers a reset could not tell they were removed (docs/reset.md,
   // "Computers out of reach"); the shell starts its tries over Remote Login.
   const resetFarewells = new ResetFarewells({
@@ -580,6 +645,7 @@ export async function startHomeDevices(options: {
   // The adds the first mate's card began, whose end it hears (docs/devices.md, "Asking the first mate").
   const cardAdds = new CardAdds();
   const remoteLogin: RemoteLogin = new RemoteLogin({
+    remoteAccessDisabled: workClosed,
     pairing: devices,
     ssh,
     flavor,
@@ -611,6 +677,7 @@ export async function startHomeDevices(options: {
   const avahiBrowse =
     !dnsSd && hostPlatform() === "linux" ? findOnPath("avahi-browse", hostEnv()) : undefined;
   const nearbyMacs = new NearbyMacs({
+    remoteAccessDisabled: workClosed,
     run: dnsSd ? runDnsSd(dnsSd) : hostPlatform() === "win32" ? runWindowsDnsSd() : null,
     avahi: avahiBrowse ? runDnsSd(avahiBrowse) : null,
     ownNames: () => ownNetworkNames(),
@@ -634,28 +701,67 @@ export async function startHomeDevices(options: {
   });
   const announceFor = () =>
     homeAnnouncement.devicesChanged(
-      devices.list(),
+      announcedFor(devices.list(), remoteAllows),
       devices.phoneMayJoin(),
       new Set(devices.sshConnections().map((each) => each.deviceId)),
     );
   announceFor();
   devices.subscribe(announceFor);
+  const stopDiscoveryPolicy = options.policy.subscribe(() => {
+    devices.policyChanged();
+    announceFor();
+    if (workClosed()) nearbyMacs.dispose();
+  });
   // A phone signed in to this computer over SSH asks the open app for a
   // one-use phone link at its door (docs/devices.md, "A phone that joins by
   // its address"); with no door, the phone says so and nothing joins. This
   // account's own `infinitary link` asks the same door for a computer's link
   // or a phone's (docs/run.md, "A link by command"). Each is answered once
   // the connection listens for it, as a computer added by its address is.
-  const phoneDoor = await PhoneDoor.open({
-    dir: paths.phoneDoorDir,
-    invite: (phone) => devices.invite({ kind: "mac", ...(phone ? { phone } : {}) }),
-    listening: () => workDevices.settled(),
-  }).catch((error: unknown) => {
-    console.warn(
-      `[devices] no phone door, so a phone cannot join by its address: ${error instanceof Error ? error.message : String(error)}`,
-    );
-    return undefined;
+  let phoneDoor: PhoneDoor | undefined;
+  let opening: Promise<void> | undefined;
+  let doorStopped = false;
+  const followDoor = () => {
+    if (networkClosed() || doorStopped) {
+      phoneDoor?.close();
+      phoneDoor = undefined;
+      return opening;
+    }
+    if (phoneDoor || opening) return opening;
+    const signal = options.policy.remoteAccessSignal(NETWORK_KINDS);
+    opening = PhoneDoor.open({
+      dir: paths.phoneDoorDir,
+      signal,
+      invite: (phone) => devices.invite({ kind: "mac", ...(phone ? { phone } : {}) }),
+      listening: () => workDevices.settled(),
+    })
+      .catch((error: unknown) => {
+        if (signal.aborted) return undefined;
+        console.warn(
+          `[devices] no phone door, so a phone cannot join by its address: ${error instanceof Error ? error.message : String(error)}`,
+        );
+        return undefined;
+      })
+      .then((opened) => {
+        if (networkClosed() || doorStopped) opened?.close();
+        else phoneDoor = opened;
+      })
+      .finally(() => {
+        opening = undefined;
+        if (signal.aborted) void followDoor();
+      });
+    return opening;
+  };
+  const unwatchDoor = options.policy.subscribe(() => {
+    void followDoor();
   });
+  await followDoor();
+  const stopPhoneDoor = () => {
+    doorStopped = true;
+    unwatchDoor();
+    stopDiscoveryPolicy();
+    void followDoor();
+  };
   // The privacy watch: macOS's own log reader, or a development run's
   // stand-in for it, so a test never reads this Mac's own privacy log
   // (docs/macos-privacy.md). It finds a task by the working copy its
@@ -696,6 +802,7 @@ export async function startHomeDevices(options: {
     unanswered: (deviceId) => deviceSetup?.refresh(deviceId),
     protectedIds: options.protectedIds,
     carried: new CarriedUseOn(options.settings),
+    ...(options.laid ? { laid: options.laid } : {}),
     reachOf,
     updatingOf: (deviceId) => computers?.updatingOf(deviceId) === true,
     restartingOf: (deviceId) => computers?.restartingOf(deviceId) === true,
@@ -718,7 +825,7 @@ export async function startHomeDevices(options: {
     cardAdds,
     nearbyMacs,
     homeAnnouncement,
-    ...(phoneDoor ? { phoneDoor } : {}),
+    stopPhoneDoor,
     privacyWatch,
     signIns: deviceSignIns,
     takesNoWorkUntilUpdated: (deviceId) => computers?.takesNoWorkUntilUpdated(deviceId) === true,
@@ -734,9 +841,12 @@ export async function startHomeDevices(options: {
       if (accountSignInEnded) onAccountSignInEnded = accountSignInEnded;
     },
     attachCrew: ({ supervisor, placed, repos, ticker }) => {
+      // Written only at the start, before the record opens (`joinWorkHere`), so read once.
+      const joinFailedId = joinFailedBeside(paths.userData, (id) => devices.keyPinOf(id)) ?? null;
       // Your devices, and Remove for a computer that runs work (docs/devices.md).
       const list = new Computers({
         pairing: devices,
+        joinFailedId: () => joinFailedId,
         work: workDevices,
         tasks,
         repos,
@@ -750,6 +860,7 @@ export async function startHomeDevices(options: {
         pauseTasks: pauseTasksFor(workDevices, supervisor.updates),
         resumeTasks: (deviceId) => supervisor.updates.resumeAfterUpdate(deviceId),
         resumingTasks: () => supervisor.updates.resumingByComputer(),
+        resumingVersion: () => supervisor.updates.resumingVersion(),
         removeThere: (device) => remoteLogin.removeThere(device),
         restartOverSsh: (device) => remoteLogin.restartThere(device),
         onNote: (line, tone) => broadcastEvent({ type: "firstmate_note", ...saidLine(line), tone }),
@@ -762,6 +873,7 @@ export async function startHomeDevices(options: {
           // A run `pnpm dev`'s starter started is matched by its commit (docs/devices.md, "Matching the home's build").
           ...(options.homeBuild ? { build: options.homeBuild } : {}),
         },
+        keepsStable: (deviceId) => options.keepsStable?.(deviceId) ?? false,
         updateOverRemoteLogin: (deviceId, update) => remoteLogin.update(deviceId, update),
         // Whether this computer has a Firstmate for that computer's system, and
         // that one got and checked before it is asked to update.
@@ -793,10 +905,7 @@ export async function startHomeDevices(options: {
           return size > 0 ? { size, sha256: build.sha256 } : { refusal: "no-build" };
         },
         // The line that updates a system package there by hand.
-        packageLine: async (chip, kind) => {
-          const published = await farBuilds.linuxPackageDownload(chip, kind);
-          return published ? linuxUpdateCommand({ chip, package: kind }, published) : null;
-        },
+        packageLine,
         // Where a Mac updated over the connection downloads this computer's
         // version itself, looked up without downloading it here
         // (docs/devices.md, "Downloading over the connection").
@@ -937,12 +1046,20 @@ export async function startHomeDevices(options: {
       // captain's choice, or this Mac's network while pairing follows it - so
       // Settings -> Devices says where this Mac is now with the tab open.
       let addressesSaid = JSON.stringify(devices.addresses());
+      let addedSaid = JSON.stringify(devices.addresses().added ?? []);
       devices.subscribe(() => {
         const addresses = devices.addresses();
         const said = JSON.stringify(addresses);
         if (said === addressesSaid) return;
         addressesSaid = said;
         emit("inf:devices:addresses", addresses);
+        // An address a window gave, or its Remove: every connected device
+        // keeps what a welcome would offer now (docs/devices.md, "An address
+        // a window gave").
+        const added = JSON.stringify(addresses.added ?? []);
+        if (added === addedSaid) return;
+        addedSaid = added;
+        void workDevices.tellRoutes();
       });
       return { computers: list, setup };
     },

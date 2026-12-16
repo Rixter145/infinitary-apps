@@ -195,7 +195,7 @@ extension PhoneJourney {
         XCTAssertTrue(cardName.waitForPresence(timeout: 15), "The press shows on the strip as a card round: \(app.debugDescription)")
         XCTAssertTrue(cardName.label.contains(title), "The card round names the card")
         let bubble = app.buttons["last-turn-you"]
-        XCTAssertEqual(bubble.label, label, "The card round shows the button's own words")
+        XCTAssertEqual(bubble.label, "Chose “\(label)”", "The card round reads as a past choice")
         XCTAssertTrue(app.staticTexts["last-turn-older-you"].exists, "The message before it stays as the older round")
         verifyCardRowPlaces(name: cardName, answer: bubble)
         try await appearances("strip-card-round", showing: bubble)
@@ -257,7 +257,7 @@ extension PhoneJourney {
         let newest = app.buttons["last-turn-card"], older = app.buttons["last-turn-older-card"]
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label CONTAINS %@", title), object: newest, timeout: 15), .completed,
                        "The newer press is the newest round: \(app.debugDescription)")
-        XCTAssertEqual(app.buttons["last-turn-you"].label, try XCTUnwrap(waiting["label"] as? String))
+        XCTAssertEqual(app.buttons["last-turn-you"].label, "Chose “\(try XCTUnwrap(waiting["label"] as? String))”")
         XCTAssertTrue(older.waitForPresence(timeout: 10), "The press before it is the older round, not the message: \(app.debugDescription)")
         XCTAssertTrue(older.label.contains(chart), "The older round names the first card pressed")
         XCTAssertFalse(app.staticTexts["last-turn-older-you"].exists, "The message before both presses leaves the strip")
@@ -327,8 +327,8 @@ extension PhoneJourney {
     }
 
     /// INF-64 piece 5: native input and controls reach the real Mac as captain actions.
-    /// Data: a project-owned photo, a typed harbour ask, and an on-request task with a held mock-provider turn.
-    /// Completion: the Mac keeps the ask/photo, runs that task, records interruption/continuation and hears the steer.
+    /// Data: a project-owned photo, a pasted screenshot, a typed harbour ask, and an on-request task with a held mock-provider turn.
+    /// Completion: the Mac keeps the ask/photos, runs that task, records interruption/continuation and hears the steer.
     /// Resources: each talk test's own fresh simulator/home only; no phone signing, microphone or real account.
     /// INF-2125 direction C splits it in three: composeAndSend, tasksAndSteer and draftsAcrossHomes.
     private func composeAndSend() async throws {
@@ -343,6 +343,7 @@ extension PhoneJourney {
         let afterDraft = try await home("talk-state", method: "GET")
         XCTAssertEqual((afterDraft["writes"] as? [Any])?.count, (beforeDraft["writes"] as? [Any])?.count,
             "Command-Return behind the details sheet sends no hidden composer request")
+        try await pastePhoneJourneyScreenshot(app: app, words: words)
         // The completed keyboard/details interactions follow rotation's intermediate redraw.
         picture("draft-portrait-ready")
         tapOnPhone(app.buttons["send-message"])
@@ -356,7 +357,9 @@ extension PhoneJourney {
         XCTAssertNotNil(payload["visibleCardId"])
         XCTAssertNil(payload["pastCardId"])
         let images = try XCTUnwrap(payload["images"] as? [[String: Any]])
-        XCTAssertEqual(images.count, 1); XCTAssertGreaterThan(try XCTUnwrap(images.first?["bytes"] as? Int), 0)
+        // The picked photo and the pasted screenshot, in the order the box took them.
+        XCTAssertEqual(images.count, 2)
+        for image in images { XCTAssertGreaterThan(try XCTUnwrap(image["bytes"] as? Int), 0) }
         XCTAssertEqual((sent["lastTurn"] as? [String: Any])?["you"] as? String, words)
         XCTAssertTrue(app.staticTexts["last-turn-you"].waitForPresence(timeout: 10))
         XCTAssertEqual(app.buttons.matching(identifier: "photo-chip").count, 0)
@@ -368,7 +371,7 @@ extension PhoneJourney {
         try await verifyLongReplyReading()
         if UIDevice.current.userInterfaceIdiom == .pad { try await pencilSteadyThenOff() }
         try await verifyConversationCards()
-        try await verifyTakeBack()
+        try await verifyTakeBack(try XCTUnwrap(fixture["takeBackWords"] as? String))
     }
 
     /// INF-6763's plan, part 3, and the captain's words on it ("use a "revert" icon or something like that"): a long press
@@ -376,8 +379,8 @@ extension PhoneJourney {
     /// it back; the strip and the Conversation read both marks. The test home's real core takes each back.
     /// Data: this part's test home, a new message after the card rounds above and the notice the mock leaves it.
     /// Resources: this part's own simulator.
-    private func verifyTakeBack() async throws {
-        let words = "Chart the buoys by colour", added = ", then by depth"
+    private func verifyTakeBack(_ words: String) async throws {
+        let added = ", then by depth"
         let input = app.textFields["message-box"]
         focusForPhoneTyping(input, in: app); input.typeText(words)
         tapOnPhone(app.buttons["send-message"])

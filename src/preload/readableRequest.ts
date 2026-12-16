@@ -9,6 +9,17 @@ const INTEGRATION_SIGN_IN = {
   prefix: "",
 } as const;
 
+const APPEARANCE_SAVE = {
+  fallback: "Could not save this setting. Please try again.",
+  prefix: "Could not save this setting: ",
+} as const;
+
+// A card's Save all and a task's Files tab Save all fail in the same words.
+const SAVE_FILES = {
+  fallback: "Could not save these files. Please try again.",
+  prefix: "",
+} as const;
+
 const PROJECT_CHANGE = {
   fallback: "Could not save this project change. Please try again.",
   prefix: "",
@@ -82,30 +93,6 @@ export const REQUEST_COPY = {
     fallback: "Could not check this connection. Please try again.",
     prefix: "Could not check this connection: ",
   },
-  "inf:devices:custom:review": {
-    fallback: "Could not review this server address. Please try again.",
-    prefix: "Could not review this server address: ",
-  },
-  "inf:devices:custom:connect": {
-    fallback: "Could not reach this server. Please try again.",
-    prefix: "Could not reach this server: ",
-  },
-  "inf:devices:custom:check": {
-    fallback: "Could not check this model.",
-    prefix: "Could not check this model: ",
-  },
-  "inf:devices:custom:discover": {
-    fallback: "Could not read this server's model list. You can enter models manually.",
-    prefix: "Could not read this server's model list: ",
-  },
-  "inf:devices:custom:save": {
-    fallback: "Could not save this connection.",
-    prefix: "Could not save this connection: ",
-  },
-  "inf:devices:custom:recheck": {
-    fallback: "Could not check this connection. Please try again.",
-    prefix: "Could not check this connection: ",
-  },
   "inf:cards:act": { fallback: "Could not use this choice. Please try again.", prefix: "" },
   "inf:cards:reply": { fallback: "Could not send this reply. Please try again.", prefix: "" },
   // The Crewmate tab words a failure with no reason itself, in the window's language.
@@ -115,7 +102,8 @@ export const REQUEST_COPY = {
   // Check for new models words a failure with no reason itself, under its row.
   "inf:models:check": { fallback: "", prefix: "" },
   "inf:cards:save-file": { fallback: "Could not save this file. Please try again.", prefix: "" },
-  "inf:cards:save-files": { fallback: "Could not save these files. Please try again.", prefix: "" },
+  "inf:cards:save-files": SAVE_FILES,
+  "inf:cards:save-task-files": SAVE_FILES,
   "inf:quota:refresh": {
     fallback: "Could not refresh your plan's allowance. Please try again.",
     prefix: "Could not refresh your plan's allowance: ",
@@ -164,6 +152,11 @@ export const REQUEST_COPY = {
     fallback: "Could not change where this project runs. Please try again.",
     prefix: "",
   },
+  "inf:devices:added-address:remove": {
+    fallback: m.settingsDevicesAddedRemoveFailed(),
+    prefix: "",
+  },
+  "inf:devices:reach-at": { fallback: m.settingsControllingReachFailed(), prefix: "" },
   "inf:devices:address:set": {
     fallback: `Could not change where devices find ${HERE.this}. Please try again.`,
     prefix: "",
@@ -176,10 +169,9 @@ export const REQUEST_COPY = {
     fallback: "Could not change Firstmate's model. Please try again.",
     prefix: "Could not change Firstmate's model: ",
   },
-  "inf:settings:appearance:set": {
-    fallback: "Could not save this setting. Please try again.",
-    prefix: "Could not save this setting: ",
-  },
+  "inf:settings:appearance:set": APPEARANCE_SAVE,
+  // Remove in Settings saves the look the same way.
+  "inf:settings:own-list:remove": APPEARANCE_SAVE,
   "inf:settings:panels:set": {
     fallback: "Could not change your panels. Please try again.",
     prefix: "Could not change your panels: ",
@@ -214,6 +206,7 @@ export const REQUEST_COPY = {
   },
   "inf:accounts:allowance-reader": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:accounts:allowance-reader-check": { fallback: m.settingsSaveFailed(), prefix: "" },
+  "inf:accounts:budget": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:accounts:use-on": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:accounts:set-enabled": {
     fallback: "Could not pause or resume this account. Please try again.",
@@ -231,6 +224,7 @@ export const REQUEST_COPY = {
     fallback: "Could not save this runbook. Please try again.",
     prefix: "",
   },
+  "inf:settings:runbooks:remove": { fallback: m.settingsSaveFailed(), prefix: "" },
   "inf:settings:personal-resources:set": {
     fallback: "Could not save your instructions and skills setting. Please try again.",
     prefix: "",

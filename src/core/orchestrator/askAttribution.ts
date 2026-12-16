@@ -1,9 +1,10 @@
+import { formatRefusalList } from "@shared/refusalList";
 import { type TObject, Type } from "typebox";
 import type { BoundTool } from "../session/tools";
 import type { AskCapture } from "./askCapture";
 
 // These actions reach AskCapture.attach, including operation/card filing.
-const ATTRIBUTING_TOOLS = new Set([
+export const ATTRIBUTING_TOOLS: ReadonlySet<string> = new Set([
   "spawn_crewmate",
   "steer_crewmate",
   "interrupt_crewmate",
@@ -32,7 +33,7 @@ const ASK_ID = Type.Optional(Type.String());
 const ANSWER_ASK_IDS = Type.Optional(
   Type.Union([Type.String(), Type.Array(Type.String(), { minItems: 1 })], {
     description:
-      "The open_asks id this card or line answers, or a list of every one it answers, such as a question and its correction.",
+      "Every open_asks id this card or line answers, such as a question and its correction.",
   }),
 );
 
@@ -48,14 +49,22 @@ const ANSWERING_TOOL = "emit_card";
 const WORK_ASK_IDS = Type.Optional(
   Type.Union([Type.String(), Type.Array(Type.String(), { minItems: 1 })], {
     description:
-      "The open_asks id this work answers, or a list of every one it answers, such as a question and its correction. The work carries every named message's pictures.",
+      "Every open_asks id this work answers, such as a question and its correction; the work carries their pictures.",
+  }),
+);
+
+// The other work tools take the same list, said once on spawn_crewmate's.
+// i18n-exempt: a tool description served to the first mate
+const WORK_ASK_IDS_AS_SPAWN = Type.Optional(
+  Type.Union([Type.String(), Type.Array(Type.String(), { minItems: 1 })], {
+    description: "As spawn_crewmate's ask_id.",
   }),
 );
 
 // i18n-exempt: served to the first mate as a refusal, never shown to a person
 const UNREAD = "ask_id must name a message this turn has read.";
 
-// These file or start work, so they may name the wake they answer (INF-2326).
+// These file or start work, which keeps the wake it answers as its origin (INF-2326).
 const FILING_TOOLS = new Set(["spawn_crewmate", "create_task"]);
 
 // The tools whose ask_id may list every message the work answers.
@@ -115,6 +124,18 @@ function steerBesideSourceRefusal(askIds: readonly string[], sources: readonly s
   return `This turn holds ${messages} mid-turn beside another source: name the one this work answers, the message with ask_id (or "" if unrelated) or the source with origin${sourceList}.`;
 }
 
+function unknownOriginRefusal(named: unknown, sources: readonly string[]): string {
+  const given = typeof named === "string" ? `"${named}"` : String(named);
+  if (sources.length === 0) {
+    // i18n-exempt: a refusal served to the first mate, never shown to a person
+    return `origin ${given} names no automation run, card choice or crewmate report this turn has read; this turn read none. Name the captain's message with ask_id, or omit origin.`;
+  }
+  // i18n-exempt: a refusal served to the first mate, never shown to a person
+  const listed = formatRefusalList(sources, "read the turn's inbox wakes for the rest");
+  // i18n-exempt: a refusal served to the first mate, never shown to a person
+  return `origin ${given} names no automation run, card choice or crewmate report this turn has read. This turn read ${listed}; pass one of those as origin, or name the captain's message with ask_id.`;
+}
+
 // Work keeps one source: a message makes it the captain's, a run its rule's,
 // and the host never keeps one and drops the other. A click or a report named
 // beside a message keeps the message, as the core's ask_id line asks.
@@ -122,7 +143,8 @@ function steerBesideSourceRefusal(askIds: readonly string[], sources: readonly s
 const BOTH_NAMED =
   "Name one source this work answers: ask_id for a captain's message, or origin for an automation run, not both.";
 
-// spawn_crewmate's points at create_task's, as its title does, so the rule is said once.
+// Every other tool's points at create_task's, so the rule is said once: any
+// action may name the run, click or report whose authority it acts on.
 // i18n-exempt: a tool description served to the first mate
 const ORIGIN_AS_CREATE_TASK = Type.Optional(
   Type.String({ description: "As create_task's origin." }),
@@ -141,9 +163,8 @@ type AttributedTool<Tool> =
                 : Name extends "spawn_crewmate" | "create_task" | "steer_crewmate"
                   ? typeof WORK_ASK_IDS
                   : typeof ASK_ID;
-            } & (Name extends "spawn_crewmate" | "create_task"
-                ? { origin: typeof ORIGIN }
-                : unknown)
+              origin: typeof ORIGIN;
+            }
           >
         >
       : never
@@ -161,6 +182,7 @@ export function withAskAttribution<Tool extends BoundTool>(
   witnessed: (askId: string) => boolean,
   nameRefusal: (askId: string) => string | undefined = () => UNREAD,
   unreadSteers: () => readonly string[] = () => [],
+  besideSources: () => string | undefined = () => undefined,
 ): AttributedTool<Tool> {
   const parameters = {
     ...tool.parameters,
@@ -169,12 +191,12 @@ export function withAskAttribution<Tool extends BoundTool>(
       ask_id:
         tool.name === ANSWERING_TOOL
           ? ANSWER_ASK_IDS
-          : WORK_TOOLS.has(tool.name)
+          : tool.name === "spawn_crewmate"
             ? WORK_ASK_IDS
-            : ASK_ID,
-      ...(FILING_TOOLS.has(tool.name)
-        ? { origin: tool.name === "create_task" ? ORIGIN : ORIGIN_AS_CREATE_TASK }
-        : {}),
+            : WORK_TOOLS.has(tool.name)
+              ? WORK_ASK_IDS_AS_SPAWN
+              : ASK_ID,
+      origin: tool.name === "create_task" ? ORIGIN : ORIGIN_AS_CREATE_TASK,
     },
   };
   return {
@@ -184,8 +206,7 @@ export function withAskAttribution<Tool extends BoundTool>(
       if (!ATTRIBUTING_TOOLS.has(tool.name)) return tool.run(params, signal);
       const { ask_id: given, ...rest } = params as Record<string, unknown>;
       const filing = FILING_TOOLS.has(tool.name);
-      const { origin, ...input } = rest;
-      const named = filing ? origin : undefined;
+      const { origin: named, ...input } = rest;
       const list =
         Array.isArray(given) && (tool.name === ANSWERING_TOOL || WORK_TOOLS.has(tool.name));
       if (
@@ -219,20 +240,20 @@ export function withAskAttribution<Tool extends BoundTool>(
         const besideRun = filing && askId && given === undefined ? capture.runNames() : [];
         if (askId && besideRun.length > 0)
           throw new Error(messageBesideRunRefusal(askId, besideRun));
+        const beside = given === undefined ? besideSources() : undefined;
+        if (beside) throw new Error(beside);
         return capture.withAsk(
           askId,
-          () => tool.run(filing ? input : rest, signal),
+          () => tool.run(input, signal),
           undefined,
           declares,
           also,
+          given === undefined,
         );
       }
       const runs = answered || !filing ? [] : capture.severalRuns();
       if (runs.length > 0) throw new Error(severalRunsRefusal(capture.runNames()));
-      if (!answered)
-        throw new Error(
-          "origin must name an automation run, card choice or crewmate report this turn has read.",
-        );
+      if (!answered) throw new Error(unknownOriginRefusal(named, capture.readSourceNames()));
       return capture.withAsk(askId, () => tool.run(input, signal), answered, declares, also);
     },
   } as unknown as AttributedTool<Tool>;

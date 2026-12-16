@@ -1,0 +1,48 @@
+{
+  "crewAPart": "Часть",
+  "crewActivePage": "Активные · {page} / {pages}",
+  "crewBacklogPage": "Очередь · {page} / {pages}",
+  "crewFirstmateLabel": "Старпом — {state}",
+  "crewLabels": "Подписи экипажа",
+  "crewNextComputers": "Следующие компьютеры",
+  "crewNextProjects": "Следующие проекты",
+  "crewOrbitLabel": "Экипаж — работают: {working}, свободны: {idle}",
+  "crewOutOfReach": "Вне досягаемости",
+  "crewPartsCount": "Завершено: {finished}, выполняется: {running}, ждёт: {waiting}",
+  "crewPreviousComputers": "Предыдущие компьютеры",
+  "crewPreviousProjects": "Предыдущие проекты",
+  "crewProgramsAndParts": "Программы и их части",
+  "crewProjectGroups": "Группы проектов",
+  "crewQuietBacklog": {
+    "plural": "count",
+    "one": "{count} в резерве",
+    "few": "{count} в резерве",
+    "many": "{count} в резерве",
+    "other": "{count} в резерве"
+  },
+  "crewQuietQueued": {
+    "plural": "count",
+    "one": "{count} в очереди",
+    "few": "{count} в очереди",
+    "many": "{count} в очереди",
+    "other": "{count} в очереди"
+  },
+  "crewQuietWaiting": {
+    "plural": "count",
+    "one": "{count} ждёт вас",
+    "few": "{count} ждут вас",
+    "many": "{count} ждут вас",
+    "other": "{count} ждут вас"
+  },
+  "crewStateIdle": "Свободен",
+  "crewStateWorking": "Работает",
+  "crewSummaryAnotherTask": "другой задачи",
+  "crewSummaryBlockedBy": "Ждёт",
+  "crewSummaryFirstmate": "Старпом",
+  "crewSummaryPartOf": "Входит в",
+  "crewSummaryParts": "Части",
+  "crewSummaryReviewing": "Делает ревью",
+  "crewSummaryRunning": "Выполняются",
+  "crewUnavailableComputer": "Недоступный компьютер",
+  "crewWorkComputers": "Рабочие компьютеры"
+}

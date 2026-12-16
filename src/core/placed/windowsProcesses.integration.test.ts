@@ -1,15 +1,16 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createServer, type Server, type Socket } from "node:net";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { ResourceObservation } from "@shared/resources";
 import { build } from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { verifyPowerShellTaskCommands } from "../../../tests/windows/powershellAxiCheck";
 import { AxiChannel } from "../axi/channel";
 import { withCrewShell } from "../claude/claudeCrewShell";
 import { hostEnv } from "../hostEnv";
@@ -21,7 +22,12 @@ import { JOURNAL_FILE, LoadLine } from "./loadLine";
 import { loopbackCaller } from "./loopbackCaller";
 import { descendsFrom, readProcesses } from "./processResources";
 import { ShellGroups } from "./shellGroups";
-import { readWindowsLoopbackOwners, WindowsJobs, windowsJobs } from "./windowsProcesses";
+import {
+  readWindowsImages,
+  readWindowsLoopbackOwners,
+  WindowsJobs,
+  windowsJobs,
+} from "./windowsProcesses";
 import { readWorkingFolders } from "./workingFolders";
 
 // Each case starts two or three Node programs and reads the table a few times.
@@ -191,6 +197,15 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
     expect(rows?.find((candidate) => candidate.pid === process.pid)).toBeDefined();
   });
 
+  it("names each program by its image from the same table, so the WSL 2 machine can be found (#698)", () => {
+    // Each name's pointer lands in the table's own buffer; a wrong offset or base names nothing.
+    const images = readWindowsImages();
+    const own = images?.find((row) => row.pid === process.pid);
+    console.info("Windows image row", JSON.stringify({ count: images?.length, own }));
+    expect(own?.name.toLowerCase()).toBe(basename(process.execPath).toLowerCase());
+    expect(own?.residentBytes).toBeGreaterThan(0);
+  });
+
   it("reads a parent that ended as no parent, so its old number names nothing", async () => {
     const { child, first } = start(
       `const c=require('node:child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{detached:true,stdio:'ignore',windowsHide:true});console.log(c.pid);c.unref();setTimeout(()=>process.exit(0),100);`,
@@ -264,6 +279,44 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
       process.kill(grandchild);
     }
     await expect.poll(() => windowsJobs.exists(leader)).toBe(false);
+  });
+
+  it("ends every program in a job, one its ended leader started included", async () => {
+    // #716: the Antigravity allowance read's program leaves the tool servers
+    // it started running after it exits, and ending its job ends them.
+    const { child, first } = start(
+      `process.stdin.once('data',()=>{const c=require('node:child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{detached:true,stdio:'ignore',windowsHide:true});console.log(c.pid);c.unref();process.exit(0)});console.log('ready')`,
+    );
+    expect(await first).toBe("ready");
+    const leader = child.pid ?? 0;
+    const jobs = new WindowsJobs();
+    const started = jobs.lead(leader) ?? "";
+    expect(started).toMatch(/^win:\d+$/);
+    const leftover = new Promise<number>((resolve) =>
+      child.stdout?.on("data", (chunk) => {
+        const pid = Number(chunk.toString().trim());
+        if (pid > 0) resolve(pid);
+      }),
+    );
+    child.stdin?.write("go\n");
+    const grandchild = await leftover;
+    await once(child, "exit");
+    try {
+      expect(alive(grandchild)).toBe(true);
+      // Windows may give the leader's number to another program: a job kept
+      // under it for another birth is another owner's, and stays.
+      expect(jobs.end(leader, "win:1")).toBe(false);
+      expect(alive(grandchild)).toBe(true);
+      expect(jobs.exists(leader)).toBe(true);
+
+      expect(jobs.end(leader, started)).toBe(true);
+
+      await expect.poll(() => alive(grandchild)).toBe(false);
+      expect(jobs.exists(leader)).toBe(false);
+      expect(jobs.end(leader, started)).toBe(false);
+    } finally {
+      if (alive(grandchild)) process.kill(grandchild);
+    }
   });
 
   it("refuses the crew a program its Git Bash shell left running after the shell ended", async () => {
@@ -562,6 +615,25 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
         expect(journalEvents(dir)).not.toContain("exited");
         child.stdin?.end("finish\n");
         expect(await ended).toBe(7);
+        // INF-10486 part run-peak-line: the wrapper's last line names the peak of the one
+        // reading above, as the run's release entry writes it, after the program's output.
+        const release = readFileSync(join(dir, JOURNAL_FILE), "utf8")
+          .split("\n")
+          .filter(Boolean)
+          .map(
+            (entry) =>
+              JSON.parse(entry) as { event: string; peakBytes?: number; readings?: number },
+          )
+          .find((entry) => entry.event === "release");
+        expect(release?.readings).toBe(1);
+        // The exit can come before the wrapper's last output arrives.
+        await expect
+          .poll(() => errors)
+          .toMatch(
+            new RegExp(
+              `peak memory ${Math.ceil((release?.peakBytes ?? 0) / 1024 ** 2)} MiB measured of 1024 MiB declared \\(summed resident memory of the run's processes, highest of 1 reading, one every 2 seconds\\)\\n$`,
+            ),
+          );
         await expect.poll(() => line.snapshot().runs, { timeout: 30_000 }).toEqual([]);
       } finally {
         clearInterval(fresh);
@@ -665,5 +737,30 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
       channel.close();
       line.dispose();
     }
+  });
+});
+
+describe.skipIf(!windows)("Windows PowerShell task command launchers (INF-9314 part 2)", () => {
+  it("runs every crew command by name, preserves quotes and JSON, refuses infinitary-axi at the door, and claims the shell job for heavy runs", async () => {
+    const bash = windowsBash();
+    expect(bash).toBeDefined();
+    const shells = [{ name: "Windows PowerShell 5.1", exe: "powershell.exe" }];
+    const pwsh = process.env.INFINITARY_WINDOWS_PWSH7 || "pwsh.exe";
+    const probe = spawnSync(
+      pwsh,
+      ["-NoProfile", "-NonInteractive", "-Command", "$PSVersionTable.PSVersion.Major"],
+      { encoding: "utf8", windowsHide: true },
+    );
+    if (probe.status === 0 && Number(probe.stdout.trim()) >= 7) {
+      shells.push({ name: `PowerShell ${probe.stdout.trim()}`, exe: pwsh });
+    } else if (process.env.INFINITARY_WINDOWS_PWSH7) {
+      throw new Error(`INFINITARY_WINDOWS_PWSH7 (${pwsh}) failed to run`);
+    }
+    const report = await verifyPowerShellTaskCommands({
+      axiBinDir: AXI_BIN,
+      bashPath: bash ?? "",
+      shells,
+    });
+    expect(report.shells.length).toBe(shells.length);
   });
 });

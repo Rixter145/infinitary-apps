@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "a707d4a19ed01725"
+    "c2a98d4013104fb3"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -66,7 +66,7 @@ Seis começam desativados até você ativá-los: **Batched pull requests**, **Pu
 - **Rigor levels**: o que cada nível pede de uma mudança: **Rápido**, **Padrão** e **Cuidadoso**.
   Veja [Cuidado](/pt-br/tasks-and-crewmates/#rigor).
 - **Commit and PR naming**: como commits, solicitações de pull e branches de trabalho são nomeados.
-  Com ele desativado, e sem nenhum manual seu que os nomeie, o Infinitary não verifica nenhum nome.
+  A tripulação segue primeiro as instruções do projeto e as orientações permanentes aplicáveis. O manual oferece padrões de nomenclatura, mas as expressões de manuais antigos não rejeitam nomes.
 - **Programs**: em trabalhos que um script consegue dividir, um tripulante escreve um script curto que registra cada parte como uma tarefa própria.
 - **Casual projects**: como seu imediato monta projetos pequenos por diversão ou para uso pessoal.
   Veja [O que você pode pedir](/pt-br/what-you-can-ask-for/#a-small-project-for-fun).
@@ -91,6 +91,8 @@ Seis começam desativados até você ativá-los: **Batched pull requests**, **Pu
 - **Moving secrets in**: como um tripulante traz segredos de outra ferramenta para **Segredos** sem que nenhum agente veja um valor.
   Um tripulante só o lê durante uma transferência desse tipo.
   Veja [Segredos](/pt-br/secrets/).
+- **Migrar do kunchenguid/firstmate**: como seu imediato e um tripulante migram projetos, trabalho na fila, preferências permanentes e arquivos de segredos de uma pasta do `kunchenguid/firstmate` para o Infinitary sem alterar essa pasta.
+  Veja [Migrar do kunchenguid/firstmate](/pt-br/from-firstmate/).
 - **Feedback**: digite `/feedback` e algumas palavras em qualquer caixa de mensagem, e um tripulante redige uma issue para o criador do Infinitary que você lê e publica.
   Ela leva fatos sobre o app e o seu sistema, nunca seus nomes, caminhos ou projetos.
 - **Advanced architecture**: mapeia as partes de um projeto e como elas se conectam, e mostra o que uma mudança mexe nesse mapa.

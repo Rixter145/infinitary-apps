@@ -1,5 +1,14 @@
 import type { SavedKeymap, SavedKeymapRead } from "@shared/keymap";
 import {
+  joinOwnList,
+  type OwnList,
+  type OwnListChange,
+  type OwnListJoined,
+  type OwnListRemoval,
+  removeFromOwnList,
+  withoutGonePicks,
+} from "@shared/ownList";
+import {
   type ArrangedPanel,
   arrangePanels,
   sameArrangement,
@@ -29,7 +38,8 @@ import type { SettingsStore } from "../storage/settingsStore";
  * deletes the key rather than writing `false`, and a cleared panel has no
  * record at all. The arrangement is the exception (INF-2344): it lists
  * every panel the app knows, in its slot and in order, and `reconcile`
- * writes each new panel in.
+ * writes each new panel in. A panel's projects (`panelProjects`) are a
+ * deviation too: All projects is no entry.
  *
  * Step 5 added the third row, `panels`: the host-owned switch over the
  * captain's own panels. It has no Firstmate caller - only the window's
@@ -82,6 +92,30 @@ export class ShellPreferencesService {
     this.settings.setLayout(layout);
     this.push();
     return this.settings.getLayout();
+  }
+
+  /** The person's own styles and color themes: one list every window shows (docs/themes.md, "Your own themes"). */
+  ownList(): OwnList {
+    return this.settings.getOwnList();
+  }
+
+  /** Saves either half of the list, as the first mate's own-style and own-theme lines do. */
+  setOwnList(change: OwnListChange): OwnList {
+    this.settings.setOwnList(change);
+    return this.ownListChanged();
+  }
+
+  /** Remove in any window's Settings: gone from every window's list. */
+  removeOwn(removal: OwnListRemoval): OwnList {
+    this.settings.setOwnList(removeFromOwnList(this.settings.getOwnList(), removal));
+    return this.ownListChanged();
+  }
+
+  /** A computer's own list joining this one on its first connect after the update (`joinOwnList`). */
+  joinOwnList(joining: OwnList): OwnListJoined {
+    const joined = joinOwnList(this.settings.getOwnList(), joining);
+    this.settings.setOwnList(joined.list);
+    return { ...joined, list: this.ownListChanged() };
   }
 
   /** Dark or Light, with no color theme over it (docs/themes.md). */
@@ -147,11 +181,14 @@ export class ShellPreferencesService {
       delete hiddenPanels[panelId];
       delete placements[panelId];
       const { morePick, ...rest } = layout;
+      const panelProjects = { ...layout.panelProjects };
+      delete panelProjects[panelId];
       return {
         ...rest,
         collapsedPanels,
         hiddenPanels,
         placements,
+        panelProjects,
         ...(layout.panelOrder
           ? { panelOrder: layout.panelOrder.filter((id) => id !== panelId) }
           : {}),
@@ -163,6 +200,21 @@ export class ShellPreferencesService {
 
   private updateLayout(change: (layout: Layout) => Layout): Layout {
     return this.setLayout(change(this.settings.getLayout()));
+  }
+
+  /**
+   * The list is part of this computer's look as every window reads it: the
+   * look's push carries it to this window, and to each other window's copy
+   * (docs/view.md, "Your own styles and themes").
+   */
+  private ownListChanged(): OwnList {
+    const list = this.settings.getOwnList();
+    const look = this.settings.getAppearance();
+    const kept = withoutGonePicks(look, list);
+    if (kept.ambientStyle !== look.ambientStyle || kept.colorTheme !== look.colorTheme)
+      this.settings.setAppearance(kept);
+    this.push();
+    return list;
   }
 
   private push(): void {

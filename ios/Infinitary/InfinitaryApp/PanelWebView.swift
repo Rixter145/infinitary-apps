@@ -36,6 +36,9 @@ import SwiftUI
     var onCards: ((PhoneJSON) throws(PhoneRequestError) -> PhoneJSON)?
     /// The page's pointing at a task or a card, answered by the panels model with whether it happened.
     var onPoint: ((PhoneJSON) -> Bool)?
+    /// The file the page's `files.show` reads and the system viewer shows (docs/ios.md, "Files a panel shows"): its read
+    /// stops and its copy goes with this page.
+    let files = PhoneCardFileOpening()
     private let session: ReadOnlySession
     private let library: (String) async throws(PhonePanelFailure) -> PhonePanelLibrary
     /// One of the app's own panels' files by id and version, kept on the device (`PhonePanelsModel.appFiles`).
@@ -62,6 +65,9 @@ import SwiftUI
     /// This page was mounted again on its own after a stop: a second stop shows Retry (the desktop's FrameMount, INF-936).
     /// It clears on Retry and once the page has answered as many pings in a row as a stop misses (INF-3798).
     private var reloaded = false
+    /// The granted settings its page was mounted with (`PhonePanel.grantedChanges`): a page holds them in its frame's
+    /// config, so a change of grant mounts it again; nil before its first load.
+    private var granted: [String]?
 
     init(panel: PhonePanel, card: PhonePanelCardEntry? = nil, session: ReadOnlySession, collapsed: Bool,
          appFiles: @escaping (String, String) async throws(PhonePanelFailure) -> PhonePanelFiles,
@@ -108,6 +114,8 @@ import SwiftUI
         stand = .loading
         let panel = panel
         let card = card
+        let granted = panel.grantedChanges(on: session.panelChangesOn)
+        self.granted = granted
         loading = Task { [weak self] in
             guard let self else { return }
             do throws(PhonePanelFailure) {
@@ -132,6 +140,7 @@ import SwiftUI
                         "size": .string(panel.size), "reads": .array(panel.reads.map(PhoneJSON.string)),
                         "sql": .array(panel.sql.map(PhoneJSON.string)), "moves": .bool(panel.moves),
                         "server": .bool(panel.server != nil), "decides": .bool(panel.ownPresence),
+                        "settings": .array(granted.map(PhoneJSON.string)),
                     ]),
                     "lib": .object(library.files.mapValues { .string($0.integrity) }),
                     "files": .object(files.files.mapValues { .string($0.integrity) }),
@@ -181,9 +190,14 @@ import SwiftUI
 
     /// The panel changed on the computer (a new version, a stop): a new version draws from its own files.
     func update(_ next: PhonePanel) {
-        let reload = next.frame != panel.frame
+        let reload = next.frame != panel.frame || (granted.map { $0 != next.grantedChanges(on: session.panelChangesOn) } ?? false)
         panel = next
         if reload { remount() }
+    }
+
+    /// The computer's welcome gave or took away a panel's setting changes: a page whose grant that changes mounts again.
+    func regrant() {
+        if let granted, granted != panel.grantedChanges(on: session.panelChangesOn) { remount() }
     }
 
     func close() {
@@ -289,7 +303,7 @@ import SwiftUI
     /// mark's buttons, which native code asks for itself.
     private static let pageAsks = Set(PhonePanelRequest.allCases).subtracting([
         .pluginsFiles, .pluginsLibrary, .pluginsRetry, .pluginsUpdate, .pluginsAskAgain, .pluginsAskFirstmate, .pluginsPersonalList,
-        .shellPreferences, .pluginsAppPanels, .pluginsAppPanelFiles,
+        .shellPreferences, .pluginsAppPanels, .pluginsAppPanelFiles, .pluginsKeptFile,
     ])
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage,
@@ -332,6 +346,16 @@ import SwiftUI
             replyHandler((try? answer.foundation) ?? NSNull(), nil)
         case "point":
             replyHandler(onPoint?(payload) ?? false, nil)
+        case "files":
+            // The page asks only after the captain's own tap; native code reads the file, so no byte reaches the page.
+            guard payload["op"].text == "show", let id = payload["id"].text, panel.filesSource == "yours", panel.server != nil else {
+                replyHandler(false, nil); return
+            }
+            let panelID = panel.id
+            let session = session
+            files.startKept(id, read: { offset in
+                try await session.panelAsk(.pluginsKeptFile, [.string(panelID), .string(id), .number(Double(offset))])
+            }, answer: { replyHandler($0, nil) })
         case "ask":
             guard let name = payload["channel"].text, let channel = PhonePanelRequest(rawValue: name), Self.pageAsks.contains(channel),
                   owns(channel, payload["args"].list) else {
@@ -346,11 +370,14 @@ import SwiftUI
         }
     }
 
-    /// An ask that names a panel names this one: its own background work, integrations and store.
+    /// An ask that names a panel names this one: its own background work, integrations, store and setting change. A
+    /// setting change goes only from a page handed a grant, and a task move or pin only from a panel that moves tasks.
     private func owns(_ channel: PhonePanelRequest, _ args: [PhoneJSON]) -> Bool {
         switch channel {
         case .pluginsInvoke, .pluginsIntegrations: args.first?.text == panel.id
         case .pluginsDb: args.first?["extensionId"].text == panel.id
+        case .pluginsSettingsChange: args.first?.text == panel.id && granted?.isEmpty == false
+        case .taskRun, .taskPin: panel.moves
         default: true
         }
     }

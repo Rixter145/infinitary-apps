@@ -1,19 +1,19 @@
 ---
 source:
   start:
-    "0760e043c1efbd3d"
+    "64e9fa406893708e"
   "#the-sections":
     "a2a64abf3ea642a2"
   "#general":
-    "dc60d6e31ea377f5"
+    "29a5c99d0d2bd918"
   "#appearance":
-    "023cdd83ce58e278"
+    "1100a4e99e5b85e2"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
-    "c06f4dfe109a9ae2"
+    "525df963d359e5a4"
   "#sound":
-    "50df0b99c18074e5"
+    "ce8c318fad843683"
   "#devices":
     "335b43c23c6e100e"
   "#runbooks":
@@ -28,8 +28,17 @@ Die Pfeiltasten nach oben und unten wechseln zwischen ihnen, und Escape oder **Z
 
 Du kannst deinen ersten Offizier auch bitten, eine Einstellung für dich zu ändern, etwa „Wechsle zum hellen Design“ oder „Schalte Ambient-Musik ein“.
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Die Einstellungen sind auf „Allgemein“ geöffnet: links die Bereiche von „Allgemein“ bis „Geräte“, darunter „Beobachten“, daneben die Zeilen „Bei Anmeldung starten“, „Im Dock anzeigen“, Benachrichtigung, „Diktat“, „Deine Panels“, „Arbeitsdateien abgeschlossener Aufgaben behalten“, „Aufgabendaten endgültig löschen“ und „Infinitary zurücksetzen“." width="1100" height="764" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Die Einstellungen sind auf „Allgemein“ geöffnet: links die Bereiche von „Allgemein“ bis „Geräte“, darunter „Beobachten“, daneben die Zeilen „Bei Anmeldung starten“, „Im Dock anzeigen“, Benachrichtigung, „Diktat“, „Deine Panels“, „Arbeitsdateien abgeschlossener Aufgaben behalten“, „Aufgabendaten endgültig löschen“ und „Infinitary zurücksetzen“." width="1100" height="764" />
+Wenn eine Karte dich bittet, eine Einstellung zu ändern, nennt ihre Schaltfläche, wo diese Einstellung liegt, etwa **Einstellungen › Integrationen › Infinitary-Befehl**, sobald du darauf zeigst oder sie mit Tab erreichst.
+Ein Klick öffnet diesen Bereich mit der Einstellung im Blick und ihrem Bedienelement bereit; ändern tust du sie weiterhin selbst.
+
+Um eine Einstellung über ihre Wörter zu finden, tippe in **Eine Einstellung finden** oben über der Bereichsliste oder drücke ⌘K (Strg+K unter Linux und Windows) und tippe dort.
+Wörter wie Posteingang, Design oder Ausgaben finden die Einstellung, auch wenn ihr Name sie nicht enthält; wähle eine mit den Pfeiltasten und drücke Enter, um sie zu öffnen wie die Schaltfläche einer Karte.
+
+<img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="Die Befehlssuche nach der Eingabe von inbox: Eine Gruppe Einstellungen nennt den Infinitary-Befehl, darunter seinen Bereich Integrationen. Darüber steht ein Befehl des Fensters, dessen Wörter inbox enthalten." width="600" height="300" />
+<img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="Die Befehlssuche nach der Eingabe von inbox: Eine Gruppe Einstellungen nennt den Infinitary-Befehl, darunter seinen Bereich Integrationen. Darüber steht ein Befehl des Fensters, dessen Wörter inbox enthalten." width="600" height="300" />
+
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Die Einstellungen sind auf „Allgemein“ geöffnet: links die Bereiche von „Allgemein“ bis „Geräte“, darunter „Beobachten“, daneben die Zeilen „Bei Anmeldung starten“, „Im Dock anzeigen“, Benachrichtigung, „Diktat“, „Deine Panels“, „Arbeitsdateien abgeschlossener Aufgaben behalten“, „Aufgabendaten endgültig löschen“ und „Infinitary zurücksetzen“. Über den Bereichen steht das Feld „Eine Einstellung finden“, und unter der Zeile für Benachrichtigungen steht die Zeile für die Aktionen der Crew." width="1280" height="866" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Die Einstellungen sind auf „Allgemein“ geöffnet: links die Bereiche von „Allgemein“ bis „Geräte“, darunter „Beobachten“, daneben die Zeilen „Bei Anmeldung starten“, „Im Dock anzeigen“, Benachrichtigung, „Diktat“, „Deine Panels“, „Arbeitsdateien abgeschlossener Aufgaben behalten“, „Aufgabendaten endgültig löschen“ und „Infinitary zurücksetzen“. Über den Bereichen steht das Feld „Eine Einstellung finden“, und unter der Zeile für Benachrichtigungen steht die Zeile für die Aktionen der Crew." width="1280" height="866" />
 
 ## Die Bereiche {#the-sections}
 
@@ -56,6 +65,14 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
 - **Bei Anmeldung starten** öffnet Infinitary, wenn du dich an deinem Computer anmeldest.
 - **Im Dock anzeigen** blendet auf einem Mac das Dock-Symbol aus, wenn es aus ist, während das Fenster bleibt.
 - **Benachrichtigen, wenn mein erster Offizier mich braucht** sendet eine leise Benachrichtigung bei Entscheidungen und Berichten, solange das Fenster im Hintergrund ist.
+- **Hooks** führt deine eigenen Claude-Code-Hooks vor und nach jedem Aufruf eines Crewmitglieds aus, auf Claude-, Pi- und Antigravity-Modellen gleichermaßen.
+  Anfangs ist es aus; eingeschaltet listet es jeden Hook aus deinen Claude-Code-Benutzereinstellungen, den `.claude`-Einstellungen deiner Projekte und denen, die du dort hinzufügst, mit seinem genauen Befehl und den Dateien, die er ausführt.
+  Keiner läuft, bevor du sein **Einschalten** drückst, und ein Hook kann einen Aufruf stoppen oder sein Ergebnis als fehlgeschlagen werten.
+  Ändern sich später Befehl oder Dateien eines Hooks, zeigt er **Geändert**, und die Version, die du eingeschaltet hast, läuft weiter, bis du **Wieder einschalten** drückst.
+  Jede Datei, die ein Befehl ausführt, hat eine Schaltfläche **Lesen**, die ihren Text zeigt, und die Zeile sagt, dass Hooks auf dem Computer laufen, der das Crewmitglied ausführt, in seiner Arbeitskopie.
+  Auf einem Computer, den deine Organisation verwaltet, stehen ihre Hooks zuerst unter **Von deiner Organisation festgelegt**, jeweils mit der Stelle, an der sie festgelegt wurden; sie laufen auf jedem Modell vor deinen, ob Hooks eingeschaltet ist oder nicht, und du kannst sie nicht ändern.
+  Bei einem Claude-Crewmitglied bleibt ein Hook, den auch die verwalteten Einstellungen von Claude Code enthalten, Claude Code überlassen: Es beantwortet ihn nach seinen eigenen Regeln und führt ihn neben deinen aus.
+  Führt deine Organisation nur ihre eigenen Hooks aus, zeigt Hooks **Aus** mit der Stelle, an der das festgelegt wurde, und deine bleiben aus.
 - **Diktat** lässt dich eine Taste drücken oder halten, um zu sprechen statt zu tippen, auf deinem Computer in Text umgewandelt.
   Aus lässt die Taste und das Mikrofon anderen Apps.
   Siehe [Der erste Offizier](/de/the-first-mate/#talk-instead-of-typing).
@@ -81,6 +98,9 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
   Darunter sagt Infinitary, ob du auf dem neuesten Stand bist, mit einer Schaltfläche wie **Nach Updates suchen**.
   Siehe [Infinitary aktualisieren und entfernen](/de/update-and-remove/).
 
+Auf einem Computer, den deine Organisation verwaltet, zeigt Allgemein außerdem **Von deiner Organisation festgelegt**: was ihre Richtlinie ausschaltet und woher jede Einstellung kommt.
+Dort lässt sich in der App nichts ändern; siehe [Infinitary in deiner Organisation verwalten](/de/manage-in-your-organization/).
+
 Auf einem Computer, der deinen ersten Offizier von anderswo steuert, listet Allgemein außerdem **Website-Anmeldungen**: die Websites, bei denen du dich dort im [Browser einer Aufgabe](/de/the-crews-browser/#signed-in-sites) angemeldet hast.
 Auf dem Computer, auf dem dein erster Offizier lebt, stehen sie unter **Angemeldete Websites** in **Geheimnisse**.
 
@@ -89,7 +109,7 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
 
 ## Erscheinungsbild {#appearance}
 
-- **Größe** macht Text und alles um ihn herum größer, bei 100, 110, 125 oder 150 %.
+- **Größe** macht Text und alles um ihn herum größer oder kleiner, bei 80, 90, 100, 110, 125 oder 150 %.
 - **Standardgröße der Karten** legt fest, wie Karten sich öffnen: **Normal**, **Breit**, **Voll** oder **Maximiert**.
   Ziehe an einem der beiden Ränder einer Karte, um ihre Größe zu ändern: Danach öffnet sich jede Karte in dieser Breite, und hier erscheint **Eigene**, ausgewählt.
   Die Breite ist ein Anteil des Platzes zwischen den Seitenleisten, sie wächst und schrumpft also mit dem Fenster, und eine Karte mit einer breiten Tabelle oder einem großen Bild öffnet sich weiterhin breit genug.
@@ -97,7 +117,9 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
   Bei **Maximiert** ändert das Ziehen nur die Größe dieser einen Karte.
   Die Karte eines Panels, etwa das Aufgabenboard, ist die Ausnahme: Sie behält eine eigene Breite, bis zum ganzen Platz zwischen den Seitenleisten, und ein Doppelklick oder Enter auf ihrem Rand stellt die Breite wieder her, die ihr Panel verlangt.
 - **Karten maximiert lassen** hält jede Karte maximiert, nachdem du eine maximiert hast, bis du eine wiederherstellst.
-- **Modellnamen der Crew** zeigt Modellnamen, während deine Crewmitglieder nur eine Umlaufbahn nutzen.
+- **Ansichten in breiten Fenstern nebeneinander zeigen** ist standardmäßig an und zeigt in einem breiten Fenster die Kartenliste, die Karte und die Unterhaltung als Spalten.
+- **Crew-Beschriftungen** wählt, was die Beschriftung jedes Crewmitglieds in der Crew-Animation zeigt: **Modell**, die Voreinstellung, **Aufgabenkürzel**, **Kurztitel**, ein paar Wörter, die seine Aufgabe nennen, oder **Aus**.
+  Die Beschriftungen erscheinen, solange eine Umlaufbahn 12 Crewmitglieder oder weniger hat, und wenn du auf ein Crewmitglied zeigst, öffnet sich weiterhin seine Zusammenfassung.
 - **Crew-Animation nach Projekt gruppieren** setzt die Crew jedes Projekts in der Crew-Animation zusammen, egal auf welchem Computer sie läuft.
   Projekte, in denen gerade ein Crewmitglied arbeitet oder in den letzten fünf Minuten aufgehört hat, füllen die erste Seite mit der Bezeichnung **Aktiv**; die übrigen beginnen die nächste mit der Bezeichnung **Backlog**, wo ein Projekt ohne Crewmitglied seinen Namen und eine Anzahl seiner Aufgaben zeigt.
   Es ist standardmäßig aus und erscheint, solange du zwei oder mehr Projekte hast.
@@ -108,6 +130,7 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
   Deine Wahl färbt das Fenster, seine Karten und seine Panels sofort um, und die Pfeiltasten wechseln zwischen den Möglichkeiten.
   Für ein eigenes Design beschreibst du es deinem ersten Offizier, etwa „ein altes grünes Terminal“: Er speichert es unter **Deine** und wendet es sofort an, und Infinitary hält jede Farbe gut lesbar.
   **Eigenes beschreiben** beginnt diese Nachricht, und **Entfernen** löscht das eigene Design, das du gerade trägst.
+  Deine Designs gibt es auf jedem Computer, deshalb nimmt **Entfernen** eines von allen, und ein Computer, der es trug, kehrt zu **Dunkel** oder **Hell** zurück.
 
 ### Schriften {#fonts}
 
@@ -124,7 +147,7 @@ Jede bietet die eigene Schrift von Infinitary, **Schrift dieses Computers** oder
 
 **Sprache** legt fest, in welchen Worten Infinitary erscheint und in welcher Sprache dein erster Offizier und deine Crew dir schreiben.
 Englisch ist die Standardsprache.
-Die anderen sind Vereinfachtes Chinesisch, Traditionelles Chinesisch, Japanisch, Koreanisch, Spanisch, Französisch, Deutsch, Portugiesisch, wie es in Brasilien geschrieben wird, und Arabisch, jeweils in der eigenen Sprache benannt.
+Die anderen sind Vereinfachtes Chinesisch, Traditionelles Chinesisch, Japanisch, Koreanisch, Spanisch, Französisch, Deutsch, Portugiesisch, wie es in Brasilien geschrieben wird, Vietnamesisch, Arabisch und Russisch, jeweils in der eigenen Sprache benannt.
 Einige Teile von Infinitary zeigen noch Englisch.
 
 ### Ton {#sound}
@@ -138,6 +161,7 @@ Sie ist aus, bis du sie einschaltest.
 - **Deine eigene Musik** hat **Eigene beschreiben**, das eine Nachricht an deinen ersten Offizier beginnt.
   Beschreib die Musik, die du möchtest, und dein erster Offizier schreibt sie als Stil, aufgeführt unter **Deine** in **Stil**.
   **Entfernen** erscheint, solange einer deiner eigenen Stile gewählt ist, und nimmt ihn von der Liste.
+  Deine Stile gibt es ebenfalls auf jedem Computer, deshalb nimmt **Entfernen** einen von allen, und ein Computer, der ihn spielte, spielt **Infinitary**.
 - **Lautstärke** legt fest, wie laut die Musik spielt.
 - **Pausieren, wenn du weg bist** pausiert auf einem Mac oder einem Windows-PC die Musik, solange dein Bildschirm aus oder gesperrt ist, damit sie deinen Computer nicht wach hält.
   Sie spielt weiter, sobald du zurück bist, und der Schalter ist an, bis du ihn ausschaltest.

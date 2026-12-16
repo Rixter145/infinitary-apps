@@ -1,11 +1,12 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { hostEnv, SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV, withTaskShell } from "../hostEnv";
 import type { TypedWake, WakeLane } from "../orchestrator/wakes";
 import { appendOverflow, capWithOverflow, overflowFilePath } from "../overflow";
 import { windowsBash } from "../pi/windowsBash";
+import { descendsFrom, type ProcessReading, readProcesses } from "../placed/processResources";
 import { processRoots } from "../placed/processRoots";
 import type { ShellGroups } from "../placed/shellGroups";
 import { windowsJobs } from "../placed/windowsProcesses";
@@ -14,6 +15,7 @@ import type { JobRowStore } from "../session/conversationRules";
 import type { TaskShell } from "../session/session";
 import type { AppDatabase } from "../storage/db";
 import { JobStore } from "../storage/jobStore";
+import { isExecutable } from "../userBin";
 import { atUtilityQos } from "../utilityQos";
 
 /**
@@ -49,7 +51,41 @@ export type JobExit = {
    * client while Infinitary ran on (`CrewSupervisor`, `SessionHost`).
    */
   interrupted?: "quit" | "crash" | "client";
+  /** Its owner stopped it by its id (`JobManager.stopOwned`): it exited, on that stop's signal. */
+  stopped?: "owner";
 };
+
+/**
+ * A job's id as `run` makes it: eight lowercase hexadecimal characters,
+ * never a heavy run's hold id, which is a whole UUID, so one cancel command
+ * takes both (docs/axi-commands.md, "The load command").
+ */
+export const JOB_ID = /^[0-9a-f]{8}$/;
+
+/** How long a job its owner stopped has after its termination signal before its groups are killed. */
+export const JOB_STOP_GRACE_MS = 5_000;
+
+/**
+ * What an owner's stop did (`JobManager.stopOwned`): `groups` counts the
+ * process groups that took the termination signal, the job's own and each
+ * one a program it started leads, such as a heavy run that took its own
+ * place; `unread` when the process table could not be read, so only the
+ * job's own group took it.
+ */
+export type JobStop = { jobId: string; already: boolean; groups: number; unread?: true };
+
+/**
+ * A task's load grant on the computer whose job manager runs its shell,
+ * with the stop of its own background jobs beside its runs' cancel. The one
+ * composition the home and the stop-by-id test share.
+ */
+export function withJobStop<Load extends object>(
+  load: Load,
+  jobs: Pick<JobManager, "stopOwned">,
+  taskId: string,
+): Load & { stopJob: (jobId: string) => Promise<JobStop | undefined> } {
+  return { ...load, stopJob: (jobId: string) => jobs.stopOwned(taskId, jobId) };
+}
 
 export type BashOutcome =
   | { kind: "done"; exitCode: number | null; output: string }
@@ -71,8 +107,11 @@ type RunningJob = {
   /** It runs on Windows, which has no process groups (`killGroup`). */
   windows: boolean;
   output: { text: string; truncated: boolean; overflowFile?: string };
-  /** Who killed it (its owner's cancel, the app's quit): the exit is not news. */
-  stoppedBy?: "owner" | "quit";
+  /**
+   * Who killed it. Its task's end (`owner`) or the app's quit: the exit is
+   * not news. Its owner's stop by id (`asked`): the exit is told, as stopped.
+   */
+  stoppedBy?: "owner" | "quit" | "asked";
 };
 
 export type JobManagerOptions = {
@@ -108,12 +147,19 @@ export type JobManagerOptions = {
   /** On Windows, the bash its commands run in (tests); absent asks Pi (`windowsBash`). */
   windowsBash?: () => string | undefined;
   /**
+   * Elsewhere, the bash its commands run in, given the search path they run
+   * with (tests); absent asks `posixBash`.
+   */
+  posixBash?: (searchPath: string | undefined) => string | undefined;
+  /**
    * Where each shell's own process group is kept for its owner, after the
    * shell ends, so a program it left running is still known as the crew's
    * (docs/axi-commands.md, "Never the crew's"). The home keeps them, where
    * the Infinitary command's door reads them; absent keeps none.
    */
   shellGroups?: Pick<ShellGroups, "add">;
+  /** This computer's process table (tests); absent reads it (`readProcesses`). */
+  processes?: () => Promise<ProcessReading[] | null>;
 };
 
 /**
@@ -122,6 +168,34 @@ export type JobManagerOptions = {
  */
 export const NO_GIT_BASH =
   "This command did not run: crewmates' commands on Windows run in Git Bash, so install Git for Windows (https://gitforwindows.org) and run it again.";
+
+/**
+ * What a command on a Mac or Linux answers when the computer has no bash,
+ * neither at `/bin/bash` nor on the search path, without starting anything.
+ */
+// i18n-exempt: the command's output, served to the crewmate's model, which stays English
+export const NO_BASH =
+  "This command did not run: crewmates' commands run in bash, and this computer has none at /bin/bash or on its search path, so install bash and run it again.";
+
+/**
+ * The bash a crewmate's commands run in on a Mac or Linux: `/bin/bash`
+ * where it exists, so a Mac keeps the system's bash even when Homebrew's
+ * comes first on the search path, and otherwise the first `bash` on the
+ * search path the command runs with. NixOS has no `/bin/bash`: its bash
+ * is in the system profile (`/run/current-system/sw/bin`), which the
+ * person's login search path names (INF-10275). Absent: there is none.
+ */
+export function posixBash(
+  searchPath: string | undefined,
+  runs: (path: string) => boolean = isExecutable,
+): string | undefined {
+  if (runs("/bin/bash")) return "/bin/bash";
+  return (searchPath ?? "")
+    .split(delimiter)
+    .filter((dir) => dir.startsWith("/"))
+    .map((dir) => join(dir, "bash"))
+    .find(runs);
+}
 
 export class JobManager {
   private readonly jobs = new Map<string, RunningJob>();
@@ -166,6 +240,12 @@ export class JobManager {
     capMs?: number;
     /** What the session's shell carries beyond the host's environment (`SessionSpec.shell`). */
     shell?: TaskShell;
+    /**
+     * The command became a job and that job exited, as `onExit` hears it,
+     * its owner's stop by id included; a job its task's end or the app's
+     * quit stopped never calls it.
+     */
+    jobEnded?: (end: { jobId: string; exitCode: number | null; durationMs: number }) => void;
   }): Promise<BashOutcome> {
     const id = randomUUID().slice(0, 8);
     // The shell's own id, which a task command passes on (`answering`).
@@ -186,25 +266,27 @@ export class JobManager {
     if (windows && !gitBash) {
       return Promise.resolve({ kind: "done", exitCode: 127, output: NO_GIT_BASH });
     }
+    // The person's search path, so node, pnpm and gh are there from a Dock
+    // launch, the session's own shell over it, and the cap this command
+    // answers within, counted from this start, which a task command keeps
+    // to (docs/axi-commands.md). Pi's own timer below counts from the spawn.
+    const env = withTaskShell(
+      hostEnv({
+        [SHELL_CAP_ENV]: String(input.background ? 0 : (input.capMs ?? SYNC_CAP_MS)),
+        [SHELL_STARTED_ENV]: String(shellStartedAt),
+        [SHELL_ID_ENV]: shellId,
+      }),
+      input.shell,
+    );
+    const bash = gitBash ? "/usr/bin/bash" : (this.options.posixBash ?? posixBash)(env.PATH);
+    if (!bash) return Promise.resolve({ kind: "done", exitCode: 127, output: NO_BASH });
     const sh = gitBash ?? "/bin/sh";
-    const bash = gitBash ? "/usr/bin/bash" : "/bin/bash";
     const shell = ["-c", 'exec "$@" 2>&1', "sh", bash, "-c", input.command];
     const command =
       this.options.belowUi === false ? { file: sh, args: shell } : atUtilityQos(sh, shell);
     const child = spawn(command.file, command.args, {
       cwd: input.cwd,
-      // The person's search path, so node, pnpm and gh are there from a Dock
-      // launch, the session's own shell over it, and the cap this command
-      // answers within, counted from this start, which a task command keeps
-      // to (docs/axi-commands.md). Pi's own timer below counts from the spawn.
-      env: withTaskShell(
-        hostEnv({
-          [SHELL_CAP_ENV]: String(input.background ? 0 : (input.capMs ?? SYNC_CAP_MS)),
-          [SHELL_STARTED_ENV]: String(shellStartedAt),
-          [SHELL_ID_ENV]: shellId,
-        }),
-        input.shell,
-      ),
+      env,
       // Its own process group, so killing a job kills what it spawned. On
       // Windows, detached keeps it out of the job the app's process library
       // puts its other children in, which ends them when the app exits, so
@@ -292,15 +374,18 @@ export class JobManager {
           resolve({ kind: "done", exitCode: code, output: renderOutput(job.output) });
           return;
         }
-        if (job.stoppedBy) return;
+        if (job.stoppedBy === "owner" || job.stoppedBy === "quit") return;
+        const durationMs = this.now() - startedAt;
         this.options.onExit({
           jobId: id,
           ownerId: input.ownerId,
           command: input.command,
           exitCode: code,
-          durationMs: this.now() - startedAt,
+          durationMs,
           tail: renderOutput(job.output),
+          ...(job.stoppedBy === "asked" ? { stopped: "owner" as const } : {}),
         });
+        input.jobEnded?.({ jobId: id, exitCode: code, durationMs });
       });
 
       if (input.background) {
@@ -359,6 +444,80 @@ export class JobManager {
   }
 
   /**
+   * The owner stops one of its own jobs by its id (INF-11899 part H): a job
+   * of another owner, or one that already ended, answers as none, so an
+   * owner never learns of another's job. The job's own group takes a
+   * termination signal, and so does each group a program under it leads: a
+   * heavy run that took its own place in the line runs in a group of its
+   * own, which the job's signal alone never reaches. Whatever is left of
+   * those groups after `JOB_STOP_GRACE_MS` is killed. Its exit is still
+   * told, once, marked as its owner's stop.
+   */
+  async stopOwned(ownerId: string, jobId: string): Promise<JobStop | undefined> {
+    const job = this.jobs.get(jobId);
+    if (!job || job.ownerId !== ownerId) return undefined;
+    if (job.stoppedBy) return { jobId, already: true, groups: 0 };
+    // Windows' taskkill ends the whole tree by its parents (`killGroup`).
+    const below = job.windows ? [] : await this.groupsBelow(job);
+    // It may have exited, or been stopped, while the table was read.
+    if (this.jobs.get(jobId) !== job) return undefined;
+    if (job.stoppedBy) return { jobId, already: true, groups: 0 };
+    job.stoppedBy = "asked";
+    const groups = below ?? [];
+    killGroup(job, "SIGTERM");
+    for (const group of groups) signalGroup(group.id, "SIGTERM");
+    const kill = setTimeout(() => {
+      if (this.jobs.get(jobId) === job) killGroup(job, "SIGKILL");
+      void this.killLeft(groups);
+    }, JOB_STOP_GRACE_MS);
+    kill.unref?.();
+    return { jobId, already: false, groups: 1 + groups.length, ...(below ? {} : { unread: true }) };
+  }
+
+  /**
+   * The groups, other than the job's own, whose leader descends from the
+   * job's shell, each with its leader's birth stamp; undefined when the
+   * table could not be read.
+   */
+  private async groupsBelow(
+    job: RunningJob,
+  ): Promise<{ id: number; started: string }[] | undefined> {
+    const root = job.child.pid;
+    if (!root || ended(job)) return [];
+    const rows = await (this.options.processes ?? readProcesses)();
+    if (!rows) return undefined;
+    // A shell that ended while the table was read may have its number
+    // given to another program, whose descendants are not this job's.
+    if (ended(job)) return [];
+    const byPid = new Map(rows.map((row) => [row.pid, row]));
+    return rows
+      .filter(
+        (row) =>
+          row.group === row.pid &&
+          row.group !== root &&
+          !row.exited &&
+          descendsFrom(row.pid, root, byPid) === true,
+      )
+      .map((row) => ({ id: row.group, started: row.started }));
+  }
+
+  /**
+   * The kill for each group still there after the grace. A group whose
+   * leader's number now carries another birth stamp is another program's,
+   * reused, and is left alone.
+   */
+  private async killLeft(groups: readonly { id: number; started: string }[]): Promise<void> {
+    if (groups.length === 0) return;
+    const rows = await (this.options.processes ?? readProcesses)();
+    if (!rows) return;
+    for (const group of groups) {
+      const leader = rows.find((row) => row.pid === group.id);
+      if (leader && leader.started !== group.started) continue;
+      if (rows.some((row) => row.group === group.id)) signalGroup(group.id, "SIGKILL");
+    }
+  }
+
+  /**
    * The owner ended (cancel, discard): its jobs die and stay quiet, and no
    * later boot has anything to say about them.
    */
@@ -382,6 +541,18 @@ export class JobManager {
       killGroup(job, "SIGKILL");
       this.rows?.markStopped(job.id, job.ownerId, this.now());
     }
+  }
+}
+
+function ended(job: RunningJob): boolean {
+  return job.child.exitCode !== null || job.child.signalCode !== null;
+}
+
+function signalGroup(group: number, signal: NodeJS.Signals): void {
+  try {
+    process.kill(-group, signal);
+  } catch {
+    // It ended between the reading and the signal.
   }
 }
 
@@ -439,6 +610,7 @@ export function jobExitWake(exit: JobExit, to: WakeLane): TypedWake {
       durationMs: exit.durationMs,
       ...(exit.tail ? { tail: capWithOverflow(exit.tail, "job-exit-tail", { keep: "tail" }) } : {}),
       ...(exit.interrupted ? { interrupted: exit.interrupted } : {}),
+      ...(exit.stopped ? { stopped: exit.stopped } : {}),
     },
   };
 }

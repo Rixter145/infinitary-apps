@@ -30,10 +30,15 @@ const SPI = {
   createTime: 0x20,
   userTime: 0x28,
   kernelTime: 0x30,
+  /** `UNICODE_STRING ImageName`: length in bytes, then its buffer pointer at 0x40. */
+  imageLength: 0x38,
+  imageBuffer: 0x40,
   pid: 0x50,
   parent: 0x58,
   workingSet: 0x90,
 } as const;
+/** An image name longer than this is not a program name this reading trusts. */
+const IMAGE_NAME_BYTES = 1024;
 
 /** `AF_INET`, `TCP_TABLE_OWNER_PID_CONNECTIONS` and `MIB_TCP_STATE_ESTAB`. */
 const AF_INET = 2;
@@ -49,8 +54,12 @@ const PROCESS_VM_READ = 0x0010;
 const PROCESS_SET_QUOTA = 0x0100;
 const PROCESS_SUSPEND_RESUME = 0x0800;
 const PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
-/** `JOB_OBJECT_QUERY | JOB_OBJECT_ASSIGN_PROCESS | JOB_OBJECT_SET_ATTRIBUTES`. */
-const JOB_ACCESS = 0x0004 | 0x0001 | 0x0010;
+/** `JOB_OBJECT_TERMINATE`, so a task can cancel its own run's job. */
+const JOB_OBJECT_TERMINATE = 0x0008;
+/** `JOB_OBJECT_QUERY | JOB_OBJECT_ASSIGN_PROCESS | JOB_OBJECT_SET_ATTRIBUTES | JOB_OBJECT_TERMINATE`. */
+const JOB_ACCESS = 0x0004 | 0x0001 | 0x0010 | JOB_OBJECT_TERMINATE;
+/** A cancelled run's programs exit as a shell program ended by SIGTERM reports: 128 + 15. */
+const CANCELLED_EXIT = 143;
 /** `JobObjectBasicProcessIdList`. */
 const JOB_PROCESS_IDS = 3;
 /** `PROCESS_BASIC_INFORMATION`'s size and its `PebBaseAddress`. */
@@ -110,6 +119,59 @@ export function processesFromSystemInformation(buffer: Buffer): ProcessReading[]
           : row;
       })
     : null;
+}
+
+/** One program's image name and working set, from the same system table. */
+export type WindowsImage = { pid: number; name: string; residentBytes: number };
+
+/**
+ * Image names in a `SystemProcessInformation` answer. Each name's pointer is into
+ * this same buffer, so its offset is the pointer minus `base`, the buffer's address.
+ * A name that does not land in the buffer is skipped. Null when a number is not a
+ * safe integer, as the process table is.
+ */
+export function imagesFromSystemInformation(buffer: Buffer, base: bigint): WindowsImage[] | null {
+  const rows: WindowsImage[] = [];
+  for (let offset = 0; offset + SPI.workingSet + 8 <= buffer.length; ) {
+    const pid = Number(buffer.readBigUInt64LE(offset + SPI.pid));
+    if (pid > 0) {
+      const residentBytes = Number(buffer.readBigUInt64LE(offset + SPI.workingSet));
+      if (!Number.isSafeInteger(pid) || !Number.isSafeInteger(residentBytes)) return null;
+      const name = imageNameAt(buffer, offset, base);
+      if (name) rows.push({ pid, name, residentBytes });
+    }
+    const next = buffer.readUInt32LE(offset + SPI.next);
+    if (next === 0) break;
+    offset += next;
+  }
+  return rows;
+}
+
+/** The image name at one row, or nothing when its pointer does not land in this buffer. */
+function imageNameAt(buffer: Buffer, offset: number, base: bigint): string | null {
+  const length = buffer.readUInt16LE(offset + SPI.imageLength);
+  if (length === 0 || length % 2 !== 0 || length > IMAGE_NAME_BYTES) return null;
+  const pointer = buffer.readBigUInt64LE(offset + SPI.imageBuffer);
+  if (pointer < base) return null;
+  const nameOffset = Number(pointer - base);
+  if (!Number.isSafeInteger(nameOffset) || nameOffset < 0 || nameOffset + length > buffer.length)
+    return null;
+  const name = buffer.toString("utf16le", nameOffset, nameOffset + length).replace(/\0/g, "");
+  return name.length > 0 ? name : null;
+}
+
+/** The WSL 2 machine's program, not the older inbox WSL's shared `vmmem`. */
+export function isVmmemWsl(name: string): boolean {
+  return name.replace(/\.exe$/i, "").toLowerCase() === "vmmemwsl";
+}
+
+/**
+ * Working set of the one `vmmemWSL` program. None or more than one, such as another
+ * account's machine, is no figure: the reading cannot tell which machine it would read.
+ */
+export function vmmemWslResidentBytes(images: readonly WindowsImage[]): number | undefined {
+  const matches = images.filter((row) => isVmmemWsl(row.name));
+  return matches.length === 1 ? matches[0]?.residentBytes : undefined;
 }
 
 /** A loopback connection's two ends, by port: the caller's and the app's own. */
@@ -221,6 +283,8 @@ type Native = {
   openJob: (access: number, inherit: number, name: string) => Handle;
   assign: (job: Handle, process: Handle) => number;
   queryJob: (job: Handle, kind: number, info: Buffer, size: number, returned: number[]) => number;
+  terminateJob: (job: Handle, exitCode: number) => number;
+  terminateProcess: (process: Handle, exitCode: number) => number;
 };
 
 let native: Native | undefined;
@@ -268,12 +332,20 @@ function system(): Native {
     queryJob: kernel32.func(
       "int32_t __stdcall QueryInformationJobObject(void *job, int32_t kind, _Out_ void *info, uint32_t size, _Out_ uint32_t *returned)",
     ),
+    // i18n-exempt: a native function signature, never shown to a person.
+    terminateJob: kernel32.func(
+      "int32_t __stdcall TerminateJobObject(void *job, uint32_t exitCode)",
+    ),
+    // i18n-exempt: a native function signature, never shown to a person.
+    terminateProcess: kernel32.func(
+      "int32_t __stdcall TerminateProcess(void *process, uint32_t exitCode)",
+    ),
   } as Native;
   return native;
 }
 
-/** The whole process table in one answer, or null when the system would not give it. */
-export function readWindowsTable(): ProcessReading[] | null {
+/** The system's process-table bytes, or null when it would not give them. Callers parse the same bytes. */
+function systemInformationBuffer(): Buffer | null {
   try {
     const { querySystem } = system();
     let size = 512 * 1024;
@@ -281,8 +353,7 @@ export function readWindowsTable(): ProcessReading[] | null {
       const buffer = Buffer.alloc(size);
       const needed = [0];
       const status = querySystem(SYSTEM_PROCESS_INFORMATION, buffer, size, needed);
-      if (status === 0)
-        return processesFromSystemInformation(buffer.subarray(0, needed[0] || size));
+      if (status === 0) return buffer.subarray(0, needed[0] || size);
       if (status !== STATUS_INFO_LENGTH_MISMATCH) return null;
       // The table can grow between the two calls; ask with room to spare.
       size = Math.max(size * 2, (needed[0] ?? 0) + 64 * 1024);
@@ -291,6 +362,24 @@ export function readWindowsTable(): ProcessReading[] | null {
   } catch {
     return null;
   }
+}
+
+/** The whole process table in one answer, or null when the system would not give it. */
+export function readWindowsTable(): ProcessReading[] | null {
+  const buffer = systemInformationBuffer();
+  return buffer ? processesFromSystemInformation(buffer) : null;
+}
+
+/** Image names from the same table, or null when the system would not give it. */
+export function readWindowsImages(): WindowsImage[] | null {
+  const buffer = systemInformationBuffer();
+  return buffer ? imagesFromSystemInformation(buffer, koffi.address(buffer)) : null;
+}
+
+/** Working set of the one `vmmemWSL`, or nothing when the table lists none or more than one. */
+export function readVmmemWslResident(): number | undefined {
+  const images = readWindowsImages();
+  return images ? vmmemWslResidentBytes(images) : undefined;
 }
 
 /** The programs holding the client end of a loopback connection, or null when unreadable. */
@@ -520,14 +609,15 @@ type CrewMembership = Pick<WindowsCrewJob, "join">;
 
 /**
  * The Windows job objects the app makes in place of process groups: one for
- * each crewmate shell, each Claude crewmate's command and each heavy run,
- * led by the program the app put in it first. Every program a program in a
+ * each crewmate shell, each Claude crewmate's command, each heavy run and
+ * each run of the Antigravity allowance read, led by the program the app put in it first. Every program a program in a
  * job starts is in the job too, after the program that started it ends; no
  * program in it may leave, since Git Bash's programs leave every job that
  * lets them. A job is named after its leader's number and birth (`jobName`),
  * so the app finds a heavy run's job again after it restarts (`adopt`). A
  * group's job sets no limit of its own: priority and the processor cap belong
- * to the one crew job around them all (`crew`).
+ * to the one crew job around them all (`crew`); nothing in it is ended for
+ * being in it, until the app ends its programs (`end`, `stop`).
  */
 export class WindowsJobs {
   private readonly jobs = new Map<number, { handle: Handle; started: string }>();
@@ -615,9 +705,54 @@ export class WindowsJobs {
     return lists;
   }
 
+  /**
+   * End every program still in the job kept under `pid` whose leader had the
+   * birth `started`, by force, and let the job go: what a job's leader
+   * started is found here even after the leader has ended, where `taskkill
+   * /T` no longer reaches it. A job under that number with another birth is
+   * another owner's, and is left alone. False when no such job is kept or
+   * Windows would not end it; a job it would not end stays kept.
+   */
+  end(pid: number, started: string): boolean {
+    const held = this.jobs.get(pid);
+    if (!held || held.started !== started) return false;
+    try {
+      const { terminateJob, closeHandle } = system();
+      if (terminateJob(held.handle, 1) === 0) return false;
+      closeHandle(held.handle);
+      this.jobs.delete(pid);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   /** The birth of the program the app made lead the job kept under `pid`. */
   started(pid: number): string | undefined {
     return this.jobs.get(pid)?.started;
+  }
+
+  /**
+   * Ends the programs in the job kept under `pid`, for a task cancelling its
+   * own run: every one but the leader, or with `leaderToo` the whole job. The
+   * exit status is the one a terminated shell program reports.
+   */
+  stop(pid: number, leaderToo: boolean): boolean {
+    const held = this.jobs.get(pid);
+    if (!held) return false;
+    try {
+      if (leaderToo) return system().terminateJob(held.handle, CANCELLED_EXIT) !== 0;
+      const members = jobMembers(held.handle);
+      if (!members) return false;
+      for (const member of members)
+        if (member !== pid)
+          withProcess(member, PROCESS_TERMINATE, (process) =>
+            system().terminateProcess(process, CANCELLED_EXIT),
+          );
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   exists(pid: number): boolean {

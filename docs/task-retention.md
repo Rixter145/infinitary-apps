@@ -11,10 +11,12 @@ This document is what keeps that durable record honest at scale: what is bounded
   The pinned rows are the few the captain chose, read through a partial index (`tasks_pinned`), so they stay bounded by the captain's own pins.
   A row's `delivery` leaves out the change stories, the live validation record and the check repair record, which grow with each version of a change (`deliveryViewOf`, `src/core/tasks/deliveryView.ts`).
   No view draws them from a row: a task's record reads its validation from `liveValidation` on its own read, `inf:tasks:detail`, and a change's story rides its merge card.
-  Above the measured trigger (500 rows on the board, or a snapshot over 256 KB of JSON; `BOARD_DELTA_TRIGGER` in `src/shared/tasks.ts`) the core pushes `inf:tasks:delta` instead: the difference between the board it just brought up to date and the one it last pushed, on the same `seq`.
+  After its first push the core pushes `inf:tasks:delta` instead, at any board size: the difference between the board it just brought up to date and the one it last pushed, on the same `seq`.
+  No size keeps the board whole: a whole board of 30 rows is about 30 KiB on every write, which a view over a slow link waits behind, and the delta of one changed row is a few KiB (#356).
   The delta is a diff of two snapshots (`diffTaskBoards`), never a replay of the writer's bookkeeping, so a derived change with no write of its own (a blocker closing, a card leaving the stack) crosses like any other, and `applyTaskBoardDelta(prev, diff(prev, next))` equals `next` by construction (`src/shared/tasks.test.ts`, 200 seeded pairs; `taskProtocol.push.test.ts` over the real writer).
   A row the change did not reach is the same object on both boards (`docs/task-record.md`, the row cache), and the diff knows it by identity without serializing it, so the diff too costs the rows rebuilt and not the board.
-  A client whose board does not carry the delta's `baseSeq` has missed a push and resyncs from `inf:tasks:board`; the read executor does exactly that (`deltaFromPush` in `src/shared/reads.ts`).
+  A client whose board does not carry the delta's `baseSeq` has missed a push and resyncs from `inf:tasks:board`; the read executor does exactly that (`deltaFromPush` in `src/shared/reads.ts`), and so does the phone (`PhoneBoard.applying`).
+  The window's project list counts against the board the window already holds, folding the same pushes, and reads the board only when it holds none or missed a push (`firstmateReadApi` in `src/renderer/src/plugins/reads/appExecutor.ts`).
   The first push, and the first push after rows vanish (a purge, a failed spawn's discard), are snapshots: a delta needs a base.
 - **A view's first board read** leaves out the week's closed rows (`inf:tasks:board` with `{ closed: false }`, `boardWithoutClosed` in `src/shared/boardWithoutClosed.ts`).
   It keeps open and active work, pinned rows, the tasks of open cards, the closed parts of live parents, any closed row some group other than Done lists, and the parents of every kept row.
@@ -22,13 +24,15 @@ This document is what keeps that durable record honest at scale: what is bounded
   A view reads the whole board once a reader needs closed rows: a Done group opened, a search typed, the task board shown, a task key that names closed work, or a personal panel.
   On a record with a week of 1,500 closed tasks and 150 live ones the first read falls from about 1.74 MB to about 0.25 MB.
   A home that predates the read refuses its argument; the window then reads the whole board, and the phone sends it only to a home on major 16 or later or one that lists `board-without-closed`.
-  Dev and e2e can lower the row trigger with `INFINITARY_TASK_DELTA_ROWS`; a packaged build always measures against the design's.
 - **Ordinary timeline history** targets `TIMELINE_CAP` (500) events.
   The write that pushes a timeline past the target folds its oldest ordinary events into one `compacted` event toward `TIMELINE_KEEP` (400) rows, inside the same transaction.
   Provenance and specification-receipt events (`decided`, `steered`, `interrupted`, `report`, `card_resolved`, `briefed`) are exempt and retain their full payloads, so an evidence-heavy timeline may exceed the target (`docs/provenance-capture.md`).
+  So are the lines a once-per-stay guard reads back: a card's `card_raised` line, which keeps the next-move card to one per stay, and a line that stopped or started the task, which holds the captain's stop (`docs/report-sort.md`, "The next-move check").
+  Once exempt lines pass the target, every other line is folded in the write that adds it, so a guard line left foldable would read as never written (#1110).
+  The note that saved where the task's work came from, and every note naming the automation run it came from, are exempt too (`savedOriginOf`, `savedRunOf`): written near the start, they would fold first, and a long task of an automation's run would then serve no rule, so its report's notes would be refused and the run's history would lose it (`docs/automation.md`, "A rule's notes").
   A `briefed` receipt keeps the reports it copied as references to those `report` events, which are exempt too, so it still reads back whole (`docs/task-record.md`).
   Compaction does nothing when folding would not reduce the row count.
-  The partial `task_events_compaction` index omits provenance and replay journals, so trimming seeks ordinary candidates without re-reading retained payloads; events another task reads remain exempt through `task_event_concerns`.
+  The partial `task_events_compaction` index omits provenance, replay journals, guard lines and origin notes, so trimming seeks ordinary candidates without re-reading retained payloads; events another task reads remain exempt through `task_event_concerns`.
   The index and readers share their eligibility predicate, and reopening saved data installs the optional index without changing its format.
   Count and boundary reads reuse completed statements through the per-database `prepared` owner rather than compiling fresh row constructors on every write; each execution still reads the current rows.
   A fold that meets an earlier `compacted` row absorbs its counts, so the head of ordinary history says how much it stands for: `data` carries `folded`, `firstAt`, `lastAt` and a per-kind count.
@@ -99,6 +103,7 @@ The marker is not inside the folder, so emptying the folder does not drop the co
 
 The folder is for bulk working material whose destination the crewmate chooses: downloads and unpacked copies, throwaway test environments, and bulk output from test runs.
 The app does not point every process's temporary directory there, and it does not change a project's own test conventions.
+It points only a Claude crewmate's own client scratch there (`CLAUDE_CODE_TMPDIR`, `SessionSpec.scratch`), on the computer that runs the task, so the scratch the client never removes goes with the folder at the close (`docs/claude-client.md`, "A crewmate's shell").
 Selected proof still goes in evidence.
 Deliverables go in the project, the chosen output location, the report, or a verified card copy.
 
@@ -235,10 +240,6 @@ On a computer that runs work the pass names the due files in `inf:session:delete
 The task's close removes the folder sooner.
 Words a crewmate read inside such a file are not fenced, so no pass finds them; Google's notice says so.
 
-A first mate on Antigravity reads no kind kept for a while: Antigravity keeps the first mate's conversation in its own history, which no pass or delete reaches, so a call of the first mate's to such a kind, a rule's event of one, or a read it asked for earlier is refused before anything is read (`IntegrationsService.withholdFromFirstmateWhile`, [Antigravity](antigravity-client.md); the captain's pick on the seat's review: "Block Google content on this seat until deletion works").
-Words of such a kind read before a switch to Antigravity, still waiting in the first mate's inbox or a rule's run, stop at the program's door: the seat replaces each of their spans, one quoted inside another kind's marks such as a reader's report included, with a short note in every prompt, steer and tool answer it sends the program, while the app's own copy stays whole (`withoutKeptWords`, `src/core/antigravity/seatOutsideWords.ts`).
-A crewmate still reads it, in a conversation the pass reaches.
-
 `SavedOutsideData` (`src/core/integrations/savedOutsideData.ts`) owns both.
 A passage is one fenced span with the reminder lines before and after it that name its fence; a span a shell cut short goes from its opening mark to the end of that text, or from its start to its closing mark (`src/core/storage/outsideDataScrub.ts`).
 Each span is dated by the moment in its own opening mark, so an older answer goes and a newer one beside it stays.
@@ -286,7 +287,7 @@ A computer that runs work reads every file of a conversation at each visit, sinc
 
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
-- Scale, polish and retention (task-system P5, the final phase; `docs/task-retention.md`, architecture §19): the board push switches to `inf:tasks:delta` above the measured trigger (`BOARD_DELTA_TRIGGER` in `src/shared/tasks.ts`: 500 rows or 256 KB; `INFINITARY_TASK_DELTA_ROWS` lowers it in dev/e2e only) - the delta is a DIFF of the snapshot just rebuilt against the one last pushed (`diffTaskBoards`), so `applyTaskBoardDelta(prev, delta)` equals the fresh read by construction and a derived-flag change travels like a written one; the read executor folds it (`deltaFromPush`) and re-reads on a gap; the first push, and the first after rows vanish, is a snapshot.
+- Scale, polish and retention (task-system P5, the final phase; `docs/task-retention.md`, architecture §19): the board push switches to `inf:tasks:delta` after the first push, at any board size - the delta is a DIFF of the snapshot just rebuilt against the one last pushed (`diffTaskBoards`), so `applyTaskBoardDelta(prev, delta)` equals the fresh read by construction and a derived-flag change travels like a written one; the read executor folds it (`deltaFromPush`) and re-reads on a gap; the first push, and the first after rows vanish, is a snapshot.
   `PROTOCOL_VERSION` 1.3.0; `tasks.onBoardDelta` is a sub-key, no new top-level `window.infinitary` key, no new tool.
   Ordinary timeline events fold past `TIMELINE_CAP` (500) toward `TIMELINE_KEEP` (400) into one `compacted` head that absorbs an earlier fold's counts (counts only, never content; inside the write that crossed the target); R2 provenance events are exempt, so evidence-heavy timelines may exceed the target.
   `task_changed` carries `kind`, `closedReason` and `from` (the status the emitter last saw): the character celebrates a landed/merged transition and is confused by a failed one, keyed on `from !== status` so a later write on a closed row never re-fires (`store.ts`; `task_landed` still flows for the feed and Observe).

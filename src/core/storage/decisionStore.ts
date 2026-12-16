@@ -1,10 +1,13 @@
+import type { QuotaBudget } from "@shared/budget";
 import { type DecisionAnswer, decisionAnswerSchema } from "@shared/decisions";
-import type { CrewDecidedBy } from "@shared/modelChoice";
+import type { CandidateOutcome, CrewDecidedBy, ReviewerOutcomeKind } from "@shared/modelChoice";
+import type { Slot } from "@shared/modelSlots";
 import type { SpendBand } from "@shared/quotaSignals";
 import { z } from "zod";
 import type { WakeFacts } from "../orchestrator/wakes";
 import type { ChargeFact } from "../routing/placedWork";
 import type { AppDatabase } from "./db";
+import { indexedBy } from "./indexReadiness";
 import { prepared } from "./statements";
 
 /**
@@ -120,8 +123,17 @@ export type RoutingCandidateFact = {
   resetsAtMs?: number;
   /** That reading is a held Claude row's last one, measured then; the decision's time gives its age. */
   heldReadingAt?: number;
+  /** That reading is a spending budget's: its amount, period and what it had spent then. */
+  budget?: QuotaBudget;
   /** What became of it: picked, eligible (ranked, not picked), or why it was skipped. */
   status: string;
+  /**
+   * The same as a typed fact (INF-11730), so a reader never parses the
+   * status words; absent on rows before it, and on a model placed at no level.
+   */
+  outcome?: CandidateOutcome;
+  /** The levels it was placed at when the decision was made; absent on rows before INF-11730. */
+  levels?: Slot[];
   charge?: ChargeFact;
 };
 
@@ -152,6 +164,12 @@ export type SelectionFacts = {
   computer: string;
   /** Models with no allowance reading took turns for it (INF-3782). */
   turns?: true;
+  /**
+   * The reviewer placement changed which model a review got (INF-9161):
+   * it stayed on the builder's provider (`kept`) or left it (`away`),
+   * passing over `passedOver`, as `provider/id`.
+   */
+  reviewer?: { outcome: ReviewerOutcomeKind; passedOver: string };
 };
 
 /**
@@ -167,6 +185,8 @@ export type CandidateFacts =
       selection?: SelectionFacts;
       /** The task named a model (rule R0): whether this choice serves it. */
       named?: boolean;
+      /** How many offered models sat at no level (INF-11730); absent on rows before it. */
+      unplaced?: number;
     }
   | {
       kind: "account-candidates";
@@ -435,6 +455,23 @@ export class DecisionStore {
         input.facts ? JSON.stringify(input.facts) : null,
       );
     return Number(info.lastInsertRowid);
+  }
+
+  /**
+   * When an account was last picked, by the id its pick recorded (this
+   * Mac's own by its id, a computer's by its key); undefined when never:
+   * the turn-taking among equal accounts every computer's selector starts
+   * from after a restart (`SelectionMarks`).
+   */
+  lastAccountPick(account: string): number | undefined {
+    // i18n-exempt: a statement, never shown
+    const row = this.db
+      .prepare(
+        `SELECT at FROM decisions ${indexedBy(this.db, "decisions_account_pick")}
+         WHERE kind = 'account' AND account_id = ? ORDER BY at DESC LIMIT 1`,
+      )
+      .get(account) as { at: number } | undefined;
+    return row?.at;
   }
 
   /** The candidate facts a routing row saved, by its id; null when it saved none. */

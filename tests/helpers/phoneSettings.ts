@@ -8,8 +8,8 @@ import { UsageStore } from "@core/storage/usageStore";
 import { seedTask } from "@core/tasks/seedTask";
 import { TaskService } from "@core/tasks/taskService";
 import type { AutomationSave } from "@shared/automation";
+import type { FmEvent } from "@shared/events";
 import { checkOwnTheme, type OwnThemeAsk } from "@shared/ownColorThemes";
-import type { Appearance } from "@shared/preferences";
 import type { WorkKind } from "@shared/routingPolicy";
 import {
   seedAccountAuth,
@@ -39,6 +39,7 @@ export const PHONE_SETTINGS_ACCOUNTS = {
   personal: "acct_phone_personal",
   work: "acct_phone_work",
   team: "acct_phone_team",
+  metered: "acct_phone_metered",
 } as const;
 
 export const PHONE_SETTINGS_PROJECTS = { website: "phone-website", app: "phone-app" } as const;
@@ -54,7 +55,7 @@ function gitRepo(dir: string): string {
 
 /** Sign-ins as the vault lays them out, with invented credentials that expire long after the run. */
 function seedAccounts(userData: string, now: number): void {
-  const { personal, work, team } = PHONE_SETTINGS_ACCOUNTS;
+  const { personal, work, team, metered } = PHONE_SETTINGS_ACCOUNTS;
   seedAccountRoot(userData);
   const oauth = (id: string) => {
     seedAccountStore(userData, "openai-codex", id);
@@ -71,6 +72,10 @@ function seedAccounts(userData: string, now: number): void {
   oauth(work);
   seedAccountStore(userData, "xai", team);
   seedAccountAuth(userData, "xai", team, { xai: { type: "api_key", key: "xai-invented-key" } });
+  seedAccountStore(userData, "openrouter", metered);
+  seedAccountAuth(userData, "openrouter", metered, {
+    openrouter: { type: "api_key", key: "openrouter-invented-key" },
+  });
   seedAccountRegistry(userData, [
     {
       id: personal,
@@ -95,6 +100,14 @@ function seedAccounts(userData: string, now: number): void {
       label: "Team",
       enabled: true,
       createdAt: now - 20 * DAY,
+    },
+    {
+      id: metered,
+      providerId: "openrouter",
+      kind: "api_key",
+      label: "Metered",
+      enabled: true,
+      createdAt: now - 10 * DAY,
     },
   ]);
 }
@@ -258,6 +271,23 @@ function seedWork(userData: string, now: number): void {
     },
     at: now - 2 * HOUR,
   });
+  // The pay-per-use account's month (INF-10022): one priced reply and one with no price, small enough
+  // that the Usage page's totals read as before.
+  const metered = { provider: "openrouter", id: "openai/gpt-4o-mini" };
+  usage.record({
+    taskId: "firstmate",
+    accountId: PHONE_SETTINGS_ACCOUNTS.metered,
+    model: metered,
+    usage: { input: 1_500, output: 500, cost: 0.0036, costSource: "listed-prices" },
+    at: now - 60_000,
+  });
+  usage.record({
+    taskId: "firstmate",
+    accountId: PHONE_SETTINGS_ACCOUNTS.metered,
+    model: metered,
+    usage: { input: 1_500, output: 500 },
+    at: now - 60_000,
+  });
   usage.record({
     taskId: "routing",
     model,
@@ -307,15 +337,14 @@ export async function phoneAppearanceCommand(
 ): Promise<unknown> {
   const checked = checkOwnTheme(OLD_TERMINAL);
   if ("refusal" in checked) throw new Error(checked.refusal);
-  const changes: Record<string, Partial<Appearance>> = {
-    "POST panel-music-on": { ambientMusic: true },
-    "POST own-theme-save": { ownColorThemes: [checked.theme] },
-    "POST own-theme-remove": { ownColorThemes: [] },
-  };
-  const change = changes[command];
-  if (!change) return next.command(command);
+  // Own themes are the one list the first mate's computer keeps, saved and removed as the first mate and Settings do.
+  if (command === "POST own-theme-save")
+    return core.dispatch("inf:settings:own-list:set", [{ themes: [checked.theme] }]);
+  if (command === "POST own-theme-remove")
+    return core.dispatch("inf:settings:own-list:remove", [{ kind: "theme", id: checked.theme.id }]);
+  if (command !== "POST panel-music-on") return next.command(command);
   const look = await core.dispatch("inf:settings:appearance:get", []);
-  return core.dispatch("inf:settings:appearance:set", [{ ...look, ...change }]);
+  return core.dispatch("inf:settings:appearance:set", [{ ...look, ambientMusic: true }]);
 }
 
 /** What is left of the first account's session window once the computer reads its allowance again. */
@@ -335,10 +364,33 @@ export const PHONE_SETTINGS_REMINDER =
   "Remind me to send the release notes. It is {{scheduled time}}.";
 
 /**
+ * Resolves once a first mate turn has taken the rule's newest run and ended.
+ * The turn waits out the inbox's gathering window first (`WAKE_COALESCE_MS`),
+ * and it books the first mate's model in Usage even when it fails, as it does
+ * on this computer's invented sign-in, so a page read while it is still to
+ * come counts one model fewer than a page read after it.
+ */
+function firstmateTook(core: Core, ruleId: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const stop = core.events.subscribe((channel, payload) => {
+      if (channel !== "inf:event") return;
+      const event = payload as FmEvent;
+      if (event.type !== "firstmate_state" || event.busy) return;
+      core.dispatch("inf:automation:history", [ruleId]).then(([run]) => {
+        if (run?.delivery === "waiting") return;
+        stop();
+        resolve();
+      }, reject);
+    });
+  });
+}
+
+/**
  * Once the computer runs: its automations, each saved through the action
  * Settings → Automation saves with. One runs each morning, one is paused,
  * one is a draft waiting for its review, and one was due once and has run:
- * the computer's own schedule pass fires it at its minute, with no wait.
+ * the computer's own schedule pass fires it at its minute, with no wait, and
+ * the computer is handed on once the first mate's turn on it has ended.
  */
 export async function seedPhoneAutomations(core: Core): Promise<Record<string, string>> {
   // A rule names its project as the tasks do, by the project's own id.
@@ -374,7 +426,9 @@ export async function seedPhoneAutomations(core: Core): Promise<Record<string, s
     prompt: PHONE_SETTINGS_REMINDER,
     enable: true,
   });
+  const taken = firstmateTook(core, once.id);
   core.services.scheduler.tick(due + 1_000);
+  await taken;
   return { morning: morning.id, weekly: weekly.id, draft: draft.id, once: once.id };
 }
 
@@ -396,6 +450,7 @@ export async function phoneSettingsState(core: Core, rules: Record<string, strin
         {
           delivery: repo.delivery,
           autonomy: repo.autonomy,
+          decisionCards: repo.decisionCards ?? null,
           rigor: repo.rigor ?? null,
           costLimit: repo.costLimit ?? null,
         },

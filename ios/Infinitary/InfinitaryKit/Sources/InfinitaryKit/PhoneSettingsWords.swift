@@ -83,6 +83,17 @@ public struct PhoneIntelligencePage: Decodable, Sendable, Equatable {
         public let state: StateLine?
         /// Where to sign in, on a row that waits for one.
         public let signIn: String?
+        /// Its seat in its provider's one-at-a-time group, absent outside one.
+        public let group: Seat?
+    }
+    /// An account's place on its provider's rail: first, middle or last; whether it is the one in use; the stop's
+    /// name; the group's caption on the first row; and whether the row reads "not active" and is dimmed.
+    public struct Seat: Decodable, Sendable, Equatable {
+        public let place: String
+        public let inUse: Bool
+        public let stop: String
+        public let caption: String?
+        public let dimmed: Bool
     }
     public struct Group: Decodable, Sendable, Equatable, Identifiable {
         public let id: String
@@ -287,6 +298,14 @@ public struct PhoneProjectsPage: Decodable, Sendable, Equatable {
         public let value: String
         public let choices: [PhoneChoice]
     }
+    /// Who answers its crewmates' decision cards; absent for the personal workspace and from an older computer.
+    public struct DecisionCards: Decodable, Sendable, Equatable {
+        public let title: String
+        public let description: String
+        public let consents: String
+        public let value: String
+        public let choices: [PhoneChoice]
+    }
     public struct Cost: Decodable, Sendable, Equatable {
         public let title: String
         public let description: String
@@ -315,6 +334,7 @@ public struct PhoneProjectsPage: Decodable, Sendable, Equatable {
         public let personal: Bool
         public let delivery: Delivery
         public let asks: Asks
+        public let decisionCards: DecisionCards?
         public let rigor: Rigor
         public let cost: Cost?
         public let notes: [Note]

@@ -5,7 +5,14 @@ import { captainActionResult } from "@shared/requiredActions";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import type { ProjectTagView } from "@shared/tags";
 import { cardMerges, taskMovesOf } from "@shared/taskMoves";
-import { BOARD_RECENT_MS, type ProjectView, type TaskPlace, type TaskView } from "@shared/tasks";
+import {
+  BOARD_RECENT_MS,
+  type CrewStop,
+  type ProjectView,
+  type TaskPlace,
+  type TaskView,
+} from "@shared/tasks";
+import { goesIntoOwnBranch } from "@shared/workingBranch";
 import type { WorkPosture } from "@shared/workPosture";
 import { reviewCoversHead, reviewSameFilesAt } from "../orchestrator/reviewCarry";
 import type { ProjectRecord } from "../storage/projectStore";
@@ -14,7 +21,7 @@ import type { PartCounts, TaskRecord } from "../storage/taskRecords";
 import { deliveryViewOf } from "./deliveryView";
 import { standingDependencyWaits } from "./dependencyWaits";
 import { holdingWaits, waitsSince } from "./holdingWaits";
-import { queueWaitOf } from "./queueWait";
+import { crewFilingStateOf, queueWaitOf } from "./queueWait";
 import { reportHeadline } from "./recordActivity";
 import type { TaskProtocolOptions } from "./taskProtocolOptions";
 import { TaskService } from "./taskService";
@@ -35,7 +42,9 @@ export type LiveFacts = {
   repo: ReturnType<TaskProtocolOptions["repos"]["get"]>;
   posture: WorkPosture | undefined;
   place: TaskPlace | undefined;
-  computerMove: Pick<TaskView, "movable" | "computerMove"> | undefined;
+  computerMove:
+    | Pick<TaskView, "movable" | "computerMove" | "modelSwitch" | "modelSwitchable">
+    | undefined;
   startAttempt: { phase: "preparing" | "checking"; since: number } | undefined;
 };
 
@@ -286,6 +295,10 @@ export function viewOf(
     ? (options.cards.shownAs?.(waitingCard.id) ?? waitingCard.id)
     : null;
   const answerNote = options.cards.answerNoteForTask?.(record.id);
+  const crewStop =
+    record.status === "active" && record.backlogSince != null
+      ? options.tasks.starts.crewStopOf(record)
+      : undefined;
   // A declaration remains an operational hold, not proof that a ready
   // decision is available to the captain (FI3-702).
   const captainWait = record.status === "active" && Boolean(record.delivery?.captainWait);
@@ -298,6 +311,9 @@ export function viewOf(
       gateCard !== null ||
       (open && record.gate?.kind === "captain") ||
       deadBlocker);
+  const filing = crewFilingStateOf(record, crewFilingOrigin(record, graph) !== undefined, () =>
+    options.tasks.starts.stoppedByCaptain(record),
+  );
   const delivery = deliveryViewOf(record.delivery);
   // Whether a pass covers the version on offer, so a screen that shows
   // "passed" can say when it covers only an earlier one (INF-3141).
@@ -323,6 +339,7 @@ export function viewOf(
     ...computerMove,
     kind: record.kind,
     title: record.title,
+    ...(record.shortTitle ? { shortTitle: record.shortTitle } : {}),
     goal: record.goal,
     priority: record.priority,
     status: record.status,
@@ -338,6 +355,8 @@ export function viewOf(
         waitingCardId !== null || gateCard !== null || graph.durableDecisions.has(record.id),
       parts: (graph.children.get(record.id)?.total ?? 0) > 0,
       handed: assignedToFirstmate(record) && options.tasks.starts.handedToFirstmate(record.id),
+      ...(filing ? { filing } : {}),
+      ...(crewStop ? { stop: crewStop } : {}),
     }),
     closedReason: record.closedReason,
     ...(replaced(record) ? { replacedBy: graph.replacedBy.get(record.id) } : {}),
@@ -351,6 +370,7 @@ export function viewOf(
           graph.parts.get(record.id) ?? [],
           awaitsGo,
           untagged,
+          filing,
         ),
     flags: {
       blocked,
@@ -366,7 +386,13 @@ export function viewOf(
     assignee: record.assignee,
     model: record.model,
     tier: tiers.get(record.id) ?? null,
-    repo: repo ? { name: repo.name, branch: record.branch } : null,
+    repo: repo
+      ? {
+          name: repo.name,
+          branch: record.branch,
+          ...(goesIntoOwnBranch(record, repo) ? { into: record.shape?.into?.trim() } : {}),
+        }
+      : null,
     delivery,
     // A summary stored before reports skipped their Intent section reads
     // again from the report (the popup audit, A2).
@@ -388,7 +414,10 @@ export function viewOf(
     ...(captainWait ? { captainWait } : {}),
     ...startMarksOf(record, startAttempt),
     ...(record.status === "active" && record.backlogSince != null
-      ? { backlogSince: record.backlogSince }
+      ? {
+          backlogSince: record.backlogSince,
+          ...backlogStopOf(crewStop),
+        }
       : {}),
     ...(record.pinnedAt != null ? { pinnedAt: record.pinnedAt } : {}),
     ...tagsOf(options.tasks.tagsOf(record.id)),
@@ -397,6 +426,9 @@ export function viewOf(
     startedAt: record.startedAt,
     closedAt: record.closedAt,
     ...filingMarks(record, graph),
+    ...(filing
+      ? { crewFiling: { state: filing, ...(record.verdict ? { verdict: record.verdict } : {}) } }
+      : {}),
   });
 }
 
@@ -568,6 +600,10 @@ function push(map: Map<string, TaskRecord[]>, key: string, value: TaskRecord): v
   const list = map.get(key);
   if (list) list.push(value);
   else map.set(key, [value]);
+}
+
+function backlogStopOf(stop: CrewStop | undefined): { backlogStop?: CrewStop } {
+  return stop ? { backlogStop: stop } : {};
 }
 
 function startMarksOf(

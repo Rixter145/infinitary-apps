@@ -11,13 +11,13 @@ source:
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
-    "0e262ac8b7be877a"
+    "db34374a8b8bda8c"
   "#talk-instead-of-typing":
-    "78d2c6a8f9f154f6"
+    "3adc744187b46873"
   "#answer-it-on-a-card":
-    "82d07dfd17f22414"
+    "677d2fa50dbf1d37"
   "#the-whole-conversation":
-    "263cf06d77e02559"
+    "4b139bdd46dd4da0"
   "#choosing-its-model":
     "72df05391e84e110"
   "#keep-its-computer-on":
@@ -82,7 +82,7 @@ Mantén pulsado el mensaje para **Revertir tu último mensaje** o **Editar tu ú
 Arrastra archivos al cuadro de mensaje, o presiona **Agregar archivos**.
 Las imágenes van con tu mensaje hasta 25 MB en total, 5 MB cada una, y los archivos de texto hasta cuatro.
 El primer oficial ve las primeras cuatro imágenes; un tripulante que inicie o dirija desde tu mensaje las recibe todas.
-Para otros tipos de archivo, como un PDF, el cuadro agrega como texto la ubicación del archivo en tu computadora, para que un tripulante pueda abrirlo ahí.
+Para otros tipos de archivo, como un PDF o un archivo de texto de más de 5 MB, el cuadro agrega una ficha de archivo (hasta 25 MB en total) y guarda una copia con tu mensaje; un tripulante iniciado o dirigido desde el mensaje recibe esa copia en la computadora donde trabaja. En la computadora de tu primer oficial o en otra computadora que ejecuta trabajo, un archivo de más de 25 MB y hasta 1 GB (o uno que no cabe en el límite de 25 MB) se convierte en una ficha que se queda en su computadora sin copiarse al enviar, y el tripulante lo copia bajo demanda desde donde está; en una computadora que solo controla a tu primer oficial, se rechaza con un aviso de 25 MB.
 
 ### Hablar en lugar de escribir {#talk-instead-of-typing}
 
@@ -90,9 +90,12 @@ Presiona o mantén presionada la tecla de dictado para hablar.
 La indicación del cuadro de mensaje la nombra: «escribe, o presiona o mantén ⌥ derecha para hablar».
 En Linux y Windows la tecla es Ctrl derecha.
 Lo que dices se convierte en texto en tu computadora, y puedes editarlo antes de enviarlo.
+Puedes hablar todo lo que necesites: cada dos minutos más o menos, las palabras hasta ese momento entran en el mensaje mientras Infinitary sigue escuchando. A los 20 minutos deja de escuchar, conserva cada palabra y lo indica bajo el cuadro del mensaje; la pulsación con la que querías parar no empieza nada nuevo.
 Para cambiar la tecla, o desactivar el dictado, usa **Dictado** en [Configuración → General](/es/settings/#general).
 
 ### Responder en una tarjeta {#answer-it-on-a-card}
+
+El encabezado de una tarjeta de tu primer oficial muestra qué modelo escribió esa versión y, si se conoce, su nivel de razonamiento.
 
 Cuando tu primer oficial o un tripulante trae una tarjeta, responde en la propia tarjeta.
 Lo que escribes debajo de una tarjeta le llega a quien la escribió.
@@ -100,8 +103,8 @@ Consulta [Tarjetas y decisiones](/es/cards-and-decisions/).
 
 ### Toda la conversación {#the-whole-conversation}
 
-Presiona las líneas que están encima del cuadro de mensaje para abrir la tarjeta **Conversación**.
-**Abrir la conversación** en la búsqueda de comandos también la abre.
+Presiona las líneas que están encima del cuadro de mensaje para abrir la vista **Conversación**, junto a la lista y la pila de tarjetas.
+**Conversación** en el selector a la izquierda de los números de tarjeta, o **Abrir la conversación** en la búsqueda de comandos, también la abre.
 
 Se lee como un chat, con lo más antiguo arriba y una línea para cada día:
 
@@ -110,13 +113,13 @@ Se lee como un chat, con lo más antiguo arriba y una línea para cada día:
 - cada línea que escribiste debajo de una tarjeta, con la primera respuesta de su autor.
 
 Desplázate hacia arriba para leer mensajes anteriores.
-La tarjeta tiene dos vistas, **Todo** y **Tarjetas**.
+Muestra **Todo** o **Tarjetas**.
 **Tarjetas** enumera las tarjetas que te esperan y luego las que respondiste, de la más reciente a la más antigua.
-Presiona la miniatura de una tarjeta para abrir esa tarjeta.
-Cuando la respondes o la apartas, la conversación vuelve a donde estabas leyendo.
+Presiona la miniatura de una tarjeta, o ve a ella con ↑ y ↓ y presiona Enter, para abrir esa tarjeta.
+Cuando la respondes, la apartas o presionas Esc, la conversación vuelve a donde estabas leyendo.
 
 Un mensaje que envías mientras la conversación está abierta se suma a ella, y la respuesta llega después.
-Escape guarda la conversación.
+Escape cierra la conversación y vuelve a mostrar tus tarjetas.
 Abrirla y leerla no le dice nada a tu primer oficial.
 
 ## Elegir su modelo {#choosing-its-model}

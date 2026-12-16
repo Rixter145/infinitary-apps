@@ -1,5 +1,7 @@
 import { PlacedWorkScores } from "../routing/placedWork";
+import { CostLimitStore } from "../storage/costLimitStore";
 import type { AppDatabase } from "../storage/db";
+import { WARM_TABLE_COLUMNS, type WarmableTable } from "../storage/queryIndexes";
 import { registerTaskSearch, selectClosedTasks, selectTasks } from "../storage/taskSelection";
 import { RECORDED_USAGE_NAMES, UsageStore } from "../storage/usageStore";
 import { usageWrapped } from "../storage/usageWrapped";
@@ -11,10 +13,12 @@ export class RecordReadEngine {
   private prices: Record<string, number> = {};
   private readonly observations = new Map<string, string>();
   private readonly usage: UsageStore;
+  private readonly costLimits: CostLimitStore;
 
   constructor(private readonly db: AppDatabase) {
     registerTaskSearch(db);
     this.usage = new UsageStore(db, { folds: false });
+    this.costLimits = new CostLimitStore(db);
     this.scores = new PlacedWorkScores(db, {
       getAllowancePrices: () => ({ ...this.prices }),
       setAllowancePrices: (next) => {
@@ -70,7 +74,7 @@ export class RecordReadEngine {
       case "placed":
         return {
           data: data
-            ? this.scores.preparedCharges(request.input.rows, data)
+            ? this.scores.preparedCharges(request.input.rows, data, request.input.source)
             : { work: [], samples: [], charges: {} },
           prices: this.prices,
         };
@@ -88,6 +92,41 @@ export class RecordReadEngine {
           now: request.input.now,
           names: RECORDED_USAGE_NAMES,
         });
+      case "costLimitRecent":
+        return this.costLimits.recent(request.input.limitUsd, request.input.since);
+      case "warmTable":
+        return warmTableChunk(
+          this.db,
+          request.input.table,
+          request.input.afterRowid,
+          request.input.limit,
+        );
     }
   }
+}
+
+/**
+ * Reads one rowid-bounded slice of `table` (including its payload column when
+ * indexed expressions decode JSON) so the OS page cache holds the table before
+ * the main connection runs `CREATE INDEX` (INF-9443, INF-9464).
+ */
+function warmTableChunk(
+  db: AppDatabase,
+  table: WarmableTable,
+  afterRowid: number,
+  limit: number,
+): { nextRowid: number | null } {
+  const column = WARM_TABLE_COLUMNS[table];
+  if (!column) return { nextRowid: null };
+  // i18n-exempt: SQL, never shown to a person
+  const sql =
+    column === "rowid"
+      ? `SELECT MAX(rowid) AS nextRowid FROM (
+           SELECT rowid FROM ${table} WHERE rowid > ? ORDER BY rowid LIMIT ?
+         )`
+      : `SELECT MAX(rowid) AS nextRowid, SUM(length(${column})) AS warmed FROM (
+           SELECT rowid, ${column} FROM ${table} WHERE rowid > ? ORDER BY rowid LIMIT ?
+         )`;
+  const row = db.prepare(sql).get(afterRowid, limit) as { nextRowid: number | null } | undefined;
+  return { nextRowid: row?.nextRowid ?? null };
 }

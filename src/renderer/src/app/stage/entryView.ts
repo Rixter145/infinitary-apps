@@ -71,6 +71,8 @@ export type EntryView = {
    */
   request?: { cardId: string; open: boolean };
   crewColumn?: true;
+  /** The card is maximized: its body's document centers in the window (docs/renderer.md, "Maximized cards"). */
+  maximized?: true;
 };
 
 export type ViewFacts = {
@@ -155,19 +157,19 @@ export function entryView(
     };
   }
   if (maximized) {
-    // The docks give up their width while it is maximized: the window is the stage.
-    const at = maximizedPlacement(windowWidth, threadOpen);
+    const at = maximizedPlacement(windowWidth, railsWidth, threadOpen);
     return {
       replyable,
       threadOpen,
       collapsed,
       ...(chatFirst ? { chatFirst } : {}),
       home: at.home,
-      folded: false,
+      folded: at.folded,
       card: at.card,
       thread: at.thread,
       width: at.card + at.thread,
       ...(past !== undefined ? { past } : {}),
+      maximized: true,
     };
   }
   const placement = threadOpen
@@ -199,11 +201,17 @@ export function entryView(
  * ordinary card, scripted or not - its page is
  * born held, so none of its own behavior starts until it is shown. Task
  * records and past cards are read when shown, since opening a record marks
- * its filing opened, and nothing is prepared behind a hidden window.
+ * its filing opened, and nothing is prepared behind a hidden window or one
+ * left `resting` (./atRest.ts).
  */
-export function unpreparable(entry: StackEntry, windowShown: boolean): Unprepared | null {
+export function unpreparable(
+  entry: StackEntry,
+  windowShown: boolean,
+  resting = false,
+): Unprepared | null {
   if (!windowShown) return "window-hidden";
   if (isHeldEntry(entry)) return "held-view";
+  if (resting) return "at-rest";
   return null;
 }
 

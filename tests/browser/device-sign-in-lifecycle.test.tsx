@@ -56,17 +56,17 @@ test("remote Settings send a prompt answer once, draw a forge code and cancel th
     // Each account row's Use on checklist lists the projects (docs/subscriptions-tab.md, "Use on").
     "inf:projects:list": [],
     "inf:devices:sign-ins": [DEVICE],
-    "inf:devices:sign-in": () => ({ signInId: "key-sign-in" }),
-    "inf:devices:sign-in:answer": { ok: true },
-    "inf:devices:sign-in:cancel": { ok: true },
-    "inf:devices:forge-sign-in": () => ({ signInId: "forge-sign-in" }),
+    "inf:accounts:add": () => ({ signInId: "key-sign-in" }),
+    "inf:auth:prompt-reply": { ok: true },
+    "inf:auth:cancel": { ok: true },
+    "inf:forges:sign-in": () => ({ signInId: "forge-sign-in" }),
   });
   const publish = (flows: DeviceSignInFlow[]) => {
     const devices = [{ ...DEVICE, flows }];
     bridge.answer("inf:devices:sign-ins", devices);
     bridge.push("inf:devices:sign-ins", devices);
   };
-  bridge.answer("inf:devices:sign-in:answer", () => {
+  bridge.answer("inf:auth:prompt-reply", () => {
     publish([
       {
         signInId: "key-sign-in",
@@ -78,7 +78,7 @@ test("remote Settings send a prompt answer once, draw a forge code and cancel th
     ]);
     return { ok: true };
   });
-  bridge.answer("inf:devices:sign-in:cancel", () => {
+  bridge.answer("inf:auth:cancel", () => {
     publish([]);
     return { ok: true };
   });
@@ -100,8 +100,8 @@ test("remote Settings send a prompt answer once, draw a forge code and cancel th
       group.querySelector('[data-connect-provider="openrouter"]') as HTMLElement,
     );
     await expect
-      .poll(() => bridge.requests("inf:devices:sign-in"))
-      .toEqual([["work", "openrouter", "api_key", undefined]]);
+      .poll(() => bridge.requests("inf:accounts:add"))
+      .toEqual([["openrouter", "api_key", { deviceId: "work" }]]);
     publish([
       {
         signInId: "key-sign-in",
@@ -120,17 +120,17 @@ test("remote Settings send a prompt answer once, draw a forge code and cancel th
     group = await shown('[data-device-sign-ins="work"]');
     await userEvent.fill(input, "sk-or-v1-disposable-key");
     await userEvent.click(button(group, "Send to Work computer"));
-    expect(bridge.requests("inf:devices:sign-in:answer")).toEqual([
-      ["key-sign-in", PROMPT.promptId, "sk-or-v1-disposable-key"],
+    expect(bridge.requests("inf:auth:prompt-reply")).toEqual([
+      [PROMPT.promptId, "sk-or-v1-disposable-key", "key-sign-in"],
     ]);
     await gone('input[aria-label="The key for Work computer"]');
     await userEvent.click(button(group, "Cancel"));
-    expect(bridge.requests("inf:devices:sign-in:cancel")).toEqual([["key-sign-in"]]);
+    expect(bridge.requests("inf:auth:cancel")).toEqual([["key-sign-in"]]);
     const forge = await shown('[data-device-forge-row="work"]');
     await userEvent.click(button(forge, "Sign in"));
     await expect
-      .poll(() => bridge.requests("inf:devices:forge-sign-in"))
-      .toEqual([["work", "github.com"]]);
+      .poll(() => bridge.requests("inf:forges:sign-in"))
+      .toEqual([["github.com", "work"]]);
     publish([
       {
         signInId: "forge-sign-in",
@@ -151,10 +151,7 @@ test("remote Settings send a prompt answer once, draw a forge code and cancel th
     const aside = await shown('[data-sign-in-step="github.com"]');
     await expect.poll(() => aside.textContent).toContain(NOTICE.userCode);
     await userEvent.click(button(aside, "Cancel"));
-    expect(bridge.requests("inf:devices:sign-in:cancel")).toEqual([
-      ["key-sign-in"],
-      ["forge-sign-in"],
-    ]);
+    expect(bridge.requests("inf:auth:cancel")).toEqual([["key-sign-in"], ["forge-sign-in"]]);
     // No compatibility reducer: an older home cannot start a flow this view cannot recover.
     const { flows: _flows, ...older } = DEVICE;
     bridge.push("inf:devices:sign-ins", [older]);
@@ -171,17 +168,51 @@ test("remote Settings send a prompt answer once, draw a forge code and cancel th
       pendingDeviceForgeSignIn: { deviceId: "work", host: "github.com" },
     });
     await afterNextFrame();
-    expect(bridge.requests("inf:devices:sign-in")).toHaveLength(1);
-    expect(bridge.requests("inf:devices:forge-sign-in")).toHaveLength(1);
+    expect(bridge.requests("inf:accounts:add")).toHaveLength(1);
+    expect(bridge.requests("inf:forges:sign-in")).toHaveLength(1);
     // Once the view supports flows, the still-pending card requests can start normally.
     publish([]);
-    await expect.poll(() => bridge.requests("inf:devices:sign-in").length).toBe(2);
-    await expect.poll(() => bridge.requests("inf:devices:forge-sign-in").length).toBe(2);
+    await expect.poll(() => bridge.requests("inf:accounts:add").length).toBe(2);
+    await expect.poll(() => bridge.requests("inf:forges:sign-in").length).toBe(2);
     expect(bridge.unanswered).toEqual([]);
   } finally {
     root.unmount();
     mount.remove();
     useShellStore.setState({ accountArrival: null, pendingDeviceForgeSignIn: null });
+  }
+});
+
+// The approved Settings -> Integrations redesign: a card's sign-in for another
+// computer starts under that computer's group's row, scrolled into view and
+// marked as Subscriptions marks a landed account row.
+test("a card's sign-in for another computer lands on its row in that computer's group", async () => {
+  const bridge = fakeBridge({
+    "inf:devices:shown": { shown: true },
+    "inf:devices:sign-ins": [DEVICE],
+    "inf:forges:sign-in": () => ({ signInId: "forge-sign-in" }),
+  });
+  Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
+  const mount = document.createElement("div");
+  document.body.append(mount);
+  const root = createRoot(mount);
+  root.render(<DeviceForgeRows />);
+  try {
+    const group = await shown('[data-forge-group="work"]');
+    expect(group.querySelector("[data-forge-group-label]")?.textContent).toBe(DEVICE.name);
+    useShellStore.setState({ pendingDeviceForgeSignIn: { deviceId: "work", host: "github.com" } });
+    await expect
+      .poll(() => bridge.requests("inf:forges:sign-in"))
+      .toEqual([["github.com", "work"]]);
+    const block = group
+      .querySelector('[data-device-forge-row="work"]')
+      ?.closest("[data-forge-block]");
+    await expect.poll(() => block?.getAttribute("data-setting-landed")).toBe("on");
+    expect(useShellStore.getState().pendingDeviceForgeSignIn).toBeNull();
+    expect(bridge.unanswered).toEqual([]);
+  } finally {
+    root.unmount();
+    mount.remove();
+    useShellStore.setState({ pendingDeviceForgeSignIn: null });
   }
 });
 
@@ -260,10 +291,18 @@ test("an older home keeps accounts, allowance, custom connections and forge mana
     // Each account row's Use on checklist lists the projects (docs/subscriptions-tab.md, "Use on").
     "inf:projects:list": [],
     "inf:devices:sign-ins": listed,
-    "inf:devices:sign-out": { ok: true },
-    "inf:devices:forge-sign-out": { ok: true },
-    "inf:devices:sign-in": () => ({ signInId: "must-not-start" }),
-    "inf:devices:forge-sign-in": () => ({ signInId: "must-not-start" }),
+    "inf:accounts:remove": { ok: true },
+    "inf:forges:sign-out": {
+      signIns: [],
+      hosts: [],
+      servers: [],
+      flow: null,
+      ended: null,
+      githubCli: false,
+    },
+    "inf:accounts:add": () => ({ signInId: "must-not-start" }),
+    "inf:accounts:sign-in": () => ({ signInId: "must-not-start" }),
+    "inf:forges:sign-in": () => ({ signInId: "must-not-start" }),
   });
   Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
   const mount = document.createElement("div");
@@ -300,28 +339,29 @@ test("an older home keeps accounts, allowance, custom connections and forge mana
     await userEvent.click(button(custom, "Disconnect"));
     const confirm = await shown('[data-custom-account="custom-work"] .fm-custom-disconnect');
     await userEvent.click(button(confirm, "Disconnect"));
-    expect(bridge.requests("inf:devices:sign-out")).toEqual([["work", "custom-work"]]);
+    expect(bridge.requests("inf:accounts:remove")).toEqual([["custom-work", "work"]]);
     await userEvent.click(button(group, "Work actions"));
     // Its own settings stay in the menu, off until that computer updates; Disconnect works.
     expect((await shown('[data-menu-item="rename"]')).getAttribute("aria-disabled")).toBe("true");
     await userEvent.click(await shown('[data-menu-item="disconnect"]'));
-    expect(bridge.requests("inf:devices:sign-out")).toEqual([
-      ["work", "custom-work"],
-      ["work", account.id],
+    expect(bridge.requests("inf:accounts:remove")).toEqual([
+      ["custom-work", "work"],
+      [account.id, "work"],
     ]);
     const signedIn = await shown('[data-device-forge-row="work"]');
     expect(signedIn.dataset.forgeState).toBe("ok");
     expect(signedIn.textContent).toContain("octocat");
     await userEvent.click(button(signedIn, "GitHub on Work computer actions"));
     await userEvent.click(await shown('[role="menuitem"]'));
-    expect(bridge.requests("inf:devices:forge-sign-out")).toEqual([["work", "github.com"]]);
+    expect(bridge.requests("inf:forges:sign-out")).toEqual([["github.com", "work"]]);
     const unsigned = await shown('[data-device-forge-row="unsigned"]');
     expect(button(unsigned, "Sign in").getAttribute("aria-disabled")).toBe("true");
     button(unsigned, "Sign in").focus();
     await userEvent.keyboard("{Enter}");
     await afterNextFrame();
-    expect(bridge.requests("inf:devices:sign-in")).toEqual([]);
-    expect(bridge.requests("inf:devices:forge-sign-in")).toEqual([]);
+    expect(bridge.requests("inf:accounts:add")).toEqual([]);
+    expect(bridge.requests("inf:accounts:sign-in")).toEqual([]);
+    expect(bridge.requests("inf:forges:sign-in")).toEqual([]);
     expect(group.textContent).toContain(REMOTE_SIGN_IN_UPDATE_NOTE);
     expect(bridge.unanswered).toEqual([]);
   } finally {
@@ -360,7 +400,7 @@ test("a card's Sign in for an account on another computer starts its sign-in the
     // Each account row's Use on checklist lists the projects (docs/subscriptions-tab.md, "Use on").
     "inf:projects:list": [],
     "inf:devices:sign-ins": [claude],
-    "inf:devices:sign-in": () => ({ signInId: "claude-sign-in" }),
+    "inf:accounts:sign-in": () => ({ signInId: "claude-sign-in" }),
   });
   Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
   const mount = document.createElement("div");
@@ -371,8 +411,8 @@ test("a card's Sign in for an account on another computer starts its sign-in the
     await shown('[data-device-sign-ins="work"]');
     useShellStore.setState({ accountArrival: { group: "work", accountId: "seat" } });
     await expect
-      .poll(() => bridge.requests("inf:devices:sign-in"))
-      .toEqual([["work", "anthropic-claude", "oauth", "seat"]]);
+      .poll(() => bridge.requests("inf:accounts:sign-in"))
+      .toEqual([["seat", { deviceId: "work" }]]);
     expect(useShellStore.getState().accountArrival).toBeNull();
   } finally {
     root.unmount();
@@ -406,7 +446,7 @@ test("a landed sign-in waits under its row while the computer is away, starts on
   const bridge = fakeBridge({
     "inf:devices:shown": { shown: true },
     "inf:devices:sign-ins": at("out-of-reach"),
-    "inf:devices:sign-in": () => ({ signInId: "seat-sign-in" }),
+    "inf:accounts:sign-in": () => ({ signInId: "seat-sign-in" }),
     "inf:projects:list": [],
   });
   const publish = (devices: DeviceSignIns[]) => {
@@ -436,17 +476,17 @@ test("a landed sign-in waits under its row while the computer is away, starts on
       .poll(() => mount.querySelector("[data-arrival-wait]")?.textContent ?? "")
       .toContain("Work computer is reconnecting. Signing in starts when it is back.");
     await afterNextFrame();
-    expect(bridge.requests("inf:devices:sign-in")).toEqual([]);
+    expect(bridge.requests("inf:accounts:sign-in")).toEqual([]);
     publish(at("in-reach"));
     await expect
-      .poll(() => bridge.requests("inf:devices:sign-in"))
-      .toEqual([["work", "openai-codex", "oauth", "seat"]]);
+      .poll(() => bridge.requests("inf:accounts:sign-in"))
+      .toEqual([["seat", { deviceId: "work" }]]);
     await gone("[data-arrival-wait]");
     // Back again later, it starts nothing more.
     publish(at("connecting"));
     publish(at("in-reach"));
     await afterNextFrame();
-    expect(bridge.requests("inf:devices:sign-in")).toHaveLength(1);
+    expect(bridge.requests("inf:accounts:sign-in")).toHaveLength(1);
     // The computer refuses the start: its words stay under the row.
     publish(
       at("in-reach", [
@@ -494,7 +534,7 @@ test("a card's sign-in for a computer that has not reported yet waits there, sta
   const bridge = fakeBridge({
     "inf:devices:shown": { shown: true },
     "inf:devices:sign-ins": unreported,
-    "inf:devices:sign-in": () => ({ signInId: "seat-sign-in" }),
+    "inf:accounts:sign-in": () => ({ signInId: "seat-sign-in" }),
   });
   Object.defineProperty(window, "infinitary", { configurable: true, value: bridge.api });
   const mount = document.createElement("div");
@@ -513,12 +553,12 @@ test("a card's sign-in for a computer that has not reported yet waits there, sta
     );
     // It takes the landing a row would: its Cancel holds focus, so the press visibly lands.
     await expect.poll(() => wait.contains(document.activeElement)).toBe(true);
-    expect(bridge.requests("inf:devices:sign-in")).toEqual([]);
+    expect(bridge.requests("inf:accounts:sign-in")).toEqual([]);
     bridge.answer("inf:devices:sign-ins", reported);
     bridge.push("inf:devices:sign-ins", reported);
     await expect
-      .poll(() => bridge.requests("inf:devices:sign-in"))
-      .toEqual([["work", "openai-codex", "oauth", "seat"]]);
+      .poll(() => bridge.requests("inf:accounts:sign-in"))
+      .toEqual([["seat", { deviceId: "work" }]]);
     // One still kept when Settings closes starts nothing on a later visit.
     useShellStore.setState({ accountArrival: { group: "elsewhere", accountId: "seat" } });
     useShellStore.getState().setView("home");
@@ -568,8 +608,8 @@ test("a computer's GitHub CLI Check now and New code show what that computer ref
   const bridge = fakeBridge({
     "inf:devices:shown": { shown: true },
     "inf:devices:sign-ins": devices,
-    "inf:devices:forge-sign-in-cli": { ok: false, problem: "none", host: "github.com" },
-    "inf:devices:sign-in": () => {
+    "inf:forges:sign-in-cli": { ok: false, problem: "none", host: "github.com" },
+    "inf:accounts:add": () => {
       throw new Error("Work computer is out of reach, so no sign-in started.");
     },
   });

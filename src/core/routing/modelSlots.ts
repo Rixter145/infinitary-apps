@@ -1,3 +1,4 @@
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
 import { modelDisplayName } from "@shared/modelDisplayName";
@@ -17,10 +18,11 @@ import {
   starterMap,
   starterSlots,
 } from "@shared/modelSlots";
-import { catalogEntry } from "@shared/providers";
+import { catalogEntry, providerServesRole } from "@shared/providers";
 import type { ModelsCatalogView } from "@shared/quota";
 import { servedModelKey } from "@shared/quota";
 import { levelDefaultReasoning } from "@shared/routingPolicy";
+import { isOfferedAntigravityModel } from "../antigravity/acpReading";
 import { openingReasoning } from "../session/session";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { PiModelRef, SlottedRef } from "./routingEngine";
@@ -133,6 +135,8 @@ function rowLabel(
   return catalogLabel ?? model.name ?? model.id;
 }
 
+export type RoutingRung = "placed" | "starter" | "listed" | "signed-in";
+
 export class ModelSlots {
   private readonly now: () => number;
 
@@ -187,18 +191,37 @@ export class ModelSlots {
   }
 
   /**
+   * `routable`'s ladder over the providers that can answer the first mate: a
+   * provider that runs crewmates only (Antigravity) keeps its starter rows,
+   * and over the whole pool those rows alone would hide every other
+   * subscription from the first mate, such as an OpenRouter key with none.
+   */
+  firstmateRoutable(available: PiModelRef[]): ReturnType<ModelSlots["routable"]> {
+    return this.routable(
+      available.filter((model) => providerServesRole(model.provider, "firstmate")),
+    );
+  }
+
+  /**
    * The routable pool for one grain: `available` narrowed to what has a
    * slot, with the fallback ladder applied and its rung named. Each model
    * carries the slot routing will walk. `placed` is set only when the slots
    * are the person's own record, never a rung of the fallback: only models a
    * person placed take turns (INF-3782).
    */
-  routable(available: PiModelRef[]): { models: SlottedRef[]; note: string; placed?: true } {
+  routable(available: PiModelRef[]): {
+    models: SlottedRef[];
+    note: string;
+    placed?: true;
+    /** What routing stands on: the person's placed models, or the fallback rung when none is available. */
+    rung: RoutingRung;
+  } {
     const assigned = this.slottedOf(available);
     if (assigned.length > 0) {
       return {
         models: assigned,
         placed: true,
+        rung: "placed",
         note: `${assigned.length} of ${available.length} available models have a slot`,
       };
     }
@@ -213,6 +236,7 @@ export class ModelSlots {
       const hadAssignments = Object.keys(state.assignments).length > 0;
       return {
         models: defaults,
+        rung: "starter",
         note: hadAssignments
           ? `no slotted model is available; using the starter map (${defaults.length})`
           : `no models slotted; using the starter map (${defaults.length})`,
@@ -223,11 +247,13 @@ export class ModelSlots {
     if (listed.length > 0) {
       return {
         models: listed.map((model) => ({ ...model, slot: "medium" as const })),
+        rung: "listed",
         note: "no slotted or starter-map model is available; using every listed model",
       };
     }
     return {
       models: fallback.map((model) => ({ ...model, slot: "medium" as const })),
+      rung: "signed-in",
       note: "no slotted, starter-map or listed model is available; using every signed-in model",
     };
   }
@@ -276,6 +302,13 @@ export class ModelSlots {
         for (const id of previous) {
           if (served.has(id)) continue;
           if (!listedBefore.has(id) && !keptIds.has(id)) continue;
+          // Hidden Antigravity models (such as Orchestrators) leave quietly without a departure line.
+          if (
+            snapshot.providerId === ANTIGRAVITY_PROVIDER_ID &&
+            !isOfferedAntigravityModel({ id, name: id })
+          ) {
+            continue;
+          }
           notices.push({
             providerId: snapshot.providerId,
             id,
@@ -296,6 +329,16 @@ export class ModelSlots {
    */
   state(): string {
     return JSON.stringify(this.read());
+  }
+
+  /**
+   * Every offering a person placed at a level, with its levels, whichever
+   * computer serves it: the record, not a pool.
+   */
+  placements(): { ref: PiModelRef; slots: Slot[] }[] {
+    return Object.entries(this.read().assignments)
+      .filter(([, slots]) => slots.length > 0)
+      .map(([key, slots]) => ({ ref: parseOfferingKey(key), slots: [...slots] }));
   }
 
   /** The slots one offering sits in, empty when it is off. */
@@ -546,20 +589,18 @@ export class ModelSlots {
     const kept = this.keptKeys(state);
     const listed = new Set<string>();
     for (const account of accounts) {
-      const byProvider = new Map<string, string[]>();
-      for (const model of account.models) {
-        const ids = byProvider.get(model.provider) ?? [];
-        ids.push(model.id);
-        byProvider.set(model.provider, ids);
-      }
-      for (const [provider, ids] of byProvider) {
-        const keptIds = new Set(ids.filter((id) => kept.has(offeringKey({ provider, id }))));
-        for (const id of listedIds(provider, ids, keptIds)) {
-          listed.add(offeringKey({ provider, id }));
-        }
-      }
+      for (const key of listedKeysIn(account.models, kept)) listed.add(key);
     }
     return listed;
+  }
+
+  /**
+   * The listed keys among models one computer serves, by the lean rule over
+   * those served ids alone plus what the user kept: a computer that runs
+   * work lists from its own sign-ins, not this Mac's.
+   */
+  listedAmong(served: readonly PiModelRef[]): Set<string> {
+    return listedKeysIn(served, this.keptKeys(this.read()));
   }
 
   /**
@@ -662,4 +703,19 @@ function dropMark(state: ModelSlotsState, key: string): void {
 
 function sameIds(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((id, index) => id === b[index]);
+}
+
+function listedKeysIn(models: readonly PiModelRef[], kept: ReadonlySet<string>): Set<string> {
+  const byProvider = new Map<string, string[]>();
+  for (const model of models) {
+    const ids = byProvider.get(model.provider) ?? [];
+    ids.push(model.id);
+    byProvider.set(model.provider, ids);
+  }
+  const listed = new Set<string>();
+  for (const [provider, ids] of byProvider) {
+    const keptIds = new Set(ids.filter((id) => kept.has(offeringKey({ provider, id }))));
+    for (const id of listedIds(provider, ids, keptIds)) listed.add(offeringKey({ provider, id }));
+  }
+  return listed;
 }

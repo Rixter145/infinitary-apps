@@ -90,6 +90,7 @@ export {
   ForgeMergeUnconfirmed,
   ForgeMovedError,
   ForgeWriteError,
+  isFullCommitId,
   isRedCheckState,
   isSignInForgeFailure,
   isTransientForgeFailure,
@@ -235,7 +236,10 @@ export type {
 export type ForgeBindings = Partial<Record<ForgeKind, (location: ForgeLocation) => Forge>>;
 
 /** The repository fields the seam reads; a repo-less task has none. */
-export type ForgeRepo = Pick<RepoView, "path" | "origin" | "host" | "contribution">;
+export type ForgeRepo = Pick<
+  RepoView,
+  "path" | "origin" | "host" | "contribution" | "workingBranch"
+>;
 
 /** A saved numbered request belongs to a forge repository, not a managed project id. */
 export function requestAtRepo(
@@ -304,7 +308,11 @@ export function createForgeResolver(
     if (location.kind === "none") return new NoHostForge(location);
     const bound = bindings[location.kind];
     if (bound) return bound(location);
-    return new PlainGitForge({ ...location, place: forgePlace(location) }, repo.origin);
+    return new PlainGitForge(
+      { ...location, place: forgePlace(location) },
+      repo.origin,
+      repo.workingBranch,
+    );
   };
 }
 

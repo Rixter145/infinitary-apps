@@ -1,4 +1,4 @@
-import { deviceControls, isPhone } from "@shared/devices";
+import { isControllingComputer, isPhone } from "@shared/devices";
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
 import { askingView } from "../askedFromAView";
 import type { CoreServices } from "../coreServices";
@@ -52,7 +52,7 @@ function controllingComputer(services: CoreServices): string | undefined {
   const id = askingView();
   if (!id) return undefined;
   const device = services.devices.list().find((listed) => listed.id === id);
-  if (!device || isPhone(device) || !deviceControls(device.kind)) return undefined;
+  if (!device || !isControllingComputer(device)) return undefined;
   return device.id;
 }
 
@@ -85,6 +85,8 @@ export function resetDeps(services: CoreServices): ResetPrepareDeps {
     signOut: (id) => services.vault.remove(id),
     integrations: () => services.integrations.view().integrations,
     removeIntegration: (id) => services.integrations.remove(id),
+    logoutTailscale: () =>
+      services.tailscale.status().enabled ? services.tailscale.logout() : Promise.resolve(),
     openTasks: () => services.tasks.listLive(),
     discardTask: (id) =>
       services.supervisor.settling.closing.closeTask(id, {

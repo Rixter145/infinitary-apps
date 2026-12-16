@@ -9,6 +9,10 @@ extension EnvironmentValues {
     @Entry var phoneOpenComputer: @MainActor () -> Void = {}
     /// Leaves the sample for the first screen, which the same window supplies; with none, nothing happens.
     @Entry var phoneLeaveSample: @MainActor () -> Void = {}
+    /// Activates the join-error banner's Turn on Tailscale in this app button while shown.
+    @Entry var phoneTailscaleJoinOffer: (@MainActor () -> Void)? = nil
+    /// Focus ring state for the join-error banner's Turn on Tailscale in this app button.
+    @Entry var phoneTailscaleJoinRing: Binding<Bool> = .constant(false)
 }
 
 /// Only the entry actually on screen points a message at its card or task.
@@ -16,6 +20,7 @@ extension EnvironmentValues {
     enum Card: Equatable { case current(String), past(String) }
     var card: Card?
     var cardsVisible = true
+    var crewBrowsing = false
     var taskID: String?
     /// INF-1517: a card a Tasks row brought back, shown on Home once the computer's stack holds it again.
     var restoring: String?
@@ -23,6 +28,26 @@ extension EnvironmentValues {
     var openTask: String?
     /// INF-2935: a closed card a task record's Cards row read again, for Home to show as a past card.
     var pastCard: String?
+
+    /// Shows a card on Home: one on the stage comes forward, one put aside comes back first,
+    /// and an ended one opens as a past card.
+    func openCard(_ id: String, in session: ReadOnlySession, beforeShow: (@MainActor () -> Void)? = nil) {
+        if let target = session.cards.first(where: { $0.id == id }), target.awaiting == nil || target.sentBackAt != nil {
+            if target.minimized {
+                guard session.canChange else { return }
+                Task { try? await session.change(.bringBack(card: id), .minimize, [.string(id), .bool(false)]) }
+            }
+            beforeShow?()
+            restoring = id
+            return
+        }
+        Task {
+            try? await session.readPast(id)
+            guard session.pastCards.contains(where: { $0.id == id }) else { return }
+            beforeShow?()
+            pastCard = id
+        }
+    }
     /// INF-3830 piece 3: a task a panel pointed at from the captain's own tap, for Tasks to open as a row's tap opens
     /// it, or straight to its record.
     struct PointTask: Equatable { let id: String; let record: Bool }
@@ -36,6 +61,10 @@ extension EnvironmentValues {
     /// Home shows a card, the computer's or a panel's own, which a maximized card needs; with none the split shows.
     var cardShown = false
     var cardWidth: String?
+    /// INF-10660: a held Swipe to decide throw's reason, which the top bar shows in the tab strip's place.
+    var swipeReason: PhoneSwipeReasonShown?
+    /// How far that reason's pill has faded in; only the pill and the tab strip's fade read it.
+    var swipeReasonOpacity: Double = 0
     var cardFirst = false
     var replyTucked = false
     /// INF-1524: a card's draft button, or a panel's `point.draft`, for the message box to take its words, unsent.
@@ -145,6 +174,8 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     @Environment(\.phoneOpenComputer) private var openComputer
     @Environment(\.phoneGlanceOpening) private var glanceOpening
     @Environment(\.phoneLeaveSample) private var leaveSample
+    @Environment(\.phoneTailscaleJoinOffer) private var tailscaleJoinOffer
+    @Environment(\.phoneTailscaleJoinRing) private var tailscaleJoinRing
     @State private var selection = PhoneTab.home
     /// INF-1590: whether the bar and the tab controller show the wide layout, which a rotation reaches once its
     /// animation has ended, and whether one into the wide layout already shows Home (see `PhoneResizeWatch`).
@@ -233,10 +264,19 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     private var offersPanelToggle: Bool {
         shown == .home && openDuo && messageContext.cardShown && !messageContext.keyboardUp && !maximized
     }
-    private var takesPanelKeys: Bool {
-        offersPanelToggle && scenePhase == .active && messageContext.taskID == nil
+    private var canTakeWorkspaceKeys: Bool {
+        scenePhase == .active && messageContext.taskID == nil
             && !messageContext.composerFocused && !messageContext.replyFocused
             && !messageContext.panelFieldFocused && !messageContext.panelCardTyping && !messageContext.bringRowsTakeKeys
+    }
+    private var takesPanelKeys: Bool {
+        offersPanelToggle && canTakeWorkspaceKeys
+    }
+    private var takesTailscaleOfferKeys: Bool {
+        tailscaleJoinOffer != nil && canTakeWorkspaceKeys && !(shown == .home && !messageContext.cardShown && messageContext.crewBrowsing)
+    }
+    private var takesWorkspaceKeys: Bool {
+        takesPanelKeys || takesTailscaleOfferKeys
     }
     private func togglePanels() {
         panelKeySelected = false
@@ -285,22 +325,58 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             if !wideBar {
                 ToolbarItem(placement: .principal) {
                     PhoneTabStrip(tabs: tabs, selection: $selection)
+                        .modifier(PhoneSwipeReasonFades(context: messageContext))
+                        .overlay {
+                            if let reason = messageContext.swipeReason {
+                                PhoneCardSwipeReasonPill(reason: reason, context: messageContext)
+                            }
+                        }
                 }
+            } else if let reason = messageContext.swipeReason {
+                ToolbarItem(placement: .principal) { PhoneCardSwipeReasonPill(reason: reason, context: messageContext) }
             }
         }
-        // The card replaces the crew scene, so their browsing responders never own the keys together.
+        // The panel toggle runs when a card replaces the crew scene, and on Home with no card the Tailscale offer's
+        // keys step aside while `messageContext.crewBrowsing` holds them, so the two responders never own the keys together.
         .background {
-            PhoneBrowsingKeys(active: takesPanelKeys, returnOpens: true, keys: [.next, .stop], yieldsToPresentations: true) { key in
-                guard takesPanelKeys else { return }
+            PhoneBrowsingKeys(active: takesWorkspaceKeys, returnOpens: true, keys: [.next, .open, .stop],
+                              yieldsToPresentations: true, yieldsToTextInput: true) { key in
+                guard takesWorkspaceKeys else { return }
                 switch key {
-                case .next: panelKeySelected.toggle()
-                case .open: if panelKeySelected { togglePanels() }
-                case .stop: panelKeySelected = false
+                case .next:
+                    if takesPanelKeys && takesTailscaleOfferKeys {
+                        if !panelKeySelected && !tailscaleJoinRing.wrappedValue {
+                            panelKeySelected = true
+                        } else if panelKeySelected {
+                            panelKeySelected = false
+                            tailscaleJoinRing.wrappedValue = true
+                        } else {
+                            tailscaleJoinRing.wrappedValue = false
+                        }
+                    } else if takesPanelKeys {
+                        panelKeySelected.toggle()
+                    } else if takesTailscaleOfferKeys {
+                        tailscaleJoinRing.wrappedValue.toggle()
+                    }
+                case .open:
+                    if takesPanelKeys && panelKeySelected {
+                        togglePanels()
+                    } else if takesTailscaleOfferKeys && tailscaleJoinRing.wrappedValue {
+                        tailscaleJoinOffer?()
+                    }
+                case .stop:
+                    panelKeySelected = false
+                    tailscaleJoinRing.wrappedValue = false
                 default: break
                 }
             }
         }
-        .onChange(of: takesPanelKeys) { _, takesKeys in if !takesKeys { panelKeySelected = false } }
+        .onChange(of: takesWorkspaceKeys) { _, takesKeys in
+            if !takesKeys {
+                panelKeySelected = false
+                tailscaleJoinRing.wrappedValue = false
+            }
+        }
     }
 
     var body: some View {
@@ -340,12 +416,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         .onChange(of: session.projectFocus, initial: true) { _, focus in messageContext.projectFocus = focus; panels.focus = focus }
         // The message box is Home's alone, so a keyboard typing into it closes with the tab it leaves.
         .onChange(of: shown) { _, tab in if tab != .home { dismissPhoneKeyboard() } }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { note in
-            if phoneKeyboardArrives(note) { messageContext.keyboardUp = true }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-            messageContext.keyboardUp = false
-        }
+        .onPhoneKeyboard { up in messageContext.keyboardUp = up }
         .onChange(of: messageContext.restoring) { _, id in if id != nil { selection = .home } }
         .onChange(of: messageContext.showOnHome) { _, id in if id != nil { selection = .home } }
         // A panel's draft starts the message on Home, whose message box takes the words once it shows.

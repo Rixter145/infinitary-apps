@@ -1,6 +1,14 @@
+import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CrewSpeed } from "@shared/crewSpeed";
-import { backendForProvider } from "@shared/providers";
+import * as m from "@shared/i18n/messages.generated";
+import {
+  backendForProvider,
+  isComingSoonProvider,
+  type ProviderUnavailable,
+  type ProviderView,
+} from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
+import { isOfferedAntigravityModel } from "../antigravity/acpReading";
 import type { ManagedAuth } from "../quota/auth";
 import {
   createQuotaHttp,
@@ -30,14 +38,14 @@ import type { CatalogReader, CatalogReadResult, ServedModel } from "./servedMode
  * The Codex client version the list is requested as. Codex's list endpoint
  * requires one, and its answer is the catalog a Codex client of that version
  * is offered; this is the version whose answer Infinitary was built against
- * (Codex CLI 0.169.0). The answer leaves out every model whose
+ * (Codex CLI 0.177.0). The answer leaves out every model whose
  * `minimal_client_version` is newer than the version asked as, so an old pin
- * hides a new model even once Pi can run it: GPT-6.2 Sol and Astra need
- * 0.166.0. It is pinned like the Pi SDK version in package.json - review
+ * hides a new model even once Pi can run it: GPT-6.3 Astra needs 0.177.0.
+ * It is pinned like the Pi SDK version in package.json - review
  * the two together, because Pi decides which listed ids Infinitary can
  * actually run.
  */
-export const CODEX_MODELS_CLIENT_VERSION = "0.169.0";
+export const CODEX_MODELS_CLIENT_VERSION = "0.177.3";
 
 export const CODEX_MODELS_URL = "https://chatgpt.com/backend-api/codex/models";
 export const GROK_MODELS_URL = "https://api.x.ai/v1/models";
@@ -82,43 +90,143 @@ export function railVerdict(input: {
 }
 
 /**
+ * The greyed-out chip's words for a coming-soon provider, on this computer
+ * (`buildProviderViews`) and on a work computer built before it went off
+ * (`withoutComingSoon`). They live in the core, so the phone's bundles of
+ * the shared code carry none.
+ */
+export function comingSoonUnavailable(provider: string): ProviderUnavailable {
+  return {
+    note: m.accountsComingSoonNote(),
+    detail: m.accountsComingSoonDetail({ provider }),
+    comingSoon: true,
+  };
+}
+
+/**
+ * A computer's sign-ins as the home reads them while a provider is off for
+ * now (docs/architecture.md, "Provider set"). A computer that runs
+ * work, built before the provider went off, still lists its accounts,
+ * their models and allowance, and offers its sign-in; the home drops them,
+ * so nothing routes there, and greys that computer's chip out as coming
+ * soon too, its `connected` saying a sign-in is held there.
+ */
+export function withoutComingSoon(signIns: ComputerSignIns | null): ComputerSignIns | null {
+  if (!signIns) return signIns;
+  const off = signIns.accounts.filter((account) => isComingSoonProvider(account.providerId));
+  const stale = signIns.providers.some(
+    (view) => isComingSoonProvider(view.id) && view.unavailable?.comingSoon !== true,
+  );
+  if (off.length === 0 && !stale) return signIns;
+  const offIds = new Set(off.map((account) => account.id));
+  const greyed = (view: ProviderView): ProviderView =>
+    isComingSoonProvider(view.id)
+      ? {
+          id: view.id,
+          name: view.name,
+          tier: view.tier,
+          authTypes: [],
+          unavailable: comingSoonUnavailable(view.name),
+          connected: view.connected || off.some((account) => account.providerId === view.id),
+          billedPerToken: false,
+        }
+      : view;
+  return {
+    ...signIns,
+    providers: signIns.providers.map(greyed),
+    accounts: signIns.accounts.filter((account) => !offIds.has(account.id)),
+    quota: signIns.quota
+      ? {
+          ...signIns.quota,
+          providers: signIns.quota.providers.filter(
+            (row) => row.accountId === undefined || !offIds.has(row.accountId),
+          ),
+        }
+      : null,
+    ...(signIns.served
+      ? {
+          served: signIns.served
+            .filter((row) => !offIds.has(row.accountId))
+            .map((row) => ({
+              ...row,
+              models: row.models.filter((model) => !isComingSoonProvider(model.provider)),
+            })),
+        }
+      : {}),
+  };
+}
+
+/**
  * What a computer that runs work serves, narrowed as this Mac narrows its
  * own (docs/helper.md, "Its own sign-ins"): that computer reports Pi's
  * catalog for each Codex or Grok account with the ids the account's own
  * list named there (`accountList`), and this Mac, which holds the models
  * the captain kept, judges the list with the same rail and the same
- * protected ids before it narrows anything.
+ * protected ids before it narrows anything. Antigravity rows are also
+ * filtered by `isOfferedAntigravityModel` so an older work computer that
+ * still reports hidden models shows none here.
  */
 export function narrowServedThere(
   signIns: ComputerSignIns | null,
-  protectedIds: (providerId: string) => readonly string[],
+  protectedIds?: (providerId: string) => readonly string[],
 ): ComputerSignIns | null {
-  if (!signIns?.served?.some((row) => row.accountList)) return signIns;
+  if (!signIns?.served) return signIns;
+  const hasAccountList =
+    protectedIds !== undefined && signIns.served.some((row) => row.accountList);
+  const hasHiddenAntigravity = signIns.served.some((row) =>
+    row.models.some(
+      (model) =>
+        model.provider === ANTIGRAVITY_PROVIDER_ID &&
+        !isOfferedAntigravityModel({ id: model.id, name: model.name ?? model.id }),
+    ),
+  );
+  if (!hasAccountList && !hasHiddenAntigravity) return signIns;
   // The kept record is read once per provider in a narrowing, however many accounts there are.
   const kept = new Map<string, readonly string[]>();
   const protectedOf = (providerId: string): readonly string[] => {
-    const ids = kept.get(providerId) ?? protectedIds(providerId);
+    const ids = kept.get(providerId) ?? protectedIds?.(providerId) ?? [];
     kept.set(providerId, ids);
     return ids;
   };
   return {
     ...signIns,
     served: signIns.served.map((row) => {
+      let models = row.models;
+      if (
+        models.some(
+          (model) =>
+            model.provider === ANTIGRAVITY_PROVIDER_ID &&
+            !isOfferedAntigravityModel({ id: model.id, name: model.name ?? model.id }),
+        )
+      ) {
+        models = models.filter(
+          (model) =>
+            model.provider !== ANTIGRAVITY_PROVIDER_ID ||
+            isOfferedAntigravityModel({ id: model.id, name: model.name ?? model.id }),
+        );
+      }
       const providerId = signIns.accounts.find(
         (account) => account.id === row.accountId,
       )?.providerId;
-      if (!row.accountList || !providerId || backendForProvider(providerId) !== "pi") return row;
+      if (
+        !protectedIds ||
+        !row.accountList ||
+        !providerId ||
+        backendForProvider(providerId) !== "pi"
+      ) {
+        return models === row.models ? row : { ...row, models };
+      }
       const verdict = railVerdict({
         answer: row.accountList.map((id) => ({ id })),
         protectedIds: protectedOf(providerId),
-        piIds: row.models.filter((model) => model.provider === providerId).map((model) => model.id),
+        piIds: models.filter((model) => model.provider === providerId).map((model) => model.id),
       });
-      if (!verdict.ok) return row;
+      if (!verdict.ok) return models === row.models ? row : { ...row, models };
       // The account's own list narrows only its own provider's models, as here.
       const named = new Set(row.accountList);
       return {
         ...row,
-        models: row.models.filter((model) => model.provider !== providerId || named.has(model.id)),
+        models: models.filter((model) => model.provider !== providerId || named.has(model.id)),
       };
     }),
   };

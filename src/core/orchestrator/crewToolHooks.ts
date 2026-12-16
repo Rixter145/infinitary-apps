@@ -6,6 +6,14 @@ import { COMPUTER, HOME } from "@shared/deviceNames";
 import type { FmEvent } from "@shared/events";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { isPullRepair } from "@shared/routingPolicy";
+import { planOf } from "@shared/taskPlan";
+import { branchWorkGoesInto, goesIntoOwnBranch } from "@shared/workingBranch";
+import {
+  CARD_AXI_COMMAND,
+  CHANGE_AXI_COMMAND,
+  isBridgedAppTool,
+  TASK_AXI_COMMAND,
+} from "../axi/appToolRegistry";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import { protectedPlaces } from "../files/fileReach";
 import type {
@@ -44,6 +52,7 @@ import {
   type TaskQueryRow,
 } from "../tasks/taskQuery";
 import type { WebReadInput } from "../web/publicPage";
+import { withCommitName } from "../workspace/commitName";
 import { cardMutationText } from "./cardMutationText";
 import { declareRunCheck } from "./checkRepair";
 import type { CrewCore } from "./crewCore";
@@ -57,21 +66,29 @@ import { servedNewestBody, servedNewestWords, servedResolutionForTask } from "./
 import { deliverableOf } from "./workShape";
 
 const SECRET_USE_CONFIRMATION = contractChange("secret-use-confirmation");
+/** Allow for this task on a computer that runs work (`secret-task-yes-elsewhere.md`). */
+const SECRET_TASK_YES_ELSEWHERE = contractChange("secret-task-yes-elsewhere");
 
 /**
  * A task's uses as `machine` reads them: the typed confirmation refusal only
  * where that computer listed `secret-use-confirmation`, `forOlderComputer`'s
- * answer otherwise.
+ * answer otherwise; and the computer marked `inPlace`, so its runs can be
+ * allowed for their task, only where it listed `secret-task-yes-elsewhere`.
  */
 export function usesForComputer<T extends Pick<SecretUsesElsewhere, "use">>(
   uses: T,
   machine: string,
   machines?: { listsChange?(machine: string, change: ContractChangeName): boolean },
 ): T {
-  if (machines?.listsChange?.(machine, SECRET_USE_CONFIRMATION)) return uses;
+  const inPlace = machines?.listsChange?.(machine, SECRET_TASK_YES_ELSEWHERE) === true;
+  const confirmation = machines?.listsChange?.(machine, SECRET_USE_CONFIRMATION) === true;
+  if (!inPlace && confirmation) return uses;
   return {
     ...uses,
-    use: async (computer, input) => forOlderComputer(await uses.use(computer, input)),
+    use: async (computer, input) => {
+      const answer = await uses.use(inPlace ? { ...computer, inPlace: true } : computer, input);
+      return confirmation ? answer : forOlderComputer(answer);
+    },
   };
 }
 
@@ -172,10 +189,34 @@ export class CrewToolHooks {
     // An unsafe data reader holds strangers' words, so it gets no shell and none
     // of the commands that ride it, no program, and no read of the captain's
     // record or saved knowledge (docs/agents-reach.md, "An unsafe data reader").
-    const reader = this.core.options.tasks.get(task.id)?.shape?.unsafe_data_reader === true;
+    const record = this.core.options.tasks.get(task.id);
+    const reader = record?.shape?.unsafe_data_reader === true;
+    const project = record?.repoId ? this.core.options.repos.get(record.repoId) : undefined;
+    const workBranch = record?.repoId ? branchWorkGoesInto(record, project) : undefined;
     return {
+      ...(workBranch ? { workBranch } : {}),
+      ...(workBranch && goesIntoOwnBranch(record, project) ? { ownBranch: true } : {}),
       ...(reader ? { fenced: true as const } : {}),
       onSpeed: (model, selection) => this.noteSpeed(task.id, model, selection),
+      ...(this.core.options.actionGate
+        ? {
+            actionGate: (action, signal, approval) =>
+              this.core.options.actionGate?.(task.id, machine, action, signal, approval) ??
+              Promise.reject(new Error("No action gate.")),
+          }
+        : {}),
+      ...(this.core.options.hooks
+        ? {
+            hooks: {
+              runs: () =>
+                this.core.options.hooks?.runsFor(
+                  this.core.options.tasks.get(task.id)?.repoId ?? null,
+                  this.core.options.policyOf?.(task.id),
+                ) ?? [],
+              context: { copies: this.core.options.hooks.copies(), owner: task.id },
+            },
+          }
+        : {}),
       requestedSpeed: (model) =>
         this.core.options.tasks.get(task.id)?.shape?.override_speed ??
         this.core.options.crewSpeed?.(model) ??
@@ -278,12 +319,11 @@ export class CrewToolHooks {
    * browser, through `infinitary-browser-axi` (docs/axi-commands.md). They
    * run on the computer the task runs on, beside that shell: on this Mac
    * through this Mac's task channel, and on a computer that runs work
-   * through that computer's own, where its roster says it keeps browsers
-   * (docs/task-browser.md, "On another computer"). The browser there is that
-   * computer's own; the integrations stay this Mac's, and that computer asks
-   * this Mac each call where it lists the change for it ("On a computer that
-   * runs work"). With no channel, or a computer that keeps none, there is no
-   * way to reach either.
+   * through its roster's `taskCommands` capability (`browsers` only for a
+   * legacy roster that omits it). The browser also needs the worker's own
+   * browser capability and the task's policy to allow it. Integrations stay
+   * this Mac's; a worker on the current work major asks this Mac for each
+   * call (docs/integrations.md, "On a computer that runs work").
    */
   private taskCommandHooks(
     task: TaskRuntime,
@@ -291,6 +331,7 @@ export class CrewToolHooks {
   ): Pick<
     CrewmateSpec,
     | "browser"
+    | "browserEligible"
     | "shell"
     | "integrations"
     | "load"
@@ -301,7 +342,7 @@ export class CrewToolHooks {
     | "stops"
   > {
     const {
-      browsers,
+      browsers: availableBrowsers,
       taskCommands,
       integrations,
       machines,
@@ -311,8 +352,10 @@ export class CrewToolHooks {
       stops,
       feedback,
     } = this.core.options;
+    const browsers = this.core.options.browserDisabled?.(task.id) ? undefined : availableBrowsers;
     const hasLoad = load?.available(machine) === true;
     if (machine !== LOCAL_MACHINE_ID) {
+      const browserEligible = availableBrowsers && machines?.keepsBrowsers?.(machine);
       const command =
         secrets && machines?.takesSecrets?.(machine) ? secrets.forTask(task.id) : undefined;
       // Its shell there is granted the commands; this Mac reads its browser
@@ -321,9 +364,8 @@ export class CrewToolHooks {
         ...(hasLoad ? { load: true } : {}),
         // Its stops are kept and run there, beside its shell (docs/leftover-programs.md).
         ...(machines?.takesStops?.(machine) ? { stops: true } : {}),
-        ...(browsers && machines?.keepsBrowsers?.(machine)
-          ? { browser: browsers.forTask(task.id) }
-          : {}),
+        ...(browserEligible ? { browserEligible: true as const } : {}),
+        ...(browserEligible && browsers ? { browser: browsers.forTask(task.id) } : {}),
         ...(integrations && machines?.takesIntegrations?.(machine)
           ? { integrations: integrations.forTask(task.id) }
           : {}),
@@ -336,7 +378,8 @@ export class CrewToolHooks {
       };
     }
     if (!taskCommands) return {};
-    const browser = browsers?.forTask(task.id);
+    const browserRoute = availableBrowsers?.forTask(task.id);
+    const browser = browsers ? browserRoute : undefined;
     // Every crewmate here reaches the integrations (docs/integrations.md)
     // and the files on the captain's other computers (docs/files.md).
     const reach = integrations?.forTask(task.id);
@@ -347,7 +390,7 @@ export class CrewToolHooks {
     // Every crewmate here can draft a /feedback report (docs/feedback.md).
     const taskFeedback = feedback?.forTask(task.id);
     if (
-      !browser &&
+      !browserRoute &&
       !reach &&
       !hasLoad &&
       !otherFiles &&
@@ -365,7 +408,7 @@ export class CrewToolHooks {
       ...(secretRequests ? { secrets: true as const } : {}),
       shell: taskCommands.grant(task.id, {
         ...(hasLoad && load ? { load: load.forTask(task.id) } : {}),
-        ...(browser ? { browser } : {}),
+        ...(browserRoute ? { browser: browserRoute } : {}),
         ...(reach ? { integrations: reach } : {}),
         ...(otherFiles ? { files: otherFiles } : {}),
         ...(secretRequests ? { secrets: secretRequests } : {}),
@@ -373,6 +416,63 @@ export class CrewToolHooks {
         ...(taskFeedback ? { feedback: taskFeedback } : {}),
       }),
     };
+  }
+
+  /** Grants bound app tools (after openReads.serve and serveAnswerFiles) and commit name on this Mac. */
+  async homeShell(
+    taskId: string,
+    spec: Pick<import("../session/session").SessionSpec, "tools" | "appCommands" | "shell" | "cwd">,
+    commitName?: (
+      cwd: string,
+      taskId: string,
+    ) => Promise<import("../workspace/commitName").CommitName>,
+  ): Promise<import("../session/session").TaskShell | undefined> {
+    let shell = spec.shell;
+    const taskCommands = this.core.options.taskCommands;
+    if (taskCommands?.grantAppTools) {
+      // Served commands, it holds them only in its shell; otherwise its
+      // shell is granted the bridged tools it is also served.
+      const bridged = spec.appCommands ?? spec.tools.filter((tool) => isBridgedAppTool(tool.name));
+      if (bridged.length > 0)
+        shell = taskCommands.grantAppTools(taskId, bridged, (command) =>
+          this.appCommandHome(taskId, command),
+        );
+    }
+    return commitName ? withCommitName(shell, await commitName(spec.cwd, taskId)) : shell;
+  }
+
+  /** Read-only task state shown by a bare bridged app-tool command (INF-9584 part 1). */
+  appCommandHome(taskId: string, command: string): Record<string, unknown> {
+    const record = this.core.options.tasks.get(taskId);
+    if (!record) return {};
+    const openCards = this.core.cards
+      .openCardsFor(taskId)
+      .map((card) => ({ id: card.id, title: card.title }));
+    if (command === TASK_AXI_COMMAND) {
+      const plan = planOf(this.core.options.tasks.timeline(taskId));
+      return {
+        task: record.key,
+        status: record.status,
+        openCards: openCards.length,
+        ...(plan
+          ? {
+              // i18n-exempt: served to the crew in English
+              plan: `${plan.items.filter((i) => i.state === "done").length} of ${plan.items.length} done`,
+            }
+          : {}),
+      };
+    }
+    if (command === CARD_AXI_COMMAND) {
+      return { task: record.key, openCards };
+    }
+    if (command === CHANGE_AXI_COMMAND) {
+      return {
+        task: record.key,
+        delivery: record.delivery?.mode ?? "unknown",
+        ...(record.delivery?.prUrl ? { change: record.delivery.prUrl } : {}),
+      };
+    }
+    return { task: record.key };
   }
 
   /**
@@ -397,7 +497,8 @@ export class CrewToolHooks {
    * here, in this Mac's knowledge, whatever computer the task runs on. A
    * computer that runs work forwards each call here once it speaks
    * `KNOWLEDGE_THERE_SINCE`. Its working copy there is no folder of this
-   * Mac's, so a kept source is checked where a reader with none checks it.
+   * Mac's, so a kept source naming a file is checked in the task's copy
+   * there through the computer port.
    */
   private knowledgeHooks(task: TaskRuntime, machine: string): Pick<CrewmateSpec, "knowledge"> {
     const knowledge = this.knowledgeFor(task.id, machine);
@@ -405,13 +506,23 @@ export class CrewToolHooks {
     const repoId = record?.repoId;
     if (!knowledge) return {};
     const cwd = machine === LOCAL_MACHINE_ID ? task.workspace?.cwd : undefined;
+    const copiesOf = this.core.options.copiesOf;
     return {
-      knowledge: knowledgeBinding(knowledge, () => ({
-        kind: "crewmate",
-        taskId: task.id,
-        repoId: repoId ?? "",
-        ...(cwd ? { cwd } : {}),
-      })),
+      knowledge: knowledgeBinding(
+        knowledge,
+        () => ({
+          kind: "crewmate",
+          taskId: task.id,
+          repoId: repoId ?? "",
+          ...(cwd ? { cwd } : {}),
+        }),
+        undefined,
+        // A task on another computer has its copy there (`ComputerCopiesSide.checkFiles`);
+        // one here, a task working in place included, is read in its own folder (`cwd`).
+        copiesOf && machine !== LOCAL_MACHINE_ID
+          ? (files) => copiesOf(record?.deviceId ?? machine).checkFiles(task.id, files)
+          : undefined,
+      ),
     };
   }
 
@@ -476,10 +587,14 @@ export class CrewToolHooks {
         } else if (event.type === "request_started") {
           task.unreadSteers = [];
           task.requestSince = this.core.now();
+          task.lastRequestStartedAt = task.requestSince;
         }
         this.core.steer.readInput(task, event);
         // The directions it read stay held until a fold (INF-2599).
         task.directions = heardDirections(task.directions, event);
+        task.heldAssignment = heardDirections(task.heldAssignment, event);
+        task.heldReview = heardDirections(task.heldReview, event);
+        task.heldPending = heardDirections(task.heldPending, event);
         // A fold is told on the next input, until its session reads it.
         this.core.sessions.hearFold(task, event);
         if (event.type === "background_work_changed") {
@@ -505,6 +620,7 @@ export class CrewToolHooks {
             event.unheard,
             event.promptUnread,
             event.leftOut,
+            event.cut ? { unexpected: event.unexpected === true } : undefined,
           );
           return;
         }
@@ -718,17 +834,20 @@ export class CrewToolHooks {
   /**
    * The live-build checks a crewmate on the personal workspace gets (Step 4):
    * absent on every other posture, so the tools never appear where there is
-   * no panel to check.
+   * no panel to check. Its own writes and edits are told to the workspace,
+   * so a turn's commit carries the folders this task wrote and leaves out
+   * those another live task wrote.
    */
   private panelToolHooks(
     task: TaskRuntime,
     personal: PersonalLiveDelegate | undefined,
-  ): Pick<CrewmateSpec, "onLintPanel" | "onPlacePanel" | "onCapturePanel"> {
+  ): Pick<CrewmateSpec, "onLintPanel" | "onPlacePanel" | "onCapturePanel" | "edits"> {
     if (!personal) return {};
     return {
       onLintPanel: (input) => personal.lint(input),
       onPlacePanel: (input) => this.placePanel(task, personal, input.id),
       onCapturePanel: (input) => personal.capture({ id: input.id, taskId: task.id }),
+      edits: (path) => personal.wrote(task.id, path),
     };
   }
 
@@ -788,8 +907,10 @@ export class CrewToolHooks {
         task.lastTurnCutOff = event.cutOff;
         task.lastTurnContextOverflow = event.contextOverflow;
         task.lastTurnRefused = event.refused;
+        task.lastTurnServerReason = event.serverReason;
         task.lastTurnBypassWithheld = event.bypassWithheld;
         task.lastTurnCut = event.cut;
+        task.lastTurnUnexpected = event.unexpected;
         // A crewmate's turn on any computer says the policy stopped it, so
         // the notice goes up for a computer that runs work too, whose
         // client's own report never reaches the home, naming that computer.
@@ -857,9 +978,11 @@ export class CrewToolHooks {
     return {
       select: this.core.options.taskSelection,
       timeline: this.core.options.taskTimeline,
+      time: this.core.options.taskTime,
       pendingResponses: (taskId) => this.core.options.inbox.pendingResponses(taskId),
       cardWords: (taskId) => servedNewestWords(this.core.cards, taskId),
       projectFolder: (repoId) => this.core.options.repos.get(repoId)?.path,
+      tags: this.core.inPlaceWork.tagWaits.reader,
       sessionFolderOf: (record) => ({
         dir: crewmateSessionsDir(this.core.options.paths, record.id),
         computer: HOME.the,

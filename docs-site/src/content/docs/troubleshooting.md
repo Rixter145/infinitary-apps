@@ -27,7 +27,7 @@ To go on sooner:
 - Press **Recheck allowance** if you changed something on your provider's side.
 - If the recheck finds nothing changed, the card also offers to try your provider again, such as **Try Claude again**: your words go once, and if the allowance is still used up, the first mate pauses again.
 - Press **Move to** another provider, when the card offers one.
-- Ask your first mate to move the work to another model.
+- Ask your first mate to move the work to another model, or [switch the task's model](/tasks-and-crewmates/#switch-a-tasks-model) yourself.
 
 Settings → **Intelligence** shows how much of each plan's allowance is left, and when it resets.
 For Claude and Codex, **Keep going on credits** lets an account carry on with credits set up with your provider.
@@ -60,6 +60,7 @@ When the checks fail, the crewmate that made the pull request fixes them and bri
 A merge card then offers **Merge after fixing errors**.
 If you press it, your merge is kept: "Your merge waits for a fix: its checks failed."
 It runs once the fix's checks pass, or the crewmate asks you again on a new card if the fix changed the work.
+On a task that merges on its own, a fix that changed the work merges once its checks pass, without asking you again.
 
 ## Another computer is out of reach
 

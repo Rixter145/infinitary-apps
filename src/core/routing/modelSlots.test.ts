@@ -52,17 +52,10 @@ const grokLine: AccountModels = {
 };
 
 /**
- * The Gemini models a Google AI plan's Antigravity offered on a live sign-in
- * check (INF-8670), in the order the program named them.
+ * The Gemini models Infinitary serves from a Google AI plan's Antigravity
+ * offer (INF-8670, with Orchestrators hidden per INF-9508).
  */
-const ANTIGRAVITY_OFFERED = [
-  "gemini-4-neon",
-  "gemini-4-carbon",
-  "gemini-4-hydrogen",
-  "gemini-pro-orchestrator-neon",
-  "gemini-pro-orchestrator",
-  "gemini-pro-orchestrator-argon",
-];
+const ANTIGRAVITY_OFFERED = ["gemini-4-neon", "gemini-4-carbon", "gemini-4-hydrogen"];
 
 function antigravity(ids: readonly string[]): AccountModels {
   return {
@@ -166,9 +159,30 @@ describe("ModelSlots.reconcile - first activation only", () => {
     expect(at("gemini-4-hydrogen")).toEqual(["low"]);
     expect(at("gemini-4-neon")).toEqual(["medium"]);
     expect(at("gemini-4-carbon")).toEqual(["high"]);
-    expect(at("gemini-pro-orchestrator-neon")).toEqual([]);
-    expect(at("gemini-pro-orchestrator")).toEqual([]);
-    expect(at("gemini-pro-orchestrator-argon")).toEqual([]);
+  });
+
+  // INF-9508: saved Orchestrator placements stay untouched on disk but unused.
+  it("leaves a saved Orchestrator placement on disk untouched and unused", () => {
+    const { slots, settings } = build([antigravity(ANTIGRAVITY_OFFERED)]);
+    settings.setModelSlots({
+      version: 1,
+      assignments: {
+        "google-antigravity/gemini-pro-orchestrator-neon": ["high"],
+      },
+      seen: ["google-antigravity/gemini-pro-orchestrator-neon"],
+    });
+    slots.reconcile();
+    expect(
+      settings.getModelSlots().assignments["google-antigravity/gemini-pro-orchestrator-neon"],
+    ).toEqual(["high"]);
+    expect(slots.view().models.some((row) => row.id === "gemini-pro-orchestrator-neon")).toBe(
+      false,
+    );
+    expect(
+      slots
+        .routable(antigravity(ANTIGRAVITY_OFFERED).models)
+        .models.some((row) => row.id === "gemini-pro-orchestrator-neon"),
+    ).toBe(false);
   });
 
   it("places Neon and Carbon when the offer check names them after the shipped Hydrogen", () => {
@@ -564,6 +578,29 @@ describe("ModelSlots.routable - the fallback ladder", () => {
     );
   });
 
+  // INF-11256's plan: Antigravity runs crewmates only, and the first mate takes the Auto
+  // pick among the other connected subscriptions; an OpenRouter key has no starter rows.
+  it("walks the first mate's ladder past Antigravity's starter rows to an OpenRouter key", () => {
+    const openrouter: AccountModels = {
+      accountId: "acct-or",
+      accountLabel: "Key",
+      providerId: "openrouter",
+      models: [
+        { provider: "openrouter", id: "anthropic/claude-3-haiku" },
+        { provider: "openrouter", id: "~anthropic/claude-sonnet-latest" },
+      ],
+    };
+    const agy = antigravity(["gemini-4-hydrogen"]);
+    const { slots } = build([agy, openrouter]);
+    const available = [...agy.models, ...openrouter.models];
+    expect(slots.routable(available).models).toEqual([
+      { provider: "google-antigravity", id: "gemini-4-hydrogen", slot: "low" },
+    ]);
+    expect(slots.firstmateRoutable(available).models).toEqual([
+      { provider: "openrouter", id: "~anthropic/claude-sonnet-latest", slot: "medium" },
+    ]);
+  });
+
   it("falls back to the whole signed-in pool rather than routing nothing", () => {
     const { slots } = build([codex]);
     const orphan = [{ provider: "openrouter", id: "some/experimental-model" }];
@@ -850,6 +887,52 @@ describe("ModelSlots.departures - only successful reads say a model left", () =>
     slots.departures([snapshot(["grok-build-0.1", "grok-4.7"])]);
     expect(slots.departures([snapshot(["grok-build-0.1"])])).toHaveLength(1);
     expect(slots.departures([snapshot(["grok-build-0.1"])])).toEqual([]);
+  });
+
+  // INF-9508: installs whose baseline previously held Orchestrators get no departure feed line.
+  it("stays silent when Antigravity Orchestrator models leave a saved baseline", () => {
+    const { slots, settings } = build([antigravity(ANTIGRAVITY_OFFERED)]);
+    settings.setModelSlots({
+      version: 1,
+      assignments: {
+        "google-antigravity/gemini-pro-orchestrator-neon": ["high"],
+      },
+      seen: ["google-antigravity/gemini-pro-orchestrator-neon"],
+    });
+    settings.setServedBaselines({
+      "acct-agy": [
+        "gemini-4-carbon",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
+        "gemini-pro-orchestrator",
+        "gemini-pro-orchestrator-argon",
+        "gemini-pro-orchestrator-neon",
+      ],
+    });
+    expect(
+      slots.departures([
+        {
+          accountId: "acct-agy",
+          providerId: "google-antigravity",
+          ids: ANTIGRAVITY_OFFERED,
+        },
+      ]),
+    ).toEqual([]);
+    expect(settings.getServedBaselines()["acct-agy"]).toEqual([
+      "gemini-4-carbon",
+      "gemini-4-hydrogen",
+      "gemini-4-neon",
+    ]);
+    // A real Gemini model leaving still announces a departure.
+    expect(
+      slots.departures([
+        {
+          accountId: "acct-agy",
+          providerId: "google-antigravity",
+          ids: ["gemini-4-hydrogen", "gemini-4-neon"],
+        },
+      ]),
+    ).toEqual([{ providerId: "google-antigravity", id: "gemini-4-carbon", slots: [] }]);
   });
 
   it("tags a computer's model with that computer and starts it not in use", () => {
