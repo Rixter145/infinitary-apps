@@ -5,7 +5,9 @@ source:
   "#the-apps-own-panels":
     "34f3e368de2569f9"
   "#arrange-your-panels":
-    "03bec221a1bf3117"
+    "4bda5ea6d9ff8bf1"
+  "#make-a-rail-wider-or-narrower":
+    "00f9fadcfd6efebd"
   "#show-a-panel-only-in-some-projects":
     "64037fac2732e70e"
   "#remove-a-panel":
@@ -68,6 +70,19 @@ Một bảng bạn ẩn vẫn ở trong danh sách trong **Cài đặt**, để 
 Khi một thanh bên hết chỗ, các bảng gần giữa thanh nhất sẽ được gấp lại trước.
 Nếu ngay cả phần đầu của chúng cũng không vừa, một hàng như **Thêm 2** liệt kê các bảng còn lại.
 Chọn một bảng ở đó để đưa nó trở lại thanh bên.
+
+## Làm thanh bên rộng hơn hoặc hẹp hơn {#make-a-rail-wider-or-narrower}
+
+Kéo mép trong của thanh bên, phía đối diện với cuộc trò chuyện của bạn, để làm thanh đó rộng hơn hoặc hẹp hơn.
+Mỗi thanh bên giữ chiều rộng riêng của nó.
+Thanh bên bắt đầu bằng một phần năm cửa sổ và không bao giờ nhỏ hơn 300 pixel.
+Nó ngừng mở rộng khi giữa hai thanh bên rộng vẫn còn chỗ cho một thẻ, nên trong cửa sổ nhỏ các thanh bên gần như không di chuyển.
+Chiều rộng được lưu trên mỗi máy tính dưới dạng tỷ lệ của cửa sổ, nên nó lớn lên và nhỏ đi theo cửa sổ.
+Nhấp đúp vào mép để quay lại chiều rộng thông thường.
+
+Từ bàn phím, dùng Tab để đến mép, hoặc chọn **Đổi kích thước thanh bên trái** hoặc **Đổi kích thước thanh bên phải** trong tìm kiếm lệnh.
+Các phím mũi tên trái và phải di chuyển mép, Home và End đưa về chiều rộng hẹp nhất và rộng nhất, còn Enter quay lại chiều rộng thông thường.
+Bạn cũng có thể nhờ thuyền phó, ví dụ như "làm thanh bên phải rộng hơn".
 
 ## Chỉ hiện một bảng trong vài dự án {#show-a-panel-only-in-some-projects}
 

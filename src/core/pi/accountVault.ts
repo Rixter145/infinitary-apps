@@ -58,7 +58,7 @@ import {
 } from "../accounts/credentialHealth";
 import type { AppPaths } from "../paths";
 import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
-import { readRegistry, type Registry as RegistryFile, writeRegistry } from "./accountRegistryFile";
+import { type Registry as RegistryFile, readRegistry, writeRegistry } from "./accountRegistryFile";
 import { AccountVaultCustom } from "./accountVaultCustom";
 import type { AccountVaultOptions } from "./accountVaultOptions";
 import {

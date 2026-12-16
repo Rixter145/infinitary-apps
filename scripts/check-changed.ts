@@ -173,6 +173,19 @@ export interface Step {
  * dropped .mjs sources, so a formatting slip in one passed this
  * check and failed the pull request's (INF-3297).
  */
+/**
+ * Splits a file list into runs one command line can hold. Windows caps a
+ * process's command line, and a change touching thousands of files passed
+ * them all in one spawn and failed with ENAMETOOLONG.
+ */
+export function chunks<T>(items: readonly T[], size: number): T[][] {
+  const parts: T[][] = [];
+  for (let at = 0; at < items.length; at += size) parts.push(items.slice(at, at + size));
+  return parts;
+}
+
+const LINT_CHUNK = 200;
+
 export function biomeStep(files: string[]): Step | undefined {
   if (!files.length) return undefined;
   return {
@@ -310,9 +323,11 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const steps: Step[] = [];
     if (scope === "typecheck") steps.push(TYPECHECK);
     if (scope === "full") {
-      const biome = biomeStep(files);
-      if (biome) steps.push(biome);
-      if (renderer.length)
+      for (const part of chunks(files, LINT_CHUNK)) {
+        const biome = biomeStep(part);
+        if (biome) steps.push(biome);
+      }
+      for (const part of chunks(renderer, LINT_CHUNK))
         steps.push({
           label: "adherence",
           command: "pnpm",
@@ -322,7 +337,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
             "--config",
             "eslint.adherence.config.mjs",
             "--no-config-lookup",
-            ...renderer,
+            ...part,
           ],
         });
       for (const args of checkScripts(scripts.check ?? ""))

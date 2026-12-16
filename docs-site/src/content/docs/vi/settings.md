@@ -1,19 +1,21 @@
 ---
 source:
   start:
-    "fbd0ab74252b686a"
+    "64e9fa406893708e"
   "#the-sections":
-    "acc8f324980df860"
+    "a2a64abf3ea642a2"
   "#general":
     "29a5c99d0d2bd918"
   "#appearance":
-    "501de18110f14488"
+    "1100a4e99e5b85e2"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
     "525df963d359e5a4"
   "#sound":
     "ce8c318fad843683"
+  "#devices":
+    "335b43c23c6e100e"
   "#runbooks":
     "c087bb55ce4698c1"
 title: Cài đặt
@@ -53,7 +55,7 @@ Các từ như hộp thư, chế độ tối hay chi tiêu tìm được cài đ
 | **Tự động hóa** | Các yêu cầu chạy theo lịch hoặc khi có sự kiện xảy ra, và các công việc được giữ chạy | [Tự động hóa](/vi/automation/) |
 | **Tích hợp** | Đăng nhập GitHub, GitLab và Bitbucket của bạn, các dịch vụ bạn kết nối như Google, và những gì mỗi thứ được làm mà không cần hỏi bạn | [Tích hợp](/vi/integrations/) |
 | **Bí mật** | Các giá trị thủy thủ đoàn dùng nhưng không bao giờ nhìn thấy, và các trang bạn đã đăng nhập trong trình duyệt của một tác vụ | [Bí mật](/vi/secrets/) |
-| **Thiết bị** | Các máy tính và điện thoại khác của bạn, và cách chúng tìm thấy máy tính này | [Các máy tính khác của bạn](/vi/your-other-computers/), [iPhone và iPad](/vi/iphone-and-ipad/) |
+| **Thiết bị** | Các máy tính và điện thoại khác của bạn, cách chúng tìm thấy máy tính này, và giới hạn bộ xử lý của máy Windows cho công việc của đội | [Bên dưới](#devices), [Các máy tính khác của bạn](/vi/your-other-computers/), [iPhone và iPad](/vi/iphone-and-ipad/) |
 
 Trên một máy tính điều khiển thuyền phó từ nơi khác, Giao diện, Bàn phím và Bảng thuộc về máy tính đó, còn các mục khác thuộc về máy tính nơi thuyền phó của bạn sống.
 Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
@@ -161,6 +163,16 @@ Một nút âm thanh nằm ngay trước **Cài đặt** ở đầu cửa sổ, 
 Nhấn nút để bật hoặc tắt nhạc; công tắc **Nhạc nền** chuyển theo.
 Đặt con trỏ lên nút và nó nêu tên nhạc đang phát; đặt con trỏ lên tên đó, hoặc nhấn vào, để chọn một phong cách khác từ danh sách bên dưới.
 Tìm kiếm lệnh cũng có **Phát hoặc dừng nhạc nền** và **Chọn nhạc nền**.
+
+## Thiết bị {#devices}
+
+Dòng của máy Windows có **Giới hạn công việc của đội khi PC này đang được sử dụng**, giữ các chương trình của thủy thủ đoàn ở đó trong một phần bộ xử lý: 25, 50 hoặc 75 phần trăm.
+Bật ngay từ đầu, ở mức 50 phần trăm, và mỗi máy Windows giữ cài đặt riêng.
+Sử dụng PC nghĩa là có thao tác phím hoặc di chuyển chuột trong 2 phút gần nhất, khi PC đã mở khóa và màn hình đang bật.
+Khóa máy, để màn hình tắt, hoặc để yên 2 phút thì giới hạn được gỡ; nó quay lại ngay khi bạn nhấn phím hoặc di chuyển chuột.
+Người dùng khác trên máy tính này cũng được tính: khi bạn đang sử dụng, các đội của cả hai người dùng cùng nằm trong phần cho phép trên dòng của máy tính này.
+Các chương trình của thủy thủ đoàn chạy với độ ưu tiên dưới mức bình thường ở đó, dù giới hạn bật hay tắt.
+Trong tìm kiếm lệnh có **Giới hạn công việc của đội khi PC đang được sử dụng**, mở công tắc, và bạn có thể nhờ thuyền phó đặt nó.
 
 ## Quy trình {#runbooks}
 

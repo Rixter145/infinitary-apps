@@ -281,9 +281,6 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/placed/diskVolumes.ts": {
     VOLUME_STRANDED_LIMIT: physical("bound outstanding native probes even if many mounts do not respond"),
     VOLUME_WORKER_LIMIT: physical("isolate blocked filesystem reads without unbounded worker growth"),
-    VOLUME_PROVEN_LIMIT: physical("bound the threads blocked volumes can hold; one thread reads each volume"),
-    DISCOVERY_TIME_LIMIT_MS: physical("stop waiting for a discovery that blocks; its answers so far count and the folder that blocked waits for the recheck"),
-    DISCOVERY_STRANDED_LIMIT: physical("bound discovery probes stuck in a read past their kill; a new discovery waits for one to exit"),
     DISK_READ_BUDGET_MS: physical("leave disk availability unknown on a slow filesystem; other resource facts and placement do not wait for it"),
   },
   "src/core/claude/claudeCostReports.ts": {
