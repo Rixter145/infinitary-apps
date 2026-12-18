@@ -213,6 +213,7 @@ Local, pull-request, main and release verification use this one command; there i
 The selector reads the pinned package's published platform list: native on Apple silicon and Linux x64/ARM64 (the native launcher selects GNU or musl), portable `@tsrs/wasm` elsewhere, including Intel macOS.
 Selection never depends on whether a binary is installed or a check passed: a missing native binary, diagnostic or crash fails the gate without retrying another engine.
 Both engines are exact development-dependency pins; the portable checker runs single-threaded with its own 4 GiB linear-memory limit, not the old Node heap flag.
+Its host shim reads every address the module hands it as unsigned (`patches/@tsrs__wasm@0.18.0-ts7.1.0-dev.20260929.patch`): without that, the first file read placed past 2 GiB of linear memory fails with "offset is out of bounds", which a project this size reaches on Windows.
 TypeScript remains a runtime library for panel compilation, generated types and lint/test consumers, not a backup project-check command.
 
 The three configurations keep their source lists and checking options; aliases use explicit relative targets without `baseUrl`.
