@@ -73,7 +73,12 @@ export function appVersions(
           : {
               app,
               than: order < 0 ? "older" : "newer",
-              ...(order < 0 && follow && follow.version === releaseVersionOf(home) ? { follow } : {}),
+              ...(order < 0 &&
+              follow &&
+              home !== undefined &&
+              follow.version === releaseVersionOf(home)
+                ? { follow }
+                : {}),
             },
     );
   }
