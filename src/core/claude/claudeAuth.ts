@@ -618,7 +618,7 @@ export class ClaudeAuthBackend implements AccountBackend {
         try {
           ran = await this.run(["auth", "login", "--claudeai"], dir, {
             timeoutMs: left,
-            ...(fromAView ? { env: { BROWSER: NO_BROWSER } } : {}),
+            env: { ...(fromAView ? { BROWSER: NO_BROWSER } : {}), FORCE_HYPERLINK: "0" },
             paste,
             onStdout: (chunk) => {
               output += chunk;
@@ -719,7 +719,7 @@ export class ClaudeAuthBackend implements AccountBackend {
         try {
           ran = await this.run(["auth", "login", "--claudeai"], dir, {
             timeoutMs: LOGIN_TIMEOUT_MS,
-            env: { BROWSER: NO_BROWSER },
+            env: { BROWSER: NO_BROWSER, FORCE_HYPERLINK: "0" },
             paste,
             onStdout: (chunk) => {
               output += chunk;
