@@ -18,6 +18,7 @@ import {
   reservePackageSwitch,
   setAside,
   setAsidePath,
+  type TrialWatch,
   trialWatchOf,
   watchTrial,
 } from "./updateTrial";
@@ -26,20 +27,40 @@ import {
 // i18n-exempt: shell probe, not a displayed message.
 const FUSE_PROBE = `test -c /dev/fuse && test -r /dev/fuse && test -w /dev/fuse && PATH="$PATH:/sbin:/usr/sbin" ldconfig -p | grep -q '^[[:space:]]*libfuse[.]so[.]2[[:space:]]'`;
 
+/**
+ * Whether a process the user's own service manager starts can make a user
+ * namespace, which is where the kept AppImage will run. The probe goes through
+ * `systemd-run` and never runs here: the package's AppArmor profile lets this
+ * run, and every child of it, make one (`resources/apparmor-profile`), while
+ * an AppImage the manager starts has no profile and is refused on Ubuntu 24.04
+ * and later, so a probe in this process says yes to a copy that cannot start.
+ */
+export function userNamespaceAllowed(watch: TrialWatch): Promise<boolean> {
+  const [run] = watch.wrap;
+  if (!run) return Promise.resolve(false);
+  return new Promise((resolve) => {
+    execFile(
+      run,
+      ["--user", "--wait", "--pipe", "--collect", "--quiet", "--", "/bin/sh", "-c", SANDBOX_PROBE],
+      { env: hostEnv(), timeout: 10_000 },
+      (error) => resolve(!error),
+    );
+  });
+}
+
 export async function canKeepPackageCopy(
   context: BackgroundContext,
   service: Service,
 ): Promise<boolean> {
-  if (!("systemctl" in context) || !trialWatchOf(context, service)) return false;
+  const watch = "systemctl" in context ? trialWatchOf(context, service) : null;
+  if (!watch) return false;
   if ((await backgroundState(context, service)) !== "running") return false;
-  return new Promise((resolve) => {
-    execFile(
-      "/bin/sh",
-      ["-c", `${SANDBOX_PROBE} && ${FUSE_PROBE}`],
-      { env: hostEnv(), timeout: 3_000 },
-      (error) => resolve(!error),
+  const fuse = await new Promise<boolean>((resolve) => {
+    execFile("/bin/sh", ["-c", FUSE_PROBE], { env: hostEnv(), timeout: 3_000 }, (error) =>
+      resolve(!error),
     );
   });
+  return fuse && (await userNamespaceAllowed(watch));
 }
 
 export async function keepPackageCopy(

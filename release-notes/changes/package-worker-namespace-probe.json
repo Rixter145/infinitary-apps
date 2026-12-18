@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "package-worker-namespace-probe",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A Linux computer on Infinitary's Ubuntu package is no longer sent a copy that cannot start",
+      "body": "On Ubuntu 24.04 and later, an Infinitary Ubuntu package could say it was ready to take its first copy from your first mate's computer, and the update then failed on every update by itself: the copy could not start there, the computer went back to the package, and your first mate stopped sending that version. Now the computer asks its own service manager whether the copy could start, so it says so honestly and the update waits for your click on Match, which installs the package instead.",
+      "noPicture": "This changes which update route a computer reports, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
