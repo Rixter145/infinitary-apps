@@ -1,6 +1,6 @@
 import type { AppFollowReport } from "@shared/appFollow";
 import * as m from "@shared/i18n/messages.generated.ts";
-import { isNewerVersion, isStableVersion } from "@shared/semver";
+import { isNewerVersion, isStableVersion, releaseVersionOf } from "@shared/semver";
 import type { UpdateChecker } from "./updateChecker";
 
 /**
@@ -193,7 +193,9 @@ export class AppFollowsHome {
     const status = await updates.getStatus();
     const own = status.currentVersion;
     if (!this.current(connection)) return;
-    if (!isNewerVersion(home, own)) {
+    // The home names a published release, which a build of its own already
+    // carries when it is its base (docs/alpha.md, "Builds of its own").
+    if (!isNewerVersion(home, releaseVersionOf(own))) {
       // The home runs this version or an older one again: nothing to follow.
       updates.unfollow?.();
       return;

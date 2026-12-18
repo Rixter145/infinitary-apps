@@ -101,3 +101,38 @@ test("Runs your first mate opens the move's Ready list, and Move now stays off w
   await gone('[role="menu"]');
   expect(document.querySelector('[data-home-move="box"]')).toBe(aside);
 });
+
+// The captain's report: Move now stayed off under "out of reach or runs an older Infinitary"
+// after the computer had answered, since the Ready list was read only once, as the question opened.
+test("the Ready list is read again once the computer connects again, so a passed gap no longer keeps Move now off", async () => {
+  const home = freshHome();
+  const bridge = fakeBridge(home);
+  bridge.answer("inf:devices:list", [AIR, BOX]);
+  bridge.answer("inf:devices:addresses", ADDRESSES);
+  bridge.answer("inf:devices:sign-ins", []);
+  bridge.answer("inf:devices:nearby", { state: "off", user: null, macs: [] });
+  const label = deviceLabel(BOX);
+  const outOfReach = `${label} is out of reach or runs an older Infinitary that cannot take your first mate. Open Infinitary there and update it.`;
+  bridge.answer("inf:home-move:ready", {
+    deviceId: "box",
+    name: label,
+    gaps: [{ id: "out-of-reach", level: "blocks", text: outOfReach }],
+  });
+  await openSize();
+  await openWindow(bridge);
+  await openDevices();
+  await selectDevice("box");
+  await shown('[data-device-row="box"]');
+  await userEvent.click(await rowAction("box", "home-move"));
+  const aside = await shown('[data-home-move="box"]');
+  await shown('[data-gap="out-of-reach"]');
+  expect(button(aside, m.settingsDevicesMoveNow()).disabled).toBe(true);
+  expect(bridge.requests("inf:home-move:ready")).toHaveLength(1);
+
+  // Section: the computer connects again, and the Ready list it answers now holds no gap.
+  bridge.answer("inf:home-move:ready", { deviceId: "box", name: label, gaps: [] });
+  bridge.push("inf:devices", [AIR, { ...BOX, connectedAt: LISTED_AT }]);
+  await gone('[data-gap="out-of-reach"]');
+  expect(bridge.requests("inf:home-move:ready")).toHaveLength(2);
+  await expect.poll(() => button(aside, m.settingsDevicesMoveNow()).disabled).toBe(false);
+});

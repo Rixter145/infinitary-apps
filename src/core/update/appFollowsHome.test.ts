@@ -365,6 +365,17 @@ describe("an app following the version of the computer it controls", () => {
     expect(a.told).toEqual([]);
   });
 
+  // The captain's report: an app on 0.8.19-own.28 said it "cannot update to Infinitary 0.8.19
+  // by itself" while its home, on the same build, named the release it stands for.
+  it("follows nothing while it runs a build of its own of the release the home names", async () => {
+    const a = app({ own: "0.8.19-own.28", home: "0.8.19" });
+    a.follows.connected();
+    await a.settle();
+    expect(a.follow).not.toHaveBeenCalled();
+    expect(a.told).toEqual([]);
+    expect(a.unfollow).toHaveBeenCalledTimes(1);
+  });
+
   it("tells the home it cannot, and why, so the home's card asks for it there", async () => {
     const a = app();
     a.follows.connected();

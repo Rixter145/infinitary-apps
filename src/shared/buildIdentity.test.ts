@@ -53,4 +53,16 @@ describe("comparing a computer's build with the home's", () => {
       than: "older",
     });
   });
+
+  it("matches a computer on the home's own build of its own, which plain SemVer puts below its release", () => {
+    const home = { contract: "48.2.0", app: "0.8.19-own.28" };
+    expect(compareBuilds(home, { contract: "48.2.0", app: "0.8.19-own.28" })).toEqual({
+      same: true,
+    });
+    expect(compareBuilds(home, { contract: "48.2.0", app: "0.8.19-own.27" })).toEqual({
+      same: false,
+      target: "release",
+      than: "older",
+    });
+  });
 });

@@ -36,7 +36,7 @@ import {
   remoteLoginWords,
 } from "@shared/remoteLogin";
 import { type RepoView, RUNS_ON_THIS_MAC } from "@shared/repos";
-import { compareSemver, isStableVersion } from "@shared/semver";
+import { compareSemver, isStableVersion, releaseVersionOf } from "@shared/semver";
 import { devicePlace } from "@shared/signIns";
 import {
   type DeviceWorkSetup,
@@ -414,7 +414,7 @@ export class Computers {
       throw new Error(
         sourceCommitOf(this.options.home?.build)
           ? m.devicesSourceFailedHere({ device: wordedDeviceLabel(device) })
-          : remoteLoginWords.failedHere(device, this.options.home?.app ?? "").join(" "),
+          : remoteLoginWords.failedHere(device, this.homeRelease() ?? "").join(" "),
       );
     // A joined computer that reached this Mac's release while its package route's
     // question was open is done, even while a restart runs there from another window.
@@ -621,7 +621,13 @@ export class Computers {
    * kept as: this Mac's commit when it runs source with one, else its version.
    */
   private homeTarget(): string | undefined {
-    return sourceCommitOf(this.options.home?.build) ?? this.options.home?.app;
+    return sourceCommitOf(this.options.home?.build) ?? this.homeRelease();
+  }
+
+  /** The published release this Mac's version stands for, which another computer is brought to. */
+  private homeRelease(): string | undefined {
+    const app = this.options.home?.app;
+    return app === undefined ? undefined : releaseVersionOf(app);
   }
 
   /** Something the list reads changed outside it, such as an SSH connection's state: pushed when it shows. */
