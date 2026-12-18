@@ -54,11 +54,15 @@ describe("comparing a computer's build with the home's", () => {
     });
   });
 
-  it("matches a computer on the home's own build of its own, which plain SemVer puts below its release", () => {
+  // The captain's report: a laptop on the home's own 0.8.19-own.28 read as older. A home on a
+  // build of its own names its whole version here, and a computer on its published release
+  // still matches it, as before.
+  it("matches a home of its own's build and its published release, and orders a lower N as older", () => {
     const home = { contract: "48.2.0", app: "0.8.19-own.28" };
     expect(compareBuilds(home, { contract: "48.2.0", app: "0.8.19-own.28" })).toEqual({
       same: true,
     });
+    expect(compareBuilds(home, { contract: "48.2.0", app: "0.8.19" })).toEqual({ same: true });
     expect(compareBuilds(home, { contract: "48.2.0", app: "0.8.19-own.27" })).toEqual({
       same: false,
       target: "release",
