@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "wasm-typecheck-past-2-gib",
+      "reason": "This change patches the portable type checker the project's own checks run, so it no longer crashes past 2 GiB of memory; it does not change the app."
+    }
+  ]
+}
