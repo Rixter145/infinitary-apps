@@ -189,6 +189,13 @@ export type StartHelperOptions = {
   retryMs?: readonly number[];
   /** How long a stop waits for what it holds to let go; `HELPER_LET_GO_MS` when left out. */
   letGoMs?: number;
+  /**
+   * Starts this run's successor itself, once a restart its home asked has let
+   * the folder go: Task Scheduler's minute trigger only queues a task and was
+   * seen never to launch it again, so a restart that waits for it leaves this
+   * computer down. It is not asked after an update or a removal.
+   */
+  startSuccessor?: () => void;
   now?: () => number;
   /**
    * Starts the conversations it holds; this computer's own Pi and Claude

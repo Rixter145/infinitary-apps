@@ -770,6 +770,17 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           () => undefined,
         );
         release();
+        // After the folder is let go, so the successor takes it at once.
+        if (how === "restarted" && options.startSuccessor) {
+          try {
+            options.startSuccessor();
+            // i18n-exempt: a line in that computer's own log, never shown
+            log("started the next run directly, as the background may not");
+          } catch (error) {
+            // i18n-exempt: a line in that computer's own log, never shown
+            log(`could not start the next run directly: ${String(error)}`);
+          }
+        }
         // What an update that moved or rewrote the background leaves for last.
         const afterUpdate = updates.afterUpdate();
         if (how === "updated" && afterUpdate)

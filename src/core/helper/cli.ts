@@ -72,7 +72,7 @@ import { finishRemoval, helperStatus, startHelper, workLog } from "./run";
 import { startRunAgent } from "./runAgent";
 import { type Launcher, userUnitsDir } from "./serviceLifecycle";
 import { runsSourceBuild } from "./sourceBuild";
-import { markLegacyWorkTask } from "./windowsTask";
+import { markLegacyWorkTask, startDetached } from "./windowsTask";
 import { helperWords } from "./words";
 
 /**
@@ -732,6 +732,19 @@ async function runCommand(
         ...(context.source ? { source: context.source } : {}),
         ...(verifier ? { verifier } : {}),
         background: inBackground ? { context: inBackground, env: context.backgroundEnv } : null,
+        // Task Scheduler queues a restarted work task without launching it, so a Windows run
+        // starts its own successor (docs/helper.md, "Restarted by its home").
+        ...(inBackground && "schtasks" in inBackground
+          ? {
+              startSuccessor: () => {
+                const launcher = fetchedLauncher(readInstalled(dataDir).app) ?? context.launcher;
+                startDetached(
+                  [launcher.executable, ...launcher.args, "work", "run", "--background"],
+                  context.backgroundEnv,
+                );
+              },
+            }
+          : {}),
         ...(context.gitAskpass ? { gitAskpass: context.gitAskpass } : {}),
         ...(context.fseventsdHelper ? { fseventsdHelper: context.fseventsdHelper } : {}),
         ...(context.keychain ? { keychain: context.keychain } : {}),
