@@ -235,7 +235,11 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
         needs: {
           // No alpha is being cut (alpha-wait.yml).
           find: { outputs: { alphas: "[]", waited: "false" } },
-          sort: { outputs: { kind, pull: kind === "outside" ? "93" : "" } },
+          "alpha-wait": { result: "success" },
+          sort: { result: "success", outputs: { kind, pull: kind === "outside" ? "93" : "" } },
+          // The full check's own checks passed, which the alpha reads.
+          verify: { result: "success" },
+          startup: { result: "success" },
         },
       });
     const outside = shown("outside");

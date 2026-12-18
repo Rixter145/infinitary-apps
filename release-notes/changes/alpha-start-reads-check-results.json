@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "alpha-start-reads-check-results",
+      "reason": "Main's check starts an alpha cut only when each check it needs reports success, so a Mac job GitHub never placed no longer starts a cut from a failed run; only how the project is released changes."
+    }
+  ]
+}
