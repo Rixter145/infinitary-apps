@@ -370,6 +370,7 @@ export async function world(
       | "packageProgram"
       | "sourceRun"
       | "build"
+      | "startSuccessor"
     > & {
       /** Its hello's `systemPackage` read from the installation recorded there, as a joined computer's is. */
       readsInstallation?: true;

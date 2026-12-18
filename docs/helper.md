@@ -512,6 +512,7 @@ The password is never logged, written to a file or sent anywhere else, and one o
 ### Restarted by its home
 
 From `work-restart` on, the run answers its home's restart order, `fm:firstmate:restart` (`docs/devices.md`, "Restarting"): it answers `{ restarts }`, whether a background is set up here, then ends as `restarted`, as an update ends it, with nothing copied or changed here, and the work mode exits 75 ("try again") so its service manager starts it again.
+On Windows the run does not wait for Task Scheduler, whose minute trigger was seen only queuing the task and never launching it: once it has let the folder go it starts its successor itself, a detached `<app> work run` that takes `running.lock` at once (`startSuccessor`, `src/core/helper/cli.ts`; `startDetached`, `src/core/helper/windowsTask.ts`), and a start the task makes beside it finds the folder held and ends.
 With no background here it answers `{ restarts: false }` and goes on, since nothing would start it again, and the home reads that as a restart that failed.
 Asked while an update, a download or a source build runs here, it answers `{ busy }` and nothing ends.
 

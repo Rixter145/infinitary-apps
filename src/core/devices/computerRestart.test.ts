@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { deviceLabel } from "@shared/devices";
 import { inLanguage } from "@shared/i18n/current";
 import { wordSaid } from "@shared/i18n/said";
@@ -60,6 +62,26 @@ describe("restarting Infinitary on a computer that runs work", () => {
     ]);
     // Nothing of an update is said: the update card follows those lines alone.
     expect(at.said).toEqual([]);
+  });
+
+  // SCR-785: on a Windows laptop Task Scheduler queued the restarted task each minute and never
+  // launched it, so each restart the home asked left that computer's work down for minutes.
+  it("starts the next run itself once the folder is let go, where Task Scheduler may only queue it", async () => {
+    const at = await world({ pauseTasks: async () => "saved" });
+    const successors: string[] = [];
+    const before = at.start({
+      appVersion: HOME_APP,
+      startSuccessor: () => {
+        // The folder is free by now: a run started here takes it at once.
+        successors.push(existsSync(join(at.dataDir, "running.lock")) ? "folder held" : "started");
+      },
+    });
+    await expect.poll(() => at.view()?.inReach).toBe(true);
+    const restarting = at.computers.restart(at.deviceId);
+    expect(await before.ended).toBe("restarted");
+    await expect.poll(() => successors).toEqual(["started"]);
+    at.start({ appVersion: HOME_APP });
+    expect(await restarting).toEqual({ restarted: true, back: true });
   });
 
   it("goes on past a save that does not finish in a minute", async () => {
