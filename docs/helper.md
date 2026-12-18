@@ -422,7 +422,8 @@ On any version from `WORK_UPDATE_SINCE` on, the run answers its home's update or
    A separate Mac whose agent starts its own installed app - one that joined at its first launch (above, "A Mac that also controls") - is not on the home's version, so its first update keeps the home's copy in `app/` as a command-added Mac keeps one, and rewrites its agent to start that copy before the answer goes; once the run let the folder go, a shell in a session of its own takes the agent away and sets it up again, since taking it away ends every process of the run but one in its own session (`reloadInBackground`).
    Should that not happen, the agent starts the copy from the next login; every later update replaces the kept copy, and the installed app is left as it is.
    A home that sends an app the agent's label is not for changes nothing, and the order is refused.
-   A joined Linux package worker that passes `unshare -Ur true`, has FUSE 2 and has a running systemd user service with `systemd-run` also keeps its first copy from its home (`keepPackageCopy`).
+   A joined Linux package worker that has FUSE 2, has a running systemd user service with `systemd-run`, and passes `unshare -Ur true` run through that service manager (`userNamespaceAllowed`) also keeps its first copy from its home (`keepPackageCopy`).
+   The probe never runs in the worker itself: the package's AppArmor profile gives its run and every child of it a user namespace, which the AppImage the manager starts does not have on Ubuntu 24.04 and later.
    It sets aside its unit and `installed.json` and keeps the AppImage in `app/`.
    It arms a transient user watcher before it rewrites the unit; the unit checks the sandbox again before running the AppImage, and systemd reads the new unit without stopping the current run.
    The switch reserves the trial’s claim until systemd has read the unit, so the watcher cannot restore while the installer still writes.
