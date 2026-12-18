@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "own-build-same-version",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Computers on the same build of their own no longer read as older",
+      "body": "When two computers ran the same build of their own, such as 0.8.19-own.28, Devices called the other one older and asked to install the published 0.8.19 there. Devices now reads them as the same version, an app there no longer tries to update to the published release, and the question to move your first mate checks the computer again once it connects, so Move now is no longer left off.",
+      "noPicture": "Only computers running a build made from a copy of the source show the change, and the app has no way to start under such a version for a picture.",
+      "noDocsSite": "The docs site describes the published builds only; builds made from a copy of the source are described in the project's own documentation.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

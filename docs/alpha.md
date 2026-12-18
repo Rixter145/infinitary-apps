@@ -192,7 +192,9 @@ A copy of this project that carries a published release and changes of its own b
   The update reader therefore reads no feed for it, offers nothing, and its Version row says it is a build of its own, which takes no published update (`src/core/update/updateChecker.ts`).
   A newer build of its own is installed by hand.
 - **Toward other computers.**
-  Every other computer runs a published build, so this computer stands for `X.Y.Z` there (`releaseVersionOf`): Devices compares their versions with `X.Y.Z`, the update nudge and Remote Login bring them to `X.Y.Z`, a computer of another system gets `X.Y.Z`'s published copy ("Infinitary for another system" in `docs/devices.md`), and a window or phone paired with it reads `X.Y.Z` as this computer's version, which a window on another computer follows (`src/core/update/homeUpdate.ts`).
+  A computer on a published build reads this computer as `X.Y.Z` (`releaseVersionOf`): Devices compares its version with `X.Y.Z`, the update nudge and Remote Login bring it to `X.Y.Z`, a computer of another system gets `X.Y.Z`'s published copy ("Infinitary for another system" in `docs/devices.md`), and a window or phone paired with it reads `X.Y.Z` as this computer's version, which a window on another computer follows (`src/core/update/homeUpdate.ts`).
+  A computer on a build of its own compares with this computer's whole version instead (`compareWithHome`, `sameAsHome`): the same build matches, and a lower `N` is older and is installed there by hand.
+  A window on a build of its own follows no published `X.Y.Z` its own build already carries (`src/core/update/appFollowsHome.ts`), so it never swaps its own changes for the published copy.
 
 ## Saving work before an update
 

@@ -127,3 +127,19 @@ export function releaseVersionOf(version: string): string {
   const { major, minor, patch } = parseSemver(version) as SemVer;
   return `${major}.${minor}.${patch}`;
 }
+
+/**
+ * How another computer's version stands against this computer's (`home`, its
+ * own installed version): another build of its own compares with it whole,
+ * so the same build matches and a lower N is older; any other version
+ * compares with the release it stands for (docs/alpha.md, "Builds of its
+ * own"). Null when either is not a SemVer.
+ */
+export function compareWithHome(other: string, home: string): number | null {
+  return compareSemver(other, isOwnVersion(other) ? home : releaseVersionOf(home));
+}
+
+/** Whether another computer runs this computer's version, by `compareWithHome`'s rule. */
+export function sameAsHome(other: string, home: string): boolean {
+  return other === home || (!isOwnVersion(other) && other === releaseVersionOf(home));
+}

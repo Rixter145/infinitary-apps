@@ -867,8 +867,10 @@ export async function startHomeDevices(options: {
         // Update: a computer's version against this Mac's, over Remote Login or
         // the connection (docs/devices.md, "Updating"). A run from source on
         // the person's own data names no release, so only contracts compare.
+        // A build of its own names itself whole, so the same build there
+        // matches it (docs/alpha.md, "Builds of its own").
         home: {
-          ...(host.app.sourceOnOwnData ? {} : { app: releaseVersion }),
+          ...(host.app.sourceOnOwnData ? {} : { app: host.app.version }),
           contract: PROTOCOL_VERSION,
           // A run `pnpm dev`'s starter started is matched by its commit (docs/devices.md, "Matching the home's build").
           ...(options.homeBuild ? { build: options.homeBuild } : {}),

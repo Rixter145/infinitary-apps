@@ -193,7 +193,7 @@ export function HomeMoveQuestion({
   }, [checkedAddress]);
   const ours = progress?.deviceId === device.id ? progress : null;
   const running = ours !== null && !ENDED.includes(ours.stage);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: A refused start invalidates the current Ready list.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a refused start invalidates the current Ready list, and it is read again whenever that computer connects again, comes into reach or names another version, so a gap that has passed, such as a moment out of reach, does not keep Move now off.
   useEffect(() => {
     if (running) return;
     let current = true;
@@ -211,7 +211,17 @@ export function HomeMoveQuestion({
     return () => {
       current = false;
     };
-  }, [device.id, label, leave, readyRead, running]);
+  }, [
+    device.id,
+    label,
+    leave,
+    readyRead,
+    running,
+    device.inReach,
+    device.connectedAt,
+    device.workVersion,
+    device.otherVersion?.app,
+  ]);
   const blocks = ready?.gaps.filter((gap) => gap.level === "blocks") ?? [];
   const move = () => {
     setStarting(true);

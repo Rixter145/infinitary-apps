@@ -1044,6 +1044,7 @@ A note shown in `--warn` names each server whose program it does not have, with 
 The room counts what the move writes (`spaceShort`, `src/core/homeMove/space.ts`), the record's sizes summed with no list kept and no file opened, by a walk that gives the turn back after every 8 ms of work (`walkRecordInTurns`, `WALK_SLICE_MS`), so the sheet never holds up the core or the pings that keep a computer that runs work connected.
 One walk answers every read of the list for 60 seconds after it ends, and a read while it runs waits for it: the sheet's read and the read again inside `start` walk the record once.
 The sheet waits for the whole list, saying Checking, about a second for every 100,000 files of the record.
+The sheet reads the list again whenever that computer's row says it connected again, came into reach or out of it, or names another version, so a gap that has passed, such as a moment out of reach, never keeps Move now off.
 The record arrives once: each file waits in `home-arriving/` and is renamed into the data folder, copied only across disks.
 Each project is counted at the size git gives its objects, packed and loose, within 10 seconds or as nothing, and counts twice, since its bundle stands beside its clone until the arrival ends.
 The database counts once more, for its rewrite in place, and 20 GB stays free after the move (`MOVE_RESERVE_BYTES`), which also covers the started tasks that move first, whose size is unknown until they are packed.
