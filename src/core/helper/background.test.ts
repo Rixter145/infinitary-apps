@@ -314,8 +314,16 @@ describe("running in the background on Windows", () => {
       ["/Run", "/TN", label],
     ]);
     const xml = readFileSync(file).subarray(2).toString("utf16le");
-    expect(xml).toContain(`<Command>${PC_LAUNCHER.executable}</Command>`);
-    expect(xml).toContain("<Arguments>work run</Arguments>");
+    // Through cmd.exe so the program's own output and errors are kept in the work folder, and
+    // from the app's own folder rather than the system one Task Scheduler would start it in.
+    const log = join(ctx.dataDir, "work-task.log");
+    expect(xml).toContain("<Command>cmd.exe</Command>");
+    expect(xml).toContain(
+      `<Arguments>/d /s /c &quot;&quot;${PC_LAUNCHER.executable}&quot; &quot;work&quot; &quot;run&quot; &gt; &quot;${log}&quot; 2&gt;&amp;1&quot;</Arguments>`,
+    );
+    expect(xml).toContain(
+      "<WorkingDirectory>C:\\Users\\Ada Lovelace\\AppData\\Local\\Programs\\Infinitary</WorkingDirectory>",
+    );
     // Only this account, only in its signed-in session, with no administrator.
     expect(xml).toContain("<UserId>DESKTOP-7Q2\\ada</UserId>");
     expect(xml).toContain("<LogonType>InteractiveToken</LogonType>");
@@ -531,5 +539,52 @@ describe("the connection's probe of a loaded agent", () => {
     expect(await beats(Date.now)).toEqual(["unknown", "failed"]);
     releaseMoveLock(lock);
     rmSync(lock, { force: true });
+  });
+});
+
+/**
+ * Rix-Laptop's work task launched (Task Scheduler event 110) and then stayed
+ * Queued with no program for good, blocking each later minute, while the same
+ * command by hand ran: a start that holds no run is ended and started once.
+ */
+describe("the probe of a work task that is Queued with no run", () => {
+  const PC = {
+    executable: "C:\\Users\\Ada Lovelace\\AppData\\Local\\Programs\\Infinitary\\Infinitary.exe",
+    args: [],
+  };
+  function pc() {
+    const asked: string[][] = [];
+    const ctx: BackgroundContext = {
+      flavor: "dev",
+      dataDir: join(scratchDir("infinitary-background-"), "work"),
+      homeDir: scratchDir("infinitary-background-home-"),
+      uid: -1,
+      account: "DESKTOP-7Q2\\ada",
+      schtasks: async (args) => {
+        asked.push([...args]);
+        return { ok: true, output: "SUCCESS" };
+      },
+    };
+    return { ctx, asked };
+  }
+
+  it("ends and starts the task once after two beats, then says failed if it is still stuck", async () => {
+    const { ctx, asked } = pc();
+    await startInBackground(ctx, { launcher: PC, env: {}, app: null });
+    const { service } = readInstalled(ctx.dataDir);
+    if (!service) throw new Error("no agent");
+    const label = service.label;
+    asked.length = 0;
+    const probe = agentProbe(ctx, service);
+    expect(await probe()).toBe("unknown");
+    expect(asked.filter((a) => a[0] === "/End")).toEqual([]);
+    expect(await probe()).toBe("unknown");
+    expect(asked.filter((a) => a[0] === "/End" || a[0] === "/Run")).toEqual([
+      ["/End", "/TN", label],
+      ["/Run", "/TN", label],
+    ]);
+    expect(await probe()).toBe("unknown");
+    expect(await probe()).toBe("failed");
+    expect(asked.filter((a) => a[0] === "/End")).toHaveLength(1);
   });
 });

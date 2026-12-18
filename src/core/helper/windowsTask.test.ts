@@ -17,6 +17,7 @@ import {
   watchRunStop,
   windowsAccount,
   windowsWord,
+  workTaskXml,
 } from "./windowsTask";
 
 /**
@@ -327,5 +328,28 @@ describe("a stop asked of the run on Windows", () => {
     } finally {
       end();
     }
+  });
+});
+
+describe("the work task's launch", () => {
+  const ACCOUNT = String.raw`DESKTOP-7Q2\ada`;
+
+  it("writes the program's output to its log and refuses a word cmd.exe would read twice", () => {
+    const logFile = String.raw`D:\Work Data\work-task.log`;
+    const xml = workTaskXml({ launcher: LAUNCHER, account: ACCOUNT, logFile });
+    expect(xml).toContain("<Command>cmd.exe</Command>");
+    expect(xml).toContain(`&gt; &quot;${logFile}&quot; 2&gt;&amp;1&quot;</Arguments>`);
+    expect(() =>
+      workTaskXml({ launcher: LAUNCHER, account: ACCOUNT, logFile: String.raw`D:\100%\log` }),
+    ).toThrow(/percent/);
+  });
+
+  it("starts the program itself, from its own folder, when no log is named", () => {
+    const xml = workTaskXml({ launcher: LAUNCHER, account: ACCOUNT });
+    expect(xml).toContain(`<Command>${LAUNCHER.executable}</Command>`);
+    expect(xml).toContain("<Arguments>work run</Arguments>");
+    expect(xml).toContain(
+      String.raw`<WorkingDirectory>C:\Users\Ada Lovelace\AppData\Local\Programs\Infinitary</WorkingDirectory>`,
+    );
   });
 });
