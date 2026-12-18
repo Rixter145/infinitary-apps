@@ -4,7 +4,7 @@ import { writePrivate } from "../devices/identity";
 import { windowsRunHolds } from "../placed/windowsProcesses";
 import { hostPlatformProfile } from "../platform";
 import { bootPlist, bootUnit, launchctlOf, runAgentEnv, type ServiceManager } from "./background";
-import { holderAlive, processAlive } from "./lock";
+import { holderAlive, predatesBoot, processAlive } from "./lock";
 import { endRunByForce, type RunPipes, runPipeSeen, samePipes, wakeRun } from "./runForce";
 import {
   jobRunsOf,
@@ -26,7 +26,9 @@ import {
   requestRunStop,
   runTaskFile,
   runTaskXml,
+  runWords,
   type Schtasks,
+  startDetached,
   startRunTask,
 } from "./windowsTask";
 
@@ -95,6 +97,12 @@ export type RunAgentContext = {
      * (`runPipeThere`) and whether a program holds it.
      */
     pipe?: { there: (run: RunInstance) => boolean; held: (run: RunInstance) => boolean };
+    /**
+     * Windows: how long Task Scheduler's `/Run` is given to put a run on the folder before the
+     * run is started directly (`DIRECT_START_WAIT_MS` when left out), and how that start is made.
+     */
+    startWaitMs?: number;
+    startDirect?: (command: readonly string[]) => void;
   };
 } & RunManager;
 
@@ -235,7 +243,9 @@ export async function startRunAgent(context: RunAgentContext): Promise<MacLoad> 
     const kept = readRunTask(runTaskFile(context.dataDir));
     if (!(await registerWindowsTask(context, kept?.atLogin ?? false, kept?.settings)))
       return "failed";
-    return (await startRunTask(context.schtasks, context.label)) ? "running" : "failed";
+    if (!(await startRunTask(context.schtasks, context.label))) return "failed";
+    await startDirectlyIfQueued(context, kept?.settings);
+    return "running";
   }
   if ("launchctl" in context) {
     const atLogin = existsSync(loginAgentFile(context));
@@ -386,7 +396,10 @@ export async function restartRunAgent(
   // here; one gone on its own is started again as well.
   if (ended === "withdrawn") return "failed";
   if ("schtasks" in context) {
-    if (await startRunTask(context.schtasks, context.label)) return "restarted";
+    if (await startRunTask(context.schtasks, context.label)) {
+      await startDirectlyIfQueued(context, readRunTask(runTaskFile(context.dataDir))?.settings);
+      return "restarted";
+    }
     return (await startRunAgent(context)) === "running" ? "restarted" : "failed";
   }
   const started =
@@ -394,6 +407,50 @@ export async function restartRunAgent(
       ? await launchdOf(context).start(context.label)
       : await systemdOf(context).start(context.label);
   return started ? "restarted" : "failed";
+}
+
+/** Task Scheduler's `/Run` was seen queued and never launched, so a run is given this long to appear. */
+const DIRECT_START_WAIT_MS = 20_000;
+
+/**
+ * Whether a run this app started holds the data folder: the process its record names runs.
+ * A record from before this computer started, or of a process gone, holds nothing.
+ */
+function runHoldsFolder(context: RunAgentContext): boolean {
+  const path = join(context.dataDir, RUN_RECORD_FILE);
+  try {
+    const record = JSON.parse(readFileSync(path, "utf8")) as { pid?: unknown; birth?: unknown };
+    if (typeof record.pid !== "number") return false;
+    const birth = typeof record.birth === "string" ? record.birth : undefined;
+    const alive = context.processes?.alive ?? runIdentity;
+    return !predatesBoot(path) && alive(record.pid, birth) !== false;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Windows only. Task Scheduler's `/Run` can be taken and queued with nothing launched, which
+ * leaves the run down until something else starts it. When no run holds the folder once the
+ * wait is over, the program starts the run itself with the words its task has; a run the task
+ * starts late then finds the folder held and ends, as a second run always does.
+ */
+async function startDirectlyIfQueued(
+  context: RunAgentContext & TaskScheduler,
+  settings: string | undefined,
+): Promise<void> {
+  const wait = context.processes?.startWaitMs ?? DIRECT_START_WAIT_MS;
+  for (let waited = 0; ; waited += 250) {
+    if (runHoldsFolder(context)) return;
+    if (waited >= wait) break;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  const command = [
+    context.launcher.executable,
+    ...context.launcher.args,
+    ...runWords({ settings, agent: context.label }),
+  ];
+  (context.processes?.startDirect ?? ((words) => startDetached(words, context.env)))(command);
 }
 
 /**

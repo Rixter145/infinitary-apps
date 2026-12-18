@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, win32 } from "node:path";
 import { writePrivate } from "../devices/identity";
@@ -100,6 +100,40 @@ function fromXml(text: string): string {
     .replace(/&amp;/g, "&");
 }
 
+/** The words after the program that start the app's own run, as its task and a direct start both give them. */
+export function runWords(options: {
+  settings?: string | undefined;
+  agent?: string | undefined;
+}): string[] {
+  return [
+    "run",
+    ...(options.settings ? ["--settings", options.settings] : []),
+    ...(options.agent ? ["--agent", options.agent] : []),
+  ];
+}
+
+/**
+ * Starts a program with no window that outlives this process, for a start Task Scheduler
+ * may queue and never launch: it lands in no folder of its own, so the program's own folder
+ * is its working one, as the task gives it.
+ */
+export function startDetached(
+  command: readonly string[],
+  env: Readonly<Record<string, string>> = {},
+  start: typeof spawn = spawn,
+): void {
+  const [program, ...args] = command;
+  if (!program) throw new Error("No program to start.");
+  const folder = win32.isAbsolute(program) ? win32.dirname(program) : undefined;
+  start(program, args, {
+    detached: true,
+    stdio: "ignore",
+    windowsHide: true,
+    env: { ...hostEnv(), ...env },
+    ...(folder ? { cwd: folder } : {}),
+  }).unref();
+}
+
 /**
  * The task: `<app> run`, with `--settings <file>` when one is named, as
  * `account`, in their signed-in session only (`InteractiveToken`), never
@@ -123,11 +157,7 @@ export function runTaskXml(options: {
     launcher: options.launcher,
     account: options.account,
     atLogin: options.atLogin,
-    words: [
-      "run",
-      ...(options.settings ? ["--settings", options.settings] : []),
-      ...(options.agent ? ["--agent", options.agent] : []),
-    ],
+    words: runWords(options),
     description: "Starts Infinitary with no window (docs/run.md).",
     again: false,
   });
