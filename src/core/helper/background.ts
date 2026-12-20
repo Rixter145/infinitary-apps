@@ -36,9 +36,12 @@ import {
 import { trialPathOf } from "./updateTrial";
 import {
   createTask,
+  endRunTask,
   requestRunStop,
   type Schtasks,
   startRunTask,
+  startTaskDirectly,
+  WORK_TASK_LOG,
   workTaskXml,
   writeTaskFile,
 } from "./windowsTask";
@@ -314,6 +317,17 @@ type Adapter = {
    */
   restart: (context: BackgroundContext, service: Service) => Promise<InBackgroundNow>;
   state: (context: BackgroundContext, service: Service) => Promise<InBackgroundNow>;
+  /**
+   * Ends a start the manager holds that never became a run and starts it
+   * again, for an agent loaded with no run holding its folder. Only Task
+   * Scheduler keeps such a start: it stays Queued and blocks every later one.
+   */
+  mend?: (context: BackgroundContext, service: Service) => Promise<void>;
+  /**
+   * Starts the run its file names directly, for an agent still held Queued with no run after
+   * `mend` tried once: Task Scheduler's own start did not launch it, so the program starts it.
+   */
+  startDirectly?: (context: BackgroundContext, service: Service) => Promise<void>;
 };
 
 type AgentText = { launcher: Launcher; env: Readonly<Record<string, string>> };
@@ -393,7 +407,11 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
     write: (context, service, text) => {
       writeTaskFile(
         service.file,
-        workTaskXml({ launcher: text.launcher, account: schedulerOf(context).account }),
+        workTaskXml({
+          launcher: text.launcher,
+          account: schedulerOf(context).account,
+          logFile: join(context.dataDir, WORK_TASK_LOG),
+        }),
       );
     },
     load: async (context, service) => {
@@ -427,6 +445,12 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
       requestRunStop(context.dataDir);
       return "running";
     },
+    mend: async (context, service) => {
+      const { schtasks } = schedulerOf(context);
+      await endRunTask(schtasks, service.label);
+      await startRunTask(schtasks, service.label);
+    },
+    startDirectly: async (_context, service) => startTaskDirectly(service.file),
     state: async (context, service) =>
       (await schedulerOf(context).schtasks(["/Query", "/TN", service.label])).ok
         ? "running"
@@ -863,6 +887,8 @@ export function agentProbe(
   now: () => number = Date.now,
 ): () => Promise<InBackgroundNow> {
   let idle = 0;
+  let mended = false;
+  let startedDirectly = false;
   return async () => {
     const state = await backgroundState(context, service);
     if (state !== "running") {
@@ -871,6 +897,8 @@ export function agentProbe(
     }
     if (folderHolder(context.dataDir) !== null) {
       idle = 0;
+      mended = false;
+      startedDirectly = false;
       return "running";
     }
     if (moveLockRunning(moveLockPathFor(dirname(context.dataDir)), now)) {
@@ -878,6 +906,23 @@ export function agentProbe(
       return "unknown";
     }
     idle += 1;
-    return idle >= IDLE_BEATS_BEFORE_FAILED ? "failed" : "unknown";
+    if (idle < IDLE_BEATS_BEFORE_FAILED) return "unknown";
+    // A start Task Scheduler holds Queued with no run is ended and started once. When that
+    // restart is stuck too, the run is started directly, once; a stuck stretch after that is
+    // failed, so a start that cannot work is not looped on.
+    const adapter = adapterOf(context);
+    if (adapter.mend && !mended) {
+      mended = true;
+      idle = 0;
+      await adapter.mend(context, service).catch(() => {});
+      return "unknown";
+    }
+    if (adapter.startDirectly && !startedDirectly) {
+      startedDirectly = true;
+      idle = 0;
+      await adapter.startDirectly(context, service).catch(() => {});
+      return "unknown";
+    }
+    return "failed";
   };
 }

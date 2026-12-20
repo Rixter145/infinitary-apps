@@ -145,6 +145,35 @@ export function startDetached(
 }
 
 /**
+ * Starts a work task's own command line directly, as Task Scheduler would run it: the
+ * program and arguments its file holds, unescaped, with no window and outliving this process.
+ * The arguments are passed verbatim, so the program's quoting (a `cmd.exe` redirect of its
+ * log) reaches it unchanged; a program path with a space cannot be passed verbatim and is refused.
+ */
+export function startTaskDirectly(file: string, start: typeof spawn = spawn): void {
+  const xml = readFileSync(file).toString("utf16le").replace(/^﻿/, "");
+  const command = /<Command>([^<]*)<\/Command>/.exec(xml)?.[1];
+  if (!command) throw new Error("The task's file names no program.");
+  const program = fromXml(command);
+  if (/\s/.test(program)) throw new Error("A task's program path with a space cannot start directly.");
+  const args = fromXml(/<Arguments>([^<]*)<\/Arguments>/.exec(xml)?.[1] ?? "");
+  // The task's own folder, as Task Scheduler starts the program in it: the app's folder, not System32.
+  const folderXml = /<WorkingDirectory>([^<]*)<\/WorkingDirectory>/.exec(xml)?.[1];
+  const folder = folderXml ? fromXml(folderXml) : undefined;
+  const child = start(program, [args], {
+    detached: true,
+    stdio: "ignore",
+    windowsHide: true,
+    windowsVerbatimArguments: true,
+    env: hostEnv(),
+    ...(folder ? { cwd: folder } : {}),
+  });
+  // A start that cannot launch is logged here; the probe's next beat finds no run and asks again.
+  child.on("error", (error) => console.warn(`[work] direct start failed: ${error.message}`));
+  child.unref();
+}
+
+/**
  * The task: `<app> run`, with `--settings <file>` when one is named, as
  * `account`, in their signed-in session only (`InteractiveToken`), never
  * with more than their own rights, at the priority of an app the person
@@ -190,8 +219,14 @@ export const WORK_TASK_AGAIN = "PT1M";
  * as the command's task (`runTaskXml`): their own session and rights, an
  * app's priority, no time limit and one run at a time.
  */
-export function workTaskXml(options: { launcher: Launcher; account: string }): string {
+export function workTaskXml(options: {
+  launcher: Launcher;
+  account: string;
+  /** Where the program's output and errors are kept, the last launch's only. */
+  logFile?: string;
+}): string {
   return taskXml({
+    logFile: options.logFile,
     launcher: options.launcher,
     account: options.account,
     atLogin: true,
@@ -208,12 +243,20 @@ function taskXml(options: {
   words: readonly string[];
   description: string;
   again: boolean;
+  logFile?: string | undefined;
 }): string {
   const [executable, ...rest] = [
     options.launcher.executable,
     ...options.launcher.args,
     ...options.words,
   ];
+  // Task Scheduler starts a program with no folder of its own in System32; the app's
+  // own folder is where the app and its libraries sit, as when it is started by hand.
+  const folder =
+    executable !== undefined && win32.isAbsolute(executable) ? win32.dirname(executable) : null;
+  const [command, args] = options.logFile
+    ? ["cmd.exe", cmdRedirect([executable ?? "", ...rest], options.logFile)]
+    : [executable ?? "", rest.map(windowsWord).join(" ")];
   const account = xmlText(options.account);
   return [
     '<?xml version="1.0" encoding="UTF-16"?>',
@@ -269,13 +312,30 @@ function taskXml(options: {
     "  </Settings>",
     '  <Actions Context="Author">',
     "    <Exec>",
-    `      <Command>${xmlText(executable ?? "")}</Command>`,
-    `      <Arguments>${xmlText(rest.map(windowsWord).join(" "))}</Arguments>`,
+    `      <Command>${xmlText(command)}</Command>`,
+    `      <Arguments>${xmlText(args)}</Arguments>`,
+    ...(folder ? [`      <WorkingDirectory>${xmlText(folder)}</WorkingDirectory>`] : []),
     "    </Exec>",
     "  </Actions>",
     "</Task>",
     "",
   ].join("\r\n");
+}
+
+/**
+ * The command line that runs `words` through cmd.exe with its output and errors
+ * written to `log`. Every word is quoted whole and `/s` strips only the outer
+ * pair, so a path with a space or `&` reaches the program as one word. A word
+ * cmd.exe would read twice (`"` or `%`) cannot be quoted safely and is refused.
+ */
+function cmdRedirect(words: readonly string[], log: string): string {
+  const quoted = [...words, log].map((word) => {
+    if (/["%\r\n]/.test(word))
+      throw new Error("A task's command cannot hold a quote or a percent sign.");
+    return `"${word}"`;
+  });
+  const line = `${quoted.slice(0, -1).join(" ")} > ${quoted.at(-1)} 2>&1`;
+  return `/d /s /c "${line}"`;
 }
 
 /** What a registered task's file keeps for the next one: its settings file, and whether its sign-in starts it. */
@@ -394,6 +454,14 @@ export async function markLegacyWorkTask(
   } finally {
     rmSync(staged, { force: true });
   }
+}
+
+/** Where the work task's program writes its output and errors, in the work folder: the last launch's only. */
+export const WORK_TASK_LOG = "work-task.log";
+
+/** Asks Task Scheduler to end the task's instance, which one that never became a program still holds. */
+export async function endRunTask(schtasks: Schtasks, label: string): Promise<boolean> {
+  return (await schtasks(["/End", "/TN", label])).ok;
 }
 
 /** Asks Task Scheduler to start the task now: true once it took the request. */

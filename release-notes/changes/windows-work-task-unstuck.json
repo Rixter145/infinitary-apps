@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "windows-work-task-unstuck",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A Windows computer's work no longer stays stuck waiting to start",
+      "body": "When Windows left a computer's background work waiting to start with nothing running, it stayed \"not ready\" until you started it by hand. Infinitary now ends that stuck start and starts it again, and keeps a log of the launch in the work folder.",
+      "noPicture": "This changes how a stuck background start is ended on Windows, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

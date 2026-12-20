@@ -14,6 +14,7 @@ import {
   requestRunStop,
   runTaskFile,
   runTaskXml,
+  startTaskDirectly,
   type Schtasks,
   type TaskLookup,
   watchRunStop,
@@ -458,5 +459,59 @@ describe("a stop asked of the run on Windows", () => {
     } finally {
       end();
     }
+  });
+});
+
+describe("the work task's launch", () => {
+  const ACCOUNT = String.raw`DESKTOP-7Q2\ada`;
+
+  it("writes the program's output to its log and refuses a word cmd.exe would read twice", () => {
+    const logFile = String.raw`D:\Work Data\work-task.log`;
+    const xml = workTaskXml({ launcher: LAUNCHER, account: ACCOUNT, logFile });
+    expect(xml).toContain("<Command>cmd.exe</Command>");
+    expect(xml).toContain(`&gt; &quot;${logFile}&quot; 2&gt;&amp;1&quot;</Arguments>`);
+    expect(() =>
+      workTaskXml({ launcher: LAUNCHER, account: ACCOUNT, logFile: String.raw`D:\100%\log` }),
+    ).toThrow(/percent/);
+  });
+
+  it("starts the program itself, from its own folder, when no log is named", () => {
+    const xml = workTaskXml({ launcher: LAUNCHER, account: ACCOUNT });
+    expect(xml).toContain(`<Command>${LAUNCHER.executable}</Command>`);
+    expect(xml).toContain("<Arguments>work run --background</Arguments>");
+    expect(xml).toContain(
+      String.raw`<WorkingDirectory>C:\Users\Ada Lovelace\AppData\Local\Programs\Infinitary</WorkingDirectory>`,
+    );
+  });
+});
+
+describe("a work task's direct start", () => {
+  it("starts the program its file names with its arguments as Task Scheduler gives them, with no window and outliving this process", () => {
+    const dir = scratchDir("infinitary-direct-start-");
+    const launcher = {
+      executable: "C:\\Users\\Ada\\AppData\\Local\\Programs\\Infinitary\\Infinitary.exe",
+      args: [],
+    };
+    const log = join(dir, "work-task.log");
+    const file = join(dir, "task.xml");
+    writeTaskFile(file, workTaskXml({ launcher, account: "DESKTOP-7Q2\\ada", logFile: log }));
+    const started: { program: string; args: string[]; options: Record<string, unknown> }[] = [];
+    startTaskDirectly(file, ((program: string, args: string[], options: Record<string, unknown>) => {
+      started.push({ program, args, options });
+      return { on: () => {}, unref: () => {} } as never;
+    }) as never);
+    expect(started).toHaveLength(1);
+    const [start] = started;
+    if (!start) throw new Error("no start");
+    // The file's own command line, unescaped: cmd.exe runs the program and keeps its output in the log.
+    expect(start.program).toBe("cmd.exe");
+    expect(start.args).toEqual([`/d /s /c ""${launcher.executable}" "work" "run" "--background" > "${log}" 2>&1"`]);
+    expect(start.options).toMatchObject({
+      detached: true,
+      stdio: "ignore",
+      windowsHide: true,
+      windowsVerbatimArguments: true,
+      cwd: "C:\\Users\\Ada\\AppData\\Local\\Programs\\Infinitary",
+    });
   });
 });
