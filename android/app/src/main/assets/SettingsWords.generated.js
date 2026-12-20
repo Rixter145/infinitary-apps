@@ -9392,9 +9392,9 @@ ${events}` : prompt;
     accountLabel: string().optional(),
     /**
      * What a panel, a card and the published views call the account, laid on
-     * by the home (`stampPanelAccountLabels`): `accountLabel`, or for a Claude
-     * account its place among the Claude accounts ("Account 2"), never its
-     * sign-in email. Absent on a reading an older home took.
+     * by the home (`stampPanelAccountLabels`): `accountLabel`, which for a
+     * Claude account is its sign-in email. Absent on a reading an older home
+     * took.
      */
     panelAccountLabel: string().optional(),
     plan: string().optional(),
@@ -9498,9 +9498,9 @@ ${events}` : prompt;
     /**
      * The name each Claude sign-in email the home knows goes by in the
      * published views' lines, laid on by the home with `panelAccountLabel`
-     * (`panelSignInNames`, src/core/quota/panelAccountLabels.ts). It holds
-     * those emails, so it never reaches a panel. Absent from an older home and
-     * from a computer's own snapshot.
+     * (`panelSignInNames`, src/core/quota/panelAccountLabels.ts): the email
+     * itself, so no line is rewritten to "Account N". Absent from an older home
+     * and from a computer's own snapshot.
      */
     panelSignInNames: array(panelSignInNameSchema).optional()
   });
