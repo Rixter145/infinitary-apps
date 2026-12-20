@@ -57,7 +57,13 @@ describe("stampPanelAccountLabels", () => {
       ]),
       ["acct-claude-home", "acct-claude-paused", "acct-claude-work"],
     );
-    expect(namesOf(stamped)).toEqual(["sam@example.com", "Team", "sam@work.example.org", undefined, undefined]);
+    expect(namesOf(stamped)).toEqual([
+      "sam@example.com",
+      "Team",
+      "sam@work.example.org",
+      undefined,
+      undefined,
+    ]);
     // Settings still reads the label the vault keeps.
     expect(stamped.providers.map((row) => row.accountLabel)).toEqual([
       "sam@example.com",
