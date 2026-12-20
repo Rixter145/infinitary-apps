@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { BITBUCKET, GITHUB_ENTERPRISE, GITLAB } from "@shared/forges";
 import { describe, expect, it, vi } from "vitest";
@@ -14,6 +14,7 @@ import {
   standInGitHub,
   standInServers,
 } from "../../../tests/helpers/helperSignIns";
+import { expectOwnerOnlyFile } from "../../../tests/helpers/privateFile";
 import { ForgeSignInStore, type GitHubCli } from "../forge";
 import { hostEnv } from "../hostEnv";
 
@@ -70,7 +71,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
       token: GITHUB_SIGN_IN,
       login: "octo-mini",
     });
-    expect(statSync(join(forges, "github.com", "sign-in.json")).mode & 0o777).toBe(0o600);
+    expectOwnerOnlyFile(join(forges, "github.com", "sign-in.json"));
     expect(hostEnv()).toMatchObject({
       GIT_ASKPASS: askpass,
       INFINITARY_GIT_SIGNIN_DIR: forges,
@@ -188,7 +189,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     expect(world.group()?.signIns?.forges?.signIns[0]?.commitIdentity).toEqual(identity);
     const forges = join(world.dataDir, "forges");
     expect(new ForgeSignInStore(forges).commitIdentity("github.com")).toEqual(identity);
-    expect(statSync(join(forges, "github.com", "commit-identity.json")).mode & 0o777).toBe(0o600);
+    expectOwnerOnlyFile(join(forges, "github.com", "commit-identity.json"));
     expect(savedText(world.homeDir).filter(({ text }) => text.includes(identity.email))).toEqual(
       [],
     );
@@ -254,7 +255,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
       kind: "github",
       gitUser: "x-access-token",
     });
-    expect(statSync(join(forges, "github.example.com", "sign-in.json")).mode & 0o777).toBe(0o600);
+    expectOwnerOnlyFile(join(forges, "github.example.com", "sign-in.json"));
     expect(hostEnv()).toMatchObject({ GIT_ASKPASS: askpass, INFINITARY_GIT_SIGNIN_DIR: forges });
     expect(hostEnv().GIT_CONFIG_PARAMETERS).toContain(
       "'credential.https://github.example.com.helper='",
@@ -383,7 +384,7 @@ describe("a computer that runs work signs in to its own subscriptions from its h
       kind: "bitbucket",
       gitUser: "x-bitbucket-api-token-auth",
     });
-    expect(statSync(join(forges, "bitbucket.org", "sign-in.json")).mode & 0o777).toBe(0o600);
+    expectOwnerOnlyFile(join(forges, "bitbucket.org", "sign-in.json"));
     // Signed in, bitbucket.org is answered by the app's sign-in alone there.
     expect(helpers()).toContain("'credential.https://bitbucket.org.helper='");
     expect(servers.asked).toContainEqual({

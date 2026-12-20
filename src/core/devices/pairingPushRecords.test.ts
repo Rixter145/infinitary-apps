@@ -104,7 +104,8 @@ describe("push registration home binding (INF-9451)", () => {
     const linkParent = scratchDir("infinitary-push-home-link-");
     mkdirSync(linkParent, { recursive: true });
     const linkToA = join(linkParent, "same-home");
-    symlinkSync(dirA, linkToA);
+    // A directory link: on Windows a junction, which needs no privilege a symlink does.
+    symlinkSync(dirA, linkToA, process.platform === "win32" ? "junction" : "dir");
     const viaLink = openRecords(linkToA, "computer-a");
     expect(viaLink.records.targets(entries).map((target) => target.deviceId)).toEqual([
       PHONE_1,

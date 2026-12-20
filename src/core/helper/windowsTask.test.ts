@@ -14,8 +14,8 @@ import {
   requestRunStop,
   runTaskFile,
   runTaskXml,
-  startTaskDirectly,
   type Schtasks,
+  startTaskDirectly,
   type TaskLookup,
   watchRunStop,
   windowsAccount,
@@ -496,7 +496,11 @@ describe("a work task's direct start", () => {
     const file = join(dir, "task.xml");
     writeTaskFile(file, workTaskXml({ launcher, account: "DESKTOP-7Q2\\ada", logFile: log }));
     const started: { program: string; args: string[]; options: Record<string, unknown> }[] = [];
-    startTaskDirectly(file, ((program: string, args: string[], options: Record<string, unknown>) => {
+    startTaskDirectly(file, ((
+      program: string,
+      args: string[],
+      options: Record<string, unknown>,
+    ) => {
       started.push({ program, args, options });
       return { on: () => {}, unref: () => {} } as never;
     }) as never);
@@ -505,7 +509,9 @@ describe("a work task's direct start", () => {
     if (!start) throw new Error("no start");
     // The file's own command line, unescaped: cmd.exe runs the program and keeps its output in the log.
     expect(start.program).toBe("cmd.exe");
-    expect(start.args).toEqual([`/d /s /c ""${launcher.executable}" "work" "run" "--background" > "${log}" 2>&1"`]);
+    expect(start.args).toEqual([
+      `/d /s /c ""${launcher.executable}" "work" "run" "--background" > "${log}" 2>&1"`,
+    ]);
     expect(start.options).toMatchObject({
       detached: true,
       stdio: "ignore",

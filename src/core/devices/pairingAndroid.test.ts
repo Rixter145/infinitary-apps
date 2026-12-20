@@ -1,10 +1,11 @@
 import { X509Certificate } from "node:crypto";
-import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import { join } from "node:path";
 import { parsePairingLink } from "@shared/devices";
 import { afterEach, describe, expect, it } from "vitest";
 import { z } from "zod";
+import { expectOwnerOnlyFile } from "../../../tests/helpers/privateFile";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "./identity";
 import { DevicePairing } from "./pairing";
@@ -93,7 +94,7 @@ describe("an Android phone at pairing", () => {
       version: 1,
       devices: [id],
     });
-    expect(statSync(join(dir, "android.json")).mode & 0o777).toBe(0o600);
+    expectOwnerOnlyFile(join(dir, "android.json"));
 
     const again = pairingIn(dir).pairing;
     expect(again.list()).toMatchObject([{ id, kind: "view", system: "android" }]);

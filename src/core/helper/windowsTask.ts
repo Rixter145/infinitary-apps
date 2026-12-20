@@ -155,7 +155,8 @@ export function startTaskDirectly(file: string, start: typeof spawn = spawn): vo
   const command = /<Command>([^<]*)<\/Command>/.exec(xml)?.[1];
   if (!command) throw new Error("The task's file names no program.");
   const program = fromXml(command);
-  if (/\s/.test(program)) throw new Error("A task's program path with a space cannot start directly.");
+  if (/\s/.test(program))
+    throw new Error("A task's program path with a space cannot start directly.");
   const args = fromXml(/<Arguments>([^<]*)<\/Arguments>/.exec(xml)?.[1] ?? "");
   // The task's own folder, as Task Scheduler starts the program in it: the app's folder, not System32.
   const folderXml = /<WorkingDirectory>([^<]*)<\/WorkingDirectory>/.exec(xml)?.[1];

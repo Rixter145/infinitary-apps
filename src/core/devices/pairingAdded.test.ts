@@ -1,11 +1,12 @@
 import { X509Certificate } from "node:crypto";
-import { readFileSync, statSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import type { NetworkInterfaceInfo } from "node:os";
 import { join } from "node:path";
 import { CONNECTION_PORT } from "@shared/connection";
 import { parsePairingLink } from "@shared/devices";
 import { afterEach, expect, it } from "vitest";
+import { expectOwnerOnlyFile } from "../../../tests/helpers/privateFile";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "./identity";
 import { DevicePairing, type DevicePairingOptions } from "./pairing";
@@ -118,7 +119,7 @@ it("keeps at most two addresses its windows gave, offers them after its own and 
     "[fd00::5]:47623",
     "203.0.113.9:47623",
   ]);
-  expect(statSync(join(dir, "added-addresses.json")).mode & 0o777).toBe(0o600);
+  expectOwnerOnlyFile(join(dir, "added-addresses.json"));
 
   // Remove takes one off every later link; removing the device takes what it gave.
   expect(again.pairing.removeAddedAddress("[fd00::5]:47623").added).toEqual([

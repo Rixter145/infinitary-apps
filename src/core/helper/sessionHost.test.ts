@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, normalize } from "node:path";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { fenceClosing, fenceOpening } from "@shared/outsideData";
 import {
@@ -87,7 +87,10 @@ describe("a conversation held on a computer that runs work", () => {
   it("opens a conversation whose client scratch is its task's temporary folder there", async () => {
     const at = await placed();
     await at.open();
-    expect(at.opened[0]?.scratch).toBe(join(at.dataDir, "tasks", TASK, "temp"));
+    // The shared folder names join with "/" on every computer; Windows reads both separators the same.
+    expect(normalize(at.opened[0]?.scratch ?? "")).toBe(
+      normalize(join(at.dataDir, "tasks", TASK, "temp")),
+    );
   });
 
   it("INF-2214 preserves response correlation through the home", async () => {

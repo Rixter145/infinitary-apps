@@ -75,29 +75,36 @@ const service = { label: "infinitary-work.service", file: "/nonexistent/infinita
 // under the package's AppArmor profile, while a unit of the user's systemd,
 // where the kept copy starts, may not; the home then sent an AppImage that
 // could never start. The check answers as such a unit, and says why.
-it("keeps no copy where a unit of the user's systemd cannot make a user namespace", async () => {
-  const { context, units } = packageComputer({ userNamespaces: false });
-  const said: string[] = [];
-  expect(await canKeepPackageCopy(context, service, (line) => said.push(line))).toBe(false);
-  expect(units()).toBe(1);
-  expect(said).toEqual([
-    "keeps no copy of Infinitary of its own: a unit of the user's systemd cannot make a user namespace (unshare -Ur true), so the copy could not start its sandbox",
-  ]);
-});
+// Stands in for systemd and unshare with POSIX shell scripts, which Windows cannot run.
+it.skipIf(process.platform === "win32")(
+  "keeps no copy where a unit of the user's systemd cannot make a user namespace",
+  async () => {
+    const { context, units } = packageComputer({ userNamespaces: false });
+    const said: string[] = [];
+    expect(await canKeepPackageCopy(context, service, (line) => said.push(line))).toBe(false);
+    expect(units()).toBe(1);
+    expect(said).toEqual([
+      "keeps no copy of Infinitary of its own: a unit of the user's systemd cannot make a user namespace (unshare -Ur true), so the copy could not start its sandbox",
+    ]);
+  },
+);
 
-it("keeps no copy again on a computer whose kept copy lost its sandbox there", async () => {
-  const { context, units } = packageComputer({ startsCopy: true });
-  const said: string[] = [];
-  expect(await canKeepPackageCopy(context, service, (line) => said.push(line))).toBe(true);
-  expect(units()).toBe(1);
+it.skipIf(process.platform === "win32")(
+  "keeps no copy again on a computer whose kept copy lost its sandbox there",
+  async () => {
+    const { context, units } = packageComputer({ startsCopy: true });
+    const said: string[] = [];
+    expect(await canKeepPackageCopy(context, service, (line) => said.push(line))).toBe(true);
+    expect(units()).toBe(1);
 
-  const note = keptCopyRefusedPath(context.dataDir);
-  mkdirSync(dirname(note), { recursive: true });
-  writeFileSync(note, "");
-  expect(await canKeepPackageCopy(context, service, (line) => said.push(line))).toBe(false);
-  expect(units()).toBe(1);
-  expect(said).toEqual([
-    "can keep a copy of Infinitary of its own: a unit of the user's systemd can make a user namespace and FUSE 2 can mount an AppImage",
-    "keeps no copy of Infinitary of its own: a copy kept here before could not start its sandbox",
-  ]);
-});
+    const note = keptCopyRefusedPath(context.dataDir);
+    mkdirSync(dirname(note), { recursive: true });
+    writeFileSync(note, "");
+    expect(await canKeepPackageCopy(context, service, (line) => said.push(line))).toBe(false);
+    expect(units()).toBe(1);
+    expect(said).toEqual([
+      "can keep a copy of Infinitary of its own: a unit of the user's systemd can make a user namespace and FUSE 2 can mount an AppImage",
+      "keeps no copy of Infinitary of its own: a copy kept here before could not start its sandbox",
+    ]);
+  },
+);

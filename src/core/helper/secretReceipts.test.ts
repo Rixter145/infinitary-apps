@@ -122,97 +122,101 @@ async function program() {
   };
 }
 
-describe("a work computer's Secrets receipts across a restart there", () => {
-  it(
-    "lists and answers a completed use after that computer starts again, keeping no value",
-    BUDGET,
-    async () => {
-      const h = home();
-      await h.settings.put(INPUT);
-      const work = workComputer();
-      const run = await program();
-      const first = work.command(h.settings);
-      const asked = await first.inject(run.use("deploy"));
-      expect(asked.state).toBe("waiting");
-      await h.click(SECRETS_WORDS.once);
-      await vi.waitFor(() => expect(h.ended).toEqual([asked.request]), SETTLED);
-      expect(await run.received()).toBe(TOKEN);
-      expect(await first.status(asked.request)).toEqual({
-        request: asked.request,
-        state: "completed",
-        exitCode: 0,
-      });
+// The use runs a POSIX shell script (/bin/sh) and a POSIX PATH, which Windows does not have.
+describe.skipIf(process.platform === "win32")(
+  "a work computer's Secrets receipts across a restart there",
+  () => {
+    it(
+      "lists and answers a completed use after that computer starts again, keeping no value",
+      BUDGET,
+      async () => {
+        const h = home();
+        await h.settings.put(INPUT);
+        const work = workComputer();
+        const run = await program();
+        const first = work.command(h.settings);
+        const asked = await first.inject(run.use("deploy"));
+        expect(asked.state).toBe("waiting");
+        await h.click(SECRETS_WORDS.once);
+        await vi.waitFor(() => expect(h.ended).toEqual([asked.request]), SETTLED);
+        expect(await run.received()).toBe(TOKEN);
+        expect(await first.status(asked.request)).toEqual({
+          request: asked.request,
+          state: "completed",
+          exitCode: 0,
+        });
 
-      // That computer started again: the home hears its conversation there is gone.
-      h.settings.elsewhereGone({ task: TASK, computer: BUILD_MAC.id });
-      const again = work.command(h.settings);
-      expect(again.receipts()).toEqual([
-        { request: asked.request, state: "completed", exitCode: 0 },
-      ]);
-      expect(await again.status(asked.request)).toEqual({
-        request: asked.request,
-        state: "completed",
-        exitCode: 0,
-      });
-      expect(work.file()).not.toContain(TOKEN);
-      expect(work.file()).not.toContain(Buffer.from(TOKEN).toString("base64"));
+        // That computer started again: the home hears its conversation there is gone.
+        h.settings.elsewhereGone({ task: TASK, computer: BUILD_MAC.id });
+        const again = work.command(h.settings);
+        expect(again.receipts()).toEqual([
+          { request: asked.request, state: "completed", exitCode: 0 },
+        ]);
+        expect(await again.status(asked.request)).toEqual({
+          request: asked.request,
+          state: "completed",
+          exitCode: 0,
+        });
+        expect(work.file()).not.toContain(TOKEN);
+        expect(work.file()).not.toContain(Buffer.from(TOKEN).toString("base64"));
 
-      // The home started again too, and no longer knows the use as this task's there.
-      const restarted = work.command(h.again().settings);
-      expect(await restarted.status(asked.request)).toEqual({
-        request: asked.request,
-        state: "completed",
-        exitCode: 0,
-      });
-    },
-  );
+        // The home started again too, and no longer knows the use as this task's there.
+        const restarted = work.command(h.again().settings);
+        expect(await restarted.status(asked.request)).toEqual({
+          request: asked.request,
+          state: "completed",
+          exitCode: 0,
+        });
+      },
+    );
 
-  it(
-    "answers the home's own ending of a use left waiting when only that computer started again",
-    BUDGET,
-    async () => {
-      const h = home();
-      await h.settings.put(INPUT);
-      const work = workComputer();
-      const run = await program();
-      const asked = await work.command(h.settings).inject(run.use("deploy-cut-off"));
-      expect(asked.state).toBe("waiting");
+    it(
+      "answers the home's own ending of a use left waiting when only that computer started again",
+      BUDGET,
+      async () => {
+        const h = home();
+        await h.settings.put(INPUT);
+        const work = workComputer();
+        const run = await program();
+        const asked = await work.command(h.settings).inject(run.use("deploy-cut-off"));
+        expect(asked.state).toBe("waiting");
 
-      // That computer started again while the home ran on: the home withdrew the use.
-      h.settings.elsewhereGone({ task: TASK, computer: BUILD_MAC.id });
-      const again = work.command(h.settings);
-      await vi.waitFor(
-        async () =>
-          expect(await again.status(asked.request)).toEqual({
-            request: asked.request,
-            state: "cancelled",
-          }),
-        SETTLED,
-      );
-      expect(again.receipts()).toEqual([{ request: asked.request, state: "cancelled" }]);
-      expect(await run.received()).toBe("");
-    },
-  );
+        // That computer started again while the home ran on: the home withdrew the use.
+        h.settings.elsewhereGone({ task: TASK, computer: BUILD_MAC.id });
+        const again = work.command(h.settings);
+        await vi.waitFor(
+          async () =>
+            expect(await again.status(asked.request)).toEqual({
+              request: asked.request,
+              state: "cancelled",
+            }),
+          SETTLED,
+        );
+        expect(again.receipts()).toEqual([{ request: asked.request, state: "cancelled" }]);
+        expect(await run.received()).toBe("");
+      },
+    );
 
-  it(
-    "reads a use still waiting when that computer stopped as the home's journal reads one",
-    BUDGET,
-    async () => {
-      const h = home();
-      await h.settings.put(INPUT);
-      const work = workComputer();
-      const run = await program();
-      const asked = await work.command(h.settings).inject(run.use("deploy-waiting"));
-      expect(asked.state).toBe("waiting");
+    it(
+      "reads a use still waiting when that computer stopped as the home's journal reads one",
+      BUDGET,
+      async () => {
+        const h = home();
+        await h.settings.put(INPUT);
+        const work = workComputer();
+        const run = await program();
+        const asked = await work.command(h.settings).inject(run.use("deploy-waiting"));
+        expect(asked.state).toBe("waiting");
 
-      // Both sides started again: nothing follows the use, and the home's journal ended it.
-      const restarted = work.command(h.again().settings);
-      expect(restarted.receipts()).toEqual([{ request: asked.request, state: "invalidated" }]);
-      expect(await restarted.status(asked.request)).toEqual({
-        request: asked.request,
-        state: "invalidated",
-      });
-      expect(await run.received()).toBe("");
-    },
-  );
-});
+        // Both sides started again: nothing follows the use, and the home's journal ended it.
+        const restarted = work.command(h.again().settings);
+        expect(restarted.receipts()).toEqual([{ request: asked.request, state: "invalidated" }]);
+        expect(await restarted.status(asked.request)).toEqual({
+          request: asked.request,
+          state: "invalidated",
+        });
+        expect(await run.received()).toBe("");
+      },
+    );
+  },
+);

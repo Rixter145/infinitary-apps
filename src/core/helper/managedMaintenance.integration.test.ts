@@ -16,7 +16,8 @@ import { buildSourceHere } from "./sourceBuild";
 import { updateHere } from "./update";
 
 // Managed remote-off closes transfers still in progress. Cancellation is not permission to keep a partial update.
-it.each(["application", "source", "package"] as const)(
+// Builds the source and package fetches with Linux's ar, which Windows does not have.
+it.skipIf(process.platform === "win32").each(["application", "source", "package"] as const)(
   "closes an active %s fetch without committing partial bytes when the managed switch turns on",
   async (kind) => {
     const folder = scratchDir("infinitary-managed-update-");
