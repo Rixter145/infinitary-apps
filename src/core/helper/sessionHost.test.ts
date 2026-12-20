@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, normalize } from "node:path";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { fenceClosing, fenceOpening } from "@shared/outsideData";
 import {
@@ -73,13 +73,24 @@ describe("a conversation held on a computer that runs work", () => {
     await at.open();
 
     const opened = at.opened[0];
-    expect(commitName.mock.calls).toEqual([[opened?.cwd]]);
+    expect(commitName.mock.calls).toEqual([[opened?.cwd, TASK]]);
     expect(opened?.shell?.env).toMatchObject({
       GIT_AUTHOR_NAME: "Ada Lovelace",
       GIT_AUTHOR_EMAIL: "ada@example.com",
       GIT_COMMITTER_NAME: "Ada Lovelace",
       GIT_COMMITTER_EMAIL: "ada@example.com",
     });
+  });
+
+  // INF-13003's finding 2, approved: a crewmate's client keeps its own scratch in its task's
+  // temporary folder, which the task's close removes, on the computer that runs it too.
+  it("opens a conversation whose client scratch is its task's temporary folder there", async () => {
+    const at = await placed();
+    await at.open();
+    // The shared folder names join with "/" on every computer; Windows reads both separators the same.
+    expect(normalize(at.opened[0]?.scratch ?? "")).toBe(
+      normalize(join(at.dataDir, "tasks", TASK, "temp")),
+    );
   });
 
   it("INF-2214 preserves response correlation through the home", async () => {
@@ -371,9 +382,12 @@ describe("a conversation held on a computer that runs work", () => {
       undelivered: [],
       state: { streaming: false, resume: expect.stringMatching(/\.jsonl$/) },
     });
-    // What the home keeps, the computer forgets: its outbox holds nothing kept.
+    // What the home keeps, the computer forgets: its outbox holds nothing kept
+    // but the newest event's line, which keeps the newest number on disk
+    // whatever state.json says, so a start never numbers an event the home holds (#740).
     const outbox = join(placedTaskFolders(join(at.dataDir, "tasks"), TASK).root, "outbox.jsonl");
-    await expect.poll(() => readFileSync(outbox, "utf8")).toBe("");
+    const newest = at.home.events.at(-1);
+    await expect.poll(() => readFileSync(outbox, "utf8")).toBe(`${JSON.stringify(newest)}\n`);
   });
 
   it("answers an order it already applied as it did, without doing it again", async () => {
@@ -424,6 +438,27 @@ describe("a conversation held on a computer that runs work", () => {
     await at.order("inf:session:prompt", [{ orderId: "rows:2", task: TASK, text: "Continue." }]);
     await at.ended(2);
     expect(api.requests.at(-1)?.body.tools?.map((tool) => tool.name)).toContain("prepare_change");
+  });
+
+  // The captain's answer on the audit stream's review: a computer that runs
+  // work keeps each task's key as its home's open names it, which that
+  // computer's audit records and errors carry (docs/audit-stream.md).
+  it("keeps the task's key the home's open names, and the newest one a later open names", async () => {
+    const at = await placed();
+    expect(at.host().taskKeyOf(TASK)).toBeNull();
+    await at.order("inf:session:open", [
+      { orderId: `open:${TASK}:1`, task: TASK, spec: { ...at.spec, taskKey: "ACME-12" } },
+    ]);
+    expect(at.host().taskKeyOf(TASK)).toBe("ACME-12");
+    expect(at.host().taskKeyOf("another-task")).toBeNull();
+    await at.order("inf:session:open", [
+      {
+        orderId: `open:${TASK}:2`,
+        task: TASK,
+        spec: { ...at.spec, taskKey: "ACME-13", model: { provider: PROVIDER, id: OTHER_MODEL } },
+      },
+    ]);
+    expect(at.host().taskKeyOf(TASK)).toBe("ACME-13");
   });
 
   // Intent: a task routed again re-opens its idle conversation there on the new model (docs/helper.md).
@@ -1179,6 +1214,33 @@ describe("a conversation held on a computer that runs work", () => {
     await at.ended(1);
     await at.order("inf:session:prompt", [{ orderId: "rows:2", task: TASK, text: "Again." }]);
     expect(rule()).toEqual({ maxContextTokens: 150_000 });
+    await at.ended(2);
+  });
+
+  // Review INF-11094's R1: a return to Full access reaches a conversation
+  // already open here, since a home sends no approval at Full access.
+  it("runs a crewmate under the approval each message carries, and Full access when one carries none", async () => {
+    const at = await placed();
+    const factory = (
+      at.host() as unknown as {
+        options: { factories: { pi: { open: (spec: SessionSpec) => Promise<unknown> } } };
+      }
+    ).options.factories.pi;
+    const open = vi.spyOn(factory, "open");
+    const ask = { mode: "ask" as const };
+    await at.order("inf:session:open", [
+      { orderId: `open:${TASK}:1`, task: TASK, spec: { ...at.spec, approval: ask } },
+    ]);
+    const approval = () => open.mock.calls[0]?.[0].approval?.();
+    expect(approval()).toEqual({ mode: "ask" });
+    model([{ text: "Hello." }, { text: "Again." }]);
+    await at.order("inf:session:prompt", [
+      { orderId: "rows:1", task: TASK, text: "Hi.", approval: ask },
+    ]);
+    expect(approval()).toEqual({ mode: "ask" });
+    await at.ended(1);
+    await at.order("inf:session:prompt", [{ orderId: "rows:2", task: TASK, text: "Again." }]);
+    expect(approval()).toEqual({ mode: "full" });
     await at.ended(2);
   });
 

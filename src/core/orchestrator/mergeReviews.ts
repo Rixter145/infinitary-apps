@@ -2,11 +2,13 @@ import type { CheckChangeInput } from "@shared/checkRepair";
 import { checkSnapshotSummary } from "@shared/checkSnapshot";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { contributorDisclosureLine } from "@shared/contributorDisclosure";
-import { changeNumberLabel, forgeOf, hasChangeRequests } from "@shared/forge";
+import { changeNumberLabel, forgeOf } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
 import type { AbsentChecksDeclaration, MergeReview } from "@shared/mergeReview";
+import { resolvedWorkBranch } from "@shared/workingBranch";
 import { NEVER_SENT_AGAIN } from "@shared/writeAsk";
+import { appTool } from "../axi/appToolWords";
 import {
   type Forge,
   ForgeBaseMoved,
@@ -14,13 +16,13 @@ import {
   ForgeError,
   ForgeMergeUnconfirmed,
   type ForgePull,
+  ForgeWriteError,
   forkStoryForge,
   isForkReview,
   isSignInForgeFailure,
   isTransientForgeFailure,
 } from "../forge";
 import { wayToSend } from "../forge/mergeWays";
-import { requireNamed } from "../workspace/naming";
 import type { ChangeChecks } from "./changeChecks";
 import {
   type ChangeContext,
@@ -52,6 +54,7 @@ import {
   UNDECIDED_REREAD_MS,
 } from "./changeMerge";
 import { MERGE_CHECKS_HOLD_REASON, standingAuthorization } from "./mergeAuthorization";
+import { approvalOwner } from "./mergeIssuerWords";
 import { mergesInOwnBatch, taskContributesUpstream } from "./workShape";
 
 /**
@@ -59,8 +62,9 @@ import { mergesInOwnBatch, taskContributesUpstream } from "./workShape";
  * it becomes the task's current change, and the card that merges it says
  * whether the task closes.
  */
-const SELECTED_CHANGE_WORDS =
-  "It is now this task's current change: check_change reads it until you name another or open_change opens one. Your merge card merges it, with after saying whether the task continues or closes. A saved-story card gives presentation and omits review, because this is the current change; otherwise name this review in the merge effect.";
+function selectedChangeWords(): string {
+  return `It is now this task's current change: ${appTool("check_change")} reads it until you name another or ${appTool("open_change")} opens one. Your merge card merges it, with after saying whether the task continues or closes. A saved-story card gives presentation and omits review, because this is the current change; otherwise name this review in the merge effect.`;
+}
 
 type Reread =
   | { ok: true; forge: Forge; pull: ForgePull }
@@ -143,10 +147,10 @@ export class MergeReviews {
     return [
       checks.text,
       `Merge review ${review.id} for ${changeNumberLabel(forge.kind, number)} at ${pull.headSha} into ${pull.base} on ${where}.`,
-      SELECTED_CHANGE_WORDS,
+      selectedChangeWords(),
       ...(isForkReview(review)
         ? [
-            "This change comes from a contributor's fork. Read its code before running it. Check out the reviewed commit unchanged, then prepare_change and open_change with presentation to publish the crew's story in a comment and the merged commit, keeping the contributor's description.",
+            `This change comes from a contributor's fork. Read its code before running it. Check out the reviewed commit unchanged, then ${appTool("prepare_change")} and ${appTool("open_change")} with presentation to publish the crew's story in a comment and the merged commit, keeping the contributor's description.`,
             "Offer this contributor change with asks_first on its merge effect: the captain's click authorizes merging this version. A later push needs a new review and a new click.",
             batch
               ? // i18n-exempt: served to the reviewing crewmate, never shown to a person
@@ -156,7 +160,7 @@ export class MergeReviews {
             ...(pull.maintainerCanModify
               ? [
                   // i18n-exempt: served to the reviewing crewmate, never shown to a person
-                  `The contributor allows maintainer edits, so the crew may push to their branch, ${branch} in ${pull.headRepo}. Bring it up to date there only with an update that leaves the reviewed behavior unchanged, follow the project's own method for outside pull requests, and review the update's difference again with check_change pull before its merge card. After the captain's click, declare such an update with conflictRepair. Anything else goes back to the contributor.`,
+                  `The contributor allows maintainer edits, so the crew may push to their branch, ${branch} in ${pull.headRepo}. Bring it up to date there only with an update that leaves the reviewed behavior unchanged, follow the project's own method for outside pull requests, and review the update's difference again with ${appTool("check_change")} pull before its merge card. After the captain's click, declare such an update with conflictRepair. Anything else goes back to the contributor.`,
                 ]
               : []),
           ]
@@ -184,7 +188,10 @@ export class MergeReviews {
     if (!pull.headRepo || pull.headRepo.toLowerCase() === project.toLowerCase()) return false;
     if (!mergesInOwnBatch(record, repo, "own")) return false;
     try {
-      if (pull.base !== (await forge.defaultBranch())) return false;
+      if (
+        pull.base !== (await resolvedWorkBranch(repo?.workingBranch, () => forge.defaultBranch()))
+      )
+        return false;
       return (await forge.mergeWays()).merge;
     } catch {
       // Unread rules never put a change in line: it merges alone, as before.
@@ -586,7 +593,6 @@ export class MergeReviews {
       body: "",
     };
     try {
-      requireNamed(change.title ?? "", "pull request title", this.options.namingRule?.() ?? null);
       const storied = await this.merges.withPublishedStory(taskId, forge, change);
       if ("held" in storied) return { ok: false, stop: "guidance", text: storied.held };
       change = storied.change;
@@ -895,8 +901,8 @@ export class MergeReviews {
           guard && fresh.stop === "moved"
             ? isForkReview(review)
               ? // i18n-exempt: served to the crewmate as check_change's answer
-                `Cannot merge: the pull request moved past the approved version. If the crew brought it up to date on the contributor's branch, declare that update with check_change conflictRepair; the captain's approval is kept. A contributor's own later version needs a new review and a new click.`
-              : `Cannot merge: the pull request moved past the approved version. Declare its repair with check_change conflictRepair; the captain's approval is kept.`
+                `Cannot merge: the pull request moved past the approved version. If the crew brought it up to date on the contributor's branch, declare that update with ${appTool("check_change")} conflictRepair; ${approvalOwner(guard.issuer)} approval is kept. A contributor's own later version needs a new review and a new click.`
+              : `Cannot merge: the pull request moved past the approved version. Declare its repair with ${appTool("check_change")} conflictRepair; ${approvalOwner(guard.issuer)} approval is kept.`
             : `Cannot merge: ${fresh.text}`,
         ...(fresh.stop ? { stop: fresh.stop } : {}),
         ...(fresh.stop === "checks" ? { notGreen: true } : {}),
@@ -931,8 +937,6 @@ export class MergeReviews {
     };
     let dispatched = false;
     try {
-      if (!isForkReview(review) && hasChangeRequests(forge.kind))
-        requireNamed(change.title ?? "", "pull request title", this.options.namingRule?.() ?? null);
       // The task's own pull request merges with its description, as the
       // finishing merge sends it.
       if (!isForkReview(review) && change.branch === this.options.tasks.get(taskId)?.branch) {
@@ -955,7 +959,6 @@ export class MergeReviews {
       const storied = await this.merges.withPublishedStory(taskId, storyForge, change, guard);
       if ("held" in storied) return { ok: false, stop: "guidance", text: storied.held };
       change = storied.change;
-      // The story publisher applies the active naming runbook; a fork adds no wording rule.
       const held = guard?.held?.();
       if (held) return { ok: false, stop: "guidance", text: held };
       if (isForkReview(review)) {
@@ -994,15 +997,22 @@ export class MergeReviews {
       const message = caught instanceof Error ? caught.message : String(caught);
       // A request the host says never left sent nothing, whatever was marked.
       const sent = dispatched && !(caught instanceof ForgeError && caught.beforeSend);
+      const unbound = sent && caught instanceof ForgeWriteError && caught.outcome === "uncertain";
+      if (unbound) guard?.markUnbound?.();
       const after = sent ? await forge.pull?.(review.number).catch(() => undefined) : undefined;
       if (after?.merged && (after.headSha === candidate.headSha || forge.mergeNamesNoVersion))
         return merged(after.mergedSha, after.headSha);
-      const stop = guard
-        ? ((await this.merges.refusalStop(forge, guard, caught, message, taskId)) ??
-          (sent ? "outcome" : isTransientForgeFailure(caught) ? "transient" : undefined))
+      const refusal = guard
+        ? await this.merges.refusalStop(forge, guard, caught, message, taskId)
         : /Head branch was modified/i.test(message)
           ? "moved"
           : undefined;
+      const stop = unbound
+        ? "outcome"
+        : guard
+          ? (refusal ??
+            (sent ? "outcome" : isTransientForgeFailure(caught) ? "transient" : undefined))
+          : refusal;
       return {
         ok: false,
         text: `Cannot merge: ${message}`,

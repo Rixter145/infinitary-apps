@@ -362,6 +362,60 @@ describe("a conversation held on a computer that runs work", () => {
     },
   );
 
+  // #401 and INF-10746: a plan part of an answer kind goes only to a home that files it as an
+  // answer; an older home's strict schema reads implement and plan alone.
+  it.each([
+    { homeChanges: ["plan-part-answer-kinds"], kind: "research", sent: true },
+    { homeChanges: [], kind: "plan", sent: true },
+    { homeChanges: [], kind: "research", sent: false },
+  ])(
+    "sends a plan part of a new kind only to a home that reads it ($kind, $homeChanges)",
+    async ({ homeChanges, kind, sent }) => {
+      const at = await placed({ homeChanges });
+      await at.open();
+      const parts = [
+        {
+          id: "check-api",
+          title: "Check API request validation",
+          goal: "Find where the API's request validation lets the reported input through.",
+          kind,
+          needs: [],
+        },
+      ];
+      model([
+        {
+          tools: [
+            {
+              name: "emit_card",
+              args: {
+                title: "Check the API first",
+                body: "<p>One read-only check of the API.</p>",
+                actions: [{ id: "build", label: "Approve and build", default: true }],
+                parts,
+              },
+            },
+          ],
+        },
+        { text: "Shown." },
+      ]);
+      await at.order("inf:session:prompt", [
+        { orderId: `rows:kind-${kind}-${homeChanges.length}`, task: TASK, text: "Show the plan." },
+      ]);
+      await at.ended(1);
+
+      if (!sent) {
+        expect(at.home.effects.map((effect) => effect.channel)).toEqual([]);
+        expect(JSON.stringify(api.requests.at(-1)?.body?.messages)).toContain(
+          "whose plan parts take only the kinds implement and plan, and part check-api is research",
+        );
+        return;
+      }
+      expect(at.home.effects.map((effect) => effect.channel)).toEqual(["inf:work:card"]);
+      const card = at.home.effects[0]?.request.card as { planParts?: { kind?: string }[] };
+      expect(card.planParts?.map((part) => part.kind)).toEqual([kind]);
+    },
+  );
+
   // The captain, on the map grown too large for a card: "the actual data
   // should live in a file, and the renderer loads from the file". A card's
   // data file goes home before the card, so the home holds it when the
@@ -562,6 +616,40 @@ describe("a conversation held on a computer that runs work", () => {
     ]);
     expect(JSON.stringify(at.home.effects)).not.toContain("heating in flat 4");
     expect(readFileSync(join(folders.cards, `${id}.file`))).toEqual(letter);
+  });
+
+  // The file viewer (outside issue #623): a home that reads a file's kind gets it, and an older one,
+  // whose card file schema is strict, gets the file without it (the case above).
+  it("sends what a card file's bytes say it is to a home that reads it", async () => {
+    const at = await placed({ homeChanges: ["card-file-kind"] });
+    await at.open();
+    const folders = placedTaskFolders(join(at.dataDir, "tasks"), TASK);
+    writeFileSync(
+      join(folders.temp, "boiler-service-report.pdf"),
+      readFileSync("tests/fixtures/pdf/boiler-service-report.pdf"),
+    );
+    model([
+      {
+        tools: [
+          {
+            name: "emit_card",
+            args: {
+              title: "The engineer's report is ready",
+              body: "<p>The engineer's report is below.</p>",
+              files: [join(folders.temp, "boiler-service-report.pdf")],
+            },
+          },
+        ],
+      },
+      { text: "Shown." },
+    ]);
+    await at.order("inf:session:prompt", [
+      { orderId: "rows:pdf-kind", task: TASK, text: "Hand it over." },
+    ]);
+    await at.ended(1);
+
+    const card = at.home.effects[0]?.request.card as { files?: { kind?: string }[] };
+    expect(card.files?.map((file) => file.kind)).toEqual(["pdf"]);
   });
 
   // Major 16 folded `card-files` into the work major: a home that lists no name still shows a card's files.

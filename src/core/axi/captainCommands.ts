@@ -5,17 +5,17 @@ import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { ANYTHING_ELSE_ANSWER, type CardAnswer, type TaskLifecycleOp } from "@shared/cards";
 import { inLanguage } from "@shared/i18n/current";
 import {
-  countsAsWorking,
   NOW_GROUP_LABELS,
   type NowGroup,
   nowGroupOf,
   WORKING_REST_TITLES,
   WORKING_RESTS,
+  workingLightOf,
   workingRestOf,
 } from "@shared/nowPanel";
 import { dropReviewKeys } from "@shared/recordDrop";
 import { foldForSearch } from "@shared/searchText";
-import type { DropEffects } from "@shared/tasks";
+import { closedPastWeek, type DropEffects } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
 import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
@@ -235,6 +235,7 @@ type TaskRow = Parameters<typeof nowGroupOf>[0] & {
   goal: string | null;
   status: string;
   activity: string | null;
+  closedAt?: number | null;
   outcomeSummary?: string;
   blockedBy?: string[];
 };
@@ -264,9 +265,18 @@ async function taskIdOf(connection: CaptainConnection, key: string): Promise<str
 type Lane = "waiting" | "working" | "queued" | "backlog" | "done";
 const LANES: readonly Lane[] = ["waiting", "working", "queued", "backlog", "done"];
 
-function laneOf(task: TaskRow): Lane | null {
+/**
+ * A board row's lane, `at` being when the board was read: work closed before
+ * the week, such as a plan the board holds as the parent of open parts, is
+ * not done this week (`closedPastWeek`).
+ */
+function laneOf(task: TaskRow, at?: number): Lane | null {
   const group: NowGroup | null = nowGroupOf(task);
-  return group === "landed" ? "done" : group;
+  if (group !== "landed") return group;
+  return at !== undefined &&
+    closedPastWeek({ status: task.status, closedAt: task.closedAt ?? null }, at)
+    ? null
+    : "done";
 }
 
 function cardKind(card: CardRow): string {
@@ -511,7 +521,7 @@ async function task(args: AxiArguments, connection: CaptainConnection): Promise<
     if (typeof projectKey === "string" && !project)
       throw new AxiError(`No project ${projectKey}`, "REFUSED", [`${C} project list`]);
     const rows = board.tasks
-      .map((one) => ({ task: one, lane: laneOf(one) }))
+      .map((one) => ({ task: one, lane: laneOf(one, board.at) }))
       .filter(
         (row) =>
           row.lane !== null &&
@@ -1319,13 +1329,15 @@ async function home(connection: CaptainConnection): Promise<Record<string, unkno
   const keys = keysOf(board);
   const lanes = new Map<Lane, TaskRow[]>(LANES.map((lane) => [lane, []]));
   for (const one of board.tasks) {
-    const lane = laneOf(one);
+    const lane = laneOf(one, board.at);
     if (lane) lanes.get(lane)?.push(one);
   }
   const count = (lane: Lane) => lanes.get(lane)?.length ?? 0;
   // A task resting at Working's end lists there, but is not working: the
-  // line names each rest apart, in the panel's sub-line words.
-  const moving = (lanes.get("working") ?? []).filter(countsAsWorking);
+  // line names each rest apart, in the panel's sub-line words. The rest of
+  // Working splits as the pill counts it, working now and idle (INF-9261).
+  const moving = (lanes.get("working") ?? []).filter((one) => workingLightOf(one) === "now");
+  const idle = (lanes.get("working") ?? []).filter((one) => workingLightOf(one) === "idle");
   const rests = WORKING_RESTS.flatMap((rest) => {
     const resting = (lanes.get("working") ?? []).filter((one) => workingRestOf(one) === rest);
     return resting.length > 0
@@ -1343,7 +1355,7 @@ async function home(connection: CaptainConnection): Promise<Record<string, unkno
             title: one.title,
             from: cardFrom(one, keys),
           })),
-    tasks: `${count("waiting")} ${NOW_GROUP_LABELS.waiting} · ${moving.length} working${rests} · ${count("queued")} queued · ${count("backlog")} in the backlog · ${count("done")} done this week`,
+    tasks: `${count("waiting")} ${NOW_GROUP_LABELS.waiting} · ${moving.length} working · ${idle.length} idle${rests} · ${count("queued")} queued · ${count("backlog")} in the backlog · ${count("done")} done this week`,
     working:
       working.length === 0
         ? "0 tasks working"
@@ -1499,6 +1511,8 @@ export function captainAxi(
     description: DESCRIPTION,
     version,
     commands: commands(cwd),
+    // i18n-exempt: served to the crew in English
+    bare: "your open cards, your tasks by lane, your crew and your plan allowance",
     home,
     connect,
   };

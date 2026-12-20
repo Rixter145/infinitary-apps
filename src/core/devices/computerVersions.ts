@@ -9,7 +9,7 @@ import {
   isPhone,
 } from "@shared/devices";
 import { PROTOCOL_VERSION } from "@shared/ipc";
-import { compareSemver } from "@shared/semver";
+import { compareSemver, compareWithHome, releaseVersionOf, sameAsHome } from "@shared/semver";
 import type { WorkDeviceVersion } from "../connection/connection";
 import type { WorkDevices } from "../placed/workDevices";
 
@@ -61,7 +61,7 @@ export function appVersions(
       continue;
     }
     // A phone's app has versions of its own: never measured against this computer's.
-    const order = isPhone(device) || home === undefined ? null : compareSemver(app, home);
+    const order = isPhone(device) || home === undefined ? null : compareWithHome(app, home);
     // What it said of catching up, while it is behind this computer's version and said it of that version.
     const follow = appFollows.get(device.id);
     apps.set(
@@ -73,7 +73,12 @@ export function appVersions(
           : {
               app,
               than: order < 0 ? "older" : "newer",
-              ...(order < 0 && follow && follow.version === home ? { follow } : {}),
+              ...(order < 0 &&
+              follow &&
+              home !== undefined &&
+              follow.version === releaseVersionOf(home)
+                ? { follow }
+                : {}),
             },
     );
   }
@@ -90,7 +95,8 @@ export function onHomeRelease(
   version: WorkDeviceVersion | undefined,
   options: VersionOptions,
 ): boolean {
-  if (!version?.app || version.app !== options.home?.app) return false;
+  if (!version?.app || !options.home?.app || !sameAsHome(version.app, options.home.app))
+    return false;
   return !otherVersion(device, version, options);
 }
 

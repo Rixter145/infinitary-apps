@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "a707d4a19ed01725"
+    "c2a98d4013104fb3"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -66,7 +66,7 @@ Six restent désactivées jusqu’à ce que vous les activiez : **Demandes de t
 - **Niveaux de soin** : ce que chaque niveau demande à une modification : **Rapide**, **Par défaut** et **Minutieux**.
   Voir [Soin](/fr/tasks-and-crewmates/#rigor).
 - **Nommage des commits et des demandes de tirage** : la façon de nommer les commits, les demandes de tirage et les branches de travail.
-  Quand elle est désactivée, et qu’aucune procédure à vous ne les nomme, Infinitary ne vérifie aucun nom.
+  L’équipage suit en priorité les instructions du projet et les consignes permanentes applicables. La procédure fournit des valeurs par défaut ; les motifs des anciennes procédures ne bloquent aucun nom.
 - **Programmes** : pour un travail qu’un script peut découper, un équipier écrit un court script qui crée chaque partie comme une tâche à part entière.
 - **Projets de loisir** : la façon dont votre second configure de petits projets pour le plaisir ou un usage personnel.
   Voir [Ce que vous pouvez demander](/fr/what-you-can-ask-for/#a-small-project-for-fun).
@@ -91,6 +91,8 @@ Six restent désactivées jusqu’à ce que vous les activiez : **Demandes de t
 - **Importer des secrets** : la façon dont un équipier déplace des secrets d’un autre outil vers **Secrets** sans qu’aucun agent ne voie une valeur.
   Un équipier ne la lit que pendant un tel déplacement.
   Voir [Secrets](/fr/secrets/).
+- **Migrer depuis kunchenguid/firstmate** : comment votre second et un équipier migrent les projets, le travail en attente, les préférences permanentes et les fichiers de secrets depuis un dossier `kunchenguid/firstmate` vers Infinitary sans modifier ce dossier.
+  Voir [Migrer depuis kunchenguid/firstmate](/fr/from-firstmate/).
 - **Avis** : tapez `/feedback` et quelques mots dans n’importe quelle zone de message, et un équipier rédige un ticket pour le créateur d’Infinitary, que vous lisez et publiez vous-même.
   Il contient des faits sur l’app et votre système, jamais vos noms, chemins ou projets.
 - **Architecture avancée** : cartographie les parties d’un projet et leurs liens, et montre ce qu’une modification déplace sur cette carte.

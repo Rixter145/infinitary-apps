@@ -11,13 +11,13 @@ source:
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
-    "0e262ac8b7be877a"
+    "db34374a8b8bda8c"
   "#talk-instead-of-typing":
-    "78d2c6a8f9f154f6"
+    "3adc744187b46873"
   "#answer-it-on-a-card":
-    "82d07dfd17f22414"
+    "677d2fa50dbf1d37"
   "#the-whole-conversation":
-    "263cf06d77e02559"
+    "4b139bdd46dd4da0"
   "#choosing-its-model":
     "72df05391e84e110"
   "#keep-its-computer-on":
@@ -82,7 +82,7 @@ Maintenez le doigt sur le message pour **Annuler votre dernier message** ou **Mo
 Faites glisser des fichiers sur la zone de message, ou appuyez sur **Ajouter des fichiers**.
 Les images partent avec votre message jusqu’à 25 Mo au total, 5 Mo chacune, et les fichiers texte jusqu’à quatre.
 Le second voit les quatre premières images ; un équipier qu’il lance ou oriente depuis votre message les reçoit toutes.
-Pour les autres types de fichiers, comme un PDF, la zone ajoute l’emplacement du fichier sur votre ordinateur sous forme de texte, pour qu’un équipier puisse l’ouvrir là.
+Pour les autres types de fichiers, comme un PDF ou un fichier texte de plus de 5 Mo, la zone ajoute une pastille de fichier (jusqu’à 25 Mo au total) et garde une copie avec votre message ; un équipier lancé ou orienté depuis le message reçoit cette copie sur l’ordinateur où il tourne. Sur l’ordinateur de votre second ou sur un autre ordinateur qui exécute le travail, un fichier de plus de 25 Mo jusqu’à 1 Go (ou qui dépasse le budget de 25 Mo) devient une pastille qui reste sur son ordinateur sans rien copier à l’envoi, et l’équipier le copie à la demande depuis son emplacement ; sur un ordinateur qui contrôle seulement votre second, il est refusé avec un avis indiquant la limite de 25 Mo.
 
 ### Parler au lieu de taper {#talk-instead-of-typing}
 
@@ -90,9 +90,12 @@ Appuyez sur la touche de dictée, ou maintenez-la, pour parler.
 L’indication dans la zone de message la nomme : « tapez, ou appuyez/maintenez ⌥ droite pour parler ».
 Sous Linux et Windows, la touche est Ctrl droite.
 Ce que vous dites est transformé en texte sur votre ordinateur, et vous pouvez le modifier avant de l’envoyer.
+Vous pouvez parler aussi longtemps qu'il le faut : toutes les deux minutes environ, les mots déjà dits entrent dans le message pendant qu'Infinitary continue d'écouter. Après 20 minutes, il arrête d'écouter, garde chaque mot et l'indique sous la zone du message ; l'appui que vous vouliez pour arrêter ne relance rien.
 Pour changer la touche, ou désactiver la dictée, utilisez **Dictée** dans [Réglages → Général](/fr/settings/#general).
 
 ### Lui répondre sur une carte {#answer-it-on-a-card}
+
+L’en-tête d’une carte de votre second indique le modèle qui a rédigé cette version et, s’il est connu, son niveau de raisonnement.
 
 Quand votre second ou un équipier apporte une carte, répondez sur la carte elle-même.
 Ce que vous tapez sous une carte va à celui qui l’a écrite.
@@ -100,8 +103,8 @@ Voir [Cartes et décisions](/fr/cards-and-decisions/).
 
 ### Toute la conversation {#the-whole-conversation}
 
-Appuyez sur les lignes au-dessus de la zone de message pour ouvrir la carte **Conversation**.
-**Ouvrir la conversation** dans la recherche de commandes l’ouvre aussi.
+Appuyez sur les lignes au-dessus de la zone de message pour ouvrir la vue **Conversation**, à côté de la liste et de la pile de cartes.
+**Conversation** dans le sélecteur à gauche des numéros de carte, ou **Ouvrir la conversation** dans la recherche de commandes, l’ouvre aussi.
 
 Elle se lit comme une discussion, le plus ancien en haut, avec une ligne pour chaque jour :
 
@@ -110,13 +113,13 @@ Elle se lit comme une discussion, le plus ancien en haut, avec une ligne pour ch
 - chaque ligne que vous avez tapée sous une carte, avec la première réponse de son auteur.
 
 Faites défiler vers le haut pour lire les messages plus anciens.
-La carte a deux vues, **Tout** et **Cartes**.
+Elle affiche **Tout** ou **Cartes**.
 **Cartes** liste les cartes en attente de vous, puis celles auxquelles vous avez répondu, les plus récentes d’abord.
-Appuyez sur la vignette d’une carte pour ouvrir cette carte.
-Quand vous y répondez ou la mettez de côté, la conversation revient là où vous lisiez.
+Appuyez sur la vignette d’une carte, ou allez dessus avec ↑ et ↓ puis appuyez sur Entrée, pour ouvrir cette carte.
+Quand vous y répondez, la mettez de côté ou appuyez sur Échap, la conversation revient là où vous lisiez.
 
 Un message que vous envoyez pendant que la conversation est ouverte s’y ajoute, et la réponse suit.
-Échap range la conversation.
+Échap ferme la conversation et affiche de nouveau vos cartes.
 L’ouvrir et la lire ne dit rien à votre second.
 
 ## Choisir son modèle {#choosing-its-model}

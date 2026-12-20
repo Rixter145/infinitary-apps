@@ -9,13 +9,22 @@ import type {
 import type { UsageWrapped, UsageWrappedQuery } from "@shared/usageWrapped";
 import type { HostChildProcess, HostChildSpawner } from "../host";
 import type { PlacedWorkAnswer, PlacedWorkRead } from "../routing/placedWork";
+import type { RecentFamilies } from "../storage/costLimitStore";
+import type { WarmableTable } from "../storage/queryIndexes";
 import type {
   ClosedTaskSearch,
   ClosedTaskSearchInput,
   TaskSelection,
   TaskSelectionInput,
 } from "../storage/taskSelection";
-import type { RecordAnswer, RecordChild, RecordParent, RecordRead } from "./protocol";
+import type {
+  CostLimitRecentInput,
+  RecordAnswer,
+  RecordChild,
+  RecordParent,
+  RecordRead,
+  WarmTableAnswer,
+} from "./protocol";
 
 // Keep reader failure recoverable at attachment points. Opening uses the SQL
 // process startup allowance; answering gets the same bounded wait before
@@ -79,6 +88,24 @@ export class RecordReader {
   /** Usage's Wrapped numbers; its models carry their recorded ids as names. */
   usageWrapped(input: { query: UsageWrappedQuery; now: number }): Promise<UsageWrapped> {
     return this.read({ kind: "usageWrapped", input }) as Promise<UsageWrapped>;
+  }
+
+  /**
+   * The cost limit row's count of recent task families (docs/usage.md,
+   * "The cost limit"), over the ledger as the core last wrote it.
+   */
+  costLimitRecent(input: CostLimitRecentInput): Promise<RecentFamilies> {
+    return this.read({ kind: "costLimitRecent", input }) as Promise<RecentFamilies>;
+  }
+
+  /** Reads one rowid-bounded slice of a table so deferred index creation hits warm pages. */
+  warmTable(table: WarmableTable, afterRowid: number, limit: number): Promise<number | null> {
+    return (
+      this.read({
+        kind: "warmTable",
+        input: { table, afterRowid, limit },
+      }) as Promise<WarmTableAnswer>
+    ).then((answer) => answer.nextRowid);
   }
 
   /** Whether this host has the process to read in; without it every read is refused. */

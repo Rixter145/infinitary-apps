@@ -45,7 +45,7 @@ The corpus export's manifest counts them per hold kind in `rigor.overrides_by_ho
 - `at`: when its row was written, in ISO 8601 UTC.
 - `holds`: the soft holds it named.
 - `until` and `head`: `version` with the version it covers, or `task` with no version.
-- `route`: `merge-anyway` for the captain's Merge anyway click, recorded in the captain's name, `relayed-words` for update_task override, recorded by the first mate relaying the captain's words, or `direction` for update_task override citing a heard direction of the task's project; a row anyone else wrote reads null.
+- `route`: `merge-anyway` for the captain's Merge anyway click, recorded in the captain's name, `relayed-words` for update_task override, recorded by the first mate relaying the captain's words, or `direction` for update_task override citing a heard direction of the task's project or everywhere; a row anyone else wrote reads null.
 - `direction`: the `d:` id of the direction a `direction` override cites, null for every other.
 - `merge_click`: the words were the captain's click on a merge, an override the app no longer records and that never stands.
 - `replaces`: the time and holds of the override the task's record held when it was written, null when none stood or a take-back came between.
@@ -77,14 +77,15 @@ It runs five steps.
    It reads the main line's changes in the window: entries added to or changed in `HOLDS`, named limits added to either list of `scripts/limits.ts`, served sentences added to the prompts, their contract revisions and the tool descriptions, and bounds no list names - a number in a condition, a retry count, a timer, a list of cases.
 3. **The four questions.**
    It asks each, in order: is it a typed fact the host holds, consent for an effect, a physical limit, or otherwise a verdict the agent should make?
-   For a limit or hold that stays, it checks that the agent can read it, that its refusal names the fact it rests on, and that a way out is typed beside it.
+   For a limit or hold that stays, it checks that the agent can read it, that its refusal names the fact it rests on and carries what passes (`docs/principles.md`, "A refusal carries what passes (captain, 2026-12-04)"), and that a way out is typed beside it.
 4. **The counts.**
    It runs `node scripts/limits.ts --counts` for the baseline's size and names each baseline entry the window added with its pull request's reason.
    It runs `pnpm export:corpus --out` into its own temporary folder, reads `manifest.json`'s `rigor.overrides_by_hold`, `rigor.overrides`, `rigor.named_yes_sends_by_hold` and `rigor.metrics.hold_overrides`, and deletes the export.
    It compares each count with the last audit's report, and reads the window's entries in `rigor.overrides` for which tasks passed each hold, by which route, and which overrides replaced one that named the same hold.
+   It runs `node scripts/refusal-counts.ts --since <window start>` over the week's crewmate sessions (in both the Claude and Pi formats) to count refused app-tool calls by refusal, with how many were refused again on the retry or read the task record or a file before it, and ranks the ten costliest refusals.
 5. **The answer.**
-   Its card leads with the verdicts it found in code, each with its file, its line and the move it suggests, then the holds the captain's words passed most with the level each suggests, then the counts beside last week's, and what it could not read.
-   It files each verdict in code as a follow-up, after searching the tasks for one already filed, so the first mate decides on it with the report.
+   Its card leads with the verdicts it found in code, each with its file, its line and the move it suggests, then the holds the captain's words passed most with the level each suggests, then the ten costliest refusals with their retry and read-before-retry counts, then the counts beside last week's, and what it could not read.
+   It files each verdict in code and each of the ten costliest refusals that leaves out what passes as a follow-up, after searching the tasks for one already filed, so the first mate decides on it with the report.
 
 ## The story end to end
 
@@ -104,10 +105,13 @@ One with no project runs in an empty folder of its own, `crewmates/<taskId>/read
 
 - Its session is fenced (`SessionSpec.fenced`): no shell, no file change and no browser, on both kinds of model session; its one way onto the web is `web_read` (below).
   Pi serves only its read, grep and ls tools (`fencedPiReadTools`): read and ls check every path they open, and grep checks its search root and leaves the files beneath it to ripgrep, which follows no links out of it.
+  Read also checks the path it sniffs for a picture's type, so it returns a picture in the working copy as an image, as Pi's own read does, never as its bytes in text.
   It leaves out find, which runs its own search program unasked, and stages no runbook or personal skills, which sit outside the working copy.
   Claude serves only Read, Grep and Glob, and a gate before each call refuses a path outside the working copy (`claudeFenceHook`); no skill is staged, since a plugin can bring hooks and servers of its own.
   A path's links are followed before the check, and a `~` path is refused whole (`outsideWorkingCopy`, `src/core/session/fencedReads.ts`).
 - None of the app's shell commands reach it, so it has no browser, and it gets no task reads, no knowledge, no programs and no workflow logs or artifacts: those would bring outside words in unfenced, or reach past its project.
+  It is told so, and asks the first mate with `needs_firstmate` for each of the captain's facts it needs before asking the captain; the report wake carries the first mate's half (`READER_FACTS_WORDS`, `src/core/orchestrator/reportWakes.ts`): search saved knowledge, start a read-only crewmate on a project that may hold the rest, and steer the reader with each fact found, with its value and where, or not found.
+  Only facts not found, and what only the captain can confirm, reach its card.
 - It reaches the captain's integrations through two typed tools, `integrations` and `use_integration` (`READER_INTEGRATIONS_TOOL`, `READER_USE_INTEGRATION_TOOL`), under the same rules as every task (`IntegrationsService.forReader`), with three of its own ("A reader's integrations" in `docs/integrations.md`).
 - `github_read` reaches only its own project, through the project's own sign-in, and a reader with no project is refused every read and write there before any sign-in is chosen, never falling back to the github.com sign-in an ordinary task with no project uses; and every answer comes fenced whole under its host's label, `github-data`, `gitlab-data` or `bitbucket-data` (`readerFenceLabel`), the way Google's words are (`docs/integrations.md`, "Data from outside"), with a fresh fence each read.
   Fencing the whole answer, not only the words of authors who cannot write to the project, keeps the host from judging who is trusted.
@@ -117,7 +121,8 @@ One with no project runs in an empty folder of its own, `crewmates/<taskId>/read
 - It writes no file, so its instructions name no evidence, temporary or card body folder: its card bodies go inline.
   It can never open an email's attachment or any other file an integration saves, and the first mate's `unsafe_data_reader` parameter says so, so a request that needs one starts an ordinary task.
 - Each of its cards carries one line, drawn by the app from its task's shape, saying it reads words anyone can write, so a link or request there may come from a stranger (`Card.unsafeData`).
-- It runs only on this computer: another computer's host rebuilds a session with the whole coding set, so the placement keeps it home (`runsOnlyHere`) and a placed session refuses a fenced spec.
+- It runs on a computer that runs work only when that computer lists the `fenced-reader` contract change: the home sends its spec `fenced` there, that computer's own session factories build the same fence, its shell grants none of the app's commands, and its `integrations`, `use_integration` and `web_read` are asked of the home, which answers them under the reader's rules and fences (`inf:work:reader-integrations`, `inf:work:reader-use-integration`, `inf:work:web-read`).
+  Placement keeps it on this computer when it has no project, since only this computer gives it the empty folder (`TaskPlacement.runsOnlyHere`), when its Runs on names a computer without that change, and under Automatic, which never compares computers for it (`TaskPlacement.runsOnFor`); an open of a fenced spec on such a computer, once it is in reach, is refused as behind (`PlacedOpens.open`, `askedSpec`).
 
 ### Web pages
 
@@ -180,4 +185,4 @@ The host keeps the proposal as an offer row on the reader's approval card instea
   The issue's address reaches the first mate only in the filed row's notice, which a waiting task's words name, and that task waits on the work (`docs/task-graph.md`, "A side-effect task").
   A task an older build saved with an issue link (`WorkShape.issue`) reads without it, and its next write drops it (`docs/saved-data-compatibility.md`, "Retired task fields").
   Start again on an offer row's step keeps its kind and typed result.
-- A reader's brief lists no other task of its project; what a project's own method needs a reader to know of its work, the first mate puts in its brief, as this project's intake round does (`docs/outside-intake.md`, "What a round knows of its builds").
+- A reader's brief lists no other task of its project; what a project's own method needs a reader to know of its work, the first mate puts in its brief, or the method hands the reader's digest to a later crewmate that reads the task record itself (`docs/outside-intake.md`).

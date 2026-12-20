@@ -8,12 +8,16 @@ source:
     "4bda5ea6d9ff8bf1"
   "#make-a-rail-wider-or-narrower":
     "00f9fadcfd6efebd"
+  "#show-a-panel-only-in-some-projects":
+    "64037fac2732e70e"
   "#remove-a-panel":
     "2ff4bf3ec6a9225b"
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "9364095e5ee5a5d7"
+    "ff78e25c6348225f"
+  "#files-a-panel-shows":
+    "6168c3b263e83377"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: Panneaux
@@ -81,6 +85,24 @@ Au clavier, atteignez le bord avec Tab, ou choisissez **Redimensionner la colonn
 Les flèches gauche et droite déplacent le bord, Home et End vont à la largeur la plus étroite et la plus large, et Enter revient à la largeur habituelle.
 Vous pouvez aussi le demander à votre second, par exemple « élargis la colonne de droite ».
 
+## Afficher un panneau seulement dans certains projets {#show-a-panel-only-in-some-projects}
+
+Le filtre de projet en haut de la fenêtre la centre sur un projet.
+Vous pouvez choisir les projets auxquels appartient chaque panneau, pour que le filtre écarte les autres panneaux.
+
+1. Ouvrez **Réglages**, puis **Panneaux**.
+2. Cliquez sur **Projets** dans la ligne d’un panneau, ou appuyez sur P dans la ligne.
+3. Choisissez **Projets choisis** et cochez les projets du panneau.
+   Cherchez par le nom ou la clé d’un projet, ou utilisez **Choisir tous ceux affichés**.
+4. Cliquez sur **Enregistrer**.
+
+La ligne dit alors dans combien de projets le panneau s’affiche ; restez dessus pour voir lesquels.
+Tant que la fenêtre est centrée sur un autre projet, le panneau quitte sa colonne et sa ligne indique **Masqué dans** ce projet.
+Choisissez l’un de ses projets ou **Tous les projets** pour ramener le panneau à la même place.
+Chaque panneau commence sur **Tous les projets**, qui l’affiche avec n’importe quel filtre.
+Vous pouvez aussi le demander à votre second, par exemple « affiche Tâches seulement dans mon projet de site web ».
+Un nouveau panneau demandé pour certains de vos projets commence dans ceux-là seulement, et sa note dit comment changer cela.
+
 ## Retirer un panneau {#remove-a-panel}
 
 Vous pouvez retirer un panneau que vous avez demandé, ou un panneau que vous avez ajouté.
@@ -120,6 +142,21 @@ Un panneau que vous avez demandé se place en haut de la colonne de gauche, sauf
 Vous le déplacez comme n’importe quel autre panneau.
 Pour le changer, dites à votre second ce que vous voulez de différent.
 Pour l’enlever, retirez-le comme l’explique [Retirer un panneau](#remove-a-panel), ou demandez à votre second de le retirer.
+
+Un champ d’un panneau que vous avez demandé envoie depuis le clavier.
+Dans un champ d’une ligne, appuyez sur Entrée.
+Dans une zone de plusieurs lignes, Entrée ajoute une ligne, et ⌘Entrée (Ctrl+Entrée sous Linux et Windows) envoie.
+Si un panneau construit plus tôt n’envoie pas ainsi, demandez à votre second de le mettre à jour.
+
+## Les fichiers qu’un panneau affiche {#files-a-panel-shows}
+
+Un panneau que vous avez demandé peut vous montrer un PDF, une vidéo, une image ou un son, comme un rapport qu’il est allé chercher pour vous.
+Appuyez sur son bouton prévu pour cela, comme **Afficher**, et le fichier s’ouvre dans la visionneuse d’Infinitary, au-dessus de la fenêtre.
+Tournez les pages et zoomez dans un PDF avec les flèches et + ou -, lisez une vidéo avec Espace, et appuyez sur Esc pour revenir au panneau.
+**Enregistrer** copie le fichier dans votre dossier Téléchargements.
+Le panneau garde sa propre copie de chaque fichier, jusqu’à 2 Go, et laisse partir les plus anciennes en premier.
+Ses copies partent quand vous retirez le panneau.
+Sur votre iPhone ou iPad, le fichier s’ouvre plutôt dans le visualiseur de votre téléphone, comme [les fichiers d’une carte](/fr/iphone-and-ipad/#open-a-cards-files).
 
 ## Désactiver vos panneaux {#turn-your-panels-off}
 

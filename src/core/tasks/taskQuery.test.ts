@@ -8,9 +8,11 @@ import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { attachmentPath, keepImages } from "../attachments";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
+import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "./seedTask";
 import { queryTasks, taskResolutionBody } from "./taskQuery";
 import { TaskService } from "./taskService";
+import { taskTimeFrom } from "./taskTimeRead";
 
 /**
  * The `tasks` query's by-key fetch (crew-posture rationalization Task B):
@@ -95,6 +97,33 @@ describe("the tasks query's named choices", () => {
     expect(query({ key: "effort" }).rows[0]).toMatchObject({ reasoning: "xhigh" });
     tasks.updateFields("effort", { reasoning: null }, "firstmate");
     expect(query({ key: "effort" }).rows[0]).not.toHaveProperty("reasoning");
+  });
+
+  // Review INF-10247, F4: the first mate reads the branch a task goes into before an update_task.
+  it("reads back the branch a task's work goes into, and nothing once it is cleared", () => {
+    const { tasks, query } = setup();
+    tasks.create({ id: "hotfix", title: "Patch the export", prompt: "p", repoId: null });
+    tasks.updateFields("hotfix", { into: "release-2" }, "firstmate");
+    expect(query({ key: "hotfix" }).rows[0]).toMatchObject({ into: "release-2" });
+    tasks.updateFields("hotfix", { into: "" }, "firstmate");
+    expect(query({ key: "hotfix" }).rows[0]).not.toHaveProperty("into");
+  });
+
+  // INF-10622 part combine-parts: the parts a program part combines, in the order listed.
+  it("reads back the parts a program part combines, in the order its script listed them", () => {
+    const { tasks, query } = setup();
+    tasks.create({ id: "gauge", title: "Cap the gauge", prompt: "p", repoId: null });
+    tasks.create({ id: "meter", title: "Cap the meter", prompt: "p", repoId: null });
+    const keys = [tasks.get("meter")?.key, tasks.get("gauge")?.key] as string[];
+    tasks.create({
+      id: "both",
+      title: "Combine the caps",
+      prompt: "p",
+      repoId: null,
+      shape: { kind: "chore", merge_from: keys },
+    });
+    expect(query({ key: "both" }).rows[0]?.merge_from).toEqual(keys);
+    expect(query({ key: "meter" }).rows[0]).not.toHaveProperty("merge_from");
   });
 });
 
@@ -414,5 +443,76 @@ describe("task query pages (INF-1607)", () => {
     } finally {
       db.close();
     }
+  });
+});
+
+// Outside request #690, its approved plan's part backlog-filing-reason: the
+// first mate's tasks reader reads a crew filing's wait as the Tasks hover does.
+describe("a crew filing's wait in the tasks reader (#690)", () => {
+  it("reads unread until the first mate's verdict, then waits for the captain's Start", () => {
+    const { tasks, query } = setup();
+    tasks.create({ id: "origin", title: "Tidy the search page", prompt: "p", repoId: null });
+    tasks.create({
+      id: "filed",
+      title: "Keep the search field focused",
+      prompt: "p",
+      repoId: null,
+      startPolicy: "on-request",
+    });
+    tasks.graph.link("filed", "origin", "discovered-from", "crewmate");
+    const waiting = () => query({ text: "Keep the search" }).rows[0]?.waiting?.split(" · ")[0];
+    expect(waiting()).toBe("Your first mate has not looked at it yet");
+    tasks.updateFields("filed", { verdict: "Leave planned: it waits for your call." }, "firstmate");
+    expect(waiting()).toBe("Waits for your Start");
+  });
+});
+
+describe("the tasks query's time field", () => {
+  // The plan for outside request #457, part time-on-record: the crew's tasks
+  // key read carries where a task's time went as a time field, read as the
+  // record's Timeline tab reads it.
+  it("carries a by-key read's time and leaves it off a list", () => {
+    const created = Date.parse("2026-11-02T17:00:00.000Z");
+    const now = created + 10 * 60_000;
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, repos: { get: () => undefined }, now: () => created });
+    const cards = new CardStore(db);
+    seedTask(tasks, {
+      id: "harbour",
+      title: "Chart the harbour",
+      intent: { goal: "Chart the harbour's soundings.", userWords: "Chart the harbour for me." },
+      status: "queued",
+    });
+    const reach = {
+      time: (record: TaskRecord) =>
+        taskTimeFrom({
+          record,
+          events: tasks.timeline(record.id),
+          children: tasks.graph.children(record.id),
+          observations: cards.observationsForTask(record.id),
+          turns: [],
+          runs: [],
+          runningTurnFrom: null,
+          now,
+        }),
+    };
+    const read = (input: Parameters<typeof queryTasks>[1]) =>
+      queryTasks(tasks, input, undefined, undefined, undefined, reach).rows;
+    const empty = { spans: [], totalMs: 0 };
+    expect(read({ key: "harbour" })[0]?.time).toEqual({
+      from: created,
+      to: now,
+      open: true,
+      lanes: [
+        { lane: "working", ...empty },
+        { lane: "checks", ...empty },
+        { lane: "review", ...empty },
+        { lane: "waiting-on-you", ...empty },
+        { lane: "waiting-in-line", spans: [{ from: created, to: now }], totalMs: 10 * 60_000 },
+        { lane: "merging", ...empty },
+        { lane: "nothing-recorded", ...empty },
+      ],
+    });
+    expect(read({ text: "harbour" })[0]).not.toHaveProperty("time");
   });
 });

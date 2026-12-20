@@ -69,6 +69,18 @@ export function isRunawayProviderError(error: string): boolean {
   );
 }
 
+/**
+ * A request too big for the provider's connection to take: WebSocket close
+ * code 1009 (RFC 6455's "message too big"), as Pi's Codex client words it
+ * ("WebSocket closed 1009 message too big"). The request is the whole
+ * conversation, so waiting never makes it fit: it takes the context-limit
+ * path (a fresh conversation), never the outage retry, which would send the
+ * same oversized request again.
+ */
+export function isMessageTooBig(error: string): boolean {
+  return /\bWebSocket closed 1009\b/i.test(error);
+}
+
 type Rule = {
   test: (error: string) => boolean;
   /**
@@ -91,7 +103,7 @@ export type TypedFailure = {
   cutOff?: CutOff;
   access?: ClaudeAccessSource;
   refused?: { category?: string };
-  /** A Claude Code policy turned permission bypass off (docs/claude-client.md, "A policy that turns bypass off"). */
+  /** A Claude Code policy left the client in neither permission bypass nor auto mode (docs/claude-client.md, "A policy that turns bypass off"). */
   bypassWithheld?: true;
 };
 
@@ -216,7 +228,7 @@ const RULES: readonly Rule[] = [
     test: (error) =>
       /\b(?:context[_ ]length|context window|maximum context|prompt is too long|context_length_exceeded)\b/i.test(
         error,
-      ),
+      ) || isMessageTooBig(error),
     line: CONVERSATION_FULL_LINE,
   },
   {
@@ -325,16 +337,39 @@ export function plainProblemSaid(
 }
 
 /**
- * A provider's words for a request it refused as malformed, its HTTP 400:
- * Pi's ("400 Bad Request", "status code 400") and the Claude client's
- * ("API Error: 400 {...}").
+ * An HTTP 4xx a waiting retry cannot pass, as a status: every client error
+ * but the ones with a way back of their own - 401, 403 and 407 (a sign-in),
+ * 408 (a timeout, which waiting can pass), 413 (a request too large, the
+ * context limit's) and 429 (slow down).
  */
-const PROVIDER_REFUSAL =
-  /\bBad Request\b|^\s*400\b|\bAPI Error:\s*400\b|\(400\)|\b(?:status(?:\s+code)?|code)["']?\s*[:=]?\s*["']?400\b/i;
+const REFUSED_STATUS = String.raw`4(?!0[1378]|13|29)\d\d`;
+
+/**
+ * A provider's words for a request it refused, its HTTP 4xx where the
+ * client reports one: Pi's ("400 Bad Request", "404 The model ...",
+ * "status code 400", "(404)"), the Claude client's ("API Error: 404 {...}")
+ * and a body's own code ('"code":404').
+ */
+const PROVIDER_REFUSAL = new RegExp(
+  String.raw`\bBad Request\b|^\s*${REFUSED_STATUS}\b|\bAPI Error:\s*${REFUSED_STATUS}\b|\(${REFUSED_STATUS}\)|\b(?:status(?:\s+code)?|code)["']?\s*[:=]?\s*["']?${REFUSED_STATUS}\b`,
+  "i",
+);
+
+/**
+ * A provider's words that the model is not available to the signed-in
+ * account, for a client that drops the HTTP status and throws only the
+ * body's message (Pi's Codex client: "The '<model>' model is not supported
+ * when using Codex with a ChatGPT account.", issue #703): the model not
+ * supported, not found or nonexistent, or no access to it. Waiting never
+ * changes which models an account may use, so it is a refusal.
+ */
+const MODEL_REFUSAL =
+  /\bmodels?\b[^\n]{0,120}?\b(?:is not supported|not found|does not exist)\b|\bmodel_not_found\b|\b(?:no|not have|n't have) access to (?:the |this )?model\b/i;
 
 /**
  * The plain line for a crewmate's failed turn at its provider: `plainProblem`'s,
- * except that a request the provider refused (a 400 no other rule names)
+ * except that a request the provider refused (a 4xx no other rule names, or
+ * its words that the model is not available to the account)
  * reads as the provider refusing the crewmate's request, which the app retries
  * on its own (INF-3714), and so does a model's typed refusal of the
  * conversation; and the model's context limit says the crewmate goes on in
@@ -347,7 +382,10 @@ export function crewProblem(error: string | undefined, typed?: TypedFailure): st
   if (typed?.refused && !typed.cutOff && !typed.bypassWithheld) return PROVIDER_REFUSED_LINE;
   const line = plainProblem(error, typed);
   if (line === CONVERSATION_FULL_LINE) return CREW_CONVERSATION_FULL_LINE;
-  return line === PLAIN_PROBLEM_FALLBACK && !typed?.cutOff && PROVIDER_REFUSAL.test(error ?? "")
+  const raw = error ?? "";
+  return line === PLAIN_PROBLEM_FALLBACK &&
+    !typed?.cutOff &&
+    (PROVIDER_REFUSAL.test(raw) || MODEL_REFUSAL.test(raw))
     ? PROVIDER_REFUSED_LINE
     : line;
 }
@@ -365,10 +403,14 @@ export function isProviderRefusal(error: string | undefined): boolean {
 /**
  * A refusal's words as the stuck count compares them: the provider's
  * per-response request id (Anthropic's `"request_id": "req_..."`) left out,
- * so the same refusal twice reads as the same words.
+ * so the same refusal twice reads as the same words. A server's reason kept
+ * beside the words (`turn_failed`'s `serverReason`) is compared too, so a
+ * custom connection's refusals that share a status but not a cause count
+ * apart.
  */
-export function refusalWords(error: string): string {
-  return error
+export function refusalWords(error: string, serverReason?: string): string {
+  const words = serverReason ? `${error}\n${serverReason}` : error;
+  return words
     .replace(/"request_id"\s*:\s*"[^"]*"/g, '"request_id":""')
     .replace(/\breq_[A-Za-z0-9]+/g, "req_");
 }
@@ -385,18 +427,24 @@ export function modelRefusalWords(refused: { category?: string }): string {
 /**
  * The words a crewmate's failed turn counts toward its lane being stuck
  * (docs/inbox.md, "Stuck at its provider"), or none for a failure that keeps
- * the honest retry: a policy that turned permission bypass off, which
- * refuses every turn alike until someone changes it and so is stuck at once
+ * the honest retry: a policy that leaves the client in neither permission
+ * bypass nor auto mode, which stops every turn alike until someone changes
+ * it and so is stuck at once
  * (docs/claude-client.md, "A policy that turns bypass off"); a model's typed
- * refusal; or a request refused as malformed.
+ * refusal; or a request the provider refused, by its 4xx or its words that
+ * the model is not available to the account.
  */
 export function turnRefusalWords(
   error: string,
-  typed: { refused?: { category?: string } | undefined; bypassWithheld?: true | undefined },
+  typed: {
+    refused?: { category?: string } | undefined;
+    bypassWithheld?: true | undefined;
+    serverReason?: string | undefined;
+  },
 ): string | undefined {
   if (typed.bypassWithheld) return "permission_mode:bypass_withheld";
   if (typed.refused) return modelRefusalWords(typed.refused);
-  return isProviderRefusal(error) ? refusalWords(error) : undefined;
+  return isProviderRefusal(error) ? refusalWords(error, typed.serverReason) : undefined;
 }
 
 /**

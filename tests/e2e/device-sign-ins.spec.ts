@@ -11,6 +11,7 @@ import { joinHome } from "../../src/core/helper/join";
 import { startSignIns } from "../../src/core/helper/signIns";
 import type { HostKeychain, HostKeychainQuery } from "../../src/core/host";
 import { configureGitSignIn, hostEnv } from "../../src/core/hostEnv";
+import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
 import { catalogRefreshesSettled } from "../../src/core/pi/modelRuntime";
 import type { QuotaHttp } from "../../src/core/quota/http";
 import { DEVICE_FORGE_WORDS } from "../../src/renderer/src/settings/deviceForgeWords";
@@ -30,9 +31,12 @@ import {
 import * as m from "../../src/shared/i18n/messages.generated";
 import { INTEGRATIONS_WORDS } from "../../src/shared/integrations";
 import { CLAUDE_PROVIDER_ID } from "../../src/shared/providers";
+import type { AccountSpend } from "../../src/shared/quota";
 import { type DeviceSignIns, signInPlace } from "../../src/shared/signIns";
 import { scratchDir } from "../helpers/scratchDirs";
+import type { ScriptedCall } from "../helpers/scriptedCalls";
 import { seedAccountRegistry, seedAccountRoot, seedAccountStore } from "./accountFixtures";
+import { waitForFirstmateIdle } from "./crew";
 import {
   addCustomHeader,
   customApiBlock,
@@ -49,6 +53,7 @@ import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
 import { type HelperRun, startHelper } from "./helperRun";
 import { askFirstmate } from "./lastTurn";
 import { builtAppDir, type LaunchedApp, launchApp } from "./launch";
+import { readInMain } from "./mainProcess";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import {
   closeModelPanel,
@@ -59,6 +64,7 @@ import {
 } from "./modelsBoard";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
+import { served } from "./providerRequest";
 import { feedLineOf } from "./rails";
 import { savedText } from "./savedText";
 import { expectNoCard, showCard, shownCard, shownCardFrame } from "./stack";
@@ -245,18 +251,28 @@ function savedPasswords(allows: boolean, holds: (service: string) => boolean = (
   return { keychain, queries };
 }
 
-function recordOpens(launched: LaunchedApp) {
-  return launched.app.evaluate(({ shell }) => {
-    const recorded: string[] = [];
-    (globalThis as { __fmOpened?: string[] }).__fmOpened = recorded;
-    shell.openExternal = async (url: string) => {
-      recorded.push(url);
-    };
-  });
+/**
+ * A busy main process can lose this evaluation's answer to a garbage
+ * collection (`readInMain`); installing again keeps the record the first
+ * install made, so asking again leaves one record either way.
+ */
+function recordOpens(launched: LaunchedApp): Promise<void> {
+  return readInMain(() =>
+    launched.app.evaluate(({ shell }) => {
+      const marks = globalThis as { __fmOpened?: string[] };
+      marks.__fmOpened ??= [];
+      const recorded = marks.__fmOpened;
+      shell.openExternal = async (url: string) => {
+        recorded.push(url);
+      };
+    }),
+  );
 }
 
 function opened(launched: LaunchedApp): Promise<string[]> {
-  return launched.app.evaluate(() => (globalThis as { __fmOpened?: string[] }).__fmOpened ?? []);
+  return readInMain(() =>
+    launched.app.evaluate(() => (globalThis as { __fmOpened?: string[] }).__fmOpened ?? []),
+  );
 }
 
 /** The address a browser ends on once the provider approves `code` for a sign-in `link`. */
@@ -461,6 +477,37 @@ async function homeAndComputer(
   await page.getByRole("button", { name: "Not now", exact: true }).click();
   await expectNoCard(page, setup);
   return { app, page, deviceId: joined.grant.deviceId, dataDir };
+}
+
+/** A project with an origin, for a task to run in on the computer. */
+function projectWithOrigin(): string {
+  const root = scratchDir("infinitary-e2e-device-project-");
+  const origin = join(root, "origin.git");
+  const git = (cwd: string, args: string[]) => execFileSync("git", args, { cwd });
+  git(root, ["init", "--quiet", "--bare", "--initial-branch=main", origin]);
+  const studio = join(root, "studio");
+  git(root, ["clone", "--quiet", origin, studio]);
+  writeFileSync(join(studio, "README.md"), "# studio\n");
+  git(studio, ["add", "-A"]);
+  git(studio, ["-c", "user.name=E2E", "-c", "user.email=e2e@localhost", "commit", "-qm", "start"]);
+  git(studio, ["push", "--quiet", "origin", "HEAD:main"]);
+  return studio;
+}
+
+/** The captain's words, answered by the first mate's scripted calls. */
+async function askWithCalls(app: LaunchedApp, words: string, calls: ScriptedCall[]): Promise<void> {
+  if (!app.mockProvider) throw new Error("Asking the first mate needs the mock provider");
+  await waitForFirstmateIdle(app.page);
+  const answer = app.mockProvider.scriptFirstmateTurn(
+    served({ kind: "user", origin: "captain", body: renderWake(captainTurn(words, false)) }),
+    calls,
+  );
+  const input = promptInput(app.page);
+  await input.fill(words);
+  await pressKey(input, "Enter");
+  await expect
+    .poll(answer.outcome, { timeout: 30_000 })
+    .toMatchObject({ state: "closed", results: calls.map(() => expect.any(String)) });
 }
 
 async function openIntelligence(page: Page) {
@@ -916,8 +963,12 @@ test("the first mate's cards for a computer open its row or its GitHub sign-in, 
       const card = await handoverCard(page, offer);
       await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
       const row = page.locator(`[data-device-row="${deviceId}"]`);
-      // The captain's own choice sits in the row's ⋯ menu.
-      await expect(row).toHaveAttribute("data-device-acts", new RegExp(`\\b${action}\\b`));
+      // The captain's own choice is that row's switch: Runs your first mate for a move, Can run your first mate for a copy.
+      await expect(
+        row
+          .locator(`[data-ability="${action === "home-move" ? "runs" : "run"}"]`)
+          .getByRole("switch"),
+      ).toHaveAttribute("aria-checked", "false");
       // Nothing started: no move's Ready list, and no copy kept.
       await expect(page.locator(`[data-home-move="${deviceId}"]`)).toHaveCount(0);
       expect(
@@ -1047,9 +1098,11 @@ test("a computer signs in to GitHub through its own GitHub CLI from Settings -> 
   await line.getByRole("button", { name: FORGE_CLI_WORDS.use }).click();
 
   await expect(row).toHaveAttribute("data-forge-state", "ok");
-  await expect(row).toContainText(
-    `${PLACE.label} · ${FORGE_CLI_WORDS.through} · ${DEVICE_FORGE_WORDS.deviceRole}`,
-  );
+  // The computer's name heads its group; its row says what the sign-in does and through what.
+  await expect(
+    page.locator(`[data-forge-group="${deviceId}"] [data-forge-group-label]`),
+  ).toHaveText(PLACE.label);
+  await expect(row).toContainText(`${DEVICE_FORGE_WORDS.deviceRole} · ${FORGE_CLI_WORDS.through}`);
   await expect(aside).toHaveCount(0);
   await expect(line).toHaveCount(0);
   await regionShot(row, test.info().outputPath("computer-github-cli-row.png"));
@@ -1074,7 +1127,10 @@ test("a custom API added on a computer is kept there and its model can be placed
   if (!port) throw new Error("The stand-in provider did not start.");
   const api = await startCustomApiFixture(port, undefined, {
     object: "list",
-    data: [{ id: "operator-model", context_length: 8192, max_completion_tokens: 1024 }],
+    // A crewmate prompt is never sent past its model's window (docs/inbox.md, "The honest
+    // retry"), and this journey runs a crewmate turn on the model, so it lists a window that
+    // holds one.
+    data: [{ id: "operator-model", context_length: 200_000, max_completion_tokens: 4096 }],
   });
   try {
     await openIntelligence(page);
@@ -1160,6 +1216,60 @@ test("a custom API added on a computer is kept there and its model can be placed
     ).not.toContain(key);
     expect(savedText(app.userDataDir).some(({ text }) => text.includes(key))).toBe(false);
     expect(savedText(dataDir).some(({ text }) => text.includes(key))).toBe(true);
+
+    // INF-9941's plan, part 1: "a connection's copy on a computer that runs
+    // work shows the same line". A task on that computer runs on its model,
+    // the home books the turn under that computer's own account id, and the
+    // computer's block here says the month from it.
+    await leaveSettings(page);
+    await openIntelligence(page);
+    await expect(customApiBlock(page, accountId).spend).toContainText(m.settingsSpendNothing());
+    const provider = slots.models.find(
+      (model) => model.id === "operator-model" && model.place === "Builder",
+    )?.provider;
+    if (!provider) throw new Error("The computer's model has no provider on the board.");
+    const { repo } = await page.evaluate(
+      async ({ path, device }) => {
+        const result = await window.infinitary.repos.setup({ kind: "adopt", path, name: "studio" });
+        await window.infinitary.devices.runsOn(result.repo.id, device);
+        return result;
+      },
+      { path: projectWithOrigin(), device: deviceId },
+    );
+    await leaveSettings(page);
+    await askWithCalls(app, "Tidy the readme in studio on the Studio model.", [
+      {
+        name: "spawn_crewmate",
+        args: {
+          title: "Tidy the readme",
+          goal: "The readme is tidy.",
+          user_words: "Tidy the readme in studio on the Studio model.",
+          repo_id: repo.id,
+          shape: {
+            skipped_plan_because: "A one-line edit",
+            override_model_id: `${provider}/operator-model`,
+          },
+        },
+      },
+    ]);
+    let month: AccountSpend | undefined;
+    await expect
+      .poll(
+        async () => {
+          month = (await page.evaluate(() => window.infinitary.quota.refresh()))?.spend?.find(
+            (row) => row.accountId === accountId,
+          );
+          return month?.records ?? 0;
+        },
+        { timeout: 60_000 },
+      )
+      .toBeGreaterThan(0);
+    await openIntelligence(page);
+    await expect(customApiBlock(page, accountId).spend).toContainText(
+      [m.settingsSpendNoEstimate(), m.settingsSpendNoPrice({ count: month?.unpriced ?? 0 })].join(
+        " · ",
+      ),
+    );
   } finally {
     await api.close();
   }

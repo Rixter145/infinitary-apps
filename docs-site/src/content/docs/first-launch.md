@@ -114,7 +114,7 @@ See [A computer with no screen](/a-computer-with-no-screen/) for a server you re
 Choose **One already running**.
 A group reads "Your first mate is on another computer" and offers these ways in:
 
-- **Set up from your first mate's computer**, on a Mac or an x64 Linux computer, comes first.
+- **Set up from your first mate's computer**, on a Mac or an x64 or ARM64 Linux computer, comes first.
   It shows this computer's address to type on the computer where your first mate lives.
   Once that computer adds this one, this window opens your first mate by itself, as long as nothing was set up in it yet, such as a sign-in or a project.
 - **Paste its link**: paste a link made on the computer where your first mate lives, in Settings → Devices or by asking your first mate, then press **Continue**.
@@ -126,7 +126,7 @@ Infinitary asks once whether to control your first mate from there; press **Cont
 A window where you already set something up keeps its own first mate: use **Paste its link** or **Join by its address** to control that first mate from here instead.
 If Infinitary was closed when that computer added this one, it opens your first mate the next time it starts, whatever was set up in it.
 A window beside an Infinitary you started yourself from Terminal keeps that one's first mate and offers neither way; stop that Infinitary first to use them.
-A Windows PC and an Arm Linux computer show **Paste its link** and **Join by its address** alone.
+A Windows PC shows **Paste its link** and **Join by its address** alone.
 See [Your other computers](/your-other-computers/).
 
 ## The Diagnostics notice
@@ -137,30 +137,26 @@ Choose **OK** to keep it on, or **Turn off**.
 You can change it later in [Settings](/settings/#general).
 See [What leaves your computer](/what-leaves-your-computer/).
 
-## The welcome card
+## What greets you after sign-in
 
-Once your first mate can answer, a card titled **How we work** appears.
+Once your first mate can answer, the empty stage asks **What should we work on first?** under your first mate, with **Tell me in the message box.** below it.
 
-<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="The How we work card: a small picture of the window with the first mate over the message box, five dots with Back and Next under it, the three starters, and Got it." width="930" height="523" />
-<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="The How we work card: a small picture of the window with the first mate over the message box, five dots with Back and Next under it, the three starters, and Got it." width="930" height="523" />
+<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="The empty stage after sign-in: the first mate over What should we work on first?, Tell me in the message box., Or start with one:, four starters (Build something new, Work in a folder on my computer, Clone a project, Find something out), and the quieter Move my projects over line for kunchenguid/firstmate above the message box." width="930" height="523" />
+<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="The empty stage after sign-in: the first mate over What should we work on first?, Tell me in the message box., Or start with one:, four starters (Build something new, Work in a folder on my computer, Clone a project, Find something out), and the quieter Move my projects over line for kunchenguid/firstmate above the message box." width="930" height="523" />
 
-It is a small picture of the window that shows one part at a time.
-Press **Next** and **Back** to see the message box, a card, Activity on the left where crewmates report, and Tasks on the right where every ask gets a record.
+Under **Or start with one:** sit four starters:
 
-Under the picture, it reads "To begin, press one and finish the sentence:", with three starters:
-
-- **Clone a project** puts "Clone the project at" in the message box.
-- **Start a new project** puts "Start a new project called" in the message box.
-- **Work in a folder on my computer** opens your computer's folder picker.
-  The folder you choose becomes a project, and a line under the card's title names it.
-  A folder that is not a git project yet gets git, with an empty first commit.
+- **Build something new** puts "Build me " in the message box.
+- **Work in a folder on my computer** opens your computer's folder picker, adds the folder you choose as a project (starting git with an empty first commit if it is not a git project yet), and puts "In `<project>`, " in the message box.
+- **Clone a project** puts "Clone the project at " in the message box.
+- **Find something out** puts "Find out " in the message box.
 
 Finish the sentence and send it.
 A starter sends nothing by itself.
-On a computer that controls a first mate on another computer, **Work in a folder on my computer** puts "Work in the folder" in the message box instead, since the folder picker would show this computer's folders.
+On a computer that controls a first mate on another computer, or on iPhone and iPad, **Work in a folder on my computer** puts "Work in the folder " in the message box instead, since the folder picker would show the wrong computer's folders.
+Under the four starters sits a quieter option for people coming from `kunchenguid/firstmate`: **Move my projects over** opens your computer's folder picker and drafts the migration ask with that folder's path in the message box (or drafts the words alone from another computer or your phone); see [Moving from kunchenguid/firstmate](/from-firstmate/).
 
-The welcome card has no reply field: the message box under it is where you type.
-Press **Got it** to put it away whenever you like.
+The greeting leaves as soon as you send your first message, so the first card you see is the answer to your own ask.
 
 ## Your first crewmate
 
@@ -173,7 +169,7 @@ It says the crewmate works in the background, which can take a while, and that y
 When the crewmate has an answer, or needs you to choose, it comes back as a card.
 Cards are the only part that needs you.
 
-If the How we work card is still open, this card takes its place.
+If that crewmate's first card arrives while this card is still up, this card steps aside so the answer takes the stage, unless you are typing a reply in it.
 It shows once.
 Press **Got it**; the work goes on, and you can ask for something else meanwhile.
 See [Your first task](/your-first-task/).
@@ -181,7 +177,7 @@ See [Your first task](/your-first-task/).
 ## Add your first project
 
 Your first mate needs a project to work in.
-The easiest way is a starter on the welcome card, or the same words in your own message.
+The easiest way is a starter on the greeting screen, or the same words in your own message.
 
 **Work in a folder on my computer** adds the folder you choose right away.
 For the other starters, your first mate shows a card that names the project and how it will be set up.

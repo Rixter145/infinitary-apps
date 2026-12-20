@@ -28,11 +28,35 @@ import {
   type ForgePull,
   type ForgeReadiness,
   type ForgeRuleset,
+  ForgeWriteError,
   forkStoryForge,
   parseApiRequest,
 } from "../forge";
 import { stageChangePresentation } from "../pi/changePresentation";
 import type { MergeGuard } from "./changeMerge";
+
+// Intent: an uncertain permission-classified write cannot become a refusal
+// when the requested numbered pull still reads open.
+it("keeps an uncertain numbered merge write awaiting its outcome", async () => {
+  const { service, forge, task, host, prepare } = await onGitHub();
+  host.pull = openPull({ branch: "their/reading" });
+  forge.atHead[HEAD] = [{ name: "build", state: "success" }];
+  const review = await prepare();
+  forge.fail.putIn = new ForgeWriteError(
+    "uncertain",
+    "permission",
+    "The merge response named another request",
+  );
+  expect(
+    await service.reviews.mergeReview(task.id, review.id, {
+      head: HEAD,
+      prNumber: 23,
+      unattended: true,
+      beforeDispatch: () => undefined,
+    }),
+  ).toMatchObject({ ok: false, stop: "outcome" });
+  expect(forge.calls.filter((call) => call.startsWith("putIn"))).toHaveLength(1);
+});
 
 describe("preparing a review of a pull request named by its number", () => {
   it("refuses, storing nothing, a number, project, host or pull request it cannot review", async () => {
@@ -725,6 +749,23 @@ describe("preparing a merge past the branch rules (FI3-1571 piece 2)", () => {
     expect(reviews().some((review) => review.skips)).toBe(false);
   });
 
+  it("does not refuse a merge past the rules over a rule set that only guards deleting the repository", async () => {
+    const { service, task, host, reviews, skipInput } = await onGitHub();
+    host.pull = openPull({ readiness: "blocked" });
+    host.rules = [
+      SKIPPABLE,
+      {
+        id: 10,
+        name: "protect repo",
+        bypass: "never",
+        rules: ["repository_delete", "repository_transfer", "repository_visibility"],
+      },
+    ];
+    const answer = await service.checkTool.checkForCrew(task.id, skipInput());
+    expect(answer).not.toContain("Merge review refused");
+    expect(reviews().some((review) => review.skips)).toBe(true);
+  });
+
   it("refuses, storing nothing, a pull request it cannot read or that is not open", async () => {
     const { service, task, host, reviews, skipInput } = await onGitHub();
     const ask = () => service.checkTool.checkForCrew(task.id, skipInput());
@@ -1123,9 +1164,25 @@ describe("the captain's click on an ordinary review", () => {
         guard({ beforeDispatch: () => "the captain's merge approval ended" }),
       ),
     ).toEqual({ ok: false, stop: "withdrawn", text: "the captain's merge approval ended" });
-    expect(await service.reviews.mergeReview(task.id, review.id, guard({ head: MERGED }))).toEqual({
+    expect(
+      await service.reviews.mergeReview(
+        task.id,
+        review.id,
+        guard({ head: MERGED, issuer: "captain" }),
+      ),
+    ).toEqual({
       ok: false,
       text: "Cannot merge: the pull request moved past the approved version. Declare its repair with check_change conflictRepair; the captain's approval is kept.",
+      stop: "moved",
+    });
+    expect(
+      await service.reviews.mergeReview(
+        task.id,
+        review.id,
+        guard({ head: MERGED, issuer: "autonomy" }),
+      ),
+    ).toMatchObject({
+      text: "Cannot merge: the pull request moved past the approved version. Declare its repair with check_change conflictRepair; the app's approval is kept.",
       stop: "moved",
     });
     expect(forge.calls.some((call) => call.startsWith("putIn"))).toBe(false);

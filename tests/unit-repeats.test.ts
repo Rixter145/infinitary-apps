@@ -10,6 +10,7 @@ import {
   REACH_PART_SECONDS,
   REACH_PARTS_AT_ONCE,
   REACH_RUN_FILES,
+  REACH_SPREAD_PARTS,
   REPEATS,
   reachArgs,
   reachPart,
@@ -271,7 +272,11 @@ describe("the pull request's direct-reader round", () => {
   it("runs an edited Mac-listed test on Linux too", () => {
     const mac = "src/main/host/darwinFreshAuthentication.test.ts";
     expect(MAC_UNIT_FILES).toContain(mac);
-    expect(selectLinuxReach([mac])).toEqual({ run: [mac], elsewhere: [] });
+    // INF-9437: any edited test file also selects tests/mac-unit-gates.test.ts.
+    expect(selectLinuxReach([mac])).toEqual({
+      run: [mac, "tests/mac-unit-gates.test.ts"],
+      elsewhere: [],
+    });
   });
 
   it("lists an edited probe or browser test apart, as it does a reader", () => {
@@ -484,7 +489,7 @@ describe("the pull request's direct-reader round", () => {
     });
 
     it("keeps a selection too light for two parts of REACH_PART_FLOOR whole", () => {
-      const { run } = selectLinuxReach(["src/shared/actions.ts"]);
+      const { run } = selectLinuxReach(["src/shared/ambient.ts"]);
       expect(run.length).toBeGreaterThan(0);
       expect(seconds(run)).toBeLessThan(2 * REACH_PART_FLOOR);
       expect(reachParts(run, timings)).toEqual([run]);
@@ -510,18 +515,34 @@ describe("the pull request's direct-reader round", () => {
         return picked;
       };
 
-      it("spreads 800 measured seconds over every part that starts at once, each file in exactly one", () => {
+      it("spreads 800 measured seconds over the four parts the floor fills, each file in exactly one", () => {
         const selection = upTo(800, 60);
         expect(seconds(selection)).toBeLessThan(REACH_PART_SECONDS);
         const parts = reachParts(selection, timings);
-        expect(parts).toHaveLength(REACH_PARTS_AT_ONCE);
+        expect(parts).toHaveLength(4);
         for (const part of parts) {
           expect(seconds(part)).toBeGreaterThanOrEqual(REACH_PART_FLOOR);
-          expect(seconds(part)).toBeLessThanOrEqual(seconds(selection) / REACH_PARTS_AT_ONCE + 60);
+          expect(seconds(part)).toBeLessThanOrEqual(seconds(selection) / REACH_SPREAD_PARTS + 60);
         }
         expect(parts.flat().toSorted()).toEqual(selection.toSorted());
-        for (let part = 2; part <= REACH_PARTS_AT_ONCE; part++)
+        for (let part = 2; part <= 4; part++)
           expect(needsPart(parts, part), `part ${part}`).toBe(true);
+        expect(needsPart(parts, 5)).toBe(false);
+        expect(laterParts(parts)).toBe("");
+      });
+
+      // INF-10719's velocity review, the captain's pick "start branch-check
+      // parts 5 to 8 with 2 to 4": a selection of six parts of
+      // REACH_PART_SECONDS runs every part on a machine that starts at once,
+      // so the code checks start none.
+      it("starts every part of a six-part selection at once", () => {
+        const selection = upTo(5000, 60);
+        expect(seconds(selection)).toBeLessThan(6 * REACH_PART_SECONDS);
+        const parts = reachParts(selection, timings);
+        expect(parts).toHaveLength(6);
+        for (let part = 2; part <= 6; part++)
+          expect(needsPart(parts, part), `part ${part}`).toBe(true);
+        expect(needsPart(parts, 7)).toBe(false);
         expect(laterParts(parts)).toBe("");
       });
 
@@ -535,13 +556,17 @@ describe("the pull request's direct-reader round", () => {
       });
 
       it("keeps one part when a long file leaves a second part under REACH_PART_FLOOR", () => {
-        // tests/affected-journeys.test.ts, the longest measured file, beside
-        // about a minute of short files: two parts would hold that one file
-        // and a part under the floor.
-        const longest = "tests/affected-journeys.test.ts";
-        expect(timings[longest]).toBe(Math.max(...Object.values(timings)));
+        // The longest measured file that still fits in one part beside about
+        // a minute of short files, whichever the daily refresh of the records
+        // makes it: two parts would hold that one file and a part under the
+        // floor. upTo stops less than one short file past its minute.
+        const room = REACH_PART_SECONDS - 60 - 5;
+        const longest = files
+          .filter((file) => (timings[file] ?? 0) <= room)
+          .reduce((most, file) => ((timings[file] ?? 0) > (timings[most] ?? 0) ? file : most));
         const selection = [longest, ...upTo(60, 5)];
         expect(seconds(selection)).toBeGreaterThanOrEqual(2 * REACH_PART_FLOOR);
+        expect(seconds(selection)).toBeLessThanOrEqual(REACH_PART_SECONDS);
         expect(reachParts(selection, timings)).toEqual([selection.toSorted()]);
       });
     });

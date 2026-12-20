@@ -90,6 +90,158 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         '[fm-op] task 479823ee "Restructure the wakes file", which you started, has not started yet. It waits for Builder, which is out of reach. It never runs on this Mac instead.',
     },
   ],
+  // INF-8950 finding 2: one wake per computer and level a spent allowance stopped starts on.
+  "spent-start": [
+    {
+      name: "a model signed in there has room",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5", "GPT-5.5"],
+          tasks: [
+            { ...TASK, key: "INF-2604" },
+            { id: "5e1f0a2c", key: "INF-2605", title: "Port the settings screen" },
+          ],
+        },
+      },
+      words:
+        '[fm-op] Mac mini\'s Claude allowance for hard tasks is spent until Thu, Nov 5, 12:32 PM PST, so these tasks could not start and are open with nothing running: INF-2604 "Restructure the wakes file", INF-2605 "Port the settings screen". The app put up its own card asking the captain whether to run them on Claude Haiku 5.5 or GPT-5.5 until the reset, or to wait for Claude; the captain\'s choice there also covers later work it stops. Raise no card of your own about it, and start none of them again unless the captain asks you to. The card goes by itself once they start or the allowance is back. When the captain answers it in words, pass their answer with app_change spent-start.',
+    },
+    {
+      // INF-9185 F2, the captain's pick b, as INF-10774's review answer keeps it for Run on: with no reset reading, a model chosen runs only the listed tasks, while Wait also holds later stops until room returns.
+      name: "a model has room and no reading says when it resets",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2604" }],
+        },
+      },
+      words:
+        '[fm-op] Mac mini\'s Claude allowance for hard tasks is spent, so these tasks could not start and are open with nothing running: INF-2604 "Restructure the wakes file". The app put up its own card asking the captain whether to run them on Claude Haiku 5.5, or to wait for Claude; no reading says when it resets, so a model the captain chooses there runs only these tasks, while Wait also holds later work it stops until a reading shows the allowance back. Raise no card of your own about it, and start none of them again unless the captain asks you to. The card goes by itself once they start or the allowance is back. When the captain answers it in words, pass their answer with app_change spent-start.',
+    },
+    {
+      name: "nothing signed in there has room",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "This computer",
+          providers: "Claude",
+          level: "hard",
+          room: [],
+          tasks: [{ ...TASK, key: "INF-2604" }],
+        },
+      },
+      words:
+        "[fm-op] This computer's Claude allowance for hard tasks is spent, so these tasks could not start and are open with nothing running: INF-2604 \"Restructure the wakes file\". No other model signed in there has room, and the app's own note says so; raise no card of your own about it. No reading says when it resets; update_task start_now tries one again.",
+    },
+    {
+      name: "the allowance reset before the captain answered",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2604" }],
+          reset: true,
+        },
+      },
+      words:
+        '[fm-op] Mac mini\'s Claude allowance for hard tasks reset. These tasks it stopped are still open with nothing running: INF-2604 "Restructure the wakes file". update_task start_now starts each one you still want.',
+    },
+    {
+      // INF-10769, every approach (2): a reading shows the allowance back before its predicted reset.
+      name: "a reading showed room before the reset",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2604" }],
+          reset: true,
+          back: true,
+        },
+      },
+      words:
+        '[fm-op] Mac mini\'s Claude allowance for hard tasks has room again before its reset. These tasks it stopped are still open with nothing running: INF-2604 "Restructure the wakes file". update_task start_now starts each one you still want.',
+    },
+    {
+      // INF-10769, the captain's decline answer: "Wait for Claude: your first mate starts them at the reset".
+      name: "the allowance reset after the captain chose Wait",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2604" }],
+          reset: true,
+          waited: true,
+        },
+      },
+      words:
+        "[fm-op] Mac mini's Claude allowance for hard tasks reset. These tasks it stopped are still open with nothing running: INF-2604 \"Restructure the wakes file\". The captain chose Wait for Claude on the app's card, so start each of them now with update_task start_now.",
+    },
+    {
+      // INF-9185 F4, INF-10769: a later start after Wait is told on its own, naming the captain's choice.
+      name: "a later start after the captain chose Wait",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2606" }],
+          left: true,
+        },
+      },
+      words:
+        "[fm-op] Mac mini's Claude allowance for hard tasks is spent until Thu, Nov 5, 12:32 PM PST, so this task could not start and is open with nothing running: INF-2606 \"Restructure the wakes file\". The captain chose Wait for Claude on the app's card for the work it stops there, so raise no card of your own about it and leave it stopped: the app tells you when that allowance is back, then start it.",
+    },
+    {
+      // INF-9362 F34, the captain's pick b: Run on starts only the listed tasks that may use the model.
+      name: "listed tasks the captain's Run on model did not fit",
+      wake: {
+        facts: {
+          kind: "spent-start",
+          at: AT,
+          who: "Mac mini",
+          providers: "Claude",
+          level: "hard",
+          resetsAt: AT + 7_200_000,
+          room: ["Claude Haiku 5.5"],
+          tasks: [{ ...TASK, key: "INF-2607" }],
+          notOn: "Claude Haiku 5.5",
+        },
+      },
+      words:
+        "[fm-op] The captain chose Run on Claude Haiku 5.5 on the app's card for Mac mini's Claude allowance for hard tasks, which is spent until Thu, Nov 5, 12:32 PM PST, but these tasks it stopped found no room on Claude Haiku 5.5 where they run, such as when their project does not use that model's account, so the app left them on their usual route, open with nothing running: INF-2607 \"Restructure the wakes file\". The app tells you once the allowance resets; raise no card of your own about them, and start none of them again before then unless the captain asks you to.",
+    },
+  ],
   "queued-started": [
     {
       // A start behind the first mate's answer (INF-3060).
@@ -212,6 +364,17 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
       },
       words:
         '[fm-op] the captain queued task 479823ee INF-2696 "Restructure the wakes file". Apply every standing direction that bears on it with update_task (merging, delivery, care, model, runs_on), passing direction with each direction\'s id. Do not start it: the host starts it when its wait ends.',
+    },
+  ],
+  // The captain's "shouldn't queued starts still go through first mate?" (INF-9500's plan):
+  // the ready sweep's first start asks for the first mate's go, which may hold it only on a
+  // direction about when such work starts.
+  "ready-start": [
+    {
+      name: "its one wording",
+      wake: { facts: { kind: "ready-start", task: { ...TASK, key: "INF-2696" }, at: AT } },
+      words:
+        '[fm-op] queued task 479823ee INF-2696 "Restructure the wakes file" is ready to start for the first time. It shows Starting and waits for you. Apply every standing direction that bears on it with update_task (merging, delivery, care, model, runs_on), passing direction with each direction\'s id, then update_task start_now. Hold it only when a direction says when such work starts: update_task start_policy on-request with that reason, or link it to the task it waits on. If no direction applies, just start_now; a turn that does neither starts it as it is.',
     },
   ],
   // INF-8452, the captain's "assigned to first mate": a start the first mate
@@ -354,6 +517,23 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
       },
       words:
         '[fm-op] queued task b9299a73 INF-2697 "Restructure the first mate files" waits on INF-2696 "Restructure the wakes file", which was dropped, so its wait can never end; the dead edge is blocks INF-2696 -> INF-2697.',
+    },
+    {
+      // INF-10098: with its guide read on demand, the first mate removed an outside item's dead
+      // wait on this wake alone, before the captain said what the item should hear.
+      name: "a side-effect task's wording names the outside work items guide",
+      wake: {
+        facts: {
+          kind: "dead-gate",
+          task: { id: "b9299a73", key: "INF-2697", title: "Tell issue #78 how it ended" },
+          blocker: { ...TASK, key: "INF-2696" },
+          edgeGeneration: "linked:42",
+          closed: "dropped",
+          sideEffect: true,
+        },
+      },
+      words:
+        '[fm-op] queued task b9299a73 INF-2697 "Tell issue #78 how it ended" waits on INF-2696 "Restructure the wakes file", which was dropped, so its wait can never end; the dead edge is blocks INF-2696 -> INF-2697. INF-2697 is a side-effect task: read the outside work items guide before you change its waits.',
     },
   ],
   "nothing-merged": [
@@ -549,8 +729,7 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
           model: "claude-fable-5-2",
         },
       },
-      words:
-        '[fm-op] queued task 479823ee INF-2696 "Restructure the wakes file" was asked to run on claude-fable-5-2, and no computer it may run on serves it now, as far as their models could be read, so it waits instead of starting on another model. Ask the captain on a card whether to keep waiting for claude-fable-5-2, such as until they sign in to it on a computer, or to run it on another model: on their words, update_task override_model_id names the model they choose, or clears it with an empty value so the app picks, with start_now.',
+      words: `[fm-op] queued task 479823ee INF-2696 "Restructure the wakes file" was asked to run on claude-fable-5-2, and no computer it may run on serves it now, as far as their models could be read, so it waits instead of starting on another model. When claude-fable-5-2 is no model's key but an everyday name that fits one placed model in models_by_intelligence_bucket better than any other, or, when no placed model fits, one off model in app_state read models.offered better than any other, set that key with update_task override_model_id and start_now without asking. Otherwise, as when claude-fable-5-2 is itself a model's key, two models fit it equally or none does, ask the captain on a card whether to keep waiting for claude-fable-5-2, such as until they sign in to it on a computer, or to run it on another model: on their words, update_task override_model_id names the model they choose, or clears it with an empty value so the app picks, with start_now.`,
     },
   ],
   "computer-left-out": [
@@ -590,4 +769,4 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
   ],
 };
 
-pinWakeWords("the first mate's start wakes, byte for byte", CASES);
+pinWakeWords("the first mate's start wakes, byte for byte", CASES, "America/Los_Angeles");

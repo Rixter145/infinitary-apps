@@ -1,8 +1,18 @@
-import { execFile } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from "node:fs";
+import { execFile, spawn } from "node:child_process";
+import {
+  closeSync,
+  existsSync,
+  type FSWatcher,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  watch,
+} from "node:fs";
 import { dirname, join, win32 } from "node:path";
 import { writePrivate } from "../devices/identity";
 import { hostEnv } from "../hostEnv";
+import { ownInterval, type Repeat } from "../restClock";
 import { encodedCommand, windowsPowerShell } from "../storage/ownerOnly";
 import type { Launchctl, Launcher } from "./serviceLifecycle";
 
@@ -100,6 +110,70 @@ function fromXml(text: string): string {
     .replace(/&amp;/g, "&");
 }
 
+/** The words after the program that start the app's own run, as its task and a direct start both give them. */
+export function runWords(options: {
+  settings?: string | undefined;
+  agent?: string | undefined;
+}): string[] {
+  return [
+    "run",
+    ...(options.settings ? ["--settings", options.settings] : []),
+    ...(options.agent ? ["--agent", options.agent] : []),
+  ];
+}
+
+/**
+ * Starts a program with no window that outlives this process, for a start Task Scheduler
+ * may queue and never launch: it lands in no folder of its own, so the program's own folder
+ * is its working one, as the task gives it.
+ */
+export function startDetached(
+  command: readonly string[],
+  env: Readonly<Record<string, string>> = {},
+  start: typeof spawn = spawn,
+): void {
+  const [program, ...args] = command;
+  if (!program) throw new Error("No program to start.");
+  const folder = win32.isAbsolute(program) ? win32.dirname(program) : undefined;
+  start(program, args, {
+    detached: true,
+    stdio: "ignore",
+    windowsHide: true,
+    env: { ...hostEnv(), ...env },
+    ...(folder ? { cwd: folder } : {}),
+  }).unref();
+}
+
+/**
+ * Starts a work task's own command line directly, as Task Scheduler would run it: the
+ * program and arguments its file holds, unescaped, with no window and outliving this process.
+ * The arguments are passed verbatim, so the program's quoting (a `cmd.exe` redirect of its
+ * log) reaches it unchanged; a program path with a space cannot be passed verbatim and is refused.
+ */
+export function startTaskDirectly(file: string, start: typeof spawn = spawn): void {
+  const xml = readFileSync(file).toString("utf16le").replace(/^﻿/, "");
+  const command = /<Command>([^<]*)<\/Command>/.exec(xml)?.[1];
+  if (!command) throw new Error("The task's file names no program.");
+  const program = fromXml(command);
+  if (/\s/.test(program))
+    throw new Error("A task's program path with a space cannot start directly.");
+  const args = fromXml(/<Arguments>([^<]*)<\/Arguments>/.exec(xml)?.[1] ?? "");
+  // The task's own folder, as Task Scheduler starts the program in it: the app's folder, not System32.
+  const folderXml = /<WorkingDirectory>([^<]*)<\/WorkingDirectory>/.exec(xml)?.[1];
+  const folder = folderXml ? fromXml(folderXml) : undefined;
+  const child = start(program, [args], {
+    detached: true,
+    stdio: "ignore",
+    windowsHide: true,
+    windowsVerbatimArguments: true,
+    env: hostEnv(),
+    ...(folder ? { cwd: folder } : {}),
+  });
+  // A start that cannot launch is logged here; the probe's next beat finds no run and asks again.
+  child.on("error", (error) => console.warn(`[work] direct start failed: ${error.message}`));
+  child.unref();
+}
+
 /**
  * The task: `<app> run`, with `--settings <file>` when one is named, as
  * `account`, in their signed-in session only (`InteractiveToken`), never
@@ -123,11 +197,7 @@ export function runTaskXml(options: {
     launcher: options.launcher,
     account: options.account,
     atLogin: options.atLogin,
-    words: [
-      "run",
-      ...(options.settings ? ["--settings", options.settings] : []),
-      ...(options.agent ? ["--agent", options.agent] : []),
-    ],
+    words: runWords(options),
     description: "Starts Infinitary with no window (docs/run.md).",
     again: false,
   });
@@ -161,7 +231,7 @@ export function workTaskXml(options: {
     launcher: options.launcher,
     account: options.account,
     atLogin: true,
-    words: ["work", "run"],
+    words: ["work", "run", "--background"],
     description: "Runs Infinitary's work for its home (docs/helper.md).",
     again: true,
   });
@@ -352,6 +422,41 @@ export async function createTask(
   return (await schtasks(["/Create", "/TN", options.label, "/XML", options.file, "/F"])).ok;
 }
 
+/** Upgrades the action of a kept legacy work task without restarting it or changing its triggers. */
+export async function markLegacyWorkTask(
+  schtasks: Schtasks,
+  task: { label: string; file: string },
+): Promise<void> {
+  let kept: string;
+  try {
+    kept = readFileSync(task.file)
+      .toString("utf16le")
+      .replace(/^\uFEFF/, "");
+  } catch {
+    return;
+  }
+  const argsOf = (xml: string) => /<Arguments>([^<]*)<\/Arguments>/.exec(xml)?.[1];
+  const commandOf = (xml: string) => /<Command>([^<]*)<\/Command>/.exec(xml)?.[1];
+  const args = argsOf(kept);
+  const command = commandOf(kept);
+  if (!command || !args || !/(^| )work run$/.test(args)) return;
+  const read = await schtasks(["/Query", "/TN", task.label, "/XML"]);
+  const xml = read.output.replace(/\0/g, "").replace(/^[^<]*/, "");
+  if (!read.ok || argsOf(xml) !== args || commandOf(xml) !== command) return;
+  const marked = xml.replace(
+    /<Arguments>[^<]*<\/Arguments>/,
+    () => `<Arguments>${args} --background</Arguments>`,
+  );
+  const staged = `${task.file}.${process.pid}.background`;
+  try {
+    writeTaskFile(staged, marked);
+    if (await createTask(schtasks, { label: task.label, file: staged }))
+      writeTaskFile(task.file, marked);
+  } finally {
+    rmSync(staged, { force: true });
+  }
+}
+
 /** Where the work task's program writes its output and errors, in the work folder: the last launch's only. */
 export const WORK_TASK_LOG = "work-task.log";
 
@@ -520,19 +625,35 @@ export function requestRunStop(
   }
 }
 
-/** How often a run reads whether a stop was asked of it through its folder. */
+/**
+ * How often a run reads whether a stop was asked of it through its folder
+ * where the system cannot tell it of a change there.
+ */
 export const RUN_STOP_READ_MS = 1_000;
 
 /**
- * A run reads whether a stop was asked of it through its folder once a
- * second and stops once one written after its own start is there: with
+ * How often a run reads its folder while the system tells it of changes
+ * there: a Mac's file change service can drop a change, as when it starts
+ * again, and tells the watch nothing of it, so a stop written then is still
+ * read within ten seconds.
+ */
+export const RUN_STOP_BACKUP_READ_MS = 10_000;
+
+/**
+ * A run reads whether a stop was asked of it through its folder as it
+ * starts, at each change the system tells it of there and every ten seconds
+ * besides (`RUN_STOP_BACKUP_READ_MS`), or once a second (`every`) while the
+ * system cannot tell it, and stops once one written
+ * after its own start is there: with
  * `anyRun`, on Windows, where no signal asks it, one for whichever
  * runs here (`RUN_STOP_FILE`), and everywhere one naming this run, `run`, by
  * its process and start (`RUN_STOP_FOR_FILE`). On a Mac or Linux a signal
  * asks a stop of whichever runs, so the file for any run is never read
  * there. A request left from before it started, one
  * naming another run, one naming a run when this one knows no identity, and
- * a file that holds no request are taken away. Answers what ends the reading.
+ * a file that holds no request are taken away. The ten-second read repeats
+ * on `backup`: the app's rest clock in a run, its own interval unless told.
+ * Answers what ends the reading.
  */
 export function watchRunStop(
   dataDir: string,
@@ -541,6 +662,7 @@ export function watchRunStop(
   every: number = RUN_STOP_READ_MS,
   run?: RunInstance,
   anyRun = true,
+  backup: Repeat = ownInterval,
 ): () => void {
   /** The request in `name`, taken away once read; null where there is none. */
   const take = (name: string): Record<string, unknown> | null => {
@@ -578,11 +700,54 @@ export function watchRunStop(
     stop();
     return () => {};
   }
-  const timer = setInterval(() => {
-    if (!asked()) return;
-    clearInterval(timer);
+  let ended = false;
+  let watcher: FSWatcher | null = null;
+  let stopReads = () => {};
+  let polling = false;
+  const clock = (repeat: Repeat, ms: number) => {
+    stopReads();
+    stopReads = repeat(ms, read);
+  };
+  const end = () => {
+    ended = true;
+    watcher?.close();
+    stopReads();
+  };
+  const read = () => {
+    if (ended || !asked()) return;
+    end();
     stop();
-  }, every);
-  timer.unref?.();
-  return () => clearInterval(timer);
+  };
+  // A run at rest wakes only for its backup read: the folder's changes are
+  // told to it, and only where the system cannot tell them is the folder read
+  // once a second.
+  const poll = () => {
+    watcher?.close();
+    watcher = null;
+    if (ended || polling) return;
+    polling = true;
+    clock(ownInterval, every);
+  };
+  const names = anyRun ? [RUN_STOP_FILE, RUN_STOP_FOR_FILE] : [RUN_STOP_FOR_FILE];
+  try {
+    // A request is written beside the folder's other files under a passing
+    // name and then renamed (`writePrivate`), and a system may tell either
+    // name, or none, so any of them is read as a possible request.
+    watcher = watch(dataDir, { persistent: false }, (_event, name) => {
+      if (name === null || names.some((stopName) => String(name).startsWith(stopName))) read();
+    });
+    watcher.on("error", poll);
+    if (!polling) clock(backup, RUN_STOP_BACKUP_READ_MS);
+  } catch {
+    poll();
+  }
+  // A Mac tells a watch only of changes from a moment after it is made, so a
+  // request written meanwhile is read once more when that moment is surely past.
+  read();
+  const settle = setTimeout(read, every);
+  settle.unref?.();
+  return () => {
+    clearTimeout(settle);
+    end();
+  };
 }

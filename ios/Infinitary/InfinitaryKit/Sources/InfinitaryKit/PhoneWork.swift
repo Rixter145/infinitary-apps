@@ -89,6 +89,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let batch: String?
         /// A crewmate failing at its provider: `retrying` or `stuck` (the Mac's `AT_PROVIDER_WORDS`).
         public let atProvider: String?
+        /// Held after the app stopped unexpectedly twice during its turn (the Mac's `crashHeld`).
+        public let crashHeld: Bool?
         /// The account's typed cut-off while `access` stands on it; the record reads only its class.
         public let hold: Hold?
         public struct Hold: Decodable, Sendable { public let `class`: String? }
@@ -181,6 +183,11 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// Its parts, each as its Tasks row reads it, in the order they were filed (`taskDetailSchema.parts`); absent on a
     /// task with none, and from an older Mac. The record's attention sentence reads what its open parts are doing.
     public let parts: [PhoneTask]?
+    /// Where the task's time went, worked out by the computer at this read (`taskDetailSchema.time`), kept as sent so a
+    /// shape the phone cannot read leaves out only the Timeline tab; absent from a computer on an older app.
+    public let time: PhoneJSON?
+    /// `time` as the Timeline tab draws it, or nil when there is none the phone can read.
+    public var timeRead: PhoneTaskTime? { time.flatMap(PhoneTaskTime.init) }
     /// A standing wait's owner fact (`taskWaitSchema`, src/shared/taskWaits.ts).
     public struct Wait: Decodable, Sendable {
         public let id: String
@@ -190,7 +197,12 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let next: Next?
         public struct Next: Decodable, Sendable { public let kind: String; public let at: Double }
     }
-    public struct Repo: Decodable, Sendable { public let name: String; public let branch: String? }
+    public struct Repo: Decodable, Sendable {
+        public let name: String
+        public let branch: String?
+        /// The branch the task's work goes into when it is not the project's own; absent from an older Mac.
+        public let into: String?
+    }
     /// One card the task showed, newest first: open on the stage or put aside, or closed with how it ended.
     public struct CardRow: Decodable, Identifiable, Sendable {
         public let id: String
@@ -200,6 +212,10 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let minimized: Bool?
         public let ending: String?
         public let at: Double
+        /// What the card holds for the Files tab, each absent when it holds none (`PhoneTaskFiles`).
+        public let files: PhoneJSON?
+        public let pictures: PhoneJSON?
+        public let sounds: PhoneJSON?
     }
     public struct RunsOn: Decodable, Sendable { public let label: String; public let source: String; public let reason: String? }
     public struct Policies: Decodable, Sendable {
@@ -265,6 +281,11 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public let noNewWork: Bool?
         /// Its computer is being updated (the Mac's `TaskPlace.updating`): it reads updating, never out of reach.
         public let updating: Bool?
+        /// `where` and `name` in the phone's language, worded from the facts the Mac sends beside them (`said`, the
+        /// Mac's `wordedTaskPlace`), or the Mac's English when it sent none or this catalog cannot word one. The scene
+        /// keys a computer an older home named only by its place with the English, which no language changes.
+        public let wordedWhere: String
+        public let wordedName: String?
     }
     public struct Intent: Decodable, Sendable { public let userWords: String }
     public struct Plan: Decodable, Sendable {
@@ -349,6 +370,9 @@ public struct PhoneBoard: Decodable, Sendable {
     public internal(set) var tasks: [PhoneTask]
     public let projects: [Project]
     public let links: [Link]?
+    /// When the Mac read the board, in milliseconds (the board's and each delta's `at`); absent from an older Mac.
+    /// Done work closed before the board's seven days lists in no done group (the Mac's `closedPastWeek`).
+    public internal(set) var at: Double? = nil
     /// INF-3764: present when the board was read without its closed rows (`board-without-closed`): the ids of the
     /// rows left out that Tasks lists under Done, by project, so Done counts them before they are read.
     public internal(set) var closedLeftOut: ClosedLeftOut? = nil
@@ -409,7 +433,7 @@ public struct PhoneBoard: Decodable, Sendable {
         return PhoneBoard(seq: delta.seq,
                           tasks: rows.sorted { $0.createdAt == $1.createdAt ? $0.id < $1.id : $0.createdAt < $1.createdAt },
                           projects: delta.projects, links: edges.sorted { key($0) < key($1) },
-                          closedLeftOut: leaving(removed.union(upserted)))
+                          at: delta.at ?? at, closedLeftOut: leaving(removed.union(upserted)))
     }
 
     /// INF-2773: a run of deltas read in one catch-up, folded with one sort at the end. It gives the board that
@@ -420,7 +444,7 @@ public struct PhoneBoard: Decodable, Sendable {
         func key(_ link: Link) -> String { "\(link.fromId) \(link.toId) \(link.type)" }
         var rows = Dictionary(tasks.map { ($0.id, $0) }, uniquingKeysWith: { _, later in later })
         var edges = Dictionary((links ?? []).map { (key($0), $0) }, uniquingKeysWith: { _, later in later })
-        var at = seq, projects = self.projects
+        var at = seq, projects = self.projects, readAt = self.at
         var gone = Set<String>()
         for delta in deltas where delta.seq > at {
             guard delta.baseSeq == at else { return nil }
@@ -428,12 +452,12 @@ public struct PhoneBoard: Decodable, Sendable {
             for task in delta.upserts { rows[task.id] = task; gone.insert(task.id) }
             for link in delta.links.removed { edges[key(link)] = nil }
             for link in delta.links.added { edges[key(link)] = link }
-            at = delta.seq; projects = delta.projects
+            at = delta.seq; projects = delta.projects; readAt = delta.at ?? readAt
         }
         return PhoneBoard(seq: at,
                           tasks: rows.values.sorted { $0.createdAt == $1.createdAt ? $0.id < $1.id : $0.createdAt < $1.createdAt },
                           projects: projects, links: edges.values.sorted { key($0) < key($1) },
-                          closedLeftOut: leaving(gone))
+                          at: readAt, closedLeftOut: leaving(gone))
     }
 
     /// INF-1517: the Mac's `presentTask` rule (src/shared/taskWaiting.ts, docs/task-record.md "Minimized cards in
@@ -510,17 +534,23 @@ public struct PhoneBoard: Decodable, Sendable {
                 member = liveParent(next)
             }
         }
+        // Work closed before the board's seven days lists in no done group, such as a plan the board holds as the
+        // parent of open parts (the Mac's `closedPastWeek`; the captain's answer on INF-11309's review).
+        let weekStart = at.map { $0 - 7 * 24 * 60 * 60 * 1000 }
         return Dictionary(uniqueKeysWithValues: tasks.compactMap { task in
             guard let group = task.group else { return nil }
+            if group == .landed, let weekStart, (task.closedAt ?? 0) < weekStart { return nil }
             return (task.id, working.contains(task.id) && group != .waiting ? .working : group)
         })
     }
 }
 
-/// What changed between two boards, as the Mac pushes it above its delta trigger (`taskBoardDeltaSchema`).
+/// What changed between two boards, as the Mac pushes it after its first board (`taskBoardDeltaSchema`).
 public struct PhoneBoardDelta: Decodable, Sendable {
     public let baseSeq: Int
     public let seq: Int
+    /// When the Mac read the board this delta brings it to; absent from an older Mac.
+    public var at: Double? = nil
     public let upserts: [PhoneTask]
     public let removed: [String]
     public let projects: [PhoneBoard.Project]
@@ -532,6 +562,8 @@ public struct PhoneCrew: Decodable, Sendable {
     public let taskId: String
     public let earlier: Int
     public let lines: [Line]
+    /// Moves whenever the lines do; a later read names it so an unmoved transcript comes back without lines.
+    public var revision: String? = nil
     public struct Line: Decodable, Identifiable, Sendable {
         public let id: String
         public let kind: String
@@ -562,6 +594,52 @@ public struct PhoneCrew: Decodable, Sendable {
             public let preview: String
             public let lines: Int
         }
+    }
+}
+
+/// The Crewmate tab's read: the whole transcript, or, to a read naming the revision it holds, that it still stands
+/// (`crewmate-transcript-held`) or the lines from the first one that moved (`crewmate-transcript-tails`).
+public enum PhoneCrewRead: Decodable, Sendable {
+    case crew(PhoneCrew)
+    case unchanged
+    case tail(PhoneCrewTail)
+
+    private enum CodingKeys: String, CodingKey { case unchanged, from }
+
+    public init(from decoder: Decoder) throws {
+        let keys = try decoder.container(keyedBy: CodingKeys.self)
+        if try keys.decodeIfPresent(Bool.self, forKey: .unchanged) == true { self = .unchanged; return }
+        if keys.contains(.from) { self = .tail(try PhoneCrewTail(from: decoder)); return }
+        self = .crew(try PhoneCrew(from: decoder))
+    }
+
+    /// The transcript this answer stands for: the one read, for an unchanged answer the one `holding`, so intents
+    /// that wait on the transcript, such as a steer lost to a dropped connection, still settle on every read, and for
+    /// a tail the held one with it applied; nil when a tail does not fit what the record holds.
+    public func standing(holding: PhoneCrew?) -> PhoneCrew? {
+        switch self {
+        case .crew(let crew): crew
+        case .unchanged: holding
+        case .tail(let tail): holding.flatMap(tail.applied(to:))
+        }
+    }
+}
+
+/// The lines from the first one that moved since `base`, the revision the record named: the transcript at `revision`
+/// is the held lines from `earlier` on, up to `from` of them, then `lines` (`crewmate-transcript-tails`).
+public struct PhoneCrewTail: Decodable, Sendable {
+    public let taskId: String
+    public let base: String
+    public let earlier: Int
+    public let from: Int
+    public let lines: [PhoneCrew.Line]
+    public let revision: String
+
+    /// The transcript `held` becomes; nil when this tail is not for it, so the record reads the whole one again.
+    public func applied(to held: PhoneCrew) -> PhoneCrew? {
+        let shift = earlier - held.earlier
+        guard taskId == held.taskId, base == held.revision, shift >= 0, shift + from <= held.lines.count else { return nil }
+        return PhoneCrew(taskId: taskId, earlier: earlier, lines: Array(held.lines[shift ..< shift + from]) + lines, revision: revision)
     }
 }
 
@@ -598,6 +676,27 @@ extension PhoneTask.QueueWait {
         guard let said, let wait = PhoneWords.word(said) else { return line }
         guard let since else { return PhoneMessages.taskQueueWaitSinceUnrecorded(wait: wait) }
         return PhoneMessages.taskQueueWaitSince(since: PhoneFormats.since(Date(timeIntervalSince1970: since / 1000)), wait: wait)
+    }
+}
+
+extension PhoneTask.Place {
+    private enum Keys: String, CodingKey { case `where`, name, reach, noNewWork, updating, said }
+    private struct Said: Decodable { let name: PhoneSaid.Fill; let `where`: PhoneSaid }
+
+    public init(from decoder: Decoder) throws {
+        let place = try decoder.container(keyedBy: Keys.self)
+        let english = try place.decode(String.self, forKey: .where)
+        let name = try place.decodeIfPresent(String.self, forKey: .name)
+        let said = try? place.decodeIfPresent(Said.self, forKey: .said)
+        let wordedName: String? = switch said?.name {
+        case .words(let words): words
+        case .part(let fact): PhoneWords.word(fact) ?? name
+        default: name
+        }
+        self.init(where: english, name: name, reach: try place.decodeIfPresent(String.self, forKey: .reach),
+                  noNewWork: try place.decodeIfPresent(Bool.self, forKey: .noNewWork),
+                  updating: try place.decodeIfPresent(Bool.self, forKey: .updating),
+                  wordedWhere: said.flatMap { PhoneWords.word($0.where) } ?? english, wordedName: wordedName)
     }
 }
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { compareSemver } from "./semver";
+import { compareSemver, compareWithHome, sameAsHome } from "./semver";
 
 /**
  * Which build of Infinitary a copy runs (docs/devices.md, "Matching the
@@ -54,7 +54,9 @@ const orderOf = (order: number | null): "older" | "newer" | undefined =>
  * compare by version as they always have. A home run from source names its
  * commit (only `pnpm dev`'s starter gives a home a build), and is matched by
  * commit, whatever the other runs. A home on a release brings a computer
- * that runs source back to that release.
+ * that runs source back to that release. A home on a build of its own
+ * names that version, which `compareWithHome` reads (docs/alpha.md,
+ * "Builds of its own").
  */
 export function compareBuilds(home: BuildSide, other: BuildSide): BuildMatch {
   const contracts = orderOf(compareSemver(other.contract, home.contract));
@@ -66,8 +68,9 @@ export function compareBuilds(home: BuildSide, other: BuildSide): BuildMatch {
   if (other.build?.source)
     return { same: false, target: "release", ...(contracts ? { than: contracts } : {}) };
   const apps = other.app !== undefined && home.app !== undefined;
-  if (apps ? other.app === home.app : other.contract === home.contract) return { same: true };
-  const than = apps ? orderOf(compareSemver(other.app as string, home.app as string)) : contracts;
+  if (apps ? sameAsHome(other.app as string, home.app as string) : other.contract === home.contract)
+    return { same: true };
+  const than = apps ? orderOf(compareWithHome(other.app as string, home.app as string)) : contracts;
   return { same: false, target: "release", ...(than ? { than } : {}) };
 }
 

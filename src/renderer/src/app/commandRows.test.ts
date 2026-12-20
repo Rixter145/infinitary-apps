@@ -170,7 +170,7 @@ describe("command search's list", () => {
       },
       {
         id: "cards.decline",
-        label: "Decline every choice on the card",
+        label: "End the card with none of its choices",
         keys: undefined,
         refusal: null,
       },
@@ -180,6 +180,13 @@ describe("command search's list", () => {
       {
         id: "cards.find-or-task",
         label: "Find in this card or a task",
+        keys: undefined,
+        refusal: null,
+      },
+      // INF-9440's plan: moving a cursor in the card, with no key in Legacy.
+      {
+        id: "cards.cursor",
+        label: "Move a cursor in the card",
         keys: undefined,
         refusal: null,
       },
@@ -244,6 +251,7 @@ describe("command search's list", () => {
       ["cards.maximize", undefined],
       ["cards.find", "⌘F"],
       ["cards.find-or-task", undefined],
+      ["cards.cursor", undefined],
       ["cards.select-words", undefined],
       ["cards.point-at", keyHint("cards.point-at", bindings)],
       ["cards.thread", "⌘\\"],
@@ -406,5 +414,13 @@ it("looks up the same selected row ID or no row after list changes", () => {
     const expected = draw(2) === 0 ? -1 : draw(rows.length + 1);
     if (expected !== -1) rows.splice(expected, 0, selected);
     expect(selectedSearchIndex(rows, selected)).toBe(expected);
+  }
+});
+
+// INF-9684 part decline-words: command search finds Decline under dismiss, close, settled and no longer needed.
+it("finds cards.decline under dismiss, close, settled and no longer needed", () => {
+  for (const query of ["dismiss", "close", "settled", "no longer needed"]) {
+    const matched = commandRows(query, () => null, DEFAULT_BINDINGS).map((row) => row.id);
+    expect(matched, `query "${query}" should match cards.decline`).toContain("cards.decline");
   }
 });

@@ -1,6 +1,5 @@
 import ImageIO
 import InfinitaryKit
-import PhotosUI
 import SwiftUI
 
 struct MessageComposer: View {
@@ -8,7 +7,8 @@ struct MessageComposer: View {
     @Environment(PhoneMessageContext.self) private var messageContext
     @State private var text = ""
     @State private var photos: [Photo] = []
-    @State private var selection: [PhotosPickerItem] = []
+    @State private var selection: [NSItemProvider] = []
+    @State private var libraryOpen = false
     @State private var loading = false
     @State private var problem: String?
     @State private var sent = 0
@@ -100,7 +100,7 @@ struct MessageComposer: View {
                 // INF-1517, the captain's pick from ChatGPT's input: 48 points tall, the photo glyph 16 points in,
                 // the words 52 points in, and send a 32-point circle 8 points from the end, each in a 44-point touch area.
                 HStack(alignment: .bottom, spacing: 0) {
-                    PhotosPicker(selection: $selection, maxSelectionCount: PhonePictureBudget.selectionLimit(held: photoSizes, sets: session.homeTakesPictureSets), matching: .images) {
+                    Button { libraryOpen = true } label: {
                         // The glyph is about 22 points wide, centered in its 44: 5 + 11 puts it 16 in. The inset stays
                         // inside the button, so its frame starts where the box does, on the reading column.
                         Label(PhoneMessages.phoneComposerPhotos(), systemImage: "photo").labelStyle(.iconOnly).frame(width: 44, height: 48)
@@ -117,6 +117,8 @@ struct MessageComposer: View {
                         .padding(.leading, 3)
                         .accessibilityIdentifier("message-box")
                         .simultaneousGesture(TapGesture().onEnded { messageContext.replyTucked = false })
+                        // A copied picture goes in as the Photos button's do, and not while only words can go.
+                        .pastesPhotos(when: !session.messagesWhileReading) { pictures in Task { await pastePhotos(pictures) } }
                     Button { send() } label: {
                         Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))
                             .foregroundStyle(PhoneTheme.onAccent)
@@ -154,6 +156,10 @@ struct MessageComposer: View {
         }.font(PhoneFont.callout).padding(.top, compact ? PhoneTheme.space2 : PhoneTheme.space3)
             // INF-589 item 15: the message box lines up with the card above it, inside the gutters the footer keeps.
             .frame(maxWidth: PhoneColumn.inside).frame(maxWidth: .infinity)
+            .photoLibrary(isPresented: $libraryOpen,
+                          maxSelectionCount: PhonePictureBudget.selectionLimit(held: photoSizes, sets: session.homeTakesPictureSets)) {
+                selection = $0
+            }
             .task(id: selection) { await loadPhotos() }
             .onChange(of: focused) { _, focused in
                 messageContext.composerFocused = focused
@@ -194,8 +200,8 @@ struct MessageComposer: View {
     /// older at half strength and only the newest while a card is up. A message round is the captain's words in a soft
     /// grey bubble on the right and the first mate's reply beside its mark on the left; while the first mate works, the
     /// newest round's mark turns ember and spins (INF-2483), beside its reply or Working…. A card round (INF-6337's plan)
-    /// is one row: a card glyph and the card's title, then the button's words in an outlined bubble or the typed words in
-    /// the filled one; every press on it opens the Conversation, whose tile opens the card (INF-6623's plan). After 15 seconds of a complete newest round on screen the older round
+    /// is one row: a card glyph and the card's title, then Chose “…” or the typed words in the filled bubble (INF-9586's
+    /// plan); every press on it opens the Conversation, whose tile opens the card (INF-6623's plan). After 15 seconds of a complete newest round on screen the older round
     /// dissolves and keeps its room, so the input never moves. INF-1846 chose "A quiet glance": 15-point rows, 12 points
     /// between rounds and 12 above the box, one line each. With the box at the top for Apple Pencil only the newest round
     /// shows, card or no card, so a card coming or going never moves the box. Pressing a round anywhere else opens the
@@ -285,20 +291,20 @@ struct MessageComposer: View {
         }
     }
 
-    /// The captain's words in the bubble: filled for words they wrote, outlined for a button's own words. INF-3462, the
-    /// captain's pick: the bubble is solid in the colour it always showed, so the crew scene passing behind it is hidden.
-    /// A message's bubble stays words with a tap, its reply line the round's button; a card round's bubble is its button.
+    /// The captain's words in the filled bubble: typed words, or Chose “…” for a press of a card's button (INF-9586's
+    /// plan). INF-3462, the captain's pick: the bubble is solid in the colour it always showed, so the crew scene passing
+    /// behind it is hidden. A message's bubble stays words with a tap, its reply line the round's button; a card round's
+    /// bubble is its button.
     @ViewBuilder
     private func bubble(_ round: PhoneConversationRound, id: String, open: @escaping () -> Void) -> some View {
         let shape = PhoneConversationBubble()
-        let choice = round.kind == .choice
         // A message taken back, as on the Mac: its words struck in the muted colour, its bubble faint.
         let struck = round.takenBack
-        let words = WholeWordsLine(words: round.cue)
+        let label = round.kind == .choice ? PhoneMessages.shellConversationChose(label: round.cue) : round.cue
+        let words = WholeWordsLine(words: label)
             .strikethrough(struck).foregroundStyle(struck ? PhoneTheme.muted : PhoneTheme.text)
             .padding(.vertical, 4).padding(.horizontal, 12)
-            .background(choice ? Color.clear : PhoneTheme.text.opacity(struck ? 0.04 : 0.1), in: shape)
-            .overlay { if choice { shape.stroke(PhoneTheme.text.opacity(0.3), lineWidth: 1) } }
+            .background(PhoneTheme.text.opacity(struck ? 0.04 : 0.1), in: shape)
             .background(PhoneTheme.background, in: shape)
             .contentShape(shape)
         if round.card == nil, let ask = revertible, ask == round.askId, id == "last-turn" {
@@ -350,24 +356,10 @@ struct MessageComposer: View {
     /// A card from a Conversation tile, shown on Home: one on the stage comes forward, one put aside comes
     /// back first, and an ended one opens as a past card. The Conversation steps away while it shows.
     private func openCard(_ id: String) {
-        let leave = {
+        messageContext.openCard(id, in: session) {
+            guard conversationOpen != nil else { return }
             conversation.opened = .init(id: id, shown: messageContext.card == .current(id) || messageContext.card == .past(id))
             conversationOpen = nil
-        }
-        if let card = session.cards.first(where: { $0.id == id }), card.awaiting == nil || card.sentBackAt != nil {
-            if card.minimized {
-                guard session.canChange else { return }
-                Task { try? await session.change(.bringBack(card: id), .minimize, [.string(id), .bool(false)]) }
-            }
-            if conversationOpen != nil { leave() }
-            messageContext.restoring = id
-            return
-        }
-        Task {
-            try? await session.readPast(id)
-            guard session.pastCards.contains(where: { $0.id == id }) else { return }
-            if conversationOpen != nil { leave() }
-            messageContext.pastCard = id
         }
     }
 
@@ -433,6 +425,12 @@ struct MessageComposer: View {
         loading = true; problem = nil
         defer { loading = false; selection = [] }
         if let words = await addPickedPhotos(selection, to: $photos, sets: session.homeTakesPictureSets,
+                                             failed: PhoneMessages.phoneComposerPhotoFailed()) { problem = words }
+    }
+
+    private func pastePhotos(_ pictures: [Data]) async {
+        problem = nil
+        if let words = await addPastedPhotos(pictures, to: $photos, sets: session.homeTakesPictureSets,
                                              failed: PhoneMessages.phoneComposerPhotoFailed()) { problem = words }
     }
 }

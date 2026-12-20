@@ -33,6 +33,7 @@
 
 import { isolatedWorkspace, unplayedProgram, wireIsolatedHost } from "./isolatedHost.ts";
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -43,6 +44,7 @@ import {
   actionTookEffect,
   type DeliveryNote,
 } from "../../src/core/orchestrator/answerDelivery.ts";
+import { emoteMark } from "../../src/core/orchestrator/emoteMarks.ts";
 import { FirstmateAgent } from "../../src/core/orchestrator/firstmateAgent.ts";
 import { appPathsFor } from "../../src/core/paths.ts";
 import {
@@ -74,6 +76,7 @@ import { RepoRegistry } from "../../src/core/workspace/repoRegistry.ts";
 import { type Card, cardPresentation } from "../../src/shared/cards.ts";
 import { resolveFirstmateCardId } from "../../src/core/pi/cardTool.ts";
 import { renderWake, type WakeFacts } from "../../src/core/orchestrator/wakes.ts";
+import { FIRSTMATE_EMOTES } from "../../src/shared/emotes.ts";
 import { UNSTATED_TURN_ERROR } from "../../src/shared/events.ts";
 import { FIRSTMATE_SESSION_ID } from "../../src/shared/observe.ts";
 import { cardIdFromEmitResult } from "../dispatch-corpus/cards.ts";
@@ -302,6 +305,9 @@ const RECORDED_ANSWER_TOOLS = new Set([
   "ask_secret",
 ]);
 
+/** The first mate's emote tool, retired when its emote became a mark in its words. */
+const RETIRED_EMOTE_TOOL = "emote";
+
 /** A successful call to one of these is the Firstmate acting on a wake. */
 const ACTION_TOOLS = new Set([
   "steer_crewmate",
@@ -425,6 +431,8 @@ class Replay {
   private pendingSpawnAlias: string | null = null;
   /** Firstmate turns still playing; a crewmate's turns count in `crewPlayback.inflight`. */
   private inflight = 0;
+  /** Streams words into the replayed first mate session, once it is open. */
+  private streamFirstmate: ((text: string) => void) | undefined;
 
   private readonly captainTurns: RecordedFirstmateTurn[] = [];
   /** The captain's thread replies the replay never delivered, with the crewmate whose card they were under. */
@@ -689,6 +697,10 @@ class Replay {
   private firstmateSession(served: readonly BoundTool[]): ModelSession {
     const tools = new Map(served.map((tool) => [tool.name, tool]));
     const listeners = new Set<(event: SessionEvent) => void>();
+    this.streamFirstmate = (text) => {
+      const event: SessionEvent = { type: "assistant_delta", taskId: FIRSTMATE_SESSION_ID, text };
+      for (const listener of listeners) listener(event);
+    };
     let streaming = false;
     const endTurn = (closing: { text: string; failed: boolean; error: string | null }) => {
       const taskId = FIRSTMATE_SESSION_ID;
@@ -720,10 +732,22 @@ class Replay {
       prompt: async (text) => {
         streaming = true;
         this.inflight += 1;
+        // The recorded model read each input it played, as a live session
+        // says: the host takes the captain's authority only from messages the
+        // turn read (docs/task-capture.md, "Mechanics").
+        const read = (input: string) => {
+          const event: SessionEvent = {
+            type: "input_read",
+            textSha256: createHash("sha256").update(input).digest("hex"),
+          };
+          for (const listener of listeners) listener(event);
+        };
         try {
+          read(text);
           endTurn(await this.onFirstmatePrompt(text, tools));
           while (this.pendingCaptainSteers.length > 0) {
             const steer = this.pendingCaptainSteers.shift() as string;
+            read(steer);
             endTurn(await this.onFirstmatePrompt(steer, tools));
           }
         } finally {
@@ -1010,6 +1034,13 @@ class Replay {
       // An explicitly recorded response policy is never replaced.
       if (call.name === "steer_crewmate" && args.response_mode === undefined)
         args.response_mode = "guidance-only";
+      // The retired emote tool's call plays as the mark that replaced it,
+      // streamed in the answer's words (src/core/orchestrator/emoteMarks.ts).
+      if (call.name === RETIRED_EMOTE_TOOL) {
+        const emote = FIRSTMATE_EMOTES.find((name) => name === args.emote);
+        if (emote) this.streamFirstmate?.(emoteMark(emote));
+        continue;
+      }
       const recorded = call.result;
       let text: string;
       let isError: boolean;
@@ -1027,12 +1058,24 @@ class Replay {
         if (SPAWN_TOOLS.has(call.name) && recorded) {
           this.pendingSpawnAlias = taskIdFromSpawnResult(recorded.text);
         }
+        const attempt = async (): Promise<[string, boolean]> => {
+          try {
+            return [(await tool.run(args)).text, false];
+          } catch (caught) {
+            return [caught instanceof Error ? caught.message : String(caught), true];
+          }
+        };
         try {
-          text = (await tool.run(args)).text;
-          isError = false;
-        } catch (caught) {
-          text = caught instanceof Error ? caught.message : String(caught);
-          isError = true;
+          [text, isError] = await attempt();
+          // A recorded call that left its source to a turn holding the
+          // captain's message beside another source is refused today
+          // (docs/task-capture.md, "Mechanics"); the live model names the
+          // message the refusal lists and calls again, so the replay does too.
+          const listed = isError && args.ask_id === undefined ? refusedMessage(text) : undefined;
+          if (listed) {
+            args.ask_id = listed;
+            [text, isError] = await attempt();
+          }
         } finally {
           if (SPAWN_TOOLS.has(call.name)) this.pendingSpawnAlias = null;
         }
@@ -1522,6 +1565,12 @@ class Replay {
       },
     };
   }
+}
+
+/** The newest captain message a refusal for leaving the source to the turn lists. */
+function refusedMessage(text: string): string | undefined {
+  if (!text.includes("name the one this action answers")) return undefined;
+  return [...text.matchAll(/the captain's message (\w+) \(ask_id\)/g)].at(-1)?.[1];
 }
 
 export async function replaySession(sources: ReplaySources): Promise<SessionReport> {

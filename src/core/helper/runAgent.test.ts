@@ -23,6 +23,7 @@ import {
   restartRunAgent,
   runAgentAtLogin,
   runAgentInPlace,
+  runAgentStartable,
   sessionAgentFile,
   setRunAgentAtLogin,
   startRunAgent,
@@ -708,6 +709,18 @@ describe("the command the window starts, on Linux", () => {
     expect(execStart(text)).toEqual(["/usr/bin/infinitary", "--ozone-platform=x11", "run"]);
   });
 
+  // The captain's answer on the review of the window-first launch: a window checks the service
+  // manager before it opens beside a start, so a computer whose systemd can never take the start
+  // runs the window's own first mate in one launch instead of starting the app again each time.
+  it("reads whether this user's systemd can take a start, asking it nothing else", async () => {
+    const { context, asked } = linux();
+    expect(await runAgentStartable(context)).toBe(true);
+    expect(asked).toEqual([["--user", "show-environment"]]);
+    expect(await runAgentStartable(linux({ session: false }).context)).toBe(false);
+    const { context: noSystemd } = linux({ session: false });
+    expect(await runAgentStartable({ ...noSystemd, runtime: () => "unavailable" })).toBe(false);
+  });
+
   it("starts nothing with no user manager to start it, and forgets its unit on forget", async () => {
     const { context: none } = linux({ session: false });
     expect(await startRunAgent(none)).toBe("at-login");
@@ -810,6 +823,8 @@ function windows(answers: { create?: boolean; remove?: boolean } = {}) {
   const asked: string[][] = [];
   const dataDir = scratchDir("infinitary-run-agent-data-");
   const programs = programTable(asked, () => dataDir);
+  // The runs the app started itself, not Task Scheduler: a wait of none, so no case waits twenty seconds.
+  const direct: (readonly string[])[] = [];
   const context: RunAgentContext = {
     label: LABEL,
     dataDir,
@@ -819,7 +834,13 @@ function windows(answers: { create?: boolean; remove?: boolean } = {}) {
     launcher: { executable: "C:\\Program Files\\Infinitary\\Infinitary.exe", args: [] },
     env: {},
     account: "DESKTOP-7Q2\\ada",
-    processes: programs.processes,
+    processes: {
+      ...programs.processes,
+      startWaitMs: 0,
+      startDirect: (command) => {
+        direct.push(command);
+      },
+    },
     schtasks: Object.assign(
       async (args: readonly string[]) => {
         asked.push([...args]);
@@ -833,7 +854,7 @@ function windows(answers: { create?: boolean; remove?: boolean } = {}) {
       { lookup: async () => (answers.remove === false ? ("there" as const) : ("gone" as const)) },
     ),
   };
-  return { context, asked, programs };
+  return { context, asked, programs, direct };
 }
 
 // INF-4243's plan, piece 5: "<app> run is registered at your login through Windows' Task
@@ -935,6 +956,32 @@ describe("the command the window starts, on Windows", () => {
     expect(
       JSON.parse(readFileSync(join(context.dataDir, RUN_STOP_FOR_FILE), "utf8")),
     ).toMatchObject({ pid: 4242 });
+  });
+
+  // SCR-785: on a Windows laptop Task Scheduler took /Run and queued it, and the run stayed down.
+  // The app waits for a run to hold the folder and starts one itself when none does.
+  it("starts the run itself when Task Scheduler took the start and no run holds the folder", async () => {
+    const { context, direct } = windows();
+    expect(await startRunAgent(context)).toBe("running");
+    expect(direct).toEqual([[context.launcher.executable, "run", "--agent", LABEL]]);
+  });
+
+  it("starts nothing itself when a run holds the folder after Task Scheduler's start", async () => {
+    const { context, direct, programs } = windows();
+    recordRun(context, NAMED, true);
+    programs.run(NAMED.pid, NAMED.startedAt);
+    expect(await startRunAgent(context)).toBe("running");
+    expect(direct).toEqual([]);
+  });
+
+  it("starts the run itself after Restart it when the task is run and no run takes the folder", async () => {
+    const { context, direct, programs } = windows();
+    await startRunAgent(context);
+    direct.length = 0;
+    recordRun(context, NAMED, true);
+    programs.run(NAMED.pid, NAMED.startedAt);
+    expect(await restartRunAgent(context, NAMED)).toBe("restarted");
+    expect(direct).toEqual([[context.launcher.executable, "run", "--agent", LABEL]]);
   });
 
   // The captain, on INF-4622's fix: "can we not give an option that's force restart the

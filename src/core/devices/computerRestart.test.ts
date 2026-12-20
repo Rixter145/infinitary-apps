@@ -1,4 +1,8 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { deviceLabel } from "@shared/devices";
+import { inLanguage } from "@shared/i18n/current";
+import { wordSaid } from "@shared/i18n/said";
 import { RESTART_SAVE_MS } from "@shared/workUpdate";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HOME_APP, stops, world } from "../../../tests/helpers/computerUpdateWorld";
@@ -51,8 +55,33 @@ describe("restarting Infinitary on a computer that runs work", () => {
       `Restarting Infinitary on ${label}.`,
       `Infinitary on ${label} started again.`,
     ]);
+    // Asked for: the lines name another user on this Mac in the reader's language.
+    expect(inLanguage("de", () => at.noteFacts().map((line) => wordSaid(line)))).toEqual([
+      "Infinitary auf Läuft als Builder wird neu gestartet.",
+      "Infinitary auf Läuft als Builder wurde neu gestartet.",
+    ]);
     // Nothing of an update is said: the update card follows those lines alone.
     expect(at.said).toEqual([]);
+  });
+
+  // SCR-785: on a Windows laptop Task Scheduler queued the restarted task each minute and never
+  // launched it, so each restart the home asked left that computer's work down for minutes.
+  it("starts the next run itself once the folder is let go, where Task Scheduler may only queue it", async () => {
+    const at = await world({ pauseTasks: async () => "saved" });
+    const successors: string[] = [];
+    const before = at.start({
+      appVersion: HOME_APP,
+      startSuccessor: () => {
+        // The folder is free by now: a run started here takes it at once.
+        successors.push(existsSync(join(at.dataDir, "running.lock")) ? "folder held" : "started");
+      },
+    });
+    await expect.poll(() => at.view()?.inReach).toBe(true);
+    const restarting = at.computers.restart(at.deviceId);
+    expect(await before.ended).toBe("restarted");
+    await expect.poll(() => successors).toEqual(["started"]);
+    at.start({ appVersion: HOME_APP });
+    expect(await restarting).toEqual({ restarted: true, back: true });
   });
 
   it("goes on past a save that does not finish in a minute", async () => {
@@ -152,7 +181,8 @@ describe("restarting Infinitary on a computer that runs work", () => {
         return "restarted";
       },
     });
-    run = at.start({ appVersion: HOME_APP });
+    const before = at.start({ appVersion: HOME_APP });
+    run = before;
     await expect.poll(() => at.view()?.inReach).toBe(true);
 
     const restarting = at.computers.restart(at.deviceId);
@@ -160,6 +190,9 @@ describe("restarting Infinitary on a computer that runs work", () => {
     expect(asked).toEqual([{ restarting: true, crew: [`paused ${at.deviceId}`] }]);
     await expect.poll(() => at.view()?.inReach).toBe(false);
     expect(at.view()?.restarting).toBe(true);
+    // The home reads it gone once its link closes, before the run lets its
+    // folder go; launchd starts the next run only once this one has ended.
+    expect(await before.ended).toBe("stopped");
     run = at.start({ appVersion: HOME_APP });
     expect(await restarting).toEqual({ restarted: true, back: true });
     expect(at.crew).toEqual([`paused ${at.deviceId}`, `resumed ${at.deviceId}`]);

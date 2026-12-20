@@ -7,7 +7,7 @@ const SECRETS_USE_START = `Your task can request protected secret access: run \`
 const SECRETS_USE_END = `A waiting request releases your shell: end the turn, and its result resumes this task through its inbox. After an app restart, read its status before continuing; never repeat an unknown outcome. Listing or naming a reference grants no access, and approval to use a secret does not authorize an external action.`;
 
 /** Served only with the closed command facade, never because a task names a project or secret. */
-export const CREWMATE_SECRETS_LINE = `${SECRETS_USE_START}When the work needs a secret the captain has not kept, run \`ask\` with a short name and your reason, or \`--replace\` with the reference of one that stopped working: Infinitary draws its own field for the captain, and you hear once which reference was kept, never the value. A place is only a short label such as staging that tells two secrets of one name apart. When the captain must make or find the secret themselves, give \`--how\`: the clearest layout of how to get it, which its help describes. ${SECRETS_USE_END}`;
+export const CREWMATE_SECRETS_LINE = `${SECRETS_USE_START}When the work needs a secret the captain has not kept, or one that stopped working, run \`${SECRETS_COMMAND} ask --help\`. ${SECRETS_USE_END}`;
 
 /**
  * Served instead to a task on a computer that runs work whose app takes uses
@@ -29,12 +29,12 @@ export const SECRETS_ELSEWHERE_HELP =
 
 /**
  * Why no use can be allowed: the computer that keeps Secrets cannot confirm
- * the captain and no phone or Mac approves secret uses (`secretAllowsWhere`
+ * the captain and no phone, Mac or Windows PC approves secret uses (`secretAllowsWhere`
  * answers `nowhere`).
  */
 // i18n-exempt: served to the asking agent, which reads English
 const CANNOT_CONFIRM =
-  "the computer that keeps Secrets cannot confirm the captain, and no phone or Mac approves secret uses";
+  "the computer that keeps Secrets cannot confirm the captain, and no phone, Mac or Windows PC approves secret uses";
 // i18n-exempt: served to the asking agent, which reads English
 const REPORT_IT =
   "Say in your report that the work needs it and that this computer cannot allow its use.";
@@ -62,7 +62,7 @@ export const SECRETS_CHECK_WORDS = {
   decision: {
     ask: "This run passed every check. Inject it with its reason to raise the captain's approval card; nothing has been asked yet.",
     allow:
-      "This run passed every check, and a saved decision already allows it: inject runs it without a card.",
+      "This run passed every check, and a saved decision or this task's Allow for this task already allows it: inject runs it without a card.",
     never:
       "This run passed every check, but a saved decision never gives a secret it names: inject is refused. When the work needs it, say so in your report.",
   } satisfies Record<Exclude<UseCheck, { problem: UseCheckProblem }>["decision"], string>,
@@ -107,6 +107,21 @@ export const SECRET_ASK_WORDS = {
 } as const;
 
 /**
+ * What `status <id>` answers when it finds no use, ask or bring by that id
+ * (docs/secrets.md, "Current command seam"): host words, so an unknown id
+ * never reads as Secrets being down.
+ */
+export const SECRETS_STATUS_WORDS = {
+  // i18n-exempt: served to the asking agent, which reads English
+  unknown:
+    "This task made no use, ask or bring with that id, so there is nothing to read. Check the id it was made with. An ask or bring that ended before the app last restarted is not remembered: its outcome reached this task's inbox once.",
+  /** A computer whose home answers asks but no status read of one (no `secret-ask-status`). */
+  // i18n-exempt: served to the asking agent, which reads English
+  askNotRead:
+    "This task made no use or bring with that id. An ask's state cannot be read from this computer: the computer that keeps Secrets is on an older version. If it is an ask, whether it was kept, and its reference, reach this task's inbox once.",
+} as const;
+
+/**
  * What a bring answers beside its state (docs/secrets.md, "Bringing secrets
  * from another tool"): host words, never a source's output.
  */
@@ -147,10 +162,10 @@ export const SECRET_BRING_WORDS = {
   // i18n-exempt: served to the asking agent, which reads English
   unlockNotApproved:
     "The approval sent with Bring did not pass, so the program did not run and nothing was kept.",
-  /** A bring from a computer that runs work asks nothing that hands kept keys to a program there. */
+  /** A bring with kept keys from a computer that runs work whose home does not list `secret-bring-uses-elsewhere`. */
   // i18n-exempt: served to the asking agent, which reads English
   usesNotThere:
-    "Unlock keys (uses) are handed only to a program on the computer that keeps Secrets, so nothing was asked. Bring without uses, or name the tool and the secrets in your report so the first mate can start a task there.",
+    "The computer that keeps Secrets runs an older Infinitary that cannot hand unlock keys (uses) to a program on this computer, so nothing was asked. Bring without uses, or name the tool and the secrets in your report so the first mate can start a task on the computer that keeps Secrets.",
   /** The computer that runs work did not run the source and send what it read within the bring's lifetime. */
   // i18n-exempt: served to the asking agent, which reads English
   unreached:

@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "a707d4a19ed01725"
+    "c2a98d4013104fb3"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -66,7 +66,7 @@ Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
 - **Sorgfaltsstufen**: was jede Stufe von einer Änderung verlangt: **Schnell**, **Standard** und **Sorgfältig**.
   Siehe [Sorgfalt](/de/tasks-and-crewmates/#rigor).
 - **Commit- und PR-Namen**: wie Commits, Pull Requests und Arbeits-Branches benannt werden.
-  Ist er aus und gibt es keinen Leitfaden von dir, der sie benennt, prüft Infinitary keine Namen.
+  Die Crew folgt zuerst den Projektanweisungen und den geltenden dauerhaften Vorgaben. Der Leitfaden liefert Standardwerte; Muster in älteren Leitfäden führen nicht zur Ablehnung eines Namens.
 - **Programme**: Bei Arbeit, die sich per Skript aufteilen lässt, schreibt ein Crewmitglied ein kurzes Skript, das jeden Teil als eigene Aufgabe anlegt.
 - **Kleine Projekte**: wie dein erster Offizier kleine Projekte zum Spaß oder für den privaten Gebrauch einrichtet.
   Siehe [Worum du bitten kannst](/de/what-you-can-ask-for/#a-small-project-for-fun).
@@ -91,6 +91,8 @@ Sechs sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**, 
 - **Geheimnisse übernehmen**: wie ein Crewmitglied Geheimnisse aus einem anderen Werkzeug in **Geheimnisse** übernimmt, ohne dass ein Agent einen Wert sieht.
   Ein Crewmitglied liest ihn nur bei einer solchen Übernahme.
   Siehe [Geheimnisse](/de/secrets/).
+- **Von kunchenguid/firstmate umziehen**: wie dein Erster Offizier und ein Crewmitglied Projekte, geplante Aufgaben, feste Vorgaben und Geheimnisdateien aus einem `kunchenguid/firstmate`-Ordner in Infinitary übernehmen, ohne diesen Ordner zu verändern.
+  Siehe [Von kunchenguid/firstmate umziehen](/de/from-firstmate/).
 - **Feedback**: Tippe `/feedback` und ein paar Worte in ein beliebiges Nachrichtenfeld, und ein Crewmitglied entwirft ein Issue für den Macher von Infinitary, das du liest und selbst veröffentlichst.
   Es enthält Fakten über die App und dein System, nie deine Namen, Pfade oder Projekte.
 - **Erweiterte Architektur**: zeichnet die Teile eines Projekts und ihre Verbindungen und zeigt, was eine Änderung auf dieser Karte verschiebt.

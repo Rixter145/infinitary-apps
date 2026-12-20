@@ -36,6 +36,7 @@ Run the ones your change touches:
 
 | The change touches | Run |
 | --- | --- |
+| A merge of a newer release | `pnpm exec vitest run tests/fork-panel-sign-ins.test.ts`: a panel's Claude headings stay each account's sign-in email, never "Account 1/2/3". A release that rewrites `stampPanelAccountLabels`, `panelSignInNames` or `panelNamed` is resolved to keep the emails, then this test passes. |
 | The renderer | `pnpm test --project browser` |
 | The prompt, the first mate agent, card lint or cards (`replay-harness.md`) | `pnpm replay:gate` |
 | The docs site | `pnpm --dir docs-site check` and `pnpm --dir docs-site test` |

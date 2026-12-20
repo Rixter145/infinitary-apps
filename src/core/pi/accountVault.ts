@@ -1,23 +1,28 @@
 import { randomBytes } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, renameSync, rmdirSync, rmSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmdirSync,
+  rmSync,
+} from "node:fs";
 import { join } from "node:path";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import type { AccountView } from "@shared/accounts";
 import { savedUseOn } from "@shared/accountUseOn";
-import { type CutOff, type CutOffClass, isLapsedRefresh } from "@shared/authFailure";
+import { type CutOff, isLapsedRefresh } from "@shared/authFailure";
+import { type AccountBudget, accountBudgetSchema, budgetPeriod } from "@shared/budget";
+import { takesBudget } from "@shared/budgetProviders";
 import { CLAUDE_ACCESS_ACCOUNT_LABEL, type ClaudeAccessSource } from "@shared/claudeAccess";
 import { isClientIssueReason } from "@shared/claudeClient";
 import {
-  CUSTOM_API_PROVIDER_PREFIX,
   type CustomApiConnectInput,
   type CustomApiInput,
   isCustomApiProvider,
 } from "@shared/customApi";
-import type {
-  CustomFileConnection,
-  CustomFileDefinition,
-  CustomHomeDefinition,
-} from "@shared/customApiFile";
+import type { CustomFileConnection, CustomHomeDefinition } from "@shared/customApiFile";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
 import type { BackendId } from "@shared/providers";
 import {
@@ -26,8 +31,9 @@ import {
   CLAUDE_PROVIDER_ID,
   CODE_STEP_WORDS,
   githubEnterpriseHost,
+  isComingSoonProvider,
   isOfferedProvider,
-  isRetiredProvider,
+  isProviderOff,
 } from "@shared/providers";
 import { allowanceProviderOf, CREDITS_SWITCH_PROVIDERS } from "@shared/quota";
 import { cutText } from "@shared/textCut";
@@ -36,6 +42,7 @@ import {
   type AccountBinding,
   type AccountRef,
   type AccountStatus,
+  accountViewStatusFields,
   type LogoutOutcome,
   statusFromHealth,
 } from "../accounts/accountBackend";
@@ -51,7 +58,8 @@ import {
 } from "../accounts/credentialHealth";
 import type { AppPaths } from "../paths";
 import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
-import { type Registry, readRegistry, writeRegistry } from "./accountRegistryFile";
+import { type Registry as RegistryFile, readRegistry, writeRegistry } from "./accountRegistryFile";
+import { AccountVaultCustom } from "./accountVaultCustom";
 import type { AccountVaultOptions } from "./accountVaultOptions";
 import {
   claudeSignInKey,
@@ -64,6 +72,12 @@ import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
 import { ModelHoldBook } from "./modelHolds";
 import { modelLookup } from "./modelRuntime";
+import {
+  activateAddedOneActive,
+  migrateOneActivePins,
+  pinOneActiveOnPause,
+  readOneActiveMigrated,
+} from "./oneActiveRegistry";
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
 import type { AuthInteractionBridge, ResolvedProviderAuth } from "./piAuth";
 import { piReasoningCapabilities } from "./reasoning";
@@ -101,6 +115,13 @@ import { piReasoningCapabilities } from "./reasoning";
 const STATUS_TTL_MS = 30_000;
 
 export type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
+
+import { CUT_OFF_RANK } from "./accountRecord";
+
+type Registry = RegistryFile & {
+  /** One-active providers whose pre-update accounts ran the one-time active-pin migration. */
+  oneActiveMigrated?: string[];
+};
 
 export type { AccountVaultOptions } from "./accountVaultOptions";
 export type { AccountBinding, AccountStatus };
@@ -145,18 +166,14 @@ export class AccountVault {
   private readonly machineLogins = new MachineLogins();
   /** The registry file is there but could not be read (`mayHoldAccounts`). */
   private registryUnread = false;
-  /** Each connection's checks a connection file edit asked for, in order. */
-  private readonly fileChecks = new Map<string, Promise<void>>();
-  /** The models file edits cost a check, kept until a check of them runs to its end. */
-  private readonly fileChecksOwed = new Map<string, Set<string>>();
-  /** What the first mate's computer last sent, on a computer that runs work (`applyCustomHome`). */
-  private homeDefinitions: CustomHomeDefinition[] | undefined;
+  private readonly customConnections: AccountVaultCustom;
 
   private constructor(
     private readonly paths: Pick<AppPaths, "accountsDir">,
     private readonly options: AccountVaultOptions,
   ) {
     this.registry = this.loadRegistry();
+    if (!this.registryUnread && migrateOneActivePins(this.registry)) this.saveRegistry();
     this.now = options.now ?? Date.now;
     this.pi = options.pi ?? new PiAccountBackend();
     for (const account of this.registry.accounts) {
@@ -166,6 +183,19 @@ export class AccountVault {
     for (const backend of [this.pi, ...(options.backends ?? [])]) {
       this.backends.set(backend.id, backend);
     }
+    this.customConnections = new AccountVaultCustom(this.pi.custom, {
+      registry: () => this.registry,
+      accountsDir: paths.accountsDir,
+      readerListeners: this.readerListeners,
+      liveAccounts: () => this.liveAccounts(),
+      requireAccount: (accountId) => this.requireAccount(accountId),
+      refFor: (account) => this.refFor(account),
+      saveRegistry: () => this.saveRegistry(),
+      status: (accountId, statusOptions) => this.status(accountId, statusOptions),
+      runtimeFor: (accountId) => this.runtimeFor(accountId),
+      removeStoreDir: (providerId, accountId) => this.removeStoreDir(providerId, accountId),
+      holdSeat: (accountId) => options.holdSeat?.(accountId),
+    });
   }
 
   static create(
@@ -196,7 +226,7 @@ export class AccountVault {
   }
 
   /**
-   * One registered account. A retired provider's row reads as unknown, the
+   * One registered account. A retired or coming-soon provider's row reads as unknown, the
    * way a removed account does: nothing binds, routes or resumes onto it.
    */
   get(accountId: string): AccountRecord | undefined {
@@ -223,48 +253,54 @@ export class AccountVault {
 
   /** Account views for the renderer: metadata plus live connected status. */
   async views(): Promise<AccountView[]> {
-    return Promise.all(
-      this.liveAccounts().map(async (account) => {
-        const status = await this.status(account.id);
-        // Read after the status, so the row says what stands as it is sent.
-        const cutOff = this.cutOff(account.id);
-        const modelHolds = this.modelHolds.standing(account.id);
-        return {
-          id: account.id,
-          providerId: account.providerId,
-          kind: account.kind,
-          label: account.label,
-          enabled: account.enabled,
-          connected: status.connected,
-          pinned: this.registry.pins[account.providerId] === account.id,
-          ...(account.keepGoingOnCredits === true ? { keepGoingOnCredits: true } : {}),
-          ...(account.useSavedResets === true ? { useSavedResets: true } : {}),
-          ...(account.allowanceReader ? { allowanceReader: account.allowanceReader } : {}),
-          ...(account.useOn ? { useOn: [...account.useOn] } : {}),
-          createdAt: account.createdAt,
-          ...(account.lastConnectedAt ? { lastConnectedAt: account.lastConnectedAt } : {}),
-          ...(status.identity?.label ? { identity: status.identity.label } : {}),
-          ...(status.identity?.plan ? { plan: status.identity.plan } : {}),
-          ...(status.identity?.organization ? { organization: status.identity.organization } : {}),
-          ...(status.claudeLogin ? { claudeLogin: status.claudeLogin } : {}),
-          ...(status.access ? { access: status.access } : {}),
-          ...(status.gateway ? { gateway: status.gateway } : {}),
-          ...(status.sentThrough ? { sentThrough: status.sentThrough } : {}),
-          ...(status.detail && isClientIssueReason(status.reason) ? { detail: status.detail } : {}),
-          ...(cutOff
-            ? {
-                cutOff: {
-                  class: cutOff.class,
-                  since: cutOff.since,
-                  ...(cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
-                  ...(cutOff.credits === true ? { credits: true as const } : {}),
-                },
-              }
-            : {}),
-          ...(modelHolds.length > 0 ? { modelHolds } : {}),
-        };
-      }),
+    const accounts = this.liveAccounts();
+    const statuses = await Promise.all(accounts.map((account) => this.status(account.id)));
+    return accounts.map((account, index) => this.viewOf(account, statuses[index]));
+  }
+
+  /**
+   * The rows of `views` from each account's last status, reading nothing now, for the
+   * account rules (`ownAccountFacts`); an unread account reads connected (`connectedSync`).
+   */
+  viewsNow(): AccountView[] {
+    return this.liveAccounts().map((account) =>
+      this.viewOf(account, this.lastStatus.get(account.id)),
     );
+  }
+
+  private viewOf(account: AccountRecord, status: AccountStatus | undefined): AccountView {
+    // Read after the status, so the row says what stands as it is sent.
+    const cutOff = this.cutOff(account.id);
+    const modelHolds = this.modelHolds.standing(account.id);
+    return {
+      id: account.id,
+      providerId: account.providerId,
+      kind: account.kind,
+      label: account.label,
+      enabled: account.enabled,
+      connected: status?.connected ?? true,
+      pinned: this.registry.pins[account.providerId] === account.id,
+      ...(account.keepGoingOnCredits === true ? { keepGoingOnCredits: true } : {}),
+      ...(account.useSavedResets === true ? { useSavedResets: true } : {}),
+      ...(account.allowanceReader ? { allowanceReader: account.allowanceReader } : {}),
+      ...(this.budget(account.id) ? { budget: this.budget(account.id) } : {}),
+      ...(account.useOn ? { useOn: [...account.useOn] } : {}),
+      createdAt: account.createdAt,
+      ...(account.lastConnectedAt ? { lastConnectedAt: account.lastConnectedAt } : {}),
+      ...(status ? accountViewStatusFields(status) : {}),
+      ...(status?.detail && isClientIssueReason(status.reason) ? { detail: status.detail } : {}),
+      ...(cutOff
+        ? {
+            cutOff: {
+              class: cutOff.class,
+              since: cutOff.since,
+              ...(cutOff.resetsAt !== undefined ? { resetsAt: cutOff.resetsAt } : {}),
+              ...(cutOff.credits === true ? { credits: true as const } : {}),
+            },
+          }
+        : {}),
+      ...(modelHolds.length > 0 ? { modelHolds } : {}),
+    };
   }
 
   /**
@@ -331,7 +367,11 @@ export class AccountVault {
             save: () => this.saveRegistry(),
           });
       }
+      const isFirstOfProvider = !this.registry.accounts.some(
+        (entry) => entry.providerId === providerId,
+      );
       this.registry.accounts.push(record);
+      activateAddedOneActive(this.registry, providerId, record.id, isFirstOfProvider);
       this.saveRegistry();
       return { ...record };
     } catch (caught) {
@@ -408,104 +448,17 @@ export class AccountVault {
     return this.pi.custom.unchecked(accountId);
   }
 
-  /**
-   * A saved connection's one fresh check (`CustomApiAccountOwner.recheck`).
-   * Warm-up skipped the runtime while its checks did not count, so the
-   * connection that comes back fully checked gets it here, as a checked
-   * replacement does, and its models are offered again.
-   */
-  async customRecheck(accountId: string, only?: readonly string[]) {
-    const account = this.requireAccount(accountId);
-    if (!isCustomApiProvider(account.providerId))
-      throw new Error("Only a custom connection has saved checks.");
-    const view = await this.pi.custom.recheck(accountId, only);
-    if (account.enabled && this.pi.custom.checked(accountId)) await this.runtimeFor(accountId);
-    return { ...view, label: account.label };
+  customRecheck(accountId: string, only?: readonly string[]) {
+    return this.customConnections.customRecheck(accountId, only);
   }
-  /**
-   * The connection file's newest good reading, applied to each connection
-   * approved from it (`CustomApiAccountOwner.applyDefinition`), whose name
-   * follows the file's; null, with no file chosen, ends every hold a file
-   * made. Answers the fresh checks the reading asked for, each in the background.
-   */
   applyCustomFile(connections: CustomFileConnection[] | null): Promise<void>[] {
-    return this.applyFollowed("file", connections);
+    return this.customConnections.applyCustomFile(connections);
   }
-
-  /**
-   * On a computer that runs work: what the first mate's computer last sent of
-   * its connections this computer approved one from, whole, so one left out
-   * is gone there. Kept for `reapplyCustomHome`; answers as `applyCustomFile`.
-   */
   applyCustomHome(definitions: CustomHomeDefinition[]): Promise<void>[] {
-    this.homeDefinitions = definitions;
-    return this.applyFollowed("home", definitions);
+    return this.customConnections.applyCustomHome(definitions);
   }
-
-  /**
-   * Applies what the home last sent again, such as once a connection from it
-   * is saved. A connection that send does not name is left as it is: one
-   * just approved from the home's may be newer than that send, and the
-   * home's next send says whether it is gone.
-   */
   reapplyCustomHome(): Promise<void>[] {
-    return this.homeDefinitions ? this.applyFollowed("home", this.homeDefinitions, true) : [];
-  }
-
-  private applyFollowed(
-    kind: "file" | "home",
-    entries: readonly { name: string; definition?: CustomFileDefinition }[] | null,
-    onlyNamed = false,
-  ): Promise<void>[] {
-    const checks: Promise<void>[] = [];
-    let renamed = false;
-    for (const account of this.liveAccounts()) {
-      if (!isCustomApiProvider(account.providerId)) continue;
-      const source = this.pi.custom.source(account.id);
-      if (source?.kind !== kind) continue;
-      if (entries === null) {
-        this.pi.custom.releaseFile(account.id);
-        continue;
-      }
-      const entry = entries.find((each) => each.name === source.name);
-      if (onlyNamed && !entry) continue;
-      const definition = entry?.definition;
-      const { applied, recheck } = this.pi.custom.applyDefinition(account.id, definition);
-      if (applied && definition && account.label !== definition.label) {
-        account.label = definition.label;
-        renamed = true;
-      }
-      // A check this reading cancelled, by writing a newer record, runs again too.
-      if (recheck.length || this.fileChecksOwed.get(account.id)?.size)
-        checks.push(this.fileCheck(account.id, recheck));
-      else if (applied && account.enabled && this.pi.custom.checked(account.id))
-        void this.runtimeFor(account.id).catch(() => undefined);
-    }
-    if (renamed) this.saveRegistry();
-    return checks;
-  }
-
-  /** One connection's checks after a file edit, run one after another however often it changes. */
-  private fileCheck(accountId: string, models: readonly string[]): Promise<void> {
-    const owed = this.fileChecksOwed.get(accountId) ?? new Set();
-    for (const model of models) owed.add(model);
-    this.fileChecksOwed.set(accountId, owed);
-    const next = (this.fileChecks.get(accountId) ?? Promise.resolve()).then(async () => {
-      const due = [...owed];
-      if (!due.length) return;
-      try {
-        await this.customRecheck(accountId, due);
-        // A failed model stays unchecked, as its line in Settings says.
-        for (const model of due) owed.delete(model);
-      } catch {
-        // Cancelled by a newer reading or closed: the next check takes these too.
-      }
-    });
-    this.fileChecks.set(accountId, next);
-    void next.then(() => {
-      if (this.fileChecks.get(accountId) === next) this.fileChecks.delete(accountId);
-    });
-    return next;
+    return this.customConnections.reapplyCustomHome();
   }
   customReplacement(draftId: string) {
     return this.pi.custom.draftReplacement(draftId);
@@ -514,59 +467,8 @@ export class AccountVault {
     this.pi.custom.close(accountId);
   }
 
-  async customSave(draftId: string, paused: boolean): Promise<AccountRecord> {
-    const replacementId = this.pi.custom.draftReplacement(draftId);
-    if (replacementId) {
-      const account = this.requireAccount(replacementId);
-      const release = await this.options.holdSeat?.(account.id);
-      const label = this.pi.custom.draftLabel(draftId);
-      try {
-        const reader = this.pi.custom.allowanceReader(account.id);
-        await this.pi.custom.save(draftId, this.refFor(account), paused);
-        account.label = label;
-        this.saveRegistry();
-        if (this.pi.custom.allowanceReader(account.id) !== reader)
-          for (const listener of this.readerListeners) queueMicrotask(() => listener(account.id));
-        await this.status(account.id, { refresh: true });
-        // Warm-up skipped the runtime while the models were unchecked; the
-        // checked replacement is what makes them offered.
-        if (account.enabled && !paused) await this.runtimeFor(account.id);
-        return account;
-      } finally {
-        release?.();
-      }
-    }
-    const id = `acct_${randomBytes(8).toString("hex")}`;
-    const providerId = `${CUSTOM_API_PROVIDER_PREFIX}${randomBytes(8).toString("hex")}`;
-    const label = this.pi.custom.draftLabel(draftId);
-    const account: AccountRecord = {
-      id,
-      providerId,
-      label,
-      kind: "api_key",
-      enabled: !paused,
-      createdAt: Date.now(),
-    };
-    const ref = this.refFor(account);
-    mkdirSync(ref.dir, { recursive: true, mode: 0o700 });
-    chmodSync(join(this.paths.accountsDir, providerId), 0o700);
-    chmodSync(ref.dir, 0o700);
-    try {
-      await this.pi.custom.save(draftId, ref, paused);
-      this.registry.accounts.push(account);
-      this.saveRegistry();
-      if (this.pi.custom.allowanceReader(id))
-        for (const listener of this.readerListeners) queueMicrotask(() => listener(id));
-      await this.status(id, { refresh: true });
-      if (!paused) await this.runtimeFor(id);
-      return { ...account };
-    } catch (error) {
-      this.registry.accounts = this.registry.accounts.filter((entry) => entry.id !== id);
-      this.saveRegistry();
-      await this.pi.custom.forget(id);
-      this.removeStoreDir(providerId, id);
-      throw error;
-    }
+  customSave(draftId: string, paused: boolean): Promise<AccountRecord> {
+    return this.customConnections.customSave(draftId, paused);
   }
 
   /**
@@ -583,6 +485,7 @@ export class AccountVault {
     const account = this.requireAccount(accountId);
     if (isCustomApiProvider(account.providerId))
       throw new Error("Review or replace this connection's key in Intelligence.");
+    if (another) this.machineLogins.refuseAnother(account.providerId);
     const backend = this.requireBackend(account.providerId);
     const type = account.kind === "api_key" ? "api_key" : "oauth";
     // A second press while this login is open would start a second login.
@@ -1244,7 +1147,7 @@ export class AccountVault {
         const filter = this.options.piModelFilter?.(account.id);
         const defOf = modelLookup(runtime);
         for (const model of runtime.getAvailableSnapshot()) {
-          if (model.provider === "anthropic" || isRetiredProvider(model.provider)) continue;
+          if (model.provider === "anthropic" || isProviderOff(model.provider)) continue;
           if (
             isCustomApiProvider(account.providerId) &&
             (model.provider !== account.providerId || !this.pi.custom.checked(account.id, model.id))
@@ -1272,26 +1175,16 @@ export class AccountVault {
   }
 
   /**
-   * The models an account withheld by a fact beside its credential would
-   * serve (`withheldReason`: a standing sign-out or refusal, no client to
-   * run it), each with that reason. They never join the pool above; routing
-   * reads them only to say why a task was served from a lower level than it
-   * asked for (docs/routing.md, "Serveability").
+   * The models a client-served account lists, whatever withholds it now
+   * (`AccountVaultOptions.modelsForAccount`): what a withheld account would
+   * serve, which routing names when it says why a task took a lower level.
    */
-  withheldModels(): { provider: string; id: string; reason: string }[] {
-    const models: { provider: string; id: string; reason: string }[] = [];
-    for (const account of this.liveAccounts()) {
-      if (!account.enabled || backendForProvider(account.providerId) === "pi") continue;
-      const reason = this.withheldReason(account.id);
-      if (!reason) continue;
-      const served =
-        this.options.modelsForAccount?.({
-          accountId: account.id,
-          providerId: account.providerId,
-        }) ?? [];
-      for (const model of served) models.push({ provider: model.provider, id: model.id, reason });
-    }
-    return models;
+  listedModels(account: { id: string; providerId: string }): { provider: string; id: string }[] {
+    if (backendForProvider(account.providerId) === "pi") return [];
+    return (
+      this.options.modelsForAccount?.({ accountId: account.id, providerId: account.providerId }) ??
+      []
+    );
   }
 
   /**
@@ -1354,6 +1247,7 @@ export class AccountVault {
     const account = this.requireRegistryAccount(accountId);
     if (isCustomApiProvider(account.providerId)) this.pi.custom.setEnabled(accountId, enabled);
     account.enabled = enabled;
+    pinOneActiveOnPause(this.registry, account.providerId, accountId, enabled);
     if (enabled && isCustomApiProvider(account.providerId))
       void this.runtimeFor(accountId).catch(() => undefined);
     this.saveRegistry();
@@ -1399,6 +1293,40 @@ export class AccountVault {
     if (!account) return undefined;
     if (isCustomApiProvider(account.providerId)) return this.pi.custom.allowanceReader(accountId);
     return account.allowanceReader;
+  }
+
+  /**
+   * The person's Save or Remove of an account's spending budget
+   * (docs/quota.md, "A spending budget"): only an account billed by use with
+   * no allowance Infinitary reads takes one (`takesBudget`).
+   */
+  setBudget(accountId: string, budget: AccountBudget | undefined): void {
+    const account = this.requireRegistryAccount(accountId);
+    if (budget !== undefined && !takesBudget(account.providerId)) {
+      throw new Error("Only an account billed by use takes a spending budget.");
+    }
+    const before = this.budget(accountId);
+    if (budget !== undefined) account.budget = accountBudgetSchema.parse(budget);
+    else delete account.budget;
+    this.saveRegistry();
+    // The hold the old budget set, until its period's end, is the old
+    // budget's answer: the new one's next reading holds the account again
+    // only if it too is spent.
+    const standing = this.cutOff(accountId);
+    if (
+      before &&
+      standing?.class === "no_headroom" &&
+      standing.resetsAt === budgetPeriod(before.period, this.now()).end
+    )
+      this.clearCutOff(accountId);
+  }
+
+  /** The account's spending budget, when one is saved and still reads as one. */
+  budget(accountId: string): AccountBudget | undefined {
+    const account = this.registry.accounts.find((entry) => entry.id === accountId);
+    if (!account?.budget || !this.get(accountId)) return undefined;
+    const read = accountBudgetSchema.safeParse(account.budget);
+    return read.success ? read.data : undefined;
   }
 
   /** A custom connection's Save changed or removed its allowance reader. */
@@ -1448,6 +1376,13 @@ export class AccountVault {
     if (projects && !account.useOn) account.useOn = [...projects];
     delete account.crewMayUse;
     this.saveRegistry();
+  }
+
+  allowNewProject(accountId: string, projectId: string): void {
+    const account = this.requireRegistryAccount(accountId);
+    if (account.useOn && !account.useOn.includes(projectId)) {
+      this.setUseOn(accountId, [...account.useOn, projectId]);
+    }
   }
 
   /** The account's Use on list; undefined is All projects. */
@@ -1668,9 +1603,15 @@ export class AccountVault {
     };
   }
 
-  /** Registry rows for providers this build still offers. Retired rows stay on disk. */
+  /** Coming-soon providers with a saved sign-in here, which no live read lists until on again. */
+  comingSoonHeld(): string[] {
+    const held = this.registry.accounts.map((account) => account.providerId);
+    return [...new Set(held.filter(isComingSoonProvider))];
+  }
+
+  /** Registry rows for providers this build runs. Retired and coming-soon rows stay on disk. */
   private liveAccounts(): AccountRecord[] {
-    return this.registry.accounts.filter((account) => !isRetiredProvider(account.providerId));
+    return this.registry.accounts.filter((account) => !isProviderOff(account.providerId));
   }
 
   private requireBackend(providerId: string): AccountBackend {
@@ -1768,7 +1709,15 @@ export class AccountVault {
   private loadRegistry(): Registry {
     const { registry, unread } = readRegistry(this.registryPath());
     this.registryUnread = unread;
-    return registry;
+    if (unread) return registry;
+    let migrated: unknown;
+    try {
+      const raw = JSON.parse(readFileSync(this.registryPath(), "utf8")) as Partial<Registry>;
+      migrated = raw?.oneActiveMigrated;
+    } catch {
+      migrated = undefined;
+    }
+    return { ...registry, ...readOneActiveMigrated(migrated) };
   }
 
   private saveRegistry(): void {
@@ -1776,11 +1725,3 @@ export class AccountVault {
     writeRegistry(this.registryPath(), this.registry);
   }
 }
-
-/**
- * How strict each cut-off's way back is: a refusal clears only on the
- * captain's word or a changed login or client, a lost sign-in also on a
- * rewritten store, a spent allowance at a time. A looser one never replaces
- * a stricter one that stands.
- */
-const CUT_OFF_RANK: Record<CutOffClass, number> = { no_headroom: 0, signed_out: 1, refused: 2 };

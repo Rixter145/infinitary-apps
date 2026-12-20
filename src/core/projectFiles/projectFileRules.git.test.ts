@@ -111,7 +111,8 @@ function world(
   const db = freshDatabase();
   cleanups.push(() => db.close());
   const wakes: TypedWake[] = [];
-  const scheduler = new Scheduler({
+  // Annotated: the scheduler and the reader refer to each other through their options.
+  const scheduler: Scheduler = new Scheduler({
     store: new ScheduleStore(db),
     notify: () => null,
     broadcastEvent: () => {},
@@ -119,7 +120,7 @@ function world(
     fileRuleReady: (record) => reader.ready(record),
   });
   const here = new Set(repos.map((repo) => repo.id));
-  const reader = new ProjectFileRules({
+  const reader: ProjectFileRules = new ProjectFileRules({
     scheduler,
     repositories: () =>
       repos

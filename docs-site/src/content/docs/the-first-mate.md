@@ -59,7 +59,7 @@ Touch and hold the message for **Revert your last message** or **Edit your last 
 Drag files onto the message box, or press **Add files**.
 Pictures go with your message up to 25 MB together, 5 MB each, and text files up to four.
 The first mate sees the first four pictures; a crewmate it starts or steers from your message gets every one.
-For other kinds of file, such as a PDF, the box adds the file's location on your computer as text, so a crewmate can open it there.
+For other kinds of file, such as a PDF, or a text file over 5 MB, the box adds a file chip (up to 25 MB together) and keeps a copy with your message; a crewmate started or steered from the message gets that copy on whichever computer it runs. On your first mate's computer or another computer that runs work, a file over 25 MB up to 1 GB (or one that does not fit the 25 MB kept budget) becomes a chip that stays on its computer with nothing copied at send, and the crewmate copies it on demand from where it lies; on a computer that only controls your first mate, it is refused with a 25 MB notice.
 
 ### Talk instead of typing
 
@@ -67,9 +67,12 @@ Press or hold the dictation key to talk.
 The hint in the message box names it: "type, or press/hold right ⌥ to talk".
 On Linux and Windows the key is right Ctrl.
 What you say is turned into text on your computer, and you can edit it before sending.
+You can talk for as long as you need: every two minutes or so, the words so far go into the message while Infinitary keeps listening. After 20 minutes it stops listening, keeps every word and says so under the message box; the press you meant as stop starts nothing new.
 To change the key, or turn dictation off, use **Dictation** in [Settings → General](/settings/#general).
 
 ### Answer it on a card
+
+The header of a card your first mate writes names the model that wrote that version and, when known, its reasoning level.
 
 When your first mate or a crewmate brings a card, answer on the card itself.
 What you type under a card goes to whoever wrote it.
@@ -77,8 +80,8 @@ See [Cards and decisions](/cards-and-decisions/).
 
 ### The whole conversation
 
-Press the lines above the message box to open the **Conversation** card.
-**Open the conversation** in command search opens it too.
+Press the lines above the message box to open the **Conversation** view, beside the list and the stack of cards.
+**Conversation** in the switch to the left of the card numbers, or **Open the conversation** in command search, opens it too.
 
 It reads like a chat, oldest at the top, with a line for each day:
 
@@ -87,13 +90,13 @@ It reads like a chat, oldest at the top, with a line for each day:
 - each line you typed under a card, with its author's first answer.
 
 Scroll up to read earlier messages.
-The card has two views, **Everything** and **Cards**.
+It shows **Everything** or **Cards**.
 **Cards** lists the cards waiting on you, then the ones you answered, newest first.
-Press a card's tile to open that card.
-When you answer it or put it aside, the conversation comes back where you were reading.
+Press a card's tile, or move to it with ↑ and ↓ and press Enter, to open that card.
+When you answer it, put it aside or press Esc, the conversation comes back where you were reading.
 
 A message you send while the conversation is open joins it, and the reply follows.
-Escape puts the conversation away.
+Escape closes the conversation and shows your cards again.
 Opening and reading it tells your first mate nothing.
 
 ## Choosing its model

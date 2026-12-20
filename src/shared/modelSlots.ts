@@ -256,13 +256,13 @@ export const TRACKED_FAMILIES: Readonly<
 export const HELD_BACK: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   "openai-codex": {
     "gpt-6.1-sol":
-      "Pi 1.8.0 bundles gpt-6.2-sol, but moving the high starter to it is a captain call, not part of a Pi update",
+      "Pi 1.10.0 bundles gpt-6.2-sol, but moving the high starter to it is a captain call, not part of a Pi update",
     "gpt-6-astra":
-      "Pi 1.8.0 bundles gpt-6.2-astra, but moving the premium starter to it is a captain call, not part of a Pi update",
+      "Pi 1.10.0 bundles gpt-6.3-astra, but moving the premium starter to it is a captain call, not part of a Pi update",
   },
   "github-copilot": {
     "claude-fable-5.1":
-      "Pi 1.8.0 bundles claude-fable-5.2 for Copilot, but moving the premium starter to it is a captain call, not part of a Pi update",
+      "Pi 1.10.0 bundles claude-fable-5.2 for Copilot, but moving the premium starter to it is a captain call, not part of a Pi update",
   },
 };
 
@@ -455,6 +455,15 @@ export const modelSlotsViewSchema = z.object({
   usingDefaults: z.boolean(),
 });
 export type ModelSlotsView = z.infer<typeof modelSlotsViewSchema>;
+
+/**
+ * Every offered model in no level, listed and by-name alike: while anything
+ * is placed none of them is routed automatically, and each still runs when a
+ * task names it (`override_model_id`).
+ */
+export function offModelsOf(view: Pick<ModelSlotsView, "models" | "byName">): SlotModelView[] {
+  return [...view.models, ...view.byName].filter((row) => row.slots.length === 0);
+}
 
 export function providerLabel(providerId: string): string {
   return catalogEntry(providerId)?.name ?? providerId;

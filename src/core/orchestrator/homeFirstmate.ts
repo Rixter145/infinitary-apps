@@ -1,4 +1,3 @@
-import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { FmEvent } from "@shared/events";
 import type { AntigravityHome } from "../antigravity/antigravityHome";
 import type { Batches } from "../batches/batches";
@@ -26,7 +25,7 @@ import type { HomeRouting } from "../routing/homeRouting";
 import type { ModelSlots } from "../routing/modelSlots";
 import type { Runbooks } from "../runbooks/runbooks";
 import type { SecretsSettings } from "../secrets/settings";
-import { readSelfSourceAsync, type SelfSourceFacts } from "../selfSource/resolve";
+import { readSelfSourceAsync, type SelfSourceFacts, selfSourceStamp } from "../selfSource/resolve";
 import type { SessionFactories } from "../session/session";
 import type { SharingService } from "../sharing/sharingService";
 import type { DecisionStore } from "../storage/decisionStore";
@@ -41,7 +40,9 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import { runningComputerVersions } from "./computerFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
 import { askToConfirmDirections } from "./directionsToConfirm";
+import { DirectionsUntilTask } from "./directionsUntilTask";
 import { FirstmateAgent, type FirstmateAgentOptions } from "./firstmateAgent";
+import { readFirstmateEffort } from "./firstmateEffort";
 import type { Flagship } from "./flagship";
 import type { Scheduler } from "./scheduler";
 import type { Ticker } from "./ticker";
@@ -129,8 +130,8 @@ export function startHomeFirstmate({
   auth: Pick<PiAuthService, "modelRuntime">;
   flagship: Flagship;
   quota: Pick<QuotaService, "refresh" | "latestModels">;
-  /** Its allowance, read only on the person's press (docs/quota.md), and its seat's withheld words. */
-  antigravity: Pick<AntigravityHome, "press" | "withholdFromSeat">;
+  /** Its allowance, read only on the person's press (docs/quota.md). */
+  antigravity: Pick<AntigravityHome, "press">;
   vault: Pick<AccountVault, "get" | "codexSignedIn">;
   /** Late-bound: the credits cards are built after the first mate. */
   setKeepGoingOnCredits: CoreServices["setKeepGoingOnCredits"];
@@ -144,7 +145,7 @@ export function startHomeFirstmate({
   sessionFactories: SessionFactories;
   localSeat: FirstmateAgentOptions["localOrchestrator"];
   routing: Pick<HomeRouting, "availableModels" | "capabilityFor">;
-  slots: Pick<ModelSlots, "listedOf" | "slotsOf" | "nameOf">;
+  slots: Pick<ModelSlots, "listedOf" | "slotsOf" | "nameOf" | "view" | "routable">;
   homeQuota: Pick<HomeQuota, "contextLine">;
   repos: RepoRegistry;
   supervisor: CrewSupervisor;
@@ -172,6 +173,7 @@ export function startHomeFirstmate({
 }): FirstmateAgent {
   const firstmate = new FirstmateAgent({
     step,
+    captainThinking: readFirstmateEffort(paths.userData),
     correctionCase: (request) => corrections.cases.handle(request),
     computerVersions: () =>
       runningComputerVersions({
@@ -243,6 +245,8 @@ export function startHomeFirstmate({
     availableModels: routing.availableModels,
     listedModels: () => slots.listedOf(routing.availableModels()),
     slotsOf: (ref) => slots.slotsOf(ref),
+    offeredModels: () => slots.view(),
+    routingRung: () => slots.routable(routing.availableModels()).rung,
     readsPictures: (ref) => routing.capabilityFor(ref)?.input.includes("image"),
     modelName: (ref) => slots.nameOf(ref),
     quotaModels: () => quota.latestModels(),
@@ -256,6 +260,7 @@ export function startHomeFirstmate({
     selfSourceDir,
     selfSourceFacts: source,
     selfSourceFactsAsync: () => readSelfSourceAsync(sourceLocation),
+    selfSourceStamp: () => selfSourceStamp(sourceLocation),
     noteCutOff,
     // The orchestrator's own burn is tracked under the conversation surface.
     recordUsage: ({ accountId, model, usage, wokenBy, observed }) =>
@@ -294,11 +299,12 @@ export function startHomeFirstmate({
     changeProject: (action, value, actor) => projectChanges.request(action, value, actor),
   });
   askToConfirmDirections({ knowledge, inbox, notify: (wake) => firstmate.notifyOp(wake, "agent") });
-  // Antigravity keeps the first mate's conversation in its own history,
-  // which deleting words from outside cannot reach.
-  integrations.withholdFromFirstmateWhile(
-    () => firstmate.modelRef()?.provider === ANTIGRAVITY_PROVIDER_ID,
-  );
-  antigravity.withholdFromSeat(integrations);
+  const untilTask = new DirectionsUntilTask({
+    directions: knowledge.directions,
+    tasks,
+    notify: (wake) => firstmate.notifyOp(wake, "agent"),
+  });
+  untilTask.watch(tasks);
+  untilTask.settle();
   return firstmate;
 }

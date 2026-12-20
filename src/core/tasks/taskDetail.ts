@@ -1,5 +1,6 @@
 import { mergeEffectOf } from "@shared/cards";
 import { cardWords } from "@shared/cardWords";
+import { decisionCardsFor, taskDecisionCards } from "@shared/decisionCards";
 import { deliveryFactsOf } from "@shared/deliveryFacts";
 import { liveValidationSummary } from "@shared/liveValidationSummary";
 import { providerLabel, slotSchema } from "@shared/modelSlots";
@@ -11,6 +12,7 @@ import { type TaskHold, taskHoldWords } from "@shared/taskHold";
 import { planOf } from "@shared/taskPlan";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { isUnstartedWork, type TaskDetail, type TaskEventView } from "@shared/tasks";
+import { renderKeptAppToolMentions } from "../axi/appToolWords";
 import { sameFilesOf } from "../orchestrator/reviewCarry";
 import { askReceipt } from "../storage/askStore";
 import { currentChange, taskPullRequestsOf } from "../storage/changeProjection";
@@ -116,10 +118,15 @@ export function taskDetailOf(
   const modelReason = options.modelReason?.(record);
   const modelChoice = options.modelChoice?.(record);
   const runsOn = options.runsOn?.(record);
+  const decisionCards = decisionCardsFor({
+    task: taskDecisionCards(record),
+    repo: record.repoId ? options.repos.get(record.repoId) : undefined,
+  });
   const personal = personalReadOf(timeline);
   const reasoning = reasoningOf(record, timeline);
   const browser = options.browser?.(id);
   const cost = options.cost?.(record);
+  const time = options.time?.(record, timeline);
   const hold = holdOf(record);
   const cards = options.cards.forTask?.(id, cardIdsOf(timeline)) ?? [];
   const cardTitle = (cardId: string) => cards.find((card) => card.id === cardId)?.title;
@@ -205,6 +212,7 @@ export function taskDetailOf(
       record.repoId ? options.repos.get(record.repoId) : undefined,
     ),
     ...(runsOn ? { runsOn } : {}),
+    ...(decisionCards.value !== "ask" ? { decisionCards } : {}),
     ...(record.placement ? { placement: record.placement.snapshot } : {}),
     ...(personal ? { personal } : {}),
     rigor: record.shape?.rigor ?? null,
@@ -214,7 +222,8 @@ export function taskDetailOf(
     // The basis as the record names it, its verdict derived now.
     basis: tasks.graph.basisOf(record),
     skippedPlanBecause: record.shape?.skipped_plan_because ?? null,
-    brief: record.prompt,
+    // A brief kept for its reader's words reads here as tools.
+    brief: renderKeptAppToolMentions(record.prompt, "tools"),
     outcome: readableOutcome(record, timeline),
     modelLabel: record.model ? modelLabel(record.model) : null,
     ...(modelReason ? { modelReason } : {}),
@@ -223,6 +232,7 @@ export function taskDetailOf(
     cards,
     events,
     ...(options.timeline ? { timeline: options.timeline.history(id) } : {}),
+    ...(time ? { time } : {}),
     activityLog: condenseActivity(events, modelLabel, {
       cardTitle,
       concerned,
@@ -251,6 +261,7 @@ export function taskDetailOf(
     }),
     ...(isUnstartedWork(record) ? { dropEffects: tasks.dropEffects(id) } : {}),
     ...(browser ? { browser } : {}),
+    ...(options.browserDisabled?.(id) ? { browserDisabled: true as const } : {}),
   };
 }
 

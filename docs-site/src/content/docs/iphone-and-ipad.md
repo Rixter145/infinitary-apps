@@ -3,6 +3,8 @@ title: iPhone and iPad
 description: Get Infinitary for iPhone and iPad on the App Store, then join your computer to read cards and send messages.
 ---
 
+If your organization turns off remote access on the computer that holds your first mate, your iPhone or iPad shows it as out of reach. You can reconnect when the policy lifts without pairing again.
+
 Infinitary on iPhone and iPad shows the first mate on your computer.
 Your first mate, its tasks and their work stay on your computer.
 The phone shows its cards, tasks and Activity, and sends your messages and answers there.
@@ -65,6 +67,23 @@ With two projects or more, **Filter** at the right of the top bar focuses the ph
 - **Activity** shows what happened, newest at the bottom.
 
 When your panels are on, a fourth tab, **Panels**, shows them one under another.
+A panel's buttons work there too, such as **Start now** and **Pause** in the **Batches** panel, or a panel's button that starts or queues a task: tap one and it happens on your computer.
+From your phone, a panel cannot change your computer's own look, such as its theme.
+While **Filter** focuses your phone on one project, a panel you set to show only in other projects leaves **Panels**, and **All projects** brings it back in the same place; see [Show a panel only in some projects](/panels/#show-a-panel-only-in-some-projects).
+
+## Swipe to decide
+
+Turn on **Swipe to decide** under Settings → **Appearance** to turn **Home** into a deck you answer by swiping.
+It is off by default and saved on that iPhone or iPad only.
+
+- Swipe a card toward its main button to choose its default action, or **Got it** / **Done** on a note.
+- Swiping works the same while a card shows its chat thread.
+- Swipe the other way to put a note aside, press the card's single other button, or open a menu above the arrows when the card has more than one other button or a red choice.
+- A swipe alone never presses a red choice, a choice answered on your computer, a Secrets action, or a default with an unanswered required question.
+- A bookmark slides out from behind the card and names the choice before you let go; when a swipe cannot decide, the reason shows at the top of the screen in place of the tabs.
+- **Undo** holds a swiped answer on your phone for 4 seconds before sending it.
+
+With **Swipe to decide** on, use the arrows under the card or the count menu to move between cards without answering them.
 
 ## Open a card's files
 
@@ -73,6 +92,19 @@ With five files or more, the card shows the first three; **Show all** lists the 
 **Open** brings the file from your computer and shows how much has arrived, with **Cancel** to stop.
 The file then opens in your phone's viewer, where **Share** sends it to another app, to Files or, for a picture or video, to Photos.
 Your phone keeps the file only while the viewer shows it.
+A past card you already answered keeps the same rows from its latest version, so you can open its files again later.
+A panel that shows you a file, such as a report it fetched, does the same: press its button, such as **Show**, and the file comes from your computer with **Cancel** under the panel, then opens in your phone's viewer with **Share**.
+
+## A task's files in one place
+
+In a task's record, **Files** comes after **Cards** and gathers every file, picture, recording and sound clip on the task's cards, each once, with how many beside it.
+They sit under the card they came from, newest card first; tap a card's title to show that card.
+**Open** a file as on its card, tap a picture to step through every picture of the task, tap a recording to play it, and press **Listen** to hear a sound clip.
+
+## Where a task's time went
+
+In a task's record, **Timeline** comes after **Info** and shows where the task's time went, from when it was created to when it closed, or to now.
+Each lane - Working, Checks, Review, Waiting on you, Waiting in line, Merging and Nothing recorded - shows its stretches on one clock with its total; tap a lane to list its stretches.
 
 ## Your phone's own theme
 
@@ -146,10 +178,20 @@ See [Update and remove Infinitary](/update-and-remove/#your-other-computers-and-
 The phone needs your computer awake, with Infinitary open.
 If it cannot reach it, it says "Your computer is out of reach. Check that Infinitary is open and both devices share a network."
 
+If your computer now answers at another address, such as after your first mate moved, open the phone's Settings, tap **Your computer** and use **Reach it at another address**: type the address and tap **Try it**.
+The phone keeps the address only if your computer answers there with its own key, then connects there.
+Before your first mate moves to another computer, your phone also checks that it can reach that computer, as your other devices do.
+
 With notifications on, your phone shows a notification for each new card, even while Infinitary is closed there.
 While you are at a computer that shows your first mate, your phone stays quiet; the cards that came meanwhile reach it once you leave, after five minutes without the keyboard or mouse or as soon as the screen locks, and a card you already saw there never does.
 With more than one computer kept, each one sends its own, and the notification names the computer it came from; tapping it shows that computer and opens the card.
 Each computer keeps sending them while you show another one: your phone leaves it a sealed note through Infinitary's relay whenever its notification permission renews, which only that computer can read.
+
+## Tailscale in this app
+
+If your iPhone or iPad already uses another VPN app, iOS lets only one VPN app run at a time. Open **Settings → Devices** in Infinitary and turn on **Tailscale in this app** (off by default) to join your Tailscale network directly inside Infinitary, with no Tailscale app installed and without taking iOS's VPN slot. If your first join by link fails before your computer answers and the link carries a Tailscale address while Tailscale is off, the join error offers **Turn on Tailscale in this app** so you can sign in and retry the link once Tailscale is running.
+
+Sign in on Tailscale's page in the in-app browser sheet; a free Tailscale account is needed, and Infinitary joins as `infinitary-` plus your device's name with Tailscale log upload turned off; Tailscale's coordination server still learns device names, addresses, and when devices are online. Infinitary tries your computer's direct saved addresses first and starts its Tailscale address 1.5 seconds later in the same round so whichever opens first wins, returning to direct first on the next reconnect. Shortcuts, multiple computers, and joining by link work through it; **Take over** stays direct. When connected this way, the reach line reads **Live over Tailscale**, and an expired key prompts **Sign in again**.
 
 ## Leave or remove
 

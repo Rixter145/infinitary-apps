@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { savedUseOnSchema } from "./accountUseOn";
 import { CUT_OFF_CLASSES } from "./authFailure";
+import { accountBudgetSchema } from "./budget";
 import { CLAUDE_ACCESS_SOURCES } from "./claudeAccess";
 
 /**
@@ -48,6 +49,11 @@ export const accountViewSchema = z.object({
    */
   allowanceReader: z.string().optional(),
   /**
+   * The spending budget the person set for an account billed by use
+   * (docs/quota.md, "A spending budget"). Absent is none, and on an older side.
+   */
+  budget: accountBudgetSchema.optional(),
+  /**
    * Use saved resets on their own (docs/quota.md "Saved resets on their
    * own"): with work waiting on its spent Codex allowance, Infinitary may
    * use one of its saved resets without a click. Absent is off.
@@ -82,6 +88,13 @@ export const accountViewSchema = z.object({
    * (docs/claude-client.md). Absent for other accounts.
    */
   claudeLogin: z.enum(["own-folder", "terminal"]).optional(),
+  /**
+   * Which login an Antigravity account on this computer uses: its own folder
+   * in the vault, signed in for Infinitary only, or the Terminal's Keychain
+   * sign-in an account connected before each kept its own folder still uses
+   * (docs/antigravity-client.md). Absent for other accounts.
+   */
+  antigravityLogin: z.enum(["own-folder", "terminal"]).optional(),
   /**
    * Retired (`account-use-on`): a Claude subscription's plan kind, which a
    * side built before Use on may still send. Nothing reads it, and nothing
@@ -152,11 +165,11 @@ export type AccountView = z.infer<typeof accountViewSchema>;
  * row keeps its own Sign in by it, so the row and the card never disagree.
  */
 export function asksOwnFolderSignIn(
-  account: Pick<AccountView, "enabled" | "claudeLogin" | "access">,
+  account: Pick<AccountView, "enabled" | "claudeLogin" | "antigravityLogin" | "access">,
 ): boolean {
   return asksOwnFolderSignInOn({
     enabled: account.enabled,
-    onTerminalLogin: account.claudeLogin === "terminal",
+    onTerminalLogin: account.claudeLogin === "terminal" || account.antigravityLogin === "terminal",
     onAccess: account.access !== undefined,
   });
 }

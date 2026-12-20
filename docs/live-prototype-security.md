@@ -204,6 +204,7 @@ A settle card's fact strip is drawn by a second host of the same kind, read-only
 A crewmate's open card's live reads (INF-5531 piece 2) cross the same boundary as a panel's on the phone: the sandboxed body still asks only its parent, through bridge v2's `subscribe` and `unsubscribe`, and the parent answers with the Mac's own subscription owner (`FrameSubscriptions`), catalog and `ReadExecutor`, held to the reads and views the card declared.
 The parent's one new native word is `ask`, which native code passes only while the card grants a read and only on a read's channel (`PhonePanelRequest.cardReads`: the panels' reads, the record's `sql` read and the card list its board read is presented against), never a change, a panel's store, files, background work or integrations.
 Native code decides the grant from the card itself (`CardWebHost.liveReads`): the card's crewmate's declaration while the card is neither past nor ended, and none for a fact strip or a cover; when a card ends, its body loses each subscription at once, whether it is shown or kept loaded beside the shown card (`PhoneCardBodies.declare`).
+Android's card page holds the same grant and passes `ask` on the same channels (the kit's `PhoneCardReads`, `CardBody`), admitting messages only from its own origin's main frame (`docs/android.md`, "Home").
 The body's network, sandbox tokens, CSP and bridge are unchanged, and a value it reads can leave it only as the Mac's can, through one of its declared effect-free actions.
 A part opened live in its cover, such as the map, is drawn by another host of the same kind with no actions, so it answers nothing while its own controls still work; the only thing it hands back to the card is the part's place, which the card's part reads as its own data.
 Native code checks an action against the mounted card again and stamps it `frame`; it cannot become a footer click even if the body writes `chrome` in its message.
@@ -281,9 +282,10 @@ A panel's own stylesheet is part of it too: `board.css.mjs`, a module whose defa
 Only the shown card has a frame, so a panel's cards waiting their turn hold no process and count against no cap.
 
 **What one of the captain's own panels adds.**
-Its frame is declared everything above that its manifest asks for, and two actions more.
+Its frame is declared everything above that its manifest asks for, and three actions more.
 `server.invoke` hands an action's name and input to its own `server.ts` through `inf:plugins:invoke`, which runs in the panel's own process (`PanelRuntimes`); the value is checked like any input and capped at a store value's size, 256 KiB, and a draft's page reaches only its draft's server.
 `panel.body` tells the window whether its body drew or stopped and why, which is only the words `place_panel` reads back.
+`files.show` opens a file its `server.ts` kept in the app's viewer, by id alone and only while its frame holds focus ("A panel's kept files" under "The file viewer's frame").
 A crewmate's draft is bound apart: its own store slice, set by the host from the mount, cards that reach no stack, and no gesture that ever counts.
 
 **Isolation.**
@@ -301,6 +303,42 @@ A second panel that runs away is torn down while its sibling keeps drawing.
 **Residual.**
 The lib's own code (React, the design library) runs in every panel frame; a bug there is a bug in each frame, contained by the same boundary.
 The pins protect the lib's integrity, not its correctness.
+
+## The file viewer's frame
+
+Outside issue #623 asks to see a PDF or a recording a crewmate made without leaving the app.
+A card file's row, on an open card, a past card and a task's Files tab, offers View beside Save when the file's own first bytes say a kind the viewer draws (`viewableType`, `src/shared/viewableFiles.ts`): a PDF (`%PDF-` in its first 1,024 bytes), an MP4, MOV or M4V (`ftyp` brand) or WebM (EBML document type), a PNG, JPEG, WebP or GIF, and an MP3, M4A or WAV.
+The host records that kind when it keeps the file (`card-file-kind.md`), and the window's process judges the bytes again on every press, so a file's name never decides and a copy that changed refuses.
+A PDF past 256 MB, or a file whose bytes say no such kind, keeps Save alone; the viewer says why.
+
+**The frame.**
+The file draws in a frame of its own, never in a card's or a panel's, and every word, button and key the captain reads or presses is the window's own chrome around it (the design skill's FileViewer).
+
+- Host: each press of View mints `app-frame://view-<32 hex>/` in the window's process (`FileViews`, `src/main/frames/fileViews.ts`), so each view is its own site and its own renderer process; Close forgets it, and at most four views are kept, the oldest going first.
+- Sandbox: `FRAME_SANDBOX` (`allow-scripts` alone) and `FRAME_ALLOW`, as every frame: an opaque origin, no parent DOM, no storage, no navigation, no popups.
+- Policy (`fileViewerCsp`): `default-src 'none'; style-src 'unsafe-inline'; script-src '<import map hash>' app-frame://lib/viewer/` and, for a recording or a sound, `media-src app-frame://view-<id>/file`, for a picture `img-src app-frame://view-<id>/file`, for a PDF nothing more.
+  No `connect-src`, `font-src`, `worker-src`, `frame-src` or `'unsafe-eval'`.
+  `FRAME_CSP`, `frameCsp`, `panelFrameCsp` and the app's own CSP are unchanged.
+- Scripts: the viewer's own modules, built into the frame lib under `viewer/` (`scripts/frame-lib.ts`) and pinned twice like every lib file: the lib host serves only pinned bytes, and the document's import map carries each file's `integrity`.
+  PDF.js 4.10.38 is one of them, run with `isEvalSupported: false` and XFA off, with no scripting or annotation layer, so a PDF runs no code of its own and a link in it never navigates.
+  Its parser runs in the frame's own thread: its worker module is imported, never started as a Worker, whose source the policy refuses.
+- What the host serves: the view's document at its root, and its file at `file`, a byte range at a time, typed by what the bytes said and never sniffed, to `GET` alone; any other path, a query, a closed or unminted view, or a PDF's `file` is a 404.
+  Each piece is read through `inf:cards:file`, as Save reads it, from the home or the computer that keeps the copy, and checked against the size and SHA-256 the view opened with, so a copy replaced under an open view serves nothing more.
+- A PDF has no address at all: the window reads its pieces (`inf:cards:view-piece`) and hands them to the frame over `postMessage`, one at a time.
+- Bridge: the window accepts messages only from that frame's own `contentWindow` and parses each against `fileViewFromFrameSchema` (ready, pages, media state, a picture's size, failed, a key from a closed list); the frame accepts messages only from its parent and only in the shapes of `src/shared/fileViewerBridge.ts`.
+- Playback: a recording or a sound plays only on the captain's own press of Play or Space, one pass, never looping; it pauses when the window hides, stops a card's playing clip, and the ambient music steps aside while it sounds.
+
+**A panel's kept files.**
+A page of the captain's own panel with a `server.ts` shows a file that server kept (`docs/personal-panels.md`, "Files a panel shows") in the same viewer, through `FileViews.openKept`.
+The panel's frame asks with the `files.show` action, which the window runs only while that frame holds focus, and it sends an id alone: the viewer reads pieces through `inf:plugins:kept-file`, which the core answers only for a file in that panel's own index, so a page never names a path and never reaches another panel's files.
+The panel's frame never loads the file, and `panelFrameCsp` is unchanged.
+
+**Checked.**
+`fileViews.property.test.ts` checks the rule "the viewer frame reaches only the one file it opened" across generated runs of opening, closing, replacing kept copies and asking near-miss addresses; `fileViews.test.ts` pins the refusals, the document, ranges across pieces and the cap; `containment.test.ts` the policy's shape for each kind; `tests/e2e/card-file-viewer.spec.ts` asks the real frame for the lib, its own file, a network address and the model scheme by `fetch`, and each is refused.
+
+**Residual.**
+PDF.js parses a document the captain did not write, inside the frame; a parser bug is contained by the frame's own process, its opaque origin and its policy, which leave it no network, no storage and nothing of the window.
+A PDF's embedded fonts load through `FontFace` from its own bytes, which the policy does not govern; they draw only in that frame.
 
 ## Containment model
 
@@ -339,7 +377,7 @@ The pins protect the lib's integrity, not its correctness.
   - The frame is destroyed with its card; one frame exists per visible card (the stack shows one card at a time), plus the prepared next card's held page, which runs none of its own code.
     Scripted card mounts are capped separately (`CARD_MOUNT_CAP`), so cards cannot exhaust the template mounts the app's own panels use.
   - A runaway script (`while (true)`, a hot animation loop) wedges only its own renderer process (Isolation, above).
-    The frame watchdog in `FrameController`, armed for scripted card mounts, pings the bridge every `FRAME_WATCHDOG_INTERVAL_MS`; a frame that leaves `FRAME_WATCHDOG_MISSES` pings in a row unanswered is torn down, and the card body shows "This card stopped responding." with a Retry.
+    The frame watchdog in `FrameController`, armed for scripted card mounts, pings the bridge every `FRAME_WATCHDOG_INTERVAL_MS` while the window's page shows, its clock stopped while the page is hidden; a frame that leaves `FRAME_WATCHDOG_MISSES` pings in a row unanswered is torn down, and the card body shows "This card stopped responding." with a Retry.
     A tick at which the main process has not answered the previous tick's question (`inf:frames:alive`) counts nothing, because the frame's answers pass through that process; a page that is stuck on its own is still torn down.
     The clock starts when the host points the iframe at the mount, not at the bridge's `ready`: a script that loops at parse time can wedge its frame before that `ready` reaches the host (observed in the e2e), so a document not born within the same number of intervals is torn down too.
     The iframe is removed and the served document unmounted; the browser reaps the orphaned process on its own.
@@ -409,8 +447,10 @@ The messages add no frame permission, network access or host action declaration;
 
 ## Selecting words by keys
 
-Selecting words by keys (`docs/keyboard.md`, "Selecting words by keys") is started only by the window's `visual` message, which the bridge takes only from its parent, so a card's own script cannot start it by posting to itself.
-While it is on, the bridge moves the selection or acts on it only for a trusted, non-composing press outside typing controls, or for the window's own `move`; a script's made-up `KeyboardEvent` does nothing. y copies with the document's own copy command inside that trusted press, so a page's script cannot copy through the mode, and the window's copy command is never asked to copy on the frame's word.
-The bridge's `visual-exit` and `visual-moved` messages only end the window's strip and scroll the card's scrollers to a box, as `found` does; a forged one changes at most that card's own strip or scroll.
+Moving a cursor and selecting words by keys (`docs/keyboard.md`, "Selecting words by keys") are started and driven only by the window's `visual`, `cursor-key`, `cursor-scroll`, `cursor-question` and `move` messages, which the bridge takes only from its parent for the current document id, so a card's own script cannot start or move the cursor or selection by posting to itself.
+While visual selection or cursor typing holds frame focus, the bridge moves or acts only for a trusted, non-composing press (outside typing controls for visual mode), or for the window's own `move`; a script's made-up `KeyboardEvent` does nothing.
+`y` copies with the document's own copy command inside that trusted press, so a page's script cannot copy through the mode, and the window's copy command is never asked to copy on the frame's word.
+The bridge's `visual-exit` and `visual-moved` messages carry only the box and closed cursor state (`mode`, bounded option count 0–9, field flag, carry flag, and focus-return signal `frame`/`buttons`/`card`), never card words; the window ignores `visual-moved` whenever focus rests outside that card, and honors `focus` and `mode` at most once for its own latest unexpired cursor request (and only a `focus` value that request can produce, never an accumulating credit, with visual starts never unlocking button focus, or while that frame already holds focus in active visual or cursor-typing mode), so a card's own script can never pull focus from the main message or another control, put the window into cursor mode at rest, or move focus onto a card's buttons unsolicited.
+While that frame holds the window's active cursor or visual mode in the same mode, a focus-less `visual-moved` may still refresh the strip's option/field state and scroll the card.
 The `annotate` message's `keys` flag only moves focus back to that card's body after Queue, instead of to Point at.
 The messages add no frame permission, network access or host action declaration; sandbox tokens and CSP sources stay unchanged, and the bridge hash is repinned with its script.

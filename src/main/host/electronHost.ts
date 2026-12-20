@@ -1,23 +1,33 @@
 import { packageLauncher } from "@core/helper/launcher";
 import type { HostCapabilities } from "@core/host";
+import { hostEnv } from "@core/hostEnv";
 import type { SecretClipboard } from "@core/secrets/clipboard";
 import * as m from "@shared/i18n/messages.generated";
 import { type BuildFlavor, userDataFolderFor } from "@shared/userDataFolders";
 import { app, clipboard, dialog, Notification, shell } from "electron";
 import { hostDesktop, hostPlatform, hostPlatformProfile } from "../../core/platform";
+import { relaunchInstalledCopy } from "../appImageRestart";
 import { noteNoticedCard, noteNotifiedCard } from "../notifiedCard";
 import { presenceWatch } from "../presence";
+import { followProcessesGone } from "../processesGone";
 import { packagedFlavor, readPackageJsonAt } from "../userDataDir";
 import { appWindows, frontWindows } from "../windows";
+import { askNotification } from "./askNotification";
 import { type AutostartEntry, readAutostart, writeAutostart } from "./autostartEntry";
 import { createAxiProcessSpawner } from "./axiProcess";
 import { createDarwinSecretClipboard } from "./darwinSecretClipboard";
 import { diskDiscovery } from "./diskDiscovery";
 import { createDesktopKeychain } from "./electronKeychain";
 import { hostProbes } from "./hostProbes";
+import { openExternalOnLinux } from "./linuxOpenExternal";
 import { createLinuxSecretClipboard } from "./linuxSecretClipboard";
 import { macUpdateStandIn } from "./macUpdateStandIn";
 import { createMacUpdateDriver } from "./macUpdates";
+import {
+  type NotificationParts,
+  notificationCenterStandIn,
+  type PostedNotification,
+} from "./notificationCenterStandIn";
 import { captureDockedPanel } from "./panelCapture";
 import { createPanelProcessSpawner } from "./panelProcess";
 import { createProgramProcessSpawner } from "./programProcess";
@@ -26,6 +36,8 @@ import { createSetAsideProcessSpawner } from "./setAsideProcess";
 import { createSqlProcessSpawner } from "./sqlProcess";
 import { createTaskBrowserHost } from "./taskBrowser";
 import { createWindowsSecretClipboard } from "./windowsSecretClipboard";
+
+const defaultOpenExternal = shell.openExternal;
 
 /**
  * The Electron implementation of the host seam. This module is the only
@@ -174,7 +186,7 @@ function platformSecretClipboard(): SecretClipboard | undefined {
 }
 
 /** The notifications on screen, the newest for each card, held so each still hears its click. */
-const shownNotifications = new Map<string, Notification>();
+const shownNotifications = new Map<string, PostedNotification>();
 
 export function createElectronHost(options: ElectronHostOptions = {}): HostCapabilities {
   const {
@@ -190,6 +202,8 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     openWindow,
   } = options;
   const startAtLogin = startAtLoginFor(options.autostartName ?? ownAutostartName());
+  // A development or test run may stand in the Notification Center (notificationCenterStandIn.ts).
+  const notificationCenter = notificationCenterStandIn(process.env, app.isPackaged);
   const secretClipboard = options.secrets
     ? (options.secrets.clipboard ?? (!isolatedUserDataDir ? platformSecretClipboard() : undefined))
     : undefined;
@@ -221,8 +235,16 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
       ...(options.sourceOnOwnData ? { sourceOnOwnData: true } : {}),
     },
     ...(options.frameLib ? { frameLib: options.frameLib } : {}),
-    openExternal: (url) => shell.openExternal(url),
+    // Electron's Linux shell.openExternal resolves even when xdg-open fails or
+    // is missing; run xdg-open directly unless a test replaced shell.openExternal.
+    openExternal: (url) =>
+      hostPlatform() === "linux" && shell.openExternal === defaultOpenExternal
+        ? openExternalOnLinux(url)
+        : shell.openExternal(url),
     temporaryDir: () => app.getPath("temp"),
+    processesGone: (hear) => {
+      followProcessesGone(app, hear);
+    },
     ...(hostPlatform() === "darwin" &&
     app.isPackaged &&
     !isolatedUserDataDir &&
@@ -243,7 +265,20 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     relaunch:
       options.relaunch ??
       ((execPath) => {
-        if (!isolatedUserDataDir) app.relaunch(execPath ? { execPath, args: [] } : undefined);
+        // An AppImage path starts from this process. Electron's relaunch
+        // helper would start it with no_new_privs, and the new file could
+        // not mount (#697).
+        relaunchInstalledCopy({
+          platform: hostPlatform(),
+          isolated: Boolean(isolatedUserDataDir),
+          execPath,
+          args: [],
+          env: hostEnv(),
+          pid: process.pid,
+          electronRelaunch: (next, args) => {
+            app.relaunch(next ? { execPath: next, args: [...args] } : undefined);
+          },
+        });
         app.quit();
       }),
     // A Windows installer's hand-over opens the new copy: a window only quits,
@@ -253,10 +288,18 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
       else app.quit();
     },
     notifications: {
-      supported: () => !isolatedUserDataDir && Notification.isSupported(),
+      supported: () =>
+        notificationCenter !== undefined || (!isolatedUserDataDir && Notification.isSupported()),
       focused: () => appWindows().some((win) => win.isFocused()),
-      show: ({ title, body, cardId }) => {
-        const notification = new Notification({ title, body, silent: true });
+      show: ({ title, subtitle, body, cardId, opening }) => {
+        // Only macOS draws a subtitle; elsewhere the name leads the body.
+        const parts: NotificationParts =
+          subtitle && hostPlatform() !== "darwin"
+            ? { title, body: `${subtitle}\n${body}`, silent: true }
+            : { title, ...(subtitle ? { subtitle } : {}), body, silent: true };
+        const notification: PostedNotification = notificationCenter
+          ? notificationCenter(parts)
+          : new Notification(parts);
         if (cardId) noteNoticedCard(cardId);
         // Held until it goes, the newest for each card: a notification the
         // collector took hears no click (Windows' among them).
@@ -266,22 +309,40 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
           if (shownNotifications.get(held) === notification) shownNotifications.delete(held);
         };
         notification.on("close", letGo);
-        notification.on("click", () => {
+        notification.on("click", async () => {
           letGo();
           // The window takes the card when told, or when the click opened it.
           if (cardId) noteNotifiedCard(cardId);
+          // Windows that start over take the card as they start; a push would reach the old page.
+          const restarted = opening ? await opening().catch(() => false) : false;
           const win = frontWindows()[0];
           if (win) {
             if (win.isMinimized()) win.restore();
             win.show();
             win.focus();
-            if (cardId) win.webContents.send("inf:cards:notified", {});
+            if (cardId && !restarted) win.webContents.send("inf:cards:notified", {});
           } else {
             openWindow?.();
           }
         });
         notification.show();
       },
+      // The yes at this computer asks with Allow and Not now (docs/managed-policy.md, "A yes on this computer").
+      ...(() => {
+        const ask = askNotification({
+          isolated: Boolean(isolatedUserDataDir),
+          packaged: app.isPackaged,
+          openWindow: () => {
+            const win = frontWindows()[0];
+            if (win) {
+              if (win.isMinimized()) win.restore();
+              win.show();
+              win.focus();
+            } else openWindow?.();
+          },
+        });
+        return ask ? { ask } : {};
+      })(),
     },
     presence: {
       // A native login item where Electron has one; the desktop's autostart

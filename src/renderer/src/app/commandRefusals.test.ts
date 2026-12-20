@@ -35,7 +35,6 @@ const HOME: RefusalState = {
   pickingDictationKey: false,
   recordingKeys: false,
   firstRun: null,
-  firstRunSettled: true,
   commandSearchOpen: false,
   cards: [card("a"), card("b")],
   cardIndex: 0,
@@ -74,17 +73,17 @@ describe("why a window command cannot run now", () => {
     );
   });
 
-  // INF-9001's approved plan: Select words in the card is refused, with the
+  // INF-9001 and INF-9440: Select words and Move a cursor are refused, with the
   // reason, when no body is shown and while a key is being recorded.
-  it("refuses Select words in the card where no body is shown or a key is being recorded", () => {
+  it("refuses Select words and Move a cursor where no body is shown or a key is being recorded", () => {
     const shown = { ...CLEAR, cardBodyShown: true };
-    expect(commandRefusal("cards.select-words", HOME, shown)).toBeNull();
-    expect(commandRefusal("cards.select-words", HOME, CLEAR)).toBe(
-      m.refuseThisCardHasNoBodyToSelect(),
-    );
-    expect(commandRefusal("cards.select-words", { ...HOME, recordingKeys: true }, shown)).toBe(
-      m.refuseSettingsIsRecordingAKey(),
-    );
+    for (const id of ["cards.cursor", "cards.select-words"] as const) {
+      expect(commandRefusal(id, HOME, shown)).toBeNull();
+      expect(commandRefusal(id, HOME, CLEAR)).toBe(m.refuseThisCardHasNoBodyToSelect());
+      expect(commandRefusal(id, { ...HOME, recordingKeys: true }, shown)).toBe(
+        m.refuseSettingsIsRecordingAKey(),
+      );
+    }
   });
 
   // INF-7928, approved part 2: the selection does not take per-card commands before it arrives.
@@ -103,7 +102,9 @@ describe("why a window command cannot run now", () => {
       "cards.thread",
       "cards.thread-new",
       "cards.show-info",
+      "cards.show-timeline",
       "cards.show-cards",
+      "cards.show-files",
       "cards.show-activity",
       "cards.show-crewmate",
       "cards.show-browser",
@@ -113,6 +114,7 @@ describe("why a window command cannot run now", () => {
       "cards.find-next",
       "cards.find-previous",
       "cards.find-or-task",
+      "cards.cursor",
       "cards.select-words",
       "focus.card-reply",
     ] as const) {
@@ -329,6 +331,28 @@ describe("why a window command cannot run now", () => {
     );
   });
 
+  // INF-9424 part 3: Migrate a kunchenguid/firstmate setup runs on home and on a view,
+  // and refuses while the main message box is held.
+  it("refuses Migrate a kunchenguid/firstmate setup while the message box is held", () => {
+    const view = {
+      role: "view",
+      name: "Mac mini",
+      address: "192.168.1.30",
+      joinedAt: 0,
+      contact: "in-reach",
+      readOnly: null,
+      heardAt: null,
+      caughtUp: 1,
+    } as const;
+    expect(commandRefusal("projects.move-from-firstmate", HOME, CLEAR)).toBeNull();
+    expect(
+      commandRefusal("projects.move-from-firstmate", { ...HOME, thisMac: view }, CLEAR),
+    ).toBeNull();
+    expect(
+      commandRefusal("projects.move-from-firstmate", { ...HOME, recording: true }, CLEAR),
+    ).toBe(commandRefusal("focus.main-message", { ...HOME, recording: true }, CLEAR));
+  });
+
   it("lets every command run on a home screen with cards", () => {
     for (const id of [
       "commands.search",
@@ -489,6 +513,8 @@ describe("why a window command cannot run now", () => {
       expect(commandRefusal("cards.show-activity", record, CLEAR)).toBe(
         "This card has no such tab",
       );
+      // INF-9315's plan: so does Files on a task whose cards carried nothing.
+      expect(commandRefusal("cards.show-files", record, CLEAR)).toBe("This card has no such tab");
       expect(commandRefusal("cards.next-tab", { ...record, view: "settings" }, CLEAR)).toBe(
         "Settings is open",
       );
@@ -506,6 +532,9 @@ describe("why a window command cannot run now", () => {
       // INF-2261: a card about a task is one of its cards and a line of its Activity.
       expect(commandRefusal("cards.show-cards", HOME, CLEAR)).toBeNull();
       expect(commandRefusal("cards.show-activity", HOME, CLEAR)).toBeNull();
+      // INF-9315's plan: a Show Files command reaches the Files tab from a card about the task,
+      // whose Files view says so when its cards carried nothing.
+      expect(commandRefusal("cards.show-files", HOME, CLEAR)).toBeNull();
       // No crewmate has run the task: it has no Crewmate tab to show.
       expect(commandRefusal("cards.show-crewmate", HOME, CLEAR)).toBe("This card has no such tab");
       expect(commandRefusal("cards.show-crewmate", { ...HOME, cardIndex: 1 }, CLEAR)).toBeNull();
@@ -713,10 +742,6 @@ describe("why a window command cannot run now", () => {
     );
     expect(commandRefusal("focus.main-message", { ...HOME, recording: true }, CLEAR)).toBe(
       "A recording is running",
-    );
-    // Before the first read of the gate settles, nobody knows yet whether it is up.
-    expect(commandRefusal("focus.main-message", { ...HOME, firstRunSettled: false }, CLEAR)).toBe(
-      "Infinitary is still starting",
     );
   });
 });

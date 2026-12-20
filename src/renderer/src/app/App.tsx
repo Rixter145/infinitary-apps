@@ -5,6 +5,7 @@ import { markShellPainted } from "../design/reveals";
 import { CommandStoppedNotice } from "../devices/CommandStopped";
 import { ViewPill } from "../devices/RemoteControl";
 import { PanelDrafts } from "../personal/PanelDrafts";
+import { closePanelFile, PanelFileViewer } from "../personal/PanelFileViewer";
 import { guardFrameActivation } from "../plugins/frames/frameActivation";
 import { giveHandedFocusBack, guardFrameFocus } from "../plugins/frames/frameFocus";
 import { placeSidePanels, pluginHost, useContributions } from "../plugins/host";
@@ -15,6 +16,7 @@ import { RailEdge } from "../plugins/RailEdge";
 import { useRailLayout } from "../plugins/railStore";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { CommandSearch } from "./CommandSearch";
+import { ControlOffTakeOver } from "./ControlOffTakeOver";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { followDictationKey } from "./dictationKey";
 import { focusLanding } from "./focusLanding";
@@ -24,6 +26,7 @@ import { HomePrompt } from "./HomePrompt";
 import { HomeScreen } from "./HomeScreen";
 import { guardHeldPresses } from "./heldKeys";
 import { KeyReminder } from "./KeyReminder";
+import { LocalYesSheet } from "./LocalYesSheet";
 import { NextKeysHint } from "./NextKeysHint";
 import {
   escapeToMaximizedCard,
@@ -34,7 +37,17 @@ import {
 import { applyTheme } from "./preferences";
 import { projectFocus } from "./projectFocus";
 import { followShellCommands } from "./shellCommands";
-import { isHeldEntry, LIST_LEAST, listRests, shownEntry, stackOf } from "./stack";
+import {
+  conversationShown,
+  isHeldEntry,
+  LIST_LEAST,
+  listRests,
+  shownEntry,
+  sideBySide,
+  stackOf,
+} from "./stack";
+import { cameFrom, focusedColumn } from "./stage/columnFocus";
+import { columnEscape } from "./stage/viewColumns";
 import { useShellStore } from "./store";
 import { TopBar } from "./TopBar";
 
@@ -96,11 +109,6 @@ export function App() {
           projectFocus.setOpen(false);
           return;
         }
-        // An Escape nothing in the card used restores a maximized card
-        // before anything else it would do (design skill ResponseCard,
-        // "Maximize"); its own controls, the picture viewer and command
-        // search use theirs first. With not-typing keys installed it goes
-        // to the card and stops there instead, as one from the body does.
         // An Escape nothing else used closes Find in this card before it
         // changes the card (docs/keyboard.md, "Finding in the shown card").
         if (
@@ -113,6 +121,11 @@ export function App() {
           closeCardFind();
           return;
         }
+        // An Escape nothing in the card used restores a maximized card
+        // before anything else it would do (design skill ResponseCard,
+        // "Maximize"); its own controls, the picture viewer and command
+        // search use theirs first. With not-typing keys installed it goes
+        // to the card and stops there instead, as one from the body does.
         const stage = cardStage();
         const shown = shownEntry(store);
         if (
@@ -126,14 +139,65 @@ export function App() {
           stage.toggleSize();
           return;
         }
-        // A held view lit on the resting list is a row, not shown: Escape
-        // there means only going back from an entry open in front of the list.
-        if (store.view === "home" && isHeldEntry(shown) && !listRests(store)) {
+        const untaken =
+          !event.defaultPrevented &&
+          !event.isComposing &&
+          !store.recording &&
+          !event.composedPath().some(typingTarget);
+        // Side by side Escape goes back across the columns (docs/keyboard.md,
+        // "Side-by-side views"): to the column focus came from, closing the
+        // conversation where it stands in place of the list. On the card a
+        // held view still hides and a card a tile opened still gives way.
+        const column = store.view === "home" && sideBySide(store) ? focusedColumn() : null;
+        const facts = {
+          band: store.viewBand,
+          count: stackOf(store).length,
+          conversation: store.conversation != null,
+        };
+        if (column && column !== "stack" && untaken) {
+          const back = columnEscape(facts, column, cameFrom(column));
+          if (back.close) store.closeConversation();
+          if (back.to) store.focusColumn(back.to);
+          return;
+        }
+        if (column === "stack" && untaken && !isHeldEntry(shown)) {
+          if (shown && store.conversation?.opened === shown.id) {
+            store.returnToConversation();
+            store.focusColumn("conversation");
+            return;
+          }
+          const back = columnEscape(facts, "stack", cameFrom("stack"));
+          if (back.to) {
+            store.focusColumn(back.to);
+            return;
+          }
+        }
+        // The conversation closes on Escape, as a held view hides; the view it
+        // stood over shows again (docs/renderer.md, "The center views").
+        if (store.view === "home" && conversationShown(store)) {
+          if (!cardReadyForCommands(store, shown?.id)) return;
+          store.closeConversation();
+        } else if (
+          // A live card a conversation tile opened goes back to it; a field
+          // keeps its own Escape.
+          store.view === "home" &&
+          shown !== undefined &&
+          !isHeldEntry(shown) &&
+          store.conversation?.opened === shown.id &&
+          untaken
+        ) {
+          store.returnToConversation();
+        } else if (store.view === "home" && isHeldEntry(shown) && !listRests(store)) {
+          // A held view lit on the resting list is a row, not shown: Escape
+          // there means only going back from an entry open in front of the list.
           if (!cardReadyForCommands(store, shown?.id)) return;
           // A panel's card hides on an Escape nothing in it used
           // (docs/ui-plugins.md, "A panel's cards"); one its own field took stays.
           if (shown?.panelCard && event.defaultPrevented) return;
           store.closeRecord();
+          // Side by side the keyboard goes back to the column it came from.
+          const back = column === "stack" ? columnEscape(facts, "stack", cameFrom("stack")) : null;
+          if (back?.to) store.focusColumn(back.to);
         } else if (
           // A card opened in front of the list goes back to it (docs/renderer.md,
           // "The list view"); a field keeps its own Escape.
@@ -142,10 +206,7 @@ export function App() {
           store.cardView === "list" &&
           store.listOpen &&
           stackOf(store).length >= LIST_LEAST &&
-          !event.defaultPrevented &&
-          !event.isComposing &&
-          !store.recording &&
-          !event.composedPath().some(typingTarget)
+          untaken
         ) {
           store.showList();
         } else if (store.recording) {
@@ -170,6 +231,16 @@ export function App() {
   }, [view]);
 
   const home = view === "home";
+  // A window whose Can control is off shows none of the first mate's
+  // board, cached cards included, only the note saying why
+  // (docs/view.md, "A computer that cannot control").
+  const controlOff = useShellStore(
+    (s) => s.thisMac?.role === "view" && s.thisMac.controlOff === true,
+  );
+  const board = home && !controlOff;
+  useEffect(() => {
+    if (controlOff) closePanelFile();
+  }, [controlOff]);
 
   // The home shell (D5): two dock rails frame a STAGE that holds the fixed
   // geometry. An empty rail is zero-width (design/styles.css), so with both
@@ -194,6 +265,8 @@ export function App() {
     >
       {/* Over the whole window: the command this window stood beside stopped (docs/run.md). */}
       <CommandStoppedNotice />
+      {/* Another device waits for a yes at this computer (docs/managed-policy.md). */}
+      <LocalYesSheet />
       {home && <HomeMate />}
       <div
         data-rail-row=""
@@ -205,11 +278,11 @@ export function App() {
           pointerEvents: "none",
         }}
       >
-        {home && <Rail side="left" panels={rails.left} theme={theme} />}
-        {home && <RailEdge side="left" />}
+        {board && <Rail side="left" panels={rails.left} theme={theme} />}
+        {board && <RailEdge side="left" />}
         {/* Both edges stand before the stage: a card reaching over a rail is
             drawn over that rail's edge and keeps its presses. */}
-        {home && <RailEdge side="right" />}
+        {board && <RailEdge side="right" />}
         <div
           data-stage=""
           tabIndex={-1}
@@ -224,15 +297,15 @@ export function App() {
             pointerEvents: home ? "none" : "auto",
           }}
         >
-          {home && <HomeScreen />}
+          {board && <HomeScreen />}
           {view === "settings" && <SettingsScreen />}
         </div>
-        {home && <Rail side="right" panels={rails.right} theme={theme} />}
+        {board && <Rail side="right" panels={rails.right} theme={theme} />}
       </div>
       {/* The panels crewmates are building, out of sight (docs/personal-panels.md, "Built apart"). */}
-      {home && <PanelDrafts />}
-      {home && <HomePrompt />}
-      {home && <PanelRemoveBar />}
+      {board && <PanelDrafts />}
+      {board && <HomePrompt />}
+      {board && <PanelRemoveBar />}
       {/* Above the rails, the cards and the input: a Tasks row's summary, or a
           task key's - in Settings too, where its keys rest the same way. */}
       {/* Crewmate summaries use this level only when the rails leave no clear place. */}
@@ -240,6 +313,7 @@ export function App() {
       <PeekSummary />
       {/* Why changes are off on the Mac this one controls (docs/view.md). */}
       {home && <ViewPill />}
+      {home && controlOff && <ControlOffTakeOver />}
       <TopBar
         view={view}
         onSettings={() => setView("settings")}
@@ -250,6 +324,8 @@ export function App() {
       <KeyReminder />
       {/* The keys that may finish a two-key shortcut, home or Settings, under search. */}
       <NextKeysHint />
+      {/* A file a panel's server kept, over the window on the captain's press in that panel. */}
+      {!controlOff && <PanelFileViewer />}
       {/* Over everything, home or Settings: the window's commands by name. */}
       <CommandSearch />
     </div>

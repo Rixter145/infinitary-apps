@@ -1,0 +1,10 @@
+{
+  "activityLeftRailWidthReset": "thanh bên trái đã trở về chiều rộng mặc định",
+  "activityLeftRailWidthSet": "thanh bên trái được đặt thành {percent}% cửa sổ",
+  "activityMadeAPicture": "Đã tạo hình ảnh",
+  "activityMadePicture": "Đã tạo hình ảnh: {path}",
+  "activityPanelLinesLabel": "Các dòng hoạt động",
+  "activityRightRailWidthReset": "thanh bên phải đã trở về chiều rộng mặc định",
+  "activityRightRailWidthSet": "thanh bên phải được đặt thành {percent}% cửa sổ",
+  "activitySearchedWebWith": "Đã tìm trên web bằng {source}: \"{query}\""
+}

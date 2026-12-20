@@ -5,6 +5,7 @@ import type { TaskBoard, TaskView } from "@shared/tasks";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { catchUpOf, changesOffWords } from "../devices/viewWords";
 import { onResync } from "../plugins/reads/resync";
+import { cardSearchRows } from "./cardSearchRows";
 import { useShellStore } from "./store";
 import { card, DECIDE, resetShell, settle } from "./storeTestKit";
 
@@ -181,6 +182,37 @@ describe("changes coming back on for a window controlling another computer (docs
     stop();
   });
 
+  // INF-13045: a view whose link drops within its grace stays in reach and
+  // only counts the welcome in linkBack; a read that drop refused was never
+  // asked again, and a panel it could not mount stayed out.
+  it("asks what it asked once again on a view each time its link comes back while it stays in reach", async () => {
+    const reads = onceReads();
+    vi.stubGlobal("window", { infinitary: reads });
+    useShellStore.setState({
+      thisMac: view("in-reach"),
+      releaseNotes: null,
+      devicesShown: false,
+      secretsShown: false,
+      linkReturns: 0,
+    });
+
+    state().applyThisMac({ ...view("in-reach"), linkBack: 1 });
+    await settle();
+    expect(state()).toMatchObject({
+      releaseNotes: NOTES,
+      devicesShown: true,
+      secretsShown: true,
+      linkReturns: 1,
+    });
+
+    state().applyThisMac({ ...view("in-reach"), linkBack: 1, heardAt: 2_500 });
+    expect(reads.releaseNotes.list).toHaveBeenCalledTimes(1);
+    expect(state().linkReturns).toBe(1);
+    state().applyThisMac({ ...view("in-reach"), linkBack: 2 });
+    expect(reads.releaseNotes.list).toHaveBeenCalledTimes(2);
+    expect(state().linkReturns).toBe(2);
+  });
+
   it("leaves the lines in place while changes stay off", () => {
     const lost = view("lost");
     useShellStore.setState({
@@ -270,6 +302,27 @@ describe("reading everything again after a gap (docs/view.md)", () => {
     expect(state().firstRunSettled).toBe(true);
   });
 
+  // Intent: outside request #341 and docs/view.md, "A computer that cannot
+  // control": a window whose control is turned off stops showing the first
+  // mate at once, its command search and Settings included, and needs no new
+  // link once control is back on.
+  it("forgets the first mate's cards and leaves Settings while its control is off, and reads the cards again once it is back", async () => {
+    vi.stubGlobal("window", { infinitary: { ...onceReads(), ...infinitary } });
+    useShellStore.setState({ view: "settings" });
+
+    state().applyThisMac({ ...view("lost", 2), controlOff: true });
+
+    expect(state().view).toBe("home");
+    expect(state().cards).toEqual([]);
+    expect(cardSearchRows(state(), "welcome", () => ({}))).toEqual([]);
+    expect(infinitary.cards.list).not.toHaveBeenCalled();
+
+    state().applyThisMac(view("in-reach", 2));
+    await settle();
+
+    expect(state().cards.map((c) => c.id)).toEqual(["card-b"]);
+  });
+
   // INF-4207 piece 2: live waits until what was missed is applied.
   it("says it reads everything again until the reads answer, and only then live", async () => {
     useShellStore.setState({ rereadThrough: 2 });
@@ -326,6 +379,47 @@ describe("reading everything again after a gap (docs/view.md)", () => {
     expect(state().cards.map((c) => c.id)).toEqual(["card-b"]);
     state().applyThisMac({ role: "home", left: null, caughtUp: 1 });
     expect(resynced).toBe(1);
+  });
+
+  // INF-13019: a re-read that failed after a Mac woke left the stack unloaded,
+  // so the window reported no sighting until the next reload catch-up.
+  it("reads the cards again when the link comes back after a failed read, within grace too", async () => {
+    vi.stubGlobal("window", { infinitary: { ...onceReads(), ...infinitary } });
+    infinitary.cards.list.mockImplementationOnce(async () => {
+      throw new Error("the link dropped");
+    });
+    state().applyThisMac(view("in-reach", 3));
+    await settle();
+    expect(state()).toMatchObject({ cardsSnapshotLoaded: false, cardsReadFailed: true });
+
+    // A return within the link's grace: contact never left in-reach.
+    state().applyThisMac({ ...view("in-reach", 3), linkBack: 1 });
+    await settle();
+
+    expect(infinitary.cards.list).toHaveBeenCalledTimes(2);
+    expect(state().cards.map((c) => c.id)).toEqual(["card-b"]);
+    expect(state()).toMatchObject({ cardsSnapshotLoaded: true, cardsReadFailed: false });
+    // Read, it asks nothing more on the next return.
+    state().applyThisMac({ ...view("in-reach", 3), linkBack: 2 });
+    await settle();
+    expect(infinitary.cards.list).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads the cards again once the other computer is back in reach after a failed read", async () => {
+    vi.stubGlobal("window", { infinitary: { ...onceReads(), ...infinitary } });
+    infinitary.cards.list.mockImplementationOnce(async () => {
+      throw new Error("out of reach");
+    });
+    state().applyThisMac(view("in-reach", 3));
+    await settle();
+    state().applyThisMac(view("lost", 3));
+    expect(infinitary.cards.list).toHaveBeenCalledTimes(1);
+
+    state().applyThisMac(view("in-reach", 3));
+    await settle();
+
+    expect(infinitary.cards.list).toHaveBeenCalledTimes(2);
+    expect(state().cardsSnapshotLoaded).toBe(true);
   });
 
   it("reads nothing again when the other computer has not caught up since", () => {

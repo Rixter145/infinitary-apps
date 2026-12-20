@@ -1,10 +1,13 @@
 import { ACCOUNT_LABEL_MAX, type AccountView, standingCutOff } from "@shared/accounts";
+import type { AccountBudget } from "@shared/budget";
 import { hereAs } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
-import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
 import { allowanceProviderOf, type QuotaProviderView, savedResetsNow } from "@shared/quota";
 import type React from "react";
 import { useEffect, useState } from "react";
+import { SpendLine } from "../accounts/AccountSpend";
+import { rowSaysMonth } from "../accounts/accountSpendWords";
 import { menuItemForUseOn, type UseOnOffer, UseOnPanel, UseOnTag } from "../accounts/UseOnPanel";
 import type { RowMenuItem } from "../design";
 import { Button, Input, QuotaMicroMeter, RowMenu, StatusDot } from "../design";
@@ -18,7 +21,10 @@ import {
   useReaderSheet,
 } from "./AllowanceReaderSheet";
 import { ownFolderSignIn, rowView } from "./accountRows";
+import { BudgetLine, BudgetSheet, budgetItem, useBudgetSheet } from "./BudgetSheet";
 import type { ModelCheckLine } from "./modelChecks";
+import { OneActiveStop } from "./OneActiveStop";
+import { type OneActiveSeat, oneActiveCaption, railUnder, saysNotActive } from "./oneActiveGroup";
 import { CREDITS_SITE, CREW_PREFERRED_MARK, SUBSCRIPTIONS_WORDS } from "./subscriptionsWords";
 
 /**
@@ -121,6 +127,9 @@ export function savedResetItem(
  * its own identity), the same on this Mac and on a computer that runs work:
  * Prefer for crew work and Paused are on/off settings, drawn as switches at
  * the menu's top (design skill RowMenu, "Settings"); Rename is an action.
+ * A provider that runs one account at a time offers Make active instead,
+ * an action whose detail names the account it replaces (`replaces`: the
+ * provider and its account in use, absent while none is).
  * `off` dims each, saying why, while that computer cannot take them yet.
  */
 export function accountSettingItems(
@@ -131,21 +140,46 @@ export function accountSettingItems(
     onSetEnabled: (enabled: boolean) => void;
   },
   off?: string,
-): { prefer: RowMenuItem; paused: RowMenuItem; rename: RowMenuItem | null } {
+  replaces?: { provider: string; active?: string },
+): { prefer: RowMenuItem | null; paused: RowMenuItem; rename: RowMenuItem | null } {
   const dim = off ? { detail: off, disabled: true } : {};
+  const oneActive = isOneActiveProvider(account.providerId);
   return {
-    prefer: {
-      id: "prefer",
-      label: m.settingsSubscriptionsMenuPrefer(),
-      checked: account.pinned,
-      trailing: (
-        <span style={{ color: "var(--accent)", fontFamily: "var(--font-mono)" }}>
-          {CREW_PREFERRED_MARK}
-        </span>
-      ),
-      onSelect: on.onTogglePin,
-      ...dim,
-    },
+    prefer: oneActive
+      ? account.pinned
+        ? null
+        : {
+            id: "make-active",
+            label: m.settingsSubscriptionsMenuMakeActive(),
+            ...(replaces
+              ? {
+                  detail:
+                    replaces.active === undefined
+                      ? m.settingsSubscriptionsMenuMakeActiveNoneDetail({
+                          provider: replaces.provider,
+                        })
+                      : m.settingsSubscriptionsMenuMakeActiveDetail({
+                          active: replaces.active,
+                          provider: replaces.provider,
+                        }),
+                }
+              : {}),
+            onSelect: on.onTogglePin,
+            ...(account.enabled ? {} : { disabled: true }),
+            ...dim,
+          }
+      : {
+          id: "prefer",
+          label: m.settingsSubscriptionsMenuPrefer(),
+          checked: account.pinned,
+          trailing: (
+            <span style={{ color: "var(--accent)", fontFamily: "var(--font-mono)" }}>
+              {CREW_PREFERRED_MARK}
+            </span>
+          ),
+          onSelect: on.onTogglePin,
+          ...dim,
+        },
     paused: {
       id: "pause",
       label: m.settingsMenuPaused(),
@@ -232,10 +266,15 @@ export function AccountRow({
   onCheckModels,
   modelCheck,
   useOn,
+  onAnswerUseOn,
   reader,
+  budget,
   off = {},
   arrived = false,
   place,
+  seat,
+  onArmSwitch,
+  oneAccount = false,
 }: {
   account: AccountView;
   providerName: string;
@@ -265,6 +304,11 @@ export function AccountRow({
    */
   onSignInAnother?: () => void;
   /**
+   * Its provider keeps one account on its program's own sign-in
+   * (`ProviderView.oneAccount`): the row offers no Make active.
+   */
+  oneAccount?: boolean;
+  /**
    * Reads this account's allowance again, asking macOS when it must. Absent
    * for an account on a computer that runs work, which never asks there:
    * the row says why and offers no Retry.
@@ -280,13 +324,19 @@ export function AccountRow({
   onCheckModels?: () => void;
   /** How this account's last Check for new models stands, told under the row. */
   modelCheck?: ModelCheckLine;
-  /** Its Use on item and checklist (docs/subscriptions-tab.md, "Use on"); absent where the row offers none. */
+  /** Its Use on item and projects picker (docs/subscriptions-tab.md, "Use on"); absent where the row offers none. */
   useOn?: UseOnOffer;
+  onAnswerUseOn?: () => void;
   /**
    * Its allowance reader (docs/quota.md, "An allowance reader"), saved on
    * the computer the account is on: absent where the row offers none.
    */
   reader?: ReaderSheetActions;
+  /**
+   * Saves its spending budget (docs/quota.md, "A spending budget"), or
+   * removes it with null: absent where the row offers none.
+   */
+  budget?: (budget: AccountBudget | null) => Promise<unknown>;
   /**
    * Why an item is dim while the computer the account is on cannot take it
    * yet, saying so in its place: its sign-in, its own settings (Prefer,
@@ -302,6 +352,13 @@ export function AccountRow({
    * this computer where it lives, its name on a computer that controls it.
    */
   place?: string;
+  /** Its seat in its provider's one-at-a-time group; absent outside one (`oneActiveSeats`). */
+  seat?: OneActiveSeat;
+  /**
+   * Arms the group's switch confirm for this account (its hollow stop's
+   * press); absent where it cannot switch now, as when it is paused.
+   */
+  onArmSwitch?: () => void;
 }) {
   const [renameValue, setRenameValue] = useState(account.label);
   const [resetArmed, setResetArmed] = useState(false);
@@ -311,10 +368,17 @@ export function AccountRow({
   }, [renaming, account.label]);
   const here = useHereAs();
   const readerOpen = useReaderSheet((state) => state.open === account.id);
+  const readerDraft = useReaderSheet((state) =>
+    state.open === account.id ? state.draft : undefined,
+  );
+  const readerFill = useReaderSheet((state) => state.fill);
+  const budgetOpen = useBudgetSheet((state) => state.open === account.id);
   // On a computer that runs work, its terminal is not the person's: a row
   // there names that computer's sign-in instead (below).
-  const terminalThere = place !== undefined && account.claudeLogin === "terminal";
-  const { claudeLogin: _terminal, ...withoutLogin } = account;
+  const terminalThere =
+    place !== undefined &&
+    (account.claudeLogin === "terminal" || account.antigravityLogin === "terminal");
+  const { claudeLogin: _terminal, antigravityLogin: _agyTerminal, ...withoutLogin } = account;
   // The once-more sign-in into a folder of its own still shows its button there.
   const view = ownFolderSignIn(
     rowView(terminalThere ? withoutLogin : account, quotaRow, Date.now()),
@@ -346,14 +410,20 @@ export function AccountRow({
         : undefined;
   const repeatedFit = useOverflowTitle(repeated);
 
+  const notActive = saysNotActive(seat, view);
+  if (notActive) view.verdict = { text: m.settingsSubscriptionsNotActive(), tone: "neutral" };
+
   const own = accountSettingItems(
     account,
     { onTogglePin, onStartRename, onSetEnabled },
     off.settings,
+    isOneActiveProvider(account.providerId)
+      ? { provider: providerName, ...(seat?.active ? { active: seat.active } : {}) }
+      : undefined,
   );
   const items: RowMenuItem[] = accountMenu(
     [
-      own.prefer,
+      oneAccount ? null : own.prefer,
       useOn ? menuItemForUseOn(account.useOn, () => setUseOnOpen(true), useOn.off) : null,
       onKeepGoing ? keepGoingItem(account, quotaRow, onKeepGoing, off.keepGoing) : null,
       onUseSavedResets ? autoResetsItem(account, onUseSavedResets, off.autoResets) : null,
@@ -361,12 +431,17 @@ export function AccountRow({
     ],
     [
       reader ? readerItem(account.id, off.reader) : null,
+      budget ? budgetItem(account.id, account.budget) : null,
       onUseSavedReset ? savedResetItem(quotaRow, onUseSavedReset, off.savedReset) : null,
       onSignInAnother
         ? {
             id: "sign-in-another",
             label: m.settingsSubscriptionsMenuSignInAnother(),
-            detail: m.settingsSubscriptionsMenuSignInAnotherDetail(),
+            // A row on another computer names the computer whose folder it signs into.
+            detail:
+              place === undefined
+                ? m.settingsSubscriptionsMenuSignInAnotherDetail()
+                : m.settingsSubscriptionsMenuSignInAnotherDetailThere({ here: place }),
             onSelect: onSignInAnother,
           }
         : null,
@@ -413,6 +488,8 @@ export function AccountRow({
         data-hold={standingCutOff(account, Date.now())?.class}
         data-paused={account.enabled ? undefined : "true"}
         data-arrived={arrived ? "" : undefined}
+        data-one-active={seat?.place}
+        data-not-active={notActive ? "" : undefined}
       >
         <span className="fm-subs-dot">
           <StatusDot
@@ -422,76 +499,101 @@ export function AccountRow({
             focusable
           />
         </span>
-        <span className="fm-subs-prov">{providerName}</span>
-        <div className="fm-subs-who">
-          {renaming ? (
-            // Wraps inside its own column, so a cramped row stacks the
-            // buttons under the input instead of overlapping the meters.
-            <form
-              style={{ display: "flex", gap: 6, flexWrap: "wrap", minWidth: 0 }}
-              onSubmit={(event: React.FormEvent) => {
-                event.preventDefault();
-                onRename(renameValue);
-              }}
-            >
-              <Input
-                value={renameValue}
-                onChange={(event) => setRenameValue(event.target.value)}
-                placeholder={m.settingsSubscriptionsRenamePlaceholder()}
-                maxLength={ACCOUNT_LABEL_MAX}
-                autoFocus
-                style={{ width: 140 }}
-              />
-              <Button variant="primary" size="sm" type="submit">
-                {m.settingsSubscriptionsRenameSave()}
-              </Button>
-              <Button variant="ghost" size="sm" onClick={onCancelRename}>
-                {m.settingsSubscriptionsRenameCancel()}
-              </Button>
-            </form>
-          ) : (
-            <>
-              <span className="fm-subs-label">
-                <span className="fm-subs-name" data-account-name="">
-                  <span className="fm-subs-prov-inline">{providerName} · </span>
-                  {account.label}
-                </span>
-                {account.pinned && (
-                  <AccountMark
-                    words={SUBSCRIPTIONS_WORDS.crewPreferredMarkTitle}
-                    data-crew-preferred=""
-                    style={{
-                      fontFamily: "var(--font-mono)",
-                      fontSize: "var(--text-sm)",
-                      color: "var(--accent)",
-                    }}
-                  >
-                    {CREW_PREFERRED_MARK}
-                  </AccountMark>
-                )}
-                {isFlagship && (
-                  <AccountMark
-                    words={SUBSCRIPTIONS_WORDS.firstmateAccountTagTitle}
-                    data-firstmate-account=""
-                    style={{ ...TAG_STYLE, color: "var(--accent)" }}
-                  >
-                    {SUBSCRIPTIONS_WORDS.firstmateAccountTag}
-                  </AccountMark>
-                )}
-                {view.reader && (
-                  <AccountMark
-                    words={m.settingsSubscriptionsReaderTagTitle()}
-                    data-reader-tag=""
-                    style={TAG_STYLE}
-                  >
-                    {m.settingsSubscriptionsReaderTag()}
-                  </AccountMark>
-                )}
-                {useOn && <UseOnTag useOn={account.useOn} projects={useOn.projects} />}
-              </span>
-              <span className="fm-subs-sub">{view.sub}</span>
-            </>
+        <span
+          className="fm-subs-prov"
+          data-repeat={seat && seat.place !== "first" ? "" : undefined}
+        >
+          {providerName}
+          {seat?.place === "first" && (
+            <span className="fm-subs-cap" data-one-active-caption="">
+              {oneActiveCaption(seat)}
+            </span>
           )}
+        </span>
+        <div className="fm-subs-who" data-one-active-rail={seat?.place}>
+          {seat && (
+            <OneActiveStop
+              accountId={account.id}
+              account={account.label}
+              provider={providerName}
+              lit={seat.inUse}
+              {...(onArmSwitch ? { onArm: onArmSwitch } : {})}
+            />
+          )}
+          <div className="fm-subs-who-text">
+            {renaming ? (
+              // Wraps inside its own column, so a cramped row stacks the
+              // buttons under the input instead of overlapping the meters.
+              <form
+                style={{ display: "flex", gap: 6, flexWrap: "wrap", minWidth: 0 }}
+                onSubmit={(event: React.FormEvent) => {
+                  event.preventDefault();
+                  onRename(renameValue);
+                }}
+              >
+                <Input
+                  value={renameValue}
+                  onChange={(event) => setRenameValue(event.target.value)}
+                  placeholder={m.settingsSubscriptionsRenamePlaceholder()}
+                  maxLength={ACCOUNT_LABEL_MAX}
+                  autoFocus
+                  style={{ width: 140 }}
+                />
+                <Button variant="primary" size="sm" type="submit">
+                  {m.settingsSubscriptionsRenameSave()}
+                </Button>
+                <Button variant="ghost" size="sm" onClick={onCancelRename}>
+                  {m.settingsSubscriptionsRenameCancel()}
+                </Button>
+              </form>
+            ) : (
+              <>
+                <span className="fm-subs-label">
+                  <span className="fm-subs-name" data-account-name="">
+                    <span className="fm-subs-prov-inline">{providerName} · </span>
+                    {account.label}
+                  </span>
+                  {/* A one-at-a-time provider's account in use shows by its lit stop, in a group. */}
+                  {account.pinned && !isOneActiveProvider(account.providerId) && (
+                    <AccountMark
+                      words={SUBSCRIPTIONS_WORDS.crewPreferredMarkTitle}
+                      data-crew-preferred=""
+                      style={{
+                        fontFamily: "var(--font-mono)",
+                        fontSize: "var(--text-sm)",
+                        color: "var(--accent)",
+                      }}
+                    >
+                      {CREW_PREFERRED_MARK}
+                    </AccountMark>
+                  )}
+                  {isFlagship && (
+                    <AccountMark
+                      words={SUBSCRIPTIONS_WORDS.firstmateAccountTagTitle}
+                      data-firstmate-account=""
+                      style={{ ...TAG_STYLE, color: "var(--accent)" }}
+                    >
+                      {SUBSCRIPTIONS_WORDS.firstmateAccountTag}
+                    </AccountMark>
+                  )}
+                  {view.reader && (
+                    <AccountMark
+                      words={m.settingsSubscriptionsReaderTagTitle()}
+                      data-reader-tag=""
+                      style={TAG_STYLE}
+                    >
+                      {m.settingsSubscriptionsReaderTag()}
+                    </AccountMark>
+                  )}
+                  {useOn && <UseOnTag useOn={account.useOn} projects={useOn.projects} />}
+                </span>
+                <span className="fm-subs-sub">{view.sub}</span>
+                {seat?.place === "first" && (
+                  <span className="fm-subs-cap-inline">{oneActiveCaption(seat)}</span>
+                )}
+              </>
+            )}
+          </div>
         </div>
         <div className="fm-subs-flow">
           {view.meters.map((meter) => (
@@ -533,6 +635,12 @@ export function AccountRow({
               {view.stateText}
             </span>
           ) : null}
+          {budget && account.budget && (
+            <BudgetLine className="fm-subs-credits" budget={account.budget} row={quotaRow} />
+          )}
+          {rowSaysMonth(account) && (
+            <SpendLine className="fm-subs-credits" accountId={account.id} />
+          )}
           {view.signIn && (
             <Button
               variant="secondary"
@@ -569,6 +677,7 @@ export function AccountRow({
         <div
           className="fm-subs-model-check"
           data-model-check={account.id}
+          data-one-active-line={railUnder(seat)}
           data-outcome={modelCheck.state === "running" ? "running" : modelCheck.outcome}
           role="status"
         >
@@ -577,24 +686,29 @@ export function AccountRow({
             : modelCheck.text}
         </div>
       )}
-      {useOnOpen && useOn && (
-        <UseOnPanel
-          account={account.label}
-          useOn={account.useOn}
-          offer={useOn}
-          onClose={() => setUseOnOpen(false)}
-        />
+      {(useOnOpen || onAnswerUseOn) && useOn && (
+        <div className="fm-subs-panel" data-one-active-line={railUnder(seat)}>
+          <UseOnPanel
+            account={account.label}
+            useOn={account.useOn}
+            offer={useOn}
+            framed
+            onClose={() => {
+              setUseOnOpen(false);
+              onAnswerUseOn?.();
+            }}
+          />
+        </div>
       )}
       {resetArmed && (
         <div
-          className="fm-subs-reset-confirm"
+          className="fm-subs-panel fm-subs-reset-confirm"
+          data-one-active-line={railUnder(seat)}
           style={{
             display: "flex",
             alignItems: "center",
             gap: 10,
             flexWrap: "wrap",
-            padding: "8px 18px 12px",
-            background: "var(--bg-1)",
           }}
         >
           <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)", flex: 1, minWidth: 0 }}>
@@ -616,7 +730,20 @@ export function AccountRow({
         </div>
       )}
       {readerOpen && reader && !off.reader && (
-        <AllowanceReaderSheet account={account} actions={reader} />
+        <div className="fm-subs-panel" data-one-active-line={railUnder(seat)}>
+          {/* Each fill redraws the sheet, so a card's command replaces whatever the sheet showed. */}
+          <AllowanceReaderSheet
+            key={readerFill}
+            account={account}
+            actions={reader}
+            {...(readerDraft !== undefined ? { draft: readerDraft } : {})}
+          />
+        </div>
+      )}
+      {budgetOpen && budget && (
+        <div className="fm-subs-panel" data-one-active-line={railUnder(seat)}>
+          <BudgetSheet account={account} save={budget} />
+        </div>
       )}
     </>
   );

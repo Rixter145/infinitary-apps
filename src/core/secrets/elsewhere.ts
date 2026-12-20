@@ -50,6 +50,12 @@ export class SecretUsesElsewhere {
   readonly handoffs = new SecretHandoffs();
   /** The computer each such use runs on, by request: only that computer and task take or end it. */
   private readonly elsewhereOf = new Map<string, { computer: string; task: string }>();
+  /**
+   * Uses whose conversation there closed or restarted: only their receipt is
+   * still read, by that computer and task, so a status asked there after a
+   * restart answers the use's durable receipt. Process-local, as `elsewhereOf` is.
+   */
+  private readonly formerlyOf = new Map<string, { computer: string; task: string }>();
 
   constructor(private readonly host: ElsewhereHost) {}
 
@@ -82,7 +88,9 @@ export class SecretUsesElsewhere {
     switch (input.op) {
       case "check": {
         const check = owner
-          ? await owner.requests.checkElsewhere(context.computer.id, input.facts as RecipientFacts)
+          ? await owner.requests.checkElsewhere(context.computer, input.facts as RecipientFacts, {
+              task: context.task,
+            })
           : ({ problem: "unavailable" } as const);
         // Where no allow can be carried out, a run only the captain's card could
         // allow is refused before any card (`forOlderComputer` keeps it
@@ -127,13 +135,28 @@ export class SecretUsesElsewhere {
             undefined,
             this.host.revisable(owner, handed.request, context.task),
           );
-        return { receipt: receipt(owner.requests.status(handed.request) ?? handed) };
+        // A run the task's allowance covers runs in place there, so the files
+        // beside its script load (docs/secrets.md, "Allow for this task").
+        // Only a computer marked `inPlace` is covered by one, so an older
+        // computer's strict schema never meets the field.
+        const covered =
+          context.computer.inPlace === true &&
+          owner.protected.describe(handed.request)?.allowance !== undefined;
+        return {
+          receipt: receipt(owner.requests.status(handed.request) ?? handed),
+          ...(covered ? { inPlace: true as const } : {}),
+        };
       }
-      case "status":
+      case "status": {
+        const before = this.formerlyOf.get(input.request);
+        const was = before?.computer === context.computer.id && before.task === context.task;
         return {
           receipt:
-            owner && mine(input.request) ? receipt(owner.requests.status(input.request)) : null,
+            owner && (mine(input.request) || was)
+              ? receipt(owner.requests.status(input.request))
+              : null,
         };
+      }
       case "cancel": {
         if (!owner || !mine(input.request)) return { receipt: null };
         this.host.requesters.left(input.request, context.task);
@@ -196,6 +219,7 @@ export class SecretUsesElsewhere {
     for (const [request, placed] of [...this.elsewhereOf]) {
       if (placed.computer !== context.computer || placed.task !== context.task) continue;
       this.elsewhereOf.delete(request);
+      this.formerlyOf.set(request, placed);
       this.handoffs.gone(request);
       if (this.host.owner()?.requests.status(request)?.state === "waiting")
         void this.host
