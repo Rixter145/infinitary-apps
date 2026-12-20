@@ -1,4 +1,4 @@
-import { stampPanelAccountLabels, panelSignInNames } from "@core/quota/panelAccountLabels";
+import { panelSignInNames, stampPanelAccountLabels } from "@core/quota/panelAccountLabels";
 import { panelNamed } from "@shared/panelSignIns";
 import { panelQuotaSnapshot, type QuotaProviderView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
