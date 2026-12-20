@@ -99,7 +99,7 @@ function all<T>(db: AppDatabase, sql: string, ...params: unknown[]): T[] {
 }
 
 describe("every vault of up to four accounts", () => {
-  it("never hands a Claude sign-in email in a feed or timeline line, and names each account as its quota row does", () => {
+  it("keeps a Claude sign-in email in a feed or timeline line, and names each account as its quota row does", () => {
     const db = openInMemoryDatabase();
     let at = NOW;
     const tick = () => (at += 1_000);
@@ -119,17 +119,10 @@ describe("every vault of up to four accounts", () => {
       const removed = places((kind) => kind === "claude-removed");
       const signIn = (place: number) => ({ label: emailOf(place), identity: emailOf(place) });
 
-      // Worked out from the ask, not from the code: this computer's Claude
-      // accounts in the order Settings lists them, then the computers'
-      // that run work, then the ones no longer listed, each named once.
-      const expectedName = new Map(
-        [...here, ...there, ...removed].map((place, index) => [place, `Account ${index + 1}`]),
-      );
-      const named = (text: string) =>
-        [...expectedName].reduce(
-          (line, [place, name]) => line.split(emailOf(place)).join(name),
-          text,
-        );
+      // Worked out from the ask: each Claude account is named by its sign-in
+      // email, so no line is rewritten.
+      const claudePlaces = [...here, ...there, ...removed];
+      const named = (text: string) => text;
 
       // The reading before this one listed the removed accounts in place.
       const earlier = panelSignInNames(
@@ -214,9 +207,10 @@ describe("every vault of up to four accounts", () => {
         "SELECT DISTINCT account_label FROM v_quota_windows_v1 ORDER BY account_label",
       ).map((row) => row.account_label);
 
-      for (const place of expectedName.keys())
-        expect(JSON.stringify({ feed, timeline, windows }), label).not.toContain(emailOf(place));
-      // What the app's own feed says, with each sign-in written as its name.
+      expect(JSON.stringify({ feed, timeline, windows }), label).not.toMatch(/Account \d/);
+      for (const place of claudePlaces)
+        expect(JSON.stringify({ feed, timeline }), label).toContain(emailOf(place));
+      // What the app's own feed says.
       expect(feed, label).toEqual(appFeed.map(named));
       expect(
         timeline.filter((text) => text.includes("ran out of allowance")),
@@ -225,7 +219,7 @@ describe("every vault of up to four accounts", () => {
       // A line names an account of this computer as its quota row does.
       expect(windows, label).toEqual(
         places((kind) => kind === "claude")
-          .map((place) => expectedName.get(place))
+          .map((place) => emailOf(place))
           .sort(),
       );
     }

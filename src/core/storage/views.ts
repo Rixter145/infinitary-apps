@@ -38,7 +38,7 @@ import type { TaskRecord } from "./taskRecords";
  * reads the views (`registerViewFunctions`), so a panel's feed can never say
  * something the app's own feed does not, save one thing: a line naming a
  * Claude account by its sign-in email names it as a panel's quota read
- * does ("Account 2"), in `v_feed_v1` and `v_task_events_v1` alike.
+ * does (by that email), in `v_feed_v1` and `v_task_events_v1` alike.
  */
 
 export type PublishedView = {

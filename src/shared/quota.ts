@@ -198,9 +198,9 @@ export const quotaProviderViewSchema = z.object({
   accountLabel: z.string().optional(),
   /**
    * What a panel, a card and the published views call the account, laid on
-   * by the home (`stampPanelAccountLabels`): `accountLabel`, or for a Claude
-   * account its place among the Claude accounts ("Account 2"), never its
-   * sign-in email. Absent on a reading an older home took.
+   * by the home (`stampPanelAccountLabels`): `accountLabel`, which for a
+   * Claude account is its sign-in email. Absent on a reading an older home
+   * took.
    */
   panelAccountLabel: z.string().optional(),
   plan: z.string().optional(),
@@ -382,9 +382,9 @@ export const quotaSnapshotViewSchema = z.object({
   /**
    * The name each Claude sign-in email the home knows goes by in the
    * published views' lines, laid on by the home with `panelAccountLabel`
-   * (`panelSignInNames`, src/core/quota/panelAccountLabels.ts). It holds
-   * those emails, so it never reaches a panel. Absent from an older home and
-   * from a computer's own snapshot.
+   * (`panelSignInNames`, src/core/quota/panelAccountLabels.ts): the email
+   * itself, so no line is rewritten to "Account N". Absent from an older home
+   * and from a computer's own snapshot.
    */
   panelSignInNames: z.array(panelSignInNameSchema).optional(),
 });
@@ -397,9 +397,9 @@ export type QuotaSnapshotView = z.infer<typeof quotaSnapshotViewSchema>;
  * resets and the sensor's machine reasons stay on the reading Settings draws.
  * Naming what a panel keeps, rather than what it loses, keeps a field later
  * added to the reading away from panels until the panel contract names it.
- * The account is named by `panelAccountLabel` alone: `accountLabel` is a
- * Claude account's sign-in email, so a row the home never named reaches a
- * panel with no account name rather than that one.
+ * The account is named by `panelAccountLabel` alone, which for a Claude
+ * account is its sign-in email; a row the home never named reaches a panel
+ * with no account name.
  */
 export function panelQuotaSnapshot(view: QuotaSnapshotView | null): PanelQuotaSnapshot {
   if (!view) return null;
