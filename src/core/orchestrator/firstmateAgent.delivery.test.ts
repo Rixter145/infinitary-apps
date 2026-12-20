@@ -26,6 +26,7 @@ import { seedTask } from "../tasks/seedTask";
 import { taskResolutionBody } from "../tasks/taskQuery";
 import { ANSWER_NOTICE_TITLE, ANSWER_ONLY_REFUSAL } from "./answerDelivery";
 import { ANSWER_MISSING_OPENING } from "./captainWakes";
+import { emoteMark } from "./emoteMarks";
 import { requiredActionCard } from "./requiredActionCard";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -151,18 +152,21 @@ describe("FirstmateAgent answer delivery", () => {
       );
       f.agent.pokeInbox();
     };
-    const steer = (id: string, message: string) =>
-      toolsOf(f.specs).get("steer_crewmate")?.execute(id, { task_id: "t1", message });
+    const steer = (id: string, message: string, ask_id?: string) =>
+      toolsOf(f.specs)
+        .get("steer_crewmate")
+        ?.execute(id, { task_id: "t1", message, ...(ask_id === undefined ? {} : { ask_id }) });
     await f.agent.converse("will updating get the new alpha?");
     await steer("s1", "Will updating get the new alpha?");
     await finish(f, "I'll answer you once it reports.");
     expect(states(f)).toEqual(["covered"]);
     expect(f.tasks.get("t1")?.status).toBe("active");
 
-    // The turn that reads the answer asks a follow-up for the same message.
+    // The turn that reads the answer asks a follow-up for the same message,
+    // naming it beside the answer's wake (INF-11307).
     answer("r1", "Yes, updating gets the alpha.");
     await drained(f.session, 2);
-    await steer("s2", "Which channel does it come from?");
+    await steer("s2", "Which channel does it come from?", f.tasks.capture.listAsks()[0]?.id);
     await finish(f, "Asked which channel.");
     expect(states(f)).toEqual(["covered"]);
     expect(retries(f)).toEqual([]);
@@ -208,9 +212,12 @@ describe("FirstmateAgent answer delivery", () => {
 
     // "Carry on" to the same task leaves the tie: the message is due on this
     // turn's answer, not on the task's close.
-    await toolsOf(f.specs)
-      .get("steer_crewmate")
-      ?.execute("s2", { task_id: "t1", message: "Carry on.", response_mode: "guidance-only" });
+    await toolsOf(f.specs).get("steer_crewmate")?.execute("s2", {
+      task_id: "t1",
+      message: "Carry on.",
+      response_mode: "guidance-only",
+      ask_id: f.tasks.capture.listAsks()[0]?.id,
+    });
     await finish(f, "Updating gets the alpha.");
     await drained(f.session, 3);
     expect(retries(f)).toHaveLength(1);
@@ -275,7 +282,10 @@ describe("FirstmateAgent answer delivery", () => {
     await f.agent.converse("and what about the phone app?");
     await toolsOf(f.specs)
       .get("emit_card")
-      ?.execute("c1", note("alpha", "Updating gets the alpha"));
+      ?.execute("c1", {
+        ...note("alpha", "Updating gets the alpha"),
+        ask_id: f.tasks.capture.listAsks()[0]?.id,
+      });
     await finish(f, "Shown.");
     await drained(f.session, 3);
     expect(f.session.prompts[1]).not.toContain("and what about the phone app?");
@@ -378,7 +388,7 @@ describe("FirstmateAgent answer delivery", () => {
         related: ["t58"],
       }),
     ).rejects.toThrow(/emit_card with id card-t58-1/);
-    await tools.get("emote")?.execute("e1", { emote: "nod" });
+    f.session.emitDelta(emoteMark("nod"));
     await finish(f, "SECRET closing words <script>alert(1)</script>");
     await drained(f.session, 2);
     expect(states(f)).toEqual(["retrying"]);
@@ -1192,7 +1202,7 @@ describe("FirstmateAgent answer delivery", () => {
     await drained(f.session, 2);
     expect(f.session.prompts[1]).toContain("[user]\nsecond question");
     expect(retries(f)).toEqual([]);
-    await toolsOf(f.specs).get("emote")?.execute("e1", { emote: "nod" });
+    f.session.emitDelta(emoteMark("nod"));
     await finish(f);
     expect(states(f)).toEqual(["covered", "covered"]);
   });
@@ -1211,7 +1221,7 @@ describe("FirstmateAgent answer delivery", () => {
       ?.execute("c1", { ...note("promote", "Promoting the alpha"), ask_id: second?.id });
     expect(shown?.content[0]?.text).not.toContain("waits for its own step");
     f.session.readSteers();
-    await toolsOf(f.specs).get("emote")?.execute("e1", { emote: "nod" });
+    f.session.emitDelta(emoteMark("nod"));
     await finish(f);
     expect(states(f)).toEqual(["covered", "covered"]);
     expect(f.session.prompts).toHaveLength(1);
@@ -1227,7 +1237,7 @@ describe("FirstmateAgent answer delivery", () => {
     await toolsOf(f.specs)
       .get("emit_card")
       ?.execute("c1", { ...note("second", "Second answer"), ask_id: second?.id });
-    await toolsOf(f.specs).get("emote")?.execute("e1", { emote: "nod" });
+    f.session.emitDelta(emoteMark("nod"));
     await finish(f);
     expect(f.tasks.capture.getAsk(second?.id ?? "")).toMatchObject({
       delivery: "pending",
@@ -1584,7 +1594,7 @@ describe("FirstmateAgent answer delivery", () => {
     await f.agent.converse("tell the crew to use cursors");
     expect(f.session.steers).toEqual([]);
     expect(new InboxStore(f.db).allFor(FIRSTMATE_RECIPIENT)).toHaveLength(1);
-    await toolsOf(f.specs).get("emote")?.execute("e1", { emote: "nod" });
+    f.session.emitDelta(emoteMark("nod"));
     await finish(f);
     expect(states(f)).toEqual(["covered", "pending"]);
     // Still open: the turn that serves it attaches it to the work it acts on.

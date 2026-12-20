@@ -11,13 +11,13 @@ source:
   "#take-back-a-message":
     "582900af3a0f234f"
   "#add-pictures-and-files":
-    "0e262ac8b7be877a"
+    "db34374a8b8bda8c"
   "#talk-instead-of-typing":
-    "78d2c6a8f9f154f6"
+    "3adc744187b46873"
   "#answer-it-on-a-card":
-    "82d07dfd17f22414"
+    "677d2fa50dbf1d37"
   "#the-whole-conversation":
-    "263cf06d77e02559"
+    "4b139bdd46dd4da0"
   "#choosing-its-model":
     "72df05391e84e110"
   "#keep-its-computer-on":
@@ -82,7 +82,7 @@ Toque e segure a mensagem para **Reverter sua última mensagem** ou **Editar sua
 Arraste arquivos para a caixa de mensagem ou pressione **Adicionar arquivos**.
 Imagens vão com a sua mensagem até 25 MB no total, 5 MB cada, e arquivos de texto até quatro.
 O imediato vê as primeiras quatro imagens; um tripulante que ele inicia ou orienta a partir da sua mensagem recebe todas.
-Para outros tipos de arquivo, como um PDF, a caixa adiciona como texto o local do arquivo no seu computador, para que um tripulante possa abri-lo ali.
+Para outros tipos de arquivo, como um PDF ou um arquivo de texto acima de 5 MB, a caixa adiciona um chip de arquivo (até 25 MB no total) e guarda uma cópia com a sua mensagem; um tripulante iniciado ou orientado a partir da mensagem recebe essa cópia no computador em que estiver rodando. No computador do seu imediato ou em outro computador que executa trabalho, um arquivo acima de 25 MB até 1 GB (ou que não caiba no limite de 25 MB) vira um chip que fica no computador de origem sem copiar nada no envio, e o tripulante o copia sob demanda de onde ele está; em um computador que apenas controla o seu imediato, ele é recusado com um aviso de 25 MB.
 
 ### Falar em vez de digitar {#talk-instead-of-typing}
 
@@ -90,9 +90,12 @@ Pressione ou segure a tecla de ditado para falar.
 A dica na caixa de mensagem diz qual é: “digite, ou pressione/segure o ⌥ direito para falar”.
 No Linux e no Windows, a tecla é o Ctrl direito.
 O que você diz vira texto no seu próprio computador, e você pode editá-lo antes de enviar.
+Você pode falar o quanto precisar: a cada dois minutos, mais ou menos, as palavras até ali entram na mensagem enquanto o Infinitary continua ouvindo. Depois de 20 minutos ele para de ouvir, mantém cada palavra e avisa abaixo da caixa de mensagem; o toque que você quis dar para parar não começa nada novo.
 Para trocar a tecla ou desativar o ditado, use **Ditado** em [Ajustes → Geral](/pt-br/settings/#general).
 
 ### Responder em um cartão {#answer-it-on-a-card}
+
+O cabeçalho de um cartão do seu imediato mostra qual modelo escreveu aquela versão e, quando conhecido, seu nível de raciocínio.
 
 Quando o seu imediato ou um tripulante traz um cartão, responda no próprio cartão.
 O que você digita embaixo de um cartão vai para quem o escreveu.
@@ -100,8 +103,8 @@ Veja [Cartões e decisões](/pt-br/cards-and-decisions/).
 
 ### A conversa inteira {#the-whole-conversation}
 
-Pressione as linhas acima da caixa de mensagem para abrir o cartão **Conversa**.
-**Abrir a conversa** na busca de comandos também o abre.
+Pressione as linhas acima da caixa de mensagem para abrir a visualização **Conversa**, ao lado da lista e da pilha de cartões.
+**Conversa** no seletor à esquerda dos números dos cartões, ou **Abrir a conversa** na busca de comandos, também a abre.
 
 Ela se lê como um chat, com o mais antigo no alto e uma linha para cada dia:
 
@@ -110,13 +113,13 @@ Ela se lê como um chat, com o mais antigo no alto e uma linha para cada dia:
 - cada linha que você digitou embaixo de um cartão, com a primeira resposta do autor.
 
 Role para cima para ler mensagens anteriores.
-O cartão tem duas visualizações, **Tudo** e **Cartões**.
+Ela mostra **Tudo** ou **Cartões**.
 **Cartões** lista os cartões que aguardam você e depois os que você respondeu, do mais recente para o mais antigo.
-Pressione a miniatura de um cartão para abrir esse cartão.
-Quando você responde ou o deixa de lado, a conversa volta para onde você estava lendo.
+Pressione a miniatura de um cartão, ou vá até ela com ↑ e ↓ e pressione Enter, para abrir esse cartão.
+Quando você responde, o deixa de lado ou pressiona Esc, a conversa volta para onde você estava lendo.
 
 Uma mensagem que você envia com a conversa aberta entra nela, e a resposta vem em seguida.
-Escape tira a conversa da frente.
+Escape fecha a conversa e mostra seus cartões de novo.
 Abrir e ler a conversa não diz nada ao seu imediato.
 
 ## Escolher o modelo dele {#choosing-its-model}

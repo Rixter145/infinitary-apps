@@ -1,0 +1,110 @@
+diff --git a/core.js b/core.js
+index 241b8275c499df642f77eeda13a5f8479aa9b357..34feb4c7ade883bb6abedc8ce13f2a36078b784e 100644
+--- a/core.js
++++ b/core.js
+@@ -37,6 +37,8 @@ export class WasiExit extends Error {
+ /** Raised by a HostFileSystem method for a missing path (maps to "not found" in the module). */
+ export class NotFoundError extends Error {}
+ 
++// Wasm passes i32 pointers and lengths to JavaScript as signed numbers: an address past 2 GiB arrives negative, so
++// every one is read as unsigned (>>> 0) before it indexes linear memory.
+ const encoder = new TextEncoder();
+ const decoder = new TextDecoder("utf-8", { ignoreBOM: true });
+ 
+@@ -59,6 +61,8 @@ function prepare(module, request, host, io) {
+ 
+     const wasi = {
+         args_sizes_get(argc, size) {
++            argc >>>= 0;
++            size >>>= 0;
+             view().setUint32(argc, 0, true);
+             view().setUint32(size, 0, true);
+             return ESUCCESS;
+@@ -67,11 +71,15 @@ function prepare(module, request, host, io) {
+             return ESUCCESS;
+         },
+         environ_sizes_get(count, size) {
++            count >>>= 0;
++            size >>>= 0;
+             view().setUint32(count, env.length, true);
+             view().setUint32(size, env.reduce((n, e) => n + e.length, 0), true);
+             return ESUCCESS;
+         },
+         environ_get(ptrs, buf) {
++            ptrs >>>= 0;
++            buf >>>= 0;
+             let p = buf;
+             env.forEach((e, i) => {
+                 view().setUint32(ptrs + i * 4, p, true);
+@@ -81,20 +89,26 @@ function prepare(module, request, host, io) {
+             return ESUCCESS;
+         },
+         clock_time_get(id, _precision, out) {
++            out >>>= 0;
+             view().setBigUint64(out, nowNs(id === 0), true);
+             return ESUCCESS;
+         },
+         clock_res_get(_id, out) {
++            out >>>= 0;
+             view().setBigUint64(out, 1000n, true);
+             return ESUCCESS;
+         },
+         random_get(ptr, len) {
++            ptr >>>= 0;
++            len >>>= 0;
+             for (let off = 0; off < len; off += 65536) {
+                 crypto.getRandomValues(new Uint8Array(memory.buffer, ptr + off, Math.min(65536, len - off)));
+             }
+             return ESUCCESS;
+         },
+         fd_write(fd, iovs, count, written) {
++            iovs >>>= 0;
++            written >>>= 0;
+             if (fd !== 1 && fd !== 2) {
+                 return EBADF;
+             }
+@@ -110,6 +124,7 @@ function prepare(module, request, host, io) {
+             return ESUCCESS;
+         },
+         fd_fdstat_get(fd, out) {
++            out >>>= 0;
+             if (fd > 2) {
+                 return EBADF;
+             }
+@@ -141,8 +156,10 @@ function prepare(module, request, host, io) {
+         },
+     };
+ 
+-    const text = (ptr, len) => decoder.decode(bytes().subarray(ptr, ptr + len));
++    const text = (ptr, len) => decoder.decode(bytes().subarray(ptr >>> 0, (ptr >>> 0) + (len >>> 0)));
+     const splitNul = (ptr, len) => {
++        ptr >>>= 0;
++        len >>>= 0;
+         const b = bytes().subarray(ptr, ptr + len);
+         const i = b.indexOf(0);
+         return [decoder.decode(b.subarray(0, i < 0 ? len : i)), b.slice(i < 0 ? len : i + 1)];
+@@ -190,7 +207,7 @@ function prepare(module, request, host, io) {
+         }
+     };
+ 
+-    const imports = { tsrs_host: { fs: fsCall, fs_take: (ptr) => bytes().set(staged, ptr) }, wasi_snapshot_preview1: {} };
++    const imports = { tsrs_host: { fs: fsCall, fs_take: (ptr) => bytes().set(staged, ptr >>> 0) }, wasi_snapshot_preview1: {} };
+     for (const imp of WebAssembly.Module.imports(module)) {
+         if (imp.module === "wasi_snapshot_preview1") {
+             imports.wasi_snapshot_preview1[imp.name] = wasi[imp.name] ?? (() => ENOSYS);
+@@ -210,12 +227,12 @@ function prepare(module, request, host, io) {
+         instance.exports._initialize?.();
+         const fields = [request.cwd, String(request.flags ?? 0), ...request.args];
+         const req = encoder.encode(fields.join("\0"));
+-        const ptr = instance.exports.tsrs_input(req.length);
++        const ptr = instance.exports.tsrs_input(req.length) >>> 0;
+         bytes().set(req, ptr);
+         io.beforeRun?.(memory);
+         exitCode = instance.exports.tsrs_run();
+-        const out = instance.exports.tsrs_output();
+-        reply = bytes().slice(out, out + instance.exports.tsrs_output_len());
++        const out = instance.exports.tsrs_output() >>> 0;
++        reply = bytes().slice(out, out + (instance.exports.tsrs_output_len() >>> 0));
+     } catch (e) {
+         if (e instanceof WasiExit) {
+             exitCode = e.code;

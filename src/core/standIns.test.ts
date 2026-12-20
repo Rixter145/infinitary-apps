@@ -14,10 +14,12 @@ import { readStandIns } from "./standIns";
 const NAMED = {
   INFINITARY_EARLY_LAUNCH_MS: "2500",
   INFINITARY_INBOX_GRACE_MS: "40",
-  INFINITARY_TASK_DELTA_ROWS: "0",
   INFINITARY_QUOTA_FIXTURE_DIR: " /fixtures/quota ",
   INFINITARY_AWS_CLI: " /fixtures/aws ",
   INFINITARY_PLACED_CLAUDE_POLICY_FIXTURE: " /fixtures/policy.json ",
+  INFINITARY_CLAUDE_POLICY_FIXTURE: " /fixtures/claude-policy.json ",
+  INFINITARY_MANAGED_CLAUDE_SETTINGS_FIXTURE: " /fixtures/managed-settings.json ",
+  INFINITARY_MANAGED_POLICY_DIR: " /fixtures/managed-policy ",
   INFINITARY_CLAUDE_USAGE_URL: "http://127.0.0.1:9/claude",
   INFINITARY_GROK_USAGE_URL: "http://127.0.0.1:9/grok",
   INFINITARY_GROK_KEY_URL: "http://127.0.0.1:9/grok-key",
@@ -37,6 +39,7 @@ const NAMED = {
   INFINITARY_STAND_IN_INTEGRATION: "/stand-ins/events",
   INFINITARY_INBOX_LINK_DIR: "/stand-ins/bin",
   INFINITARY_JEV_URL: "http://127.0.0.1:9/jev",
+  INFINITARY_GEMINI_DECISIONS_URL: "http://127.0.0.1:9/gemini",
   INFINITARY_OPENROUTER_DECISIONS_BASE_URL: "http://127.0.0.1:9/openrouter",
   INFINITARY_OPENCODE_GO_DECISIONS_BASE_URL: "http://127.0.0.1:9/opencode-go-decisions",
   INFINITARY_RELEASE_NOTES_DIR: "/stand-ins/notes",
@@ -51,10 +54,12 @@ describe("readStandIns", () => {
     expect(readStandIns(false, NAMED)).toEqual({
       earlyLaunchMs: 2500,
       inboxGraceMs: 40,
-      taskDeltaRows: 0,
       quotaFixtureDir: "/fixtures/quota",
       awsCli: "/fixtures/aws",
       placedClaudePolicy: "/fixtures/policy.json",
+      claudePolicy: "/fixtures/claude-policy.json",
+      managedClaudeSettings: "/fixtures/managed-settings.json",
+      policyDir: "/fixtures/managed-policy",
       quotaEndpoints: {
         claudeUsageUrl: "http://127.0.0.1:9/claude",
         grokUsageUrl: "http://127.0.0.1:9/grok",
@@ -76,6 +81,7 @@ describe("readStandIns", () => {
       integrationDir: "/stand-ins/events",
       inboxLinkDir: "/stand-ins/bin",
       jevUrl: "http://127.0.0.1:9/jev",
+      geminiUrl: "http://127.0.0.1:9/gemini",
       openRouterDecisionsBaseUrl: "http://127.0.0.1:9/openrouter",
       openCodeGoDecisionsBaseUrl: "http://127.0.0.1:9/opencode-go-decisions",
       releaseNotesDir: "/stand-ins/notes",
@@ -98,7 +104,6 @@ describe("readStandIns", () => {
     const read = readStandIns(false, {
       INFINITARY_EARLY_LAUNCH_MS: "0",
       INFINITARY_INBOX_GRACE_MS: "soon",
-      INFINITARY_TASK_DELTA_ROWS: "-1",
       INFINITARY_CONNECTION_LOOPBACK_PORT: "65536",
       INFINITARY_STAND_IN_ADDRESSES: " , ",
       INFINITARY_JOINS_FROM_ANOTHER_MAC: "true",
@@ -107,7 +112,6 @@ describe("readStandIns", () => {
     });
     expect(read).not.toHaveProperty("earlyLaunchMs");
     expect(read).not.toHaveProperty("inboxGraceMs");
-    expect(read).not.toHaveProperty("taskDeltaRows");
     expect(read).not.toHaveProperty("loopbackPort");
     expect(read).not.toHaveProperty("addresses");
     expect(read.joinsFromAnotherMac).toBe(false);

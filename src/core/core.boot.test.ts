@@ -1,5 +1,5 @@
 import { X509Certificate } from "node:crypto";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import { join } from "node:path";
 import { CONNECTION_PORT } from "@shared/connection";
@@ -17,8 +17,11 @@ import { MOCK_PROVIDER_ID, mockModelsJson } from "../../tests/e2e/mockModels";
 import { fakeHost, listening, quotaFixture, waitFor } from "../../tests/helpers/bootedCore";
 import { recordNewerMigration } from "../../tests/helpers/database";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
+import { PrivateSites } from "./browser/privateSites";
+import { WebSignIns } from "./browser/webSignIns";
 import { createKeyIdentity } from "./devices/identity";
 import { RemoteLoginRefusedError } from "./devices/remoteLogin";
+import { JOINING_FILE, JOINING_STEPS_FILE, JoinHeldError } from "./homeMove/joinHere";
 import { absentKeychain, type HostCapabilities, type HostTaskBrowser } from "./host";
 import { type Core, startCore } from "./index";
 import { KnowledgeService } from "./knowledge/knowledgeService";
@@ -174,6 +177,42 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
     expect((await booted.dispatch("inf:app:first-run", [])).gateOpen).toBe(false);
     expect(existsSync(join(userDataDir, "dev", "local-orchestrator", "models.json"))).toBe(true);
     expect(existsSync(join(userDataDir, "auth", "models.json"))).toBe(false);
+  }, 60_000);
+
+  it("keeps browser data management but starts no task browser when the enterprise policy disables it", async () => {
+    const policyDir = scratchDir("infinitary-core-policy-");
+    writeFileSync(join(policyDir, "managed-policy.json"), '{"disableBrowser":true}');
+    vi.stubEnv("INFINITARY_MANAGED_POLICY_DIR", policyDir);
+    try {
+      const open = vi.fn<HostTaskBrowser["open"]>();
+      const booted = await boot(false, false, { browser: { open } });
+      expect(booted.services.browsers).toBeUndefined();
+      expect(await booted.dispatch("inf:browser:reopen", ["task"])).toMatchObject({ ok: false });
+      const paths = appPathsFor(userDataDir);
+      const signIns = new WebSignIns(paths.webSignInsDir);
+      signIns.record("aurora.example", { automatic: true });
+      const privateSites = new PrivateSites(paths.privateSitesFile);
+      privateSites.add("wiki.corp.example");
+      expect(await booted.dispatch("inf:browser:private-sites", [])).toEqual({
+        available: true,
+        sites: ["wiki.corp.example"],
+      });
+      expect(await booted.dispatch("inf:browser:sign-ins", [])).toMatchObject({
+        available: true,
+        signIns: [{ site: "aurora.example", automatic: true }],
+      });
+      expect(
+        await booted.dispatch("inf:browser:sign-ins:remove", ["aurora.example"]),
+      ).toMatchObject({ ok: true });
+      expect(
+        await booted.dispatch("inf:browser:private-sites:remove", ["wiki.corp.example"]),
+      ).toEqual({ ok: true, sites: [] });
+      expect(signIns.list()).toEqual([]);
+      expect(privateSites.list()).toEqual([]);
+      expect(open).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   }, 60_000);
 
   it("every build keeps task browsers on a host that has one, and a host with none keeps none", async () => {
@@ -358,12 +397,23 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
         booted.dispatch("inf:devices:forge-sign-in", ["mini", "github.com"]),
       ).rejects.toThrow("No computer that runs work has that id");
       // A crewmate's conversation on a computer that runs work: every work
-      // request is read, here refused only for its malformed request.
+      // request is read, here refused only for its malformed request. The Web
+      // search list's and Image generation's asks carry nothing beyond the
+      // task and its call, so they read whole and are refused for the task
+      // that is not on that computer.
       const device = { kind: "device" as const, deviceId: "mini" };
+      const nothingToRead = new Set<string>([
+        "inf:work:web-search-choice",
+        "inf:work:image-choice",
+      ]);
       for (const channel of WORK_INVOKE_CHANNELS)
         await expect(
           booted.dispatch(channel, [{ task: "t1", callId: "c1" }], device),
-        ).rejects.toThrow(`Rejected ${channel}: malformed request`);
+        ).rejects.toThrow(
+          nothingToRead.has(channel)
+            ? "No task of this home runs on that computer."
+            : `Rejected ${channel}: malformed request`,
+        );
       // A task whose record places it on such a computer never runs here
       // instead; no computer is ever in reach, and no Mac controls this
       // Firstmate, before the shell attaches the connection.
@@ -1251,6 +1301,33 @@ describe("unsupported saved work stops before services start", () => {
     expect(existsSync(join(userData, "accounts"))).toBe(false);
     expect(existsSync(join(userData, "auth"))).toBe(false);
     expect(existsSync(join(userData, "firstmate"))).toBe(false);
+  });
+});
+
+// INF-13043 (INF-13035's approved plan, part 2): the record never opens over a join of this
+// computer's work service a step of which could not be taken back yet; the next start tries again.
+describe("a join of the work beside the first mate held part way", () => {
+  it("stops before the record opens, keeping the step for the next start", async () => {
+    const userData = scratchDir("fm-core-join-held-");
+    mkdirSync(join(userData, "work"), { mode: 0o700 });
+    // The copy that step puts back cannot be read, as after a lost permission.
+    const copy = join(userData, "moved-away", "joined-1", "kept-copy");
+    mkdirSync(join(copy, ".."), { recursive: true });
+    writeFileSync(copy, "before\n", { mode: 0o000 });
+    writeFileSync(
+      join(userData, JOINING_FILE),
+      JSON.stringify({ id: "joined-1", deviceId: "work-device", paused: false }),
+    );
+    const steps = `${JSON.stringify({ kind: "kept", path: join(userData, "kept-file"), copy })}\n`;
+    writeFileSync(join(userData, JOINING_STEPS_FILE), steps);
+
+    await expect(
+      startCore(fakeHost(userData).host, {
+        joinWork: { version: "1.0.0", service: null, log: () => {} },
+      }),
+    ).rejects.toBeInstanceOf(JoinHeldError);
+    expect(existsSync(join(userData, "firstmate.db"))).toBe(false);
+    expect(readFileSync(join(userData, JOINING_STEPS_FILE), "utf8")).toBe(steps);
   });
 });
 

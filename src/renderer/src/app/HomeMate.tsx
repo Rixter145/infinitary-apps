@@ -1,5 +1,6 @@
 import { HERE } from "@shared/deviceNames";
 import { memo, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
+import { setCharacterBehindCards } from "../character/behindCards";
 import { CrewOrbit } from "../character/crew/CrewOrbit";
 import { builtInProject, quietWorkOf } from "../character/crew/crewGroups";
 import { crewOrbit } from "../character/crew/crewSignal";
@@ -7,7 +8,6 @@ import type { SummaryRoom } from "../character/crew/hover";
 import { useBoardProjects, useBoardTasks, useCrewBoard } from "../character/crew/useCrewBoard";
 import { requestStageClearedFidget } from "../character/emoteSignal";
 import { Firstmate } from "../character/Firstmate";
-import { setCharacterPaintHidden } from "../character/paintHidden";
 import { motionToken } from "../design/motion";
 import { RAIL_CONTENTS_SELECTOR } from "../plugins/railRoom";
 import { useCardUp } from "./LastTurn";
@@ -135,7 +135,8 @@ export const HomeMate = memo(function HomeMate() {
   const firstmateFolding = useShellStore((s) => s.firstmateFolding);
   const firstmateFoldStarts = useShellStore((s) => s.firstmateFoldStarts);
   const showCards = useCardUp();
-  const { names, facts } = useCrewBoard();
+  const crewLabels = useShellStore((s) => s.crewLabels);
+  const { names, facts } = useCrewBoard(crewLabels);
   // The project in light (docs/project-focus.md): the pill a pointer or the
   // keyboard rests on in the open row, else the focus; All projects lights all.
   const { focus, rest } = useProjectFocus();
@@ -173,7 +174,6 @@ export const HomeMate = memo(function HomeMate() {
   );
   useEffect(() => orbit.setGrouping(grouping), [orbit, grouping]);
   const openRecord = useShellStore((s) => s.openRecord);
-  const showNames = useShellStore((s) => s.showCrewModelNames);
   const theme = useShellStore((s) => s.theme);
   // Naming the colors for someone new (docs/first-launch.md): only once the
   // core has read the record, and only for the words not yet taught.
@@ -194,16 +194,16 @@ export const HomeMate = memo(function HomeMate() {
   const frameRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!showCards) {
-      setCharacterPaintHidden(false);
+      setCharacterBehindCards(false);
       return;
     }
     const frame = frameRef.current;
     const duration = frame ? motionToken(frame, "--dur-slow") : 0;
     if (duration <= 0) {
-      setCharacterPaintHidden(true);
+      setCharacterBehindCards(true);
       return;
     }
-    const timer = window.setTimeout(() => setCharacterPaintHidden(true), duration);
+    const timer = window.setTimeout(() => setCharacterBehindCards(true), duration);
     return () => window.clearTimeout(timer);
   }, [showCards]);
   return (
@@ -224,7 +224,8 @@ export const HomeMate = memo(function HomeMate() {
       >
         <CrewOrbit
           model={orbit}
-          names={showNames ? names : undefined}
+          names={names}
+          labelsInMono={crewLabels === "key"}
           facts={facts}
           onOpen={openRecord}
           summaryRoom={crewSummaryRoom}

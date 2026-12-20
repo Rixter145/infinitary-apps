@@ -45,7 +45,7 @@ Six start off until you turn them on: **Batched pull requests**, **Pull request 
 - **Rigor levels**: what each level asks of a change: **Quick**, **Default** and **Careful**.
   See [Rigor](/tasks-and-crewmates/#rigor).
 - **Commit and PR naming**: how commits, pull requests and work branches are named.
-  With it off, and no runbook of yours that names them, Infinitary checks no names.
+  Agents use the project’s instructions and applicable standing directions first. The guide supplies defaults; older runbook patterns do not reject names.
 - **Programs**: for work a script can split up, a crewmate writes a short script that files each part as a task of its own.
 - **Casual projects**: how your first mate sets up small projects for fun or personal use.
   See [What you can ask for](/what-you-can-ask-for/#a-small-project-for-fun).
@@ -70,6 +70,8 @@ Six start off until you turn them on: **Batched pull requests**, **Pull request 
 - **Moving secrets in**: how a crewmate moves secrets from another tool into **Secrets** without any agent seeing a value.
   A crewmate reads it only during such a move.
   See [Secrets](/secrets/).
+- **Moving from kunchenguid/firstmate**: how your first mate and a crewmate move projects, queued work, standing preferences and secrets files from a `kunchenguid/firstmate` folder into Infinitary without changing that folder.
+  See [Moving from kunchenguid/firstmate](/from-firstmate/).
 - **Feedback**: type `/feedback` and a few words in any message box, and a crewmate drafts an issue for Infinitary's maker that you read and publish yourself.
   It carries facts about the app and your system, never your names, paths or projects.
 - **Advanced architecture**: maps a project's parts and how they connect, and shows what a change moves on that map.

@@ -239,6 +239,8 @@ describe("the connection serves the core to paired devices", () => {
         onThisMac: true,
         inReach: false,
         controlling: false,
+        // A Mac that joined only to control has no part that takes work.
+        abilities: { control: { on: true }, work: { on: false, fixed: "same-computer" } },
       });
 
       // Firstmate opens there: in reach and controlling, pushed to the window.
@@ -718,6 +720,8 @@ describe("the connection serves the core to paired devices", () => {
         inReach: false,
         tasks: 0,
         runs: [],
+        // Another user on this computer runs work only: it never controls.
+        abilities: { control: { on: false, fixed: "another-user" }, work: { on: true } },
       },
     ]);
     const look = JSON.parse((await state.run({ area: "general" })).text) as {
@@ -1139,6 +1143,40 @@ describe("a Google sign-in asked from another computer", () => {
     expect(newer.pushes.filter((push) => push.channel === "inf:app:sign-in-page")).toHaveLength(1);
     await core.dispatch("inf:integrations:sign-in-cancel", []);
     await expect(atHome).rejects.toThrow();
+  });
+
+  it("says the sign-in ended only once the new sign-in is kept", async () => {
+    // A phone whose own sign-in answer was lost, as one that went out of reach while the browser
+    // was open, reads the computer's connections as `inf:app:sign-in-ended` reaches it (docs/ios.md,
+    // "Google in Settings"), so a read made as that push goes out names the new sign-in.
+    const earlier = (await core.dispatch("inf:integrations:list", [])).integrations.find(
+      (integration) => integration.kind === "google",
+    );
+    if (earlier) await core.dispatch("inf:integrations:remove", [earlier.id]);
+    const readAtEnd: Promise<{ integrations: { kind: string; account?: string | null }[] }>[] = [];
+    const stop = core.events.subscribe((channel) => {
+      if (channel === "inf:app:sign-in-ended")
+        readAtEnd.push(core.dispatch("inf:integrations:list", []));
+    });
+    try {
+      const view = await join("Mac mini");
+      const signedIn = view.invoke("inf:integrations:sign-in", ["google", NOTICE_ACCEPTED]);
+      signedIn.catch(() => {});
+      const page = signInPageSchema.parse(
+        (await view.push((push) => push.channel === "inf:app:sign-in-page")).payload,
+      );
+      const consent = await fetch(page.url, { redirect: "manual" });
+      const back = consent.headers.get("location") ?? "";
+      await view.invoke("inf:integrations:sign-in-return", [{ id: page.id, address: back }]);
+      await signedIn;
+    } finally {
+      stop();
+    }
+    expect(readAtEnd).toHaveLength(1);
+    const row = (await readAtEnd[0])?.integrations.find(
+      (integration) => integration.kind === "google",
+    );
+    expect(row?.account).toBe(STAND_IN_ACCOUNT);
   });
 });
 

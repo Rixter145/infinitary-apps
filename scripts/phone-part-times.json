@@ -24,8 +24,12 @@
     "iphone": 112319
   },
   "panels": {
-    "ipad": 74197,
-    "iphone": 60858
+    "ipad": 172611,
+    "iphone": 168230
+  },
+  "panels-files": {
+    "ipad": 68857,
+    "iphone": 218664
   },
   "talk-compose": {
     "ipad": 143658,
@@ -135,6 +139,9 @@
   "take-over": {
     "iphone": 135745
   },
+  "move-reach": {
+    "ipad": 96543
+  },
   "push": {
     "iphone": 84202
   },
@@ -168,6 +175,10 @@
     "iphone": 128358,
     "ipad": 139168
   },
+  "task-files": {
+    "iphone": 144454,
+    "ipad": 131841
+  },
   "task-updates-bottom": {
     "iphone": 108150
   },
@@ -191,5 +202,12 @@
   },
   "task-updates-finish-short": {
     "iphone": 37679
+  },
+  "tailscale": {
+    "iphone": 152970
+  },
+  "cards-swipe": {
+    "ipad": 165993,
+    "iphone": 205854
   }
 }

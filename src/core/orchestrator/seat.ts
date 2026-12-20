@@ -18,6 +18,7 @@ import {
   type SessionBinding,
   type SessionResume,
   type SessionSpec,
+  type ThinkingLevel,
 } from "../session/session";
 import type { BoundTool } from "../session/tools";
 import type { TurnTimeLimit } from "./turnWakes";
@@ -43,9 +44,11 @@ import type { TurnTimeLimit } from "./turnWakes";
 export const FIRSTMATE_CAPTAIN_THINKING_LEVEL = "medium" as const;
 export const FIRSTMATE_OPERATIONAL_THINKING_LEVEL = "low" as const;
 
-export type FirstmateThinkingLevel =
-  | typeof FIRSTMATE_CAPTAIN_THINKING_LEVEL
-  | typeof FIRSTMATE_OPERATIONAL_THINKING_LEVEL;
+/**
+ * A captain turn's level is the home's own (`captainThinking`, read from its
+ * settings file by `readFirstmateEffort`), medium unless it names another.
+ */
+export type FirstmateThinkingLevel = ThinkingLevel;
 
 /**
  * Hard wall-clock abort of ONE uninterrupted Firstmate inference. A request
@@ -314,11 +317,9 @@ export type SeatSessionInput = {
  * byte-stable Firstmate prompt with the captain's text served after it, at
  * the operational thinking level that each captain turn raises for that
  * turn only (WI-13). Its record is the binding backend's own: Pi's rolling
- * file under `firstmate/sessions`, the app's copy of the Claude client's
- * transcript under `firstmate/claude`, or the app's Pi-dialect record of an
- * Antigravity conversation, whose program keeps its own beside it under
- * `firstmate/antigravity` (the one reader tells them apart by a file's
- * first line, never its path). Its turns are steered, never
+ * file under `firstmate/sessions`, or the app's copy of the Claude client's
+ * transcript under `firstmate/claude` (the one reader tells them apart by a
+ * file's first line, never its path). Its turns are steered, never
  * queued, so it needs a backend that steers natively.
  */
 export function seatSessionSpec(input: SeatSessionInput): SessionSpec {

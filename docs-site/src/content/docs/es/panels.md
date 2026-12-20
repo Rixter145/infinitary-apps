@@ -8,12 +8,16 @@ source:
     "4bda5ea6d9ff8bf1"
   "#make-a-rail-wider-or-narrower":
     "00f9fadcfd6efebd"
+  "#show-a-panel-only-in-some-projects":
+    "64037fac2732e70e"
   "#remove-a-panel":
     "2ff4bf3ec6a9225b"
   "#use-the-keyboard":
     "8f105bc859d03d84"
   "#panels-your-first-mate-builds-for-you":
-    "9364095e5ee5a5d7"
+    "ff78e25c6348225f"
+  "#files-a-panel-shows":
+    "6168c3b263e83377"
   "#turn-your-panels-off":
     "eb9704164cae1067"
 title: Paneles
@@ -81,6 +85,24 @@ Con el teclado, llega al borde con Tab, o elige **Cambiar el ancho de la barra i
 Las flechas izquierda y derecha mueven el borde, Home y End saltan al ancho mínimo y al máximo, y Enter vuelve al ancho habitual.
 También puedes pedírselo a tu primer oficial, como «haz más ancha la barra derecha».
 
+## Mostrar un panel solo en algunos proyectos {#show-a-panel-only-in-some-projects}
+
+El filtro de proyecto de la parte superior de la ventana la centra en un proyecto.
+Puedes elegir a qué proyectos pertenece cada panel, para que el filtro aparte los demás paneles.
+
+1. Abre **Configuración** y luego **Paneles**.
+2. Haz clic en **Proyectos** en la fila de un panel, o pulsa P en la fila.
+3. Elige **Proyectos elegidos** y marca los proyectos del panel.
+   Busca por el nombre o la clave de un proyecto, o usa **Elegir todos los mostrados**.
+4. Haz clic en **Guardar**.
+
+La fila dice entonces en cuántos proyectos se muestra el panel; detente sobre ella para ver cuáles.
+Mientras la ventana está centrada en otro proyecto, el panel deja su barra y su fila dice **Apagado en** ese proyecto.
+Elige uno de sus proyectos o **Todos los proyectos** para que el panel vuelva al mismo sitio.
+Cada panel empieza en **Todos los proyectos**, que lo muestra con cualquier filtro.
+También puedes pedírselo a tu primer oficial, por ejemplo «muestra Tareas solo en mi proyecto web».
+Un panel nuevo que pides sobre algunos de tus proyectos empieza solo en ellos, y su nota dice cómo cambiarlo.
+
 ## Quitar un panel {#remove-a-panel}
 
 Puedes quitar un panel que pediste, o uno que añadiste.
@@ -120,6 +142,21 @@ Un panel que pediste aparece en la parte superior de la barra izquierda a menos 
 Lo mueves como cualquier otro panel.
 Para cambiarlo, dile a tu primer oficial lo que quieres distinto.
 Para retirarlo, quítalo como dice [Quitar un panel](#remove-a-panel), o pide a tu primer oficial que lo quite.
+
+Un campo de un panel que pediste envía desde el teclado.
+En un campo de una línea, presiona Enter.
+En un cuadro de varias líneas, Enter añade una línea, y ⌘Enter (Ctrl+Enter en Linux y Windows) envía.
+Si un panel creado antes no envía así, pide a tu primer oficial que lo actualice.
+
+## Archivos que muestra un panel {#files-a-panel-shows}
+
+Un panel que pediste puede mostrarte un PDF, un video, una imagen o un sonido, como un informe que obtuvo para ti.
+Pulsa el botón del panel para verlo, como **Mostrar**, y el archivo se abre en el visor propio de Infinitary sobre la ventana.
+Pasa las páginas y haz zoom en un PDF con las flechas y + o -, reproduce un video con la barra espaciadora y pulsa Esc para volver al panel.
+**Guardar** copia el archivo en tu carpeta Descargas.
+El panel guarda su propia copia de cada archivo, hasta 2 GB, y suelta primero las más antiguas.
+Sus copias se van cuando quitas el panel.
+En tu iPhone o iPad, el archivo se abre en el visor de tu teléfono, como [los archivos de una tarjeta](/es/iphone-and-ipad/#open-a-cards-files).
 
 ## Desactivar tus paneles {#turn-your-panels-off}
 

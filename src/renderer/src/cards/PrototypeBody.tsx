@@ -10,7 +10,12 @@ import {
   viewablePictures,
 } from "@shared/cardPictures";
 import type { CardWidth } from "@shared/cards";
-import { isPlayableBody, REVISION_TARGETS_MAX, splitSettleFacts } from "@shared/cards";
+import {
+  isPlayableBody,
+  isPreviewBody,
+  REVISION_TARGETS_MAX,
+  splitSettleFacts,
+} from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { wordSaidBody } from "@shared/i18n/said";
 import type {
@@ -144,6 +149,8 @@ type BodyProps = {
   sql?: readonly string[];
   /** The size the card is shown at: the document's `data-width`. */
   width?: CardWidth;
+  /** The card is maximized: the document's `data-inf-maximized` (docs/renderer.md, "Maximized cards"). */
+  maximized?: boolean;
   /**
    * Where each part new since the captain last saw the card starts in
    * `body` (`Card.changes.marks`): each gets a change bar.
@@ -167,7 +174,7 @@ type BodyProps = {
       /** The note whose mark the viewer opens at. */
       mark?: PictureMark | undefined;
     },
-    opener: HTMLIFrameElement | null,
+    opener: HTMLElement | null,
     title?: string,
   ) => void;
   /**
@@ -185,6 +192,14 @@ type BodyProps = {
    * new document gets back by name, and every reading the bridge posts.
    */
   form?: FrameMountSpec["form"];
+  /**
+   * The send key pressed on one of the body's questions, as the person's own
+   * press (docs/keyboard.md, "Moving between a card's questions"); absent,
+   * the key sends nothing from this body.
+   */
+  onQuestionSend?: () => void;
+  /** Whether focus rests on one of the body's questions, for Chat's key hint. */
+  onAsking?: (asking: boolean) => void;
   /**
    * Filled with the frame's fresh reading of its form, for the footer click
    * that sends it; undefined when the frame cannot give one.
@@ -221,6 +236,13 @@ type BodyProps = {
    * link, picture or interaction (docs/renderer.md); absent, always.
    */
   admit?: () => boolean;
+  /**
+   * A link in the body was refused by the card or main-process gate on the
+   * captain's own press (docs/ui-plugins.md, "A frame's links").
+   */
+  onRefusedLink?: (href: string) => void;
+  /** A link in the body was accepted by the browser, clearing any earlier refusal notice. */
+  onOpenedLink?: () => void;
   /**
    * A starter in the body was pressed (`data-inf-draft`): the words to start
    * the message box with. Only the captain's own press reaches it - the
@@ -590,6 +612,9 @@ function cardFrameSpec(
     // Only the data files this body names, as the host kept them.
     data: new Set(cardDataNames(props.body)),
     ...(props.width ? { width: props.width } : {}),
+    ...(props.maximized
+      ? { maximized: isPreviewBody(props.body) ? ("preview" as const) : ("reading" as const) }
+      : {}),
     ...(props.frameInset ? { inset: props.frameInset } : {}),
     // The action's own outcome goes back to the frame; a body the captain
     // cannot act on is refused, never silently taken.
@@ -613,7 +638,8 @@ function cardFrameSpec(
     },
     // A link takes the captain out of the app, into the browser: only the
     // captain's own click or Enter on it. Each step that stops it says why
-    // on the console (../plugins/frames/frameLink).
+    // on the console (../plugins/frames/frameLink), and a refusal on the
+    // captain's press surfaces on the card through `onRefusedLink`.
     onLink: (href) =>
       openFrameLink(href, {
         admitted,
@@ -621,6 +647,8 @@ function cardFrameSpec(
           whenFrameHoldsFocus(() => frameRef.current, then, GESTURE_FOCUS_FRAMES, otherwise),
         focusedOn: () => describeFocus(document.activeElement),
         open: (address) => window.infinitary.app.openExternal(address),
+        onRefused: props.onRefusedLink,
+        onOpened: props.onOpenedLink,
       }),
     // Words for the message box move the captain's focus there: only his
     // own press, as a link opens only then.
@@ -719,28 +747,38 @@ function cardFrameSpec(
         }
       : {}),
     ...(props.form ? { form: props.form } : {}),
+    ...(props.onQuestionSend
+      ? {
+          onQuestionSend: () => {
+            if (admitted()) props.onQuestionSend?.();
+          },
+        }
+      : {}),
+    ...(props.onAsking ? { onAsking: (asking) => props.onAsking?.(asking === true) } : {}),
     // The body's own Enter or Shift+Enter on a question moved its focus: the
     // card brings that question into view, or past the last one goes on
-    // to the card's buttons.
+    // to the card's buttons. The body's script can post the same message,
+    // so going on to the buttons, where the next Enter presses the default,
+    // counts only from a frame that holds focus.
     onQuestioned: (where) => {
       if (!admitted()) return;
-      if (landed(frameRef.current, where) === "end") props.onQuestionEnd?.();
+      if (landed(frameRef.current, where) === "end") fromCaptain(() => props.onQuestionEnd?.());
     },
     ...(props.links
       ? {
           taskKeys: props.links.keys,
           litKey: props.links.lit,
-          onTask: (gesture, key, box) => {
+          onTask: (point) => {
             const links = props.links;
             if (!links) return;
             const run = () =>
-              taskKeyGesture(gesture, key, box, {
+              taskKeyGesture(point, {
                 frame: frameRef.current,
                 links,
                 admitted: admitted(),
               });
             // Opening a task takes the stage: only the captain's own click or Enter.
-            if (gesture === "open") fromCaptain(run);
+            if (point.gesture === "open") fromCaptain(run);
             else run();
           },
         }
@@ -922,6 +960,8 @@ export function CardFactsFrame(props: {
   theme: FrameTheme;
   title: string;
   width?: CardWidth;
+  onRefusedLink?: (href: string) => void;
+  onOpenedLink?: () => void;
 }) {
   // The strip's own words are saved in English, like a body's (docs/i18n.md, "Saved facts").
   const facts = useMemo(() => wordSaidBody(props.facts).body, [props.facts]);
@@ -934,6 +974,8 @@ export function CardFactsFrame(props: {
       floor={0}
       declaredActionIds={[]}
       onAction={() => Promise.resolve()}
+      onRefusedLink={props.onRefusedLink}
+      onOpenedLink={props.onOpenedLink}
       inPlace
       {...(props.width ? { width: props.width } : {})}
     />

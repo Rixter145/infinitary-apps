@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   compareSemver,
+  compareWithHome,
   isAlphaVersion,
   isNewerVersion,
   isOwnVersion,
   isStableVersion,
   parseSemver,
   releaseVersionOf,
+  sameAsHome,
 } from "./semver";
 
 describe("compareSemver", () => {
@@ -75,5 +77,24 @@ describe("builds of their own", () => {
     expect(releaseVersionOf("0.8.15-own.21")).toBe("0.8.15");
     expect(releaseVersionOf("0.8.15-alpha.2")).toBe("0.8.15-alpha.2");
     expect(releaseVersionOf("0.8.15")).toBe("0.8.15");
+  });
+
+  // The captain's report: a laptop on the same build of its own, 0.8.19-own.28, read as
+  // "older than this computer's" on a home that runs 0.8.19-own.28 too.
+  it("matches another computer on the same build of its own, and orders others of its own by N", () => {
+    expect(sameAsHome("0.8.19-own.28", "0.8.19-own.28")).toBe(true);
+    expect(compareWithHome("0.8.19-own.28", "0.8.19-own.28")).toBe(0);
+    expect(sameAsHome("0.8.19-own.27", "0.8.19-own.28")).toBe(false);
+    expect(compareWithHome("0.8.19-own.27", "0.8.19-own.28")).toBeLessThan(0);
+    expect(compareWithHome("0.8.19-own.29", "0.8.19-own.28")).toBeGreaterThan(0);
+  });
+
+  it("compares a published version with the release a home of its own stands for", () => {
+    expect(sameAsHome("0.8.19", "0.8.19-own.28")).toBe(true);
+    expect(compareWithHome("0.8.18", "0.8.19-own.28")).toBeLessThan(0);
+    expect(compareWithHome("0.8.20", "0.8.19-own.28")).toBeGreaterThan(0);
+    // A home on a published release still finds a build of its own below it.
+    expect(sameAsHome("0.8.19-own.28", "0.8.19")).toBe(false);
+    expect(compareWithHome("0.8.19-own.28", "0.8.19")).toBeLessThan(0);
   });
 });

@@ -42,7 +42,11 @@ it("gives the first mate its Claude account back, unless it was moved since", as
   const { settings } = core.services;
   vi.spyOn(core.services.servedModels, "refresh").mockResolvedValue(undefined);
   vi.spyOn(core.services.firstmate, "applyAccountSetting").mockResolvedValue(undefined);
-  const signIn = () => core.dispatch("inf:accounts:add", [CLAUDE_PROVIDER_ID, "oauth", undefined]);
+  // Local sign-ins resolve to the account; the dispatch type also covers device sign-ins.
+  const signIn = async () =>
+    (await core.dispatch("inf:accounts:add", [CLAUDE_PROVIDER_ID, "oauth", undefined])) as {
+      id: string;
+    };
   const signOut = (id: string) => core.dispatch("inf:accounts:remove", [id]);
   try {
     const { id } = await signIn();

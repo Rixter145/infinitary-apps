@@ -1,4 +1,5 @@
 import { cardAnswerLines } from "@shared/cardAnswerLines";
+import { ANSWER_DONE_ACTION_ID } from "@shared/cardLeave";
 import {
   type Card,
   cardMessageText,
@@ -6,17 +7,21 @@ import {
   cardWord,
   isPreviewBody,
 } from "@shared/cards";
+import { HOME } from "@shared/deviceNames";
 import { forgePlace } from "@shared/forge";
 import { inLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { levelForFirstmate } from "@shared/levelWords";
+import { offModelsOf } from "@shared/modelSlots";
 import { pastCardEndingWords } from "@shared/pastCard";
 import { catalogEntry } from "@shared/providers";
 import { PREMIUM_SLOT, SLOTS, type Slot, servedModelKey, servedProviderOf } from "@shared/quota";
 import { opensPullRequest, type RepoView } from "@shared/repos";
 import { assignedToFirstmate } from "@shared/routingPolicy";
+import { STAGE_GREETING_ANSWER, STAGE_GREETING_TITLE } from "@shared/stageGreeting";
 import { cutText } from "@shared/textCut";
 import { encode } from "@toon-format/toon";
+import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { FROM_THE_COMMAND } from "../integrations/commandWords";
 import { contextSavedKnowledge, savedKnowledge } from "../knowledge/context";
 import { renderDirections } from "../knowledge/directions";
@@ -45,7 +50,7 @@ import { FIRSTMATE_TASK_CLOSE_WORDS, liveFirstmateTasks } from "../tasks/firstma
 import { type TaskCardClick, TaskService } from "../tasks/taskService";
 import { waitedTaskWords } from "../tasks/taskWaits";
 import { cardEmitter } from "./cardEmit";
-import { firstmateSignOffRefusal } from "./cardSignOff";
+import { firstmateSettleRefusal, firstmateSignOffRefusal } from "./cardSignOff";
 import type { ThreadOwed } from "./cardThreads";
 import {
   ContextDelivery,
@@ -53,7 +58,7 @@ import {
   DELIVERY_CHANGES,
   DELIVERY_COMPLETE,
 } from "./contextDelivery";
-import type { FirstmateAgentOptions, FirstmateTurn } from "./firstmateAgent";
+import type { FirstmateAgentOptions } from "./firstmateAgent";
 import { asksInTurn, IN_TURN } from "./openWork";
 import type { ProjectFilter } from "./projectFilter";
 import {
@@ -62,6 +67,7 @@ import {
   servedTaskTitle,
   withReaderDataReminder,
 } from "./readerData";
+import { crewBrowserSite } from "./requiredActionCard";
 import { ageText } from "./savedPlan";
 import { scheduleText } from "./scheduler";
 
@@ -228,7 +234,6 @@ export class FirstmateContext {
 
   constructor(
     private readonly options: FirstmateAgentOptions,
-    private readonly turn: Pick<FirstmateTurn, "origin" | "canCreate">,
     private readonly now: () => number,
   ) {}
 
@@ -255,6 +260,7 @@ export class FirstmateContext {
     about?: AboutCard,
     pastCardId?: string,
     sourceFacts = this.source,
+    captainPlace?: CaptainInputPlace,
   ): string {
     this.source = sourceFacts;
     const builtAt = Date.now();
@@ -266,6 +272,7 @@ export class FirstmateContext {
         pastCardId,
         this.captainFilter,
         sourceFacts,
+        captainPlace,
       ),
     );
     const rendered = this.delivery.render(parts.saved);
@@ -340,13 +347,17 @@ export class FirstmateContext {
     // A captain's "close" is only ever a live note's own button (INF-2794):
     // Done on a saved answer, which closes its task answered, or Got it on
     // any other note. Putting a card aside resolves nothing (INF-8358).
+    // Done is read from the line it writes on the task with the note's
+    // resolution, never from the task's close: that is recorded only once the
+    // crewmate has stopped, and a turn built in between heard Got it (INF-11523).
     // i18n-exempt: the first mate's context line, never shown to a person
     const what =
-      action === "close"
-        ? card.answering === true && task?.closedReason === "answered"
+      action !== "close"
+        ? `chose "${mark(label)}"`
+        : card.taskId !== undefined &&
+            this.options.tasks.capture.cardResolvedAs(card.taskId, card.id, ANSWER_DONE_ACTION_ID)
           ? "marked the answer Done"
-          : "read the note (Got it)"
-        : `chose "${mark(label)}"`;
+          : "read the note (Got it)";
     // A choice the captain's own command made says so, as a panel's click names its panel.
     const from = through ? `${FROM_THE_COMMAND}, ` : "";
     const line = `- card ${card.id} (${cardPresentation(card)}) "${mark(card.title)}" ${about}: ${what}, ${from}${ageText(now - resolvedAt)}`;
@@ -451,10 +462,13 @@ export class FirstmateContext {
    * Every available offering the user has placed in a bucket (premium is
    * opt-in only - the automatic ladder never reaches it), grouped
    * strongest-first. An offering placed in more than one bucket is listed
-   * under each. An offering in no bucket (off) is not listed; it is still
-   * reachable by pinning it by name. Bucket order and names are the same
-   * four words the work-shape tier table and defer_until's bucket:<x>
-   * speak, each with the word the captain reads for it (`levelForFirstmate`).
+   * under each. Bucket order and names are the same four words the
+   * work-shape tier table and defer_until's bucket:<x> speak, each with the
+   * word the captain reads for it (`levelForFirstmate`).
+   *
+   * Offerings in no bucket (off) get no rows, only one line counting them per
+   * provider and naming the read that lists them: a provider can offer
+   * hundreds by name, and this context is served on every conversation.
    */
   private modelBucketLines(): string[] {
     const available = this.options.availableModels();
@@ -473,7 +487,9 @@ export class FirstmateContext {
         byBucket.set(slot, rows);
       }
     }
-    if (byBucket.size === 0) return ["- none placed; settings > models assigns a bucket"];
+    const off = this.offModelsLine();
+    if (byBucket.size === 0)
+      return ["- none placed; settings > models assigns a bucket", ...(off ? [off] : [])];
     const lines: string[] = [];
     for (const bucket of SLOTS) {
       const rows = byBucket.get(bucket);
@@ -483,7 +499,37 @@ export class FirstmateContext {
       );
       lines.push(...rows);
     }
+    if (off) lines.push(off);
     return lines;
+  }
+
+  /**
+   * The off offerings' count line. While nothing placed is available routing
+   * stands on a fallback rung that does route them, so the line says which
+   * (`ModelSlots.routable`).
+   */
+  private offModelsLine(): string | undefined {
+    const view = this.options.offeredModels?.();
+    if (!view) return undefined;
+    const perProvider = new Map<string, number>();
+    for (const row of offModelsOf(view))
+      perProvider.set(row.providerLabel, (perProvider.get(row.providerLabel) ?? 0) + 1);
+    if (perProvider.size === 0) return undefined;
+    const counts = [...perProvider]
+      .map(([provider, count]) => `${count} on ${provider}`)
+      .join(", ");
+    // i18n-exempt: the model list's line, served only to the first mate's model
+    const read = "app_state read models.offered lists their keys and names";
+    const rung = this.options.routingRung?.() ?? "placed";
+    // i18n-exempt: the model list's line, served only to the first mate's model
+    if (rung === "placed") return `off, run only when named: ${counts} - ${read}`;
+    // i18n-exempt: the model list's line, served only to the first mate's model
+    const fallback =
+      rung === "starter"
+        ? "the starter levels new sign-ins get"
+        : `every ${rung === "listed" ? "listed" : "signed-in"} model at ${levelForFirstmate("medium")}`;
+    // i18n-exempt: the model list's line, served only to the first mate's model
+    return `nothing placed, so automatic routing uses ${fallback}; all offered also run when named: ${counts} - ${read}`;
   }
 
   /** The snapshot whose lifetime is the current model context, not an app setting. */
@@ -525,6 +571,36 @@ export class FirstmateContext {
     const where = phone ? onPhone : inWindow;
     // i18n-exempt: the project filter line, served only to the first mate's model
     return `${project.key} "${project.name}" - ${where}. What decides a message's project, strongest first: a project, repository or task their words name; the card they replied under; the shown record or card; this filter. Where nothing stronger names one, new work goes in ${project.key}, answers cover ${project.key}'s work and say how much waits elsewhere, and actions on many tasks act on ${project.key}'s alone and name what they left out. Say in a few words when the filter decided something they did not say. Never change the filter; only the captain does`;
+  }
+
+  /**
+   * Where the captain's input came from (INF-9312 Part 1, docs/devices.md
+   * "Where the captain is"): served on a captain turn only while another
+   * computer or phone is paired. Which computer the words mean stays the
+   * first mate's judgment.
+   */
+  private captainAtLine(place: CaptainInputPlace | undefined, now: number): string | undefined {
+    if (!place) return undefined;
+    if (place.kind === "computer") {
+      // i18n-exempt: served only to the first mate's model
+      return `${place.name} - the captain wrote or clicked from this computer's window. A window's own setting (window true in app_state) goes to ${place.name} via app_change computer unless their words name another computer`;
+    }
+    if (place.kind === "home") {
+      const label = place.name ? `${place.name}, ${HOME.the}` : HOME.the;
+      // i18n-exempt: served only to the first mate's model
+      return `${label} - the captain wrote or clicked from the window here on this computer. Omit app_change computer for a window's own setting unless their words name another computer`;
+    }
+    // i18n-exempt: served only to the first mate's model
+    const base = `${place.name}, a phone - window settings belong to a computer, not a phone`;
+    if (!place.lastComputer) return base;
+    const lastLabel =
+      place.lastComputer.kind === "home"
+        ? place.lastComputer.name
+          ? `${place.lastComputer.name}, ${HOME.the}`
+          : HOME.the
+        : place.lastComputer.name;
+    // i18n-exempt: served only to the first mate's model
+    return `${base}. The computer whose window they last used was ${lastLabel}, ${ageText(Math.max(0, now - place.lastComputer.at))}`;
   }
 
   /**
@@ -573,6 +649,7 @@ export class FirstmateContext {
     pastCardId?: string,
     filter?: ProjectFilter,
     sourceFacts?: SelfSourceFacts,
+    captainPlace?: CaptainInputPlace,
   ): { saved: Record<string, ContextSection>; turn: Record<string, unknown> } {
     const repos = this.options.repos.list();
     const schedules = this.options.scheduler?.list() ?? [];
@@ -581,8 +658,12 @@ export class FirstmateContext {
       visibleCardId !== undefined
         ? this.options.supervisor.cards.snapshot().find((card) => card.id === visibleCardId)
         : undefined;
+    // An ended card still on the captain's screen keeps its thread with its
+    // author (docs/card-authoring.md, "A card its author ended while the
+    // captain had seen it"), so a reply under it is about it as under an open one.
     const aboutCard = replied
-      ? this.options.supervisor.cards.snapshot().find((card) => card.id === replied.cardId)
+      ? (this.options.supervisor.cards.snapshot().find((card) => card.id === replied.cardId) ??
+        this.options.supervisor.cards.ended.get(replied.cardId))
       : undefined;
     const requiredActionTask =
       aboutCard?.taskId && this.options.tasks.get(aboutCard.taskId)?.delivery?.captainAction
@@ -590,8 +671,16 @@ export class FirstmateContext {
         : undefined;
     // INF-1137 friction 2: guidance belongs to this conversation, not the
     // fixed instructions every unrelated turn pays for.
+    const stepSite = requiredActionTask
+      ? crewBrowserSite(this.options.tasks.get(requiredActionTask)?.delivery?.captainAction)
+      : undefined;
     const requiredActionGuide = requiredActionTask
-      ? `; required captain action task_id ${requiredActionTask}. Answer with emit_card using this same id, task_id and reply; the host preserves instructions and controls. For failure, read the output, arrange repair through the crew and keep repair status in this thread. On the captain’s ask, or when another task does this work, use update_task drop with a reason; name that task with replaced_by. Never confirm for the captain.`
+      ? `; required captain action task_id ${requiredActionTask}. Answer with emit_card using this same id, task_id and reply; the host preserves instructions and controls. For failure, read the output, arrange repair through the crew and keep repair status in this thread. On the captain’s ask, or when another task does this work, use update_task drop with a reason; name that task with replaced_by. Never confirm for the captain.${
+          stepSite
+            ? // i18n-exempt: the about line, served only to the first mate's model
+              ` Its "${stepSite.label}" choice asks the crew to do this step on ${stepSite.site} in a task's browser: start a crewmate task with the step's words, which asks the captain there only for a sign-in, a code, a payment or a choice, then drop this step with replaced_by naming it.`
+            : ""
+        }`
       : "";
     // A host card naming the first mate as its answerer: every host card
     // but a crewmate's ask and one taking no reply (`withHostAnswerer`).
@@ -610,6 +699,7 @@ export class FirstmateContext {
     // its judgment; the host never reads them.
     const signOffGuide =
       asked !== undefined &&
+      !aboutCard?.ended &&
       firstmateSignOffRefusal({
         card: aboutCard,
         answersMessage: asked,
@@ -618,12 +708,34 @@ export class FirstmateContext {
         ? // i18n-exempt: the about line, served only to the first mate's model
           "; when their words, however put, say they need nothing more from this card and ask, correct or approve nothing, pass signs_off true with that reply instead of close_card"
         : "";
+    // The settles mark is said only where the host would take it, as the
+    // sign-off is (#454): whether the words decide the question is the
+    // first mate's judgment.
+    const settleGuide =
+      asked !== undefined &&
+      !aboutCard?.ended &&
+      firstmateSettleRefusal({
+        card: aboutCard,
+        answersMessage: asked,
+        waitingOn: asked,
+        interim: false,
+        reason: "settled",
+        signsOff: false,
+        consent: false,
+      }) === undefined
+        ? // i18n-exempt: the about line, served only to the first mate's model
+          "; when their words decide what this decision asks, however put, pass settles with that reply, naming what they decided: its choices go and their message is its answer"
+        : "";
+    // i18n-exempt: the about line, served only to the first mate's model
+    const endedGuide = aboutCard?.ended
+      ? "; its author ended it, and it stays on the captain's screen marked ended"
+      : "";
     const answerGuide =
       asked !== undefined
-        ? ` as message ${asked}; answer it with an emit_card reply on this id naming answers_message ${asked}, since your closing words alone leave it open${signOffGuide}`
+        ? ` as message ${asked}; answer it with an emit_card reply on this id naming answers_message ${asked}, since your closing words alone leave it open${signOffGuide}${settleGuide}`
         : "";
     const aboutCardLine = aboutCard
-      ? `about: card ${aboutCard.id} (${cardPresentation(aboutCard)}) "${this.readerMark(aboutCard)(aboutCard.title)}" - the captain replied in its thread${answerGuide}${requiredActionGuide}${hostAlertGuide}`
+      ? `about: card ${aboutCard.id} (${cardPresentation(aboutCard)}) "${this.readerMark(aboutCard)(aboutCard.title)}" - the captain replied in its thread${answerGuide}${endedGuide}${requiredActionGuide}${hostAlertGuide}`
       : undefined;
     const maybeCard = aboutCardLine
       ? undefined
@@ -647,12 +759,15 @@ export class FirstmateContext {
         ? `about: ${hinted.key || hinted.id} "${this.taskTitle(hinted)}" (${indexStatus(hinted)}) - task_id ${hinted.id}; the open card points at it`
         : undefined);
     const filterLine = this.projectFilterLine(filter);
+    const captainAt = this.captainAtLine(captainPlace, this.now());
     const directions = this.options.knowledge
       ? renderDirections(
+          // The first mate reads every standing direction whoever's words
+          // the turn carries: reading one grants nothing.
           this.options.knowledge.directions.standing({
             kind: "firstmate",
-            origin: this.turn.origin,
-            canCreate: this.turn.canCreate,
+            origin: "agent",
+            canCreate: false,
           }),
         )
       : undefined;
@@ -660,7 +775,8 @@ export class FirstmateContext {
     const integrations = this.options.integrations?.rosterLine();
     const captainResolutions = this.renderCaptainResolutions(Date.now());
     const threadActivity = this.renderThreadActivity(Date.now());
-    const introductionId = this.options.settings.getFirstRun().welcomeCardId;
+    const firstRun = this.options.settings.getFirstRun();
+    const introductionId = firstRun.welcomeCardId;
     const introduction = introductionId
       ? this.options.tasks.capture.taskForCard(introductionId)
       : undefined;
@@ -738,7 +854,14 @@ export class FirstmateContext {
               body: introduction.outcome,
               already_created: true,
             }
-          : undefined,
+          : firstRun.greetingState === "stage"
+            ? {
+                surface: "stage",
+                title: STAGE_GREETING_TITLE,
+                body: STAGE_GREETING_ANSWER,
+                already_created: true,
+              }
+            : undefined,
       ),
       schedules: rows(
         schedules.map((record) => ({
@@ -787,6 +910,7 @@ export class FirstmateContext {
       ...(maybeCard ? { visible_card_hint: maybeCard } : {}),
       ...(about ? { about } : {}),
       ...(filterLine ? { project_filter: filterLine } : {}),
+      ...(captainAt ? { captain_at: captainAt } : {}),
     };
     return { saved, turn };
   }
@@ -1032,6 +1156,7 @@ export class FirstmateContext {
             ...(record.model ? { model: record.model } : {}),
             ...(graph ? { graph } : {}),
             ...(entry?.gate ? { gate: entry.gate } : {}),
+            ...(entry?.hold ? { hold: entry.hold } : {}),
             ...(entry?.rigor ? { rigor: entry.rigor } : {}),
             ...(entry?.autonomy === undefined ? {} : { autonomy: entry.autonomy }),
             ...(entry?.review ? { review: entry.review } : {}),

@@ -10,7 +10,7 @@ import {
 import { dirname, join } from "node:path";
 import { workLabelOf } from "@shared/codeNames";
 import type { DeviceGrant } from "@shared/devices";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "../devices/identity";
 import { JoinedHome } from "../devices/joinedHome";
@@ -35,6 +35,7 @@ import {
   writeInstalled,
 } from "./background";
 import { lockFolder } from "./lock";
+import * as windowsTask from "./windowsTask";
 import { RUN_STOP_FILE } from "./windowsTask";
 
 /**
@@ -94,7 +95,7 @@ describe("running in the background", () => {
     const plist = readFileSync(file, "utf8");
     expect(plist).toContain(`<string>${label}</string>`);
     expect(plist).toContain(
-      "<string>/Applications/Infinitary.app/Contents/MacOS/Infinitary</string>\n\t\t<string>work</string>\n\t\t<string>run</string>",
+      "<string>/Applications/Infinitary.app/Contents/MacOS/Infinitary</string>\n\t\t<string>work</string>\n\t\t<string>run</string>\n\t\t<string>--background</string>",
     );
     // Kept alive only while its grant is there: a removal is its last stop.
     expect(plist).toContain(`<key>${join(ctx.dataDir, "home.json")}</key>`);
@@ -319,7 +320,7 @@ describe("running in the background on Windows", () => {
     const log = join(ctx.dataDir, "work-task.log");
     expect(xml).toContain("<Command>cmd.exe</Command>");
     expect(xml).toContain(
-      `<Arguments>/d /s /c &quot;&quot;${PC_LAUNCHER.executable}&quot; &quot;work&quot; &quot;run&quot; &gt; &quot;${log}&quot; 2&gt;&amp;1&quot;</Arguments>`,
+      `<Arguments>/d /s /c &quot;&quot;${PC_LAUNCHER.executable}&quot; &quot;work&quot; &quot;run&quot; &quot;--background&quot; &gt; &quot;${log}&quot; 2&gt;&amp;1&quot;</Arguments>`,
     );
     expect(xml).toContain(
       "<WorkingDirectory>C:\\Users\\Ada Lovelace\\AppData\\Local\\Programs\\Infinitary</WorkingDirectory>",
@@ -568,23 +569,38 @@ describe("the probe of a work task that is Queued with no run", () => {
     return { ctx, asked };
   }
 
-  it("ends and starts the task once after two beats, then says failed if it is still stuck", async () => {
+  it("ends and starts the task once after two beats, then starts its run directly once, then says failed if it is still stuck", async () => {
     const { ctx, asked } = pc();
     await startInBackground(ctx, { launcher: PC, env: {}, app: null });
     const { service } = readInstalled(ctx.dataDir);
     if (!service) throw new Error("no agent");
     const label = service.label;
     asked.length = 0;
-    const probe = agentProbe(ctx, service);
-    expect(await probe()).toBe("unknown");
-    expect(asked.filter((a) => a[0] === "/End")).toEqual([]);
-    expect(await probe()).toBe("unknown");
-    expect(asked.filter((a) => a[0] === "/End" || a[0] === "/Run")).toEqual([
-      ["/End", "/TN", label],
-      ["/Run", "/TN", label],
-    ]);
-    expect(await probe()).toBe("unknown");
-    expect(await probe()).toBe("failed");
-    expect(asked.filter((a) => a[0] === "/End")).toHaveLength(1);
+    // The direct start is stubbed: this test checks when it is asked, never that a program starts.
+    const direct = vi.spyOn(windowsTask, "startTaskDirectly").mockImplementation(() => {});
+    try {
+      const probe = agentProbe(ctx, service);
+      expect(await probe()).toBe("unknown");
+      expect(asked.filter((a) => a[0] === "/End")).toEqual([]);
+      expect(await probe()).toBe("unknown");
+      expect(asked.filter((a) => a[0] === "/End" || a[0] === "/Run")).toEqual([
+        ["/End", "/TN", label],
+        ["/Run", "/TN", label],
+      ]);
+      // The restart is stuck too: two more beats, then the run is started directly, once.
+      expect(direct).not.toHaveBeenCalled();
+      expect(await probe()).toBe("unknown");
+      expect(direct).not.toHaveBeenCalled();
+      expect(await probe()).toBe("unknown");
+      expect(direct).toHaveBeenCalledTimes(1);
+      expect(direct).toHaveBeenCalledWith(service.file);
+      // Still stuck after the direct start: failed, with nothing more started.
+      expect(await probe()).toBe("unknown");
+      expect(await probe()).toBe("failed");
+      expect(direct).toHaveBeenCalledTimes(1);
+      expect(asked.filter((a) => a[0] === "/End")).toHaveLength(1);
+    } finally {
+      direct.mockRestore();
+    }
   });
 });

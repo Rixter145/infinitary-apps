@@ -891,6 +891,8 @@
     // The project is the Info tab's own row, above.
     if (current.repo?.branch)
       facts.push(...fact("branch", word("recordFactBranch"), current.repo.branch, true));
+    if (current.repo?.into)
+      facts.push(...fact("into", word("recordFactGoesInto"), current.repo.into, true));
     const delivery = current.delivery;
     const modeWords = {
       "direct-pr": word("recordModeDirectPr"),
@@ -916,7 +918,7 @@
       parent: word("recordPolicyParentTask"),
       project: word("recordPolicyProject"),
     };
-    /** @param {"delivery" | "merging" | "care" | "runs-on"} id
+    /** @param {"delivery" | "merging" | "care" | "runs-on" | "decision-cards"} id
      * @param {string} label
      * @param {string} value
      * @param {"task" | "parent" | "project"} source */
@@ -953,6 +955,16 @@
       );
     } else if (lands.length > 0)
       facts.push(...fact("delivery", word("recordFactDelivery"), lands.join(" · ")));
+    // Who answers its decision cards when it is not Ask me (docs/fleet.md, "Decision cards").
+    if (current.decisionCards)
+      policy(
+        "decision-cards",
+        word("recordFactDecisionCards"),
+        current.decisionCards.value === "recommend"
+          ? word("recordDecisionCardsRecommend")
+          : word("recordDecisionCardsChoose"),
+        current.decisionCards.source,
+      );
     // Where it runs (docs/helper.md, "A task's own Runs on"), once another Mac runs work.
     if (current.runsOn) {
       policy("runs-on", word("recordFactRunsOn"), current.runsOn.label, current.runsOn.source);
@@ -1026,6 +1038,7 @@
       ...(used > 0 ? [word("recordMoreKnowledge", { count: used })] : []),
       ...(validation ? [word("recordMoreValidation")] : []),
       ...(current.repo?.branch ? [word("recordMoreBranch")] : []),
+      ...(current.repo?.into ? [word("recordMoreGoesInto")] : []),
       ...(current.runsOn?.reason ? [word("recordMoreComputerChoice")] : []),
       ...(policies || lands.length > 0 ? [word("recordMoreDelivery")] : []),
     ].join(" · ");
@@ -1324,10 +1337,18 @@
       if (open.includes(node.getAttribute("data-record-section"))) node.open = true;
     }
   };
-  /** The shown tab, as the host's state names it (INF-2261). @param {unknown} state */
+  /**
+   * The shown tab, as the host's state names it (INF-2261). Timeline and
+   * Files are the window's own (docs/task-card-tabs.md, "The Timeline tab"
+   * and "The Files tab"): this body then shows none of its parts.
+   * @param {unknown} state
+   */
   const showView = (state) => {
     const view = /** @type {{ view?: unknown } | null} */ (state)?.view;
-    root.dataset.view = view === "cards" || view === "activity" ? view : "info";
+    root.dataset.view =
+      view === "cards" || view === "files" || view === "activity" || view === "timeline"
+        ? view
+        : "info";
   };
   showView(bridge.state);
   restoreSections(bridge.state);

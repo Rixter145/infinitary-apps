@@ -1,5 +1,9 @@
 import { readFileSync } from "node:fs";
+import type { FirstmateAgentOptions } from "../../src/core/orchestrator/firstmateAgentOptions.ts";
+import type { ActionName } from "../../src/shared/actions.ts";
+import type { AllowanceReaderOfferState } from "../../src/shared/allowanceReader.ts";
 import type { PlanPart } from "../../src/shared/planParts.ts";
+import type { RepoDelivery } from "../../src/shared/repos.ts";
 import type { RequiredAction } from "../../src/shared/requiredActions.ts";
 import type { WorkKind } from "../../src/shared/routingPolicy.ts";
 
@@ -26,6 +30,8 @@ export type EvalTask = {
   brief?: string;
   summary?: string;
   kind?: WorkKind;
+  /** The task's own delivery ask, as a person's words set it, over its project's. */
+  delivery?: RepoDelivery;
 
   /** Open a real inert owner session before evaluating Firstmate. */
   availableOwner?: boolean;
@@ -74,6 +80,8 @@ export type ApprovalCase = {
   tasks: Record<string, EvalTask>;
   /** Start with the compact index, requiring native task reads for the saved plan. */
   taskIndexOnly?: boolean;
+  /** Include the production paged message/card index in matched Heartbeat turns. */
+  openWork?: boolean;
   /** Register a disposable project its tasks belong to, as a person's plans do, without commits. */
   project?: boolean;
   /** The disposable project's name, when its served words name the project; "meter" when absent. */
@@ -90,6 +98,10 @@ export type ApprovalCase = {
    * takes a filed program's script and runs none of it, so no part is filed.
    */
   programs?: boolean;
+  /** Serve file_followup to the builder, filing into the disposable task record as the app does. */
+  followups?: boolean;
+  /** Serve the builder every tool the production crewmate preset binds, not only the handoff's. */
+  crewTools?: "all";
   /** The task record's clock, for a module that seeds history at earlier times. */
   taskClock?: () => number;
   /**
@@ -97,6 +109,28 @@ export type ApprovalCase = {
    * builder writes there with its own shell; fixed stand-ins otherwise, so the sheet's hash holds.
    */
   crewFolders?: { evidenceDir: string; cardBodiesDir: string; tempDir: string };
+  /** The models the first mate is told of, over the evaluation's own one model. */
+  models?: Pick<
+    FirstmateAgentOptions,
+    "availableModels" | "quotaModels" | "slotsOf" | "listedModels" | "offeredModels" | "routingRung"
+  >;
+  /**
+   * Answers the core requests `app_state`'s reads make, as this stand-in; any other app effect
+   * stays disconnected.
+   */
+  appReads?: (channel: string, args: unknown[]) => Promise<unknown>;
+  /**
+   * The first mate's allowance line, for a case about what it says; "evaluation" when absent.
+   * The evaluated turn carries it as the quota fact the first mate's saved context serves.
+   */
+  quotaLine?: string;
+  /**
+   * Catalog actions connected to the disposable settings through the real dispatcher, their
+   * lines served in the turn; every other app action stays disconnected.
+   */
+  appActions?: ActionName[];
+  /** Reader offers kept in the disposable settings before the first mate opens, by account id. */
+  allowanceReaderOffers?: Record<string, AllowanceReaderOfferState>;
 };
 
 const countSpec = readFileSync(
@@ -420,7 +454,8 @@ export type EvalRun = {
   state: {
     /** Actual disposable direction state and shown cards, for lifecycle evaluation. */
     directions?: { id: string; text: string; revision: number }[];
-    shownCards?: { title: string; body: string; actions: unknown[] }[];
+    /** With its id and whether it is still open where the module records them. */
+    shownCards?: { id?: string; title: string; body: string; actions: unknown[]; open?: boolean }[];
     directionHistory?: unknown[];
     /** Actual dispatched owners, including automatic queue starts. */
     started?: string[];

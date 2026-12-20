@@ -1,7 +1,9 @@
 import { cardTakesReplies } from "@shared/cards";
+import { switches } from "@shared/firstMates";
 import * as m from "@shared/i18n/messages.generated";
 import {
   CARD_CHOICE_COMMANDS,
+  isBrowserCommand,
   isPanelCommandId,
   isShellCommand,
   type PanelCommandId,
@@ -56,7 +58,6 @@ export type RefusalState = Pick<
   | "pickingDictationKey"
   | "recordingKeys"
   | "firstRun"
-  | "firstRunSettled"
   | "commandSearchOpen"
   | "cards"
   | "cardIndex"
@@ -71,8 +72,7 @@ export type RefusalState = Pick<
   | "secretsCrewOff"
   | "pendingCardActions"
   | "lastTurn"
-> &
-  Partial<
+> & { browserDisabled?: boolean } & Partial<
     Pick<
       ShellState,
       | "replyNotes"
@@ -81,6 +81,7 @@ export type RefusalState = Pick<
       | "goingAsideCardIds"
       | "cardAnswers"
       | "newPass"
+      | "firstMates"
     >
   >;
 
@@ -114,6 +115,8 @@ export type WindowFacts = {
   soundStrip?: boolean;
   /** The shown task record offers Move to a computer. */
   taskMove?: boolean;
+  /** The shown task record's Model value opens its model menu. */
+  taskSwitchModel?: boolean;
   /** The shown record offers Close as done (INF-3169's plan, piece 3). */
   taskCloseDone?: boolean;
   /**
@@ -135,8 +138,6 @@ export type WindowFacts = {
   checksUpdates?: boolean;
   /** An update is saving the crew's work, so Update later can let it go. */
   savingForUpdate?: boolean;
-  /** An update was let go at its save's limit, so Update now can take it. */
-  letGoUpdate?: boolean;
   /**
    * Why a panel's command cannot run now beyond what holds every key
    * (docs/keyboard.md, "A panel's commands"), from its panel as it stands.
@@ -279,7 +280,9 @@ const WAITS_FOR_CARD = new Set<ShellCommandId>([
   "cards.thread",
   "cards.thread-new",
   "cards.show-info",
+  "cards.show-timeline",
   "cards.show-cards",
+  "cards.show-files",
   "cards.show-activity",
   "cards.show-crewmate",
   "cards.show-browser",
@@ -289,6 +292,7 @@ const WAITS_FOR_CARD = new Set<ShellCommandId>([
   "cards.find-next",
   "cards.find-previous",
   "cards.find-or-task",
+  "cards.cursor",
   "cards.select-words",
   "focus.card-reply",
 ]);
@@ -361,6 +365,12 @@ const REFUSALS: Readonly<
             ? m.refuseTheseAreTheLastProjects()
             : m.refuseTheseAreTheLastComputers()
           : null,
+  "first-mates.open": (s) =>
+    s.view !== "home"
+      ? m.refuseSettingsIsOpen()
+      : !switches(s.firstMates ?? null)
+        ? m.refuseOnlyOneFirstMate()
+        : null,
   "project-focus.open": (s, facts) =>
     s.view !== "home"
       ? m.refuseSettingsIsOpen()
@@ -372,6 +382,7 @@ const REFUSALS: Readonly<
   "rails.resize-left": (s, facts) => railEdgeRefusal(s, facts.railEdges?.left),
   "rails.resize-right": (s, facts) => railEdgeRefusal(s, facts.railEdges?.right),
   "cards.go-to": (s) => (s.cards.some(searchableCard) ? null : m.refuseNoCardsAreOpen()),
+  "settings.find": () => null,
   "cards.previous": pageRefusal,
   "cards.next": pageRefusal,
   "cards.next-new": (s) => {
@@ -392,6 +403,8 @@ const REFUSALS: Readonly<
   },
   // A saved look, chosen from anywhere, as the crew grouping is.
   "cards.view": () => null,
+  "views.left": () => null,
+  "views.right": () => null,
   "cards.minimize": cardRefusal,
   // Every entry aside, or on an empty stage every card put aside back
   // (INF-4002); each is a change on the first mate's computer.
@@ -411,7 +424,9 @@ const REFUSALS: Readonly<
   // The shown card where it can be found, otherwise a task: refused only when neither can run.
   "cards.find-or-task": (s, facts) =>
     findRefusal(s) === null ? null : (facts.panelCommand?.(FIND_A_TASK, s.recording) ?? null),
-  // Words are selected where they are found, in a body the card draws.
+  // Words are moved through and selected where they are found, in a body the card draws.
+  "cards.cursor": (s, facts) =>
+    findRefusal(s) ?? (facts.cardBodyShown ? null : m.refuseThisCardHasNoBodyToSelect()),
   "cards.select-words": (s, facts) =>
     findRefusal(s) ?? (facts.cardBodyShown ? null : m.refuseThisCardHasNoBodyToSelect()),
   // A thread exists once its first message is sent; a recording keeps focus
@@ -433,7 +448,9 @@ const REFUSALS: Readonly<
   "cards.previous-question": questionRefusal,
   "cards.unanswered-question": questionRefusal,
   "cards.show-info": (s) => tabRefusal(s, "cards.show-info"),
+  "cards.show-timeline": (s) => tabRefusal(s, "cards.show-timeline"),
   "cards.show-cards": (s) => tabRefusal(s, "cards.show-cards"),
+  "cards.show-files": (s) => tabRefusal(s, "cards.show-files"),
   "cards.show-activity": (s) => tabRefusal(s, "cards.show-activity"),
   "cards.show-crewmate": (s) => tabRefusal(s, "cards.show-crewmate"),
   // Taking or returning control is a change on the first mate's computer:
@@ -464,6 +481,8 @@ const REFUSALS: Readonly<
         : m.refuseShowACardBesideABrowserPageFirst(),
   "task.move-computer": (_s, facts) =>
     facts.taskMove ? null : m.refuseShowAStartedTaskThatCanMove(),
+  "task.switch-model": (_s, facts) =>
+    facts.taskSwitchModel ? null : m.refuseShowAStartedTaskThatCanSwitchModel(),
   "task.close-done": (_s, facts) =>
     facts.taskCloseDone ? null : m.refuseShowAStartedTasksRecordFirst(),
   "task.edit-tags": (_s, facts) =>
@@ -514,8 +533,6 @@ const REFUSALS: Readonly<
   // Only while an update saves work: once the copy is replaced, it cannot wait.
   "updates.later": (_s, facts) =>
     facts.savingForUpdate ? null : m.refuseNoUpdateIsSavingWorkNow(),
-  // Only once an update was let go: otherwise nothing waits to go now.
-  "updates.now": (_s, facts) => (facts.letGoUpdate ? null : m.refuseNoUpdateWasLetGo()),
   // From anywhere, Settings included: it goes to General and checks there.
   "updates.check": (_s, facts) =>
     facts.checksUpdates ? null : m.refuseInfinitaryCouldNotConfirmHowThisCopy(),
@@ -556,6 +573,8 @@ const REFUSALS: Readonly<
     (s.secretsShown ? null : m.refuseSecretsIsNotInThisBuild()) ??
     secretsMoveRefusal(s) ??
     mainMessageRefusal(s),
+  // Only while the message box takes words.
+  "projects.move-from-firstmate": mainMessageRefusal,
   "automation.pause-all": () => null,
   // This window's own music, wherever the first mate lives.
   "ambient.toggle": () => null,
@@ -568,10 +587,11 @@ const REFUSALS: Readonly<
   "allowance.recheck": refusedUntilUpdate,
   // The reader is saved where the first mate lives, from any Mac.
   "allowance.reader": refusedUntilUpdate,
+  // The budget is saved where the first mate lives, from any Mac.
+  "allowance.budget": refusedUntilUpdate,
   // Lists are read where the first mate lives, from any Mac.
   "models.check": refusedUntilUpdate,
   // The first mate's devices, from its window or a view of it (docs/devices.md).
-  "devices.update-now": (s) => (s.devicesShown ? null : m.refuseDevicesOn({ home: HOME.the })),
   "devices.try-again": (s) => (s.devicesShown ? null : m.refuseDevicesOn({ home: HOME.the })),
   "devices.crew-cap": (s) => (s.devicesShown ? null : m.refuseDevicesOn({ home: HOME.the })),
 };
@@ -588,10 +608,12 @@ export function commandRefusal(
   facts: WindowFacts,
 ): string | null {
   if (!isPanelCommandId(id) && !isShellCommand(id)) return null;
+  if (s.browserDisabled && isBrowserCommand(id)) return m.settingsPolicyBrowserOff();
   if (s.pickingDictationKey) return m.refuseSettingsIsWaitingForADictationKey();
   if (s.recordingKeys) return m.refuseSettingsIsRecordingAKey();
   if (id !== "commands.search" && s.commandSearchOpen) return m.refuseCommandSearchIsOpen();
-  // The picture viewer is a dialog that takes two window commands on its picture: Point at and Save.
+  // The picture viewer is a dialog that takes two window commands on its picture, Point at and
+  // Save; the file viewer takes Save on its file.
   const viewerOwn =
     (id === "cards.point-at" && facts.viewerPointAt === true) ||
     (id === "viewer.save-picture" && facts.viewerOpen === true);

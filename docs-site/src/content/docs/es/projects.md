@@ -3,9 +3,9 @@ source:
   start:
     "ffd055e0083c7e6c"
   "#add-a-project":
-    "ca32eb548c326b3b"
+    "090669ea089c0625"
   "#your-github-gitlab-or-bitbucket-sign-in":
-    "b100558eb59d9466"
+    "aa29f8ec21026628"
   "#several-repositories-in-one-project":
     "32a59e372a5d527f"
   "#move-a-repository-to-another-project":
@@ -15,11 +15,11 @@ source:
   "#working-copies":
     "d41ec02a271c0d74"
   "#focus-on-one-project":
-    "905424f3ec9139a0"
+    "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "55f015262c96ec01"
+    "5d43118fa2735990"
   "#settings-from-a-projects-files":
-    "411b92cca3d5d56c"
+    "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -40,13 +40,13 @@ Tus proyectos aparecen en **Configuración → Proyectos**, y presionar la líne
 Puedes agregar un proyecto de dos formas.
 
 - **Pídeselo a tu primer oficial.**
-  Di en qué proyecto trabajar, por ejemplo «Clona el proyecto en» seguido de su enlace.
-  Tu primer oficial te trae una tarjeta que nombra el proyecto y sus ajustes.
-  No se agrega nada hasta que presionas **Agregar proyecto** en esa tarjeta.
+  Di en qué proyecto trabajar, por ejemplo «Clona el proyecto en» seguido de su enlace, o pide trabajo para iniciar en un proyecto nuevo.
+  Cuando tu petición nombra trabajo por hacer, la tarjeta de configuración empieza con ese trabajo, pliega los ajustes sugeridos en una línea y comienza cuando presionas **Empezar**.
+  Cuando aún no hay trabajo por iniciar, la tarjeta nombra el proyecto y sus ajustes, y no se agrega nada hasta que presionas **Agregar proyecto**.
 - **Agrégalo tú mismo.**
   Abre **Configuración → Proyectos** y usa la fila **Agregar proyecto** al pie de la lista.
 
-La fila **Agregar proyecto** tiene tres botones:
+La fila **Agregar proyecto** tiene cuatro botones:
 
 1. **Carpeta en esta computadora** agrega una carpeta que ya tienes.
    Si la carpeta todavía no usa git, Infinitary inicia git ahí con una primera confirmación vacía.
@@ -54,6 +54,7 @@ La fila **Agregar proyecto** tiene tres botones:
    Elígelo en **Tus repositorios de GitHub**, usa **Buscar un repositorio** para buscar, o pega su enlace.
    Con muchos repositorios, puede que algunos no se hayan revisado, y la lista lo dice; pega un enlace para agregar uno que falte.
 3. **Proyecto nuevo** empieza un proyecto vacío con el nombre que escribas.
+4. **Migrar una configuración de kunchenguid/firstmate** abre el selector de carpetas en la computadora de tu primer oficial y redacta el pedido de migración con la ruta de esa carpeta en el cuadro de mensaje sin enviarlo (o redacta solo las palabras desde otra computadora); consulta [Migrar desde kunchenguid/firstmate](/es/from-firstmate/).
 
 Un proyecto clonado o nuevo va a tu carpeta de proyectos.
 La línea **Los proyectos nuevos van en** muestra esa carpeta, y **Elegir carpeta** la cambia.
@@ -64,6 +65,8 @@ Escribe hasta cuatro letras o dígitos, y las tareas del siguiente proyecto se n
 Déjala vacía, e Infinitary crea una clave a partir del nombre del proyecto.
 
 Para un proyecto alojado en otro sitio, pídeselo a tu primer oficial.
+
+Si hay cuentas limitadas a proyectos seleccionados, **Añadir proyecto** las muestra con casillas sin marcar. Marca solo las cuentas que puede usar el proyecto nuevo. Las configuradas para **Todos los proyectos** ya lo incluyen.
 
 ## Tu inicio de sesión de GitHub, GitLab o Bitbucket {#your-github-gitlab-or-bitbucket-sign-in}
 
@@ -88,6 +91,10 @@ Tu inicio de sesión se queda en esta computadora.
 
 Si un inicio de sesión deja de funcionar, una tarjeta te pide que vuelvas a iniciar sesión.
 El trabajo que lo necesita espera hasta que lo hagas.
+
+En **Ajustes → Integraciones**, pulsa **Cambiar** en **Confirma como**, debajo de un inicio de sesión en el grupo de una computadora, para elegir el nombre y el correo de las nuevas confirmaciones de las tareas en esa computadora.
+Elige **Usar la configuración de Git** para mantener los valores predeterminados.
+Esto no cambia tu inicio de sesión ni los commits anteriores.
 
 ## Varios repositorios en un proyecto {#several-repositories-in-one-project}
 
@@ -150,7 +157,7 @@ Tus archivos se quedan como están hasta que fusionas un cambio.
 
 Con dos proyectos o más, la barra superior muestra una píldora de proyecto.
 Presiónala, o presiona ⇧⌘P (Ctrl+Shift+P en Linux y Windows), para abrir una fila con tus proyectos.
-Cada píldora cuenta las tareas que te esperan y las tareas que están trabajando.
+Cada píldora cuenta las tareas que te esperan, la tripulación que trabaja ahora y las tareas en reposo dentro de Trabajando, como una que espera sus comprobaciones.
 Elige un proyecto para centrar la ventana en él.
 
 Mientras un proyecto está en el centro:
@@ -159,6 +166,7 @@ Mientras un proyecto está en el centro:
 - Actividad solo muestra las líneas sobre ese proyecto, y las líneas que no son de ninguna tarea.
 - Las tarjetas de otros proyectos esperan hasta que cambie el centro.
   No se cierra nada, y todos los proyectos siguen enviando notificaciones.
+- Las líneas encima del cuadro de mensaje y [toda la conversación](/es/the-first-mate/#the-whole-conversation) solo muestran los mensajes y las tarjetas de ese proyecto, y los que no son de ningún proyecto.
 - Una línea corta junto a la píldora dice cuántas tareas te esperan en otros lugares, como «2 esperando en otro lugar».
 - Tu primer oficial conoce el enfoque con cada mensaje que envías.
   A menos que nombres otro proyecto, pone el trabajo nuevo en ese proyecto, y sus respuestas y sus acciones sobre muchas tareas cubren solo ese proyecto y dicen lo que dejaron fuera.
@@ -166,6 +174,8 @@ Mientras un proyecto está en el centro:
 Para ver dónde corre el trabajo de un proyecto sin concentrarte en él, apunta a un tripulante en el centro de la ventana, o tócalo en tu teléfono.
 Mientras su resumen está abierto, cada tripulante de otro proyecto baja a una cuarta parte de su luz, en cada computadora, y nadie se mueve.
 Cierra el resumen y la luz vuelve.
+
+Cada clave de tarea en la cabecera de una tarjeta, sus palabras, su título y su hilo, en la página de una tarea, en el panel Actividad y en Ajustes tiene una parte de proyecto, como `WEB` en `WEB-12`: señálala para ver los recuentos y repositorios de ese proyecto.
 
 Presiona la **×** junto a la píldora (**Mostrar todos los proyectos**), o elige **Todos los proyectos** en la fila, para volver a ver todo.
 Infinitary recuerda tu centro cuando lo reinicias.
@@ -178,6 +188,16 @@ Como en tu computadora, las tarjetas de otros proyectos esperan fuera de **Inici
 ## Cómo llegan los cambios a tu proyecto {#how-changes-reach-your-project}
 
 Abre un proyecto en **Configuración → Proyectos** para elegir cómo se fusiona su trabajo terminado.
+
+**Rama de trabajo** nombra la rama de la que empieza el trabajo nuevo, con la que se pone al día y hacia la que se ofrece.
+La carpeta del proyecto se pone al día en esa rama después de una fusión.
+Se pide a un ordenador emparejado que se actualice antes de que el trabajo nuevo de ese proyecto empiece allí.
+Déjala vacía para usar la rama predeterminada del proyecto.
+Un nombre que no es una rama donde vive el proyecto se rechaza, y el trabajo no empieza desde otra rama.
+Una solicitud de incorporación que apuntes a otra rama sigue apuntando allí.
+Cuando nombras una rama para un solo trabajo, esa tarea empieza desde ella y su cambio va a ella.
+Ese cambio abre su propia solicitud de incorporación y se fusiona por separado cuando lo apruebas, aunque el proyecto fusione en lotes.
+Los detalles de la tarea y su tarjeta de fusión nombran esa rama.
 **Adónde van los cambios** ofrece:
 
 - **solicitudes de incorporación de cambios**: cada cambio se ofrece como una solicitud de incorporación de cambios en GitHub, GitLab o Bitbucket.
@@ -193,10 +213,21 @@ Si las comprobaciones todavía están en curso, el botón dice **Fusionar cuando
 En un proyecto con solicitudes de incorporación de cambios por lotes, el panel **Lotes** te deja llevar sus lotes a mano, y tu primer oficial hace lo mismo cuando se lo pides.
 **Empezar ahora** empieza el lote en espera antes de que termine la espera entre lotes.
 **Pausar** retiene los lotes nuevos, incluso pasada esa espera y tras un reinicio, hasta que pulses **Reanudar**.
+Estos botones funcionan igual en la ventana de Infinitary en otra computadora que controla a tu primer oficial.
 **Detener** cierra el lote que se está comprobando después de preguntarte: sus cambios vuelven al principio de la fila, conservan su aprobación y esperan en pausa hasta que los empieces.
 Sus comprobaciones que siguen en marcha donde vive el proyecto se cancelan, salvo en Bitbucket Data Center, cuyas comprobaciones ejecuta otro servicio.
-**Volver a intentar** vuelve a ejecutar las comprobaciones de un lote retenido.
-Mientras los cambios esperan el siguiente lote, el panel **Lotes** también muestra cuántos encajan y cuáles ya se están reconstruyendo por un conflicto, incluso cuando se comprueban contra la instantánea de un lote retenido sin mezclar el trabajo en espera con su reparación.
+**Volver a intentar** aparece al frente en un lote retenido cuando un ajuste bloquea la fusión, no hay ninguna reparación trabajando en él o nada lo está moviendo (su reparación se detuvo, no hay comprobaciones en curso y no viene ninguna corrección); vuelve a combinar el lote y ejecuta de nuevo todas las comprobaciones.
+Cuando nada está moviendo un lote retenido, tu primer oficial se entera una vez y lo pone en marcha: avisa a la reparación, vuelve a intentar el lote o te dice qué lo detiene.
+Un lote espera las comprobaciones que ejecuta su propia solicitud de incorporación de cambios, aunque la rama de cada cambio no haya ejecutado ninguna.
+Cuando un lote espera dos horas sin que empiece ninguna comprobación, tu primer oficial se entera una vez y ofrece una salida, como desactivar **Exigir comprobaciones en las solicitudes de incorporación de cambios** en un proyecto cuyas solicitudes no ejecutan comprobaciones.
+Mientras una reparación está en marcha o una corrección espera tu aprobación, el panel **Lotes** muestra solo el estado (con **Revisar la corrección** o **Abrir su tarjeta** cuando una tarjeta te espera), y las acciones manuales quedan en **Configuración → Proyectos** bajo **Intervenir tú mismo**.
+El panel dice qué está pasando, como **reparando 14 min** o **te necesita 14 min**, quién tiene el siguiente paso y la última línea del informe de la reparación, y muestra su barra de comprobaciones solo mientras se ejecutan comprobaciones.
+Bajo los cambios en espera, una línea cuenta cuántos encajan en el siguiente lote, se están reconstruyendo, esperan una reparación, esperan a otro cambio sobre el que están construidos (nombrado por su clave) o están sin comprobar aún, y nombra la corrección de un lote retenido que espera allí, así que los números suman los cambios en espera.
+Mientras las comprobaciones de un lote retenido se ejecutan de nuevo con su corrección, esa línea cuenta los cambios en espera contra la versión de esa ejecución, marcada **en ejecución anticipada**, y no pide reconstruir ningún cambio hasta que esa ejecución pase a ser la versión del lote; sin esa ejecución, dice cuántos esperan la reparación del lote.
+Su tarjeta de detalles, desde el botón de la cabecera del panel o desde la fila de un lote, que la abre en ese lote, enumera cada comprobación fallida, la corrección y los cambios del lote, y cómo encaja cada cambio en espera en el siguiente lote, incluso cuando se comprueba contra la instantánea de un lote retenido sin mezclar el trabajo en espera con su reparación.
+
+Cuando las comprobaciones de tu proyecto vuelven a escribir sus archivos generados en un lote (los archivos que su `.gitattributes` marca como `linguist-generated`), un cambio que choca con el lote solo en esos archivos entra de todos modos.
+Esos archivos conservan la copia del lote, el lote los vuelve a escribir y la descripción de la solicitud de incorporación de cambios del lote los nombra.
 
 **Preguntar antes de fusionar** decide quién fusiona.
 Está activado para un proyecto nuevo, así que el trabajo terminado espera tu palabra.
@@ -206,9 +237,16 @@ Desactívalo, y el trabajo que supera las comprobaciones puede fusionarse sin pr
 Mientras está activada, cada solicitud de incorporación de cambios se abre como borrador, y **Enviar a revisión** en su tarjeta la marca como lista para revisión.
 Si el servicio del proyecto rechaza los borradores, la solicitud no se abre hasta que desactives esta opción.
 
+**Tarjetas de decisión** decide quién responde las tarjetas de decisión de un tripulante en este repositorio.
+**Preguntarme**, la opción predeterminada, te espera en cada tarjeta.
+**Recomendar por defecto** sigue esperándote, con las respuestas recomendadas de cada tarjeta ya marcadas, así que un toque en su opción sugerida las acepta.
+**Decidir automáticamente** toma al instante la opción sugerida y las respuestas recomendadas de cada tarjeta, y una nota muestra lo decidido; responde debajo para cambiar el rumbo.
+Fusionar, secretos, gastos, inicios de sesión y otros consentimientos siempre te los pregunta.
+Para fijarlo en una sola tarea, pídeselo a tu primer oficial.
+
 **Cuidado** define con qué minuciosidad se comprueba el trabajo: **Rápido**, **Predeterminado** o **Cuidadoso**.
 La descripción de una solicitud de incorporación de cambios contiene la historia del cambio sin líneas ocultas.
-En GitHub, un cambio **Cuidadoso** la termina con un registro de revisión solo cuando las comprobaciones del proyecto leen uno.
+En GitHub, un cambio **Cuidadoso** la termina con un registro de revisión, oculto en la página, solo cuando las comprobaciones del proyecto leen uno.
 
 **Indicar la ayuda de IA** está activado en un proyecto cuyos cambios pasan por solicitudes de incorporación de cambios.
 Cuando un tripulante revisa la solicitud de incorporación de cambios de otra persona, el comentario que publica empieza con una línea que dice que lo escribió un tripulante de Infinitary.
@@ -216,25 +254,28 @@ Cambia la línea y pulsa **Guardar**, o desactiva el interruptor para no incluir
 
 ## Ajustes desde los archivos de un proyecto {#settings-from-a-projects-files}
 
-Un repositorio puede fijar su propio **Alcance**, **Cuidado** y **Exigir comprobaciones en las solicitudes de incorporación de cambios** en `.infinitary/settings.json` de su rama predeterminada.
+Un repositorio puede fijar su propio **Alcance**, **Cuidado**, **Exigir comprobaciones en las solicitudes de incorporación de cambios** y **Rama de trabajo** en `.infinitary/settings.json` de su rama predeterminada.
 
 ```json
 {
   "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
   "scope": "The website and its blog.",
   "rigor": "reviewed",
-  "requireChecks": true
+  "requireChecks": true,
+  "workingBranch": "staging"
 }
 ```
 
 `rigor` es `quick`, `standard` o `reviewed`, para **Rápido**, **Predeterminado** o **Cuidadoso**.
+`workingBranch` nombra la rama a la que va el trabajo nuevo, como hace **Rama de trabajo**, mientras el propio archivo se sigue leyendo de la rama predeterminada.
 
 - Un ajuste que el archivo nombra aparece en la página del proyecto en **Configuración → Proyectos** con el archivo y la versión de la que viene, y solo cambia en el archivo.
 - Un ajuste que el archivo omite sigue siendo tuyo para cambiarlo en Configuración, y quitar un ajuste del archivo devuelve el valor que guardó Configuración.
 - En un proyecto de varios repositorios, cada archivo fija solo su propio repositorio.
-- Un cambio que fusionaste tú surte efecto enseguida.
+- Un cambio que fusionaste tú surte efecto en cuanto está en la rama predeterminada.
+  Si llega a ella desde la rama de trabajo en un solo commit combinado, espera a **Aplicar** en su lugar.
   Cualquier otro cambio espera en la página del repositorio con **Antes**, **Después** y **Aplicar**.
-- Las etiquetas, **Adónde van los cambios**, **Preguntar antes de fusionar** y el límite de coste se quedan en Configuración.
+- Las etiquetas, **Adónde van los cambios**, **Preguntar antes de fusionar**, **Tarjetas de decisión** y el límite de coste se quedan en Configuración.
 
 ## Las cuentas de un proyecto {#the-accounts-a-project-uses}
 

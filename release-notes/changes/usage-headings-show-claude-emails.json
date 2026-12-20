@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "usage-headings-show-claude-emails",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "Panels name each Claude account by its sign-in email",
+      "body": "A usage panel or card your first mate builds now heads each Claude account with the email it signs in with, such as sam@example.com, where it showed Account 1, Account 2 and Account 3. Activity and task lines a panel reads keep the email too.",
+      "noPicture": "A heading in a panel the first mate builds changes from a number to an email; the app draws no view of its own.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -65,8 +65,12 @@ export type ForgeChange = {
   title?: string;
   /** A prerequisite publication remains a draft until final proof is reviewed. */
   draft?: boolean;
-  /** Host body, retained for legacy delivery and breaking-change footers. */
+  /** Host body, retained for legacy delivery and reconciliation. */
   body?: string;
+  /** A fork review publishes in a comment; the contributor’s own description is a separate reading. */
+  contributorDescriptionHash?: string;
+  /** An explicit commit subject can differ from the request title. */
+  squashSubject?: string;
   /** Plain text from the verified saved story, never its rendered description. */
   squashMessage?: string;
   /** The branch the change targets, where the host names one (INF-1873). */
@@ -94,6 +98,8 @@ export type ForgeCheck = {
   finishedAt?: number;
   run?: number;
   workflow?: number;
+  /** The name of the workflow `workflow` identifies, as the host keeps it. */
+  workflowName?: string;
   event?: string;
   status?: string;
   conclusion?: string | null;
@@ -193,6 +199,8 @@ export type ForgePull = {
   base: string;
   branch?: string;
   title?: string;
+  /** Only requested by the fork story reader; ordinary status reads carry no description. */
+  description?: string;
   /**
    * The source repository (`owner/name`, or GitLab's immutable project identity). Absent when
    * the host did not say, which a referenced merge treats as unproven.
@@ -254,9 +262,9 @@ export type MergeAnswer = {
   sha?: string;
   queued?: true;
   /**
-   * The full version the host says it merged, where its merge takes no
-   * version to hold it to (`Forge.mergeNamesNoVersion`): when it is not the
-   * one asked for, a push landed between the app's read and the merge.
+   * The full source version the host says it merged. A fallback reading or
+   * a merge that takes no version can name a different one from the request;
+   * batch completion must not credit the requested version in its place.
    */
   mergedHead?: string;
 };
@@ -482,18 +490,18 @@ export interface Forge {
   /** Read the pushed branch before opening a story-bound change. */
   branchHead?(branch: string): Promise<string>;
   /**
-   * The page that shows what the pushed branch adds to the default branch,
-   * for a change with no pull request of its own (INF-4196); absent where
-   * the host has no such page.
+   * The page that shows what the pushed branch adds to the branch work goes
+   * into, for a change with no pull request of its own (INF-4196); absent
+   * where the host has no such page.
    */
-  branchPage?(branch: string): Promise<string | null>;
+  branchPage?(branch: string, into?: string): Promise<string | null>;
   /**
-   * The default branch's own checks, and the commit they were read on
+   * Checks on the branch work goes into, and the commit they were read on
    * (INF-833 Fix 4). Absent where the host cannot read a branch's checks
    * apart from a proposed change; the close of the named task remains the
    * resume there.
    */
-  branchChecks?(): Promise<{ sha: string; checks: ForgeChecks }>;
+  branchChecks?(into?: string): Promise<{ sha: string; checks: ForgeChecks }>;
   /** The open proposed change for a branch, or null when there is none. */
   changeFor(branch: string): Promise<ForgeChange | null>;
   /** Host-owned readiness transition for this version, never the public write gateway. */
@@ -598,7 +606,7 @@ export interface Forge {
    * now: the pinned read a kept merge approval runs on. Absent on a kind
    * with no pull requests.
    */
-  pull?(number: number): Promise<ForgePull>;
+  pull?(number: number, options?: { description: true }): Promise<ForgePull>;
   /**
    * The pull request's comments, line comments and reviews changed at or
    * after `since` (the host's own time), or every one without it (docs/forge.md,

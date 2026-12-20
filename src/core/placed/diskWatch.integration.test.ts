@@ -15,7 +15,7 @@ import { readDiskOpenFiles } from "./diskOpenFiles";
 import { READ_VOLUME } from "./diskVolumeProbe";
 import { type DiskDiscovery, DiskVolumeReader, type PathReading, readPath } from "./diskVolumes";
 import { DiskWatch } from "./diskWatch";
-import { ProcessAttribution, readProcesses } from "./processResources";
+import { ProcessAttribution, readProcesses, readProcessPass } from "./processResources";
 import { DISK_INTERVAL_MS, ResourceSampler } from "./resourceSampler";
 import { folderOwners, readWorkingFolders } from "./workingFolders";
 
@@ -78,7 +78,7 @@ it.skipIf(process.platform !== "darwin")(
       .mockResolvedValueOnce({ ...space, volumes: [{ ...volume, freeBytes: 19.75 * gib }] });
     let at = 0;
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
-    const processes = vi.fn(readProcesses);
+    const processes = vi.fn(readProcessPass);
     let fullReads = 0;
     const sampler = new ResourceSampler({
       now: () => at,
@@ -256,6 +256,51 @@ it("delivers a real mount reading from the reader's own worker when its first an
       incomplete: false,
       volumes: [{ device: metadata.dev, volumeIdentity: identity, location: roots[0]?.location }],
     });
+  } finally {
+    unsubscribe("worker_threads", started);
+  }
+});
+
+// INF-10094: the disk is read every five seconds while the app rests, and starting a thread costs
+// tens of milliseconds of processor time, so a known volume is read again on a kept thread; an idle
+// thread holds about ten megabytes, so every reader in the process shares that one thread.
+it("reads known volumes again on one thread every reader shares, starting none", async () => {
+  const root = scratchDir("infinitary-disk-kept-thread-");
+  const roots = [{ path: root, location: { kind: "app-data" as const } }];
+  const device = (await stat(root, { bigint: true })).dev;
+  const mounts = await realMounts([root]);
+  const reader = new DiskVolumeReader(mounts);
+  const other = new DiskVolumeReader(mounts);
+  let threads = 0;
+  const started = () => {
+    threads += 1;
+  };
+  // The first reading of a known volume may start the kept thread, unless an earlier test did.
+  // A busy runner can start that thread past the round's budget: the reader hands its late answer
+  // to the next round, which completes without reading, and ends the late thread. So the thread is
+  // kept only once a round completes right after another complete round, which leaves it no late
+  // answer to take.
+  expect((await reader.read(roots)).incomplete).toBe(false);
+  let completeInARow = 1;
+  await expect
+    .poll(
+      async () => {
+        completeInARow = (await reader.read(roots)).incomplete ? 0 : completeInARow + 1;
+        return completeInARow;
+      },
+      { timeout: 10_000 },
+    )
+    .toBeGreaterThanOrEqual(2);
+  expect((await other.read(roots)).incomplete).toBe(false);
+  subscribe("worker_threads", started);
+  try {
+    for (let round = 0; round < 5; round++)
+      for (const each of [reader, other])
+        expect(await each.read(roots)).toMatchObject({
+          incomplete: false,
+          volumes: [{ device, location: roots[0]?.location }],
+        });
+    expect(threads).toBe(0);
   } finally {
     unsubscribe("worker_threads", started);
   }

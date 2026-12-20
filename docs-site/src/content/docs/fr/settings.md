@@ -1,19 +1,19 @@
 ---
 source:
   start:
-    "0760e043c1efbd3d"
+    "64e9fa406893708e"
   "#the-sections":
     "a2a64abf3ea642a2"
   "#general":
-    "dc60d6e31ea377f5"
+    "29a5c99d0d2bd918"
   "#appearance":
-    "023cdd83ce58e278"
+    "1100a4e99e5b85e2"
   "#fonts":
     "1aabbfb466bd221d"
   "#language":
-    "c06f4dfe109a9ae2"
+    "525df963d359e5a4"
   "#sound":
-    "50df0b99c18074e5"
+    "ce8c318fad843683"
   "#devices":
     "335b43c23c6e100e"
   "#runbooks":
@@ -28,8 +28,17 @@ Les flèches haut et bas passent de l’une à l’autre, et Escape ou **Retour*
 
 Vous pouvez aussi demander à votre second de changer un réglage pour vous, par exemple « passe au thème clair » ou « active la musique d’ambiance ».
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary." width="1100" height="764" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary." width="1100" height="764" />
+Quand une carte vous demande de changer un réglage, son bouton indique où se trouve ce réglage, par exemple **Réglages › Intégrations › Commande Infinitary**, quand vous le survolez ou l’atteignez avec Tab.
+Un appui ouvre cette section avec le réglage en vue et sa commande prête ; le changer reste votre choix.
+
+Pour trouver un réglage par ses mots, tapez dans **Trouver un réglage**, en haut de la liste des sections, ou appuyez sur ⌘K (Ctrl+K sous Linux et Windows) et tapez-y.
+Des mots comme boîte de réception, thème ou dépenses trouvent le réglage même si son nom ne les contient pas ; choisissez-en un avec les flèches et appuyez sur Entrée pour l'ouvrir comme le fait le bouton d'une carte.
+
+<img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="La recherche de commandes après avoir tapé inbox : un groupe Réglages affiche Commande Infinitary, avec sa section, Intégrations, sur la ligne du dessous. Au-dessus figure une commande de la fenêtre dont les mots contiennent inbox." width="600" height="300" />
+<img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="La recherche de commandes après avoir tapé inbox : un groupe Réglages affiche Commande Infinitary, avec sa section, Intégrations, sur la ligne du dessous. Au-dessus figure une commande de la fenêtre dont les mots contiennent inbox." width="600" height="300" />
+
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary. Le champ Trouver un réglage se trouve au-dessus des sections, et la ligne des actions de l'équipage sous la ligne de notification." width="1280" height="866" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Les Réglages ouverts sur Général : les sections sur la gauche, de Général à Appareils avec Observer en dessous, et les lignes Ouvrir à la connexion, Afficher dans le Dock, notification, Dictée, Vos panneaux, Garder les fichiers de travail d’une tâche close, Effacer les données des tâches et Réinitialiser Infinitary. Le champ Trouver un réglage se trouve au-dessus des sections, et la ligne des actions de l'équipage sous la ligne de notification." width="1280" height="866" />
 
 ## Les sections {#the-sections}
 
@@ -56,6 +65,14 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 - **Ouvrir à la connexion** ouvre Infinitary quand vous vous connectez à votre ordinateur.
 - **Afficher dans le Dock**, sur un Mac, masque l’icône du Dock quand il est désactivé, tandis que la fenêtre reste.
 - **M’avertir quand mon second a besoin de moi** envoie une notification discrète pour les décisions et les rapports pendant que la fenêtre est à l’arrière-plan.
+- **Hooks** exécute vos propres hooks Claude Code avant et après chaque appel d’un équipier, sur les modèles Claude, Pi et Antigravity sans distinction.
+  Il est désactivé au départ ; une fois activé, il liste chaque hook de vos réglages utilisateur Claude Code, des réglages `.claude` de vos projets et ceux que vous y ajoutez, avec sa commande exacte et les fichiers qu’il exécute.
+  Aucun ne s’exécute tant que vous n’appuyez pas sur son **Activer**, et un hook peut arrêter un appel ou faire échouer son résultat.
+  Si la commande ou les fichiers d’un hook changent ensuite, il affiche **Modifié**, et la version que vous avez activée continue de s’exécuter jusqu’à ce que vous appuyiez sur **Réactiver**.
+  Chaque fichier qu’une commande exécute a un bouton **Lire** qui affiche son texte, et la ligne indique que les hooks s’exécutent sur l’ordinateur qui exécute l’équipier, dans sa copie de travail.
+  Sur un ordinateur que gère votre organisation, ses hooks apparaissent d’abord sous **Définis par votre organisation**, avec l’endroit où chacun a été défini ; ils s’exécutent avant les vôtres sur tous les modèles, que Hooks soit activé ou non, et vous ne pouvez pas les modifier.
+  Sur un équipier Claude, un hook que les réglages gérés de Claude Code contiennent aussi est laissé à Claude Code, qui y répond selon ses propres règles et l’exécute à côté des vôtres.
+  Si votre organisation n’exécute que ses propres hooks, Hooks affiche **Désactivé** avec l’endroit où cela a été défini, et les vôtres restent désactivés.
 - **Dictée** vous permet d’appuyer sur une touche ou de la maintenir pour parler au lieu de taper, transformé en mots sur votre ordinateur.
   Désactivée, elle laisse la touche et le micro aux autres apps.
   Voir [Le second](/fr/the-first-mate/#talk-instead-of-typing).
@@ -81,6 +98,9 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
   En dessous, Infinitary indique si vous êtes à jour, avec un bouton comme **Rechercher les mises à jour**.
   Voir [Mettre à jour et supprimer Infinitary](/fr/update-and-remove/).
 
+Sur un ordinateur que gère votre organisation, Général affiche aussi **Défini par votre organisation** : ce que sa stratégie désactive, et d’où vient chaque réglage.
+Rien n’y peut être modifié dans l’app ; voir [Gérer Infinitary dans votre organisation](/fr/manage-in-your-organization/).
+
 Sur un ordinateur qui pilote votre second depuis ailleurs, Général liste aussi **Connexions aux sites web** : les sites auxquels vous vous êtes connecté dans le [navigateur d’une tâche](/fr/the-crews-browser/#signed-in-sites) sur cet ordinateur.
 Sur l’ordinateur où vit votre second, ils se trouvent sous **Sites connectés** dans **Secrets**.
 
@@ -89,7 +109,7 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
 
 ## Apparence {#appearance}
 
-- **Taille** agrandit le texte et tout ce qui l’entoure, à 100, 110, 125 ou 150 %.
+- **Taille** agrandit ou réduit le texte et tout ce qui l’entoure, à 80, 90, 100, 110, 125 ou 150 %.
 - **Taille des cartes par défaut** choisit comment les cartes s’ouvrent : **Habituelle**, **Large**, **Pleine** ou **Agrandie**.
   Faites glisser l’un des bords d’une carte pour la redimensionner : chaque carte s’ouvre ensuite à cette largeur, et **Personnalisée** apparaît ici, choisie.
   La largeur est une part de la place entre les panneaux latéraux, elle grandit et rétrécit donc avec la fenêtre, et une carte avec un large tableau ou une grande image s’ouvre toujours assez large.
@@ -97,7 +117,9 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
   Avec **Agrandie**, un glissement ne redimensionne que cette carte.
   La carte d’un panneau, comme le tableau des tâches, fait exception : elle garde sa propre largeur, jusqu’à toute la place entre les panneaux latéraux, et un double-clic ou Entrée sur son bord revient à la largeur que demande son panneau.
 - **Garder les cartes agrandies** garde chaque carte agrandie après que vous en avez agrandi une, jusqu’à ce que vous en restauriez une.
-- **Noms des modèles de l’équipage** affiche le nom des modèles tant que vos équipiers n’utilisent qu’une seule orbite.
+- **Afficher les vues côte à côte dans les fenêtres larges** est activé par défaut et affiche la liste des cartes, la carte et la conversation en colonnes dans une fenêtre large.
+- **Étiquettes de l’équipage** choisit ce qu’affiche l’étiquette de chaque équipier dans l’animation de l’équipage : **Modèle**, par défaut, **Clé de tâche**, **Titre court**, quelques mots qui nomment sa tâche, ou **Désactivé**.
+  Les étiquettes s’affichent tant qu’une orbite compte 12 équipiers ou moins, et pointer un équipier ouvre toujours son résumé.
 - **Grouper l’animation de l’équipage par projet** réunit les équipiers de chaque projet dans l’animation de l’équipage, quel que soit l’ordinateur qui les exécute.
   Les projets où un équipier travaille en ce moment, ou s’est arrêté depuis moins de cinq minutes, remplissent la première page, intitulée **Actifs** ; les autres commencent la suivante, intitulée **Réserve**, où un projet sans équipier affiche son nom et le nombre de ses tâches.
   Il est désactivé par défaut et apparaît tant que vous avez au moins deux projets.
@@ -108,6 +130,7 @@ Quand **Vos panneaux** est désactivé, la liste apparaît sous l’interrupteur
   Votre choix recolore aussitôt la fenêtre, ses cartes et ses panneaux, et les touches fléchées passent d’un choix à l’autre.
   Pour avoir votre propre thème, décrivez-le à votre second, par exemple « un vieux terminal vert » : il l’enregistre sous **Les vôtres** et l’applique aussitôt, et Infinitary garde chaque couleur facile à lire.
   **Décrire le vôtre** commence ce message, et **Supprimer** retire le thème à vous que vous portez.
+  Vos thèmes sont sur tous vos ordinateurs : **Supprimer** en retire un de tous, et un ordinateur qui le portait revient à **Sombre** ou **Clair**.
 
 ### Polices {#fonts}
 
@@ -124,7 +147,7 @@ Chacune propose la police d’Infinitary, **Police de cet ordinateur**, ou l’u
 
 **Langue** règle les mots qu’affiche Infinitary, et la langue dans laquelle votre second et votre équipage vous écrivent.
 L’anglais est la langue par défaut.
-Les autres sont le chinois simplifié, le chinois traditionnel, le japonais, le coréen, l’espagnol, le français, l’allemand, le portugais tel qu’il s’écrit au Brésil et l’arabe, chacune nommée dans sa propre langue.
+Les autres sont le chinois simplifié, le chinois traditionnel, le japonais, le coréen, l’espagnol, le français, l’allemand, le portugais tel qu’il s’écrit au Brésil, le vietnamien, l’arabe et le russe, chacune nommée dans sa propre langue.
 Certaines parties d’Infinitary s’affichent encore en anglais.
 
 ### Son {#sound}
@@ -138,6 +161,7 @@ Elle est désactivée jusqu’à ce que vous l’activiez.
 - **Votre propre musique** comporte **Décrire la vôtre**, qui commence un message pour votre second.
   Décrivez la musique que vous voulez, et votre second l’écrit comme un style, listé sous **Les vôtres** dans **Style**.
   **Supprimer** s’affiche tant que l’un de vos propres styles est choisi, et le retire de la liste.
+  Vos styles sont aussi sur tous vos ordinateurs : **Supprimer** en retire un de tous, et un ordinateur qui le jouait joue **Infinitary**.
 - **Volume** règle le niveau de la musique.
 - **Mettre en pause en votre absence**, sur un Mac ou un PC Windows, met la musique en pause tant que votre écran est éteint ou verrouillé, pour qu’elle ne garde pas votre ordinateur éveillé.
   Elle reprend à votre retour, et ce réglage est activé jusqu’à ce que vous le désactiviez.

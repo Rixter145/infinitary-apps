@@ -72,6 +72,7 @@ export class HostCardStack {
   addFirstmateMoveBackCard(input: {
     providerId: string;
     providerName: string;
+    currentProviderName?: string;
     body: string;
   }): void {
     if (this.cards.has(FIRSTMATE_MOVE_BACK_CARD_ID)) return;
@@ -238,8 +239,8 @@ export class HostCardStack {
   private bypassNoticed = new Set<string>();
 
   /**
-   * The notice that a Claude Code policy turned permission bypass off
-   * (`claudeBypassWithheldCard`): one card a run for each computer, named
+   * The notice that a Claude Code policy left the client in neither
+   * permission bypass nor auto mode (`claudeBypassWithheldCard`): one card a run for each computer, named
    * when it is a computer that runs work, whichever session there met the
    * policy first; the captain who put it away has read it.
    */

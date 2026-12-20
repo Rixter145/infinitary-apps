@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { speaksSince } from "@shared/contractFeatures";
 import { chipWords, HERE, SYSTEM_WORDS } from "@shared/deviceNames";
-import { type ComputerReach, type DeviceView, deviceLabel, deviceRunsWork } from "@shared/devices";
+import { type ComputerReach, type DeviceView, deviceLabel, deviceTakesWork } from "@shared/devices";
 import { forgeOf, forgePlace, type KnownForgeHost } from "@shared/forge";
 import { namesOffering, offeringKey } from "@shared/modelSlots";
 import {
@@ -14,6 +14,7 @@ import {
   type PlacementWait,
   placementFactsAnswerSchema,
   placementNamedModelWait,
+  placementPickedWait,
   placementReason,
   placementWait,
   publishedSystems,
@@ -112,11 +113,19 @@ export class AutomaticPlacement {
   private readonly reads = new Map<string, Read>();
   private readonly runningSince = new Map<string, number>();
   /**
-   * The decision model's answer for each task waiting to start, with the
-   * computers in reach when it was asked: asked again only when one comes
-   * into or leaves reach. Undefined is unsure or no answer.
+   * The decision model's answer for each task waiting to start, with what it
+   * was asked about: the computers in reach, the task's priority and the
+   * directions that apply (`computerAskKey`). Asked again only when one of
+   * those changes. Undefined is unsure or no answer. A signals answer is
+   * read again against each computer's room on every pass (`reread`).
    */
-  private readonly picks = new Map<string, { reach: string; pick: ComputerPick | undefined }>();
+  private readonly picks = new Map<string, { asked: string; pick: ComputerPick | undefined }>();
+  /**
+   * The computers whose person said Not now to a task's start
+   * (docs/managed-policy.md, "A yes on this computer"), by task: Automatic
+   * placement chooses among the others for that task while this run lasts.
+   */
+  private readonly notNow = new Map<string, Set<string>>();
   private readonly stop: (() => void)[];
 
   constructor(
@@ -138,6 +147,8 @@ export class AutomaticPlacement {
       catalog: () => readonly QuotaCatalogModel[];
       /** This Mac's rail, which narrows a computer's Codex and Grok lists (`narrowServedThere`). */
       protectedIds?: (providerId: string) => readonly string[];
+      /** What this Mac lays over what a computer said (`DeviceSignInsOptions.laid`). */
+      laid?: (signIns: ComputerSignIns | null) => ComputerSignIns | null;
       /** Every computer's account selector: a computer's pool binds by the one rule over the facts it answered (`choiceThere`). */
       selectors: () => Pick<AccountSelectors, "over">;
       /** The resource receiver's clock: a witness is compared with when its samples began. */
@@ -166,6 +177,8 @@ export class AutomaticPlacement {
        */
       chooser?: {
         allowed(): boolean;
+        /** What the answer depends on besides reach (`computerAskKey`); absent, reach alone. */
+        askKey?(record: TaskRecord, repo: RepoView): string;
         pick(
           record: TaskRecord,
           repo: RepoView,
@@ -204,6 +217,15 @@ export class AutomaticPlacement {
     this.reads.clear();
     this.runningSince.clear();
     this.picks.clear();
+    this.notNow.clear();
+  }
+
+  /** The person at a computer said Not now to this task's start: the task is placed elsewhere. */
+  refusedThere(taskId: string, computerId: string): void {
+    const kept = this.notNow.get(taskId) ?? new Set<string>();
+    kept.add(computerId);
+    this.notNow.set(taskId, kept);
+    this.picks.delete(taskId);
   }
 
   /**
@@ -276,7 +298,7 @@ export class AutomaticPlacement {
           namesOffering(preview.named?.model ?? "", committed);
         if (preview?.named && (!preview.named.served || swapped))
           return {
-            wait: { kind: "model", words: placementNamedModelWait(preview.named.model) },
+            wait: placementNamedModelWait(preview.named.model),
             namedUnserved: preview.named.model,
           } satisfies AutomaticWait;
         // Only the home starts on its runtime default when routing names no model.
@@ -331,7 +353,8 @@ export class AutomaticPlacement {
       },
       ...this.options
         .devices()
-        .filter((device) => deviceRunsWork(device.kind))
+        .filter(deviceTakesWork)
+        .filter((device) => !this.notNow.get(record.id)?.has(device.id))
         .map((device) => ({
           computerId: device.id,
           name: deviceLabel(device),
@@ -357,14 +380,18 @@ export class AutomaticPlacement {
         return undefined;
     }
     if (!this.stillCurrent(record, repo)) return undefined;
-    const reach = computers
+    const allowed = this.options.chooser?.allowed() ?? false;
+    // What an answer is asked about: the computers in reach and, while the
+    // use is on, the ask key. A kept answer counts only while this matches.
+    const asked = computers
       .filter(
         (computer) =>
           computer.computerId === null || this.options.work.inReach(computer.computerId),
       )
       .map((computer) => computer.computerId ?? "")
       .sort()
-      .join("\n");
+      .join("\n")
+      .concat(`\n#${allowed ? (this.options.chooser?.askKey?.(record, repo) ?? "") : ""}`);
     const saved = this.picks.get(record.id);
     let ask: ComputerChoiceComputer[] | undefined;
     const result = await this.options.router.inOrder(async () => {
@@ -410,6 +437,7 @@ export class AutomaticPlacement {
           tools: valid ? read.facts.tools : {},
           projectAccess: valid ? read.facts.projectAccess : "unknown",
           ...(valid && read.facts.projectSignIn ? { projectSignIn: read.facts.projectSignIn } : {}),
+          ...(valid && read.facts.projectUnanswered ? { projectUnanswered: true } : {}),
           resources: live.computers.find((row) => row.computerId === computer.computerId)
             ?.reading ?? { status: "unknown", reason: "missing" },
           model,
@@ -418,10 +446,15 @@ export class AutomaticPlacement {
           runtimeDefault: computer.computerId === null,
         };
       });
-      const pick = saved?.reach === reach ? saved.pick : undefined;
-      // Ask once per task, and again only when reach changed, while two or
-      // more computers can run it. A committed task is never asked about.
-      if (!existing && saved?.reach !== reach && this.options.chooser?.allowed()) {
+      // With the use off, no kept answer counts: today's rules choose alone.
+      const kept = saved?.asked === asked && allowed ? saved.pick : undefined;
+      const pick = kept?.reread
+        ? kept.reread(this.choices(record, requirements, computers, candidates))
+        : kept;
+      // Ask once per task, and again only when what it was asked about
+      // changed, while two or more computers can run it. A committed task is
+      // never asked about.
+      if (!existing && saved?.asked !== asked && allowed) {
         const choices = this.choices(record, requirements, computers, candidates);
         if (choices.length >= 2) {
           ask = choices;
@@ -444,6 +477,7 @@ export class AutomaticPlacement {
             candidate.physicalComputerId = null;
             candidate.projectAccess = "unknown";
             delete candidate.projectSignIn;
+            delete candidate.projectUnanswered;
             candidate.model = null;
           }
         }
@@ -486,16 +520,10 @@ export class AutomaticPlacement {
           ...(chosen ? { took: nameOf(chosen.computerId) } : {}),
         }));
         if (!chosen && decision.picked === "wait" && pick) {
-          const name = nameOf(pick.computerId);
           const away =
             !this.options.work.inReach(pick.computerId ?? "") && pick.computerId !== null;
           wait = {
-            wait: {
-              kind: away ? "other" : "room",
-              words: away
-                ? `Waiting for ${name} to come back: the decision model picked it, reading your standing directions. Existing work stays where it started.`
-                : `Waiting for room on ${name}: the decision model picked it, reading your standing directions. Existing work stays where it started.`,
-            },
+            wait: placementPickedWait(nameOf(pick.computerId), away),
             ...(leftOut.length ? { leftOut } : {}),
           };
           return undefined;
@@ -647,7 +675,7 @@ export class AutomaticPlacement {
     if (ask && this.options.chooser) {
       // Asked outside the routing order, so a slow answer holds no other start.
       const answer = await this.options.chooser.pick(record, repo, shape, ask);
-      this.picks.set(record.id, { reach, pick: answer });
+      this.picks.set(record.id, { asked, pick: answer });
       // The readings are read again: a pick is checked against fresh facts.
       return this.choose(record, repo, prompt, shape, options);
     }
@@ -702,6 +730,7 @@ export class AutomaticPlacement {
             status: busy ? "busy" : "room",
             ...(!busy && row.score !== null ? { roomFor: Math.floor(row.score) } : {}),
             ...(choice ? { model: `${choice.provider}/${choice.id}` } : {}),
+            bestModel: !row.rejections.includes("model-preferred-elsewhere"),
           },
         ];
       }
@@ -813,9 +842,10 @@ export class AutomaticPlacement {
     const reading = id
       ? this.options.work.ask(id, PLACEMENT_FACTS_ORDER, [request]).then((raw) => {
           const answer = placementFactsAnswerSchema.parse(raw);
-          const signIns = this.options.protectedIds
-            ? narrowServedThere(answer.signIns, this.options.protectedIds)
-            : answer.signIns;
+          const signIns = narrowServedThere(
+            this.options.laid ? this.options.laid(answer.signIns) : answer.signIns,
+            this.options.protectedIds,
+          );
           const pool = actualComputerPool(
             id,
             signIns,

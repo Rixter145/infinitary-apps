@@ -20,6 +20,7 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import { localTimeZone } from "./calendar";
 import type { CrewSupervisor } from "./crewSupervisor";
 import { heartbeatBeat } from "./heartbeat";
+import type { OfferAnswers } from "./offerAnswers";
 import { waitThroughAutomation } from "./putOffs";
 import { Scheduler, type SchedulerOptions } from "./scheduler";
 import { integrationEvents, withTaskEvents } from "./taskEvents";
@@ -44,6 +45,7 @@ export function startHomeAutomation({
   runbooks,
   repos,
   defaultBranchHead,
+  offerAnswers,
 }: {
   db: AppDatabase;
   decisions: DecisionModels;
@@ -68,6 +70,7 @@ export function startHomeAutomation({
   >;
   /** A repository folder's default-branch commit, fetched first when asked. */
   defaultBranchHead: (repoDir: string, fetch: boolean) => Promise<string>;
+  offerAnswers?: Pick<OfferAnswers, "isDeclined">;
 }) {
   const scheduleStore = new ScheduleStore(db);
   // A reader over the usage ledger, whose one writer is `homeUsage`'s store.
@@ -77,6 +80,7 @@ export function startHomeAutomation({
     decisions,
     cards: supervisor.cards.hostCards,
     note: (text) => broadcastEvent({ type: "firstmate_note", text }),
+    offerAnswers,
   });
   supervisor.hostOps.setEventScreen((arg) => eventScreenOffer.turnOn(arg));
   // Bound once the scheduler it writes through exists, below.
@@ -94,7 +98,10 @@ export function startHomeAutomation({
     removed: (rule) => supervisor.holdRules.ruleGone(rule),
     screen: eventScreen(decisions),
     heartbeat: (at) =>
-      heartbeatBeat({ schedules: scheduleStore, usage, tasks, inbox, waits: supervisor.waits }, at),
+      heartbeatBeat(
+        { schedules: scheduleStore, usage, tasks, inbox, waits: supervisor.waits, repos },
+        at,
+      ),
     enabled: (record) => void eventScreenOffer.offer(record),
     // A turn that handled several runs links each to its own rule's tasks (docs/automation.md, "Deliveries").
     startedBy: (taskId) => tasks.capture.automationStart(taskId),

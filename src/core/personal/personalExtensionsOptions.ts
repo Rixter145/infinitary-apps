@@ -1,5 +1,4 @@
 import type { SqlAnswer } from "@shared/personal/contracts";
-import type { NamingRule } from "@shared/runbooks";
 import type { SqlRequest } from "@shared/sql";
 import type { CoreEventSink } from "../events";
 import type { HostPanelCapture } from "../host";
@@ -7,6 +6,7 @@ import type { PanelAskLine, PanelCaller, PanelIntegrationsReach } from "../integ
 import type { PanelRuntimes } from "../panels/panelRuntimes";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { InstalledRoot } from "./framedPanels";
+import type { PanelKeptFiles } from "./panelKeptFiles";
 import type { PanelMountsHolder } from "./panelMounts";
 import type { PanelFailingReadsOptions } from "./panelReadCounting";
 import type { PersonalStore } from "./personalStore";
@@ -19,8 +19,6 @@ export type PersonalTasksSource = {
 
 export type PersonalExtensionsOptions = {
   workspaceDir: string;
-  /** The active naming runbook's rule, which names every commit the host makes; absent or null, none is on. */
-  namingRule?: () => NamingRule | null;
   /** Where the app-owned workspace skills are copied from (Step 3). */
   skillsSourceDir?: string;
   cacheRoot: string;
@@ -31,8 +29,9 @@ export type PersonalExtensionsOptions = {
   /** Off in tests that drive `refresh()` by hand. */
   watch?: boolean;
   /**
-   * Fallback scan of extension sources so a dropped filesystem event still
-   * hot-reloads. 0 disables it. Off when `watch` is false.
+   * Scan of extension sources on a clock while the workspace cannot be
+   * watched, so a save still hot-reloads there. 0 disables it. Off when
+   * `watch` is false.
    */
   pollMs?: number;
   /**
@@ -84,6 +83,11 @@ export type PersonalExtensionsOptions = {
     askAgain: (panel: string, integration: string, action: string) => boolean;
     subscribe: (listener: () => void) => () => void;
   };
+  /**
+   * The files the captain's own panels keep for their pages to show
+   * (docs/personal-panels.md, "Files a panel shows"); absent, a keep is refused.
+   */
+  keptFiles?: PanelKeptFiles;
   /** The reads of the captain's own panels that keep failing; absent, nothing is counted. */
   failingReads?: PanelFailingReadsOptions;
 };

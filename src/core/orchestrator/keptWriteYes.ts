@@ -1,5 +1,6 @@
 import { fixedHoldWords, softHoldWords } from "@shared/holds";
 import { said, saidLine } from "@shared/i18n/said";
+import { appTool } from "../axi/appToolWords";
 import type { StandingDirections } from "../knowledge/directions";
 import { keptYeses } from "../tasks/alreadyAllowed";
 import type { TaskService } from "../tasks/taskService";
@@ -36,7 +37,7 @@ export function standingYes(
 /** The answer to an allowance that names no yes standing on the task: nothing kept or sent. */
 export function notStandingWords(allowance: string): string {
   // i18n-exempt: served to the crewmate as a tool answer
-  return `Refused: nothing was kept or sent. ${allowance} is no yes that still stands on this task: a project direction counts only while its served heard is not false, a card only while it is on your Already allowed list, and standing only while the captain's standing override stands. Name one whose words cover this write, or leave allowance out and the write is kept for the captain's click. ${softHoldWords("kept-write", "crewmate")}`;
+  return `Refused: nothing was kept or sent. ${allowance} is no yes that still stands on this task: a direction you are served counts only while its served heard is not false, a card only while it is on your Already allowed list, and standing only while the captain's standing override stands. Name one whose words cover this write, or leave allowance out and the write is kept for the captain's click. ${softHoldWords("kept-write", "crewmate")}`;
 }
 
 /** The line a kept write's answer ends with when the allowance it named could not pass it. */
@@ -54,10 +55,10 @@ export function sentOnYesWords(sent: WriteAskSent, yes: string): string {
       return `Sent once on ${yes}, which still stands, with no card: kept on this task as ask ${id}, which is never sent again.\n${sent.answer ?? ""}`;
     case "unknown":
       // i18n-exempt: served to the crewmate as a tool answer
-      return `Sent once on ${yes}, but what came of it is unknown (${sent.outcome.why}). Ask ${id} is never sent again: read ${sent.place} with github_read to learn whether it arrived, and never send it another way. ${fixedHoldWords("sent-once")}`;
+      return `Sent once on ${yes}, but what came of it is unknown (${sent.outcome.why}). Ask ${id} is never sent again: read ${sent.place} with ${appTool("github_read")} to learn whether it arrived, and never send it another way. ${fixedHoldWords("sent-once")}`;
     default:
       // i18n-exempt: served to the crewmate as a tool answer
-      return `Not sent: ${"why" in sent.outcome ? sent.outcome.why : ""}. Ask ${id} named ${yes} and is closed; call github_write again if the write is still needed.`;
+      return `Not sent: ${"why" in sent.outcome ? sent.outcome.why : ""}. Ask ${id} named ${yes} and is closed; call ${appTool("github_write")} again if the write is still needed.`;
   }
 }
 

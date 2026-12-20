@@ -24,6 +24,8 @@ import {
   type Launcher,
   launchdLifecycle,
   plistString,
+  reloadAgent,
+  reloadAgentCommand,
   type StopAnswer,
   type Systemctl,
   systemdLifecycle,
@@ -38,6 +40,7 @@ import {
   requestRunStop,
   type Schtasks,
   startRunTask,
+  startTaskDirectly,
   WORK_TASK_LOG,
   workTaskXml,
   writeTaskFile,
@@ -185,7 +188,7 @@ export function servicePlist(options: {
   return agentPlist({
     label: options.label,
     launcher: options.launcher,
-    command: ["work", "run"],
+    command: ["work", "run", "--background"],
     keepAlive: { whilePresent: [join(options.dataDir, "home.json")] },
     interactive: options.interactive === true,
     log: join(options.dataDir, "service.log"),
@@ -207,7 +210,7 @@ export function serviceUnit(options: {
     title: 'Infinitary\'s work for this user (docs/helper.md, "In the background").',
     description: "Infinitary work",
     launcher: options.launcher,
-    command: ["work", "run"],
+    command: ["work", "run", "--background"],
     keepAlive: {
       whilePresent: [join(options.dataDir, "home.json"), join(options.dataDir, "left.json")],
     },
@@ -230,12 +233,20 @@ export function runAgentEnv(label: string, env: Readonly<Record<string, string>>
 }
 
 /**
+ * The ends of `<app> run` its Linux unit never starts again, since the same
+ * version started again only ends the same way: a settings file to fix, 78
+ * (`RUN_SETTINGS_EXIT`), and a data folder this version refuses until a
+ * person acts, 65 (`RUN_REFUSED_EXIT`, both src/main/runCommand.ts).
+ */
+export const BOOT_UNIT_KEEPS_STOPPED: readonly number[] = [78, 65];
+
+/**
  * The service `infinitary start-at-boot` sets up (docs/run.md, "Starting at
  * boot"), the window's run agent too: `<app> run` started by this user's own
  * systemd at their login, and at boot once the user lingers. A failure starts
  * it again ten seconds later, an update's exit 75 among them, so the new
- * version runs; a clean stop (exit 0) and a settings file to fix (exit 78) do
- * not. What it says goes to this user's journal.
+ * version runs; a clean stop (exit 0) and `BOOT_UNIT_KEEPS_STOPPED` do not.
+ * What it says goes to this user's journal.
  */
 export function bootUnit(options: {
   launcher: Launcher;
@@ -247,7 +258,7 @@ export function bootUnit(options: {
     description: "Infinitary",
     launcher: options.launcher,
     command: ["run", ...(options.settings ? ["--settings", options.settings] : [])],
-    keepAlive: { afterFailure: { preventExit: 78 } },
+    keepAlive: { afterFailure: { preventExits: BOOT_UNIT_KEEPS_STOPPED } },
     env: options.env,
   });
 }
@@ -312,6 +323,11 @@ type Adapter = {
    * Scheduler keeps such a start: it stays Queued and blocks every later one.
    */
   mend?: (context: BackgroundContext, service: Service) => Promise<void>;
+  /**
+   * Starts the run its file names directly, for an agent still held Queued with no run after
+   * `mend` tried once: Task Scheduler's own start did not launch it, so the program starts it.
+   */
+  startDirectly?: (context: BackgroundContext, service: Service) => Promise<void>;
 };
 
 type AgentText = { launcher: Launcher; env: Readonly<Record<string, string>> };
@@ -434,6 +450,7 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
       await endRunTask(schtasks, service.label);
       await startRunTask(schtasks, service.label);
     },
+    startDirectly: async (_context, service) => startTaskDirectly(service.file),
     state: async (context, service) =>
       (await schedulerOf(context).schtasks(["/Query", "/TN", service.label])).ok
         ? "running"
@@ -671,34 +688,24 @@ export function rewriteInBackground(
  * agent's own run: what an update that rewrote the agent of the run asking
  * does last (`./update.ts`, "Kept here first"). Taking the agent away ends
  * every process of its run but one in a session of its own, so a shell in
- * its own session takes it away and sets it up again, outliving the run; a
- * stand-in asked in this process is asked here, in the same order. Nothing
- * is waited for: run from that agent, the first step ends this process.
+ * its own session takes it away and sets it up again, outliving the run,
+ * and waits for launchd to let the ending run's label go before it loads
+ * the file (`reloadAgentCommand`); a stand-in asked in this process is
+ * asked here, in the same order. Nothing is waited for: run from that
+ * agent, the first step ends this process.
  */
 export async function reloadInBackground(
   context: BackgroundContext,
   service: Service,
 ): Promise<void> {
   if (!("launchctl" in context)) throw new Error("Only a Mac's agent is read anew this way.");
-  const domain = `gui/${context.uid}`;
   const { launchctl } = context;
   if (!launchctl.program) {
-    await launchctl(["bootout", `${domain}/${service.label}`]);
-    await launchctl(["bootstrap", domain, service.file]);
+    await reloadAgent(launchctl, context.uid, service);
     return;
   }
-  spawn(
-    "/bin/sh",
-    [
-      "-c",
-      '"$0" bootout "$1"; "$0" bootstrap "$2" "$3"',
-      launchctl.program,
-      `${domain}/${service.label}`,
-      domain,
-      service.file,
-    ],
-    { detached: true, stdio: "ignore", env: hostEnv() },
-  ).unref();
+  const [shell, ...args] = reloadAgentCommand(launchctl.program, context.uid, service);
+  spawn(shell, args, { detached: true, stdio: "ignore", env: hostEnv() }).unref();
 }
 
 /**
@@ -881,6 +888,7 @@ export function agentProbe(
 ): () => Promise<InBackgroundNow> {
   let idle = 0;
   let mended = false;
+  let startedDirectly = false;
   return async () => {
     const state = await backgroundState(context, service);
     if (state !== "running") {
@@ -890,6 +898,7 @@ export function agentProbe(
     if (folderHolder(context.dataDir) !== null) {
       idle = 0;
       mended = false;
+      startedDirectly = false;
       return "running";
     }
     if (moveLockRunning(moveLockPathFor(dirname(context.dataDir)), now)) {
@@ -898,13 +907,20 @@ export function agentProbe(
     }
     idle += 1;
     if (idle < IDLE_BEATS_BEFORE_FAILED) return "unknown";
-    // A start Task Scheduler holds Queued with no run is ended and started once; a
-    // second stuck stretch after that is failed, so a start that cannot work is not looped on.
-    const mend = adapterOf(context).mend;
-    if (mend && !mended) {
+    // A start Task Scheduler holds Queued with no run is ended and started once. When that
+    // restart is stuck too, the run is started directly, once; a stuck stretch after that is
+    // failed, so a start that cannot work is not looped on.
+    const adapter = adapterOf(context);
+    if (adapter.mend && !mended) {
       mended = true;
       idle = 0;
-      await mend(context, service).catch(() => {});
+      await adapter.mend(context, service).catch(() => {});
+      return "unknown";
+    }
+    if (adapter.startDirectly && !startedDirectly) {
+      startedDirectly = true;
+      idle = 0;
+      await adapter.startDirectly(context, service).catch(() => {});
       return "unknown";
     }
     return "failed";

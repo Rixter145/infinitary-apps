@@ -3,6 +3,7 @@ import { OWN_SPELLING, SPELLINGS } from "../codeNames";
 import { TYPING_CONTROL_SELECTOR } from "../keyboardOffer";
 import { KNOWLEDGE_ID_IN_TEXT } from "../knowledge";
 import {
+  FRAME_LINK_HREF_MAX,
   LOCALHOST_SUFFIX,
   LOOPBACK_HOSTS,
   URL_CLOSERS,
@@ -60,7 +61,10 @@ import { READ_VALUE_DECODER } from "./readTransfer";
  *   is told one; a told frame also caps every `width="100%"` drawing at its
  *   own viewBox width in px - then and whenever the document resizes - so a
  *   510-unit drawing draws at 1:1 in a wide card instead of growing with it
- *   (the captain's Q7 A of 2026-09-28).
+ *   (the captain's Q7 A of 2026-09-28). While the card is maximized the
+ *   document also carries `data-inf-maximized`, `reading` or `preview` as the
+ *   host reads the body, the card stylesheet's mark for centering the body in
+ *   a wide window.
  * - `inf.state` / `inf.onState(cb)` - VIEW state the host pushes down, the one
  *   channel that runs host to frame without a read behind it (the now
  *   panel's selected row, task-system P4): the shell owns which row is
@@ -220,7 +224,7 @@ export const FRAME_BRIDGE_SCRIPT = `(function () {
   var documentId = Date.now().toString(36) + Math.random().toString(36).slice(2);
   var capped = new WeakSet();
   var theme = document.documentElement.getAttribute("data-theme") || "dark";
-  var form = { on: false, locked: false, fill: null, filling: false, applying: false, staged: {}, appliers: {}, waiting: {}, touched: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), current: null };
+  var form = { on: false, locked: false, fill: null, filling: false, applying: false, staged: {}, appliers: {}, waiting: {}, unshown: {}, touched: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), current: null };
   var KEY_IN_TEXT = new RegExp(${JSON.stringify(`${TASK_KEY_IN_TEXT}|${KNOWLEDGE_ID_IN_TEXT}`)}, "g");
   var UNLINKED = "a, button, summary, input, select, option, textarea, script, style, svg, [role=button], [data-inf-action], [data-inf-draft], [contenteditable]";
   var ADDRESS_IN_TEXT = new RegExp(${JSON.stringify(URL_IN_TEXT)}, "gi");
@@ -228,6 +232,7 @@ export const FRAME_BRIDGE_SCRIPT = `(function () {
   var ADDRESS_CLOSERS = ${JSON.stringify(URL_CLOSERS)};
   var LOOPBACK_HOSTS = ${JSON.stringify(LOOPBACK_HOSTS)};
   var LOCALHOST_SUFFIX = ${JSON.stringify(LOCALHOST_SUFFIX)};
+  var ADDRESS_MAX = ${FRAME_LINK_HREF_MAX};
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
   var addresses = { on: false };
@@ -398,6 +403,18 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       if (element.getAttribute(attribute.name) !== attribute.value) element.setAttribute(attribute.name, attribute.value);
     }
   }
+  // Android's WebView (Chromium) at times keeps a stale list of an element's
+  // children in the accessibility tree once the parser and this bridge have
+  // built the body, so words on screen never reach TalkBack. Any change to
+  // aria-hidden makes Chromium drop the element's whole accessibility subtree
+  // and build it again from the document; "false" hides nothing, and the
+  // attribute is back as it was before anything draws.
+  function rebuildAccessibility(element) {
+    var was = element.getAttribute("aria-hidden");
+    element.setAttribute("aria-hidden", "false");
+    if (was === null) element.removeAttribute("aria-hidden");
+    else element.setAttribute("aria-hidden", was);
+  }
   function bridgeError(code, message) {
     var error = new Error(message);
     error.name = "FrameBridgeError";
@@ -428,6 +445,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       // after the page's load event, which waits for every picture
       // (INF-1562).
       var latePictures = data.latePictures === true;
+      var rebuild = data.rebuildAccessibility === true;
       born.then(function () {
         capFigures();
         if (document.body) document.body.getBoundingClientRect();
@@ -435,6 +453,11 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       }).then(function () {
         requestAnimationFrame(function () { requestAnimationFrame(function () {
           initialized = true;
+          if (rebuild) {
+            rebuildAccessibility(document.documentElement);
+            // The flip changes nothing drawn, so it is neither a live change nor a reason to measure again.
+            sizeWatch.takeRecords();
+          }
           resize();
         }); });
       });
@@ -535,7 +558,18 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       if (pointFromVisual) visualToPart();
     } else if (data.type === "visual") {
       if (data.document !== documentId) return;
-      if (data.on === true) visualStart(data); else visualEnd(false, true);
+      if (data.on === true) visualStart(data);
+      else if (data.leaveToCursor === true && visual.mode === "visual") visualLeaveToCursor();
+      else visualEnd(false, true);
+    } else if (data.type === "cursor-key") {
+      if (data.document !== documentId) return;
+      cursorKey(data);
+    } else if (data.type === "cursor-scroll") {
+      if (data.document !== documentId) return;
+      cursorScroll(data);
+    } else if (data.type === "cursor-question") {
+      if (data.document !== documentId) return;
+      cursorStepQuestion(data.step === -1 ? -1 : 1, data.fromButtons === true, data.top);
     } else if (data.type === "annotate-selection") {
       // The phone's own Annotate in the selection's menu: the words selected now open the popover with its comment ready.
       if (data.document === documentId) selectedAnnotation(true);
@@ -585,6 +619,11 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
     } else if (data.type === "width") {
       sized = true;
       document.documentElement.setAttribute("data-width", String(data.width));
+      if (data.maximized === "reading" || data.maximized === "preview") {
+        document.documentElement.setAttribute("data-inf-maximized", data.maximized);
+      } else {
+        document.documentElement.removeAttribute("data-inf-maximized");
+      }
       capFigures();
     } else if (data.type === "inset") {
       // The box the card's chrome holds over this document's top right: the
@@ -715,19 +754,27 @@ ${FRAME_PRESS_SCRIPT}
     return ends.some(function (end, at) { return end !== pressed.ends[at]; });
   }
   document.addEventListener("pointerdown", function (event) {
+    stopWaitingOnWords();
     var mouse = event.pointerType === "mouse";
     var drawing = mouse && event.isTrusted && event.button === 0 && caps.pictures && !event.target.closest?.(DRAWING_CONTROL)
       ? outermostDrawing(event.target) : null;
     pressed = {
       ends: selectionEnds(getSelection()), x: event.clientX, y: event.clientY, mouse: mouse,
-      drag: isDiagram(drawing) ? { drawing: drawing, pointer: event.pointerId, range: null, backward: false } : null
+      drag: isDiagram(drawing)
+        ? { drawing: drawing, pointer: event.pointerId, range: null, backward: false, overWords: !!event.target.closest(DRAWING_WORDS) }
+        : null
     };
   }, true);
-  // Chromium can clear an SVG text selection when the mouse reaches a shape past the label.
-  // Keep the range while it is visible, and restore it before annotation reads the release.
+  // Past the label, on a shape, Chromium may clear an SVG text selection or move its moving end to
+  // other words in the box, such as the heading above. It extends the selection only after a move's
+  // event, so the range an event reads is the last move's: keep it when that move was over words,
+  // and put it back at a release on a shape, before annotation reads the release.
   document.addEventListener("pointermove", function (event) {
     var drag = pressed.drag;
     if (!drag || !event.isTrusted || event.pointerId !== drag.pointer || event.buttons !== 1) return;
+    var overWords = drag.overWords;
+    drag.overWords = !!(event.target.closest && event.target.closest(DRAWING_WORDS));
+    if (!overWords) return;
     var selection = getSelection();
     if (selection.isCollapsed || !selectionMoved(selectionEnds(selection))) return;
     var range = selection.getRangeAt(0);
@@ -747,10 +794,10 @@ ${FRAME_PRESS_SCRIPT}
     pressed.drag = null;
     var range = drag.range;
     if (!range || range.collapsed || !movedFromPress(event) || !event.target.closest
-      || event.target.closest("text, foreignObject, " + DRAWING_CONTROL)
+      || event.target.closest(DRAWING_WORDS + ", " + DRAWING_CONTROL)
       || outermostDrawing(event.target) !== drag.drawing) return;
     var selection = getSelection();
-    if (!selection.isCollapsed || !drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) return;
+    if (!drag.drawing.contains(range.startContainer) || !drag.drawing.contains(range.endContainer)) return;
     var start = [range.startContainer, range.startOffset], end = [range.endContainer, range.endOffset];
     selection.setBaseAndExtent(...(drag.backward ? end.concat(start) : start.concat(end)));
   }, true);
@@ -797,7 +844,10 @@ ${FRAME_PRESS_SCRIPT}
     var link = target && target.closest ? target.closest("a[href]") : null;
     if (link) {
       event.preventDefault();
-      post({ type: "link", href: link.getAttribute("href") });
+      var href = link.getAttribute("href") || "";
+      // Longer than the bridge's link message: the window would drop it, so the press does nothing here too.
+      if (href.length > ADDRESS_MAX) return;
+      post({ type: "link", href: href });
       return;
     }
     if (event.defaultPrevented || !target || !target.closest) return;
@@ -819,6 +869,12 @@ ${FRAME_PRESS_SCRIPT}
         // The browser sends a drag's release to the drawing both ends sit in as a click: words that press selected stay, and nothing opens.
         // Words selected before it do not count.
         if (selecting && String(getSelection())) return;
+        // A mouse click on its words may be the first of a double- or triple-click that selects them.
+        // A finger's tap and a script's click, which counts no clicks, open it at once.
+        if (pressed.mouse && event.detail > 0 && target.closest(DRAWING_WORDS)) {
+          if (event.detail === 1) openAfterWords(drawing);
+          return;
+        }
         openDrawing(drawing);
         return;
       }
@@ -947,4 +1003,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-39FUu7g/Ndm64J5sgsPqU+QzyYd2RfT+l4QQHUAg0uk=";
+export const FRAME_BRIDGE_SHA256 = "sha256-z0vyij5KB+8kgy09Hl2asTAvMtSSxUOlAPspNRba844=";

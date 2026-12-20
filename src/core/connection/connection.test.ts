@@ -191,6 +191,7 @@ describe("the home's connection", () => {
         name: "Studio Mac",
         pairedAt: clock.now(),
         onThisMac: true,
+        abilities: { control: { on: true }, work: { on: false, fixed: "same-computer" } },
       },
     ]);
 
@@ -431,8 +432,11 @@ describe("the home's connection", () => {
       subscribe: (listener) => pairing.subscribe(listener),
       identity: () => pairing.identity(),
       holds: (id) => pairing.holds(id),
+      controls: (id) => pairing.controls(id),
+      takesWork: (id) => pairing.takesWork(id),
       claim: (body, request) => pairing.claim(body, request),
       leave: (id) => pairing.leave(id),
+      systemOf: (id) => pairing.systemOf(id),
       admit: (request) => {
         const device = pairing.admit(request);
         if (device?.id === gone.deviceId) pairing.remove(gone.deviceId);

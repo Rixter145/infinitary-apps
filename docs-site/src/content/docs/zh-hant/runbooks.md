@@ -7,7 +7,7 @@ source:
   "#turn-a-runbook-on-or-off":
     "4a743c64bda75e82"
   "#the-built-in-runbooks":
-    "a707d4a19ed01725"
+    "c2a98d4013104fb3"
   "#read-a-runbook":
     "24bd42779c54ae45"
   "#make-your-own":
@@ -66,7 +66,7 @@ Infinitary 內建一些作業手冊，你也可以製作或加入更多。
 - **謹慎度等級**：每個等級對變更的要求：**快速**、**預設** 和 **謹慎**。
   請看 [謹慎度](/zh-hant/tasks-and-crewmates/#rigor)。
 - **提交與 PR 命名**：提交、pull request 和工作分支如何命名。
-  關閉它、而且你也沒有為它們命名的作業手冊時，Infinitary 不會檢查任何名稱。
+  成員優先遵循專案說明及適用的長期指示。作業手冊提供預設規則；舊手冊中的模式不會導致名稱遭拒。
 - **程序**：對於可以用腳本拆分的工作，船員會寫一段簡短的腳本，把每個部分排成一項獨立的任務。
 - **休閒專案**：大副如何設定好玩或個人用的小專案。
   請看 [你可以請它做什麼](/zh-hant/what-you-can-ask-for/#a-small-project-for-fun)。
@@ -91,6 +91,8 @@ Infinitary 內建一些作業手冊，你也可以製作或加入更多。
 - **移入機密**：船員如何把機密從另一個工具移入 **機密**，而不讓任何代理看到任何一個值。
   船員只會在進行這類移動時讀它。
   請看 [機密](/zh-hant/secrets/)。
+- **從 kunchenguid/firstmate 移轉**：大副與船員如何在不動到 `kunchenguid/firstmate` 資料夾的前提下，將其中的專案、排隊中的工作、長期偏好與機密檔案移入 Infinitary。
+  請看 [從 kunchenguid/firstmate 移轉](/zh-hant/from-firstmate/)。
 - **意見回饋**：在任何訊息框輸入 `/feedback` 和幾句話，船員會為 Infinitary 的開發者起草一個議題，由你閱讀並親自發布。
   它包含 App 和系統的相關事實，從不包含你的名字、路徑或專案。
 - **進階架構**：畫出專案的各個部分以及它們如何連接，並顯示一項變更在這張圖上動到了什麼。

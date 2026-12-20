@@ -78,8 +78,22 @@ export const DISPOSAL_OUTCOMES = [
   "superseded",
 ] as const;
 
-export const PHONE_DEVICES = ["iphone", "ipad"] as const;
+/**
+ * The kind of phone a phone event came from. An Android phone says one of the
+ * Android kinds only to a computer that lists `android-system`
+ * (`src/shared/contract-changes/android-system.md`), whose phone events keep
+ * their `ios_*` names; the kind alone tells the two apart.
+ */
+export const PHONE_DEVICES = ["iphone", "ipad", "android_phone", "android_tablet"] as const;
 export type PhoneDevice = (typeof PHONE_DEVICES)[number];
+
+/**
+ * The levels the Android crew scene draws at while it keeps up, finest
+ * first (docs/android.md, "The crew scene"). Still is never reported: it
+ * follows the screen and the animation setting, not the phone's speed.
+ */
+export const PHONE_SCENE_LEVELS = ["full", "light", "lean"] as const;
+export type PhoneSceneLevel = (typeof PHONE_SCENE_LEVELS)[number];
 
 const device = {
   type: "enum",
@@ -175,6 +189,19 @@ export const DIAGNOSTIC_EVENTS = {
   ios_card_answered: {
     description: "Phone: a card was answered with one of its choices from the phone.",
     fields: { device },
+  },
+  ios_scene_level: {
+    // i18n-exempt: Settings shows the catalog's settingsSharingEventIosSceneLevel; this copy documents the allowlist.
+    description: "Phone: the crew scene settled at a quality level (Android).",
+    fields: {
+      device,
+      level: {
+        type: "enum",
+        values: PHONE_SCENE_LEVELS,
+        // i18n-exempt: documents the wire field; no view shows a field's description.
+        description: "the quality level the phone kept up with",
+      },
+    },
   },
 } as const satisfies Readonly<Record<string, DiagnosticEventSpec>>;
 

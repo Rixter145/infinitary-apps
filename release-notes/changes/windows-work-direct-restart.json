@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "windows-work-direct-restart",
+      "reason": "A Windows work run starts its own successor after a restart its home asked, and the window starts its run directly when Task Scheduler queues the start without launching it; nothing on screen changes."
+    }
+  ]
+}

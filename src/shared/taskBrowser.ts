@@ -165,6 +165,13 @@ export const taskBrowserToldSchema = z.object({
 export type TaskBrowserTold = z.infer<typeof taskBrowserToldSchema>;
 
 /**
+ * A page's move to another app the browser refused while the captain held
+ * it (docs/task-browser.md, "Where a page may go"), by the page's site.
+ */
+export const taskBrowserToldAppSchema = z.object({ site: z.string() });
+export type TaskBrowserToldApp = z.infer<typeof taskBrowserToldAppSchema>;
+
+/**
  * The captain's answer to a page's ask: let it once (Use passkey for a
  * passkey), not now, or show Chrome's window for a passkey let run.
  */
@@ -287,6 +294,8 @@ export const taskBrowserFactSchema = z.discriminatedUnion("state", [
     ask: taskBrowserAskSchema.optional(),
     /** While the captain holds it, the passkey request it last told the site no to. */
     told: taskBrowserToldSchema.optional(),
+    /** While the captain holds it, a move to another app it last refused, when no passkey was told since. */
+    toldApp: taskBrowserToldAppSchema.optional(),
     /**
      * Nothing answers at the loopback address its page is on: a connection
      * to it was refused (docs/task-browser.md, "When nothing answers"). It
@@ -307,6 +316,19 @@ export const taskBrowserFactSchema = z.discriminatedUnion("state", [
      * it is now, so it goes once the page moves on.
      */
     blocked: z.enum(TASK_BROWSER_BLOCKS).optional(),
+    /**
+     * The page is on an address the organization's rules keep its browser
+     * from (docs/task-browser.md, "An organization's rules"), so it shows the
+     * browser's own refusal. Its own field rather than a kind of `blocked`,
+     * so a view that does not know it shows no line rather than failing to
+     * read the fact (`browser-policy-rules.md`).
+     */
+    policyBlocked: z.literal(true).optional(),
+    /**
+     * The organization turned Open over http off on the browser's computer
+     * (`disableBrowserHttpOverride`): the view never offers it.
+     */
+    httpLocked: z.literal(true).optional(),
     ...browserIdentity,
   }),
   z.object({
@@ -520,6 +542,7 @@ export const computerSignInsSchema = z.object({
   name: z.string(),
   signIns: z.array(savedSignInSchema),
   unreachable: z.literal(true).optional(),
+  browserDisabled: z.literal(true).optional(),
 });
 export type ComputerSignIns = z.infer<typeof computerSignInsSchema>;
 
@@ -757,6 +780,18 @@ export function blockedWords(
 }
 
 /**
+ * The address Open over http offers while the captain holds a page that
+ * rests on a website over plain http (docs/task-browser.md, "Open over
+ * http"): none when the organization removed Open over http
+ * (`disableBrowserHttpOverride`), or the page is anywhere else.
+ */
+export function heldHttpOffer(fact: TaskBrowserFact | null | undefined): string | undefined {
+  return fact?.state === "open" && fact.blocked === "insecure" && !fact.httpLocked
+    ? fact.url
+    : undefined;
+}
+
+/**
  * Whether a page's own address is a website over plain http, which the
  * view's address field marks Not secure (docs/task-browser.md, "Open over
  * http"): any http address but one on the page's own computer's loopback,
@@ -798,13 +833,20 @@ export function onTypedHttps(typed: string, url: string): boolean {
  * of the address, which may carry a sign-in's code.
  */
 export function addressRefusalWords(refusal: {
-  kind: "words" | "private" | "listener";
+  kind: "words" | "private" | "listener" | "policy" | "http-locked";
   host?: string | undefined;
 }): string {
   if (refusal.kind === "words" || !refusal.host) return m.cardBrowserAddressWords();
-  return refusal.kind === "private"
-    ? m.cardBrowserAddressPrivate({ site: refusal.host })
-    : m.cardBrowserAddressListener({ site: refusal.host });
+  switch (refusal.kind) {
+    case "private":
+      return m.cardBrowserAddressPrivate({ site: refusal.host });
+    case "listener":
+      return m.cardBrowserAddressListener({ site: refusal.host });
+    case "policy":
+      return m.cardBrowserAddressPolicy({ site: refusal.host });
+    case "http-locked":
+      return m.cardBrowserAddressHttpLocked({ site: refusal.host });
+  }
 }
 
 /**

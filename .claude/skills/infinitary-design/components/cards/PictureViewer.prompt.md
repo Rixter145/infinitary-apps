@@ -11,8 +11,9 @@ A click on a group's mono `+N` tile opens the set at the first picture the strip
 A picture inside a link, a button, a `summary`, a `label` or a `data-inf-action` element belongs to that control and opens nothing, and a body's own script that handles the click first keeps it.
 A click on a diagram opens it the same way, alone, as a set of one, never in the pictures' set: the outermost inline drawing in a figure, or one drawn the width of what holds it.
 A small mark beside words, a drawing in a control or a `figcaption`, and a playable preview's drawings open nothing.
-A mouse drag that selects words in a diagram keeps them selected and opens nothing, even when it ends on the box past the last letter.
-A deliberate click opens the diagram, even right after words were selected in it or elsewhere.
+A mouse drag that selects words in a diagram keeps exactly those words selected and opens nothing, even when it ends on the box past the last letter.
+A double- or triple-click on a diagram's words selects them and opens nothing, so a mouse click on its words - its drawn text or a text box - opens it only once half a second, the Mac's double-click time, has passed with no second click and no words selected since.
+A click anywhere else on the diagram opens it at once, and either click opens it even right after words were selected in it or elsewhere.
 The diagram opens as it stands at the press, in the card's colors and type, with no script; its caption is the figure's `figcaption`, else its label.
 In the body a picture or a diagram that opens the viewer shows the `zoom-in` cursor, and so does the `+N` tile.
 The keyboard reaches the same pictures and diagrams: each is a Tab stop with the body's `:focus-visible` ring, and `Enter` or `Space` opens it as a click does; a group's pictures past the fifth thumbnail are reached in the viewer.
@@ -128,6 +129,8 @@ A `--dur-med` (360 ms) `--ease-drift` fade in and out; none at all under reduced
 
 **Theme.**
 Dark and light through the tokens alone.
+
+A card's files - a PDF, a recording, a picture or a sound handed over on its rows - open in its twin, the file viewer (`FileViewer.prompt.md`).
 
 In the app this is `src/renderer/src/design/cards/PictureViewer.tsx`, opened by the card layer (`src/renderer/src/app/stage/CardLayer.tsx`) from the frame bridge's `image` message (`src/shared/plugins/bridge.ts`).
 The viewer shows only what the host accepts (`viewablePictures` in `src/shared/cardPictures.ts`): the host's own `app-frame://images/` copies, `data:` PNG, JPEG, GIF or WebP pictures, and a diagram the bridge wrote out as an SVG picture (`isDrawingSource`), nothing else.

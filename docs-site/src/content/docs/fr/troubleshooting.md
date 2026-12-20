@@ -5,13 +5,13 @@ source:
   "#a-subscription-needs-you-to-sign-in-again":
     "f42f9260cfecf48f"
   "#your-plans-allowance-ran-out":
-    "a6055740cf71959b"
+    "80737f491e714212"
   "#your-first-mate-is-not-answering":
     "5387c94a2c8542df"
   "#a-crewmate-is-waiting":
     "cc82fce1890bbc60"
   "#the-checks-failed-on-a-pull-request":
-    "da68e82a774f3378"
+    "d463089ee3437801"
   "#another-computer-is-out-of-reach":
     "d9438a4e80f53599"
   "#a-computer-is-listed-twice":
@@ -56,7 +56,7 @@ Pour reprendre plus tôt :
 - Appuyez sur **Revérifier l’allocation** si vous avez changé quelque chose du côté de votre fournisseur.
 - Si la revérification ne trouve aucun changement, la carte propose aussi de réessayer votre fournisseur, par exemple **Try Claude again** : vos mots partent une fois, et si l’allocation est toujours épuisée, le second se met de nouveau en pause.
 - Appuyez sur **Passer à** un autre fournisseur, quand la carte en propose un.
-- Demandez à votre second de passer le travail sur un autre modèle.
+- Demandez à votre second de passer le travail sur un autre modèle, ou [changez vous-même le modèle de la tâche](/fr/tasks-and-crewmates/#switch-a-tasks-model).
 
 Réglages → **Intelligence** indique ce qu’il reste de l’allocation de chaque forfait, et quand elle se renouvelle.
 Pour Claude et Codex, **Continuer avec les crédits** permet à un compte de poursuivre avec des crédits configurés chez votre fournisseur.
@@ -89,6 +89,7 @@ Quand les vérifications échouent, l’équipier qui a fait la demande de tirag
 Une carte de fusion propose alors **Fusionner après correction des erreurs**.
 Si vous appuyez dessus, votre fusion est gardée : « Votre fusion attend une correction : ses vérifications ont échoué. »
 Elle a lieu une fois les vérifications de la correction réussies, ou l’équipier vous redemande sur une nouvelle carte si la correction a changé le travail.
+Pour une tâche qui fusionne seule, une correction qui a changé le travail est fusionnée une fois ses vérifications réussies, sans vous redemander.
 
 ## Un autre ordinateur est hors de portée {#another-computer-is-out-of-reach}
 

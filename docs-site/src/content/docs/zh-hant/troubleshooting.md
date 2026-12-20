@@ -5,13 +5,13 @@ source:
   "#a-subscription-needs-you-to-sign-in-again":
     "f42f9260cfecf48f"
   "#your-plans-allowance-ran-out":
-    "a6055740cf71959b"
+    "80737f491e714212"
   "#your-first-mate-is-not-answering":
     "5387c94a2c8542df"
   "#a-crewmate-is-waiting":
     "cc82fce1890bbc60"
   "#the-checks-failed-on-a-pull-request":
-    "da68e82a774f3378"
+    "d463089ee3437801"
   "#another-computer-is-out-of-reach":
     "d9438a4e80f53599"
   "#a-computer-is-listed-twice":
@@ -56,7 +56,7 @@ description: Infinitary 的常見問題、程式為每個問題顯示的字詞�
 - 如果你在供應商那邊改了什麼，按 **重新檢查額度**。
 - 如果重新檢查沒有發現變化，卡片也會提供再試一次供應商的選項，例如 **Try Claude again**：你的話會送出一次，如果額度仍然用完，大副會再次暫停。
 - 卡片提供其他供應商時，按 **移至** 另一個供應商。
-- 請大副把工作移到另一個模型。
+- 請大副把工作移到另一個模型，或自己[切換任務的模型](/zh-hant/tasks-and-crewmates/#switch-a-tasks-model)。
 
 設定 → **智慧等級** 會顯示每個方案還剩多少額度，以及何時重設。
 對於 Claude 和 Codex，**用點數繼續** 可以讓帳號用你在供應商那裡設定好的點數繼續工作。
@@ -89,6 +89,7 @@ description: Infinitary 的常見問題、程式為每個問題顯示的字詞�
 這時合併卡片會提供 **修正錯誤後合併**。
 如果你按下它，你的合併會被保留：「你的合併正在等待修正：檢查未通過。」
 修正的檢查通過後就會合併；如果修正改變了內容，船員會用新卡片再問你一次。
+在自行合併的任務中，改變了內容的修正在檢查通過後就會合併，不會再問你。
 
 ## 另一台電腦連絡不上 {#another-computer-is-out-of-reach}
 

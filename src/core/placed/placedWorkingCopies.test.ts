@@ -56,14 +56,15 @@ import { NO_PLACED_TASK } from "./placedWork";
  * its working copy there, its change and branch, moves, and the project's folder moving here.
  */
 
-// Integration budget (docs/test-cohorts.md): real git on the computer and
-// here, the slowest test 1.28 s at its fastest of nineteen runs on an Apple
-// silicon Mac, with git unclamped as below. A poll waits for work that
+// Integration budget (docs/test-cohorts.md, "Budgets"): real git on the
+// computer and here, with git unclamped as below. On the Linux check the
+// slowest test took 4.9 s at its fastest of three runs of this file alone,
+// so its budget is five times that, rounded up. A poll waits for work that
 // crosses the connection and runs git on both sides - a closed task's
 // working copy kept, brought home and deleted took 0.46 s alone and 1.7 s
 // with sixteen copies of this file running at once - so it waits for the
 // rest of the test's budget, never Vitest's 1 s (tests/helpers/waitWindow.ts).
-vi.setConfig({ testTimeout: 10_000 });
+vi.setConfig({ testTimeout: 25_000 });
 
 // On a Mac the product runs every git below the UI (`taskpolicy -c
 // utility`, utilityQos.ts), where it yields to every busier process. A case
@@ -450,7 +451,9 @@ describe("a task that runs on a computer that runs work", () => {
     expect(
       await git(project.home, ["merge-base", "--is-ancestor", tip, kept]).then(() => true),
     ).toBe(true);
-    expect(await git(project.home, ["branch", "--list", branch])).toBe("");
+    // Retiring the copy there records it removed before it deletes this
+    // Mac's copy of the branch (PlacedCopies.retire), so the read waits for it.
+    await expect.poll(() => git(project.home, ["branch", "--list", branch])).toBe("");
     expect(home.tasks.timeline("t-copy").at(-1)?.text).toBe(
       "working copy on Mac mini removed - its 1 commit not in yet and uncommitted edits saved here first",
     );
@@ -1083,6 +1086,16 @@ describe("a task that runs on a computer that runs work", () => {
     const brought = home.tasks.get("t-landing")?.shape?.home_copy;
     expect(brought?.sha).toBe(tip);
     expect(await read).toMatchObject({ head: tip, at: brought?.at, branch });
+
+    // Issue #755: a later transfer must not overwrite another branch now using the exact name.
+    await git(project.home, ["branch", "-D", branch]);
+    await git(project.home, ["branch", branch, project.main]);
+    writeFileSync(join(there, "footer.html"), "<footer>green</footer>\n");
+    await commit(there, "fix: update the footer");
+    await expect(home.placed.bringBranchHome("t-landing", true)).rejects.toThrow("is taken");
+    expect(await git(project.home, ["rev-parse", `refs/heads/${branch}`])).toBe(project.main);
+    expect(home.tasks.get("t-landing")?.shape?.home_copy).toEqual(brought);
+    expect(await home.placed.homeCopy("t-landing")).toBeUndefined();
   });
 
   it("removes the copy a task left on a computer out of reach once the task closes, its work saved here first", async () => {
