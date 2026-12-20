@@ -293,12 +293,12 @@ describe("the names a Claude sign-in goes by in the published views", () => {
     const restarted = start([mini]);
     await restarted.quota.refresh("startup");
     expect(restarted.quota.latest()?.panelSignInNames).toEqual([
-      { signIn: "sam@work.example.org", name: "Account 1" },
-      { signIn: "alex@example.net", name: "Account 2" },
-      { signIn: "sam@example.com", name: "Account 3" },
+      { signIn: "sam@work.example.org", name: "sam@work.example.org" },
+      { signIn: "alex@example.net", name: "alex@example.net" },
+      { signIn: "sam@example.com", name: "sam@example.com" },
     ]);
     expect(db.prepare("SELECT text FROM v_feed_v1").all()).toEqual([
-      { text: "Your first mate is answering again on Account 3." },
+      { text: "Your first mate is answering again on sam@example.com." },
     ]);
   });
 });

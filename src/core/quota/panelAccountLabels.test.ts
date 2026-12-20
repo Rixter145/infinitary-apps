@@ -6,11 +6,12 @@ import { UsageStore } from "../storage/usageStore";
 import { stampPanelAccountLabels } from "./panelAccountLabels";
 
 /**
- * The ask: a panel or a card reading `quota.snapshot`, `v_quota_windows_v1`
- * or `v_usage_v1` never receives a Claude account's sign-in email as its
- * account label, while two accounts of one provider can still be told apart.
- * The vault labels a Claude account with that email, so every reading below
- * does too.
+ * The ask (the captain: "I WANT the EMAIL as the heading of the usage. In
+ * every update or thereafter, the account should be mapped to the email"): a
+ * panel or a card reading `quota.snapshot`, `v_quota_windows_v1` or
+ * `v_usage_v1` receives a Claude account's sign-in email as its account
+ * label, never "Account 1/2/3". The vault labels a Claude account with that
+ * email, so every reading below does too.
  */
 
 const claudeRow = (accountId: string, email: string): QuotaProviderView => ({
@@ -44,19 +45,19 @@ const namesOf = (snapshot: QuotaSnapshotView) =>
   snapshot.providers.map((row) => row.panelAccountLabel);
 
 describe("stampPanelAccountLabels", () => {
-  it("names a Claude account by its place in Settings, paused ones counted, and keeps every other label", () => {
+  it("names a Claude account by its sign-in email and keeps every other label", () => {
     const stamped = stampPanelAccountLabels(
       reading([
         claudeRow("acct-claude-home", "sam@example.com"),
         codexRow("acct-codex-team", "Team"),
         claudeRow("acct-claude-work", "sam@work.example.org"),
-        // Removed from the vault after the read: no place to name it by.
+        // Removed from the vault after the read: no longer a panel's account.
         claudeRow("acct-claude-gone", "old@example.com"),
         { provider: "grok", label: "Grok", status: "unavailable", stale: false, windows: [] },
       ]),
       ["acct-claude-home", "acct-claude-paused", "acct-claude-work"],
     );
-    expect(namesOf(stamped)).toEqual(["Account 1", "Team", "Account 3", undefined, undefined]);
+    expect(namesOf(stamped)).toEqual(["sam@example.com", "Team", "sam@work.example.org", undefined, undefined]);
     // Settings still reads the label the vault keeps.
     expect(stamped.providers.map((row) => row.accountLabel)).toEqual([
       "sam@example.com",
@@ -67,13 +68,13 @@ describe("stampPanelAccountLabels", () => {
     ]);
   });
 
-  it("renames an account whose place moved since the reading was last named", () => {
+  it("keeps naming an account by its email when its place moves", () => {
     const earlier = stampPanelAccountLabels(reading([claudeRow("acct-b", "b@example.com")]), [
       "acct-a",
       "acct-b",
     ]);
-    expect(namesOf(earlier)).toEqual(["Account 2"]);
-    expect(namesOf(stampPanelAccountLabels(earlier, ["acct-b"]))).toEqual(["Account 1"]);
+    expect(namesOf(earlier)).toEqual(["b@example.com"]);
+    expect(namesOf(stampPanelAccountLabels(earlier, ["acct-b"]))).toEqual(["b@example.com"]);
     expect(namesOf(stampPanelAccountLabels(earlier, []))).toEqual([undefined]);
   });
 });
@@ -99,7 +100,7 @@ function all<T>(db: AppDatabase, sql: string): T[] {
 }
 
 describe("every vault of up to four accounts", () => {
-  it("never names a Claude account by its email, on a panel or in either view, and keeps two apart", () => {
+  it("names a Claude account by its email, on a panel and in both views, and keeps two apart", () => {
     const db = openInMemoryDatabase();
     const store = new QuotaSnapshotStore(db);
     const usage = new UsageStore(db);
@@ -137,14 +138,16 @@ describe("every vault of up to four accounts", () => {
       const label = `vault ${JSON.stringify(kinds)}`;
 
       const seen = JSON.stringify({ panel, windows, usageLabels });
-      for (const email of emails) expect(seen, label).not.toContain(email);
+      expect(seen, label).not.toMatch(/Account \d/);
 
       const claudeNames = (panel?.providers ?? [])
         .filter((row) => row.provider === "claude")
         .map((row) => row.accountLabel);
       const named = claudeNames.filter((name) => name !== undefined);
       expect(new Set(named).size, label).toBe(named.length);
-      expect(named.length, label).toBe(kinds.filter((kind) => kind === "claude").length);
+      expect(named, label).toEqual(
+        kinds.flatMap((kind, place) => (kind === "claude" ? [emails[place]] : [])),
+      );
 
       expect(
         panel?.providers.filter((row) => row.provider === "codex").map((row) => row.accountLabel),

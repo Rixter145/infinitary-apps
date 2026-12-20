@@ -6,13 +6,14 @@ import { type QuotaProviderView, type QuotaSnapshotView, servedProviderOf } from
 /**
  * What a panel, a card and the published views call each account
  * (`QuotaProviderView.panelAccountLabel`; docs/personal-panels.md, "The
- * app's own data: the reads a panel declares"). The vault renames a Claude account to the email its
- * client reports on every read (`AccountVault.noteCredentialRead`), so a
- * Claude row is named by its place among the vault's Claude accounts, in the
- * order Settings lists them, paused ones counted: the second stays
- * "Account 2" while the first is paused. Every other row keeps its
- * `accountLabel`, the name the person gave or kept. A Claude row whose
- * account the vault no longer lists gets no name rather than its email.
+ * app's own data: the reads a panel declares"). A Claude account is named by
+ * its sign-in email, as the person asked: the Usage panel's heading is the
+ * email, never "Account 1/2/3". The row's `accountLabel` holds the email
+ * the client reports (or the vault's label before it has said). A Claude
+ * row whose account the vault no longer lists gets no name, and one with
+ * no label is named by its place among the vault's Claude accounts, in the
+ * order Settings lists them. Every other row keeps its `accountLabel`.
+ * tests/fork-panel-sign-ins.test.ts guards this against upstream merges.
  */
 export function stampPanelAccountLabels(
   snapshot: QuotaSnapshotView,
@@ -31,7 +32,7 @@ function stampRow(row: QuotaProviderView, claudeAccountIds: readonly string[]): 
   }
   const place = row.accountId === undefined ? -1 : claudeAccountIds.indexOf(row.accountId);
   if (place < 0) return rest;
-  return { ...rest, panelAccountLabel: placeName(place) };
+  return { ...rest, panelAccountLabel: row.accountLabel ?? placeName(place) };
 }
 
 function placeName(place: number): string {
@@ -43,15 +44,12 @@ type ClaudeSignIn = { label: string; identity?: string | undefined };
 
 /**
  * The name each Claude sign-in email goes by in the published views' lines
- * (`QuotaSnapshotView.panelSignInNames`): the vault's label and the email its
- * client reports both name an account, and a line says either. This computer's
- * accounts take the names their quota rows take, by place; the accounts of
- * computers that run work, then the sign-ins `earlier` named that neither
- * lists now (a removed account, a computer that has not said its sign-ins
- * since the home started), take the places after them, so an old line about
- * an account no longer listed still names it, and no name stands for two
- * accounts. A sign-in is a string holding "@": the vault's own words for a
- * Claude account it has no email for ("Personal", "Account #2") are no one's.
+ * (`QuotaSnapshotView.panelSignInNames`): the email itself, so a line that
+ * says an account's sign-in keeps saying it. The vault's label and the email
+ * its client reports both name an account; the sign-ins of computers that
+ * run work and those `earlier` kept stay listed, so the list still holds a
+ * removed account's email. A sign-in is a string holding "@": the vault's
+ * own words for a Claude account it has no email for are no one's.
  */
 export function panelSignInNames(
   here: readonly ClaudeSignIn[],
@@ -59,23 +57,11 @@ export function panelSignInNames(
   earlier: readonly PanelSignInName[] = [],
 ): PanelSignInName[] {
   const named = new Map<string, PanelSignInName>();
-  const nameOf = (signIn: string) => named.get(signIn.toLowerCase())?.name;
-  const name = (signIns: readonly string[], as: string) => {
-    for (const signIn of signIns)
-      if (nameOf(signIn) === undefined) named.set(signIn.toLowerCase(), { signIn, name: as });
-  };
-  here.forEach((account, place) => {
-    name(signInsOf(account), placeName(place));
-  });
-  const earlierAccounts = new Map<string, string[]>();
+  for (const signIn of [...here, ...there].flatMap(signInsOf))
+    if (!named.has(signIn.toLowerCase())) named.set(signIn.toLowerCase(), { signIn, name: signIn });
   for (const entry of earlier)
-    earlierAccounts.set(entry.name, [...(earlierAccounts.get(entry.name) ?? []), entry.signIn]);
-  let next = here.length;
-  for (const signIns of [...there.map(signInsOf), ...earlierAccounts.values()]) {
-    if (signIns.every((signIn) => nameOf(signIn) !== undefined)) continue;
-    const known = signIns.map(nameOf).find((found) => found !== undefined);
-    name(signIns, known ?? placeName(next++));
-  }
+    if (!named.has(entry.signIn.toLowerCase()))
+      named.set(entry.signIn.toLowerCase(), { signIn: entry.signIn, name: entry.signIn });
   return [...named.values()];
 }
 
