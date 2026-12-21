@@ -53,7 +53,38 @@ node scripts/fork-windows-installer.ts
 It installs the dependencies, builds the app, packages the installer at the fork's own version (`alpha.md`, "Builds of its own"), checks that the packaged native addon loads, and prints the installer's path and SHA-256.
 It empties `dist/` first.
 The version counts commits since the newest release tag, so the clone needs its history and tags.
-The installer is unsigned and nothing publishes it.
+The installer is unsigned; a fork release publishes it ("A fork release" below).
+
+## A fork release
+
+Each stable Infinitary release reaches this fork's Windows copies as a fork release, which they offer through Update and restart (`alpha.md`, "Builds of its own").
+Alphas start no fork release.
+
+1. A newer stable release is merged into the fork, with the check in "Before a merge" above.
+2. Once that merge is on main, on a Windows PC with Windows Sandbox turned on, from a clean checkout of main:
+
+   ```sh
+   node scripts/fork-release.ts
+   ```
+
+   It builds the installer ("The Windows installer" above), runs `tests/fork-panel-sign-ins.test.ts`, and runs the install test.
+   It refuses a commit that is not on main and a version that is already the latest release.
+3. The install test (`scripts/fork-install-test.ts`) opens Windows Sandbox with no network.
+   There it installs the fork's latest release, opens it, and leaves a marker file in its data folder.
+   It then installs the new installer over that release and opens it again.
+   It passes only when each install leaves the right version, each window opens and keeps running, and the marker and the database are still there.
+   With no earlier release, it installs the new one fresh and opens it twice.
+   Its log, result and a picture after each launch go to `dist/fork-release/install-test/`.
+4. The script writes `dist/fork-release/release.json`, naming the tag, the commit, the release text and the files in upload order.
+   Publish them as a draft release, upload the installer and then `own-builds.json`, and publish the draft, which GitHub marks latest.
+
+Windows Sandbox needs an administrator once, followed by a restart:
+
+```powershell
+Enable-WindowsOptionalFeature -Online -FeatureName Containers-DisposableClientVM -All
+```
+
+A copy installed before its version carried this reader takes the first fork release by hand.
 
 ## Line endings on Windows
 

@@ -1131,14 +1131,16 @@ describe("updates on Windows", () => {
 
   // A build of its own carries changes no published release has (docs/alpha.md,
   // "Builds of its own"): even the same release must not replace it.
-  it("offers a build of its own no published release, and reads no feed", async () => {
+  // Its fork's own releases are another reader's (ownReleases.test.ts); here the fork has none.
+  it("offers a build of its own no published release, and reads no published feed", async () => {
     let read = 0;
     const updates = createUpdateChecker({
       currentVersion: "0.8.15-own.21",
       channel: () => "stable",
       windows: { chip: "x64" },
       buildsUrl: BUILDS,
-      fetchImpl: (async () => {
+      fetchImpl: (async (url: string | URL | Request) => {
+        if (!String(url).startsWith(BUILDS)) return new Response("Not Found", { status: 404 });
         read += 1;
         return Response.json({
           schemaVersion: 1,

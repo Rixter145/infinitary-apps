@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-own-releases",
+      "reason": "Only a build of its own on Windows changes: it offers its fork's newer releases through Update and restart. Published releases and every copy installed from them read and offer exactly what they did before."
+    }
+  ]
+}
