@@ -36,7 +36,7 @@ export const RAIL_COMMANDS = {
   },
 } as const satisfies Record<string, KeyboardCommand>;
 
-export const CREW_CAP_COMMANDS = {
+export const CREW_PROCESSOR_COMMANDS = {
   // A Windows computer's processor limit for crew work, on its row in Devices.
   "devices.crew-cap": {
     get label() {

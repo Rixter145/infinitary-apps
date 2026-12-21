@@ -67949,6 +67949,51 @@ ${FRAME_KEYBOARD_SCRIPT}
       shift: boolean()
     })
   ]);
+  const RAIL_COMMANDS = {
+    "rails.resize-left": {
+      get label() {
+        return commandRailsResizeLeft();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRailsResizeWords());
+      }
+    },
+    "rails.resize-right": {
+      get label() {
+        return commandRailsResizeRight();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRailsResizeWords());
+      }
+    }
+  };
+  const CREW_PROCESSOR_COMMANDS = {
+    // A Windows computer's processor limit for crew work, on its row in Devices.
+    "devices.crew-cap": {
+      get label() {
+        return commandDevicesCrewCap();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandDevicesCrewCapWords());
+      },
+      section: "devices"
+    }
+  };
   function searchWords(words2) {
     return words2.split(/[,、，]/).map((word) => word.trim()).filter(Boolean);
   }
@@ -68329,32 +68374,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         return searchWords(commandProjectFocusClearWords());
       }
     },
-    "rails.resize-left": {
-      get label() {
-        return commandRailsResizeLeft();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandRailsResizeWords());
-      }
-    },
-    "rails.resize-right": {
-      get label() {
-        return commandRailsResizeRight();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandRailsResizeWords());
-      }
-    },
+    ...RAIL_COMMANDS,
     // The top line's switcher between kept first mates (docs/view.md, "Several first mates").
     "first-mates.open": {
       get label() {
@@ -69513,21 +69533,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       },
       section: "devices"
     },
-    // A Windows computer's processor limit for crew work, on its row in Devices.
-    "devices.crew-cap": {
-      get label() {
-        return commandDevicesCrewCap();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandDevicesCrewCapWords());
-      },
-      section: "devices"
-    },
+    ...CREW_PROCESSOR_COMMANDS,
     // Control too, as the window always took it; the menu shows the first.
     "size.larger": {
       get label() {

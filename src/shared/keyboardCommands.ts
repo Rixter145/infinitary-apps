@@ -1,5 +1,5 @@
 import * as m from "./i18n/messages.generated.ts";
-import { CREW_CAP_COMMANDS, RAIL_COMMANDS } from "./keyboardForkCommands.ts";
+import { CREW_PROCESSOR_COMMANDS, RAIL_COMMANDS } from "./keyboardForkCommands.ts";
 
 /**
  * A key and the modifiers held with it. `key` is a lowercase Latin letter,
@@ -1653,7 +1653,7 @@ export const KEYBOARD_COMMANDS = {
     },
     section: "devices",
   },
-  ...CREW_CAP_COMMANDS,
+  ...CREW_PROCESSOR_COMMANDS,
   // Control too, as the window always took it; the menu shows the first.
   "size.larger": {
     get label() {

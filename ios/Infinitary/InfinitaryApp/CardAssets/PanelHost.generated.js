@@ -60841,6 +60841,51 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "wrappedTitleAll": [],
     "wrappedTitleYear": ["year"]
   };
+  const RAIL_COMMANDS = {
+    "rails.resize-left": {
+      get label() {
+        return commandRailsResizeLeft();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRailsResizeWords());
+      }
+    },
+    "rails.resize-right": {
+      get label() {
+        return commandRailsResizeRight();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRailsResizeWords());
+      }
+    }
+  };
+  const CREW_PROCESSOR_COMMANDS = {
+    // A Windows computer's processor limit for crew work, on its row in Devices.
+    "devices.crew-cap": {
+      get label() {
+        return commandDevicesCrewCap();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandDevicesCrewCapWords());
+      },
+      section: "devices"
+    }
+  };
   function searchWords(words2) {
     return words2.split(/[,、，]/).map((word) => word.trim()).filter(Boolean);
   }
@@ -61221,32 +61266,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return searchWords(commandProjectFocusClearWords());
       }
     },
-    "rails.resize-left": {
-      get label() {
-        return commandRailsResizeLeft();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandRailsResizeWords());
-      }
-    },
-    "rails.resize-right": {
-      get label() {
-        return commandRailsResizeRight();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandRailsResizeWords());
-      }
-    },
+    ...RAIL_COMMANDS,
     // The top line's switcher between kept first mates (docs/view.md, "Several first mates").
     "first-mates.open": {
       get label() {
@@ -62405,21 +62425,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       },
       section: "devices"
     },
-    // A Windows computer's processor limit for crew work, on its row in Devices.
-    "devices.crew-cap": {
-      get label() {
-        return commandDevicesCrewCap();
-      },
-      scope: "window",
-      runs: "shell",
-      repeat: false,
-      risk: "navigate",
-      keys: [],
-      get searchWords() {
-        return searchWords(commandDevicesCrewCapWords());
-      },
-      section: "devices"
-    },
+    ...CREW_PROCESSOR_COMMANDS,
     // Control too, as the window always took it; the menu shows the first.
     "size.larger": {
       get label() {
