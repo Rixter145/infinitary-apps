@@ -3,6 +3,7 @@
   "crewActivePage": "النشطة · {page} / {pages}",
   "crewBacklogPage": "المؤجلة · {page} / {pages}",
   "crewFirstmateLabel": "نائب القبطان - {state}",
+  "crewLabelReview": "مراجعة: {name}",
   "crewLabels": "تسميات الطاقم",
   "crewNextComputers": "الحواسيب التالية",
   "crewNextProjects": "المشاريع التالية",

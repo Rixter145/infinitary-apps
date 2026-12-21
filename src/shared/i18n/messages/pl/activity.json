@@ -1,0 +1,10 @@
+{
+  "activityLeftRailWidthReset": "lewy panel wrócił do domyślnej szerokości",
+  "activityLeftRailWidthSet": "lewy panel ustawiono na {percent}% okna",
+  "activityMadeAPicture": "Utworzono obraz",
+  "activityMadePicture": "Utworzono obraz: {path}",
+  "activityPanelLinesLabel": "Wiersze aktywności",
+  "activityRightRailWidthReset": "prawy panel wrócił do domyślnej szerokości",
+  "activityRightRailWidthSet": "prawy panel ustawiono na {percent}% okna",
+  "activitySearchedWebWith": "Wyszukano w sieci przez {source}: „{query}”"
+}

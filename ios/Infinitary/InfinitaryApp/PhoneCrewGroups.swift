@@ -1,11 +1,13 @@
 import InfinitaryKit
 
-/// Grouping the crew animation by project (docs/crew-orbits.md, "Grouping by project"), while the computer's
-/// Appearance groups it so: a port of the desktop's src/renderer/src/character/crew/crewGroups.ts (`groupPlanOf`,
-/// `groupOf`), replayed against that rule's own readings in PhoneCrewGroupsTests.
+/// Grouping the crew animation (docs/crew-orbits.md, "Grouping the crew"), by project or not at all as this device's
+/// Appearance chooses (`PhoneCrewGrouping`): a port of the desktop's src/renderer/src/character/crew/crewGroups.ts
+/// (`groupPlanOf`, `groupOf`), replayed against that rule's own readings in PhoneCrewGroupsTests.
 ///
-/// - A crewmate whose computer is away (out of reach, or not known to be in reach) stays in that computer's frozen group.
-/// - The built-in projects, Scratch and the app's own workspace, always sit with the first mate.
+/// - A crewmate whose computer is away (out of reach, or not known to be in reach) stays in that computer's frozen group,
+///   whatever the grouping.
+/// - With no grouping, every other crewmate sits with the first mate.
+/// - By project, the built-in projects, Scratch and the app's own workspace, always sit with the first mate.
 /// - A project of the person's own is active while one of its crewmates is working, and for `holdSeconds` after the
 ///   last one stops. Every other one with live tasks is backlog. Active groups come first, then backlog ones, each in
 ///   the board's order; the phone pans across them where the desktop pages.
@@ -40,6 +42,8 @@ enum PhoneCrewGroups {
     struct Crew: Equatable { let id: String; let computer: String; let away: Bool; let working: Bool }
     struct Group: Equatable { let id: String; let name: String; let backlog: Bool; let quiet: QuietLine? }
     struct Plan: Equatable {
+        /// Every crewmate in reach sits with the first mate (`none`), or each by its project.
+        var none = false
         /// The project that orbits the first mate at full size, or none.
         let middle: String?
         /// The projects working now or held so, in the board's order.
@@ -94,10 +98,12 @@ enum PhoneCrewGroups {
         return Set(crew.filter { $0.working && !$0.away }.compactMap { projectOf($0.id) }).intersection(own)
     }
 
-    /// The plan for this roster, or nil for grouping by computer: the switch is off, or the board names no projects.
+    /// The plan for this roster, or nil for grouping by computer: the choice is by computer, or by project while the board names no
+    /// projects. No grouping needs no board.
     /// `held` names the projects whose last working crewmate stopped less than `holdSeconds` ago.
     static func plan(grouping: String, projects: [Project], projectOf: (String) -> String?, focus: String?, crew: [Crew],
                      held: Set<String> = []) -> Plan? {
+        if grouping == "none" { return Plan(none: true, middle: nil, active: [], groups: []) }
         guard grouping == "project", !projects.isEmpty else { return nil }
         let own = projects.filter { !$0.builtIn }
         let working = workingProjects(projects: projects, projectOf: projectOf, crew: crew)
@@ -114,9 +120,10 @@ enum PhoneCrewGroups {
         return Plan(middle: middle, active: active, groups: groups.filter { !$0.backlog } + groups.filter(\.backlog))
     }
 
-    /// The group a crewmate sits in under `plan`; a project the board does not name keeps its computer.
+    /// The group a crewmate sits in under `plan`; by project, a project the board does not name keeps its computer.
     static func group(_ plan: Plan, projects: [Project], projectOf: (String) -> String?, _ member: Crew) -> String {
         if member.away { return member.computer }
+        if plan.none { return home }
         guard let project = projects.first(where: { $0.id == projectOf(member.id) }) else { return member.computer }
         return project.builtIn || project.id == plan.middle ? home : prefix + project.id
     }

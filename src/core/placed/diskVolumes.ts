@@ -12,7 +12,16 @@ export type VolumeSpace = {
   totalBytes: number;
   location: DiskLocation;
 };
-export type VolumeRead = { volumes: VolumeSpace[]; incomplete: boolean };
+export type VolumeRead = {
+  volumes: VolumeSpace[];
+  incomplete: boolean;
+  /**
+   * Where each listed folder that answered this round sits, by its volume's mount, so a
+   * reader can find the volume holding one task's working copy (`lineDiskOf`); a volume
+   * keeps only its first folder's location.
+   */
+  placed?: { location: DiskLocation; mountIdentity: string }[];
+};
 export type DiskPath = { path: string; location: DiskLocation };
 // Longer than a discovery helper's own answer limit, so a stalled helper settles inside its round.
 const DISK_READ_BUDGET_MS = 3_000;
@@ -82,8 +91,11 @@ export class DiskVolumeReader {
     }
     const representatives = this.representatives(ordered);
     const volumes: VolumeSpace[] = [];
+    const placed: { location: DiskLocation; mountIdentity: string }[] = [];
     for (const [path, { location }] of unique) {
       const result = results.get(path);
+      const mapping = this.mapped.get(path);
+      if (mapping?.present) placed.push({ location, mountIdentity: mapping.mount });
       if (!result || representatives.get(result.mountIdentity) !== path) continue;
       const { throughParent: _, ...space } = result;
       volumes.push({ ...space, location });
@@ -91,7 +103,7 @@ export class DiskVolumeReader {
     const unanswered =
       ordered.some((path) => !this.mapped.has(path) && results.get(path) !== null) ||
       [...representatives.values()].some((path) => !results.get(path));
-    return { incomplete: unanswered || !volumes.length, volumes };
+    return { incomplete: unanswered || !volumes.length, volumes, placed };
   }
 
   /** Each mapped disk's folder to read: the first that exists, else the first read through a parent. */

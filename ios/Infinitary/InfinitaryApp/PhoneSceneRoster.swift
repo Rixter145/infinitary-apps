@@ -149,10 +149,13 @@ struct PhoneSceneRoster {
     let generation: Int
     let sequence: Int
     let inReach: Bool
-    /// Each crewmate's group while the crew animation is grouped by project (`PhoneCrewGroups`), by task id; empty
-    /// while it is grouped by computer.
+    /// Each crewmate's group while the crew animation is grouped by project or not at all (`PhoneCrewGroups`), by task
+    /// id; empty while it is grouped by computer.
     let groups: [String: String]
-    var byProject: Bool { !groups.isEmpty }
+    /// Whether the crew animation is not grouped, so every crewmate in reach sits with the first mate.
+    let notGrouped: Bool
+    /// Whether the crew sit by project, so resting on one lights its computer's crew across the groups.
+    var byProject: Bool { !groups.isEmpty && !notGrouped }
     /// When the next held project turns backlog, so the scene reads again then; nil while none is held.
     var holdEnd: Double?
 
@@ -171,6 +174,7 @@ struct PhoneSceneRoster {
                                         held: projectsHeld)
         let groups = plan?.groups ?? [:]
         self.groups = groups
+        notGrouped = plan?.plan.none == true
         let groupOf = { (task: PhoneTask) in groups[task.id] ?? Self.computerID(task) }
         let grouped = Dictionary(grouping: tasks, by: groupOf)
         // The fixed stars, as the desktop's pinnedCrewOf reads them: the Tasks list's own Pinned rows, in its order.
