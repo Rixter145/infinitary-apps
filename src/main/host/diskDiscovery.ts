@@ -6,6 +6,7 @@ import type {
   PathReading,
 } from "@core/placed/diskVolumes";
 import { type UtilityProcess, utilityProcess } from "electron";
+import { stopsWithoutWaiting } from "./stopWithoutWaiting";
 
 const DISCOVERY_TIME_LIMIT_MS = 2_000;
 
@@ -23,12 +24,14 @@ export function diskDiscovery(entry: string): DiskDiscovery {
 
   const start = (): Helper => {
     const started: Helper = {
-      process: utilityProcess.fork(entry, [], {
-        // i18n-exempt: System process name, not app interface text.
-        serviceName: "Infinitary Disk Discovery",
-        stdio: "ignore",
-        env: hostEnv(),
-      }),
+      process: stopsWithoutWaiting(
+        utilityProcess.fork(entry, [], {
+          // i18n-exempt: System process name, not app interface text.
+          serviceName: "Infinitary Disk Discovery",
+          stdio: "ignore",
+          env: hostEnv(),
+        }),
+      ),
       spawned: false,
       stalled: false,
       asks: new Map(),

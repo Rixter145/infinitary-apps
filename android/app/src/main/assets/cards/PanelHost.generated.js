@@ -6462,6 +6462,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recovery: ["consent", "Recovery buttons stay on the recovery card"],
     "ask-first-merge": ["consent", "An ask-first project's merge stays on its merge card"],
     "show-card": ["crew-only", "A panel brings a card forward through its own pointing"],
+    "card-aside": [
+      "window",
+      "Putting a card aside stays the captain's minus, their voice and the first mate on their ask"
+    ],
     "show-whats-new": true,
     direction: [
       "consent",
@@ -6473,9 +6477,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integration-add": ["credential", "Connecting an integration signs in to it"],
     "integration-add-mcp": ["consent", "Runs a program the captain names on this computer"],
     "integration-remove": ["destructive", "Forgets an integration and its sign-in"],
-    "delete-outside": ["destructive", "Deletes saved Google content"],
+    "delete-outside": ["destructive", "Deletes saved Google or X content"],
     "integration-settings": true,
     "integration-action-rule": ["consent", "An action's allowance is the captain's consent"],
+    "integration-group-rule": ["consent", "A group's allowance is the captain's consent"],
     hooks: ["consent", "Only the captain's click in Settings turns a hook on"],
     "integration-key": ["credential", "An integration's key"],
     "integration-check": true,
@@ -6712,6 +6717,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function currentLanguage() {
     return language;
   }
+  function inLanguage(tag, word) {
+    const spoken = language;
+    language = tag;
+    try {
+      return word();
+    } finally {
+      language = spoken;
+    }
+  }
   function languageLocale() {
     return languageFormatTag(language);
   }
@@ -6742,6 +6756,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return rules.select(count);
   }
   function formatList(items, join = "and") {
+    if (currentLanguage() !== SOURCE_LANGUAGE) {
+      const type = join === "and" ? "conjunction" : "disjunction";
+      return new Intl.ListFormat(languageLocale(), { style: "long", type }).format(items);
+    }
     if (items.length <= 1) return items.join("");
     return `${items.slice(0, -1).join(", ")} ${join} ${items.at(-1)}`;
   }
@@ -6851,12 +6869,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsAntigravityModelUnconfirmed() {
     const translation = translated(currentLanguage())?.accountsAntigravityModelUnconfirmed;
     if (translation) return translation(NO_FILLS);
-    return `Antigravity did not confirm the Gemini model, so Infinitary sent it no work.`;
-  }
-  function accountsAntigravityNoGemini() {
-    const translation = translated(currentLanguage())?.accountsAntigravityNoGemini;
-    if (translation) return translation(NO_FILLS);
-    return `Antigravity offers no Gemini model on this sign-in.`;
+    return `Antigravity did not confirm the model, so Infinitary sent it no work.`;
   }
   function accountsAntigravityNoModel() {
     const translation = translated(currentLanguage())?.accountsAntigravityNoModel;
@@ -6879,22 +6892,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const here = input2.here;
     return `The Antigravity on ${here} cannot reach Infinitary's tools. Update Antigravity, then start the task again.`;
   }
-  function accountsAntigravityNotGemini(input2) {
-    const translation = translated(currentLanguage())?.accountsAntigravityNotGemini;
-    if (translation) return translation(input2);
-    const model = input2.model;
-    return `Infinitary runs Antigravity on Gemini models only, and ${model} is not one.`;
-  }
   function accountsAntigravityNotNow() {
     const translation = translated(currentLanguage())?.accountsAntigravityNotNow;
     if (translation) return translation(NO_FILLS);
     return `Not now`;
   }
+  function accountsAntigravityOnlyOrchestrator() {
+    const translation = translated(currentLanguage())?.accountsAntigravityOnlyOrchestrator;
+    if (translation) return translation(NO_FILLS);
+    return `Antigravity offers only Orchestrator models on this sign-in, and Infinitary does not run those.`;
+  }
   function accountsAntigravityOrchestrator(input2) {
     const translation = translated(currentLanguage())?.accountsAntigravityOrchestrator;
     if (translation) return translation(input2);
     const model = input2.model;
-    return `${model} works only inside Antigravity, so Infinitary cannot run it.`;
+    return `${model} pairs a planner and an executor, each with a thinking level, that Antigravity's own settings choose, and Infinitary can neither choose nor show them, so it does not run it.`;
   }
   function accountsAntigravityRepositorySkillsOff(input2) {
     const translation = translated(currentLanguage())?.accountsAntigravityRepositorySkillsOff;
@@ -6965,6 +6977,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.`;
   }
+  function accountsAntigravityWarningClaude() {
+    const translation = translated(currentLanguage())?.accountsAntigravityWarningClaude;
+    if (translation) return translation(NO_FILLS);
+    return `Claude models your plan offers start in Not in use, so crewmates spend your plan's Claude allowance only after you place one in a level in Settings.`;
+  }
   function accountsAntigravityWarningCrewOnly() {
     const translation = translated(currentLanguage())?.accountsAntigravityWarningCrewOnly;
     if (translation) return translation(NO_FILLS);
@@ -6979,7 +6996,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.accountsAntigravityWarningRuns;
     if (translation) return translation(input2);
     const here = input2.here;
-    return `Crewmates run on the Gemini models in your plan, through Antigravity on ${here} and your own Google sign-in.`;
+    return `Crewmates run on the models your plan offers, Claude models included, through Antigravity on ${here} and your own Google sign-in.`;
   }
   function accountsAntigravityWarningSignIn() {
     const translation = translated(currentLanguage())?.accountsAntigravityWarningSignIn;
@@ -7013,10 +7030,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `This Claude account is already connected. To add another, sign in to a different Claude account.`;
   }
+  function accountsClaudeChecking() {
+    const translation = translated(currentLanguage())?.accountsClaudeChecking;
+    if (translation) return translation(NO_FILLS);
+    return `Checking Claude Code...`;
+  }
   function accountsClaudeInstallFirst() {
     const translation = translated(currentLanguage())?.accountsClaudeInstallFirst;
     if (translation) return translation(NO_FILLS);
     return `install Claude Code first`;
+  }
+  function accountsClaudeLoginSilent() {
+    const translation = translated(currentLanguage())?.accountsClaudeLoginSilent;
+    if (translation) return translation(NO_FILLS);
+    return `Claude Code didn't open its sign-in page within half a minute, so the sign-in stopped. Update Claude Code, then try again.`;
   }
   function accountsClaudeLoginUnfinished(input2) {
     const translation = translated(currentLanguage())?.accountsClaudeLoginUnfinished;
@@ -7537,7 +7564,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsCustomApiColumnFirstmate() {
     const translation = translated(currentLanguage())?.accountsCustomApiColumnFirstmate;
     if (translation) return translation(NO_FILLS);
-    return `FIRSTMATE`;
+    return `FIRST MATE`;
   }
   function accountsCustomApiColumnModel() {
     const translation = translated(currentLanguage())?.accountsCustomApiColumnModel;
@@ -8907,6 +8934,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const account = input2.account;
     return `Used a saved reset on ${account}. Infinitary is checking its allowance again.`;
   }
+  function accountsSignInNoAnswer(input2) {
+    const translation = translated(currentLanguage())?.accountsSignInNoAnswer;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} didn't answer within a minute, so its sign-in never started. Try again.`;
+  }
   function accountsUseSavedResetsSignInFirst(input2) {
     const translation = translated(currentLanguage())?.accountsUseSavedResetsSignInFirst;
     if (translation) return translation(input2);
@@ -8958,6 +8991,56 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const name = input2.name;
     return `Cancelled ${name}`;
+  }
+  function automationDaysEveryDay() {
+    const translation = translated(currentLanguage())?.automationDaysEveryDay;
+    if (translation) return translation(NO_FILLS);
+    return `Every day`;
+  }
+  function automationDaysFridays() {
+    const translation = translated(currentLanguage())?.automationDaysFridays;
+    if (translation) return translation(NO_FILLS);
+    return `Fridays`;
+  }
+  function automationDaysMondays() {
+    const translation = translated(currentLanguage())?.automationDaysMondays;
+    if (translation) return translation(NO_FILLS);
+    return `Mondays`;
+  }
+  function automationDaysSaturdays() {
+    const translation = translated(currentLanguage())?.automationDaysSaturdays;
+    if (translation) return translation(NO_FILLS);
+    return `Saturdays`;
+  }
+  function automationDaysSundays() {
+    const translation = translated(currentLanguage())?.automationDaysSundays;
+    if (translation) return translation(NO_FILLS);
+    return `Sundays`;
+  }
+  function automationDaysThursdays() {
+    const translation = translated(currentLanguage())?.automationDaysThursdays;
+    if (translation) return translation(NO_FILLS);
+    return `Thursdays`;
+  }
+  function automationDaysTuesdays() {
+    const translation = translated(currentLanguage())?.automationDaysTuesdays;
+    if (translation) return translation(NO_FILLS);
+    return `Tuesdays`;
+  }
+  function automationDaysWednesdays() {
+    const translation = translated(currentLanguage())?.automationDaysWednesdays;
+    if (translation) return translation(NO_FILLS);
+    return `Wednesdays`;
+  }
+  function automationDaysWeekdays() {
+    const translation = translated(currentLanguage())?.automationDaysWeekdays;
+    if (translation) return translation(NO_FILLS);
+    return `Weekdays`;
+  }
+  function automationDaysWeekends() {
+    const translation = translated(currentLanguage())?.automationDaysWeekends;
+    if (translation) return translation(NO_FILLS);
+    return `Weekends`;
   }
   function automationEventsSkipped() {
     const translation = translated(currentLanguage())?.automationEventsSkipped;
@@ -9024,10 +9107,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Not sent to your first mate: the decision model read these events as plainly not meeting this automation's Only if condition.`;
   }
+  function automationStartedTask(input2) {
+    const translation = translated(currentLanguage())?.automationStartedTask;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Started while answering the automation “${name}”`;
+  }
+  function automationStartedTaskUnnamed() {
+    const translation = translated(currentLanguage())?.automationStartedTaskUnnamed;
+    if (translation) return translation(NO_FILLS);
+    return `Started while answering an automation`;
+  }
+  function automationStateCompleted() {
+    const translation = translated(currentLanguage())?.automationStateCompleted;
+    if (translation) return translation(NO_FILLS);
+    return `Done`;
+  }
+  function automationStateDraft() {
+    const translation = translated(currentLanguage())?.automationStateDraft;
+    if (translation) return translation(NO_FILLS);
+    return `Draft`;
+  }
+  function automationStateEnabled() {
+    const translation = translated(currentLanguage())?.automationStateEnabled;
+    if (translation) return translation(NO_FILLS);
+    return `Running`;
+  }
   function automationStateFailing() {
     const translation = translated(currentLanguage())?.automationStateFailing;
     if (translation) return translation(NO_FILLS);
     return `Failing`;
+  }
+  function automationStatePaused() {
+    const translation = translated(currentLanguage())?.automationStatePaused;
+    if (translation) return translation(NO_FILLS);
+    return `Paused`;
   }
   function automationWaitsFor() {
     const translation = translated(currentLanguage())?.automationWaitsFor;
@@ -9043,6 +9157,57 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.automationWaitsForPlaceholder;
     if (translation) return translation(NO_FILLS);
     return `Every event`;
+  }
+  function automationWhenDaily(input2) {
+    const translation = translated(currentLanguage())?.automationWhenDaily;
+    if (translation) return translation(input2);
+    const times = input2.times;
+    return `Every day at ${times}`;
+  }
+  function automationWhenEventUnknown() {
+    const translation = translated(currentLanguage())?.automationWhenEventUnknown;
+    if (translation) return translation(NO_FILLS);
+    return `When something happens in an integration not connected now`;
+  }
+  function automationWhenEveryHour() {
+    const translation = translated(currentLanguage())?.automationWhenEveryHour;
+    if (translation) return translation(NO_FILLS);
+    return `Every hour`;
+  }
+  function automationWhenEveryHours(input2) {
+    const translation = translated(currentLanguage())?.automationWhenEveryHours;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Every ${count} hour`;
+      default:
+        return `Every ${count} hours`;
+    }
+  }
+  function automationWhenEveryMinutes(input2) {
+    const translation = translated(currentLanguage())?.automationWhenEveryMinutes;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Every minute`;
+      default:
+        return `Every ${count} minutes`;
+    }
+  }
+  function automationWhenOnce(input2) {
+    const translation = translated(currentLanguage())?.automationWhenOnce;
+    if (translation) return translation(input2);
+    const date2 = input2.date;
+    return `Once, ${date2}`;
+  }
+  function automationWhenWeekly(input2) {
+    const translation = translated(currentLanguage())?.automationWhenWeekly;
+    if (translation) return translation(input2);
+    const days = input2.days;
+    const times = input2.times;
+    return `${days} at ${times}`;
   }
   function batchesControlNotBatched(input2) {
     const translation = translated(currentLanguage())?.batchesControlNotBatched;
@@ -9716,6 +9881,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `The crewmate cannot see this page.`;
   }
+  function cardBrowserDialogAnswer() {
+    const translation = translated(currentLanguage())?.cardBrowserDialogAnswer;
+    if (translation) return translation(NO_FILLS);
+    return `Your answer`;
+  }
+  function cardBrowserDialogCancel() {
+    const translation = translated(currentLanguage())?.cardBrowserDialogCancel;
+    if (translation) return translation(NO_FILLS);
+    return `Cancel`;
+  }
+  function cardBrowserDialogFailed() {
+    const translation = translated(currentLanguage())?.cardBrowserDialogFailed;
+    if (translation) return translation(NO_FILLS);
+    return `The page did not take that answer.`;
+  }
+  function cardBrowserDialogFirst() {
+    const translation = translated(currentLanguage())?.cardBrowserDialogFirst;
+    if (translation) return translation(NO_FILLS);
+    return `Answer the page's dialog first.`;
+  }
+  function cardBrowserDialogGone() {
+    const translation = translated(currentLanguage())?.cardBrowserDialogGone;
+    if (translation) return translation(NO_FILLS);
+    return `The page no longer shows that dialog.`;
+  }
+  function cardBrowserDialogOk() {
+    const translation = translated(currentLanguage())?.cardBrowserDialogOk;
+    if (translation) return translation(NO_FILLS);
+    return `OK`;
+  }
+  function cardBrowserDialogSays(input2) {
+    const translation = translated(currentLanguage())?.cardBrowserDialogSays;
+    if (translation) return translation(input2);
+    const site = input2.site;
+    return `${site} says`;
+  }
   function cardBrowserEngineDebuggingOff(input2) {
     const translation = translated(currentLanguage())?.cardBrowserEngineDebuggingOff;
     if (translation) return translation(input2);
@@ -9779,6 +9980,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       default:
         return `${number2} task browsers are already open on this computer. Stop one, then press the button again.`;
     }
+  }
+  function cardBrowserGoogleRefused() {
+    const translation = translated(currentLanguage())?.cardBrowserGoogleRefused;
+    if (translation) return translation(NO_FILLS);
+    return `Google refuses sign-in in browsers built into apps. Once Google Chrome is on the browser's computer, task browsers use it.`;
+  }
+  function cardBrowserGoogleRefusedHeld() {
+    const translation = translated(currentLanguage())?.cardBrowserGoogleRefusedHeld;
+    if (translation) return translation(NO_FILLS);
+    return `Google refuses sign-in in browsers built into apps. Install Google Chrome on the browser's computer, then return control.`;
   }
   function cardBrowserHandFailed(input2) {
     const translation = translated(currentLanguage())?.cardBrowserHandFailed;
@@ -10356,6 +10567,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `The projects it names`;
   }
+  function cardConsentReachesProject(input2) {
+    const translation = translated(currentLanguage())?.cardConsentReachesProject;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    return `Your first mate's guides and the tasks of ${project}`;
+  }
   function cardConsentReads() {
     const translation = translated(currentLanguage())?.cardConsentReads;
     if (translation) return translation(NO_FILLS);
@@ -10416,6 +10633,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.cardConsentTurnsOff;
     if (translation) return translation(NO_FILLS);
     return `Turns off`;
+  }
+  function cardConsentTurnsOffInProject(input2) {
+    const translation = translated(currentLanguage())?.cardConsentTurnsOffInProject;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    return `Only for the tasks of ${project}, while this is on.`;
   }
   function cardConsentUses() {
     const translation = translated(currentLanguage())?.cardConsentUses;
@@ -10526,6 +10749,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.cardDecline;
     if (translation) return translation(NO_FILLS);
     return `Decline`;
+  }
+  function cardEndedClose() {
+    const translation = translated(currentLanguage())?.cardEndedClose;
+    if (translation) return translation(NO_FILLS);
+    return `Close`;
+  }
+  function cardEndedCloseCard() {
+    const translation = translated(currentLanguage())?.cardEndedCloseCard;
+    if (translation) return translation(NO_FILLS);
+    return `Close card`;
+  }
+  function cardEndedCloseRest() {
+    const translation = translated(currentLanguage())?.cardEndedCloseRest;
+    if (translation) return translation(NO_FILLS);
+    return `Close · nothing on it waits on you`;
+  }
+  function cardEndedLineCrewmate() {
+    const translation = translated(currentLanguage())?.cardEndedLineCrewmate;
+    if (translation) return translation(NO_FILLS);
+    return `Its crewmate ended this card. Nothing on it waits on you.`;
+  }
+  function cardEndedLineCrewmateReason(input2) {
+    const translation = translated(currentLanguage())?.cardEndedLineCrewmateReason;
+    if (translation) return translation(input2);
+    const reason = input2.reason;
+    return `Its crewmate ended this card: ${reason}. Nothing on it waits on you.`;
+  }
+  function cardEndedLineFirstmate() {
+    const translation = translated(currentLanguage())?.cardEndedLineFirstmate;
+    if (translation) return translation(NO_FILLS);
+    return `Your first mate ended this card. Nothing on it waits on you.`;
+  }
+  function cardEndedLineFirstmateReason(input2) {
+    const translation = translated(currentLanguage())?.cardEndedLineFirstmateReason;
+    if (translation) return translation(input2);
+    const reason = input2.reason;
+    return `Your first mate ended this card: ${reason}. Nothing on it waits on you.`;
   }
   function cardEndedSettledLine(input2) {
     const translation = translated(currentLanguage())?.cardEndedSettledLine;
@@ -10700,6 +10960,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Nothing runs before your click. The same call again needs another yes.`;
   }
+  function cardGotIt() {
+    const translation = translated(currentLanguage())?.cardGotIt;
+    if (translation) return translation(NO_FILLS);
+    return `Got it`;
+  }
+  function cardGotItRest() {
+    const translation = translated(currentLanguage())?.cardGotItRest;
+    if (translation) return translation(NO_FILLS);
+    return `Got it · the note stays saved`;
+  }
+  function cardGotItRestRecord(input2) {
+    const translation = translated(currentLanguage())?.cardGotItRestRecord;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `Got it · the note stays on ${key}'s record`;
+  }
   function cardHeadMoreProjects(input2) {
     const translation = translated(currentLanguage())?.cardHeadMoreProjects;
     if (translation) return translation(input2);
@@ -10742,6 +11018,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.cardHeadingWhy;
     if (translation) return translation(NO_FILLS);
     return `Why`;
+  }
+  function cardIntegrationAskAccount(input2) {
+    const translation = translated(currentLanguage())?.cardIntegrationAskAccount;
+    if (translation) return translation(input2);
+    const account = input2.account;
+    return `Signed in as ${account}.`;
   }
   function cardKnowledgeConceptRef(input2) {
     const translation = translated(currentLanguage())?.cardKnowledgeConceptRef;
@@ -10856,6 +11138,80 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Hide · the task goes on`;
   }
+  function cardLinkInputEmpty() {
+    const translation = translated(currentLanguage())?.cardLinkInputEmpty;
+    if (translation) return translation(NO_FILLS);
+    return `Nothing has come in from the link yet.`;
+  }
+  function cardLinkInputLead() {
+    const translation = translated(currentLanguage())?.cardLinkInputLead;
+    if (translation) return translation(NO_FILLS);
+    return `People with the link wrote these. Names are what they typed, and nobody checked them.`;
+  }
+  function cardLinkInputOpen(input2) {
+    const translation = translated(currentLanguage())?.cardLinkInputOpen;
+    if (translation) return translation(input2);
+    const counts = input2.counts;
+    return `From the link: ${counts}`;
+  }
+  function cardLinkInputTitle() {
+    const translation = translated(currentLanguage())?.cardLinkInputTitle;
+    if (translation) return translation(NO_FILLS);
+    return `From the link`;
+  }
+  function cardLinkInputVotes() {
+    const translation = translated(currentLanguage())?.cardLinkInputVotes;
+    if (translation) return translation(NO_FILLS);
+    return `Votes`;
+  }
+  function cardLinkNoteCount(input2) {
+    const translation = translated(currentLanguage())?.cardLinkNoteCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} note`;
+      default:
+        return `${count} notes`;
+    }
+  }
+  function cardLinkNoteOnCard() {
+    const translation = translated(currentLanguage())?.cardLinkNoteOnCard;
+    if (translation) return translation(NO_FILLS);
+    return `On the whole card`;
+  }
+  function cardLinkNoteOnPicture() {
+    const translation = translated(currentLanguage())?.cardLinkNoteOnPicture;
+    if (translation) return translation(NO_FILLS);
+    return `On a picture`;
+  }
+  function cardLinkNoteOnWords(input2) {
+    const translation = translated(currentLanguage())?.cardLinkNoteOnWords;
+    if (translation) return translation(input2);
+    const excerpt = input2.excerpt;
+    return `On “${excerpt}”`;
+  }
+  function cardLinkNoteQuote(input2) {
+    const translation = translated(currentLanguage())?.cardLinkNoteQuote;
+    if (translation) return translation(input2);
+    const who = input2.who;
+    return `A viewer of the link, ${who}, wrote:`;
+  }
+  function cardLinkNoteRemove() {
+    const translation = translated(currentLanguage())?.cardLinkNoteRemove;
+    if (translation) return translation(NO_FILLS);
+    return `Remove`;
+  }
+  function cardLinkNoteRemoveFailed() {
+    const translation = translated(currentLanguage())?.cardLinkNoteRemoveFailed;
+    if (translation) return translation(NO_FILLS);
+    return `The share service could not be reached. The note was not removed.`;
+  }
+  function cardLinkNoteUse() {
+    const translation = translated(currentLanguage())?.cardLinkNoteUse;
+    if (translation) return translation(NO_FILLS);
+    return `Use in my reply`;
+  }
   function cardLinkRefused() {
     const translation = translated(currentLanguage())?.cardLinkRefused;
     if (translation) return translation(NO_FILLS);
@@ -10865,6 +11221,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.cardLinkRefusedDismiss;
     if (translation) return translation(NO_FILLS);
     return `Dismiss`;
+  }
+  function cardLinkVoteCount(input2) {
+    const translation = translated(currentLanguage())?.cardLinkVoteCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} vote`;
+      default:
+        return `${count} votes`;
+    }
+  }
+  function cardLinkVotesFromLink(input2) {
+    const translation = translated(currentLanguage())?.cardLinkVotesFromLink;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} vote from the link`;
+      default:
+        return `${count} votes from the link`;
+    }
   }
   function cardModelAndEffort(input2) {
     const translation = translated(currentLanguage())?.cardModelAndEffort;
@@ -11488,6 +11866,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Your first mate has not said yet.`;
   }
+  function cardRecordNotLoaded() {
+    const translation = translated(currentLanguage())?.cardRecordNotLoaded;
+    if (translation) return translation(NO_FILLS);
+    return `Not loaded`;
+  }
   function cardRecordPartOf() {
     const translation = translated(currentLanguage())?.cardRecordPartOf;
     if (translation) return translation(NO_FILLS);
@@ -11520,11 +11903,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Still starting. You can keep working.`;
   }
-  function cardRecordUnreadable() {
-    const translation = translated(currentLanguage())?.cardRecordUnreadable;
-    if (translation) return translation(NO_FILLS);
-    return `this record could not be read`;
-  }
   function cardRecordVerdict(input2) {
     const translation = translated(currentLanguage())?.cardRecordVerdict;
     if (translation) return translation(input2);
@@ -11556,6 +11934,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Do it in the crew's browser`;
   }
+  function cardRequiredActionMergedApart(input2) {
+    const translation = translated(currentLanguage())?.cardRequiredActionMergedApart;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    const rest = input2.rest;
+    const task = input2.task;
+    return `${task} merged in ${project} and the rest of the work in ${rest}, so no one tag will hold all of it.`;
+  }
   function cardRequiredActionNothingMerged(input2) {
     const translation = translated(currentLanguage())?.cardRequiredActionNothingMerged;
     if (translation) return translation(input2);
@@ -11576,7 +11962,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardRequiredActionTerminalCompletes() {
     const translation = translated(currentLanguage())?.cardRequiredActionTerminalCompletes;
     if (translation) return translation(NO_FILLS);
-    return `The step completes when the command exits with status 0.`;
+    return `The step completes when the command exits with status 0, or when you choose I ran it myself.`;
   }
   function cardRequiredActionTerminalDeclined() {
     const translation = translated(currentLanguage())?.cardRequiredActionTerminalDeclined;
@@ -11608,7 +11994,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardRequiredActionTerminalIRanIt() {
     const translation = translated(currentLanguage())?.cardRequiredActionTerminalIRanIt;
     if (translation) return translation(NO_FILLS);
-    return `I ran it`;
+    return `I ran it myself`;
   }
   function cardRequiredActionTerminalNoTerminal(input2) {
     const translation = translated(currentLanguage())?.cardRequiredActionTerminalNoTerminal;
@@ -11925,6 +12311,361 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const site = input2.site;
     return `Open the usage page on ${site}`;
   }
+  function cardShareAllowance(input2) {
+    const translation = translated(currentLanguage())?.cardShareAllowance;
+    if (translation) return translation(input2);
+    const inUse = input2.inUse;
+    const links = input2.links;
+    return `${inUse} of ${links} free links in use.`;
+  }
+  function cardShareChanged() {
+    const translation = translated(currentLanguage())?.cardShareChanged;
+    if (translation) return translation(NO_FILLS);
+    return `The card changed since you shared it, and Update link sends this version.`;
+  }
+  function cardShareClose() {
+    const translation = translated(currentLanguage())?.cardShareClose;
+    if (translation) return translation(NO_FILLS);
+    return `Close`;
+  }
+  function cardShareClosed() {
+    const translation = translated(currentLanguage())?.cardShareClosed;
+    if (translation) return translation(NO_FILLS);
+    return `Sharing links is closed for now`;
+  }
+  function cardShareCopied() {
+    const translation = translated(currentLanguage())?.cardShareCopied;
+    if (translation) return translation(NO_FILLS);
+    return `Copied`;
+  }
+  function cardShareCopyLink() {
+    const translation = translated(currentLanguage())?.cardShareCopyLink;
+    if (translation) return translation(NO_FILLS);
+    return `Copy link`;
+  }
+  function cardShareCreate() {
+    const translation = translated(currentLanguage())?.cardShareCreate;
+    if (translation) return translation(NO_FILLS);
+    return `Create link`;
+  }
+  function cardShareDayCount(input2) {
+    const translation = translated(currentLanguage())?.cardShareDayCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} day`;
+      default:
+        return `${count} days`;
+    }
+  }
+  function cardShareDayCountAfterFirstWeek(input2) {
+    const translation = translated(currentLanguage())?.cardShareDayCountAfterFirstWeek;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} day, after your first week`;
+      default:
+        return `${count} days, after your first week`;
+    }
+  }
+  function cardShareDayCountFrom(input2) {
+    const translation = translated(currentLanguage())?.cardShareDayCountFrom;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    const date2 = input2.date;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} day, from ${date2}`;
+      default:
+        return `${count} days, from ${date2}`;
+    }
+  }
+  function cardShareDays() {
+    const translation = translated(currentLanguage())?.cardShareDays;
+    if (translation) return translation(NO_FILLS);
+    return `Link lasts`;
+  }
+  function cardShareDetailCount(input2) {
+    const translation = translated(currentLanguage())?.cardShareDetailCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} time`;
+      default:
+        return `${count} times`;
+    }
+  }
+  function cardShareDetailShow(input2) {
+    const translation = translated(currentLanguage())?.cardShareDetailShow;
+    if (translation) return translation(input2);
+    const text = input2.text;
+    return `Show ${text} on the page`;
+  }
+  function cardShareDetailsHeading() {
+    const translation = translated(currentLanguage())?.cardShareDetailsHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Private details found`;
+  }
+  function cardShareDetailsLead() {
+    const translation = translated(currentLanguage())?.cardShareDetailsLead;
+    if (translation) return translation(NO_FILLS);
+    return `Each one is hidden on the page until you show it.`;
+  }
+  function cardShareDetailsNone() {
+    const translation = translated(currentLanguage())?.cardShareDetailsNone;
+    if (translation) return translation(NO_FILLS);
+    return `None found.`;
+  }
+  function cardShareEnd() {
+    const translation = translated(currentLanguage())?.cardShareEnd;
+    if (translation) return translation(NO_FILLS);
+    return `End link`;
+  }
+  function cardShareFirstWeek(input2) {
+    const translation = translated(currentLanguage())?.cardShareFirstWeek;
+    if (translation) return translation(input2);
+    const days = input2.days;
+    const fullDays = input2.fullDays;
+    const fullLinks = input2.fullLinks;
+    const links = input2.links;
+    return `In your first week, links last up to ${days} days and ${links} can be open; after it, ${fullLinks} links of up to ${fullDays} days.`;
+  }
+  function cardShareFirstWeekGrows(input2) {
+    const translation = translated(currentLanguage())?.cardShareFirstWeekGrows;
+    if (translation) return translation(input2);
+    const date2 = input2.date;
+    const days = input2.days;
+    const fullDays = input2.fullDays;
+    const fullLinks = input2.fullLinks;
+    const links = input2.links;
+    return `Until ${date2}, links last up to ${days} days and ${links} can be open; then ${fullLinks} links of up to ${fullDays} days.`;
+  }
+  function cardShareHideHeading() {
+    const translation = translated(currentLanguage())?.cardShareHideHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Words to hide`;
+  }
+  function cardShareHideLead() {
+    const translation = translated(currentLanguage())?.cardShareHideLead;
+    if (translation) return translation(NO_FILLS);
+    return `Select words in the page and press Hide selected words, or type them. They are hidden everywhere they appear.`;
+  }
+  function cardShareHideSelection() {
+    const translation = translated(currentLanguage())?.cardShareHideSelection;
+    if (translation) return translation(NO_FILLS);
+    return `Hide selected words`;
+  }
+  function cardShareHideWords() {
+    const translation = translated(currentLanguage())?.cardShareHideWords;
+    if (translation) return translation(NO_FILLS);
+    return `Type words to hide, then press Return`;
+  }
+  function cardShareKeyNeverShown() {
+    const translation = translated(currentLanguage())?.cardShareKeyNeverShown;
+    if (translation) return translation(NO_FILLS);
+    return `Keys and tokens are never shown.`;
+  }
+  function cardShareKindAddress() {
+    const translation = translated(currentLanguage())?.cardShareKindAddress;
+    if (translation) return translation(NO_FILLS);
+    return `Network address`;
+  }
+  function cardShareKindComputer() {
+    const translation = translated(currentLanguage())?.cardShareKindComputer;
+    if (translation) return translation(NO_FILLS);
+    return `Computer name`;
+  }
+  function cardShareKindEmail() {
+    const translation = translated(currentLanguage())?.cardShareKindEmail;
+    if (translation) return translation(NO_FILLS);
+    return `Email address`;
+  }
+  function cardShareKindKey() {
+    const translation = translated(currentLanguage())?.cardShareKindKey;
+    if (translation) return translation(NO_FILLS);
+    return `Key or token`;
+  }
+  function cardShareKindPath() {
+    const translation = translated(currentLanguage())?.cardShareKindPath;
+    if (translation) return translation(NO_FILLS);
+    return `File path`;
+  }
+  function cardShareLead() {
+    const translation = translated(currentLanguage())?.cardShareLead;
+    if (translation) return translation(NO_FILLS);
+    return `Whoever has the link can see the page below. Nothing is sent until you press Create link.`;
+  }
+  function cardShareLinkUntil(input2) {
+    const translation = translated(currentLanguage())?.cardShareLinkUntil;
+    if (translation) return translation(input2);
+    const date2 = input2.date;
+    return `Open until ${date2}.`;
+  }
+  function cardShareMenu() {
+    const translation = translated(currentLanguage())?.cardShareMenu;
+    if (translation) return translation(NO_FILLS);
+    return `Card menu`;
+  }
+  function cardShareName() {
+    const translation = translated(currentLanguage())?.cardShareName;
+    if (translation) return translation(NO_FILLS);
+    return `Your name on the page`;
+  }
+  function cardShareNameLead() {
+    const translation = translated(currentLanguage())?.cardShareNameLead;
+    if (translation) return translation(NO_FILLS);
+    return `Optional. People see it beside the card.`;
+  }
+  function cardShareNotOffered() {
+    const translation = translated(currentLanguage())?.cardShareNotOffered;
+    if (translation) return translation(NO_FILLS);
+    return `This card cannot be shared`;
+  }
+  function cardShareOpen() {
+    const translation = translated(currentLanguage())?.cardShareOpen;
+    if (translation) return translation(NO_FILLS);
+    return `Share…`;
+  }
+  function cardSharePictureLeaveOut() {
+    const translation = translated(currentLanguage())?.cardSharePictureLeaveOut;
+    if (translation) return translation(NO_FILLS);
+    return `Leave out`;
+  }
+  function cardSharePictureNumber(input2) {
+    const translation = translated(currentLanguage())?.cardSharePictureNumber;
+    if (translation) return translation(input2);
+    const number2 = input2.number;
+    return `Picture ${number2}`;
+  }
+  function cardSharePicturesHeading() {
+    const translation = translated(currentLanguage())?.cardSharePicturesHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Pictures`;
+  }
+  function cardSharePicturesLead() {
+    const translation = translated(currentLanguage())?.cardSharePicturesLead;
+    if (translation) return translation(NO_FILLS);
+    return `Text inside a picture is not found, so leave out a picture that shows something private. Pictures lose their hidden metadata.`;
+  }
+  function cardSharePreview() {
+    const translation = translated(currentLanguage())?.cardSharePreview;
+    if (translation) return translation(NO_FILLS);
+    return `The page people see`;
+  }
+  function cardShareReading() {
+    const translation = translated(currentLanguage())?.cardShareReading;
+    if (translation) return translation(NO_FILLS);
+    return `Reading…`;
+  }
+  function cardShareRefusedChanged() {
+    const translation = translated(currentLanguage())?.cardShareRefusedChanged;
+    if (translation) return translation(NO_FILLS);
+    return `The card changed while this panel was open. Check the page above, then press again.`;
+  }
+  function cardShareRefusedClosed() {
+    const translation = translated(currentLanguage())?.cardShareRefusedClosed;
+    if (translation) return translation(NO_FILLS);
+    return `Sharing links is closed for now. Nothing was sent.`;
+  }
+  function cardShareRefusedDisabled() {
+    const translation = translated(currentLanguage())?.cardShareRefusedDisabled;
+    if (translation) return translation(NO_FILLS);
+    return `Your organization turned off sharing cards as links.`;
+  }
+  function cardShareRefusedGone() {
+    const translation = translated(currentLanguage())?.cardShareRefusedGone;
+    if (translation) return translation(NO_FILLS);
+    return `This link already ended.`;
+  }
+  function cardShareRefusedNotShareable() {
+    const translation = translated(currentLanguage())?.cardShareRefusedNotShareable;
+    if (translation) return translation(NO_FILLS);
+    return `This card cannot be shared. Cards that sign in, pay, open a secret or ask for consent stay here.`;
+  }
+  function cardShareRefusedOpenLinks() {
+    const translation = translated(currentLanguage())?.cardShareRefusedOpenLinks;
+    if (translation) return translation(NO_FILLS);
+    return `Every free link is in use. End one in Settings, under Sharing, to share another.`;
+  }
+  function cardShareRefusedTooBig() {
+    const translation = translated(currentLanguage())?.cardShareRefusedTooBig;
+    if (translation) return translation(NO_FILLS);
+    return `This card is too large to share. Leave out a picture and try again.`;
+  }
+  function cardShareRefusedTooMany() {
+    const translation = translated(currentLanguage())?.cardShareRefusedTooMany;
+    if (translation) return translation(NO_FILLS);
+    return `Too many links were made recently. Try again later.`;
+  }
+  function cardShareRefusedUnavailable() {
+    const translation = translated(currentLanguage())?.cardShareRefusedUnavailable;
+    if (translation) return translation(NO_FILLS);
+    return `The share service did not take it. Try again later.`;
+  }
+  function cardShareRefusedUnreachable() {
+    const translation = translated(currentLanguage())?.cardShareRefusedUnreachable;
+    if (translation) return translation(NO_FILLS);
+    return `The share service could not be reached. Nothing was sent.`;
+  }
+  function cardShareScripts() {
+    const translation = translated(currentLanguage())?.cardShareScripts;
+    if (translation) return translation(NO_FILLS);
+    return `This card runs scripts, so the link shows only a warning page, not the card.`;
+  }
+  function cardShareShowDecision() {
+    const translation = translated(currentLanguage())?.cardShareShowDecision;
+    if (translation) return translation(NO_FILLS);
+    return `Show what I decide`;
+  }
+  function cardShareShowDecisionLead() {
+    const translation = translated(currentLanguage())?.cardShareShowDecisionLead;
+    if (translation) return translation(NO_FILLS);
+    return `Off, the page says only that you decided. Once shown, a decision stays shown.`;
+  }
+  function cardShareStays() {
+    const translation = translated(currentLanguage())?.cardShareStays;
+    if (translation) return translation(NO_FILLS);
+    return `The thread, earlier versions, the task, project and model, and your answer.`;
+  }
+  function cardShareStaysFiles(input2) {
+    const translation = translated(currentLanguage())?.cardShareStaysFiles;
+    if (translation) return translation(input2);
+    const names = input2.names;
+    return `Attached files, which the page names only: ${names}`;
+  }
+  function cardShareStaysHeading() {
+    const translation = translated(currentLanguage())?.cardShareStaysHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Never sent`;
+  }
+  function cardShareStaysRecordings() {
+    const translation = translated(currentLanguage())?.cardShareStaysRecordings;
+    if (translation) return translation(NO_FILLS);
+    return `Recordings and sounds. The page shows their still picture.`;
+  }
+  function cardShareTitle() {
+    const translation = translated(currentLanguage())?.cardShareTitle;
+    if (translation) return translation(NO_FILLS);
+    return `Share this card as a link`;
+  }
+  function cardShareUnhide() {
+    const translation = translated(currentLanguage())?.cardShareUnhide;
+    if (translation) return translation(NO_FILLS);
+    return `Show again`;
+  }
+  function cardShareUpdate() {
+    const translation = translated(currentLanguage())?.cardShareUpdate;
+    if (translation) return translation(NO_FILLS);
+    return `Update link`;
+  }
+  function cardSignInAgainNotNow() {
+    const translation = translated(currentLanguage())?.cardSignInAgainNotNow;
+    if (translation) return translation(NO_FILLS);
+    return `Not now`;
+  }
   function cardSinceSeenApproved(input2) {
     const translation = translated(currentLanguage())?.cardSinceSeenApproved;
     if (translation) return translation(input2);
@@ -11943,6 +12684,47 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const when = input2.when;
     return `Since the card you saw · ${when}`;
+  }
+  function cardSkipStripExempt(input2) {
+    const translation = translated(currentLanguage())?.cardSkipStripExempt;
+    if (translation) return translation(input2);
+    formatNumber(input2.count);
+    const names = input2.names;
+    const place = input2.place;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${place} says your sign-in is exempt from the rule set ${names}, so it applies none of its rules to this merge.`;
+      default:
+        return `${place} says your sign-in is exempt from the rule sets ${names}, so it applies none of their rules to this merge.`;
+    }
+  }
+  function cardSkipStripFailedCheck() {
+    const translation = translated(currentLanguage())?.cardSkipStripFailedCheck;
+    if (translation) return translation(NO_FILLS);
+    return `failed check`;
+  }
+  function cardSkipStripHeading(input2) {
+    const translation = translated(currentLanguage())?.cardSkipStripHeading;
+    if (translation) return translation(input2);
+    const place = input2.place;
+    return `Your click merges this on ${place}, once`;
+  }
+  function cardSkipStripMaySkip(input2) {
+    const translation = translated(currentLanguage())?.cardSkipStripMaySkip;
+    if (translation) return translation(input2);
+    const place = input2.place;
+    return `${place} says your sign-in may skip each rule.`;
+  }
+  function cardSkipStripNothingBefore() {
+    const translation = translated(currentLanguage())?.cardSkipStripNothingBefore;
+    if (translation) return translation(NO_FILLS);
+    return `Nothing merges before your click, and a changed pull request merges nothing.`;
+  }
+  function cardSkipStripRuleSet(input2) {
+    const translation = translated(currentLanguage())?.cardSkipStripRuleSet;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `rule set ${name}`;
   }
   function cardSoundUnplayable() {
     const translation = translated(currentLanguage())?.cardSoundUnplayable;
@@ -12230,17 +13012,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `No comment`;
   }
-  function cardThreadRemoveNamed(input2) {
-    const translation = translated(currentLanguage())?.cardThreadRemoveNamed;
-    if (translation) return translation(input2);
-    const name = input2.name;
-    return `Remove ${name}`;
-  }
-  function cardThreadRemovePicture() {
-    const translation = translated(currentLanguage())?.cardThreadRemovePicture;
-    if (translation) return translation(NO_FILLS);
-    return `Remove picture`;
-  }
   function cardThreadReplyField() {
     const translation = translated(currentLanguage())?.cardThreadReplyField;
     if (translation) return translation(NO_FILLS);
@@ -12511,6 +13282,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `page, browser, back, focus`;
   }
+  function commandCallMute() {
+    const translation = translated(currentLanguage())?.commandCallMute;
+    if (translation) return translation(NO_FILLS);
+    return `Mute or unmute yourself on a call`;
+  }
+  function commandCallMuteWords() {
+    const translation = translated(currentLanguage())?.commandCallMuteWords;
+    if (translation) return translation(NO_FILLS);
+    return `microphone, mic, silence, quiet, voice`;
+  }
+  function commandCallToggle() {
+    const translation = translated(currentLanguage())?.commandCallToggle;
+    if (translation) return translation(NO_FILLS);
+    return `Call your first mate or end the call`;
+  }
+  function commandCallToggleWords() {
+    const translation = translated(currentLanguage())?.commandCallToggleWords;
+    if (translation) return translation(NO_FILLS);
+    return `voice, talk, phone, speak, hang up`;
+  }
   function commandCancel() {
     const translation = translated(currentLanguage())?.commandCancel;
     if (translation) return translation(NO_FILLS);
@@ -12626,6 +13417,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `switch, open, jump, list`;
   }
+  function commandCardsLinkInput() {
+    const translation = translated(currentLanguage())?.commandCardsLinkInput;
+    if (translation) return translation(NO_FILLS);
+    return `Show what came in from the link`;
+  }
+  function commandCardsLinkInputWords() {
+    const translation = translated(currentLanguage())?.commandCardsLinkInputWords;
+    if (translation) return translation(NO_FILLS);
+    return `votes, notes, viewers, comments, link, web`;
+  }
   function commandCardsMaximize() {
     const translation = translated(currentLanguage())?.commandCardsMaximize;
     if (translation) return translation(NO_FILLS);
@@ -12735,6 +13536,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.commandCardsSelectWordsWords;
     if (translation) return translation(NO_FILLS);
     return `visual, vim, select, highlight, copy, annotate`;
+  }
+  function commandCardsShare() {
+    const translation = translated(currentLanguage())?.commandCardsShare;
+    if (translation) return translation(NO_FILLS);
+    return `Share card as a link`;
+  }
+  function commandCardsShareWords() {
+    const translation = translated(currentLanguage())?.commandCardsShareWords;
+    if (translation) return translation(NO_FILLS);
+    return `link, web, publish, url, send`;
   }
   function commandCardsShowActivity() {
     const translation = translated(currentLanguage())?.commandCardsShowActivity;
@@ -12871,15 +13682,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Browse crew`;
   }
-  function commandCrewGroupingToggle() {
-    const translation = translated(currentLanguage())?.commandCrewGroupingToggle;
+  function commandCrewGroupingComputer() {
+    const translation = translated(currentLanguage())?.commandCrewGroupingComputer;
     if (translation) return translation(NO_FILLS);
-    return `Group crew animation by project or by computer`;
+    return `Group crew animation by computer`;
   }
-  function commandCrewGroupingToggleWords() {
-    const translation = translated(currentLanguage())?.commandCrewGroupingToggleWords;
+  function commandCrewGroupingComputerWords() {
+    const translation = translated(currentLanguage())?.commandCrewGroupingComputerWords;
     if (translation) return translation(NO_FILLS);
-    return `crew, animation, orbit, project, computer, group`;
+    return `crew, animation, orbit, computer, group`;
+  }
+  function commandCrewGroupingNone() {
+    const translation = translated(currentLanguage())?.commandCrewGroupingNone;
+    if (translation) return translation(NO_FILLS);
+    return `No grouping in crew animation`;
+  }
+  function commandCrewGroupingNoneWords() {
+    const translation = translated(currentLanguage())?.commandCrewGroupingNoneWords;
+    if (translation) return translation(NO_FILLS);
+    return `crew, animation, orbit, ungroup, together, first mate`;
+  }
+  function commandCrewGroupingProject() {
+    const translation = translated(currentLanguage())?.commandCrewGroupingProject;
+    if (translation) return translation(NO_FILLS);
+    return `Group crew animation by project`;
+  }
+  function commandCrewGroupingProjectWords() {
+    const translation = translated(currentLanguage())?.commandCrewGroupingProjectWords;
+    if (translation) return translation(NO_FILLS);
+    return `crew, animation, orbit, project, group`;
   }
   function commandDevicesCrewCap() {
     const translation = translated(currentLanguage())?.commandDevicesCrewCap;
@@ -13751,6 +14582,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} lines`;
     }
   }
+  function composerPictureOpen(input2) {
+    const translation = translated(currentLanguage())?.composerPictureOpen;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Open ${name}`;
+  }
+  function composerPicturePeekHint() {
+    const translation = translated(currentLanguage())?.composerPicturePeekHint;
+    if (translation) return translation(NO_FILLS);
+    return `Click or Enter to open`;
+  }
   function composerPictureTooBig(input2) {
     const translation = translated(currentLanguage())?.composerPictureTooBig;
     if (translation) return translation(input2);
@@ -13763,10 +14605,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const max = input2.max;
     return `A message takes up to ${max} MB of pictures together.`;
   }
+  function composerPicturesNotSent() {
+    const translation = translated(currentLanguage())?.composerPicturesNotSent;
+    if (translation) return translation(NO_FILLS);
+    return `Pictures not sent yet`;
+  }
   function composerReplacesLast() {
     const translation = translated(currentLanguage())?.composerReplacesLast;
     if (translation) return translation(NO_FILLS);
     return `Replaces your last message`;
+  }
+  function composerTextNotSent() {
+    const translation = translated(currentLanguage())?.composerTextNotSent;
+    if (translation) return translation(NO_FILLS);
+    return `Text not sent yet`;
   }
   function composerTextTooBig(input2) {
     const translation = translated(currentLanguage())?.composerTextTooBig;
@@ -13934,6 +14786,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const state2 = input2.state;
     return `First mate - ${state2}`;
+  }
+  function crewLabelReview(input2) {
+    const translation = translated(currentLanguage())?.crewLabelReview;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Review: ${name}`;
   }
   function crewLabels() {
     const translation = translated(currentLanguage())?.crewLabels;
@@ -14326,6 +15184,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const computer = input2.computer;
     return `${computer} is connected but does not answer, so the move cannot go on there`;
+  }
+  function crewmateMoveSpentThere(input2) {
+    const translation = translated(currentLanguage())?.crewmateMoveSpentThere;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const model = input2.model;
+    const time2 = input2.time;
+    return `The allowance for ${model} on ${computer} is used up; it resets at ${time2}.`;
+  }
+  function crewmateMoveSpentThereUnread(input2) {
+    const translation = translated(currentLanguage())?.crewmateMoveSpentThereUnread;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const model = input2.model;
+    return `The allowance for ${model} on ${computer} is used up, and no reading says when it resets.`;
   }
   function crewmateNoOutput() {
     const translation = translated(currentLanguage())?.crewmateNoOutput;
@@ -15962,6 +16835,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const computer = input2.computer;
     return `${computer} is out of reach, so the copy waits for it. It carries on where it stopped once ${computer} is back.`;
   }
+  function devicesMovedAtLogin(input2) {
+    const translation = translated(currentLanguage())?.devicesMovedAtLogin;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const from = input2.from;
+    return `Your first mate moved from ${from} to ${computer}, and starts when ${computer} signs in`;
+  }
+  function devicesMovedNotAtLogin(input2) {
+    const translation = translated(currentLanguage())?.devicesMovedNotAtLogin;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const from = input2.from;
+    return `Your first mate moved from ${from} to ${computer}, and does not start when ${computer} signs in. To change that, turn on Start at login in Settings → General on ${computer}`;
+  }
   function devicesNearbyPort() {
     const translation = translated(currentLanguage())?.devicesNearbyPort;
     if (translation) return translation(NO_FILLS);
@@ -16500,6 +17387,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const here = input2.here;
     return `It can control your first mate from Infinitary opened on ${here}, and takes no work.`;
   }
+  function devicesTerminalJoinNotSaved(input2) {
+    const translation = translated(currentLanguage())?.devicesTerminalJoinNotSaved;
+    if (translation) return translation(input2);
+    const here = input2.here;
+    const home = input2.home;
+    return `${here} could not save what that command gave it, and the command is used now. Make a new one on ${home}.`;
+  }
   function devicesTerminalJoinedControlOnly(input2) {
     const translation = translated(currentLanguage())?.devicesTerminalJoinedControlOnly;
     if (translation) return translation(input2);
@@ -16569,6 +17463,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const tasks = input2.tasks;
     return `Waiting for ${tasks} to finish what is running.`;
   }
+  function devicesWindowsInstallThere(input2) {
+    const translation = translated(currentLanguage())?.devicesWindowsInstallThere;
+    if (translation) return translation(input2);
+    const device = input2.device;
+    const version2 = input2.version;
+    return `Update ${device} again later, once Infinitary ${version2} for Windows can be downloaded.`;
+  }
+  function devicesWindowsNoZip(input2) {
+    const translation = translated(currentLanguage())?.devicesWindowsNoZip;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `No Windows copy of Infinitary ${version2} is published, so nothing changed there.`;
+  }
+  function devicesWindowsZipUnreachable(input2) {
+    const translation = translated(currentLanguage())?.devicesWindowsZipUnreachable;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `The downloads of Infinitary ${version2} could not be reached, so nothing changed there.`;
+  }
   function devicesWorkCopyGone(input2) {
     const translation = translated(currentLanguage())?.devicesWorkCopyGone;
     if (translation) return translation(input2);
@@ -16599,6 +17512,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.devicesWorkSavedByNewer;
     if (translation) return translation(NO_FILLS);
     return `A newer Infinitary saved this work, so this version leaves it as it is. Install that newer Infinitary here to carry on.`;
+  }
+  function devicesWorkWelcomeNotSaved(input2) {
+    const translation = translated(currentLanguage())?.devicesWorkWelcomeNotSaved;
+    if (translation) return translation(input2);
+    const here = input2.here;
+    const home = input2.home;
+    return `${here} could not save what ${home} said when it answered. Its work goes on, and it tries again when ${home} next answers.`;
   }
   function dialogAdd() {
     const translation = translated(currentLanguage())?.dialogAdd;
@@ -16680,6 +17600,83 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.displayXvfbSlow;
     if (translation) return translation(NO_FILLS);
     return `Xvfb was still starting when Infinitary stopped waiting for it.`;
+  }
+  function draftOnlyAsks(input2) {
+    const translation = translated(currentLanguage())?.draftOnlyAsks;
+    if (translation) return translation(input2);
+    const who = input2.who;
+    return `Your click asks ${who} for review.`;
+  }
+  function draftOnlyButton() {
+    const translation = translated(currentLanguage())?.draftOnlyButton;
+    if (translation) return translation(NO_FILLS);
+    return `Send for review only`;
+  }
+  function draftOnlyDenied() {
+    const translation = translated(currentLanguage())?.draftOnlyDenied;
+    if (translation) return translation(NO_FILLS);
+    return `The host denied permission to send this draft for review.`;
+  }
+  function draftOnlyEligible(input2) {
+    const translation = translated(currentLanguage())?.draftOnlyEligible;
+    if (translation) return translation(input2);
+    const who = input2.who;
+    return `No automatic requests. ${who} can approve.`;
+  }
+  function draftOnlyMergeHold() {
+    const translation = translated(currentLanguage())?.draftOnlyMergeHold;
+    if (translation) return translation(NO_FILLS);
+    return `Sending a draft for review grants no merge approval. Its merge needs a separate decision.`;
+  }
+  function draftOnlyMissing() {
+    const translation = translated(currentLanguage())?.draftOnlyMissing;
+    if (translation) return translation(NO_FILLS);
+    return `The host could not find the draft.`;
+  }
+  function draftOnlyMoved() {
+    const translation = translated(currentLanguage())?.draftOnlyMoved;
+    if (translation) return translation(NO_FILLS);
+    return `The version changed during the ready request. Reviewers may see the newer version. No merge was approved.`;
+  }
+  function draftOnlyNotSent() {
+    const translation = translated(currentLanguage())?.draftOnlyNotSent;
+    if (translation) return translation(NO_FILLS);
+    return `The draft changed or could not be checked. No ready request was sent.`;
+  }
+  function draftOnlyOfferEnded() {
+    const translation = translated(currentLanguage())?.draftOnlyOfferEnded;
+    if (translation) return translation(NO_FILLS);
+    return `This offer no longer matches an unsent draft. The crew can show a new card after verifying the current request.`;
+  }
+  function draftOnlyRecipientsUnknown() {
+    const translation = translated(currentLanguage())?.draftOnlyRecipientsUnknown;
+    if (translation) return translation(NO_FILLS);
+    return `The host did not identify who would be asked.`;
+  }
+  function draftOnlyRefused() {
+    const translation = translated(currentLanguage())?.draftOnlyRefused;
+    if (translation) return translation(NO_FILLS);
+    return `The host refused the request to send the draft for review.`;
+  }
+  function draftOnlySignIn() {
+    const translation = translated(currentLanguage())?.draftOnlySignIn;
+    if (translation) return translation(NO_FILLS);
+    return `The host did not accept the sign-in. The draft was not sent for review.`;
+  }
+  function draftOnlyUnavailable() {
+    const translation = translated(currentLanguage())?.draftOnlyUnavailable;
+    if (translation) return translation(NO_FILLS);
+    return `A temporary host error prevented sending the draft for review.`;
+  }
+  function draftOnlyUnknown() {
+    const translation = translated(currentLanguage())?.draftOnlyUnknown;
+    if (translation) return translation(NO_FILLS);
+    return `The app could not confirm the draft became ready. It will not send the request again.`;
+  }
+  function draftOnlyUnsupported() {
+    const translation = translated(currentLanguage())?.draftOnlyUnsupported;
+    if (translation) return translation(NO_FILLS);
+    return `The host does not support sending this draft for review.`;
   }
   function feedAddRefusedNowhere(input2) {
     const translation = translated(currentLanguage())?.feedAddRefusedNowhere;
@@ -16948,6 +17945,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const reason = input2.reason;
     const title = input2.title;
     return `${project}: "${title}" was sent back from its batch: ${reason}`;
+  }
+  function feedBatchStoryTooLong(input2) {
+    const translation = translated(currentLanguage())?.feedBatchStoryTooLong;
+    if (translation) return translation(input2);
+    const label = input2.label;
+    const project = input2.project;
+    const titles = input2.titles;
+    return `${project}: ${label} is open without the story of ${titles}: it is longer than one description or comment holds where the project lives, so the batch cannot carry it.`;
   }
   function feedBatchTrial(input2) {
     const translation = translated(currentLanguage())?.feedBatchTrial;
@@ -17232,6 +18237,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Stopped: nothing under it went ahead`;
   }
+  function feedCrewMemoryHeld(input2) {
+    const translation = translated(currentLanguage())?.feedCrewMemoryHeld;
+    if (translation) return translation(input2);
+    const program2 = input2.program;
+    return `Slowed ${program2}: memory limit reached`;
+  }
+  function feedCrewMemoryHeldAny() {
+    const translation = translated(currentLanguage())?.feedCrewMemoryHeldAny;
+    if (translation) return translation(NO_FILLS);
+    return `Slowed this task's programs: memory limit reached`;
+  }
+  function feedCrewMemoryRefused(input2) {
+    const translation = translated(currentLanguage())?.feedCrewMemoryRefused;
+    if (translation) return translation(input2);
+    const program2 = input2.program;
+    return `Refused more memory to ${program2}: memory limit reached`;
+  }
+  function feedCrewMemoryRefusedAny() {
+    const translation = translated(currentLanguage())?.feedCrewMemoryRefusedAny;
+    if (translation) return translation(NO_FILLS);
+    return `Refused a program more memory: memory limit reached`;
+  }
+  function feedCrewMemoryStopped(input2) {
+    const translation = translated(currentLanguage())?.feedCrewMemoryStopped;
+    if (translation) return translation(input2);
+    const program2 = input2.program;
+    return `Computer stopped ${program2}: out of memory`;
+  }
+  function feedCrewMemoryStoppedAny() {
+    const translation = translated(currentLanguage())?.feedCrewMemoryStoppedAny;
+    if (translation) return translation(NO_FILLS);
+    return `Computer stopped a program: out of memory`;
+  }
   function feedDeliveryBatched() {
     const translation = translated(currentLanguage())?.feedDeliveryBatched;
     if (translation) return translation(NO_FILLS);
@@ -17319,11 +18357,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Finished`;
   }
+  function feedFirstMateMovedKeptConversation(input2) {
+    const translation = translated(currentLanguage())?.feedFirstMateMovedKeptConversation;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    const provider = input2.provider;
+    return `Your first mate moved to ${provider} (${model}); it keeps its conversation.`;
+  }
+  function feedFirstMateMovedNewConversation(input2) {
+    const translation = translated(currentLanguage())?.feedFirstMateMovedNewConversation;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    const provider = input2.provider;
+    return `Your first mate moved to ${provider} (${model}); it starts a new conversation there.`;
+  }
   function feedFirstMateProblem(input2) {
     const translation = translated(currentLanguage())?.feedFirstMateProblem;
     if (translation) return translation(input2);
     const problem = input2.problem;
     return `First mate · problem: ${problem}`;
+  }
+  function feedFirstMateRenewedInstructions(input2) {
+    const translation = translated(currentLanguage())?.feedFirstMateRenewedInstructions;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    const provider = input2.provider;
+    return `Your first mate's instructions changed, so it carries on in a new conversation on ${provider} (${model}).`;
   }
   function feedFirstMateSaid(input2) {
     const translation = translated(currentLanguage())?.feedFirstMateSaid;
@@ -17360,6 +18419,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.feedHandedToFirstmate;
     if (translation) return translation(NO_FILLS);
     return `Handed to your first mate, which does it with its own tools`;
+  }
+  function feedLineKeptByDirection(input2) {
+    const translation = translated(currentLanguage())?.feedLineKeptByDirection;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    return `Stays in the heavy-run line here, as your direction says: ${direction}`;
+  }
+  function feedLineKeptOnCard() {
+    const translation = translated(currentLanguage())?.feedLineKeptOnCard;
+    if (translation) return translation(NO_FILLS);
+    return `Stays in the heavy-run line here: you kept it, so moving it is not offered again`;
   }
   function feedMerged() {
     const translation = translated(currentLanguage())?.feedMerged;
@@ -17422,6 +18492,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const problem = input2.problem;
     return `Problem: ${problem}`;
   }
+  function feedProblemFirstMateTold() {
+    const translation = translated(currentLanguage())?.feedProblemFirstMateTold;
+    if (translation) return translation(NO_FILLS);
+    return `something went wrong - your first mate is told`;
+  }
+  function feedProblemNamedFirstMateTold(input2) {
+    const translation = translated(currentLanguage())?.feedProblemNamedFirstMateTold;
+    if (translation) return translation(input2);
+    const problem = input2.problem;
+    return `${problem} - your first mate is told`;
+  }
+  function feedProblemRetriedOnItsOwn(input2) {
+    const translation = translated(currentLanguage())?.feedProblemRetriedOnItsOwn;
+    if (translation) return translation(input2);
+    const problem = input2.problem;
+    return `${problem} - the app tries again on its own`;
+  }
+  function feedProblemRetryStopped(input2) {
+    const translation = translated(currentLanguage())?.feedProblemRetryStopped;
+    if (translation) return translation(input2);
+    const problem = input2.problem;
+    return `${problem} - the app stopped retrying, and your first mate is choosing what to do`;
+  }
+  function feedProblemUnnamed() {
+    const translation = translated(currentLanguage())?.feedProblemUnnamed;
+    if (translation) return translation(NO_FILLS);
+    return `something went wrong`;
+  }
   function feedProgramParts(input2) {
     const translation = translated(currentLanguage())?.feedProgramParts;
     if (translation) return translation(input2);
@@ -17452,6 +18550,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const name = input2.name;
     const who = input2.who;
     return `${who}Project ${name} · created`;
+  }
+  function feedProjectFolderBack(input2) {
+    const translation = translated(currentLanguage())?.feedProjectFolderBack;
+    if (translation) return translation(input2);
+    const branch = input2.branch;
+    return `The project's folder is back: on ${branch}, with no uncommitted edits.`;
+  }
+  function feedProjectFolderUpToDate(input2) {
+    const translation = translated(currentLanguage())?.feedProjectFolderUpToDate;
+    if (translation) return translation(input2);
+    const branch = input2.branch;
+    return `The project's folder is up to date: on ${branch}, with no uncommitted edits.`;
   }
   function feedProjectLinked(input2) {
     const translation = translated(currentLanguage())?.feedProjectLinked;
@@ -17561,6 +18671,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `The review could not finish`;
   }
+  function feedReviewBranchHasCommit() {
+    const translation = translated(currentLanguage())?.feedReviewBranchHasCommit;
+    if (translation) return translation(NO_FILLS);
+    return `its branch holds another commit, so it could not move to the builder's newer version - your first mate is told`;
+  }
+  function feedReviewCopyHasCommits() {
+    const translation = translated(currentLanguage())?.feedReviewCopyHasCommits;
+    if (translation) return translation(NO_FILLS);
+    return `its working copy has commits of its own, so it could not move to the builder's newer version - your first mate is told`;
+  }
+  function feedReviewCopyHasEdits() {
+    const translation = translated(currentLanguage())?.feedReviewCopyHasEdits;
+    if (translation) return translation(NO_FILLS);
+    return `its working copy has edits not committed yet, so it could not move to the builder's newer version - your first mate is told`;
+  }
   function feedReviewFindings() {
     const translation = translated(currentLanguage())?.feedReviewFindings;
     if (translation) return translation(NO_FILLS);
@@ -17639,6 +18764,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const line2 = input2.line;
     const reason = input2.reason;
     return `${line2} · The server said: ${reason}`;
+  }
+  function feedSignedOff() {
+    const translation = translated(currentLanguage())?.feedSignedOff;
+    if (translation) return translation(NO_FILLS);
+    return `Its crewmate signed the answer off under your reply`;
   }
   function feedStarted() {
     const translation = translated(currentLanguage())?.feedStarted;
@@ -18295,7 +19425,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function integrationsAheadNote() {
     const translation = translated(currentLanguage())?.integrationsAheadNote;
     if (translation) return translation(NO_FILLS);
-    return `Your yes covers the ticked lines until this task closes. Anything else still asks.`;
+    return `Your yes covers the ticked lines for this task and any task that takes over its work. Anything else still asks.`;
   }
   function integrationsAheadTitle(input2) {
     const translation = translated(currentLanguage())?.integrationsAheadTitle;
@@ -18350,6 +19480,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.integrationsAskDeny;
     if (translation) return translation(NO_FILLS);
     return `Not now`;
+  }
+  function integrationsAskFirstLine() {
+    const translation = translated(currentLanguage())?.integrationsAskFirstLine;
+    if (translation) return translation(NO_FILLS);
+    return `Crew actions is Ask first, so every change or send asks you once.`;
   }
   function integrationsAskOnce() {
     const translation = translated(currentLanguage())?.integrationsAskOnce;
@@ -18561,11 +19696,58 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const name = input2.name;
     return `Connect ${name}`;
   }
+  function integrationsForgeSignInKeyLabel(input2) {
+    const translation = translated(currentLanguage())?.integrationsForgeSignInKeyLabel;
+    if (translation) return translation(input2);
+    const account = input2.account;
+    const name = input2.name;
+    return `${name} sign-in: ${account}`;
+  }
+  function integrationsForgeSignInReadOperation(input2) {
+    const translation = translated(currentLanguage())?.integrationsForgeSignInReadOperation;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Read your ${name} sign-in into Infinitary's memory for its own requests and git`;
+  }
+  function integrationsForgeSignInRenewOperation(input2) {
+    const translation = translated(currentLanguage())?.integrationsForgeSignInRenewOperation;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Renew your ${name} sign-in so your projects there keep working`;
+  }
+  function integrationsForgeSignInUseLabel(input2) {
+    const translation = translated(currentLanguage())?.integrationsForgeSignInUseLabel;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} sign-in`;
+  }
+  function integrationsForgeSignInUseReason(input2) {
+    const translation = translated(currentLanguage())?.integrationsForgeSignInUseReason;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Infinitary uses your ${name} sign-in for your projects there.`;
+  }
+  function integrationsForgeSignInUseResult() {
+    const translation = translated(currentLanguage())?.integrationsForgeSignInUseResult;
+    if (translation) return translation(NO_FILLS);
+    return `A token kept only in Infinitary's memory`;
+  }
   function integrationsForgeSignedIn(input2) {
     const translation = translated(currentLanguage())?.integrationsForgeSignedIn;
     if (translation) return translation(input2);
     const name = input2.name;
     return `Signed in to ${name}.`;
+  }
+  function integrationsGoogleAccountGone() {
+    const translation = translated(currentLanguage())?.integrationsGoogleAccountGone;
+    if (translation) return translation(NO_FILLS);
+    return `That Google account is no longer connected.`;
+  }
+  function integrationsGoogleAccountTaken(input2) {
+    const translation = translated(currentLanguage())?.integrationsGoogleAccountTaken;
+    if (translation) return translation(input2);
+    const account = input2.account;
+    return `${account} is already connected. On Google's page, choose the account you want to add.`;
   }
   function integrationsGoogleAgentOn() {
     const translation = translated(currentLanguage())?.integrationsGoogleAgentOn;
@@ -18642,6 +19824,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.integrationsGoogleOpenCloud;
     if (translation) return translation(NO_FILLS);
     return `Open Google Cloud`;
+  }
+  function integrationsGoogleOtherAccountAdd(input2) {
+    const translation = translated(currentLanguage())?.integrationsGoogleOtherAccountAdd;
+    if (translation) return translation(input2);
+    const account = input2.account;
+    return `Add ${account}`;
+  }
+  function integrationsGoogleOtherAccountGone() {
+    const translation = translated(currentLanguage())?.integrationsGoogleOtherAccountGone;
+    if (translation) return translation(NO_FILLS);
+    return `That sign-in has ended. Sign in again to add the account.`;
+  }
+  function integrationsGoogleOtherAccountLead(input2) {
+    const translation = translated(currentLanguage())?.integrationsGoogleOtherAccountLead;
+    if (translation) return translation(input2);
+    const account = input2.account;
+    const row = input2.row;
+    return `You signed in as ${account} on Google's page, so ${row} stays as it was. Add ${account} as another Google account?`;
+  }
+  function integrationsGoogleOtherAccountNotNow() {
+    const translation = translated(currentLanguage())?.integrationsGoogleOtherAccountNotNow;
+    if (translation) return translation(NO_FILLS);
+    return `Not now`;
+  }
+  function integrationsGoogleRemoveCancel() {
+    const translation = translated(currentLanguage())?.integrationsGoogleRemoveCancel;
+    if (translation) return translation(NO_FILLS);
+    return `Cancel`;
+  }
+  function integrationsGoogleRemoveOthers(input2) {
+    const translation = translated(currentLanguage())?.integrationsGoogleRemoveOthers;
+    if (translation) return translation(input2);
+    const account = input2.account;
+    return `Removing ${account} also deletes the Google content your first mate and crew read through your other Google accounts.`;
   }
   function integrationsGoogleServiceCalendar() {
     const translation = translated(currentLanguage())?.integrationsGoogleServiceCalendar;
@@ -18858,6 +20074,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Your Google sign-in leaves out Drive, Docs and Sheets. Gmail and Calendar keep working. To add them, sign in again and press Select all on Google's page.`;
   }
+  function integrationsGroupNone(input2) {
+    const translation = translated(currentLanguage())?.integrationsGroupNone;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} has no actions in that group that one press sets.`;
+  }
+  function integrationsGroupSendsAsk() {
+    const translation = translated(currentLanguage())?.integrationsGroupSendsAsk;
+    if (translation) return translation(NO_FILLS);
+    return `A send reaches other people, so a group press only sets sends to Asks you. Set one send on its own to allow it.`;
+  }
   function integrationsMcpAdd(input2) {
     const translation = translated(currentLanguage())?.integrationsMcpAdd;
     if (translation) return translation(input2);
@@ -19018,14 +20245,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `App ID`;
   }
-  function integrationsMcpOwnAppOtherSite(input2) {
-    const translation = translated(currentLanguage())?.integrationsMcpOwnAppOtherSite;
-    if (translation) return translation(input2);
-    const name = input2.name;
-    const page = input2.page;
-    const token = input2.token;
-    return `${name}'s sign-in page is at ${page}, but its documents send your app's code and secret to ${token}, another site. Infinitary does not use an app of your own with a sign-in split across sites.`;
-  }
   function integrationsMcpOwnAppReturn() {
     const translation = translated(currentLanguage())?.integrationsMcpOwnAppReturn;
     if (translation) return translation(NO_FILLS);
@@ -19035,6 +20254,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.integrationsMcpOwnAppSecret;
     if (translation) return translation(NO_FILLS);
     return `App secret, if it has one`;
+  }
+  function integrationsMcpOwnAppTokenAt(input2) {
+    const translation = translated(currentLanguage())?.integrationsMcpOwnAppTokenAt;
+    if (translation) return translation(input2);
+    const host = input2.host;
+    return `Your app's code and secret go to ${host}.`;
   }
   function integrationsMcpPolicyNone() {
     const translation = translated(currentLanguage())?.integrationsMcpPolicyNone;
@@ -19279,20 +20504,127 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Connect Slack through your team's own app`;
   }
-  function keptCap() {
-    const translation = translated(currentLanguage())?.keptCap;
+  function integrationsXOfferBody(input2) {
+    const translation = translated(currentLanguage())?.integrationsXOfferBody;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} connects through an X app you make on X's developer console, paid from your own X credits. Its tools then ask you on a card until you choose Always allow.`;
+  }
+  function integrationsXOfferOpen() {
+    const translation = translated(currentLanguage())?.integrationsXOfferOpen;
     if (translation) return translation(NO_FILLS);
-    return `Cannot merge yet: it is waiting for your answer about its repair attempts. Your merge is kept for after that.`;
+    return `Open Integrations: X's setup opens, and nothing starts until you press Connect.`;
+  }
+  function integrationsXOpenConnectedApps() {
+    const translation = translated(currentLanguage())?.integrationsXOpenConnectedApps;
+    if (translation) return translation(NO_FILLS);
+    return `Open X's connected apps`;
+  }
+  function integrationsXOutOfCredits() {
+    const translation = translated(currentLanguage())?.integrationsXOutOfCredits;
+    if (translation) return translation(NO_FILLS);
+    return `X's credits ran out, so X refuses its calls until you buy more.`;
+  }
+  function integrationsXRemoved() {
+    const translation = translated(currentLanguage())?.integrationsXRemoved;
+    if (translation) return translation(NO_FILLS);
+    return `Infinitary removed the X sign-in. X keeps your app's access until you remove it in X's settings.`;
+  }
+  function integrationsXSetupAnotherApp() {
+    const translation = translated(currentLanguage())?.integrationsXSetupAnotherApp;
+    if (translation) return translation(NO_FILLS);
+    return `Another X app`;
+  }
+  function integrationsXSetupClientId() {
+    const translation = translated(currentLanguage())?.integrationsXSetupClientId;
+    if (translation) return translation(NO_FILLS);
+    return `Client ID`;
+  }
+  function integrationsXSetupClientSecret() {
+    const translation = translated(currentLanguage())?.integrationsXSetupClientSecret;
+    if (translation) return translation(NO_FILLS);
+    return `Client Secret, only for a confidential app`;
+  }
+  function integrationsXSetupLead() {
+    const translation = translated(currentLanguage())?.integrationsXSetupLead;
+    if (translation) return translation(NO_FILLS);
+    return `X lets an app like Infinitary in only through an X app you make on X's developer console. X takes each call's price from that account's pay-per-use credits.`;
+  }
+  function integrationsXSetupOpenPage() {
+    const translation = translated(currentLanguage())?.integrationsXSetupOpenPage;
+    if (translation) return translation(NO_FILLS);
+    return `Open X's developer console`;
+  }
+  function integrationsXSetupReuse(input2) {
+    const translation = translated(currentLanguage())?.integrationsXSetupReuse;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `The app ${name} uses`;
+  }
+  function integrationsXSetupRules() {
+    const translation = translated(currentLanguage())?.integrationsXSetupRules;
+    if (translation) return translation(NO_FILLS);
+    return `X's automation rules apply: a reply goes only to a post that mentions or quotes you, and an account that posts without your click needs X's Automated label.`;
+  }
+  function integrationsXSetupSecretHint() {
+    const translation = translated(currentLanguage())?.integrationsXSetupSecretHint;
+    if (translation) return translation(NO_FILLS);
+    return `A Native App has none. Infinitary keeps a secret in Secrets on this computer and sends it only to X.`;
+  }
+  function integrationsXSetupStays() {
+    const translation = translated(currentLanguage())?.integrationsXSetupStays;
+    if (translation) return translation(NO_FILLS);
+    return `Your first mate and your crew reach only the X tools Infinitary lists: search, reading posts and mentions, posting and replying.`;
+  }
+  function integrationsXSetupStepApp() {
+    const translation = translated(currentLanguage())?.integrationsXSetupStepApp;
+    if (translation) return translation(NO_FILLS);
+    return `In the app's sign-in settings, choose Native App, give it Read and write access, and set its callback address to this one:`;
+  }
+  function integrationsXSetupStepConnect() {
+    const translation = translated(currentLanguage())?.integrationsXSetupStepConnect;
+    if (translation) return translation(NO_FILLS);
+    return `Press Connect, then sign in to X in your browser with the account to connect and press Authorize app.`;
+  }
+  function integrationsXSetupStepCopy() {
+    const translation = translated(currentLanguage())?.integrationsXSetupStepCopy;
+    if (translation) return translation(NO_FILLS);
+    return `Copy the app's OAuth 2.0 Client ID here.`;
+  }
+  function integrationsXSetupStepCredits() {
+    const translation = translated(currentLanguage())?.integrationsXSetupStepCredits;
+    if (translation) return translation(NO_FILLS);
+    return `Buy credits on the console. X charges each call at its own prices, such as $0.005 to read a post, $0.015 to post and $0.20 to post with a link, and the X row here says when the credits run out.`;
+  }
+  function integrationsXSetupStepPage() {
+    const translation = translated(currentLanguage())?.integrationsXSetupStepPage;
+    if (translation) return translation(NO_FILLS);
+    return `Press Open X's developer console and sign in. Create an app used only for Infinitary, in the Pay-per-use package and the Production environment.`;
+  }
+  function integrationsXSetupTitle() {
+    const translation = translated(currentLanguage())?.integrationsXSetupTitle;
+    if (translation) return translation(NO_FILLS);
+    return `Connect X through an app of your own`;
+  }
+  function integrationsXSetupTraining() {
+    const translation = translated(currentLanguage())?.integrationsXSetupTraining;
+    if (translation) return translation(NO_FILLS);
+    return `X forbids training a foundation model on its posts. What your AI provider trains on is decided by that provider's own terms.`;
+  }
+  function integrationsXSetupWhichApp() {
+    const translation = translated(currentLanguage())?.integrationsXSetupWhichApp;
+    if (translation) return translation(NO_FILLS);
+    return `X app`;
   }
   function keptChecks() {
     const translation = translated(currentLanguage())?.keptChecks;
     if (translation) return translation(NO_FILLS);
-    return `Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again, unless the task merges on its own; otherwise the merge runs when its checks pass.`;
+    return `Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again, unless the task merges on its own or one of your standing directions covers it; otherwise the merge runs when its checks pass.`;
   }
   function keptChecksFailed() {
     const translation = translated(currentLanguage())?.keptChecksFailed;
     if (translation) return translation(NO_FILLS);
-    return `Your merge waits for a fix: its checks failed. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own; otherwise your merge runs once they pass.`;
+    return `Your merge waits for a fix: its checks failed. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own or one of your standing directions covers it; otherwise your merge runs once they pass.`;
   }
   function keptConflict() {
     const translation = translated(currentLanguage())?.keptConflict;
@@ -19320,6 +20652,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const approval = input2.approval;
     const reason = input2.reason;
     return `${approval} ended: ${reason}. You decide on its new merge card.`;
+  }
+  function keptEndedChangedDirections(input2) {
+    const translation = translated(currentLanguage())?.keptEndedChangedDirections;
+    if (translation) return translation(input2);
+    const approval = input2.approval;
+    const reason = input2.reason;
+    return `${approval} ended: ${reason}. Its new merge card asks you unless one of your standing directions covers it.`;
   }
   function keptEndedChangedSelf(input2) {
     const translation = translated(currentLanguage())?.keptEndedChangedSelf;
@@ -19369,6 +20708,47 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const place = input2.place;
     return `Cannot merge yet: ${place} removed this version from your project's merge queue without merging it. Your merge is kept. A fixed version from its crewmate goes to the queue again.`;
+  }
+  function keptOpenWork(input2) {
+    const translation = translated(currentLanguage())?.keptOpenWork;
+    if (translation) return translation(input2);
+    const hold = input2.hold;
+    return `Cannot merge yet: ${hold}. Your merge is kept and runs once that work closes.`;
+  }
+  function keptOpenWorkChecks(input2) {
+    const translation = translated(currentLanguage())?.keptOpenWorkChecks;
+    if (translation) return translation(input2);
+    const hold = input2.hold;
+    return `Cannot merge yet: ${hold}, and its checks have not all passed. Your merge is kept and runs once that work closes and its checks pass.`;
+  }
+  function keptOpenWorkChecksFailed(input2) {
+    const translation = translated(currentLanguage())?.keptOpenWorkChecksFailed;
+    if (translation) return translation(input2);
+    const hold = input2.hold;
+    return `Cannot merge yet: ${hold}, and its checks failed. Your merge is kept. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own or one of your standing directions covers it; otherwise your merge runs once that work closes and the checks pass.`;
+  }
+  function keptOpenWorkParts(input2) {
+    const translation = translated(currentLanguage())?.keptOpenWorkParts;
+    if (translation) return translation(input2);
+    formatNumber(input2.count);
+    const keys = input2.keys;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `its part ${keys} is still open`;
+      default:
+        return `its parts ${keys} are still open`;
+    }
+  }
+  function keptOpenWorkUnnamed() {
+    const translation = translated(currentLanguage())?.keptOpenWorkUnnamed;
+    if (translation) return translation(NO_FILLS);
+    return `it waits on other work to close first`;
+  }
+  function keptOpenWorkWaits(input2) {
+    const translation = translated(currentLanguage())?.keptOpenWorkWaits;
+    if (translation) return translation(input2);
+    const keys = input2.keys;
+    return `it waits on ${keys} to close first`;
   }
   function keptProtected(input2) {
     const translation = translated(currentLanguage())?.keptProtected;
@@ -19767,6 +21147,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Merge the branch`;
   }
+  function mergeButtonFailedChecks() {
+    const translation = translated(currentLanguage())?.mergeButtonFailedChecks;
+    if (translation) return translation(NO_FILLS);
+    return `Merge with failed checks`;
+  }
   function mergeButtonOnceApproved() {
     const translation = translated(currentLanguage())?.mergeButtonOnceApproved;
     if (translation) return translation(NO_FILLS);
@@ -19792,6 +21177,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `The task continues after this merge.`;
   }
+  function mergeDirectionAsk(input2) {
+    const translation = translated(currentLanguage())?.mergeDirectionAsk;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `Your direction ${id2} leaves this merge to you.`;
+  }
+  function mergeDirectionAtVersion(input2) {
+    const translation = translated(currentLanguage())?.mergeDirectionAtVersion;
+    if (translation) return translation(input2);
+    const answer = input2.answer;
+    const head2 = input2.head;
+    return `Version ${head2}: ${answer}`;
+  }
+  function mergeDirectionInvalidated() {
+    const translation = translated(currentLanguage())?.mergeDirectionInvalidated;
+    if (translation) return translation(NO_FILLS);
+    return `the direction no longer approves this version`;
+  }
+  function mergeDirectionNone() {
+    const translation = translated(currentLanguage())?.mergeDirectionNone;
+    if (translation) return translation(NO_FILLS);
+    return `No standing direction covers this merge.`;
+  }
+  function mergeDirectionPermit(input2) {
+    const translation = translated(currentLanguage())?.mergeDirectionPermit;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `Your direction ${id2} permits this merge.`;
+  }
+  function mergeDirectionReadingStopped(input2) {
+    const translation = translated(currentLanguage())?.mergeDirectionReadingStopped;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `Your direction ${id2} would cover this merge, but the decision model could not read its words for a risk rating, so this merge asks you.`;
+  }
+  function mergeDirectionSource(input2) {
+    const translation = translated(currentLanguage())?.mergeDirectionSource;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    const words2 = input2.words;
+    return `Under your direction ${id2}: “${words2}”`;
+  }
+  function mergeDirectionStale() {
+    const translation = translated(currentLanguage())?.mergeDirectionStale;
+    if (translation) return translation(NO_FILLS);
+    return `This merge needs a new offer because the version or its approval changed.`;
+  }
+  function mergeDirectionUnread(input2) {
+    const translation = translated(currentLanguage())?.mergeDirectionUnread;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `The decision model could not read your direction ${id2} for a risk rating, so this merge asks you.`;
+  }
+  function mergeDirectionUnsure() {
+    const translation = translated(currentLanguage())?.mergeDirectionUnsure;
+    if (translation) return translation(NO_FILLS);
+    return `The decision model could not tell whether a direction covers this merge.`;
+  }
+  function mergeDirectionUseOff() {
+    const translation = translated(currentLanguage())?.mergeDirectionUseOff;
+    if (translation) return translation(NO_FILLS);
+    return `Merge under your directions was turned off`;
+  }
   function mergeHeldCommitted() {
     const translation = translated(currentLanguage())?.mergeHeldCommitted;
     if (translation) return translation(NO_FILLS);
@@ -19816,6 +21264,112 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.mergeHeldUnpushed;
     if (translation) return translation(NO_FILLS);
     return `This task's branch has newer commits that were not pushed. Merge returns when the crewmate pushes them and shows this card again.`;
+  }
+  function mergeReadingAllLow() {
+    const translation = translated(currentLanguage())?.mergeReadingAllLow;
+    if (translation) return translation(NO_FILLS);
+    return `A direction merges a change only when every risk is rated low.`;
+  }
+  function mergeReadingAskAnyHigh() {
+    const translation = translated(currentLanguage())?.mergeReadingAskAnyHigh;
+    if (translation) return translation(NO_FILLS);
+    return `A direction leaves a change with any risk rated high to you.`;
+  }
+  function mergeReadingAskHigh(input2) {
+    const translation = translated(currentLanguage())?.mergeReadingAskHigh;
+    if (translation) return translation(input2);
+    const dimension = input2.dimension;
+    return `A direction leaves a change rated high on ${dimension} to you.`;
+  }
+  function mergeReadingAskNotAllLow() {
+    const translation = translated(currentLanguage())?.mergeReadingAskNotAllLow;
+    if (translation) return translation(NO_FILLS);
+    return `A direction leaves a change to you unless every risk is rated low.`;
+  }
+  function mergeReadingNoHigh() {
+    const translation = translated(currentLanguage())?.mergeReadingNoHigh;
+    if (translation) return translation(NO_FILLS);
+    return `A direction merges a change only when no risk is rated high.`;
+  }
+  function mergeReadingNone() {
+    const translation = translated(currentLanguage())?.mergeReadingNone;
+    if (translation) return translation(NO_FILLS);
+    return `A direction names no risk rating.`;
+  }
+  function mergeReadingUnclear(input2) {
+    const translation = translated(currentLanguage())?.mergeReadingUnclear;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    const words2 = input2.words;
+    return `The decision model could not read your direction ${id2} (“${words2}”) for a risk rating. Every merge under it asks you first.`;
+  }
+  function mergeRecheckAsk(input2) {
+    const translation = translated(currentLanguage())?.mergeRecheckAsk;
+    if (translation) return translation(input2);
+    const changes2 = input2.changes;
+    const id2 = input2.id;
+    return `${changes2}, and read again at this version, direction ${id2} leaves this merge to you`;
+  }
+  function mergeRecheckDirectionAdded(input2) {
+    const translation = translated(currentLanguage())?.mergeRecheckDirectionAdded;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `direction ${id2} was added`;
+  }
+  function mergeRecheckDirectionChanged(input2) {
+    const translation = translated(currentLanguage())?.mergeRecheckDirectionChanged;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `direction ${id2} changed`;
+  }
+  function mergeRecheckDirectionGone(input2) {
+    const translation = translated(currentLanguage())?.mergeRecheckDirectionGone;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `direction ${id2} no longer applies`;
+  }
+  function mergeRecheckFacts() {
+    const translation = translated(currentLanguage())?.mergeRecheckFacts;
+    if (translation) return translation(NO_FILLS);
+    return `the facts your directions were read against changed`;
+  }
+  function mergeRecheckNone(input2) {
+    const translation = translated(currentLanguage())?.mergeRecheckNone;
+    if (translation) return translation(input2);
+    const changes2 = input2.changes;
+    return `${changes2}, and read again at this version, your directions no longer cover this merge`;
+  }
+  function mergeRecheckOther() {
+    const translation = translated(currentLanguage())?.mergeRecheckOther;
+    if (translation) return translation(NO_FILLS);
+    return `the project's merge setting, the change's batch or what started the task changed`;
+  }
+  function mergeRecheckReview() {
+    const translation = translated(currentLanguage())?.mergeRecheckReview;
+    if (translation) return translation(NO_FILLS);
+    return `the review at this version changed`;
+  }
+  function mergeRecheckRigor() {
+    const translation = translated(currentLanguage())?.mergeRecheckRigor;
+    if (translation) return translation(NO_FILLS);
+    return `the task's rigor changed`;
+  }
+  function mergeRecheckUnasked(input2) {
+    const translation = translated(currentLanguage())?.mergeRecheckUnasked;
+    if (translation) return translation(input2);
+    const changes2 = input2.changes;
+    return `${changes2}, and your directions could not be read again at this version`;
+  }
+  function mergeRecheckUnsure(input2) {
+    const translation = translated(currentLanguage())?.mergeRecheckUnsure;
+    if (translation) return translation(input2);
+    const changes2 = input2.changes;
+    return `${changes2}, and read again at this version, the decision model could not tell whether a direction covers this merge`;
+  }
+  function mergeRecheckWords() {
+    const translation = translated(currentLanguage())?.mergeRecheckWords;
+    if (translation) return translation(NO_FILLS);
+    return `your words on the task changed`;
   }
   function mergeRefusedCommitted() {
     const translation = translated(currentLanguage())?.mergeRefusedCommitted;
@@ -19887,6 +21441,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Set in this project's settings.`;
   }
+  function mergeStartHoldChanged(input2) {
+    const translation = translated(currentLanguage())?.mergeStartHoldChanged;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `Your direction ${id2} changed or was retired after this task started, so this merge asks you.`;
+  }
+  function mergeStartHoldRisk(input2) {
+    const translation = translated(currentLanguage())?.mergeStartHoldRisk;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `This change's risk ratings do not meet the risk rule in your direction ${id2}, so this merge asks you.`;
+  }
+  function mergeStartHoldUnread(input2) {
+    const translation = translated(currentLanguage())?.mergeStartHoldUnread;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `The decision model has no clear risk reading of your direction ${id2}, so this merge asks you.`;
+  }
+  function mergeStartSet(input2) {
+    const translation = translated(currentLanguage())?.mergeStartSet;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `Set by your first mate at the start, from your direction ${id2}.`;
+  }
+  function mergeStartSetItem(input2) {
+    const translation = translated(currentLanguage())?.mergeStartSetItem;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    const item = input2.item;
+    return `Set by your first mate at the start, from item ${item} of your direction ${id2}.`;
+  }
   function mergeWaitsForReview() {
     const translation = translated(currentLanguage())?.mergeWaitsForReview;
     if (translation) return translation(NO_FILLS);
@@ -19933,11 +21518,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const place = input2.place;
     return `Merged ${change} on ${place}. ${place} let your sign-in skip the review it requires`;
   }
+  function mergedChangeSkippingRules(input2) {
+    const translation = translated(currentLanguage())?.mergedChangeSkippingRules;
+    if (translation) return translation(input2);
+    const change = input2.change;
+    const place = input2.place;
+    return `Merged ${change} on ${place}, skipping the branch rules`;
+  }
   function mergedChangeWhereItLives(input2) {
     const translation = translated(currentLanguage())?.mergedChangeWhereItLives;
     if (translation) return translation(input2);
     const change = input2.change;
     return `Merged ${change} where the project lives`;
+  }
+  function mergedChangeWithFailedChecks(input2) {
+    const translation = translated(currentLanguage())?.mergedChangeWithFailedChecks;
+    if (translation) return translation(input2);
+    const change = input2.change;
+    const place = input2.place;
+    return `Merged ${change} on ${place} with failed checks`;
   }
   function mergedFiledNoShownStep(input2) {
     const translation = translated(currentLanguage())?.mergedFiledNoShownStep;
@@ -20326,6 +21925,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Reply`;
   }
+  function panelAllow() {
+    const translation = translated(currentLanguage())?.panelAllow;
+    if (translation) return translation(NO_FILLS);
+    return `Allow`;
+  }
+  function panelAsksMore(input2) {
+    const translation = translated(currentLanguage())?.panelAsksMore;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    return `A newer version from ${project} asks to read or do more. This panel keeps showing the version you added until you allow the new one.`;
+  }
   function panelBackgroundExited() {
     const translation = translated(currentLanguage())?.panelBackgroundExited;
     if (translation) return translation(NO_FILLS);
@@ -20419,7 +22029,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function panelChangeCrewGrouping() {
     const translation = translated(currentLanguage())?.panelChangeCrewGrouping;
     if (translation) return translation(NO_FILLS);
-    return `Group the crew animation by project`;
+    return `How the crew animation groups the crew`;
   }
   function panelChangeCrewLabels() {
     const translation = translated(currentLanguage())?.panelChangeCrewLabels;
@@ -20897,6 +22507,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const time2 = input2.time;
     return `Background reads failing since ${time2}`;
   }
+  function panelMarkMore() {
+    const translation = translated(currentLanguage())?.panelMarkMore;
+    if (translation) return translation(NO_FILLS);
+    return `Newer version asks for more`;
+  }
   function panelMarkPaused() {
     const translation = translated(currentLanguage())?.panelMarkPaused;
     if (translation) return translation(NO_FILLS);
@@ -21219,6 +22834,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const user = input2.user;
     return `as ${user}`;
   }
+  function placeDirectedAwayWait(input2) {
+    const translation = translated(currentLanguage())?.placeDirectedAwayWait;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const direction = input2.direction;
+    return `Waiting for ${computer} to come back, as your standing direction says: “${direction}”. Existing work stays where it started.`;
+  }
+  function placeDirectedChose(input2) {
+    const translation = translated(currentLanguage())?.placeDirectedChose;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const direction = input2.direction;
+    return `Automatic chose ${computer}, following your standing direction “${direction}”.`;
+  }
+  function placeDirectedHoldWait(input2) {
+    const translation = translated(currentLanguage())?.placeDirectedHoldWait;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const direction = input2.direction;
+    return `Waiting until your standing direction lets ${computer} take it: “${direction}”. Existing work stays where it started.`;
+  }
+  function placeDirectedRoomWait(input2) {
+    const translation = translated(currentLanguage())?.placeDirectedRoomWait;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const direction = input2.direction;
+    return `Waiting for room on ${computer}, as your standing direction says: “${direction}”. Existing work stays where it started.`;
+  }
   function placeHeldRoomWait() {
     const translation = translated(currentLanguage())?.placeHeldRoomWait;
     if (translation) return translation(NO_FILLS);
@@ -21228,6 +22871,61 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.placeHere;
     if (translation) return translation(NO_FILLS);
     return `here`;
+  }
+  function placeHoldWait(input2) {
+    const translation = translated(currentLanguage())?.placeHoldWait;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    return `Waiting until your standing directions let ${computer} take it. Existing work stays where it started.`;
+  }
+  function placeHoursMoveAsked(input2) {
+    const translation = translated(currentLanguage())?.placeHoursMoveAsked;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    const from = input2.from;
+    const to = input2.to;
+    return `Moves from ${from} to ${to} at its turn's end, as your standing direction says: “${direction}”.`;
+  }
+  function placeHoursMoveAskedPlain(input2) {
+    const translation = translated(currentLanguage())?.placeHoursMoveAskedPlain;
+    if (translation) return translation(input2);
+    const from = input2.from;
+    const to = input2.to;
+    return `Moves from ${from} to ${to} at its turn's end: your standing directions no longer allow ${from} now.`;
+  }
+  function placeHoursMoved(input2) {
+    const translation = translated(currentLanguage())?.placeHoursMoved;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    const from = input2.from;
+    const to = input2.to;
+    return `Moved from ${from} to ${to}, as your standing direction says: “${direction}”.`;
+  }
+  function placeHoursMovedPlain(input2) {
+    const translation = translated(currentLanguage())?.placeHoursMovedPlain;
+    if (translation) return translation(input2);
+    const from = input2.from;
+    const to = input2.to;
+    return `Moved from ${from} to ${to}: your standing directions no longer allow ${from} now.`;
+  }
+  function placeHoursPaused(input2) {
+    const translation = translated(currentLanguage())?.placeHoursPaused;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const direction = input2.direction;
+    return `Paused on ${computer} until your standing direction lets a computer take it: “${direction}”. Messages to it wait.`;
+  }
+  function placeHoursPausedPlain(input2) {
+    const translation = translated(currentLanguage())?.placeHoursPausedPlain;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    return `Paused on ${computer} until your standing directions let a computer take it. Messages to it wait.`;
+  }
+  function placeHoursResumed(input2) {
+    const translation = translated(currentLanguage())?.placeHoursResumed;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    return `Continues on ${computer}: your standing directions allow it there again.`;
   }
   function placeModelWait() {
     const translation = translated(currentLanguage())?.placeModelWait;
@@ -21272,7 +22970,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.placePremiumModelWait;
     if (translation) return translation(input2);
     const model = input2.model;
-    return `Waiting: ${model}, the model named for this task, is now at Premium, and premium was not asked for. Existing work stays where it started.`;
+    return `Waiting: ${model}, the model named for this task, is now at On demand, and an on demand model was not asked for. Existing work stays where it started.`;
   }
   function placeRunningAs(input2) {
     const translation = translated(currentLanguage())?.placeRunningAs;
@@ -21533,6 +23231,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Asks you when you approve this plan`;
   }
+  function planStepAtApproval() {
+    const translation = translated(currentLanguage())?.planStepAtApproval;
+    if (translation) return translation(NO_FILLS);
+    return `Asks you once you approve`;
+  }
+  function planStepAtApprovalAfterWork() {
+    const translation = translated(currentLanguage())?.planStepAtApprovalAfterWork;
+    if (translation) return translation(NO_FILLS);
+    return `Asks you once you approve and the work it waits on is done`;
+  }
+  function planStepCardUpAfterWork() {
+    const translation = translated(currentLanguage())?.planStepCardUpAfterWork;
+    if (translation) return translation(NO_FILLS);
+    return `Its own card comes up once the work it waits on is done`;
+  }
+  function planStepCardUpNow() {
+    const translation = translated(currentLanguage())?.planStepCardUpNow;
+    if (translation) return translation(NO_FILLS);
+    return `Its own card is up now`;
+  }
+  function planStepClosed() {
+    const translation = translated(currentLanguage())?.planStepClosed;
+    if (translation) return translation(NO_FILLS);
+    return `Already closed, so it does not ask you again`;
+  }
+  function planStepCommand() {
+    const translation = translated(currentLanguage())?.planStepCommand;
+    if (translation) return translation(NO_FILLS);
+    return `The command it runs`;
+  }
   function planStepYou() {
     const translation = translated(currentLanguage())?.planStepYou;
     if (translation) return translation(NO_FILLS);
@@ -21686,16 +23414,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const commit = input2.commit;
     return `Faults in the project's files at ${commit}`;
   }
+  function projectFilesHeldPanel(input2) {
+    const translation = translated(currentLanguage())?.projectFilesHeldPanel;
+    if (translation) return translation(input2);
+    const panel = input2.panel;
+    return `The ${panel} panel keeps its last added version.`;
+  }
   function projectFilesHeldRule(input2) {
     const translation = translated(currentLanguage())?.projectFilesHeldRule;
     if (translation) return translation(input2);
     const rule = input2.rule;
     return `The ${rule} rule keeps its last applied version.`;
   }
+  function projectFilesHeldRunbook(input2) {
+    const translation = translated(currentLanguage())?.projectFilesHeldRunbook;
+    if (translation) return translation(input2);
+    const runbook = input2.runbook;
+    return `The ${runbook} runbook keeps its last applied version.`;
+  }
   function projectFilesHeldSettings() {
     const translation = translated(currentLanguage())?.projectFilesHeldSettings;
     if (translation) return translation(NO_FILLS);
     return `The settings keep their last applied version.`;
+  }
+  function projectFilesLearnMore() {
+    const translation = translated(currentLanguage())?.projectFilesLearnMore;
+    if (translation) return translation(NO_FILLS);
+    return `Learn more`;
   }
   function projectFilesMergeAdd(input2) {
     const translation = translated(currentLanguage())?.projectFilesMergeAdd;
@@ -21730,6 +23475,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const path = input2.path;
     return `Merging changes ${path}, which the app does not read.`;
   }
+  function projectFilesMergePanelAdd(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergePanelAdd;
+    if (translation) return translation(input2);
+    const panel = input2.panel;
+    const project = input2.project;
+    return `Merging adds the ${panel} panel to ${project}; it arrives off.`;
+  }
+  function projectFilesMergePanelAddHere(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergePanelAddHere;
+    if (translation) return translation(input2);
+    const panel = input2.panel;
+    return `Merging adds the ${panel} panel to this project; it arrives off.`;
+  }
+  function projectFilesMergePanelChange(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergePanelChange;
+    if (translation) return translation(input2);
+    const panel = input2.panel;
+    return `Merging changes the ${panel} panel; a version that asks to read or do more waits for your Allow.`;
+  }
+  function projectFilesMergePanelRemove(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergePanelRemove;
+    if (translation) return translation(input2);
+    const panel = input2.panel;
+    return `Merging removes the ${panel} panel.`;
+  }
   function projectFilesMergePrompt(input2) {
     const translation = translated(currentLanguage())?.projectFilesMergePrompt;
     if (translation) return translation(input2);
@@ -21752,6 +23522,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.projectFilesMergeRigorRemoved;
     if (translation) return translation(NO_FILLS);
     return `Merging returns this repository's rigor to the value saved in the app.`;
+  }
+  function projectFilesMergeRunbookAdd(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergeRunbookAdd;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    const runbook = input2.runbook;
+    return `Merging adds the ${runbook} runbook to ${project}; it arrives off.`;
+  }
+  function projectFilesMergeRunbookAddHere(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergeRunbookAddHere;
+    if (translation) return translation(input2);
+    const runbook = input2.runbook;
+    return `Merging adds the ${runbook} runbook to this project; it arrives off.`;
+  }
+  function projectFilesMergeRunbookChange(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergeRunbookChange;
+    if (translation) return translation(input2);
+    const parts = input2.parts;
+    const runbook = input2.runbook;
+    return `Merging changes the ${runbook} runbook's ${parts}.`;
+  }
+  function projectFilesMergeRunbookRemove(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergeRunbookRemove;
+    if (translation) return translation(input2);
+    const runbook = input2.runbook;
+    return `Merging removes the ${runbook} runbook.`;
   }
   function projectFilesMergeScope() {
     const translation = translated(currentLanguage())?.projectFilesMergeScope;
@@ -21810,6 +23606,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const json2 = input2.json;
     const md = input2.md;
     return `This automation comes from ${json2} and ${md} in the project's repository. Change those files on its default branch to change it.`;
+  }
+  function projectFilesRunbookPartCrew() {
+    const translation = translated(currentLanguage())?.projectFilesRunbookPartCrew;
+    if (translation) return translation(NO_FILLS);
+    return `crew sections`;
+  }
+  function projectFilesRunbookPartGuide() {
+    const translation = translated(currentLanguage())?.projectFilesRunbookPartGuide;
+    if (translation) return translation(NO_FILLS);
+    return `first-mate guide`;
+  }
+  function projectFilesRunbookPartManifest() {
+    const translation = translated(currentLanguage())?.projectFilesRunbookPartManifest;
+    if (translation) return translation(NO_FILLS);
+    return `manifest`;
+  }
+  function projectFilesRunbookPartOther() {
+    const translation = translated(currentLanguage())?.projectFilesRunbookPartOther;
+    if (translation) return translation(NO_FILLS);
+    return `other files`;
+  }
+  function projectFilesRunbookPartSkills() {
+    const translation = translated(currentLanguage())?.projectFilesRunbookPartSkills;
+    if (translation) return translation(NO_FILLS);
+    return `skills`;
   }
   function projectFilesSettingAppValue() {
     const translation = translated(currentLanguage())?.projectFilesSettingAppValue;
@@ -22093,6 +23914,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} open tasks join ${project}, keys kept:`;
     }
   }
+  function projectsMovePanels(input2) {
+    const translation = translated(currentLanguage())?.projectsMovePanels;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    const project = input2.project;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} panel from the moving repositories' files arrives in ${project} off; add it again there to show it.`;
+      default:
+        return `${count} panels from the moving repositories' files arrive in ${project} off; add each again there to show it.`;
+    }
+  }
+  function projectsMoveRunbooks(input2) {
+    const translation = translated(currentLanguage())?.projectsMoveRunbooks;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    const project = input2.project;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} runbook from the moving repositories' files arrives in ${project} off; add it again there to use it.`;
+      default:
+        return `${count} runbooks from the moving repositories' files arrive in ${project} off; add each again there to use it.`;
+    }
+  }
   function projectsMoveTitleInto(input2) {
     const translation = translated(currentLanguage())?.projectsMoveTitleInto;
     if (translation) return translation(input2);
@@ -22224,6 +24069,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.projectsSetupLeftFolder;
     if (translation) return translation(NO_FILLS);
     return `Its folder is still in your projects folder, so adding it links that folder instead of cloning a second copy.`;
+  }
+  function projectsSetupPanels(input2) {
+    const translation = translated(currentLanguage())?.projectsSetupPanels;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Its files bring ${count} panel, which arrives off; Settings, Panels turns it on.`;
+      default:
+        return `Its files bring ${count} panels, which arrive off; Settings, Panels turns each on.`;
+    }
+  }
+  function projectsSetupRunbooks(input2) {
+    const translation = translated(currentLanguage())?.projectsSetupRunbooks;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Its files bring ${count} runbook, which arrives off; Settings, Runbooks turns it on.`;
+      default:
+        return `Its files bring ${count} runbooks, which arrive off; Settings, Runbooks turns each on.`;
+    }
   }
   function projectsSetupWorkLead(input2) {
     const translation = translated(currentLanguage())?.projectsSetupWorkLead;
@@ -22403,6 +24270,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Quick`;
   }
+  function recordClosedBeforeStart() {
+    const translation = translated(currentLanguage())?.recordClosedBeforeStart;
+    if (translation) return translation(NO_FILLS);
+    return `You closed this task before it started.`;
+  }
   function recordComparedComputers() {
     const translation = translated(currentLanguage())?.recordComparedComputers;
     if (translation) return translation(NO_FILLS);
@@ -22413,12 +24285,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Continue`;
   }
+  function recordCreated(input2) {
+    const translation = translated(currentLanguage())?.recordCreated;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    return `created "${title}"`;
+  }
   function recordCrewmateOnModel(input2) {
     const translation = translated(currentLanguage())?.recordCrewmateOnModel;
     if (translation) return translation(input2);
     const crewmate = input2.crewmate;
     const model = input2.model;
     return `${crewmate} on ${model}`;
+  }
+  function recordCrewmateReplied(input2) {
+    const translation = translated(currentLanguage())?.recordCrewmateReplied;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    const words2 = input2.words;
+    return `The crewmate replied under "${title}": ${words2}`;
+  }
+  function recordCrewmateRepliedUntitled(input2) {
+    const translation = translated(currentLanguage())?.recordCrewmateRepliedUntitled;
+    if (translation) return translation(input2);
+    const words2 = input2.words;
+    return `The crewmate replied under a card: ${words2}`;
   }
   function recordDeliveryBatched() {
     const translation = translated(currentLanguage())?.recordDeliveryBatched;
@@ -22510,6 +24401,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Tags`;
   }
+  function recordFirstmateReplied(input2) {
+    const translation = translated(currentLanguage())?.recordFirstmateReplied;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    const words2 = input2.words;
+    return `The first mate replied under "${title}": ${words2}`;
+  }
+  function recordFirstmateRepliedUntitled(input2) {
+    const translation = translated(currentLanguage())?.recordFirstmateRepliedUntitled;
+    if (translation) return translation(input2);
+    const words2 = input2.words;
+    return `The first mate replied under a card: ${words2}`;
+  }
   function recordFoldedMore(input2) {
     const translation = translated(currentLanguage())?.recordFoldedMore;
     if (translation) return translation(input2);
@@ -22521,11 +24425,46 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} more`;
     }
   }
+  function recordFromCommand(input2) {
+    const translation = translated(currentLanguage())?.recordFromCommand;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const words2 = input2.words;
+    return `${words2} From ${command}.`;
+  }
+  function recordFromCommandStop(input2) {
+    const translation = translated(currentLanguage())?.recordFromCommandStop;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const words2 = input2.words;
+    return `${words2}. From ${command}.`;
+  }
+  function recordFromPanel(input2) {
+    const translation = translated(currentLanguage())?.recordFromPanel;
+    if (translation) return translation(input2);
+    const panel = input2.panel;
+    const words2 = input2.words;
+    return `${words2} From the ${panel} panel.`;
+  }
   function recordFromTask(input2) {
     const translation = translated(currentLanguage())?.recordFromTask;
     if (translation) return translation(input2);
     const key = input2.key;
     return `from ${key}`;
+  }
+  function recordFromVoice(input2) {
+    const translation = translated(currentLanguage())?.recordFromVoice;
+    if (translation) return translation(input2);
+    const spoken = input2.spoken;
+    const words2 = input2.words;
+    return `${words2} ${spoken}.`;
+  }
+  function recordFromVoiceStop(input2) {
+    const translation = translated(currentLanguage())?.recordFromVoiceStop;
+    if (translation) return translation(input2);
+    const spoken = input2.spoken;
+    const words2 = input2.words;
+    return `${words2}. ${spoken}.`;
   }
   function recordGoCaptain() {
     const translation = translated(currentLanguage())?.recordGoCaptain;
@@ -22675,6 +24614,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.recordLandsMerged;
     if (translation) return translation(NO_FILLS);
     return `merged`;
+  }
+  function recordMergedPullRequest(input2) {
+    const translation = translated(currentLanguage())?.recordMergedPullRequest;
+    if (translation) return translation(input2);
+    const change = input2.change;
+    return `Merged pull request ${change}.`;
   }
   function recordMergingAsksFirst() {
     const translation = translated(currentLanguage())?.recordMergingAsksFirst;
@@ -22861,10 +24806,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Messages to it wait until it is open there.`;
   }
+  function recordMovedAfterSafeguards(input2) {
+    const translation = translated(currentLanguage())?.recordMovedAfterSafeguards;
+    if (translation) return translation(input2);
+    const from = input2.from;
+    const to = input2.to;
+    return `Moved from ${from} to ${to} after ${from}'s safeguards stopped a reply.`;
+  }
+  function recordMovedFromTo(input2) {
+    const translation = translated(currentLanguage())?.recordMovedFromTo;
+    if (translation) return translation(input2);
+    const from = input2.from;
+    const to = input2.to;
+    return `Moved from ${from} to ${to}.`;
+  }
+  function recordMovedTo(input2) {
+    const translation = translated(currentLanguage())?.recordMovedTo;
+    if (translation) return translation(input2);
+    const to = input2.to;
+    return `Moved to ${to}.`;
+  }
   function recordOpenKeptEvidence() {
     const translation = translated(currentLanguage())?.recordOpenKeptEvidence;
     if (translation) return translation(NO_FILLS);
     return `Open kept evidence`;
+  }
+  function recordOpenedPullRequest(input2) {
+    const translation = translated(currentLanguage())?.recordOpenedPullRequest;
+    if (translation) return translation(input2);
+    const change = input2.change;
+    return `Opened pull request ${change}.`;
   }
   function recordPartsClosedFold(input2) {
     const translation = translated(currentLanguage())?.recordPartsClosedFold;
@@ -23029,6 +25000,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const counts = input2.counts;
     return `${counts}. This task closes by itself once its parts close.`;
   }
+  function recordPartsOpenUnderFinishedGuidance(input2) {
+    const translation = translated(currentLanguage())?.recordPartsOpenUnderFinishedGuidance;
+    if (translation) return translation(input2);
+    const counts = input2.counts;
+    const under = input2.under;
+    return `${counts}. Under its finished parts: ${under}. This task closes by itself once its parts close.`;
+  }
+  function recordPartsUnderFinished() {
+    const translation = translated(currentLanguage())?.recordPartsUnderFinished;
+    if (translation) return translation(NO_FILLS);
+    return `Waiting for the work under its finished parts`;
+  }
+  function recordPartsUnderFinishedGuidance(input2) {
+    const translation = translated(currentLanguage())?.recordPartsUnderFinishedGuidance;
+    if (translation) return translation(input2);
+    const under = input2.under;
+    return `Under its finished parts: ${under}.`;
+  }
   function recordPersonalNone(input2) {
     const translation = translated(currentLanguage())?.recordPersonalNone;
     if (translation) return translation(input2);
@@ -23058,10 +25047,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `This task`;
   }
+  function recordPushedBranch(input2) {
+    const translation = translated(currentLanguage())?.recordPushedBranch;
+    if (translation) return translation(input2);
+    const change = input2.change;
+    return `Pushed the branch ${change}.`;
+  }
   function recordRecordedDetails() {
     const translation = translated(currentLanguage())?.recordRecordedDetails;
     if (translation) return translation(NO_FILLS);
     return `Recorded details`;
+  }
+  function recordReplied(input2) {
+    const translation = translated(currentLanguage())?.recordReplied;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    const words2 = input2.words;
+    return `You replied under "${title}": ${words2}`;
+  }
+  function recordRepliedNoWords(input2) {
+    const translation = translated(currentLanguage())?.recordRepliedNoWords;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    return `You replied under "${title}".`;
+  }
+  function recordRepliedNoWordsUntitled() {
+    const translation = translated(currentLanguage())?.recordRepliedNoWordsUntitled;
+    if (translation) return translation(NO_FILLS);
+    return `You replied under a card.`;
+  }
+  function recordRepliedUntitled(input2) {
+    const translation = translated(currentLanguage())?.recordRepliedUntitled;
+    if (translation) return translation(input2);
+    const words2 = input2.words;
+    return `You replied under a card: ${words2}`;
   }
   function recordReviewCarried(input2) {
     const translation = translated(currentLanguage())?.recordReviewCarried;
@@ -23130,6 +25149,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Start again`;
   }
+  function recordStarted(input2) {
+    const translation = translated(currentLanguage())?.recordStarted;
+    if (translation) return translation(input2);
+    const who = input2.who;
+    return `${who} started.`;
+  }
+  function recordStartedCrewmate() {
+    const translation = translated(currentLanguage())?.recordStartedCrewmate;
+    if (translation) return translation(NO_FILLS);
+    return `A crewmate started.`;
+  }
+  function recordStartedCrewmateOn(input2) {
+    const translation = translated(currentLanguage())?.recordStartedCrewmateOn;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `A crewmate started on ${model}.`;
+  }
+  function recordStartedOn(input2) {
+    const translation = translated(currentLanguage())?.recordStartedOn;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    const who = input2.who;
+    return `${who} started on ${model}.`;
+  }
   function recordStarting() {
     const translation = translated(currentLanguage())?.recordStarting;
     if (translation) return translation(NO_FILLS);
@@ -23173,6 +25216,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.recordTagsNone;
     if (translation) return translation(NO_FILLS);
     return `No tags`;
+  }
+  function recordToldCrewmate(input2) {
+    const translation = translated(currentLanguage())?.recordToldCrewmate;
+    if (translation) return translation(input2);
+    const words2 = input2.words;
+    return `You told the crewmate: ${words2}`;
+  }
+  function recordToldCrewmateSomething() {
+    const translation = translated(currentLanguage())?.recordToldCrewmateSomething;
+    if (translation) return translation(NO_FILLS);
+    return `You told the crewmate something.`;
   }
   function recordTryAgain() {
     const translation = translated(currentLanguage())?.recordTryAgain;
@@ -23276,6 +25330,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `The Browser tab shows a picture of a page, so its words cannot be found`;
   }
+  function refuseCallsAreNotInThisBuild() {
+    const translation = translated(currentLanguage())?.refuseCallsAreNotInThisBuild;
+    if (translation) return translation(NO_FILLS);
+    return `Calls are not in this build`;
+  }
   function refuseCardIsComingUp() {
     const translation = translated(currentLanguage())?.refuseCardIsComingUp;
     if (translation) return translation(NO_FILLS);
@@ -23321,6 +25380,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.refuseInfinitaryCouldNotConfirmHowThisCopy;
     if (translation) return translation(NO_FILLS);
     return `Infinitary could not confirm how this copy was installed`;
+  }
+  function refuseNoCallIsOn() {
+    const translation = translated(currentLanguage())?.refuseNoCallIsOn;
+    if (translation) return translation(NO_FILLS);
+    return `No call is on`;
   }
   function refuseNoCardIsShown() {
     const translation = translated(currentLanguage())?.refuseNoCardIsShown;
@@ -23515,6 +25579,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Words are found in a card, a past card or a task's record`;
   }
+  function refuseThisCardCannotBeShared() {
+    const translation = translated(currentLanguage())?.refuseThisCardCannotBeShared;
+    if (translation) return translation(NO_FILLS);
+    return `This card cannot be shared`;
+  }
   function refuseThisCardHasNoBodyToSelect() {
     const translation = translated(currentLanguage())?.refuseThisCardHasNoBodyToSelect;
     if (translation) return translation(NO_FILLS);
@@ -23579,6 +25648,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.refuseThisCardTakesNoReply;
     if (translation) return translation(NO_FILLS);
     return `This card takes no reply`;
+  }
+  function refuseThisCardWasNeverShared() {
+    const translation = translated(currentLanguage())?.refuseThisCardWasNeverShared;
+    if (translation) return translation(NO_FILLS);
+    return `This card was never shared as a link`;
   }
   function refuseThisIsTheOnlyCard() {
     const translation = translated(currentLanguage())?.refuseThisIsTheOnlyCard;
@@ -23894,23 +25968,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsApprovalAllowed() {
     const translation = translated(currentLanguage())?.secretsApprovalAllowed;
     if (translation) return translation(NO_FILLS);
-    return `Allowed. This exact run is now a saved decision.`;
+    return `Allowed. Its secrets are now Always allowed.`;
   }
   function secretsApprovalAlways() {
     const translation = translated(currentLanguage())?.secretsApprovalAlways;
     if (translation) return translation(NO_FILLS);
-    return `This exact run, from any task, until removed in Settings`;
+    return `Any program, any task, any of your computers, until you switch it off in Settings`;
   }
-  function secretsApprovalAlwaysOn(input2) {
-    const translation = translated(currentLanguage())?.secretsApprovalAlwaysOn;
-    if (translation) return translation(input2);
-    const computer = input2.computer;
-    return `This exact run on ${computer}, from any task, until removed in Settings`;
-  }
-  function secretsApprovalAlwaysProject() {
-    const translation = translated(currentLanguage())?.secretsApprovalAlwaysProject;
+  function secretsApprovalAlwaysCap() {
+    const translation = translated(currentLanguage())?.secretsApprovalAlwaysCap;
     if (translation) return translation(NO_FILLS);
-    return `This exact run in this project, on any of your computers, from any task, until removed in Settings`;
+    return `Always allow suits a key with a spending cap.`;
   }
   function secretsApprovalAskedApp() {
     const translation = translated(currentLanguage())?.secretsApprovalAskedApp;
@@ -23921,6 +25989,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.secretsApprovalCannotConfirm;
     if (translation) return translation(NO_FILLS);
     return `This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. On Linux, the .deb or .rpm package installs that confirmation; an AppImage cannot.`;
+  }
+  function secretsApprovalCannotConfirmNoPassword() {
+    const translation = translated(currentLanguage())?.secretsApprovalCannotConfirmNoPassword;
+    if (translation) return translation(NO_FILLS);
+    return `This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. Your Windows account has no password: set one in Windows Settings, Accounts, Sign-in options.`;
   }
   function secretsApprovalChanged() {
     const translation = translated(currentLanguage())?.secretsApprovalChanged;
@@ -23945,7 +26018,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsApprovalConfirmAlways() {
     const translation = translated(currentLanguage())?.secretsApprovalConfirmAlways;
     if (translation) return translation(NO_FILLS);
-    return `Allow the exact Secrets use shown in Infinitary now and every time it is asked again.`;
+    return `Allow the Secrets use shown in Infinitary now, and set its secrets to Always allowed for any program.`;
   }
   function secretsApprovalConfirmElsewhere(input2) {
     const translation = translated(currentLanguage())?.secretsApprovalConfirmElsewhere;
@@ -24047,12 +26120,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsApprovalNever() {
     const translation = translated(currentLanguage())?.secretsApprovalNever;
     if (translation) return translation(NO_FILLS);
-    return `Allowing never approves a separate action, such as deploying or sending something.`;
+    return `Allowing approves this run and, when a crewmate's reason names a test, that test; never anything else, such as deploying or sending something.`;
   }
   function secretsApprovalNotKept() {
     const translation = translated(currentLanguage())?.secretsApprovalNotKept;
     if (translation) return translation(NO_FILLS);
-    return `This run was allowed, but the saved decision was not kept because your decisions changed while it ran. Nothing else changed.`;
+    return `This run was allowed, but its secrets were not set to Always allowed because your decisions changed while it ran. Nothing else changed.`;
+  }
+  function secretsApprovalNotKeptLate() {
+    const translation = translated(currentLanguage())?.secretsApprovalNotKeptLate;
+    if (translation) return translation(NO_FILLS);
+    return `This run was allowed, but its secrets were not set to Always allowed because the run took too long to start.`;
+  }
+  function secretsApprovalNotKeptLocked() {
+    const translation = translated(currentLanguage())?.secretsApprovalNotKeptLocked;
+    if (translation) return translation(NO_FILLS);
+    return `This run was allowed, but its secrets were not set to Always allowed because the system’s secret store is locked.`;
+  }
+  function secretsApprovalNotKeptUnavailable() {
+    const translation = translated(currentLanguage())?.secretsApprovalNotKeptUnavailable;
+    if (translation) return translation(NO_FILLS);
+    return `This run was allowed, but its secrets were not set to Always allowed because Secrets could not reach its protected storage.`;
+  }
+  function secretsApprovalNotKeptUnconfirmed() {
+    const translation = translated(currentLanguage())?.secretsApprovalNotKeptUnconfirmed;
+    if (translation) return translation(NO_FILLS);
+    return `This run was allowed, but Secrets could not confirm whether its secrets were set to Always allowed. Restart Infinitary to use Secrets again and see whether they were.`;
   }
   function secretsApprovalOnce() {
     const translation = translated(currentLanguage())?.secretsApprovalOnce;
@@ -24568,7 +26661,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.secretsMacSaveOnHomeTask;
     if (translation) return translation(input2);
     const home = input2.home;
-    return `Save a decision on ${home}. This Mac can allow only this time or for this task.`;
+    return `Save a decision on ${home}. This computer can allow only this time or for this task.`;
   }
   function secretsMoveReasonApprovers(input2) {
     const translation = translated(currentLanguage())?.secretsMoveReasonApprovers;
@@ -24631,6 +26724,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const home = input2.home;
     return `Save a decision on ${home}. This PC can allow only this time or for this task.`;
   }
+  function secretsRecoveryNoWindow() {
+    const translation = translated(currentLanguage())?.secretsRecoveryNoWindow;
+    if (translation) return translation(NO_FILLS);
+    return `No file picker opened because Infinitary's window is closed. Open it, then try again. Nothing changed.`;
+  }
+  function secretsRecoveryOldWindow() {
+    const translation = translated(currentLanguage())?.secretsRecoveryOldWindow;
+    if (translation) return translation(NO_FILLS);
+    return `Infinitary's window is from an older version and cannot open these file pickers. Quit Infinitary and open it again, then try again. Nothing changed.`;
+  }
   function secretsRowsAllow() {
     const translation = translated(currentLanguage())?.secretsRowsAllow;
     if (translation) return translation(NO_FILLS);
@@ -24639,7 +26742,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsRowsAlways() {
     const translation = translated(currentLanguage())?.secretsRowsAlways;
     if (translation) return translation(NO_FILLS);
-    return `Each ticked run exactly, from any task, until removed in Settings`;
+    return `Sets every secret the ticked runs name to Always allowed: any program, any task, any of your computers, until you switch it off in Settings`;
   }
   function secretsRowsAskedBy(input2) {
     const translation = translated(currentLanguage())?.secretsRowsAskedBy;
@@ -24658,9 +26761,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const count = formatNumber(input2.count);
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `Allow the ${count} exact Secrets use shown in Infinitary now and every time it is asked again.`;
+        return `Allow the ${count} Secrets use shown in Infinitary now, and set its secrets to Always allowed for any program.`;
       default:
-        return `Allow the ${count} exact Secrets uses shown in Infinitary now and every time each is asked again.`;
+        return `Allow the ${count} Secrets uses shown in Infinitary now, and set their secrets to Always allowed for any program.`;
     }
   }
   function secretsRowsConfirmElsewhere(input2) {
@@ -25116,12 +27219,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsAppearanceCrewGrouping() {
     const translation = translated(currentLanguage())?.settingsAppearanceCrewGrouping;
     if (translation) return translation(NO_FILLS);
-    return `Group crew animation by project`;
+    return `Group crew animation`;
+  }
+  function settingsAppearanceCrewGroupingComputer() {
+    const translation = translated(currentLanguage())?.settingsAppearanceCrewGroupingComputer;
+    if (translation) return translation(NO_FILLS);
+    return `By computer`;
   }
   function settingsAppearanceCrewGroupingDescription() {
     const translation = translated(currentLanguage())?.settingsAppearanceCrewGroupingDescription;
     if (translation) return translation(NO_FILLS);
-    return `In the crew animation, each project's crew orbit together, whichever computer runs them.`;
+    return `Which crew orbit together in the crew animation. Set on this computer only.`;
+  }
+  function settingsAppearanceCrewGroupingNone() {
+    const translation = translated(currentLanguage())?.settingsAppearanceCrewGroupingNone;
+    if (translation) return translation(NO_FILLS);
+    return `No grouping`;
+  }
+  function settingsAppearanceCrewGroupingProject() {
+    const translation = translated(currentLanguage())?.settingsAppearanceCrewGroupingProject;
+    if (translation) return translation(NO_FILLS);
+    return `By project`;
   }
   function settingsAppearanceCrewLabels() {
     const translation = translated(currentLanguage())?.settingsAppearanceCrewLabels;
@@ -25153,6 +27271,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsAppearanceCrewLabelsShort;
     if (translation) return translation(NO_FILLS);
     return `Short title`;
+  }
+  function settingsAppearanceCrewNotGrouped() {
+    const translation = translated(currentLanguage())?.settingsAppearanceCrewNotGrouped;
+    if (translation) return translation(NO_FILLS);
+    return `Crew animation not grouped`;
   }
   function settingsAppearanceHeading() {
     const translation = translated(currentLanguage())?.settingsAppearanceHeading;
@@ -25435,6 +27558,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Work reaches a tag`;
   }
+  function settingsAutomationEventWorkflowRunFailed() {
+    const translation = translated(currentLanguage())?.settingsAutomationEventWorkflowRunFailed;
+    if (translation) return translation(NO_FILLS);
+    return `A workflow run fails`;
+  }
+  function settingsAutomationEventWorkflowRunFinished() {
+    const translation = translated(currentLanguage())?.settingsAutomationEventWorkflowRunFinished;
+    if (translation) return translation(NO_FILLS);
+    return `A workflow run finishes`;
+  }
+  function settingsAutomationEventWorkflowRunSucceeded() {
+    const translation = translated(currentLanguage())?.settingsAutomationEventWorkflowRunSucceeded;
+    if (translation) return translation(NO_FILLS);
+    return `A workflow run succeeds`;
+  }
   function settingsAutomationEventsPreview() {
     const translation = translated(currentLanguage())?.settingsAutomationEventsPreview;
     if (translation) return translation(NO_FILLS);
@@ -25450,10 +27588,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Lowest version (empty for any new release)`;
   }
-  function settingsAutomationFilterReleaseRepository() {
-    const translation = translated(currentLanguage())?.settingsAutomationFilterReleaseRepository;
+  function settingsAutomationFilterRepository() {
+    const translation = translated(currentLanguage())?.settingsAutomationFilterRepository;
     if (translation) return translation(NO_FILLS);
     return `Repository (owner/name)`;
+  }
+  function settingsAutomationFilterRunBranch() {
+    const translation = translated(currentLanguage())?.settingsAutomationFilterRunBranch;
+    if (translation) return translation(NO_FILLS);
+    return `Branch (empty for every one)`;
+  }
+  function settingsAutomationFilterRunWorkflow() {
+    const translation = translated(currentLanguage())?.settingsAutomationFilterRunWorkflow;
+    if (translation) return translation(NO_FILLS);
+    return `Workflow (name or file; empty for every one)`;
   }
   function settingsAutomationFilterSlackChannel() {
     const translation = translated(currentLanguage())?.settingsAutomationFilterSlackChannel;
@@ -25485,6 +27633,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Tasks (one or more, separated by commas)`;
   }
+  function settingsAutomationFilterXFrom() {
+    const translation = translated(currentLanguage())?.settingsAutomationFilterXFrom;
+    if (translation) return translation(NO_FILLS);
+    return `From (an X handle, such as @handle, empty for anyone)`;
+  }
   function settingsAutomationFirstMateGets() {
     const translation = translated(currentLanguage())?.settingsAutomationFirstMateGets;
     if (translation) return translation(NO_FILLS);
@@ -25514,6 +27667,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsAutomationInsertDetail;
     if (translation) return translation(NO_FILLS);
     return `Insert schedule detail`;
+  }
+  function settingsAutomationInsertEvents() {
+    const translation = translated(currentLanguage())?.settingsAutomationInsertEvents;
+    if (translation) return translation(NO_FILLS);
+    return `Events`;
+  }
+  function settingsAutomationInsertMissedRuns() {
+    const translation = translated(currentLanguage())?.settingsAutomationInsertMissedRuns;
+    if (translation) return translation(NO_FILLS);
+    return `Missed runs`;
+  }
+  function settingsAutomationInsertScheduledTime() {
+    const translation = translated(currentLanguage())?.settingsAutomationInsertScheduledTime;
+    if (translation) return translation(NO_FILLS);
+    return `Scheduled time`;
+  }
+  function settingsAutomationInsertTimeZone() {
+    const translation = translated(currentLanguage())?.settingsAutomationInsertTimeZone;
+    if (translation) return translation(NO_FILLS);
+    return `Time zone`;
   }
   function settingsAutomationKeptCheck() {
     const translation = translated(currentLanguage())?.settingsAutomationKeptCheck;
@@ -26123,6 +28296,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Turn on this automation?`;
   }
+  function settingsAutomationUnreadable() {
+    const translation = translated(currentLanguage())?.settingsAutomationUnreadable;
+    if (translation) return translation(NO_FILLS);
+    return `Your automations cannot be read right now.`;
+  }
   function settingsAutomationUpdateForTimes() {
     const translation = translated(currentLanguage())?.settingsAutomationUpdateForTimes;
     if (translation) return translation(NO_FILLS);
@@ -26132,6 +28310,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsAutomationUpdateHomeForTimes;
     if (translation) return translation(NO_FILLS);
     return `Update Infinitary on the computer where your first mate lives before giving an automation several times a day.`;
+  }
+  function settingsAutomationUseOnNote() {
+    const translation = translated(currentLanguage())?.settingsAutomationUseOnNote;
+    if (translation) return translation(NO_FILLS);
+    return `Its integration's Use on in Settings → Integrations keeps this rule's project out, so it reads no events until Use on lists the project or the rule moves to a listed one.`;
+  }
+  function settingsAutomationUseOnWhen() {
+    const translation = translated(currentLanguage())?.settingsAutomationUseOnWhen;
+    if (translation) return translation(NO_FILLS);
+    return `Waiting for its integration's Use on to list its project`;
   }
   function settingsAutomationVersion(input2) {
     const translation = translated(currentLanguage())?.settingsAutomationVersion;
@@ -26430,7 +28618,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsControllingCarriedOn;
     if (translation) return translation(input2);
     const name = input2.name;
-    return `${name} keeps one row for this Mac now, the one that runs its work. This window carries on with that row, so nothing changed here.`;
+    return `${name} keeps one row for this computer now, the one that runs its work. This window carries on with that row, so nothing changed here.`;
   }
   function settingsControllingJoined(input2) {
     const translation = translated(currentLanguage())?.settingsControllingJoined;
@@ -26645,6 +28833,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task's goal, your words, the crewmate's recent work and your organization's review rules.`;
   }
+  function settingsDecisionUseAwakeName() {
+    const translation = translated(currentLanguage())?.settingsDecisionUseAwakeName;
+    if (translation) return translation(NO_FILLS);
+    return `Keep a computer awake while it works`;
+  }
+  function settingsDecisionUseAwakeReads() {
+    const translation = translated(currentLanguage())?.settingsDecisionUseAwakeReads;
+    if (translation) return translation(NO_FILLS);
+    return `While your crew works on a computer, it stays awake while plugged in, unless your standing directions say otherwise. It reads your standing directions, the local time, and whether that computer is plugged in or on battery.`;
+  }
   function settingsDecisionUseCardReaderChoice() {
     const translation = translated(currentLanguage())?.settingsDecisionUseCardReaderChoice;
     if (translation) return translation(NO_FILLS);
@@ -26740,6 +28938,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Each new task runs on a model that fits the work, so easy tasks spend less of your plan's allowance. It reads the task's title, goal and your words, its project and related work.`;
   }
+  function settingsDecisionUseMergeName() {
+    const translation = translated(currentLanguage())?.settingsDecisionUseMergeName;
+    if (translation) return translation(NO_FILLS);
+    return `Merge under your directions`;
+  }
+  function settingsDecisionUseMergeReads() {
+    const translation = translated(currentLanguage())?.settingsDecisionUseMergeReads;
+    if (translation) return translation(NO_FILLS);
+    return `At a merge request, compare the card, changed file names and counts, task origin, review and your words with your standing directions. No diff is sent.`;
+  }
   function settingsDecisionUseReplyChecksName() {
     const translation = translated(currentLanguage())?.settingsDecisionUseReplyChecksName;
     if (translation) return translation(NO_FILLS);
@@ -26809,6 +29017,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsDecisionsAnswerActionSoftDeny;
     if (translation) return translation(NO_FILLS);
     return `blocked: a soft deny rule`;
+  }
+  function settingsDecisionsAnswerAwakeAnyTime() {
+    const translation = translated(currentLanguage())?.settingsDecisionsAnswerAwakeAnyTime;
+    if (translation) return translation(NO_FILLS);
+    return `at any time`;
+  }
+  function settingsDecisionsAnswerAwakeKeep() {
+    const translation = translated(currentLanguage())?.settingsDecisionsAnswerAwakeKeep;
+    if (translation) return translation(NO_FILLS);
+    return `keep it awake`;
+  }
+  function settingsDecisionsAnswerAwakeNamed() {
+    const translation = translated(currentLanguage())?.settingsDecisionsAnswerAwakeNamed;
+    if (translation) return translation(NO_FILLS);
+    return `a direction decides`;
+  }
+  function settingsDecisionsAnswerAwakeNone() {
+    const translation = translated(currentLanguage())?.settingsDecisionsAnswerAwakeNone;
+    if (translation) return translation(NO_FILLS);
+    return `no direction`;
+  }
+  function settingsDecisionsAnswerAwakeSleep() {
+    const translation = translated(currentLanguage())?.settingsDecisionsAnswerAwakeSleep;
+    if (translation) return translation(NO_FILLS);
+    return `let it sleep`;
+  }
+  function settingsDecisionsAnswerAwakeTimed() {
+    const translation = translated(currentLanguage())?.settingsDecisionsAnswerAwakeTimed;
+    if (translation) return translation(NO_FILLS);
+    return `depends on the time`;
+  }
+  function settingsDecisionsAnswerAwakeUsual() {
+    const translation = translated(currentLanguage())?.settingsDecisionsAnswerAwakeUsual;
+    if (translation) return translation(NO_FILLS);
+    return `as usual`;
   }
   function settingsDecisionsAnswerComputerKeep() {
     const translation = translated(currentLanguage())?.settingsDecisionsAnswerComputerKeep;
@@ -27595,6 +29838,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `another user on this computer`;
   }
+  function settingsDevicesAwakeBattery() {
+    const translation = translated(currentLanguage())?.settingsDevicesAwakeBattery;
+    if (translation) return translation(NO_FILLS);
+    return `Sleeps as usual: on battery`;
+  }
+  function settingsDevicesAwakeCannot() {
+    const translation = translated(currentLanguage())?.settingsDevicesAwakeCannot;
+    if (translation) return translation(NO_FILLS);
+    return `Infinitary cannot keep it awake`;
+  }
+  function settingsDevicesAwakeKeeps() {
+    const translation = translated(currentLanguage())?.settingsDevicesAwakeKeeps;
+    if (translation) return translation(NO_FILLS);
+    return `Stays awake while it works`;
+  }
+  function settingsDevicesAwakeKeepsDirection(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesAwakeKeepsDirection;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    return `Stays awake while it works: “${direction}”`;
+  }
+  function settingsDevicesAwakeSleeps() {
+    const translation = translated(currentLanguage())?.settingsDevicesAwakeSleeps;
+    if (translation) return translation(NO_FILLS);
+    return `Sleeps as usual`;
+  }
+  function settingsDevicesAwakeSleepsDirection(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesAwakeSleepsDirection;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    return `Sleeps as usual: “${direction}”`;
+  }
   function settingsDevicesBringingWork() {
     const translation = translated(currentLanguage())?.settingsDevicesBringingWork;
     if (translation) return translation(NO_FILLS);
@@ -27774,6 +30049,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsDevicesCopyLinkFailed;
     if (translation) return translation(NO_FILLS);
     return `Could not copy the link. Select it and copy it yourself.`;
+  }
+  function settingsDevicesDirectedAvoid(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesDirectedAvoid;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    return `Your direction keeps work off it: “${direction}”`;
+  }
+  function settingsDevicesDirectedNotNow(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesDirectedNotNow;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    return `Your direction keeps new work off it for now: “${direction}”`;
+  }
+  function settingsDevicesDirectedUse(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesDirectedUse;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    return `Your direction sends work here: “${direction}”`;
   }
   function settingsDevicesDone() {
     const translation = translated(currentLanguage())?.settingsDevicesDone;
@@ -28188,6 +30481,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const device = input2.device;
     return `Your Secrets stay on this computer: ${device} runs an older Infinitary that cannot take them. Update it there before the move, or add them again on ${device} afterwards.`;
+  }
+  function settingsDevicesMoveStartAtLogin(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesMoveStartAtLogin;
+    if (translation) return translation(input2);
+    const device = input2.device;
+    return `Start the first mate when ${device} signs in`;
   }
   function settingsDevicesMoveStartHere() {
     const translation = translated(currentLanguage())?.settingsDevicesMoveStartHere;
@@ -29015,18 +31314,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsDevicesTailscalePhoneTurnOn;
     if (translation) return translation(input2);
     const device = input2.device;
-    return `Turn it on in Infinitary on ${device}, under Settings, Devices.`;
+    const home = input2.home;
+    return `Turn it on in Infinitary on ${device}, on the page for ${home} in Settings.`;
   }
-  function settingsDevicesTailscalePhoneTurnOnAndroid(input2) {
-    const translation = translated(currentLanguage())?.settingsDevicesTailscalePhoneTurnOnAndroid;
-    if (translation) return translation(input2);
-    const device = input2.device;
-    return `Turn it on in Infinitary on ${device}, under Settings, Your computer.`;
+  function settingsDevicesTailscaleSaid() {
+    const translation = translated(currentLanguage())?.settingsDevicesTailscaleSaid;
+    if (translation) return translation(NO_FILLS);
+    return `What Tailscale said`;
   }
   function settingsDevicesTailscaleSignIn() {
     const translation = translated(currentLanguage())?.settingsDevicesTailscaleSignIn;
     if (translation) return translation(NO_FILLS);
     return `Sign in to Tailscale`;
+  }
+  function settingsDevicesTailscaleSignInUnreachable() {
+    const translation = translated(currentLanguage())?.settingsDevicesTailscaleSignInUnreachable;
+    if (translation) return translation(NO_FILLS);
+    return `This computer could not reach Tailscale's sign-in service.`;
+  }
+  function settingsDevicesTailscaleSignInUnreachablePlace(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesTailscaleSignInUnreachablePlace;
+    if (translation) return translation(input2);
+    const place = input2.place;
+    return `${place} could not reach Tailscale's sign-in service.`;
+  }
+  function settingsDevicesTailscaleSignInWaiting() {
+    const translation = translated(currentLanguage())?.settingsDevicesTailscaleSignInWaiting;
+    if (translation) return translation(NO_FILLS);
+    return `Waiting for Tailscale's sign-in page…`;
+  }
+  function settingsDevicesTailscaleSignInWaitingPlace(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesTailscaleSignInWaitingPlace;
+    if (translation) return translation(input2);
+    const place = input2.place;
+    return `Waiting for Tailscale's sign-in page for ${place}…`;
   }
   function settingsDevicesTailscaleSignOut() {
     const translation = translated(currentLanguage())?.settingsDevicesTailscaleSignOut;
@@ -29855,7 +32176,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsGeneralModelAccountDescription;
     if (translation) return translation(input2);
     const provider = input2.provider;
-    return `The model your first mate itself answers with, and the ${provider} account it answers on; crew work keeps its own preferred account. Auto tries your models for hard tasks, then normal, premium, then simple, across your subscriptions; a change applies at the next idle moment.`;
+    return `The model your first mate itself answers with, and the ${provider} account it answers on; crew work keeps its own preferred account. Auto tries your models for hard tasks, then normal, on demand, then simple, across your subscriptions; a change applies at the next idle moment.`;
   }
   function settingsGeneralModelAuto() {
     const translation = translated(currentLanguage())?.settingsGeneralModelAuto;
@@ -29875,7 +32196,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsGeneralModelDescription() {
     const translation = translated(currentLanguage())?.settingsGeneralModelDescription;
     if (translation) return translation(NO_FILLS);
-    return `The model your first mate itself answers with. Auto tries your models for hard tasks, then normal, premium, then simple, across your subscriptions; a change applies at the next idle moment.`;
+    return `The model your first mate itself answers with. Auto tries your models for hard tasks, then normal, on demand, then simple, across your subscriptions; a change applies at the next idle moment.`;
   }
   function settingsGeneralModelStranded(input2) {
     const translation = translated(currentLanguage())?.settingsGeneralModelStranded;
@@ -29891,7 +32212,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsGeneralNotifyDescription() {
     const translation = translated(currentLanguage())?.settingsGeneralNotifyDescription;
     if (translation) return translation(NO_FILLS);
-    return `A quiet notification for decisions and reports while the window is in the background.`;
+    return `A quiet notification on your computers for decisions and reports while the window is in the background. Phones and tablets follow their own notification settings.`;
   }
   function settingsGeneralPurge() {
     const translation = translated(currentLanguage())?.settingsGeneralPurge;
@@ -29969,6 +32290,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const size = input2.size;
     return `Kept working files of closed tasks, ${size}, go too.`;
+  }
+  function settingsGeneralResetOpenLinks(input2) {
+    const translation = translated(currentLanguage())?.settingsGeneralResetOpenLinks;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} shared card link ends first.`;
+      default:
+        return `${count} shared card links end first.`;
+    }
   }
   function settingsGeneralResetOpenTasks(input2) {
     const translation = translated(currentLanguage())?.settingsGeneralResetOpenTasks;
@@ -30048,6 +32380,244 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsGeneralYourPanelsSafeMode;
     if (translation) return translation(NO_FILLS);
     return `Turned off after the app closed twice just after starting. Turn them back on when you are ready.`;
+  }
+  function settingsHomeFollowerAfter(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerAfter;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Follows by itself after ${name}.`;
+  }
+  function settingsHomeFollowerAfterHere() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerAfterHere;
+    if (translation) return translation(NO_FILLS);
+    return `Follows by itself after this computer.`;
+  }
+  function settingsHomeFollowerAsks() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerAsks;
+    if (translation) return translation(NO_FILLS);
+    return `Waits for you to update it in Devices.`;
+  }
+  function settingsHomeFollowerAway() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerAway;
+    if (translation) return translation(NO_FILLS);
+    return `Catches up the next time it connects.`;
+  }
+  function settingsHomeFollowerBehind(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerBehind;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `Catching up to ${version2} by itself.`;
+  }
+  function settingsHomeFollowerByHand(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerByHand;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Update it in Devices after ${name}.`;
+  }
+  function settingsHomeFollowerByHandHere() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerByHandHere;
+    if (translation) return translation(NO_FILLS);
+    return `Update it in Devices after this computer.`;
+  }
+  function settingsHomeFollowerCannot() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerCannot;
+    if (translation) return translation(NO_FILLS);
+    return `Cannot catch up by itself.`;
+  }
+  function settingsHomeFollowerFailed(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerFailed;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `Could not get ${version2}.`;
+  }
+  function settingsHomeFollowerGetting(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerGetting;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    const percent = input2.percent;
+    const version2 = input2.version;
+    return `Getting ${version2} to match ${name}, ${percent}%.`;
+  }
+  function settingsHomeFollowerGettingHere(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerGettingHere;
+    if (translation) return translation(input2);
+    const percent = input2.percent;
+    const version2 = input2.version;
+    return `Getting ${version2} to match this computer, ${percent}%.`;
+  }
+  function settingsHomeFollowerNewer(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerNewer;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Runs a newer version than ${name}. Update ${name} to match.`;
+  }
+  function settingsHomeFollowerNewerHere() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerNewerHere;
+    if (translation) return translation(NO_FILLS);
+    return `Runs a newer version than this computer. Update this computer to match.`;
+  }
+  function settingsHomeFollowerOpenDevices() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerOpenDevices;
+    if (translation) return translation(NO_FILLS);
+    return `Open Devices`;
+  }
+  function settingsHomeFollowerOutOfReach(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerOutOfReach;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Follows ${name} once it is back in reach.`;
+  }
+  function settingsHomeFollowerRestart(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerRestart;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Restart ${name}`;
+  }
+  function settingsHomeFollowerRestarting(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerRestarting;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `Restarting on ${version2}.`;
+  }
+  function settingsHomeFollowerSame() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerSame;
+    if (translation) return translation(NO_FILLS);
+    return `Same version.`;
+  }
+  function settingsHomeFollowerWaiting(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerWaiting;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `Has ${version2} and restarts on it once nobody uses it.`;
+  }
+  function settingsHomeFollowerWaitingHere(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerWaitingHere;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `Has ${version2} and restarts on it once you leave it.`;
+  }
+  function settingsHomeUpdateCheckFailed(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateCheckFailed;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Updates could not be checked on ${name}.`;
+  }
+  function settingsHomeUpdateChecksLater(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateChecksLater;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Checking from here works once ${name} runs a newer Infinitary.`;
+  }
+  function settingsHomeUpdateConfirmFollowers(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateConfirmFollowers;
+    if (translation) return translation(input2);
+    formatNumber(input2.count);
+    const names = input2.names;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${names} follows by itself after.`;
+      default:
+        return `${names} follow by themselves after.`;
+    }
+  }
+  function settingsHomeUpdateFirstMate() {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateFirstMate;
+    if (translation) return translation(NO_FILLS);
+    return `First mate`;
+  }
+  function settingsHomeUpdateFollowers(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateFollowers;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Computers that follow ${name}`;
+  }
+  function settingsHomeUpdateFollowersHere() {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateFollowersHere;
+    if (translation) return translation(NO_FILLS);
+    return `Computers that follow this computer`;
+  }
+  function settingsHomeUpdateOutOfReach(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateOutOfReach;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} is out of reach, so its update cannot be read.`;
+  }
+  function settingsHomeUpdateOwnCheck(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateOwnCheck;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    const version2 = input2.version;
+    return `Version ${version2} is available, from ${name}'s own check every 4 hours.`;
+  }
+  function settingsHomeUpdateSavesThere() {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateSavesThere;
+    if (translation) return translation(NO_FILLS);
+    return `Update saves running work there first.`;
+  }
+  function settingsHomeUpdateStopsJobCount(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateStopsJobCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} job`;
+      default:
+        return `${count} jobs`;
+    }
+  }
+  function settingsHomeUpdateStopsJobs(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateStopsJobs;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} background job stops at the restart.`;
+      default:
+        return `${count} background jobs stop at the restart.`;
+    }
+  }
+  function settingsHomeUpdateStopsJobsLabel() {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateStopsJobsLabel;
+    if (translation) return translation(NO_FILLS);
+    return `Background jobs`;
+  }
+  function settingsHomeUpdateStopsList() {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateStopsList;
+    if (translation) return translation(NO_FILLS);
+    return `What stops`;
+  }
+  function settingsHomeUpdateStopsTasks(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateStopsTasks;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    const minutes = input2.minutes;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} running task finishes what it is running, for up to ${minutes} minutes, then carries on after the restart.`;
+      default:
+        return `${count} running tasks finish what they are running, for up to ${minutes} minutes, then carry on after the restart.`;
+    }
+  }
+  function settingsHomeUpdateStopsTasksLabel() {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateStopsTasksLabel;
+    if (translation) return translation(NO_FILLS);
+    return `Running tasks`;
+  }
+  function settingsHomeUpdateThisComputer() {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateThisComputer;
+    if (translation) return translation(NO_FILLS);
+    return `This computer`;
+  }
+  function settingsHomeUpdateWaitingCount(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateWaitingCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Waiting for ${count} running task to finish what it is running.`;
+      default:
+        return `Waiting for ${count} running tasks to finish what they are running.`;
+    }
   }
   function settingsHooks() {
     const translation = translated(currentLanguage())?.settingsHooks;
@@ -30491,6 +33061,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Check now`;
   }
+  function settingsIntegrationsCliCrewReach() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsCliCrewReach;
+    if (translation) return translation(NO_FILLS);
+    return `Crewmates' commands can still read the sign-in GitHub CLI keeps for your own use.`;
+  }
   function settingsIntegrationsCommandIntro(input2) {
     const translation = translated(currentLanguage())?.settingsIntegrationsCommandIntro;
     if (translation) return translation(input2);
@@ -30531,6 +33106,129 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsIntegrationsData;
     if (translation) return translation(NO_FILLS);
     return `Data`;
+  }
+  function settingsIntegrationsDestructive() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsDestructive;
+    if (translation) return translation(NO_FILLS);
+    return `Destructive`;
+  }
+  function settingsIntegrationsDirectionYesCount(input2) {
+    const translation = translated(currentLanguage())?.settingsIntegrationsDirectionYesCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} direction`;
+      default:
+        return `${count} directions`;
+    }
+  }
+  function settingsIntegrationsDirectionYesEverywhere() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsDirectionYesEverywhere;
+    if (translation) return translation(NO_FILLS);
+    return `For every project`;
+  }
+  function settingsIntegrationsDirectionYesOpen() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsDirectionYesOpen;
+    if (translation) return translation(NO_FILLS);
+    return `Show`;
+  }
+  function settingsIntegrationsDirectionYesProject(input2) {
+    const translation = translated(currentLanguage())?.settingsIntegrationsDirectionYesProject;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    return `For ${project}`;
+  }
+  function settingsIntegrationsDirectionYeses() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsDirectionYeses;
+    if (translation) return translation(NO_FILLS);
+    return `Allowed by your directions`;
+  }
+  function settingsIntegrationsDirectionYesesNote() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsDirectionYesesNote;
+    if (translation) return translation(NO_FILLS);
+    return `A crewmate's write goes without asking when it names one whose words cover it.`;
+  }
+  function settingsIntegrationsFind() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsFind;
+    if (translation) return translation(NO_FILLS);
+    return `Find an action`;
+  }
+  function settingsIntegrationsFindNone() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsFindNone;
+    if (translation) return translation(NO_FILLS);
+    return `No action matches.`;
+  }
+  function settingsIntegrationsFindPlaceholder() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsFindPlaceholder;
+    if (translation) return translation(NO_FILLS);
+    return `Name or words`;
+  }
+  function settingsIntegrationsGroupAddedLater(input2) {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupAddedLater;
+    if (translation) return translation(input2);
+    const rule = input2.rule;
+    return `Added later: ${rule}`;
+  }
+  function settingsIntegrationsGroupAllDestructive() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupAllDestructive;
+    if (translation) return translation(NO_FILLS);
+    return `Each destructive action keeps its own rule; set it on its own line`;
+  }
+  function settingsIntegrationsGroupChanges() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupChanges;
+    if (translation) return translation(NO_FILLS);
+    return `Changes`;
+  }
+  function settingsIntegrationsGroupDestructive(input2) {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupDestructive;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} destructive keeps its own rule`;
+      default:
+        return `${count} destructive keep their own rule`;
+    }
+  }
+  function settingsIntegrationsGroupMixed(input2) {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupMixed;
+    if (translation) return translation(input2);
+    const allowed = input2.allowed;
+    const count = input2.count;
+    return `Mixed: ${allowed} of ${count} allowed`;
+  }
+  function settingsIntegrationsGroupNoneOn() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupNoneOn;
+    if (translation) return translation(NO_FILLS);
+    return `Turn an action on to change this group's approval`;
+  }
+  function settingsIntegrationsGroupNote() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupNote;
+    if (translation) return translation(NO_FILLS);
+    return `Sets every action in this group, except destructive ones`;
+  }
+  function settingsIntegrationsGroupNoteSends() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupNoteSends;
+    if (translation) return translation(NO_FILLS);
+    return `Sends reach other people, so this sets them all to Asks you; allow one on its own line`;
+  }
+  function settingsIntegrationsGroupReads() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupReads;
+    if (translation) return translation(NO_FILLS);
+    return `Reads`;
+  }
+  function settingsIntegrationsGroupRuleLabel(input2) {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupRuleLabel;
+    if (translation) return translation(input2);
+    const group = input2.group;
+    const rule = input2.rule;
+    return `${group}: ${rule}`;
+  }
+  function settingsIntegrationsGroupSends() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupSends;
+    if (translation) return translation(NO_FILLS);
+    return `Sends`;
   }
   function settingsIntegrationsHomeLine(input2) {
     const translation = translated(currentLanguage())?.settingsIntegrationsHomeLine;
@@ -30706,7 +33404,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsIntegrationsTaskYesesNote() {
     const translation = translated(currentLanguage())?.settingsIntegrationsTaskYesesNote;
     if (translation) return translation(NO_FILLS);
-    return `Each lasts until its task closes.`;
+    return `Each lasts while its task is open, and carries to a task that takes over its work.`;
   }
   function settingsIntegrationsThroughCli() {
     const translation = translated(currentLanguage())?.settingsIntegrationsThroughCli;
@@ -30722,6 +33420,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsIntegrationsUnreachable;
     if (translation) return translation(NO_FILLS);
     return `could not reach it`;
+  }
+  function settingsIntegrationsUseOnUnread() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsUseOnUnread;
+    if (translation) return translation(NO_FILLS);
+    return `Couldn't be read. Choose again`;
   }
   function settingsKeepHomeFailed() {
     const translation = translated(currentLanguage())?.settingsKeepHomeFailed;
@@ -30864,6 +33567,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Changed`;
   }
+  function settingsKeyboardClashCantStart(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardClashCantStart;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const keys = input2.keys;
+    const place = input2.place;
+    return `${keys} runs “${command}” ${place}, so it can't start two keys`;
+  }
   function settingsKeyboardClashMovesKeeps(input2) {
     const translation = translated(currentLanguage())?.settingsKeyboardClashMovesKeeps;
     if (translation) return translation(input2);
@@ -30878,6 +33589,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const command = input2.command;
     return `${clash}. Saving moves it here, and “${command}” will have no key.`;
   }
+  function settingsKeyboardClashPlaceMainMessage() {
+    const translation = translated(currentLanguage())?.settingsKeyboardClashPlaceMainMessage;
+    if (translation) return translation(NO_FILLS);
+    return `in the main message`;
+  }
+  function settingsKeyboardClashPlaceMessageField() {
+    const translation = translated(currentLanguage())?.settingsKeyboardClashPlaceMessageField;
+    if (translation) return translation(NO_FILLS);
+    return `in the main message and a card's reply`;
+  }
+  function settingsKeyboardClashPlaceWindow() {
+    const translation = translated(currentLanguage())?.settingsKeyboardClashPlaceWindow;
+    if (translation) return translation(NO_FILLS);
+    return `anywhere in the window`;
+  }
+  function settingsKeyboardClashSame(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardClashSame;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const keys = input2.keys;
+    const place = input2.place;
+    return `${keys} already runs “${command}” ${place}`;
+  }
+  function settingsKeyboardClashStarts(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardClashStarts;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const keys = input2.keys;
+    const place = input2.place;
+    return `${keys} runs “${command}” ${place}, and starts with this key`;
+  }
   function settingsKeyboardFree() {
     const translation = translated(currentLanguage())?.settingsKeyboardFree;
     if (translation) return translation(NO_FILLS);
@@ -30888,10 +33630,212 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Keyboard`;
   }
-  function settingsKeyboardJobSwitchesWorkspaces() {
+  function settingsKeyboardJobChangesInputSource(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobChangesInputSource;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} changes the input source`;
+  }
+  function settingsKeyboardJobCharacterBack(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobCharacterBack;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} moves back a character`;
+  }
+  function settingsKeyboardJobCharacterForward(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobCharacterForward;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} moves forward a character`;
+  }
+  function settingsKeyboardJobClosesWindow(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobClosesWindow;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} closes the window`;
+  }
+  function settingsKeyboardJobCopies(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobCopies;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} copies`;
+  }
+  function settingsKeyboardJobCuts(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobCuts;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} cuts`;
+  }
+  function settingsKeyboardJobDeletesBefore(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobDeletesBefore;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} deletes the character before`;
+  }
+  function settingsKeyboardJobDeletesNext(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobDeletesNext;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} deletes the next character`;
+  }
+  function settingsKeyboardJobFullScreen(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobFullScreen;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} makes the window full screen`;
+  }
+  function settingsKeyboardJobHides(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobHides;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} hides Infinitary`;
+  }
+  function settingsKeyboardJobHidesOthers(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobHidesOthers;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} hides the other apps`;
+  }
+  function settingsKeyboardJobLineDown(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobLineDown;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} moves down a line`;
+  }
+  function settingsKeyboardJobLineEnd(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobLineEnd;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} moves to the end of the line`;
+  }
+  function settingsKeyboardJobLineStart(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobLineStart;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} moves to the start of the line`;
+  }
+  function settingsKeyboardJobLocksScreen(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobLocksScreen;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} locks the screen`;
+  }
+  function settingsKeyboardJobMinimizes(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobMinimizes;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} minimizes the window`;
+  }
+  function settingsKeyboardJobMovesBetweenWindows(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobMovesBetweenWindows;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} moves between windows`;
+  }
+  function settingsKeyboardJobOpensCharacterViewer(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobOpensCharacterViewer;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} opens the character viewer`;
+  }
+  function settingsKeyboardJobOpensEmojiPicker(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobOpensEmojiPicker;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} opens the emoji picker`;
+  }
+  function settingsKeyboardJobOpensLine(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobOpensLine;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} opens a new line`;
+  }
+  function settingsKeyboardJobOpensSpotlight(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobOpensSpotlight;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} opens Spotlight`;
+  }
+  function settingsKeyboardJobOpensTerminal(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobOpensTerminal;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} opens a terminal`;
+  }
+  function settingsKeyboardJobPastes(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobPastes;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} pastes`;
+  }
+  function settingsKeyboardJobQuits(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobQuits;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} quits Infinitary`;
+  }
+  function settingsKeyboardJobRedoes(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobRedoes;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} redoes`;
+  }
+  function settingsKeyboardJobScreenshot(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobScreenshot;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} takes a screenshot`;
+  }
+  function settingsKeyboardJobSelectsAll(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobSelectsAll;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} selects all`;
+  }
+  function settingsKeyboardJobSwapsCharacters(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobSwapsCharacters;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} swaps two characters`;
+  }
+  function settingsKeyboardJobSwitchesWorkspaces(input2) {
     const translation = translated(currentLanguage())?.settingsKeyboardJobSwitchesWorkspaces;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} switches workspaces`;
+  }
+  function settingsKeyboardJobTextConsole(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobTextConsole;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} switches to a text console`;
+  }
+  function settingsKeyboardJobTypesByCode(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobTypesByCode;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} types a character by its code`;
+  }
+  function settingsKeyboardJobUndoes(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobUndoes;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} undoes`;
+  }
+  function settingsKeyboardKeysAnywhereCtrl() {
+    const translation = translated(currentLanguage())?.settingsKeyboardKeysAnywhereCtrl;
     if (translation) return translation(NO_FILLS);
-    return `switches workspaces`;
+    return `Ctrl or Alt`;
+  }
+  function settingsKeyboardKeysAnywhereMac() {
+    const translation = translated(currentLanguage())?.settingsKeyboardKeysAnywhereMac;
+    if (translation) return translation(NO_FILLS);
+    return `⌘, ⌃ or ⌥`;
+  }
+  function settingsKeyboardKeysCommandMac() {
+    const translation = translated(currentLanguage())?.settingsKeyboardKeysCommandMac;
+    if (translation) return translation(NO_FILLS);
+    return `⌘ or ⌃`;
   }
   function settingsKeyboardNoKey() {
     const translation = translated(currentLanguage())?.settingsKeyboardNoKey;
@@ -30912,6 +33856,62 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsKeyboardOwn;
     if (translation) return translation(NO_FILLS);
     return `That is already its key.`;
+  }
+  function settingsKeyboardOwnJobArrows() {
+    const translation = translated(currentLanguage())?.settingsKeyboardOwnJobArrows;
+    if (translation) return translation(NO_FILLS);
+    return `The arrow keys move the cursor and through lists, and keep that job`;
+  }
+  function settingsKeyboardOwnJobDelete() {
+    const translation = translated(currentLanguage())?.settingsKeyboardOwnJobDelete;
+    if (translation) return translation(NO_FILLS);
+    return `Delete erases text, and keeps that job`;
+  }
+  function settingsKeyboardOwnJobEnter() {
+    const translation = translated(currentLanguage())?.settingsKeyboardOwnJobEnter;
+    if (translation) return translation(NO_FILLS);
+    return `Enter sends and chooses, and keeps that job`;
+  }
+  function settingsKeyboardOwnJobEscape() {
+    const translation = translated(currentLanguage())?.settingsKeyboardOwnJobEscape;
+    if (translation) return translation(NO_FILLS);
+    return `Escape closes what is open, and keeps that job`;
+  }
+  function settingsKeyboardOwnJobScroll() {
+    const translation = translated(currentLanguage())?.settingsKeyboardOwnJobScroll;
+    if (translation) return translation(NO_FILLS);
+    return `Home, End and the page keys scroll, and keep that job`;
+  }
+  function settingsKeyboardOwnJobSpace() {
+    const translation = translated(currentLanguage())?.settingsKeyboardOwnJobSpace;
+    if (translation) return translation(NO_FILLS);
+    return `Space scrolls and presses controls, and keeps that job`;
+  }
+  function settingsKeyboardOwnJobTab() {
+    const translation = translated(currentLanguage())?.settingsKeyboardOwnJobTab;
+    if (translation) return translation(NO_FILLS);
+    return `Tab moves between controls, and keeps that job`;
+  }
+  function settingsKeyboardPlaceMainMessage() {
+    const translation = translated(currentLanguage())?.settingsKeyboardPlaceMainMessage;
+    if (translation) return translation(NO_FILLS);
+    return `In the main message`;
+  }
+  function settingsKeyboardPlaceMessageField() {
+    const translation = translated(currentLanguage())?.settingsKeyboardPlaceMessageField;
+    if (translation) return translation(NO_FILLS);
+    return `In the main message and a card's reply`;
+  }
+  function settingsKeyboardPlacePanel(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardPlacePanel;
+    if (translation) return translation(input2);
+    const panel = input2.panel;
+    return `${panel} · anywhere in the window`;
+  }
+  function settingsKeyboardPlaceWindow() {
+    const translation = translated(currentLanguage())?.settingsKeyboardPlaceWindow;
+    if (translation) return translation(NO_FILLS);
+    return `Anywhere in the window`;
   }
   function settingsKeyboardPrefix() {
     const translation = translated(currentLanguage())?.settingsKeyboardPrefix;
@@ -31039,6 +34039,98 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Recording…`;
   }
+  function settingsKeyboardRefusalAccent() {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalAccent;
+    if (translation) return translation(NO_FILLS);
+    return `That key starts an accent, so it can't be a shortcut`;
+  }
+  function settingsKeyboardRefusalAnywhereHolds(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalAnywhereHolds;
+    if (translation) return translation(input2);
+    const keys = input2.keys;
+    return `A shortcut that works anywhere holds ${keys}; a plain key works only when not typing`;
+  }
+  function settingsKeyboardRefusalCantKeep(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalCantKeep;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const keys = input2.keys;
+    return `“${command}” can't keep ${keys}`;
+  }
+  function settingsKeyboardRefusalClashes(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalClashes;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const keys = input2.keys;
+    return `${command}: ${keys} clashes with another key`;
+  }
+  function settingsKeyboardRefusalCommand(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalCommand;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const problem = input2.problem;
+    return `${command}: ${problem}`;
+  }
+  function settingsKeyboardRefusalDesktop(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalDesktop;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} belongs to your desktop`;
+  }
+  function settingsKeyboardRefusalNotShortcut() {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalNotShortcut;
+    if (translation) return translation(NO_FILLS);
+    return `That key can't be a shortcut`;
+  }
+  function settingsKeyboardRefusalNotTypingWindow() {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalNotTypingWindow;
+    if (translation) return translation(NO_FILLS);
+    return `Only a window command can work when not typing`;
+  }
+  function settingsKeyboardRefusalPrefix(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalPrefix;
+    if (translation) return translation(input2);
+    const problem = input2.problem;
+    return `Prefix: ${problem}`;
+  }
+  function settingsKeyboardRefusalPrefixAnswers(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalPrefixAnswers;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} answers a card, and keeps that job`;
+  }
+  function settingsKeyboardRefusalPrefixHolds(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalPrefixHolds;
+    if (translation) return translation(input2);
+    const keys = input2.keys;
+    return `A prefix holds ${keys}, so typing never presses it`;
+  }
+  function settingsKeyboardRefusalTaken(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalTaken;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const holder = input2.holder;
+    const keys = input2.keys;
+    return `${keys} runs “${holder}” now, so “${command}” can't have it too`;
+  }
+  function settingsKeyboardRefusalTwice(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalTwice;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const keys = input2.keys;
+    return `${command} lists ${keys} twice`;
+  }
+  function settingsKeyboardRefusalTwoKeysStart(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalTwoKeysStart;
+    if (translation) return translation(input2);
+    const keys = input2.keys;
+    return `A two-key shortcut starts with ${keys}, or works when not typing`;
+  }
+  function settingsKeyboardRefusalTwoKeysWindow() {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalTwoKeysWindow;
+    if (translation) return translation(NO_FILLS);
+    return `Only a command that works anywhere in the window takes two keys`;
+  }
   function settingsKeyboardReminders() {
     const translation = translated(currentLanguage())?.settingsKeyboardReminders;
     if (translation) return translation(NO_FILLS);
@@ -31130,6 +34222,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsKeyboardUnreadable;
     if (translation) return translation(NO_FILLS);
     return `Your saved keys could not be read, so Infinitary's own keys are in use. Changing a key saves over them.`;
+  }
+  function settingsKeyboardWarningClose() {
+    const translation = translated(currentLanguage())?.settingsKeyboardWarningClose;
+    if (translation) return translation(NO_FILLS);
+    return `One press of this key can answer or close a card. This can also happen while typing inside a card if Infinitary does not recognize its text field.`;
+  }
+  function settingsKeyboardWarningOption(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardWarningOption;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} will no longer type in any text field once it is a shortcut.`;
+  }
+  function settingsKeyboardWarningOptionTypes(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardWarningOptionTypes;
+    if (translation) return translation(input2);
+    const character = input2.character;
+    const key = input2.key;
+    return `${key} types “${character}”, which no text field will take from this key once it is a shortcut.`;
   }
   function settingsKeyboardWhereLabel(input2) {
     const translation = translated(currentLanguage())?.settingsKeyboardWhereLabel;
@@ -31265,7 +34375,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsLevelsEmptyPremium() {
     const translation = translated(currentLanguage())?.settingsLevelsEmptyPremium;
     if (translation) return translation(NO_FILLS);
-    return `Empty. Work that asks for premium waits until you add a model here or choose to run it lower.`;
+    return `Empty. Work that asks for an on demand model waits until you add a model here or choose to run it lower.`;
   }
   function settingsLevelsEmptyRunsOnHigh() {
     const translation = translated(currentLanguage())?.settingsLevelsEmptyRunsOnHigh;
@@ -31460,6 +34570,232 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Not in use. It is never picked on its own.`;
   }
+  function settingsLiveVoiceActions() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceActions;
+    if (translation) return translation(NO_FILLS);
+    return `Live voice actions`;
+  }
+  function settingsLiveVoiceAddKey() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceAddKey;
+    if (translation) return translation(NO_FILLS);
+    return `Add a Gemini key`;
+  }
+  function settingsLiveVoiceCannotCall() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCannotCall;
+    if (translation) return translation(NO_FILLS);
+    return `cannot hold a call`;
+  }
+  function settingsLiveVoiceCheckLimited(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCheckLimited;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `${model} is limited right now · nothing changed`;
+  }
+  function settingsLiveVoiceCheckNetwork(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCheckNetwork;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `${model} could not be reached · nothing changed`;
+  }
+  function settingsLiveVoiceCheckNoAccount(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCheckNoAccount;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `No sign-in reaches ${model} now · nothing changed`;
+  }
+  function settingsLiveVoiceCheckRefused(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCheckRefused;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `${model} answered the test call without speaking or acting · it cannot hold a call`;
+  }
+  function settingsLiveVoiceCheckSignIn(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCheckSignIn;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `${model} refused the sign-in · nothing changed`;
+  }
+  function settingsLiveVoiceCheckTimeout(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCheckTimeout;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `${model} did not answer the test call in time · nothing changed`;
+  }
+  function settingsLiveVoiceChecking(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceChecking;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `Holding a short test call with ${model}`;
+  }
+  function settingsLiveVoiceChoice() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceChoice;
+    if (translation) return translation(NO_FILLS);
+    return `Pick another model or turn calls off at any time. Nothing is sent until you start a call, apart from one short test call now.`;
+  }
+  function settingsLiveVoiceCostBedrock() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCostBedrock;
+    if (translation) return translation(NO_FILLS);
+    return `Amazon bills each call to your AWS account for as long as it is on.`;
+  }
+  function settingsLiveVoiceCostGemini() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCostGemini;
+    if (translation) return translation(NO_FILLS);
+    return `Google bills each call to your Gemini key's account for as long as it is on.`;
+  }
+  function settingsLiveVoiceCostGrok() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCostGrok;
+    if (translation) return translation(NO_FILLS);
+    return `Each call uses your Grok subscription's allowance for as long as it is on.`;
+  }
+  function settingsLiveVoiceCostOpenai() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCostOpenai;
+    if (translation) return translation(NO_FILLS);
+    return `OpenAI bills each call to your key's account for as long as it is on.`;
+  }
+  function settingsLiveVoiceCostOpenrouter() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCostOpenrouter;
+    if (translation) return translation(NO_FILLS);
+    return `Each call uses your OpenRouter balance for as long as it is on.`;
+  }
+  function settingsLiveVoiceHeading() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Live voice`;
+  }
+  function settingsLiveVoiceKeyLabel() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeyLabel;
+    if (translation) return translation(NO_FILLS);
+    return `Gemini key for live voice`;
+  }
+  function settingsLiveVoiceKeyNotKept() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeyNotKept;
+    if (translation) return translation(NO_FILLS);
+    return `Secrets could not keep the key just now. Open Settings → Secrets, then add the key again.`;
+  }
+  function settingsLiveVoiceKeyNote() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeyNote;
+    if (translation) return translation(NO_FILLS);
+    return `Infinitary keeps the key in Secrets and sends it only to Google, to list its live models and to open each call.`;
+  }
+  function settingsLiveVoiceKeyPlaceholder() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeyPlaceholder;
+    if (translation) return translation(NO_FILLS);
+    return `Your Gemini API key`;
+  }
+  function settingsLiveVoiceKeyRejected() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeyRejected;
+    if (translation) return translation(NO_FILLS);
+    return `Google refused the Gemini key · replace it to list Gemini models`;
+  }
+  function settingsLiveVoiceKeySave() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeySave;
+    if (translation) return translation(NO_FILLS);
+    return `Keep key`;
+  }
+  function settingsLiveVoiceKeyTitle() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeyTitle;
+    if (translation) return translation(NO_FILLS);
+    return `Add a Gemini key for live voice`;
+  }
+  function settingsLiveVoiceKeysFrom(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeysFrom;
+    if (translation) return translation(input2);
+    const url = input2.url;
+    return `Keys come from ${url}`;
+  }
+  function settingsLiveVoiceLine(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceLine;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    const provider = input2.provider;
+    return `${model} · ${provider}`;
+  }
+  function settingsLiveVoiceModels() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceModels;
+    if (translation) return translation(NO_FILLS);
+    return `Live voice models`;
+  }
+  function settingsLiveVoiceNoModels() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceNoModels;
+    if (translation) return translation(NO_FILLS);
+    return `No live voice model yet · sign in to a Grok subscription, add a Gemini key, or connect OpenAI, Amazon Bedrock or OpenRouter`;
+  }
+  function settingsLiveVoiceOff() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceOff;
+    if (translation) return translation(NO_FILLS);
+    return `Calls off · pick a live voice model`;
+  }
+  function settingsLiveVoiceRemoveKey() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceRemoveKey;
+    if (translation) return translation(NO_FILLS);
+    return `Remove the Gemini key`;
+  }
+  function settingsLiveVoiceReplaceKey() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceReplaceKey;
+    if (translation) return translation(NO_FILLS);
+    return `Replace the Gemini key`;
+  }
+  function settingsLiveVoiceShared(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceShared;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    const provider = input2.provider;
+    return `While a call is on, what you say, the title, words and choices of the card in front of you, and your first mate's spoken replies go to ${provider}'s ${model}. Audio is never kept on this computer.`;
+  }
+  function settingsLiveVoiceSharedOpenrouter(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceSharedOpenrouter;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `While a call is on, what you say, the title, words and choices of the card in front of you, and your first mate's spoken replies go to OpenRouter, which passes them on to xAI's ${model}. Audio is never kept on this computer.`;
+  }
+  function settingsLiveVoiceSubtitle() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceSubtitle;
+    if (translation) return translation(NO_FILLS);
+    return `The voice your first mate talks in on a call`;
+  }
+  function settingsLiveVoiceTalkThrough(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceTalkThrough;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `Talk through ${model}`;
+  }
+  function settingsLiveVoiceTurnOff() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceTurnOff;
+    if (translation) return translation(NO_FILLS);
+    return `Turn calls off`;
+  }
+  function settingsLiveVoiceTurnOn() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceTurnOn;
+    if (translation) return translation(NO_FILLS);
+    return `Turn on`;
+  }
+  function settingsLiveVoiceTurnOnTitle(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceTurnOnTitle;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `Talk through ${model}`;
+  }
+  function settingsLiveVoiceUnavailable(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceUnavailable;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `${model} · its sign-in or key is gone`;
+  }
+  function settingsLiveVoiceUseModels() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceUseModels;
+    if (translation) return translation(NO_FILLS);
+    return `List the live voice models your Gemini key reaches`;
+  }
+  function settingsLiveVoiceUseResult() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceUseResult;
+    if (translation) return translation(NO_FILLS);
+    return `Google's model list, or a call token that works once`;
+  }
+  function settingsLiveVoiceUseToken() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceUseToken;
+    if (translation) return translation(NO_FILLS);
+    return `Open a call with a Gemini live voice model`;
+  }
   function settingsLocalSeatEndpoint() {
     const translation = translated(currentLanguage())?.settingsLocalSeatEndpoint;
     if (translation) return translation(NO_FILLS);
@@ -31596,6 +34932,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const count = input2.count;
     return `${count} not in use`;
   }
+  function settingsOffPanelFromProject(input2) {
+    const translation = translated(currentLanguage())?.settingsOffPanelFromProject;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    return `From ${project}`;
+  }
   function settingsOutsideDataDelete(input2) {
     const translation = translated(currentLanguage())?.settingsOutsideDataDelete;
     if (translation) return translation(input2);
@@ -31619,6 +34961,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsOutsideDataGoogleContent;
     if (translation) return translation(NO_FILLS);
     return `Google content`;
+  }
+  function settingsOutsideDataXContent() {
+    const translation = translated(currentLanguage())?.settingsOutsideDataXContent;
+    if (translation) return translation(NO_FILLS);
+    return `X content`;
   }
   function settingsPanelsAppOnlyHides() {
     const translation = translated(currentLanguage())?.settingsPanelsAppOnlyHides;
@@ -31721,6 +35068,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Off for the project filter`;
   }
+  function settingsPanelsProjectMore(input2) {
+    const translation = translated(currentLanguage())?.settingsPanelsProjectMore;
+    if (translation) return translation(input2);
+    const commit = input2.commit;
+    return `Its folder changed at ${commit} and now asks to read or do more. The version you added shows until you allow this one.`;
+  }
+  function settingsPanelsProjectPolicy() {
+    const translation = translated(currentLanguage())?.settingsPanelsProjectPolicy;
+    if (translation) return translation(NO_FILLS);
+    return `Not shown: your organization turned off what your projects' own files bring.`;
+  }
+  function settingsPanelsProjectWaiting(input2) {
+    const translation = translated(currentLanguage())?.settingsPanelsProjectWaiting;
+    if (translation) return translation(input2);
+    const commit = input2.commit;
+    return `Its folder changed at ${commit} in a change you did not merge. The version you added shows until you apply this change.`;
+  }
   function settingsPanelsProjects() {
     const translation = translated(currentLanguage())?.settingsPanelsProjects;
     if (translation) return translation(NO_FILLS);
@@ -31810,10 +35174,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const home = input2.home;
     return `Sign-ins stay on ${home}. Add, pause or remove an account there.`;
   }
+  function settingsPhoneAutomationActive(input2) {
+    const translation = translated(currentLanguage())?.settingsPhoneAutomationActive;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} active`;
+      default:
+        return `${count} active`;
+    }
+  }
   function settingsPhoneAutomationLead() {
     const translation = translated(currentLanguage())?.settingsPhoneAutomationLead;
     if (translation) return translation(NO_FILLS);
     return `Prompts your first mate gets on a schedule.`;
+  }
+  function settingsPhoneAutomationPaused(input2) {
+    const translation = translated(currentLanguage())?.settingsPhoneAutomationPaused;
+    if (translation) return translation(input2);
+    const active = input2.active;
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${active} · ${count} paused`;
+      default:
+        return `${active} · ${count} paused`;
+    }
+  }
+  function settingsPhoneAutomationUnreadable(input2) {
+    const translation = translated(currentLanguage())?.settingsPhoneAutomationUnreadable;
+    if (translation) return translation(input2);
+    const summary = input2.summary;
+    return `${summary} · cannot be read`;
   }
   function settingsPhoneAutomationsThere(input2) {
     const translation = translated(currentLanguage())?.settingsPhoneAutomationsThere;
@@ -31875,6 +35268,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Guidance your first mate and crew follow. Turn one off to work without it.`;
   }
+  function settingsPhoneRunbooksOff(input2) {
+    const translation = translated(currentLanguage())?.settingsPhoneRunbooksOff;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    const on = input2.on;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${on} · ${count} off`;
+      default:
+        return `${on} · ${count} off`;
+    }
+  }
+  function settingsPhoneRunbooksOn(input2) {
+    const translation = translated(currentLanguage())?.settingsPhoneRunbooksOn;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} on`;
+      default:
+        return `${count} on`;
+    }
+  }
   function settingsPhoneSave() {
     const translation = translated(currentLanguage())?.settingsPhoneSave;
     if (translation) return translation(NO_FILLS);
@@ -31909,6 +35325,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const home = input2.home;
     return `Recent tasks and each model's detail are in Settings → Usage on ${home}.`;
+  }
+  function settingsPhoneUseOnThere(input2) {
+    const translation = translated(currentLanguage())?.settingsPhoneUseOnThere;
+    if (translation) return translation(input2);
+    const home = input2.home;
+    return `Its integration's Use on keeps this rule's project out, so it reads no events. Change Use on in Settings → Integrations on ${home}.`;
   }
   function settingsPlaceMissing(input2) {
     const translation = translated(currentLanguage())?.settingsPlaceMissing;
@@ -32179,6 +35601,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Off. The crew opens no web page in a browser of its own.`;
   }
+  function settingsPolicyCardSharing() {
+    const translation = translated(currentLanguage())?.settingsPolicyCardSharing;
+    if (translation) return translation(NO_FILLS);
+    return `Card links`;
+  }
+  function settingsPolicyCardSharingOff() {
+    const translation = translated(currentLanguage())?.settingsPolicyCardSharingOff;
+    if (translation) return translation(NO_FILLS);
+    return `Off. Nobody can share a card as a link.`;
+  }
   function settingsPolicyDiagnostics() {
     const translation = translated(currentLanguage())?.settingsPolicyDiagnostics;
     if (translation) return translation(NO_FILLS);
@@ -32199,6 +35631,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsPolicyHeading;
     if (translation) return translation(NO_FILLS);
     return `Set by your organization`;
+  }
+  function settingsPolicyHeld() {
+    const translation = translated(currentLanguage())?.settingsPolicyHeld;
+    if (translation) return translation(NO_FILLS);
+    return `Policy not answering`;
+  }
+  function settingsPolicyHeldDescription(input2) {
+    const translation = translated(currentLanguage())?.settingsPolicyHeldDescription;
+    if (translation) return translation(input2);
+    const when = input2.when;
+    return `Its last reading applies until ${when}. After that, Infinitary treats it as a policy that could not be read until the computer answers.`;
+  }
+  function settingsPolicyHeldSince(input2) {
+    const translation = translated(currentLanguage())?.settingsPolicyHeldSince;
+    if (translation) return translation(input2);
+    const when = input2.when;
+    return `Not answering since ${when}.`;
   }
   function settingsPolicyHooks() {
     const translation = translated(currentLanguage())?.settingsPolicyHooks;
@@ -32266,7 +35715,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsPolicyLocalApprovalOn() {
     const translation = translated(currentLanguage())?.settingsPolicyLocalApprovalOn;
     if (translation) return translation(NO_FILLS);
-    return `Required. Another device drives nothing here until someone at this computer says yes.`;
+    return `Required. Another device drives nothing on this computer until someone at it says yes.`;
   }
   function settingsPolicyLocalYesEnd() {
     const translation = translated(currentLanguage())?.settingsPolicyLocalYesEnd;
@@ -32445,7 +35894,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsPolicyRunbooksMissing;
     if (translation) return translation(input2);
     const items = input2.items;
-    return `Not installed here: ${items}.`;
+    return `Not installed on this computer: ${items}.`;
   }
   function settingsPolicyRunbooksOff(input2) {
     const translation = translated(currentLanguage())?.settingsPolicyRunbooksOff;
@@ -32458,6 +35907,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const items = input2.items;
     return `Kept on: ${items}.`;
+  }
+  function settingsPolicySecretsWithoutAsking() {
+    const translation = translated(currentLanguage())?.settingsPolicySecretsWithoutAsking;
+    if (translation) return translation(NO_FILLS);
+    return `Secrets used without asking`;
+  }
+  function settingsPolicySecretsWithoutAskingOff() {
+    const translation = translated(currentLanguage())?.settingsPolicySecretsWithoutAskingOff;
+    if (translation) return translation(NO_FILLS);
+    return `Off. No secret can be set to Always allowed, and one set before asks again.`;
   }
   function settingsPolicySourceProfile() {
     const translation = translated(currentLanguage())?.settingsPolicySourceProfile;
@@ -32521,6 +35980,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsPolicyUnreadableDescription;
     if (translation) return translation(NO_FILLS);
     return `Infinitary could not read it, so every other setting above stays off, no MCP server starts, the crew works only under Ask first, and updates stay on stable releases, until it can.`;
+  }
+  function settingsPolicyUnreadableNoAnswer() {
+    const translation = translated(currentLanguage())?.settingsPolicyUnreadableNoAnswer;
+    if (translation) return translation(NO_FILLS);
+    return `The computer gave no answer within 10 seconds when Infinitary asked for it.`;
+  }
+  function settingsPolicyUnreadableNotPolicy() {
+    const translation = translated(currentLanguage())?.settingsPolicyUnreadableNotPolicy;
+    if (translation) return translation(NO_FILLS);
+    return `It is not a policy Infinitary can read.`;
+  }
+  function settingsPolicyUnreadableNotPolicyKey(input2) {
+    const translation = translated(currentLanguage())?.settingsPolicyUnreadableNotPolicyKey;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `Its ${key} value is not one Infinitary can read.`;
+  }
+  function settingsPolicyUnreadableRefused() {
+    const translation = translated(currentLanguage())?.settingsPolicyUnreadableRefused;
+    if (translation) return translation(NO_FILLS);
+    return `The computer refused to let Infinitary read it.`;
+  }
+  function settingsPolicyUnreadableSince(input2) {
+    const translation = translated(currentLanguage())?.settingsPolicyUnreadableSince;
+    if (translation) return translation(input2);
+    const when = input2.when;
+    return `Unreadable since ${when}.`;
   }
   function settingsPolicyUpdateChannel() {
     const translation = translated(currentLanguage())?.settingsPolicyUpdateChannel;
@@ -32810,6 +36296,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsProjectsBatchHeldTitleStalled;
     if (translation) return translation(NO_FILLS);
     return `Batch held: nothing is moving it`;
+  }
+  function settingsProjectsBatchHeldTitleUnconfirmed() {
+    const translation = translated(currentLanguage())?.settingsProjectsBatchHeldTitleUnconfirmed;
+    if (translation) return translation(NO_FILLS);
+    return `Batch held: its merge was not confirmed`;
+  }
+  function settingsProjectsBatchHeldUnconfirmed(input2) {
+    const translation = translated(currentLanguage())?.settingsProjectsBatchHeldUnconfirmed;
+    if (translation) return translation(input2);
+    const since = input2.since;
+    return `Held since ${since}: its checks passed, but the merge was not confirmed where the project lives, and the pull request is still open there. Nothing was sent again: Try again sends a new merge.`;
   }
   function settingsProjectsBatchHeldWhoApprove(input2) {
     const translation = translated(currentLanguage())?.settingsProjectsBatchHeldWhoApprove;
@@ -33227,6 +36724,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const key = input2.key;
     return `Your project keeps its key ${key} and its history. Each repository keeps its own name.`;
+  }
+  function settingsProjectsIntegrations() {
+    const translation = translated(currentLanguage())?.settingsProjectsIntegrations;
+    if (translation) return translation(NO_FILLS);
+    return `Integrations`;
+  }
+  function settingsProjectsIntegrationsDescription() {
+    const translation = translated(currentLanguage())?.settingsProjectsIntegrationsDescription;
+    if (translation) return translation(NO_FILLS);
+    return `The connections limited by Use on that this project's work may reach. Change a connection's Use on in Settings → Integrations.`;
+  }
+  function settingsProjectsIntegrationsNone() {
+    const translation = translated(currentLanguage())?.settingsProjectsIntegrationsNone;
+    if (translation) return translation(NO_FILLS);
+    return `None. Its work reaches only connections on All projects.`;
   }
   function settingsProjectsIntro() {
     const translation = translated(currentLanguage())?.settingsProjectsIntro;
@@ -34181,6 +37693,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const computer = input2.computer;
     return `Your runbooks folder is on ${computer}. Open and view runbooks there.`;
   }
+  function settingsRunbooksFromProjectNamed(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksFromProjectNamed;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    return `From your projects: ${project}`;
+  }
+  function settingsRunbooksFromProjects() {
+    const translation = translated(currentLanguage())?.settingsRunbooksFromProjects;
+    if (translation) return translation(NO_FILLS);
+    return `From your projects`;
+  }
   function settingsRunbooksMakeYourOwn() {
     const translation = translated(currentLanguage())?.settingsRunbooksMakeYourOwn;
     if (translation) return translation(NO_FILLS);
@@ -34206,6 +37729,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsRunbooksPersonalPolicy;
     if (translation) return translation(NO_FILLS);
     return `Not used: your organization turned off your own runbooks, your copies of built-in runbooks included. A built-in runbook your copy replaced is used in its place.`;
+  }
+  function settingsRunbooksProjectAsking() {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectAsking;
+    if (translation) return translation(NO_FILLS);
+    return `Its add card is waiting for your answer.`;
+  }
+  function settingsRunbooksProjectAsksMore(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectAsksMore;
+    if (translation) return translation(input2);
+    const commit = input2.commit;
+    return `Its panels at ${commit} ask to read or do more than you agreed to. The version you added serves until you allow them.`;
+  }
+  function settingsRunbooksProjectBehind(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectBehind;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    return `Update Infinitary on ${computer} before it runs this task: it uses a runbook from your project's files, which only a newer version holds to its policy.`;
+  }
+  function settingsRunbooksProjectFileAdded(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectFileAdded;
+    if (translation) return translation(input2);
+    const path = input2.path;
+    return `${path} added`;
+  }
+  function settingsRunbooksProjectFileChanged(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectFileChanged;
+    if (translation) return translation(input2);
+    const path = input2.path;
+    return `${path} changed`;
+  }
+  function settingsRunbooksProjectFileRemoved(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectFileRemoved;
+    if (translation) return translation(input2);
+    const path = input2.path;
+    return `${path} removed`;
+  }
+  function settingsRunbooksProjectFrom(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectFrom;
+    if (translation) return translation(input2);
+    const commit = input2.commit;
+    const repository = input2.repository;
+    return `From ${repository} at ${commit}`;
+  }
+  function settingsRunbooksProjectPanels(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectPanels;
+    if (translation) return translation(input2);
+    const panels = input2.panels;
+    return `It shows the panels ${panels} in this project while it is on.`;
+  }
+  function settingsRunbooksProjectPolicy() {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectPolicy;
+    if (translation) return translation(NO_FILLS);
+    return `Not used: your organization turned off runbooks from your projects' own files.`;
+  }
+  function settingsRunbooksProjectRemoved(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectRemoved;
+    if (translation) return translation(input2);
+    const commit = input2.commit;
+    return `Its folder was removed at ${commit} in a change you did not merge. Apply turns it off.`;
+  }
+  function settingsRunbooksProjectReplaces(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectReplaces;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `While it is on, ${name} is off for this project's tasks.`;
+  }
+  function settingsRunbooksProjectWaiting(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectWaiting;
+    if (translation) return translation(input2);
+    const commit = input2.commit;
+    return `Its folder changed at ${commit} in a change you did not merge. The version you added serves until you apply this change.`;
   }
   function settingsRunbooksRemoveAsk(input2) {
     const translation = translated(currentLanguage())?.settingsRunbooksRemoveAsk;
@@ -34333,6 +37927,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Added with the program`;
   }
+  function settingsSecretsAllowedBySetting() {
+    const translation = translated(currentLanguage())?.settingsSecretsAllowedBySetting;
+    if (translation) return translation(NO_FILLS);
+    return `Allowed by your setting`;
+  }
   function settingsSecretsAllowedForItsTask() {
     const translation = translated(currentLanguage())?.settingsSecretsAllowedForItsTask;
     if (translation) return translation(NO_FILLS);
@@ -34358,6 +37957,78 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const program2 = input2.program;
     const task = input2.task;
     return `${program2} on ${computer} may use it for “${task}”`;
+  }
+  function settingsSecretsAlwaysConfirm(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysConfirm;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Set ${name} to Always allowed, so any program the crew runs can use it without asking you.`;
+  }
+  function settingsSecretsAlwaysLabel() {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysLabel;
+    if (translation) return translation(NO_FILLS);
+    return `Crew use`;
+  }
+  function settingsSecretsAlwaysNote() {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysNote;
+    if (translation) return translation(NO_FILLS);
+    return `Any program your crew runs can use this key, on any of your computers, with no card. What receives it can keep or send it. Choose this only for a key with a spending cap at its provider.`;
+  }
+  function settingsSecretsAlwaysOffAnswer() {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOffAnswer;
+    if (translation) return translation(NO_FILLS);
+    return `Ask each time`;
+  }
+  function settingsSecretsAlwaysOffBody() {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOffBody;
+    if (translation) return translation(NO_FILLS);
+    return `Each use of it shows its card again, and nothing runs until you allow it.`;
+  }
+  function settingsSecretsAlwaysOffConfirm(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOffConfirm;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Set ${name} to ask you before each use.`;
+  }
+  function settingsSecretsAlwaysOffKeep() {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOffKeep;
+    if (translation) return translation(NO_FILLS);
+    return `Keep Always allowed`;
+  }
+  function settingsSecretsAlwaysOffSaved(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOffSaved;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} asks you again before each use.`;
+  }
+  function settingsSecretsAlwaysOffTitle(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOffTitle;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Ask before ${name} is used?`;
+  }
+  function settingsSecretsAlwaysOnSaved(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOnSaved;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} is now Always allowed.`;
+  }
+  function settingsSecretsAlwaysOnlyThere(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOnlyThere;
+    if (translation) return translation(input2);
+    const mac = input2.mac;
+    return `Turn on Always allowed in Infinitary on ${mac}`;
+  }
+  function settingsSecretsAlwaysPolicyOff() {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysPolicyOff;
+    if (translation) return translation(NO_FILLS);
+    return `Your organization turned off Always allowed for secrets.`;
+  }
+  function settingsSecretsAlwaysStatus(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysStatus;
+    if (translation) return translation(input2);
+    const status = input2.status;
+    return `Always allowed · ${status}`;
   }
   function settingsSecretsBackupNote() {
     const translation = translated(currentLanguage())?.settingsSecretsBackupNote;
@@ -34508,10 +38179,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Install Infinitary from the .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) or Arch package instead of the AppImage: each installs that confirmation.`;
   }
+  function settingsSecretsCrewOffApprover() {
+    const translation = translated(currentLanguage())?.settingsSecretsCrewOffApprover;
+    if (translation) return translation(NO_FILLS);
+    return `Or set up a phone, Mac or Windows PC to approve secret uses: on a computer that controls your first mate, turn on Approves secret uses on that device's row in Settings → Devices.`;
+  }
   function settingsSecretsCrewOffBody() {
     const translation = translated(currentLanguage())?.settingsSecretsCrewOffBody;
     if (translation) return translation(NO_FILLS);
-    return `It cannot confirm it is you, which allowing a use needs. Uses you saved with Always allow still run, what you keep here stays, and your sign-ins in Integrations keep working.`;
+    return `It cannot confirm it is you, which allowing a use needs. Uses you saved with Always allow still run, what you keep in Secrets stays, and your sign-ins in Integrations keep working.`;
   }
   function settingsSecretsCrewOffNix() {
     const translation = translated(currentLanguage())?.settingsSecretsCrewOffNix;
@@ -34522,6 +38198,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsSecretsCrewOffNoDesktop;
     if (translation) return translation(NO_FILLS);
     return `This computer has no desktop at its own screen, where polkit could ask you. Set up a phone, Mac or Windows PC to approve secret uses instead: on a computer that controls your first mate, turn on Approves secret uses on that device's row in Settings → Devices.`;
+  }
+  function settingsSecretsCrewOffNoPassword() {
+    const translation = translated(currentLanguage())?.settingsSecretsCrewOffNoPassword;
+    if (translation) return translation(NO_FILLS);
+    return `Your Windows account has no password, so Windows has nothing to ask you for. Set a password in Windows Settings, Accounts, Sign-in options, where you can set up Windows Hello too.`;
   }
   function settingsSecretsCrewOffNote() {
     const translation = translated(currentLanguage())?.settingsSecretsCrewOffNote;
@@ -34601,6 +38282,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Export history`;
   }
+  function settingsSecretsFailedMissingBeside() {
+    const translation = translated(currentLanguage())?.settingsSecretsFailedMissingBeside;
+    if (translation) return translation(NO_FILLS);
+    return `A file it needs beside it was missing from its copy`;
+  }
+  function settingsSecretsFailedNamesCopy() {
+    const translation = translated(currentLanguage())?.settingsSecretsFailedNamesCopy;
+    if (translation) return translation(NO_FILLS);
+    return `Failed in its copy; it may need files beside it`;
+  }
+  function settingsSecretsFailedNotStarted() {
+    const translation = translated(currentLanguage())?.settingsSecretsFailedNotStarted;
+    if (translation) return translation(NO_FILLS);
+    return `Did not start`;
+  }
+  function settingsSecretsFailedReadOnlyCopy() {
+    const translation = translated(currentLanguage())?.settingsSecretsFailedReadOnlyCopy;
+    if (translation) return translation(NO_FILLS);
+    return `Tried to run a read-only copy of a file`;
+  }
+  function settingsSecretsFailedSignal(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsFailedSignal;
+    if (translation) return translation(input2);
+    const signal = input2.signal;
+    return `Stopped by ${signal}`;
+  }
+  function settingsSecretsFailedTaskCommand() {
+    const translation = translated(currentLanguage())?.settingsSecretsFailedTaskCommand;
+    if (translation) return translation(NO_FILLS);
+    return `Called an Infinitary task command, which cannot run here`;
+  }
   function settingsSecretsFinishForm() {
     const translation = translated(currentLanguage())?.settingsSecretsFinishForm;
     if (translation) return translation(NO_FILLS);
@@ -34642,6 +38354,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsSecretsKeptLeftOver;
     if (translation) return translation(NO_FILLS);
     return `No reporting connection uses this header any more, so nothing is lost if you forget it.`;
+  }
+  function settingsSecretsKeptLiveVoice() {
+    const translation = translated(currentLanguage())?.settingsSecretsKeptLiveVoice;
+    if (translation) return translation(NO_FILLS);
+    return `Infinitary keeps this key for Gemini live voice models and sends it without asking: adding it in Settings → Intelligence was your consent. Replace or remove it there.`;
   }
   function settingsSecretsKeptSignIn() {
     const translation = translated(currentLanguage())?.settingsSecretsKeptSignIn;
@@ -34866,6 +38583,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const mac = input2.mac;
     return `Start a removal from its row here, then confirm it in Settings → Secrets on ${mac}.`;
   }
+  function settingsSecretsRestartToUse() {
+    const translation = translated(currentLanguage())?.settingsSecretsRestartToUse;
+    if (translation) return translation(NO_FILLS);
+    return `Secrets stopped because it could not confirm a save. Restart Infinitary to use your secrets again.`;
+  }
+  function settingsSecretsRestartToUseThere(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsRestartToUseThere;
+    if (translation) return translation(input2);
+    const mac = input2.mac;
+    return `Secrets stopped because it could not confirm a save. Restart Infinitary on ${mac} to use your secrets again.`;
+  }
   function settingsSecretsRestoreNote() {
     const translation = translated(currentLanguage())?.settingsSecretsRestoreNote;
     if (translation) return translation(NO_FILLS);
@@ -34883,6 +38611,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const secret = input2.secret;
     return `Open ${secret} in Secrets`;
   }
+  function settingsSecretsSavedStillAsks() {
+    const translation = translated(currentLanguage())?.settingsSecretsSavedStillAsks;
+    if (translation) return translation(NO_FILLS);
+    return `Saved. It still asks you before each use, because Always allowed was not confirmed.`;
+  }
   function settingsSecretsSaving() {
     const translation = translated(currentLanguage())?.settingsSecretsSaving;
     if (translation) return translation(NO_FILLS);
@@ -34892,6 +38625,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsSecretsSignedInSites;
     if (translation) return translation(NO_FILLS);
     return `Signed-in sites`;
+  }
+  function settingsSecretsSitesOnly(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsSitesOnly;
+    if (translation) return translation(input2);
+    const place = input2.place;
+    return `${place} keeps no protected secrets, so only signed-in sites show here.`;
   }
   function settingsSecretsStorageLocked() {
     const translation = translated(currentLanguage())?.settingsSecretsStorageLocked;
@@ -34976,6 +38715,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Help the next model learn?`;
   }
+  function settingsSharingCardLinkUntil(input2) {
+    const translation = translated(currentLanguage())?.settingsSharingCardLinkUntil;
+    if (translation) return translation(input2);
+    const date2 = input2.date;
+    return `Until ${date2}`;
+  }
+  function settingsSharingCardLinks() {
+    const translation = translated(currentLanguage())?.settingsSharingCardLinks;
+    if (translation) return translation(NO_FILLS);
+    return `Card links`;
+  }
+  function settingsSharingCardLinksDescription() {
+    const translation = translated(currentLanguage())?.settingsSharingCardLinksDescription;
+    if (translation) return translation(NO_FILLS);
+    return `Cards you shared as links. Whoever has a link can see its card until it ends.`;
+  }
+  function settingsSharingCardLinksNone() {
+    const translation = translated(currentLanguage())?.settingsSharingCardLinksNone;
+    if (translation) return translation(NO_FILLS);
+    return `No open links.`;
+  }
   function settingsSharingCatalog() {
     const translation = translated(currentLanguage())?.settingsSharingCatalog;
     if (translation) return translation(NO_FILLS);
@@ -35034,6 +38794,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Android phone: the quality level the crew scene settled at.`;
   }
+  function settingsSharingEventOutputReported() {
+    const translation = translated(currentLanguage())?.settingsSharingEventOutputReported;
+    if (translation) return translation(NO_FILLS);
+    return `Phone: a report of a model’s words someone sent with Report, sent once whatever Diagnostics says, with a new random ID in place of the install ID.`;
+  }
   function settingsSharingHeading() {
     const translation = translated(currentLanguage())?.settingsSharingHeading;
     if (translation) return translation(NO_FILLS);
@@ -35081,6 +38846,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const shown = input2.shown;
     const total = input2.total;
     return `Decision records waiting to send (newest ${shown} of ${total})`;
+  }
+  function settingsSharingReportAppCard() {
+    const translation = translated(currentLanguage())?.settingsSharingReportAppCard;
+    if (translation) return translation(NO_FILLS);
+    return `Infinitary wrote this card itself, not a model.`;
+  }
+  function settingsSharingReportNoCard() {
+    const translation = translated(currentLanguage())?.settingsSharingReportNoCard;
+    if (translation) return translation(NO_FILLS);
+    return `This computer keeps no such card.`;
+  }
+  function settingsSharingReportOnlyPhone() {
+    const translation = translated(currentLanguage())?.settingsSharingReportOnlyPhone;
+    if (translation) return translation(NO_FILLS);
+    return `Only a paired phone sends a report of a model’s words.`;
   }
   function settingsSharingTerms() {
     const translation = translated(currentLanguage())?.settingsSharingTerms;
@@ -35304,6 +39084,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `How loud the ambient music plays.`;
   }
+  function settingsSpeedCostCodex() {
+    const translation = translated(currentLanguage())?.settingsSpeedCostCodex;
+    if (translation) return translation(NO_FILLS);
+    return `Ultrafast uses 8× your plan’s allowance or 6× purchased credits. Fast uses 2.5× allowance or 2× credits.`;
+  }
+  function settingsSpeedCostGrok() {
+    const translation = translated(currentLanguage())?.settingsSpeedCostGrok;
+    if (translation) return translation(NO_FILLS);
+    return `Grok charges Fast at 2× its token rate. On a Grok subscription, Fast can use about 6× the weekly credits of Standard on Grok 4.5 to 4.7, and 2× on other models.`;
+  }
   function settingsSpeedCrewSpeed() {
     const translation = translated(currentLanguage())?.settingsSpeedCrewSpeed;
     if (translation) return translation(NO_FILLS);
@@ -35315,6 +39105,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const model = input2.model;
     return `${model} crew speed`;
   }
+  function settingsSpeedLastServed(input2) {
+    const translation = translated(currentLanguage())?.settingsSpeedLastServed;
+    if (translation) return translation(input2);
+    const provider = input2.provider;
+    const speed = input2.speed;
+    return `${provider} last served ${speed} on this model in the past day.`;
+  }
+  function settingsSpeedRepliesUnknown(input2) {
+    const translation = translated(currentLanguage())?.settingsSpeedRepliesUnknown;
+    if (translation) return translation(input2);
+    const provider = input2.provider;
+    return `${provider} names the speed it served on each reply. No reply to a faster request in the past day yet.`;
+  }
   function settingsSpeedSaveFailed() {
     const translation = translated(currentLanguage())?.settingsSpeedSaveFailed;
     if (translation) return translation(NO_FILLS);
@@ -35325,6 +39128,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const speed = input2.speed;
     return `${speed} · saved, unavailable`;
+  }
+  function settingsSpeedScope() {
+    const translation = translated(currentLanguage())?.settingsSpeedScope;
+    if (translation) return translation(NO_FILLS);
+    return `Crew work and its conversation summaries only. Your first mate and Decisions stay Standard.`;
   }
   function settingsSpeedShared() {
     const translation = translated(currentLanguage())?.settingsSpeedShared;
@@ -35405,7 +39213,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsSteppedDownKept() {
     const translation = translated(currentLanguage())?.settingsSteppedDownKept;
     if (translation) return translation(NO_FILLS);
-    return `This Mac keeps its own record of that time set aside, and nothing opens it again.`;
+    return `This computer keeps its own record of that time set aside, and nothing opens it again.`;
   }
   function settingsSteppedDownLabel() {
     const translation = translated(currentLanguage())?.settingsSteppedDownLabel;
@@ -35416,20 +39224,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsSteppedDownNothing;
     if (translation) return translation(input2);
     const name = input2.name;
-    return `Nothing: ${name} had everything this Mac saved.`;
+    return `Nothing: ${name} had everything this computer saved.`;
   }
   function settingsSteppedDownSay(input2) {
     const translation = translated(currentLanguage())?.settingsSteppedDownSay;
     if (translation) return translation(input2);
     const name = input2.name;
     const when = input2.when;
-    return `This Mac ran your first mate until ${name} took over from its copy of ${when}. What this Mac saved after that never reached ${name}:`;
+    return `This computer ran your first mate until ${name} took over from its copy of ${when}. What this computer saved after that never reached ${name}:`;
   }
   function settingsSteppedDownSayNone(input2) {
     const translation = translated(currentLanguage())?.settingsSteppedDownSayNone;
     if (translation) return translation(input2);
     const name = input2.name;
-    return `This Mac ran your first mate until ${name} took over. What this Mac saved that never reached ${name}:`;
+    return `This computer ran your first mate until ${name} took over. What this computer saved that never reached ${name}:`;
   }
   function settingsSubscriptionsAccountNotActive(input2) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsAccountNotActive;
@@ -35824,10 +39632,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Not checked: this account is busy. It checks again on its own later.`;
   }
+  function settingsSubscriptionsModelCheckCannotRun(input2) {
+    const translation = translated(currentLanguage())?.settingsSubscriptionsModelCheckCannotRun;
+    if (translation) return translation(input2);
+    const models = input2.models;
+    return `This account also offers models Infinitary can't run yet: ${models}.`;
+  }
+  function settingsSubscriptionsModelCheckCatalog(input2) {
+    const translation = translated(currentLanguage())?.settingsSubscriptionsModelCheckCatalog;
+    if (translation) return translation(input2);
+    const date2 = input2.date;
+    return `Infinitary's list of models it can run dates from ${date2}.`;
+  }
+  function settingsSubscriptionsModelCheckChatGpt(input2) {
+    const translation = translated(currentLanguage())?.settingsSubscriptionsModelCheckChatGpt;
+    if (translation) return translation(input2);
+    const models = input2.models;
+    return `This account also offers models that never run with a ChatGPT account: ${models}.`;
+  }
   function settingsSubscriptionsModelCheckDone() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsModelCheckDone;
     if (translation) return translation(NO_FILLS);
     return `Checked just now`;
+  }
+  function settingsSubscriptionsModelCheckDoneAsked(input2) {
+    const translation = translated(currentLanguage())?.settingsSubscriptionsModelCheckDoneAsked;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `Checked just now as Codex ${version2}`;
   }
   function settingsSubscriptionsModelCheckFailed() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsModelCheckFailed;
@@ -36309,7 +40141,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsTwoHomesStay;
     if (translation) return translation(input2);
     const name = input2.name;
-    return `This Mac stays with ${name}. Keep one in Settings → Devices on either of them; the other then stops running your first mate and keeps a copy.`;
+    return `This computer stays with ${name}. Keep one in Settings → Devices on either of them; the other then stops running your first mate and keeps a copy.`;
+  }
+  function settingsUpdateChannelAbout() {
+    const translation = translated(currentLanguage())?.settingsUpdateChannelAbout;
+    if (translation) return translation(NO_FILLS);
+    return `Stable follows published releases. Alpha includes early releases. Changing channels never installs an older version.`;
   }
   function settingsUpdateChannelCask(input2) {
     const translation = translated(currentLanguage())?.settingsUpdateChannelCask;
@@ -36321,6 +40158,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsUpdateChannelCommand;
     if (translation) return translation(NO_FILLS);
     return `To update this copy, run`;
+  }
+  function settingsUpdateChannelFollowsHere() {
+    const translation = translated(currentLanguage())?.settingsUpdateChannelFollowsHere;
+    if (translation) return translation(NO_FILLS);
+    return `Every computer follows this computer's version.`;
+  }
+  function settingsUpdateChannelFollowsHome(input2) {
+    const translation = translated(currentLanguage())?.settingsUpdateChannelFollowsHome;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Every computer follows ${name}'s version.`;
+  }
+  function settingsUpdateChannelSetThere(input2) {
+    const translation = translated(currentLanguage())?.settingsUpdateChannelSetThere;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name}'s update channel is set at that computer.`;
   }
   function settingsUsageAttributionRecorded() {
     const translation = translated(currentLanguage())?.settingsUsageAttributionRecorded;
@@ -37977,16 +41831,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `None yet. A site is added when you sign in to it in a task's browser and return control.`;
   }
-  function settingsWebsiteSignInsHeading() {
-    const translation = translated(currentLanguage())?.settingsWebsiteSignInsHeading;
-    if (translation) return translation(NO_FILLS);
-    return `Website sign-ins`;
-  }
-  function settingsWebsiteSignInsLead() {
-    const translation = translated(currentLanguage())?.settingsWebsiteSignInsLead;
-    if (translation) return translation(NO_FILLS);
-    return `Sites you signed in to in a task's browser. Each computer keeps its own in its own browser profile. For each site, later tasks use it without asking or ask you each time.`;
-  }
   function settingsWebsiteSignInsOn(input2) {
     const translation = translated(currentLanguage())?.settingsWebsiteSignInsOn;
     if (translation) return translation(input2);
@@ -38250,6 +42094,516 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `The project address changed. Show a new merge card.`;
   }
+  function shareAddYourName() {
+    const translation = translated(currentLanguage())?.shareAddYourName;
+    if (translation) return translation(NO_FILLS);
+    return `Add your name`;
+  }
+  function shareAuthorNote(input2) {
+    const translation = translated(currentLanguage())?.shareAuthorNote;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} (shared this card)`;
+  }
+  function shareCancel() {
+    const translation = translated(currentLanguage())?.shareCancel;
+    if (translation) return translation(NO_FILLS);
+    return `Cancel`;
+  }
+  function shareCardView() {
+    const translation = translated(currentLanguage())?.shareCardView;
+    if (translation) return translation(NO_FILLS);
+    return `Card`;
+  }
+  function shareClearAnchor() {
+    const translation = translated(currentLanguage())?.shareClearAnchor;
+    if (translation) return translation(NO_FILLS);
+    return `Remove`;
+  }
+  function shareClearAnchorLabel() {
+    const translation = translated(currentLanguage())?.shareClearAnchorLabel;
+    if (translation) return translation(NO_FILLS);
+    return `Stop pointing this note at it`;
+  }
+  function shareClose() {
+    const translation = translated(currentLanguage())?.shareClose;
+    if (translation) return translation(NO_FILLS);
+    return `Close`;
+  }
+  function shareCounted() {
+    const translation = translated(currentLanguage())?.shareCounted;
+    if (translation) return translation(NO_FILLS);
+    return `Your vote counts.`;
+  }
+  function shareCountedAsGuest(input2) {
+    const translation = translated(currentLanguage())?.shareCountedAsGuest;
+    if (translation) return translation(input2);
+    const guest = input2.guest;
+    return `Counted as Guest ${guest}.`;
+  }
+  function shareCountedAsName(input2) {
+    const translation = translated(currentLanguage())?.shareCountedAsName;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Counted as ${name}.`;
+  }
+  function shareDamagedHeading() {
+    const translation = translated(currentLanguage())?.shareDamagedHeading;
+    if (translation) return translation(NO_FILLS);
+    return `This link does not open`;
+  }
+  function shareDamagedSaid() {
+    const translation = translated(currentLanguage())?.shareDamagedSaid;
+    if (translation) return translation(NO_FILLS);
+    return `Its key does not match the card. Ask whoever sent it for the whole link again.`;
+  }
+  function shareDecided(input2) {
+    const translation = translated(currentLanguage())?.shareDecided;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} has decided. Voting is closed.`;
+  }
+  function shareDecidedSaid(input2) {
+    const translation = translated(currentLanguage())?.shareDecidedSaid;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    const said = input2.said;
+    return `${name} has decided: ${said}. Voting is closed.`;
+  }
+  function shareDecidesNote(input2) {
+    const translation = translated(currentLanguage())?.shareDecidesNote;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} decides. Votes and notes only inform.`;
+  }
+  function shareDelete() {
+    const translation = translated(currentLanguage())?.shareDelete;
+    if (translation) return translation(NO_FILLS);
+    return `Delete`;
+  }
+  function shareEarlierVersion() {
+    const translation = translated(currentLanguage())?.shareEarlierVersion;
+    if (translation) return translation(NO_FILLS);
+    return `On an earlier version`;
+  }
+  function shareEndedHeading() {
+    const translation = translated(currentLanguage())?.shareEndedHeading;
+    if (translation) return translation(NO_FILLS);
+    return `This link has ended`;
+  }
+  function shareEndedSaid() {
+    const translation = translated(currentLanguage())?.shareEndedSaid;
+    if (translation) return translation(NO_FILLS);
+    return `Its card, votes and notes were deleted.`;
+  }
+  function shareFull() {
+    const translation = translated(currentLanguage())?.shareFull;
+    if (translation) return translation(NO_FILLS);
+    return `This card has as many people as it takes. You can still read it.`;
+  }
+  function shareGuest(input2) {
+    const translation = translated(currentLanguage())?.shareGuest;
+    if (translation) return translation(input2);
+    const guest = input2.guest;
+    return `Guest ${guest}`;
+  }
+  function shareIncompleteHeading() {
+    const translation = translated(currentLanguage())?.shareIncompleteHeading;
+    if (translation) return translation(NO_FILLS);
+    return `This link is incomplete`;
+  }
+  function shareIncompleteSaid() {
+    const translation = translated(currentLanguage())?.shareIncompleteSaid;
+    if (translation) return translation(NO_FILLS);
+    return `Part of it was lost when it was copied. Ask whoever sent it for the whole link, including everything after #.`;
+  }
+  function shareLinkHeading() {
+    const translation = translated(currentLanguage())?.shareLinkHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Open this address?`;
+  }
+  function shareLinkOwnRefusedSaid() {
+    const translation = translated(currentLanguage())?.shareLinkOwnRefusedSaid;
+    if (translation) return translation(NO_FILLS);
+    return `Addresses on your own computer or phone never open from a shared card.`;
+  }
+  function shareLinkRefusedHeading() {
+    const translation = translated(currentLanguage())?.shareLinkRefusedHeading;
+    if (translation) return translation(NO_FILLS);
+    return `This address cannot be opened`;
+  }
+  function shareLinkRefusedSaid() {
+    const translation = translated(currentLanguage())?.shareLinkRefusedSaid;
+    if (translation) return translation(NO_FILLS);
+    return `Only web addresses that start with https open from a shared card.`;
+  }
+  function shareLinkSaid(input2) {
+    const translation = translated(currentLanguage())?.shareLinkSaid;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `The card links here. ${name} wrote it, and nobody checked where it goes.`;
+  }
+  function shareLiveBusy() {
+    const translation = translated(currentLanguage())?.shareLiveBusy;
+    if (translation) return translation(NO_FILLS);
+    return `Too many pages have this link open. Try again soon.`;
+  }
+  function shareLiveDay() {
+    const translation = translated(currentLanguage())?.shareLiveDay;
+    if (translation) return translation(NO_FILLS);
+    return `This browser sent as much as one day allows. Votes and notes show again tomorrow.`;
+  }
+  function shareLiveIdle() {
+    const translation = translated(currentLanguage())?.shareLiveIdle;
+    if (translation) return translation(NO_FILLS);
+    return `This page went quiet, so new votes and notes stopped showing.`;
+  }
+  function shareLiveLost() {
+    const translation = translated(currentLanguage())?.shareLiveLost;
+    if (translation) return translation(NO_FILLS);
+    return `The connection dropped, so new votes and notes are not showing.`;
+  }
+  function shareLiveRefused() {
+    const translation = translated(currentLanguage())?.shareLiveRefused;
+    if (translation) return translation(NO_FILLS);
+    return `This browser sent too much that was refused, so the connection closed.`;
+  }
+  function shareLiveTooFast() {
+    const translation = translated(currentLanguage())?.shareLiveTooFast;
+    if (translation) return translation(NO_FILLS);
+    return `This page sent too much too quickly, so the connection closed.`;
+  }
+  function shareMadeWith() {
+    const translation = translated(currentLanguage())?.shareMadeWith;
+    if (translation) return translation(NO_FILLS);
+    return `Made with Infinitary`;
+  }
+  function shareNameLabel() {
+    const translation = translated(currentLanguage())?.shareNameLabel;
+    if (translation) return translation(NO_FILLS);
+    return `Your name`;
+  }
+  function shareNamePlaceholder() {
+    const translation = translated(currentLanguage())?.shareNamePlaceholder;
+    if (translation) return translation(NO_FILLS);
+    return `Your name (optional)`;
+  }
+  function shareNameUnchecked(input2) {
+    const translation = translated(currentLanguage())?.shareNameUnchecked;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} (name not checked)`;
+  }
+  function shareNotSent() {
+    const translation = translated(currentLanguage())?.shareNotSent;
+    if (translation) return translation(NO_FILLS);
+    return `That did not go through. Try again in a minute.`;
+  }
+  function shareNoteLabel() {
+    const translation = translated(currentLanguage())?.shareNoteLabel;
+    if (translation) return translation(NO_FILLS);
+    return `Your note`;
+  }
+  function shareNotePlaceholder() {
+    const translation = translated(currentLanguage())?.shareNotePlaceholder;
+    if (translation) return translation(NO_FILLS);
+    return `Your note. Everyone with the link sees it.`;
+  }
+  function shareNotesCollapse() {
+    const translation = translated(currentLanguage())?.shareNotesCollapse;
+    if (translation) return translation(NO_FILLS);
+    return `Collapse notes`;
+  }
+  function shareNotesCount(input2) {
+    const translation = translated(currentLanguage())?.shareNotesCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} note`;
+      default:
+        return `${count} notes`;
+    }
+  }
+  function shareNotesFull() {
+    const translation = translated(currentLanguage())?.shareNotesFull;
+    if (translation) return translation(NO_FILLS);
+    return `This card holds as many notes as it can.`;
+  }
+  function shareNotesHeading() {
+    const translation = translated(currentLanguage())?.shareNotesHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Notes`;
+  }
+  function shareNotesShow(input2) {
+    const translation = translated(currentLanguage())?.shareNotesShow;
+    if (translation) return translation(input2);
+    const notes = input2.notes;
+    return `Show notes, ${notes}`;
+  }
+  function shareNotesTab(input2) {
+    const translation = translated(currentLanguage())?.shareNotesTab;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Notes · ${count}`;
+      default:
+        return `Notes · ${count}`;
+    }
+  }
+  function shareOpenLink() {
+    const translation = translated(currentLanguage())?.shareOpenLink;
+    if (translation) return translation(NO_FILLS);
+    return `Open`;
+  }
+  function sharePausedHeading() {
+    const translation = translated(currentLanguage())?.sharePausedHeading;
+    if (translation) return translation(NO_FILLS);
+    return `This page is paused`;
+  }
+  function sharePausedSaid() {
+    const translation = translated(currentLanguage())?.sharePausedSaid;
+    if (translation) return translation(NO_FILLS);
+    return `People reported it, so it is hidden until someone looks at it.`;
+  }
+  function sharePicture() {
+    const translation = translated(currentLanguage())?.sharePicture;
+    if (translation) return translation(NO_FILLS);
+    return `Picture`;
+  }
+  function sharePlaceIn(input2) {
+    const translation = translated(currentLanguage())?.sharePlaceIn;
+    if (translation) return translation(input2);
+    const excerpt = input2.excerpt;
+    return `A place in: ${excerpt}`;
+  }
+  function sharePointAt() {
+    const translation = translated(currentLanguage())?.sharePointAt;
+    if (translation) return translation(NO_FILLS);
+    return `Point at`;
+  }
+  function sharePost() {
+    const translation = translated(currentLanguage())?.sharePost;
+    if (translation) return translation(NO_FILLS);
+    return `Post`;
+  }
+  function shareQuestionsFull() {
+    const translation = translated(currentLanguage())?.shareQuestionsFull;
+    if (translation) return translation(NO_FILLS);
+    return `This card takes no votes on more questions.`;
+  }
+  function shareReasonCopyright() {
+    const translation = translated(currentLanguage())?.shareReasonCopyright;
+    if (translation) return translation(NO_FILLS);
+    return `It copies someone's work`;
+  }
+  function shareReasonHarmful() {
+    const translation = translated(currentLanguage())?.shareReasonHarmful;
+    if (translation) return translation(NO_FILLS);
+    return `It is hateful, violent or harmful`;
+  }
+  function shareReasonMalware() {
+    const translation = translated(currentLanguage())?.shareReasonMalware;
+    if (translation) return translation(NO_FILLS);
+    return `It tries to install something`;
+  }
+  function shareReasonOther() {
+    const translation = translated(currentLanguage())?.shareReasonOther;
+    if (translation) return translation(NO_FILLS);
+    return `Something else`;
+  }
+  function shareReasonPrivate() {
+    const translation = translated(currentLanguage())?.shareReasonPrivate;
+    if (translation) return translation(NO_FILLS);
+    return `It shows someone's private details`;
+  }
+  function shareReasonScam() {
+    const translation = translated(currentLanguage())?.shareReasonScam;
+    if (translation) return translation(NO_FILLS);
+    return `It is a scam or asks for passwords`;
+  }
+  function shareReconnect() {
+    const translation = translated(currentLanguage())?.shareReconnect;
+    if (translation) return translation(NO_FILLS);
+    return `Reconnect`;
+  }
+  function shareReply() {
+    const translation = translated(currentLanguage())?.shareReply;
+    if (translation) return translation(NO_FILLS);
+    return `Reply`;
+  }
+  function shareReplyingTo(input2) {
+    const translation = translated(currentLanguage())?.shareReplyingTo;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Replying to ${name}`;
+  }
+  function shareReport() {
+    const translation = translated(currentLanguage())?.shareReport;
+    if (translation) return translation(NO_FILLS);
+    return `Report this page`;
+  }
+  function shareReportFailed() {
+    const translation = translated(currentLanguage())?.shareReportFailed;
+    if (translation) return translation(NO_FILLS);
+    return `The report did not go through. Try again in a minute.`;
+  }
+  function shareReportHeading() {
+    const translation = translated(currentLanguage())?.shareReportHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Report this page`;
+  }
+  function shareReportQuestion() {
+    const translation = translated(currentLanguage())?.shareReportQuestion;
+    if (translation) return translation(NO_FILLS);
+    return `What is wrong with it?`;
+  }
+  function shareReportSaid() {
+    const translation = translated(currentLanguage())?.shareReportSaid;
+    if (translation) return translation(NO_FILLS);
+    return `A person at Infinitary reads each report. Pages reported by several people are hidden until then.`;
+  }
+  function shareReportSend() {
+    const translation = translated(currentLanguage())?.shareReportSend;
+    if (translation) return translation(NO_FILLS);
+    return `Send report`;
+  }
+  function shareReportTaken() {
+    const translation = translated(currentLanguage())?.shareReportTaken;
+    if (translation) return translation(NO_FILLS);
+    return `Thanks. Your report was sent.`;
+  }
+  function shareSayWhy() {
+    const translation = translated(currentLanguage())?.shareSayWhy;
+    if (translation) return translation(NO_FILLS);
+    return `Say why`;
+  }
+  function shareSharedBy(input2) {
+    const translation = translated(currentLanguage())?.shareSharedBy;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Shared by ${name}`;
+  }
+  function shareSharedCard() {
+    const translation = translated(currentLanguage())?.shareSharedCard;
+    if (translation) return translation(NO_FILLS);
+    return `A shared card`;
+  }
+  function shareTakeItBack() {
+    const translation = translated(currentLanguage())?.shareTakeItBack;
+    if (translation) return translation(NO_FILLS);
+    return `Take it back`;
+  }
+  function shareTheAuthor() {
+    const translation = translated(currentLanguage())?.shareTheAuthor;
+    if (translation) return translation(NO_FILLS);
+    return `The person who shared it`;
+  }
+  function shareTooFast() {
+    const translation = translated(currentLanguage())?.shareTooFast;
+    if (translation) return translation(NO_FILLS);
+    return `That was a lot at once. Wait a minute, then try again.`;
+  }
+  function shareTryAgain() {
+    const translation = translated(currentLanguage())?.shareTryAgain;
+    if (translation) return translation(NO_FILLS);
+    return `Try again`;
+  }
+  function shareUnavailableHeading() {
+    const translation = translated(currentLanguage())?.shareUnavailableHeading;
+    if (translation) return translation(NO_FILLS);
+    return `This card cannot be shown now`;
+  }
+  function shareUnavailableSaid() {
+    const translation = translated(currentLanguage())?.shareUnavailableSaid;
+    if (translation) return translation(NO_FILLS);
+    return `Sharing is not answering. Try again in a few minutes.`;
+  }
+  function shareUncontainedAsk() {
+    const translation = translated(currentLanguage())?.shareUncontainedAsk;
+    if (translation) return translation(NO_FILLS);
+    return `Ask the person who shared it to share it with you another way.`;
+  }
+  function shareUncontainedAskName(input2) {
+    const translation = translated(currentLanguage())?.shareUncontainedAskName;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Ask ${name} to share it with you another way.`;
+  }
+  function shareUncontainedHeading() {
+    const translation = translated(currentLanguage())?.shareUncontainedHeading;
+    if (translation) return translation(NO_FILLS);
+    return `This card cannot be shown on the web`;
+  }
+  function shareUncontainedSaid() {
+    const translation = translated(currentLanguage())?.shareUncontainedSaid;
+    if (translation) return translation(NO_FILLS);
+    return `This card carries scripts of its own, and no web browser can keep them from sending what they read to another site, so nothing of it loads here.`;
+  }
+  function shareUpdated(input2) {
+    const translation = translated(currentLanguage())?.shareUpdated;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} updated this card. Votes on changed options started again.`;
+  }
+  function shareVerifyAgain() {
+    const translation = translated(currentLanguage())?.shareVerifyAgain;
+    if (translation) return translation(NO_FILLS);
+    return `Check again that you are a person, then try once more.`;
+  }
+  function shareVerifyFailed() {
+    const translation = translated(currentLanguage())?.shareVerifyFailed;
+    if (translation) return translation(NO_FILLS);
+    return `The check did not pass, so nothing was sent.`;
+  }
+  function shareVerifyHeading() {
+    const translation = translated(currentLanguage())?.shareVerifyHeading;
+    if (translation) return translation(NO_FILLS);
+    return `One quick check`;
+  }
+  function shareVerifySaid() {
+    const translation = translated(currentLanguage())?.shareVerifySaid;
+    if (translation) return translation(NO_FILLS);
+    return `Before your first vote or note, Cloudflare checks that you are a person.`;
+  }
+  function shareVotesClosed(input2) {
+    const translation = translated(currentLanguage())?.shareVotesClosed;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} vote. Voting is closed.`;
+      default:
+        return `${count} votes. Voting is closed.`;
+    }
+  }
+  function shareVotesNone() {
+    const translation = translated(currentLanguage())?.shareVotesNone;
+    if (translation) return translation(NO_FILLS);
+    return `No votes yet.`;
+  }
+  function shareVotesSoFar(input2) {
+    const translation = translated(currentLanguage())?.shareVotesSoFar;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} vote so far. Vote to see how it went.`;
+      default:
+        return `${count} votes so far. Vote to see how they split.`;
+    }
+  }
+  function shareVotingClosed() {
+    const translation = translated(currentLanguage())?.shareVotingClosed;
+    if (translation) return translation(NO_FILLS);
+    return `Voting is closed.`;
+  }
+  function shareWhatWouldYouDo() {
+    const translation = translated(currentLanguage())?.shareWhatWouldYouDo;
+    if (translation) return translation(NO_FILLS);
+    return `What would you do?`;
+  }
   function shellAmbientPlay() {
     const translation = translated(currentLanguage())?.shellAmbientPlay;
     if (translation) return translation(NO_FILLS);
@@ -38270,6 +42624,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const name = input2.name;
     return `Style: ${name}`;
+  }
+  function shellCallAgain() {
+    const translation = translated(currentLanguage())?.shellCallAgain;
+    if (translation) return translation(NO_FILLS);
+    return `Call again`;
+  }
+  function shellCallBusy() {
+    const translation = translated(currentLanguage())?.shellCallBusy;
+    if (translation) return translation(NO_FILLS);
+    return `A call is already on in another window.`;
+  }
+  function shellCallDropped() {
+    const translation = translated(currentLanguage())?.shellCallDropped;
+    if (translation) return translation(NO_FILLS);
+    return `The call dropped.`;
+  }
+  function shellCallNotStarted() {
+    const translation = translated(currentLanguage())?.shellCallNotStarted;
+    if (translation) return translation(NO_FILLS);
+    return `The call could not start.`;
+  }
+  function shellCallOpenSettings() {
+    const translation = translated(currentLanguage())?.shellCallOpenSettings;
+    if (translation) return translation(NO_FILLS);
+    return `Open settings`;
+  }
+  function shellCallTryAgain() {
+    const translation = translated(currentLanguage())?.shellCallTryAgain;
+    if (translation) return translation(NO_FILLS);
+    return `Try again`;
+  }
+  function shellCallUnavailable() {
+    const translation = translated(currentLanguage())?.shellCallUnavailable;
+    if (translation) return translation(NO_FILLS);
+    return `The live voice model's sign-in or key is gone.`;
   }
   function shellCardFoldPanels() {
     const translation = translated(currentLanguage())?.shellCardFoldPanels;
@@ -38794,16 +43183,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Show all projects`;
   }
+  function shellPromptCheckConnection() {
+    const translation = translated(currentLanguage())?.shellPromptCheckConnection;
+    if (translation) return translation(NO_FILLS);
+    return `check your connection first`;
+  }
+  function shellPromptConnectFirst() {
+    const translation = translated(currentLanguage())?.shellPromptConnectFirst;
+    if (translation) return translation(NO_FILLS);
+    return `connect a subscription first`;
+  }
+  function shellPromptFirstTask() {
+    const translation = translated(currentLanguage())?.shellPromptFirstTask;
+    if (translation) return translation(NO_FILLS);
+    return `give your first mate a task`;
+  }
+  function shellPromptFirstTaskVoice(input2) {
+    const translation = translated(currentLanguage())?.shellPromptFirstTaskVoice;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `give your first mate a task, or press/hold right ${key} to talk`;
+  }
+  function shellPromptFirstTaskVoiceShort(input2) {
+    const translation = translated(currentLanguage())?.shellPromptFirstTaskVoiceShort;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `give your first mate a task, or hold right ${key} to talk`;
+  }
   function shellPromptMessageFirstMate() {
     const translation = translated(currentLanguage())?.shellPromptMessageFirstMate;
     if (translation) return translation(NO_FILLS);
     return `message your first mate`;
+  }
+  function shellPromptOnCall() {
+    const translation = translated(currentLanguage())?.shellPromptOnCall;
+    if (translation) return translation(NO_FILLS);
+    return `talk, or type`;
   }
   function shellPromptReturnToMessage(input2) {
     const translation = translated(currentLanguage())?.shellPromptReturnToMessage;
     if (translation) return translation(input2);
     const key = input2.key;
     return `press ${key} to write a message`;
+  }
+  function shellPromptReturnToMessageShort(input2) {
+    const translation = translated(currentLanguage())?.shellPromptReturnToMessageShort;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `press ${key} to write`;
+  }
+  function shellPromptReturnToMessageShortest(input2) {
+    const translation = translated(currentLanguage())?.shellPromptReturnToMessageShortest;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} to write`;
   }
   function shellPromptTranscribing() {
     const translation = translated(currentLanguage())?.shellPromptTranscribing;
@@ -38815,6 +43248,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `transcribing`;
   }
+  function shellPromptVoice(input2) {
+    const translation = translated(currentLanguage())?.shellPromptVoice;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `type, or press/hold right ${key} to talk`;
+  }
+  function shellPromptVoiceShort(input2) {
+    const translation = translated(currentLanguage())?.shellPromptVoiceShort;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `press/hold right ${key} to talk`;
+  }
+  function shellPromptVoiceShortest(input2) {
+    const translation = translated(currentLanguage())?.shellPromptVoiceShortest;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `hold right ${key} to talk`;
+  }
   function shellReducedMotionChangeLinux() {
     const translation = translated(currentLanguage())?.shellReducedMotionChangeLinux;
     if (translation) return translation(NO_FILLS);
@@ -38823,7 +43274,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function shellReducedMotionChangeMac() {
     const translation = translated(currentLanguage())?.shellReducedMotionChangeMac;
     if (translation) return translation(NO_FILLS);
+    return `To change it, open System Settings › Accessibility › Motion › Reduce motion.`;
+  }
+  function shellReducedMotionChangeMacDisplay() {
+    const translation = translated(currentLanguage())?.shellReducedMotionChangeMacDisplay;
+    if (translation) return translation(NO_FILLS);
     return `To change it, open System Settings › Accessibility › Display › Reduce motion.`;
+  }
+  function shellReducedMotionChangeMacPreferences() {
+    const translation = translated(currentLanguage())?.shellReducedMotionChangeMacPreferences;
+    if (translation) return translation(NO_FILLS);
+    return `To change it, open System Preferences › Accessibility › Display › Reduce motion.`;
   }
   function shellReducedMotionCrewSubject() {
     const translation = translated(currentLanguage())?.shellReducedMotionCrewSubject;
@@ -39220,6 +43681,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `stopped when the task closed`;
   }
+  function taskChecksRequiredNotReported() {
+    const translation = translated(currentLanguage())?.taskChecksRequiredNotReported;
+    if (translation) return translation(NO_FILLS);
+    return `required, not reported`;
+  }
   function taskChecksWaitingForBatch() {
     const translation = translated(currentLanguage())?.taskChecksWaitingForBatch;
     if (translation) return translation(NO_FILLS);
@@ -39467,6 +43933,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const reviewed = input2.reviewed;
     return `${head2} has the same files as ${reviewed}, so the review and proof there cover it.`;
   }
+  function taskNoteStepPutOff(input2) {
+    const translation = translated(currentLanguage())?.taskNoteStepPutOff;
+    if (translation) return translation(input2);
+    const back = input2.back;
+    return `You put this step off with Not now. ${back}.`;
+  }
+  function taskNoteStepPutOffNothing() {
+    const translation = translated(currentLanguage())?.taskNoteStepPutOffNothing;
+    if (translation) return translation(NO_FILLS);
+    return `You put this step off with Not now. Nothing is set to bring its card back; Show the card on this task puts it up again.`;
+  }
   function taskOverrideDirectionGone(input2) {
     const translation = translated(currentLanguage())?.taskOverrideDirectionGone;
     if (translation) return translation(input2);
@@ -39561,6 +44038,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const who = input2.who;
     return `Waiting for ${who}`;
   }
+  function taskQueueWaitCouldNotStartAlso(input2) {
+    const translation = translated(currentLanguage())?.taskQueueWaitCouldNotStartAlso;
+    if (translation) return translation(input2);
+    const reason = input2.reason;
+    const wait = input2.wait;
+    return `Could not start. ${reason} Also: ${wait}`;
+  }
+  function taskQueueWaitCouldNotStartRetries(input2) {
+    const translation = translated(currentLanguage())?.taskQueueWaitCouldNotStartRetries;
+    if (translation) return translation(input2);
+    const reason = input2.reason;
+    return `Could not start. ${reason} It starts again by itself once a subscription there has room.`;
+  }
+  function taskQueueWaitCouldNotStartRetriesAlso(input2) {
+    const translation = translated(currentLanguage())?.taskQueueWaitCouldNotStartRetriesAlso;
+    if (translation) return translation(input2);
+    const reason = input2.reason;
+    const wait = input2.wait;
+    return `Could not start. ${reason} It starts again by itself once a subscription there has room. Also: ${wait}`;
+  }
   function taskQueueWaitEvent(input2) {
     const translation = translated(currentLanguage())?.taskQueueWaitEvent;
     if (translation) return translation(input2);
@@ -39601,6 +44098,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const tasks = input2.tasks;
     return `Waiting for a tag holding ${tasks}`;
   }
+  function taskQueueWaitTagApart(input2) {
+    const translation = translated(currentLanguage())?.taskQueueWaitTagApart;
+    if (translation) return translation(input2);
+    const apart = input2.apart;
+    const project = input2.project;
+    return `Cannot start by itself: no one tag holds work merged in more than one project (${apart}; the rest in ${project})`;
+  }
+  function taskQueueWaitTagApartIn(input2) {
+    const translation = translated(currentLanguage())?.taskQueueWaitTagApartIn;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    const tasks = input2.tasks;
+    return `${tasks} in ${project}`;
+  }
   function taskRecordCrashHeldGuidance() {
     const translation = translated(currentLanguage())?.taskRecordCrashHeldGuidance;
     if (translation) return translation(NO_FILLS);
@@ -39617,6 +44128,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const provider = input2.provider;
     return `Your first mate read this task's report as ${provider} refusing its account. That account takes no new crew work, and crew work already on it waits, until you resume it.`;
   }
+  function taskRecordHoldEnded(input2) {
+    const translation = translated(currentLanguage())?.taskRecordHoldEnded;
+    if (translation) return translation(input2);
+    const tasks = input2.tasks;
+    return `Your hold ended once ${tasks} closed. Your first mate asks you whether to start it.`;
+  }
   function taskRecordLeftBacklogHeldFirstmate() {
     const translation = translated(currentLanguage())?.taskRecordLeftBacklogHeldFirstmate;
     if (translation) return translation(NO_FILLS);
@@ -39626,6 +44143,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.taskRecordLeftBacklogHeldYou;
     if (translation) return translation(NO_FILLS);
     return `You started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.`;
+  }
+  function taskRecordRenewedBoth() {
+    const translation = translated(currentLanguage())?.taskRecordRenewedBoth;
+    if (translation) return translation(NO_FILLS);
+    return `It moved to a new conversation, because the instructions and tools its earlier one started with changed. The earlier one is kept.`;
+  }
+  function taskRecordRenewedInstructions() {
+    const translation = translated(currentLanguage())?.taskRecordRenewedInstructions;
+    if (translation) return translation(NO_FILLS);
+    return `It moved to a new conversation, because the instructions its earlier one started with changed. The earlier one is kept.`;
+  }
+  function taskRecordRenewedPersonal() {
+    const translation = translated(currentLanguage())?.taskRecordRenewedPersonal;
+    if (translation) return translation(NO_FILLS);
+    return `It moved to a new conversation, because the global instructions and skills its earlier one started with changed. The earlier one is kept.`;
+  }
+  function taskRecordRenewedTools() {
+    const translation = translated(currentLanguage())?.taskRecordRenewedTools;
+    if (translation) return translation(NO_FILLS);
+    return `It moved to a new conversation, because the tools its earlier one started with changed. The earlier one is kept.`;
+  }
+  function taskRecordRenewedUpdate() {
+    const translation = translated(currentLanguage())?.taskRecordRenewedUpdate;
+    if (translation) return translation(NO_FILLS);
+    return `It moved to a new conversation, because the app was updated. The earlier one is kept.`;
+  }
+  function taskRecordStartAgainRoom() {
+    const translation = translated(currentLanguage())?.taskRecordStartAgainRoom;
+    if (translation) return translation(NO_FILLS);
+    return `Starting again by itself: a subscription where it runs has room now`;
   }
   function taskStartWaitsTag(input2) {
     const translation = translated(currentLanguage())?.taskStartWaitsTag;
@@ -39680,6 +44227,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.taskStatusFirstmateOnStart;
     if (translation) return translation(NO_FILLS);
     return `Your first mate does it when you press Start`;
+  }
+  function taskStatusStepBackOnAnyTag() {
+    const translation = translated(currentLanguage())?.taskStatusStepBackOnAnyTag;
+    if (translation) return translation(NO_FILLS);
+    return `Its card comes up once a tag holds its work`;
+  }
+  function taskStatusStepBackOnEvent(input2) {
+    const translation = translated(currentLanguage())?.taskStatusStepBackOnEvent;
+    if (translation) return translation(input2);
+    const event = input2.event;
+    return `Its card comes up after ${event}`;
+  }
+  function taskStatusStepBackOnTag(input2) {
+    const translation = translated(currentLanguage())?.taskStatusStepBackOnTag;
+    if (translation) return translation(input2);
+    const tag = input2.tag;
+    return `Its card comes up once a tag matching ${tag} holds its work`;
+  }
+  function taskStatusStepBackOnWork(input2) {
+    const translation = translated(currentLanguage())?.taskStatusStepBackOnWork;
+    if (translation) return translation(input2);
+    const tasks = input2.tasks;
+    return `Its card comes up once this work is done: ${tasks}`;
+  }
+  function taskStatusStepPutOff() {
+    const translation = translated(currentLanguage())?.taskStatusStepPutOff;
+    if (translation) return translation(NO_FILLS);
+    return `Put off · nothing is set to bring its card back`;
   }
   function taskStatusStoppedByCrewmate(input2) {
     const translation = translated(currentLanguage())?.taskStatusStoppedByCrewmate;
@@ -39989,6 +44564,155 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const version2 = input2.version;
     return `At version ${version2}, with nothing uncommitted.`;
   }
+  function timelineActorApp() {
+    const translation = translated(currentLanguage())?.timelineActorApp;
+    if (translation) return translation(NO_FILLS);
+    return `Recorded by the app`;
+  }
+  function timelineActorCaptain() {
+    const translation = translated(currentLanguage())?.timelineActorCaptain;
+    if (translation) return translation(NO_FILLS);
+    return `Recorded by you`;
+  }
+  function timelineActorCardScript() {
+    const translation = translated(currentLanguage())?.timelineActorCardScript;
+    if (translation) return translation(NO_FILLS);
+    return `Recorded by the card's script`;
+  }
+  function timelineActorCrewmate() {
+    const translation = translated(currentLanguage())?.timelineActorCrewmate;
+    if (translation) return translation(NO_FILLS);
+    return `Recorded by the crewmate`;
+  }
+  function timelineActorFirstmate() {
+    const translation = translated(currentLanguage())?.timelineActorFirstmate;
+    if (translation) return translation(NO_FILLS);
+    return `Recorded by the first mate`;
+  }
+  function timelineActorUnknown() {
+    const translation = translated(currentLanguage())?.timelineActorUnknown;
+    if (translation) return translation(NO_FILLS);
+    return `Author unknown`;
+  }
+  function timelineBriefRevised() {
+    const translation = translated(currentLanguage())?.timelineBriefRevised;
+    if (translation) return translation(NO_FILLS);
+    return `The brief was revised.`;
+  }
+  function timelineCardChoiceRecommended(input2) {
+    const translation = translated(currentLanguage())?.timelineCardChoiceRecommended;
+    if (translation) return translation(input2);
+    const label = input2.label;
+    return `${label} (recommended)`;
+  }
+  function timelineCardEffectCompleted() {
+    const translation = translated(currentLanguage())?.timelineCardEffectCompleted;
+    if (translation) return translation(NO_FILLS);
+    return `Its effect completed`;
+  }
+  function timelineCardEffectFailed() {
+    const translation = translated(currentLanguage())?.timelineCardEffectFailed;
+    if (translation) return translation(NO_FILLS);
+    return `Its effect failed`;
+  }
+  function timelineCardEffectQueued() {
+    const translation = translated(currentLanguage())?.timelineCardEffectQueued;
+    if (translation) return translation(NO_FILLS);
+    return `Its effect is queued`;
+  }
+  function timelineCardEffectRefused() {
+    const translation = translated(currentLanguage())?.timelineCardEffectRefused;
+    if (translation) return translation(NO_FILLS);
+    return `Its effect was refused`;
+  }
+  function timelineCardLine(input2) {
+    const translation = translated(currentLanguage())?.timelineCardLine;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    return `A line under "${title}"`;
+  }
+  function timelineCardLineUntitled() {
+    const translation = translated(currentLanguage())?.timelineCardLineUntitled;
+    if (translation) return translation(NO_FILLS);
+    return `A line under a card`;
+  }
+  function timelineCardOffer(input2) {
+    const translation = translated(currentLanguage())?.timelineCardOffer;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    return `Card "${title}"`;
+  }
+  function timelineCardOnStage(input2) {
+    const translation = translated(currentLanguage())?.timelineCardOnStage;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    return `"${title}" on the stage`;
+  }
+  function timelineCardOnStageUntitled() {
+    const translation = translated(currentLanguage())?.timelineCardOnStageUntitled;
+    if (translation) return translation(NO_FILLS);
+    return `A card on the stage`;
+  }
+  function timelineCardSaid(input2) {
+    const translation = translated(currentLanguage())?.timelineCardSaid;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    const what = input2.what;
+    return `"${title}": ${what}`;
+  }
+  function timelineCardSaidUntitled(input2) {
+    const translation = translated(currentLanguage())?.timelineCardSaidUntitled;
+    if (translation) return translation(input2);
+    const what = input2.what;
+    return `A card: ${what}`;
+  }
+  function timelineCardSeen(input2) {
+    const translation = translated(currentLanguage())?.timelineCardSeen;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    return `"${title}" seen`;
+  }
+  function timelineCardSeenUntitled() {
+    const translation = translated(currentLanguage())?.timelineCardSeenUntitled;
+    if (translation) return translation(NO_FILLS);
+    return `A card seen`;
+  }
+  function timelineCardWaiting(input2) {
+    const translation = translated(currentLanguage())?.timelineCardWaiting;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    return `"${title}" waiting`;
+  }
+  function timelineCardWaitingUntitled() {
+    const translation = translated(currentLanguage())?.timelineCardWaitingUntitled;
+    if (translation) return translation(NO_FILLS);
+    return `A card waiting`;
+  }
+  function timelineConversationDetails() {
+    const translation = translated(currentLanguage())?.timelineConversationDetails;
+    if (translation) return translation(NO_FILLS);
+    return `The conversation's details were recorded.`;
+  }
+  function timelineConversationMoved() {
+    const translation = translated(currentLanguage())?.timelineConversationMoved;
+    if (translation) return translation(NO_FILLS);
+    return `The conversation moved.`;
+  }
+  function timelineConversationRecorded() {
+    const translation = translated(currentLanguage())?.timelineConversationRecorded;
+    if (translation) return translation(NO_FILLS);
+    return `The conversation was recorded.`;
+  }
+  function timelineConversationResumed() {
+    const translation = translated(currentLanguage())?.timelineConversationResumed;
+    if (translation) return translation(NO_FILLS);
+    return `The conversation resumed.`;
+  }
+  function timelineConversationStarted() {
+    const translation = translated(currentLanguage())?.timelineConversationStarted;
+    if (translation) return translation(NO_FILLS);
+    return `The conversation started.`;
+  }
   function trayOpen() {
     const translation = translated(currentLanguage())?.trayOpen;
     if (translation) return translation(NO_FILLS);
@@ -40003,6 +44727,57 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.uiButtonPending;
     if (translation) return translation(NO_FILLS);
     return `Working...`;
+  }
+  function uiCallArmed() {
+    const translation = translated(currentLanguage())?.uiCallArmed;
+    if (translation) return translation(NO_FILLS);
+    return `Waiting for your yes`;
+  }
+  function uiCallConnecting() {
+    const translation = translated(currentLanguage())?.uiCallConnecting;
+    if (translation) return translation(NO_FILLS);
+    return `Connecting…`;
+  }
+  function uiCallControls() {
+    const translation = translated(currentLanguage())?.uiCallControls;
+    if (translation) return translation(NO_FILLS);
+    return `Call with your first mate`;
+  }
+  function uiCallEnd() {
+    const translation = translated(currentLanguage())?.uiCallEnd;
+    if (translation) return translation(NO_FILLS);
+    return `End call`;
+  }
+  function uiCallMute() {
+    const translation = translated(currentLanguage())?.uiCallMute;
+    if (translation) return translation(NO_FILLS);
+    return `Mute`;
+  }
+  function uiCallMuted() {
+    const translation = translated(currentLanguage())?.uiCallMuted;
+    if (translation) return translation(NO_FILLS);
+    return `Muted`;
+  }
+  function uiCallMutedKey(input2) {
+    const translation = translated(currentLanguage())?.uiCallMutedKey;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `Muted · right ${key} opens the microphone`;
+  }
+  function uiCallSpoken() {
+    const translation = translated(currentLanguage())?.uiCallSpoken;
+    if (translation) return translation(NO_FILLS);
+    return `Said on a call`;
+  }
+  function uiCallStart() {
+    const translation = translated(currentLanguage())?.uiCallStart;
+    if (translation) return translation(NO_FILLS);
+    return `Call your first mate`;
+  }
+  function uiCallUnmute() {
+    const translation = translated(currentLanguage())?.uiCallUnmute;
+    if (translation) return translation(NO_FILLS);
+    return `Unmute`;
   }
   function uiCardFind() {
     const translation = translated(currentLanguage())?.uiCardFind;
@@ -40050,6 +44825,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.uiCardKindDecision;
     if (translation) return translation(NO_FILLS);
     return `Decision`;
+  }
+  function uiCardKindEnded() {
+    const translation = translated(currentLanguage())?.uiCardKindEnded;
+    if (translation) return translation(NO_FILLS);
+    return `Ended`;
   }
   function uiCardKindNote() {
     const translation = translated(currentLanguage())?.uiCardKindNote;
@@ -40364,6 +45144,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Previous picture`;
   }
+  function uiPictureViewerRemove() {
+    const translation = translated(currentLanguage())?.uiPictureViewerRemove;
+    if (translation) return translation(NO_FILLS);
+    return `Remove from message`;
+  }
   function uiPictureViewerReplay() {
     const translation = translated(currentLanguage())?.uiPictureViewerReplay;
     if (translation) return translation(NO_FILLS);
@@ -40477,7 +45262,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function uiSlotPremium() {
     const translation = translated(currentLanguage())?.uiSlotPremium;
     if (translation) return translation(NO_FILLS);
-    return `Premium`;
+    return `On demand`;
   }
   function uiSubscriptionPinModel() {
     const translation = translated(currentLanguage())?.uiSubscriptionPinModel;
@@ -40677,6 +45462,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Run`;
   }
+  function uiTaskResourceRunDisk(input2) {
+    const translation = translated(currentLanguage())?.uiTaskResourceRunDisk;
+    if (translation) return translation(input2);
+    const space = input2.space;
+    return `waiting for disk space · ${space} GB free`;
+  }
   function uiTaskResourceRunFree(input2) {
     const translation = translated(currentLanguage())?.uiTaskResourceRunFree;
     if (translation) return translation(input2);
@@ -40837,6 +45628,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const needs = input2.needs;
     return `The system's installer stopped, so nothing changed. It could not install what this version needs: ${needs}.`;
+  }
+  function updateMacNotStaged() {
+    const translation = translated(currentLanguage())?.updateMacNotStaged;
+    if (translation) return translation(NO_FILLS);
+    return `The update downloaded, but it could not be prepared to replace this copy, so nothing changed. Try again, or download the disk image from the releases page.`;
   }
   function updateNotFollowed() {
     const translation = translated(currentLanguage())?.updateNotFollowed;
@@ -41269,12 +46065,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Try again`;
   }
-  function viewHomeUpdateWaitingFor(input2) {
-    const translation = translated(currentLanguage())?.viewHomeUpdateWaitingFor;
-    if (translation) return translation(input2);
-    const tasks = input2.tasks;
-    return `Waiting for ${tasks} to finish what is running.`;
-  }
   function viewLineControlOff() {
     const translation = translated(currentLanguage())?.viewLineControlOff;
     if (translation) return translation(NO_FILLS);
@@ -41291,6 +46081,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const mac = input2.mac;
     return `${mac} is out of reach. Try again once it is back.`;
+  }
+  function viewOwnUpdatePastHome(input2) {
+    const translation = translated(currentLanguage())?.viewOwnUpdatePastHome;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `This computer follows the first mate's computer, which runs ${version2}. Update that computer first.`;
   }
   function viewPillControlOff(input2) {
     const translation = translated(currentLanguage())?.viewPillControlOff;
@@ -41840,13 +46636,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsAntigravityMissingApp,
     accountsAntigravityModelNotOffered,
     accountsAntigravityModelUnconfirmed,
-    accountsAntigravityNoGemini,
     accountsAntigravityNoModel,
     accountsAntigravityNoOneShot,
     accountsAntigravityNoReader,
     accountsAntigravityNoTools,
-    accountsAntigravityNotGemini,
     accountsAntigravityNotNow,
+    accountsAntigravityOnlyOrchestrator,
     accountsAntigravityOrchestrator,
     accountsAntigravityRepositorySkillsOff,
     accountsAntigravitySignInGo,
@@ -41860,6 +46655,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsAntigravityTurnLimit,
     accountsAntigravityTurnLimitUnknown,
     accountsAntigravityWarningAllowed,
+    accountsAntigravityWarningClaude,
     accountsAntigravityWarningCrewOnly,
     accountsAntigravityWarningFaq,
     accountsAntigravityWarningRuns,
@@ -41869,7 +46665,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsArrivalAway,
     accountsArrivalReconnecting,
     accountsClaudeAlreadyConnected,
+    accountsClaudeChecking,
     accountsClaudeInstallFirst,
+    accountsClaudeLoginSilent,
     accountsClaudeLoginUnfinished,
     accountsClaudeLoginUnreadable,
     accountsClaudeLoginUnreadableReopen,
@@ -42212,6 +47010,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsSavedResetUsedAuto,
     accountsSavedResetUsedAutoChecking,
     accountsSavedResetUsedChecking,
+    accountsSignInNoAnswer,
     accountsUseSavedResetsSignInFirst,
     activityLeftRailWidthReset,
     activityLeftRailWidthSet,
@@ -42221,6 +47020,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     activityRightRailWidthSet,
     activitySearchedWebWith,
     attachCancelled,
+    automationDaysEveryDay,
+    automationDaysFridays,
+    automationDaysMondays,
+    automationDaysSaturdays,
+    automationDaysSundays,
+    automationDaysThursdays,
+    automationDaysTuesdays,
+    automationDaysWednesdays,
+    automationDaysWeekdays,
+    automationDaysWeekends,
     automationEventsSkipped,
     automationKeptOffer,
     automationLooksFailing,
@@ -42231,10 +47040,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     automationRunSkipped,
     automationRunSkippedState,
     automationScreenedNote,
+    automationStartedTask,
+    automationStartedTaskUnnamed,
+    automationStateCompleted,
+    automationStateDraft,
+    automationStateEnabled,
     automationStateFailing,
+    automationStatePaused,
     automationWaitsFor,
     automationWaitsForNote,
     automationWaitsForPlaceholder,
+    automationWhenDaily,
+    automationWhenEventUnknown,
+    automationWhenEveryHour,
+    automationWhenEveryHours,
+    automationWhenEveryMinutes,
+    automationWhenOnce,
+    automationWhenWeekly,
     batchesControlNotBatched,
     batchesControlStartEmpty,
     batchesControlStartOpen,
@@ -42350,6 +47172,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserControlName,
     cardBrowserCopyAddress,
     cardBrowserCrewmateCannotSee,
+    cardBrowserDialogAnswer,
+    cardBrowserDialogCancel,
+    cardBrowserDialogFailed,
+    cardBrowserDialogFirst,
+    cardBrowserDialogGone,
+    cardBrowserDialogOk,
+    cardBrowserDialogSays,
     cardBrowserEngineDebuggingOff,
     cardBrowserEngineExtensionMissing,
     cardBrowserEngineNotInstalled,
@@ -42359,6 +47188,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserForward,
     cardBrowserFullOpen,
     cardBrowserFullPress,
+    cardBrowserGoogleRefused,
+    cardBrowserGoogleRefusedHeld,
     cardBrowserHandFailed,
     cardBrowserHttpUpdate,
     cardBrowserManage,
@@ -42460,6 +47291,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardConsentReaches,
     cardConsentReachesAll,
     cardConsentReachesNamed,
+    cardConsentReachesProject,
     cardConsentReads,
     cardConsentReadsList,
     cardConsentReadsNothing,
@@ -42468,6 +47300,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardConsentShowsPanels,
     cardConsentTurnBackOn,
     cardConsentTurnsOff,
+    cardConsentTurnsOffInProject,
     cardConsentUses,
     cardConsentUsesActions,
     cardConsentUsesEvents,
@@ -42485,6 +47318,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardCrewmateSendFailed,
     cardCrewmateSurface,
     cardDecline,
+    cardEndedClose,
+    cardEndedCloseCard,
+    cardEndedCloseRest,
+    cardEndedLineCrewmate,
+    cardEndedLineCrewmateReason,
+    cardEndedLineFirstmate,
+    cardEndedLineFirstmateReason,
     cardEndedSettledLine,
     cardFileInChange,
     cardFileInFolder,
@@ -42514,6 +47354,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardFirstmateCrewOnlyTitle,
     cardGateStripHeading,
     cardGateStripNote,
+    cardGotIt,
+    cardGotItRest,
+    cardGotItRestRecord,
     cardHeadMoreProjects,
     cardHeadMoreProjectsLabel,
     cardHeadProject,
@@ -42521,6 +47364,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardHeadingBefore,
     cardHeadingWhatChanged,
     cardHeadingWhy,
+    cardIntegrationAskAccount,
     cardKnowledgeConceptRef,
     cardKnowledgeFindingRef,
     cardKnowledgeRetired,
@@ -42540,8 +47384,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardLeaveHide,
     cardLeaveHidePanelRest,
     cardLeaveHideRest,
+    cardLinkInputEmpty,
+    cardLinkInputLead,
+    cardLinkInputOpen,
+    cardLinkInputTitle,
+    cardLinkInputVotes,
+    cardLinkNoteCount,
+    cardLinkNoteOnCard,
+    cardLinkNoteOnPicture,
+    cardLinkNoteOnWords,
+    cardLinkNoteQuote,
+    cardLinkNoteRemove,
+    cardLinkNoteRemoveFailed,
+    cardLinkNoteUse,
     cardLinkRefused,
     cardLinkRefusedDismiss,
+    cardLinkVoteCount,
+    cardLinkVotesFromLink,
     cardModelAndEffort,
     cardModelCreditsMove,
     cardModelCreditsOthers,
@@ -42653,19 +47512,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRecordNoPlanWhy,
     cardRecordNoReason,
     cardRecordNoVerdict,
+    cardRecordNotLoaded,
     cardRecordPartOf,
     cardRecordParts,
     cardRecordProjectRepository,
     cardRecordRunsOn,
     cardRecordSpend,
     cardRecordStillStarting,
-    cardRecordUnreadable,
     cardRecordVerdict,
     cardRecordWaitsOn,
     cardRecordWhy,
     cardRecordYouSaid,
     cardReplyHint,
     cardRequiredActionCrewBrowser,
+    cardRequiredActionMergedApart,
     cardRequiredActionNothingMerged,
     cardRequiredActionTagFound,
     cardRequiredActionTerminalClosed,
@@ -42726,9 +47586,78 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSavedResetCrewWaitsThere,
     cardSavedResetsNow,
     cardSavedResetsOpenPage,
+    cardShareAllowance,
+    cardShareChanged,
+    cardShareClose,
+    cardShareClosed,
+    cardShareCopied,
+    cardShareCopyLink,
+    cardShareCreate,
+    cardShareDayCount,
+    cardShareDayCountAfterFirstWeek,
+    cardShareDayCountFrom,
+    cardShareDays,
+    cardShareDetailCount,
+    cardShareDetailShow,
+    cardShareDetailsHeading,
+    cardShareDetailsLead,
+    cardShareDetailsNone,
+    cardShareEnd,
+    cardShareFirstWeek,
+    cardShareFirstWeekGrows,
+    cardShareHideHeading,
+    cardShareHideLead,
+    cardShareHideSelection,
+    cardShareHideWords,
+    cardShareKeyNeverShown,
+    cardShareKindAddress,
+    cardShareKindComputer,
+    cardShareKindEmail,
+    cardShareKindKey,
+    cardShareKindPath,
+    cardShareLead,
+    cardShareLinkUntil,
+    cardShareMenu,
+    cardShareName,
+    cardShareNameLead,
+    cardShareNotOffered,
+    cardShareOpen,
+    cardSharePictureLeaveOut,
+    cardSharePictureNumber,
+    cardSharePicturesHeading,
+    cardSharePicturesLead,
+    cardSharePreview,
+    cardShareReading,
+    cardShareRefusedChanged,
+    cardShareRefusedClosed,
+    cardShareRefusedDisabled,
+    cardShareRefusedGone,
+    cardShareRefusedNotShareable,
+    cardShareRefusedOpenLinks,
+    cardShareRefusedTooBig,
+    cardShareRefusedTooMany,
+    cardShareRefusedUnavailable,
+    cardShareRefusedUnreachable,
+    cardShareScripts,
+    cardShareShowDecision,
+    cardShareShowDecisionLead,
+    cardShareStays,
+    cardShareStaysFiles,
+    cardShareStaysHeading,
+    cardShareStaysRecordings,
+    cardShareTitle,
+    cardShareUnhide,
+    cardShareUpdate,
+    cardSignInAgainNotNow,
     cardSinceSeenApproved,
     cardSinceSeenChose,
     cardSinceSeenSaw,
+    cardSkipStripExempt,
+    cardSkipStripFailedCheck,
+    cardSkipStripHeading,
+    cardSkipStripMaySkip,
+    cardSkipStripNothingBefore,
+    cardSkipStripRuleSet,
     cardSoundUnplayable,
     cardSoundWord,
     cardSpentStartAgain,
@@ -42778,8 +47707,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardThreadNewCount,
     cardThreadNoAnswer,
     cardThreadNoComment,
-    cardThreadRemoveNamed,
-    cardThreadRemovePicture,
     cardThreadReplyField,
     cardThreadRevisedBy,
     cardThreadRevisedByAfterClose,
@@ -42830,6 +47757,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandBrowserControlWords,
     commandBrowserPage,
     commandBrowserPageWords,
+    commandCallMute,
+    commandCallMuteWords,
+    commandCallToggle,
+    commandCallToggleWords,
     commandCancel,
     commandCancelWords,
     commandCardsChoice1,
@@ -42853,6 +47784,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCardsFindWords,
     commandCardsGoTo,
     commandCardsGoToWords,
+    commandCardsLinkInput,
+    commandCardsLinkInputWords,
     commandCardsMaximize,
     commandCardsMaximizeWords,
     commandCardsMinimize,
@@ -42875,6 +47808,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCardsQuestionWords,
     commandCardsSelectWords,
     commandCardsSelectWordsWords,
+    commandCardsShare,
+    commandCardsShareWords,
     commandCardsShowActivity,
     commandCardsShowActivityWords,
     commandCardsShowBrowser,
@@ -42902,8 +47837,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandComputersNext,
     commandComputersPrevious,
     commandCrewBrowse,
-    commandCrewGroupingToggle,
-    commandCrewGroupingToggleWords,
+    commandCrewGroupingComputer,
+    commandCrewGroupingComputerWords,
+    commandCrewGroupingNone,
+    commandCrewGroupingNoneWords,
+    commandCrewGroupingProject,
+    commandCrewGroupingProjectWords,
     commandDevicesCrewCap,
     commandDevicesCrewCapWords,
     commandDevicesTryAgain,
@@ -43076,9 +48015,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     composerHintReplaces,
     composerHintSendsAsNew,
     composerLines,
+    composerPictureOpen,
+    composerPicturePeekHint,
     composerPictureTooBig,
     composerPicturesBudget,
+    composerPicturesNotSent,
     composerReplacesLast,
+    composerTextNotSent,
     composerTextTooBig,
     composerTooLargeForHome,
     composerTooLongShorten,
@@ -43109,6 +48052,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewActivePage,
     crewBacklogPage,
     crewFirstmateLabel,
+    crewLabelReview,
     crewLabels,
     crewNextComputers,
     crewNextProjects,
@@ -43172,6 +48116,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateMoveReviewReadsValidation,
     crewmateMoveSourceConfirms,
     crewmateMoveSourceSilent,
+    crewmateMoveSpentThere,
+    crewmateMoveSpentThereUnread,
     crewmateNoOutput,
     crewmateNoResult,
     crewmateOpen,
@@ -43455,6 +48401,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveTask,
     devicesMoveTasks,
     devicesMoveWaitingInCopy,
+    devicesMovedAtLogin,
+    devicesMovedNotAtLogin,
     devicesNearbyPort,
     devicesNearbyPortPlaceholder,
     devicesNearbyRemoteLoginOn,
@@ -43551,6 +48499,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesSourceWentBack,
     devicesTakesNoWork,
     devicesTerminalControlOnly,
+    devicesTerminalJoinNotSaved,
     devicesTerminalJoinedControlOnly,
     devicesTerminalWorkOnly,
     devicesUpdateApp,
@@ -43563,12 +48512,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesUpdateSaving,
     devicesUpdateSavingUntil,
     devicesUpdateWaitingFor,
+    devicesWindowsInstallThere,
+    devicesWindowsNoZip,
+    devicesWindowsZipUnreachable,
     devicesWorkCopyGone,
     devicesWorkJoinHeldMessage,
     devicesWorkJoinHeldNext,
     devicesWorkJoinHeldTitle,
     devicesWorkJoined,
     devicesWorkSavedByNewer,
+    devicesWorkWelcomeNotSaved,
     dialogAdd,
     dialogAttach,
     dialogCancel,
@@ -43585,6 +48538,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     displayXvfbSaid,
     displayXvfbSilent,
     displayXvfbSlow,
+    draftOnlyAsks,
+    draftOnlyButton,
+    draftOnlyDenied,
+    draftOnlyEligible,
+    draftOnlyMergeHold,
+    draftOnlyMissing,
+    draftOnlyMoved,
+    draftOnlyNotSent,
+    draftOnlyOfferEnded,
+    draftOnlyRecipientsUnknown,
+    draftOnlyRefused,
+    draftOnlySignIn,
+    draftOnlyUnavailable,
+    draftOnlyUnknown,
+    draftOnlyUnsupported,
     feedAddRefusedNowhere,
     feedAddRefusedSources,
     feedAddRefusedUnreadable,
@@ -43620,6 +48588,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedBatchQueuedHost,
     feedBatchRetried,
     feedBatchSentBack,
+    feedBatchStoryTooLong,
     feedBatchTrial,
     feedBatchTrialFailed,
     feedBatchTrialFailedUnnamed,
@@ -43665,6 +48634,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedComputerWorkOn,
     feedContainerFinished,
     feedContainerStopped,
+    feedCrewMemoryHeld,
+    feedCrewMemoryHeldAny,
+    feedCrewMemoryRefused,
+    feedCrewMemoryRefusedAny,
+    feedCrewMemoryStopped,
+    feedCrewMemoryStoppedAny,
     feedDeliveryBatched,
     feedDeliveryInPlace,
     feedDeliveryLocal,
@@ -43680,13 +48655,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedFileSettingsCleared,
     feedFileSettingsWaiting,
     feedFinished,
+    feedFirstMateMovedKeptConversation,
+    feedFirstMateMovedNewConversation,
     feedFirstMateProblem,
+    feedFirstMateRenewedInstructions,
     feedFirstMateSaid,
     feedFirstMateSet,
     feedFirstmateStepFiled,
     feedFirstmateStepFiledWhy,
     feedGuidanceKeepsPlace,
     feedHandedToFirstmate,
+    feedLineKeptByDirection,
+    feedLineKeptOnCard,
     feedMerged,
     feedMergesOnItsOwn,
     feedModelCreditsRanOut,
@@ -43697,10 +48677,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedNoted,
     feedPersonalized,
     feedProblem,
+    feedProblemFirstMateTold,
+    feedProblemNamedFirstMateTold,
+    feedProblemRetriedOnItsOwn,
+    feedProblemRetryStopped,
+    feedProblemUnnamed,
     feedProgramParts,
     feedProgramPartsStopped,
     feedProjectCloned,
     feedProjectCreated,
+    feedProjectFolderBack,
+    feedProjectFolderUpToDate,
     feedProjectLinked,
     feedProjectRemoved,
     feedProjectRepositoryAdded,
@@ -43717,6 +48704,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedResetRemovalRemoved,
     feedResetRemovalStayed,
     feedReviewBlocked,
+    feedReviewBranchHasCommit,
+    feedReviewCopyHasCommits,
+    feedReviewCopyHasEdits,
     feedReviewFindings,
     feedReviewPassed,
     feedReviewPassedRisk,
@@ -43729,6 +48719,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedRunsOnHere,
     feedRunsOnThere,
     feedServerReason,
+    feedSignedOff,
     feedStarted,
     feedStopped,
     feedTagCheckFinished,
@@ -43850,6 +48841,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsAskChangeProject,
     integrationsAskChangeTitle,
     integrationsAskDeny,
+    integrationsAskFirstLine,
     integrationsAskOnce,
     integrationsAskOnceLine,
     integrationsAskProject,
@@ -43888,7 +48880,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsConnectOfferNotNow,
     integrationsConnectOfferOpen,
     integrationsConnectOfferTitle,
+    integrationsForgeSignInKeyLabel,
+    integrationsForgeSignInReadOperation,
+    integrationsForgeSignInRenewOperation,
+    integrationsForgeSignInUseLabel,
+    integrationsForgeSignInUseReason,
+    integrationsForgeSignInUseResult,
     integrationsForgeSignedIn,
+    integrationsGoogleAccountGone,
+    integrationsGoogleAccountTaken,
     integrationsGoogleAgentOn,
     integrationsGoogleAgentRefused,
     integrationsGoogleAgentRefusedDetail,
@@ -43903,6 +48903,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsGoogleExchangeResult,
     integrationsGoogleNotOnYet,
     integrationsGoogleOpenCloud,
+    integrationsGoogleOtherAccountAdd,
+    integrationsGoogleOtherAccountGone,
+    integrationsGoogleOtherAccountLead,
+    integrationsGoogleOtherAccountNotNow,
+    integrationsGoogleRemoveCancel,
+    integrationsGoogleRemoveOthers,
     integrationsGoogleServiceCalendar,
     integrationsGoogleServiceDocs,
     integrationsGoogleServiceDrive,
@@ -43941,6 +48947,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsGoogleTurnOnSteps,
     integrationsGoogleWithoutDrive,
     integrationsGoogleWithoutDriveDetail,
+    integrationsGroupNone,
+    integrationsGroupSendsAsk,
     integrationsMcpAdd,
     integrationsMcpBlocked,
     integrationsMcpBlockedDetail,
@@ -43972,9 +48980,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpOwnAppCopy,
     integrationsMcpOwnAppHint,
     integrationsMcpOwnAppId,
-    integrationsMcpOwnAppOtherSite,
     integrationsMcpOwnAppReturn,
     integrationsMcpOwnAppSecret,
+    integrationsMcpOwnAppTokenAt,
     integrationsMcpPolicyNone,
     integrationsMcpPolicyOnly,
     integrationsMcpPolicySetting,
@@ -44019,7 +49027,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsSlackSetupStepCopy,
     integrationsSlackSetupStepPage,
     integrationsSlackSetupTitle,
-    keptCap,
+    integrationsXOfferBody,
+    integrationsXOfferOpen,
+    integrationsXOpenConnectedApps,
+    integrationsXOutOfCredits,
+    integrationsXRemoved,
+    integrationsXSetupAnotherApp,
+    integrationsXSetupClientId,
+    integrationsXSetupClientSecret,
+    integrationsXSetupLead,
+    integrationsXSetupOpenPage,
+    integrationsXSetupReuse,
+    integrationsXSetupRules,
+    integrationsXSetupSecretHint,
+    integrationsXSetupStays,
+    integrationsXSetupStepApp,
+    integrationsXSetupStepConnect,
+    integrationsXSetupStepCopy,
+    integrationsXSetupStepCredits,
+    integrationsXSetupStepPage,
+    integrationsXSetupTitle,
+    integrationsXSetupTraining,
+    integrationsXSetupWhichApp,
     keptChecks,
     keptChecksFailed,
     keptConflict,
@@ -44027,6 +49056,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     keptEndedApprovalApp,
     keptEndedApprovalYours,
     keptEndedChanged,
+    keptEndedChangedDirections,
     keptEndedChangedSelf,
     keptEndedReasonAssessedChanged,
     keptEndedReasonAssessedFailed,
@@ -44036,6 +49066,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     keptGuidance,
     keptHostQueue,
     keptHostRemoved,
+    keptOpenWork,
+    keptOpenWorkChecks,
+    keptOpenWorkChecksFailed,
+    keptOpenWorkParts,
+    keptOpenWorkUnnamed,
+    keptOpenWorkWaits,
     keptProtected,
     keptQuestions,
     keptQueueOwn,
@@ -44109,16 +49145,47 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeButtonAfterFixing,
     mergeButtonBatch,
     mergeButtonBranch,
+    mergeButtonFailedChecks,
     mergeButtonOnceApproved,
     mergeButtonPullRequest,
     mergeButtonSendForReview,
     mergeButtonWhenChecksPass,
     mergeContinues,
+    mergeDirectionAsk,
+    mergeDirectionAtVersion,
+    mergeDirectionInvalidated,
+    mergeDirectionNone,
+    mergeDirectionPermit,
+    mergeDirectionReadingStopped,
+    mergeDirectionSource,
+    mergeDirectionStale,
+    mergeDirectionUnread,
+    mergeDirectionUnsure,
+    mergeDirectionUseOff,
     mergeHeldCommitted,
     mergeHeldEarlier,
     mergeHeldOther,
     mergeHeldPushed,
     mergeHeldUnpushed,
+    mergeReadingAllLow,
+    mergeReadingAskAnyHigh,
+    mergeReadingAskHigh,
+    mergeReadingAskNotAllLow,
+    mergeReadingNoHigh,
+    mergeReadingNone,
+    mergeReadingUnclear,
+    mergeRecheckAsk,
+    mergeRecheckDirectionAdded,
+    mergeRecheckDirectionChanged,
+    mergeRecheckDirectionGone,
+    mergeRecheckFacts,
+    mergeRecheckNone,
+    mergeRecheckOther,
+    mergeRecheckReview,
+    mergeRecheckRigor,
+    mergeRecheckUnasked,
+    mergeRecheckUnsure,
+    mergeRecheckWords,
     mergeRefusedCommitted,
     mergeRefusedEarlier,
     mergeRefusedUnpushed,
@@ -44131,6 +49198,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeSentForReviewUnnamed,
     mergeSetByFirstMate,
     mergeSetInProject,
+    mergeStartHoldChanged,
+    mergeStartHoldRisk,
+    mergeStartHoldUnread,
+    mergeStartSet,
+    mergeStartSetItem,
     mergeWaitsForReview,
     mergedAt,
     mergedChangeNewerOn,
@@ -44138,7 +49210,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergedChangeOnHost,
     mergedChangeSkippedReview,
     mergedChangeSkippedReviewUnnamed,
+    mergedChangeSkippingRules,
     mergedChangeWhereItLives,
+    mergedChangeWithFailedChecks,
     mergedFiledNoShownStep,
     mergedInCommit,
     mergedInPull,
@@ -44209,6 +49283,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     noticeAskInProject,
     noticeReadyToMerge,
     noticeReply,
+    panelAllow,
+    panelAsksMore,
     panelBackgroundExited,
     panelBackgroundPaused,
     panelBackgroundStopped,
@@ -44316,6 +49392,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelMarkDeclined,
     panelMarkDetails,
     panelMarkFailing,
+    panelMarkMore,
     panelMarkPaused,
     panelMarkStopped,
     panelMountFailed,
@@ -44376,8 +49453,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     pastedFileRemove,
     pastedFileRemoveNamed,
     placeAs,
+    placeDirectedAwayWait,
+    placeDirectedChose,
+    placeDirectedHoldWait,
+    placeDirectedRoomWait,
     placeHeldRoomWait,
     placeHere,
+    placeHoldWait,
+    placeHoursMoveAsked,
+    placeHoursMoveAskedPlain,
+    placeHoursMoved,
+    placeHoursMovedPlain,
+    placeHoursPaused,
+    placeHoursPausedPlain,
+    placeHoursResumed,
     placeModelWait,
     placeNamedModelWait,
     placeOn,
@@ -44432,6 +49521,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     planStepAsksAfter,
     planStepAsksAfterAll,
     planStepAsksAtApproval,
+    planStepAtApproval,
+    planStepAtApprovalAfterWork,
+    planStepCardUpAfterWork,
+    planStepCardUpNow,
+    planStepClosed,
+    planStepCommand,
     planStepYou,
     policyAsksFirst,
     policyCareBound,
@@ -44458,18 +49553,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectFilesFaultUnknownKey,
     projectFilesFaultUnpaired,
     projectFilesFaultsTitle,
+    projectFilesHeldPanel,
     projectFilesHeldRule,
+    projectFilesHeldRunbook,
     projectFilesHeldSettings,
+    projectFilesLearnMore,
     projectFilesMergeAdd,
     projectFilesMergeBoth,
     projectFilesMergeChecksOff,
     projectFilesMergeChecksOn,
     projectFilesMergeChecksRemoved,
     projectFilesMergeOther,
+    projectFilesMergePanelAdd,
+    projectFilesMergePanelAddHere,
+    projectFilesMergePanelChange,
+    projectFilesMergePanelRemove,
     projectFilesMergePrompt,
     projectFilesMergeRemove,
     projectFilesMergeRigor,
     projectFilesMergeRigorRemoved,
+    projectFilesMergeRunbookAdd,
+    projectFilesMergeRunbookAddHere,
+    projectFilesMergeRunbookChange,
+    projectFilesMergeRunbookRemove,
     projectFilesMergeScope,
     projectFilesMergeScopeRemoved,
     projectFilesMergeSettings,
@@ -44480,6 +49586,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectFilesPendingRemoved,
     projectFilesRuleDelete,
     projectFilesRuleRefused,
+    projectFilesRunbookPartCrew,
+    projectFilesRunbookPartGuide,
+    projectFilesRunbookPartManifest,
+    projectFilesRunbookPartOther,
+    projectFilesRunbookPartSkills,
     projectFilesSettingAppValue,
     projectFilesSettingEmpty,
     projectFilesSettingFrom,
@@ -44519,6 +49630,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectsMoveNoTask,
     projectsMoveNotNow,
     projectsMoveOpenTasks,
+    projectsMovePanels,
+    projectsMoveRunbooks,
     projectsMoveTitleInto,
     projectsMoveTitleOwn,
     projectsPickerAll,
@@ -44542,6 +49655,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectsSetupDeliveryLocalOnly,
     projectsSetupDeliveryQueuePr,
     projectsSetupLeftFolder,
+    projectsSetupPanels,
+    projectsSetupRunbooks,
     projectsSetupWorkLead,
     projectsSetupWorkLeadInto,
     projectsSetupWorkStart,
@@ -44569,9 +49684,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordCareCareful,
     recordCareDefault,
     recordCareQuick,
+    recordClosedBeforeStart,
     recordComparedComputers,
     recordContinue,
+    recordCreated,
     recordCrewmateOnModel,
+    recordCrewmateReplied,
+    recordCrewmateRepliedUntitled,
     recordDeliveryBatched,
     recordDeliveryLocalMerge,
     recordDeliveryPullRequest,
@@ -44590,8 +49709,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordFactResult,
     recordFactRunsOn,
     recordFactTags,
+    recordFirstmateReplied,
+    recordFirstmateRepliedUntitled,
     recordFoldedMore,
+    recordFromCommand,
+    recordFromCommandStop,
+    recordFromPanel,
     recordFromTask,
+    recordFromVoice,
+    recordFromVoiceStop,
     recordGoCaptain,
     recordGoFirstmate,
     recordGoQueued,
@@ -44615,6 +49741,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordLabelMore,
     recordLandsCare,
     recordLandsMerged,
+    recordMergedPullRequest,
     recordMergingAsksFirst,
     recordMergingOnItsOwn,
     recordModeDirectPr,
@@ -44649,7 +49776,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordMoveCancelling,
     recordMoveKeepsWorking,
     recordMoveMessagesWait,
+    recordMovedAfterSafeguards,
+    recordMovedFromTo,
+    recordMovedTo,
     recordOpenKeptEvidence,
+    recordOpenedPullRequest,
     recordPartsClosedFold,
     recordPartsCountBacklog,
     recordPartsCountIdle,
@@ -44670,12 +49801,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordPartsLastWorking,
     recordPartsOpen,
     recordPartsOpenGuidance,
+    recordPartsOpenUnderFinishedGuidance,
+    recordPartsUnderFinished,
+    recordPartsUnderFinishedGuidance,
     recordPersonalNone,
     recordPersonalVersion,
     recordPolicyParentTask,
     recordPolicyProject,
     recordPolicyThisTask,
+    recordPushedBranch,
     recordRecordedDetails,
+    recordReplied,
+    recordRepliedNoWords,
+    recordRepliedNoWordsUntitled,
+    recordRepliedUntitled,
     recordReviewCarried,
     recordReviewCarriedProof,
     recordReviewPassedIn,
@@ -44687,6 +49826,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordSourceGone,
     recordStart,
     recordStartAgain,
+    recordStarted,
+    recordStartedCrewmate,
+    recordStartedCrewmateOn,
+    recordStartedOn,
     recordStarting,
     recordSwitchKeep,
     recordSwitchNow,
@@ -44695,6 +49838,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordTagsEdit,
     recordTagsFailed,
     recordTagsNone,
+    recordToldCrewmate,
+    recordToldCrewmateSomething,
     recordTryAgain,
     recordUndated,
     recordUnreadable,
@@ -44713,6 +49858,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseACardCoversTheProjects,
     refuseARecordingIsRunning,
     refuseBrowserTabCannotBeFound,
+    refuseCallsAreNotInThisBuild,
     refuseCardIsComingUp,
     refuseCloseTheOpenDialogFirst,
     refuseCommandSearchIsOpen,
@@ -44722,6 +49868,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseFirstMateCannotControl,
     refuseFirstMateShownNow,
     refuseInfinitaryCouldNotConfirmHowThisCopy,
+    refuseNoCallIsOn,
     refuseNoCardIsShown,
     refuseNoCardIsShownOrPutAside,
     refuseNoCardThreadIsReadAboveIts,
@@ -44760,6 +49907,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseTheseAreTheLastProjects,
     refuseThisCardAsksNoQuestions,
     refuseThisCardCannotBeFound,
+    refuseThisCardCannotBeShared,
     refuseThisCardHasNoBodyToSelect,
     refuseThisCardHasNoButtons,
     refuseThisCardHasNoChangeLinks,
@@ -44773,6 +49921,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseThisCardIsPlayingNoSound,
     refuseThisCardIsWorking,
     refuseThisCardTakesNoReply,
+    refuseThisCardWasNeverShared,
     refuseThisIsTheOnlyCard,
     resetCommandDone,
     resetCommandHelp,
@@ -44835,10 +49984,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsAllowTask,
     secretsApprovalAllowed,
     secretsApprovalAlways,
-    secretsApprovalAlwaysOn,
-    secretsApprovalAlwaysProject,
+    secretsApprovalAlwaysCap,
     secretsApprovalAskedApp,
     secretsApprovalCannotConfirm,
+    secretsApprovalCannotConfirmNoPassword,
     secretsApprovalChanged,
     secretsApprovalChecked,
     secretsApprovalComputer,
@@ -44862,6 +50011,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsApprovalNamedTwo,
     secretsApprovalNever,
     secretsApprovalNotKept,
+    secretsApprovalNotKeptLate,
+    secretsApprovalNotKeptLocked,
+    secretsApprovalNotKeptUnavailable,
+    secretsApprovalNotKeptUnconfirmed,
     secretsApprovalOnce,
     secretsApprovalRead,
     secretsApprovalReason,
@@ -44963,6 +50116,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsPcNotSetUp,
     secretsPcSaveOnHome,
     secretsPcSaveOnHomeTask,
+    secretsRecoveryNoWindow,
+    secretsRecoveryOldWindow,
     secretsRowsAllow,
     secretsRowsAlways,
     secretsRowsAskedBy,
@@ -45045,13 +50200,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceCrewGroupedByComputer,
     settingsAppearanceCrewGroupedByProject,
     settingsAppearanceCrewGrouping,
+    settingsAppearanceCrewGroupingComputer,
     settingsAppearanceCrewGroupingDescription,
+    settingsAppearanceCrewGroupingNone,
+    settingsAppearanceCrewGroupingProject,
     settingsAppearanceCrewLabels,
     settingsAppearanceCrewLabelsDescription,
     settingsAppearanceCrewLabelsKey,
     settingsAppearanceCrewLabelsModel,
     settingsAppearanceCrewLabelsOff,
     settingsAppearanceCrewLabelsShort,
+    settingsAppearanceCrewNotGrouped,
     settingsAppearanceHeading,
     settingsAppearanceKeepMaximized,
     settingsAppearanceKeepMaximizedDescription,
@@ -45106,22 +50265,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationEventSlackThreadReplied,
     settingsAutomationEventTaskClosed,
     settingsAutomationEventTaskTagged,
+    settingsAutomationEventWorkflowRunFailed,
+    settingsAutomationEventWorkflowRunFinished,
+    settingsAutomationEventWorkflowRunSucceeded,
     settingsAutomationEventsPreview,
     settingsAutomationFilterGmailSearch,
     settingsAutomationFilterReleaseAtLeast,
-    settingsAutomationFilterReleaseRepository,
+    settingsAutomationFilterRepository,
+    settingsAutomationFilterRunBranch,
+    settingsAutomationFilterRunWorkflow,
     settingsAutomationFilterSlackChannel,
     settingsAutomationFilterSlackFrom,
     settingsAutomationFilterSlackMentionChannel,
     settingsAutomationFilterSlackThread,
     settingsAutomationFilterTaggedTag,
     settingsAutomationFilterTaggedTasks,
+    settingsAutomationFilterXFrom,
     settingsAutomationFirstMateGets,
     settingsAutomationFri,
     settingsAutomationFriday,
     settingsAutomationHistory,
     settingsAutomationInsert,
     settingsAutomationInsertDetail,
+    settingsAutomationInsertEvents,
+    settingsAutomationInsertMissedRuns,
+    settingsAutomationInsertScheduledTime,
+    settingsAutomationInsertTimeZone,
     settingsAutomationKeptCheck,
     settingsAutomationKeptCheckUnfinished,
     settingsAutomationKeptDescription,
@@ -45233,8 +50402,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationTurnOn,
     settingsAutomationTurnOnLabel,
     settingsAutomationTurnOnQuestion,
+    settingsAutomationUnreadable,
     settingsAutomationUpdateForTimes,
     settingsAutomationUpdateHomeForTimes,
+    settingsAutomationUseOnNote,
+    settingsAutomationUseOnWhen,
     settingsAutomationVersion,
     settingsAutomationWed,
     settingsAutomationWednesday,
@@ -45329,6 +50501,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsCrewActionsRunsAs,
     settingsDecisionUseActionReviewName,
     settingsDecisionUseActionReviewReads,
+    settingsDecisionUseAwakeName,
+    settingsDecisionUseAwakeReads,
     settingsDecisionUseCardReaderChoice,
     settingsDecisionUseCardReaderCost,
     settingsDecisionUseCardReaderName,
@@ -45348,6 +50522,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionUseInsideJobShared,
     settingsDecisionUseKindName,
     settingsDecisionUseKindReads,
+    settingsDecisionUseMergeName,
+    settingsDecisionUseMergeReads,
     settingsDecisionUseReplyChecksName,
     settingsDecisionUseReplyChecksReads,
     settingsDecisionUseReviewerName,
@@ -45362,6 +50538,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionsAnswerActionHardDeny,
     settingsDecisionsAnswerActionSignIn,
     settingsDecisionsAnswerActionSoftDeny,
+    settingsDecisionsAnswerAwakeAnyTime,
+    settingsDecisionsAnswerAwakeKeep,
+    settingsDecisionsAnswerAwakeNamed,
+    settingsDecisionsAnswerAwakeNone,
+    settingsDecisionsAnswerAwakeSleep,
+    settingsDecisionsAnswerAwakeTimed,
+    settingsDecisionsAnswerAwakeUsual,
     settingsDecisionsAnswerComputerKeep,
     settingsDecisionsAnswerComputerNamed,
     settingsDecisionsAnswerComputerOther,
@@ -45504,6 +50687,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesAddressSay,
     settingsDevicesAddressTitle,
     settingsDevicesAnotherUserHere,
+    settingsDevicesAwakeBattery,
+    settingsDevicesAwakeCannot,
+    settingsDevicesAwakeKeeps,
+    settingsDevicesAwakeKeepsDirection,
+    settingsDevicesAwakeSleeps,
+    settingsDevicesAwakeSleepsDirection,
     settingsDevicesBringingWork,
     settingsDevicesBringingWorkOf,
     settingsDevicesCancel,
@@ -45535,6 +50724,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesCopyCommandFailed,
     settingsDevicesCopyLastSwitch,
     settingsDevicesCopyLinkFailed,
+    settingsDevicesDirectedAvoid,
+    settingsDevicesDirectedNotNow,
+    settingsDevicesDirectedUse,
     settingsDevicesDone,
     settingsDevicesExpiredCommand,
     settingsDevicesExpiredComputerReady,
@@ -45612,6 +50804,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesMoveSecretsStayNoConfirm,
     settingsDevicesMoveSecretsStayNoLock,
     settingsDevicesMoveSecretsStayOlder,
+    settingsDevicesMoveStartAtLogin,
     settingsDevicesMoveStartHere,
     settingsDevicesMoveStartHereConfirm,
     settingsDevicesMoveStartHereSure,
@@ -45757,8 +50950,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesTailscaleOtherTailnet,
     settingsDevicesTailscalePhoneInApp,
     settingsDevicesTailscalePhoneTurnOn,
-    settingsDevicesTailscalePhoneTurnOnAndroid,
+    settingsDevicesTailscaleSaid,
     settingsDevicesTailscaleSignIn,
+    settingsDevicesTailscaleSignInUnreachable,
+    settingsDevicesTailscaleSignInUnreachablePlace,
+    settingsDevicesTailscaleSignInWaiting,
+    settingsDevicesTailscaleSignInWaitingPlace,
     settingsDevicesTailscaleSignOut,
     settingsDevicesTailscaleStarting,
     settingsDevicesTailscaleSwitchLabel,
@@ -45928,6 +51125,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralResetKeep,
     settingsGeneralResetKeeps,
     settingsGeneralResetKeptFiles,
+    settingsGeneralResetOpenLinks,
     settingsGeneralResetOpenTasks,
     settingsGeneralResetQuestion,
     settingsGeneralResetQuestionBoth,
@@ -45941,6 +51139,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralYourPanels,
     settingsGeneralYourPanelsOn,
     settingsGeneralYourPanelsSafeMode,
+    settingsHomeFollowerAfter,
+    settingsHomeFollowerAfterHere,
+    settingsHomeFollowerAsks,
+    settingsHomeFollowerAway,
+    settingsHomeFollowerBehind,
+    settingsHomeFollowerByHand,
+    settingsHomeFollowerByHandHere,
+    settingsHomeFollowerCannot,
+    settingsHomeFollowerFailed,
+    settingsHomeFollowerGetting,
+    settingsHomeFollowerGettingHere,
+    settingsHomeFollowerNewer,
+    settingsHomeFollowerNewerHere,
+    settingsHomeFollowerOpenDevices,
+    settingsHomeFollowerOutOfReach,
+    settingsHomeFollowerRestart,
+    settingsHomeFollowerRestarting,
+    settingsHomeFollowerSame,
+    settingsHomeFollowerWaiting,
+    settingsHomeFollowerWaitingHere,
+    settingsHomeUpdateCheckFailed,
+    settingsHomeUpdateChecksLater,
+    settingsHomeUpdateConfirmFollowers,
+    settingsHomeUpdateFirstMate,
+    settingsHomeUpdateFollowers,
+    settingsHomeUpdateFollowersHere,
+    settingsHomeUpdateOutOfReach,
+    settingsHomeUpdateOwnCheck,
+    settingsHomeUpdateSavesThere,
+    settingsHomeUpdateStopsJobCount,
+    settingsHomeUpdateStopsJobs,
+    settingsHomeUpdateStopsJobsLabel,
+    settingsHomeUpdateStopsList,
+    settingsHomeUpdateStopsTasks,
+    settingsHomeUpdateStopsTasksLabel,
+    settingsHomeUpdateThisComputer,
+    settingsHomeUpdateWaitingCount,
     settingsHooks,
     settingsHooksAfter,
     settingsHooksBefore,
@@ -46025,6 +51260,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsAs,
     settingsIntegrationsAskerLine,
     settingsIntegrationsCheckNow,
+    settingsIntegrationsCliCrewReach,
     settingsIntegrationsCommandIntro,
     settingsIntegrationsCommandOff,
     settingsIntegrationsCommandOffKept,
@@ -46033,6 +51269,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsConnectionsTitle,
     settingsIntegrationsCopying,
     settingsIntegrationsData,
+    settingsIntegrationsDestructive,
+    settingsIntegrationsDirectionYesCount,
+    settingsIntegrationsDirectionYesEverywhere,
+    settingsIntegrationsDirectionYesOpen,
+    settingsIntegrationsDirectionYesProject,
+    settingsIntegrationsDirectionYeses,
+    settingsIntegrationsDirectionYesesNote,
+    settingsIntegrationsFind,
+    settingsIntegrationsFindNone,
+    settingsIntegrationsFindPlaceholder,
+    settingsIntegrationsGroupAddedLater,
+    settingsIntegrationsGroupAllDestructive,
+    settingsIntegrationsGroupChanges,
+    settingsIntegrationsGroupDestructive,
+    settingsIntegrationsGroupMixed,
+    settingsIntegrationsGroupNoneOn,
+    settingsIntegrationsGroupNote,
+    settingsIntegrationsGroupNoteSends,
+    settingsIntegrationsGroupReads,
+    settingsIntegrationsGroupRuleLabel,
+    settingsIntegrationsGroupSends,
     settingsIntegrationsHomeLine,
     settingsIntegrationsHomeLineNone,
     settingsIntegrationsIntro,
@@ -46066,6 +51323,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsThroughCli,
     settingsIntegrationsTitle,
     settingsIntegrationsUnreachable,
+    settingsIntegrationsUseOnUnread,
     settingsKeepHomeFailed,
     settingsKeepHomeHere,
     settingsKeepHomeLabel,
@@ -46091,15 +51349,66 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardCardOverlaySystemKept,
     settingsKeyboardCardOverlayTaken,
     settingsKeyboardChanged,
+    settingsKeyboardClashCantStart,
     settingsKeyboardClashMovesKeeps,
     settingsKeyboardClashMovesNoKey,
+    settingsKeyboardClashPlaceMainMessage,
+    settingsKeyboardClashPlaceMessageField,
+    settingsKeyboardClashPlaceWindow,
+    settingsKeyboardClashSame,
+    settingsKeyboardClashStarts,
     settingsKeyboardFree,
     settingsKeyboardHeading,
+    settingsKeyboardJobChangesInputSource,
+    settingsKeyboardJobCharacterBack,
+    settingsKeyboardJobCharacterForward,
+    settingsKeyboardJobClosesWindow,
+    settingsKeyboardJobCopies,
+    settingsKeyboardJobCuts,
+    settingsKeyboardJobDeletesBefore,
+    settingsKeyboardJobDeletesNext,
+    settingsKeyboardJobFullScreen,
+    settingsKeyboardJobHides,
+    settingsKeyboardJobHidesOthers,
+    settingsKeyboardJobLineDown,
+    settingsKeyboardJobLineEnd,
+    settingsKeyboardJobLineStart,
+    settingsKeyboardJobLocksScreen,
+    settingsKeyboardJobMinimizes,
+    settingsKeyboardJobMovesBetweenWindows,
+    settingsKeyboardJobOpensCharacterViewer,
+    settingsKeyboardJobOpensEmojiPicker,
+    settingsKeyboardJobOpensLine,
+    settingsKeyboardJobOpensSpotlight,
+    settingsKeyboardJobOpensTerminal,
+    settingsKeyboardJobPastes,
+    settingsKeyboardJobQuits,
+    settingsKeyboardJobRedoes,
+    settingsKeyboardJobScreenshot,
+    settingsKeyboardJobSelectsAll,
+    settingsKeyboardJobSwapsCharacters,
     settingsKeyboardJobSwitchesWorkspaces,
+    settingsKeyboardJobTextConsole,
+    settingsKeyboardJobTypesByCode,
+    settingsKeyboardJobUndoes,
+    settingsKeyboardKeysAnywhereCtrl,
+    settingsKeyboardKeysAnywhereMac,
+    settingsKeyboardKeysCommandMac,
     settingsKeyboardNoKey,
     settingsKeyboardNoMatch,
     settingsKeyboardNotTyping,
     settingsKeyboardOwn,
+    settingsKeyboardOwnJobArrows,
+    settingsKeyboardOwnJobDelete,
+    settingsKeyboardOwnJobEnter,
+    settingsKeyboardOwnJobEscape,
+    settingsKeyboardOwnJobScroll,
+    settingsKeyboardOwnJobSpace,
+    settingsKeyboardOwnJobTab,
+    settingsKeyboardPlaceMainMessage,
+    settingsKeyboardPlaceMessageField,
+    settingsKeyboardPlacePanel,
+    settingsKeyboardPlaceWindow,
     settingsKeyboardPrefix,
     settingsKeyboardPrefixAlone,
     settingsKeyboardPrefixCancel,
@@ -46124,6 +51433,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardRecorderKeysSecond,
     settingsKeyboardRecordingLabel,
     settingsKeyboardRecordingWait,
+    settingsKeyboardRefusalAccent,
+    settingsKeyboardRefusalAnywhereHolds,
+    settingsKeyboardRefusalCantKeep,
+    settingsKeyboardRefusalClashes,
+    settingsKeyboardRefusalCommand,
+    settingsKeyboardRefusalDesktop,
+    settingsKeyboardRefusalNotShortcut,
+    settingsKeyboardRefusalNotTypingWindow,
+    settingsKeyboardRefusalPrefix,
+    settingsKeyboardRefusalPrefixAnswers,
+    settingsKeyboardRefusalPrefixHolds,
+    settingsKeyboardRefusalTaken,
+    settingsKeyboardRefusalTwice,
+    settingsKeyboardRefusalTwoKeysStart,
+    settingsKeyboardRefusalTwoKeysWindow,
     settingsKeyboardReminders,
     settingsKeyboardRemindersDescription,
     settingsKeyboardRemove,
@@ -46142,6 +51466,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardTypingMarkEnabled,
     settingsKeyboardUnknownCommand,
     settingsKeyboardUnreadable,
+    settingsKeyboardWarningClose,
+    settingsKeyboardWarningOption,
+    settingsKeyboardWarningOptionTypes,
     settingsKeyboardWhereLabel,
     settingsLanguage,
     settingsLanguageDefault,
@@ -46201,6 +51528,48 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLevelsTurnOffLabel,
     settingsLevelsUsedAt,
     settingsLevelsUsedNone,
+    settingsLiveVoiceActions,
+    settingsLiveVoiceAddKey,
+    settingsLiveVoiceCannotCall,
+    settingsLiveVoiceCheckLimited,
+    settingsLiveVoiceCheckNetwork,
+    settingsLiveVoiceCheckNoAccount,
+    settingsLiveVoiceCheckRefused,
+    settingsLiveVoiceCheckSignIn,
+    settingsLiveVoiceCheckTimeout,
+    settingsLiveVoiceChecking,
+    settingsLiveVoiceChoice,
+    settingsLiveVoiceCostBedrock,
+    settingsLiveVoiceCostGemini,
+    settingsLiveVoiceCostGrok,
+    settingsLiveVoiceCostOpenai,
+    settingsLiveVoiceCostOpenrouter,
+    settingsLiveVoiceHeading,
+    settingsLiveVoiceKeyLabel,
+    settingsLiveVoiceKeyNotKept,
+    settingsLiveVoiceKeyNote,
+    settingsLiveVoiceKeyPlaceholder,
+    settingsLiveVoiceKeyRejected,
+    settingsLiveVoiceKeySave,
+    settingsLiveVoiceKeyTitle,
+    settingsLiveVoiceKeysFrom,
+    settingsLiveVoiceLine,
+    settingsLiveVoiceModels,
+    settingsLiveVoiceNoModels,
+    settingsLiveVoiceOff,
+    settingsLiveVoiceRemoveKey,
+    settingsLiveVoiceReplaceKey,
+    settingsLiveVoiceShared,
+    settingsLiveVoiceSharedOpenrouter,
+    settingsLiveVoiceSubtitle,
+    settingsLiveVoiceTalkThrough,
+    settingsLiveVoiceTurnOff,
+    settingsLiveVoiceTurnOn,
+    settingsLiveVoiceTurnOnTitle,
+    settingsLiveVoiceUnavailable,
+    settingsLiveVoiceUseModels,
+    settingsLiveVoiceUseResult,
+    settingsLiveVoiceUseToken,
     settingsLocalSeatEndpoint,
     settingsLocalSeatEndpointDescription,
     settingsLocalSeatEndpointLabel,
@@ -46227,10 +51596,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsModelsSummaryDecisionsUnanswered,
     settingsModelsSummaryNew,
     settingsModelsSummaryNotInUse,
+    settingsOffPanelFromProject,
     settingsOutsideDataDelete,
     settingsOutsideDataDeleteButton,
     settingsOutsideDataDescription,
     settingsOutsideDataGoogleContent,
+    settingsOutsideDataXContent,
     settingsPanelsAppOnlyHides,
     settingsPanelsBottom,
     settingsPanelsCollapsed,
@@ -46251,6 +51622,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsNothing,
     settingsPanelsOffIn,
     settingsPanelsOffInFilter,
+    settingsPanelsProjectMore,
+    settingsPanelsProjectPolicy,
+    settingsPanelsProjectWaiting,
     settingsPanelsProjects,
     settingsPanelsProjectsLegend,
     settingsPanelsProjectsOf,
@@ -46268,7 +51642,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsWaitsForRule,
     settingsPersonalResourcesPolicyRefused,
     settingsPhoneAccountsThere,
+    settingsPhoneAutomationActive,
     settingsPhoneAutomationLead,
+    settingsPhoneAutomationPaused,
+    settingsPhoneAutomationUnreadable,
     settingsPhoneAutomationsThere,
     settingsPhoneByFirstMate,
     settingsPhoneLastRan,
@@ -46279,12 +51656,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPhonePauseAllAsk,
     settingsPhoneProjectsThere,
     settingsPhoneRunbooksLead,
+    settingsPhoneRunbooksOff,
+    settingsPhoneRunbooksOn,
     settingsPhoneSave,
     settingsPhoneSignIn,
     settingsPhoneSignInAction,
     settingsPhoneStoppedThere,
     settingsPhoneTodayPartial,
     settingsPhoneUsageThere,
+    settingsPhoneUseOnThere,
     settingsPlaceMissing,
     settingsPlacePath,
     settingsPlaceSection,
@@ -46336,10 +51716,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyBrowserHttp,
     settingsPolicyBrowserHttpOff,
     settingsPolicyBrowserOff,
+    settingsPolicyCardSharing,
+    settingsPolicyCardSharingOff,
     settingsPolicyDiagnostics,
     settingsPolicyDiagnosticsOff,
     settingsPolicyFrom,
     settingsPolicyHeading,
+    settingsPolicyHeld,
+    settingsPolicyHeldDescription,
+    settingsPolicyHeldSince,
     settingsPolicyHooks,
     settingsPolicyHooksRun,
     settingsPolicyInstallSources,
@@ -46389,6 +51774,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyRunbooksMissing,
     settingsPolicyRunbooksOff,
     settingsPolicyRunbooksOn,
+    settingsPolicySecretsWithoutAsking,
+    settingsPolicySecretsWithoutAskingOff,
     settingsPolicySourceProfile,
     settingsPolicySourceProfileUser,
     settingsPolicySourceWindowsMachine,
@@ -46401,6 +51788,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyUnknownValuesDescription,
     settingsPolicyUnreadable,
     settingsPolicyUnreadableDescription,
+    settingsPolicyUnreadableNoAnswer,
+    settingsPolicyUnreadableNotPolicy,
+    settingsPolicyUnreadableNotPolicyKey,
+    settingsPolicyUnreadableRefused,
+    settingsPolicyUnreadableSince,
     settingsPolicyUpdateChannel,
     settingsPolicyUpdateChannelAlpha,
     settingsPolicyUpdateChannelStable,
@@ -46449,6 +51841,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsBatchHeldTitleRule,
     settingsProjectsBatchHeldTitleSetting,
     settingsProjectsBatchHeldTitleStalled,
+    settingsProjectsBatchHeldTitleUnconfirmed,
+    settingsProjectsBatchHeldUnconfirmed,
     settingsProjectsBatchHeldWhoApprove,
     settingsProjectsBatchHeldWhoCard,
     settingsProjectsBatchHeldWhoFixFailed,
@@ -46525,6 +51919,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsFolderSave,
     settingsProjectsFolderUseDefault,
     settingsProjectsGroupNameDescription,
+    settingsProjectsIntegrations,
+    settingsProjectsIntegrationsDescription,
+    settingsProjectsIntegrationsNone,
     settingsProjectsIntro,
     settingsProjectsLabel,
     settingsProjectsMoveChoose,
@@ -46701,11 +52098,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbooksFolder,
     settingsRunbooksFolderHere,
     settingsRunbooksFolderRemote,
+    settingsRunbooksFromProjectNamed,
+    settingsRunbooksFromProjects,
     settingsRunbooksMakeYourOwn,
     settingsRunbooksOpenFailed,
     settingsRunbooksOpenFolder,
     settingsRunbooksPanels,
     settingsRunbooksPersonalPolicy,
+    settingsRunbooksProjectAsking,
+    settingsRunbooksProjectAsksMore,
+    settingsRunbooksProjectBehind,
+    settingsRunbooksProjectFileAdded,
+    settingsRunbooksProjectFileChanged,
+    settingsRunbooksProjectFileRemoved,
+    settingsRunbooksProjectFrom,
+    settingsRunbooksProjectPanels,
+    settingsRunbooksProjectPolicy,
+    settingsRunbooksProjectRemoved,
+    settingsRunbooksProjectReplaces,
+    settingsRunbooksProjectWaiting,
     settingsRunbooksRemoveAsk,
     settingsRunbooksRemoveConfirm,
     settingsRunbooksRemoveKeep,
@@ -46730,10 +52141,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsScreenSections,
     settingsSecretsAdd,
     settingsSecretsAddedWithProgram,
+    settingsSecretsAllowedBySetting,
     settingsSecretsAllowedForItsTask,
     settingsSecretsAllowedForItsTaskOn,
     settingsSecretsAllowedForTaskRow,
     settingsSecretsAllowedForTaskRowOn,
+    settingsSecretsAlwaysConfirm,
+    settingsSecretsAlwaysLabel,
+    settingsSecretsAlwaysNote,
+    settingsSecretsAlwaysOffAnswer,
+    settingsSecretsAlwaysOffBody,
+    settingsSecretsAlwaysOffConfirm,
+    settingsSecretsAlwaysOffKeep,
+    settingsSecretsAlwaysOffSaved,
+    settingsSecretsAlwaysOffTitle,
+    settingsSecretsAlwaysOnSaved,
+    settingsSecretsAlwaysOnlyThere,
+    settingsSecretsAlwaysPolicyOff,
+    settingsSecretsAlwaysStatus,
     settingsSecretsBackupNote,
     settingsSecretsBroughtFrom,
     settingsSecretsCancel,
@@ -46760,9 +52185,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsCountedUses,
     settingsSecretsCrewElsewhere,
     settingsSecretsCrewOffAppImage,
+    settingsSecretsCrewOffApprover,
     settingsSecretsCrewOffBody,
     settingsSecretsCrewOffNix,
     settingsSecretsCrewOffNoDesktop,
+    settingsSecretsCrewOffNoPassword,
     settingsSecretsCrewOffNote,
     settingsSecretsCrewOffNoteThere,
     settingsSecretsCrewOffOther,
@@ -46778,6 +52205,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsEndAllowance,
     settingsSecretsExportFailed,
     settingsSecretsExportHistory,
+    settingsSecretsFailedMissingBeside,
+    settingsSecretsFailedNamesCopy,
+    settingsSecretsFailedNotStarted,
+    settingsSecretsFailedReadOnlyCopy,
+    settingsSecretsFailedSignal,
+    settingsSecretsFailedTaskCommand,
     settingsSecretsFinishForm,
     settingsSecretsFinishFormOrChange,
     settingsSecretsForgetRemovesThere,
@@ -46786,6 +52219,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsKeptDecisionModels,
     settingsSecretsKeptForProgram,
     settingsSecretsKeptLeftOver,
+    settingsSecretsKeptLiveVoice,
     settingsSecretsKeptSignIn,
     settingsSecretsKeptUsageReport,
     settingsSecretsKeptWebSearch,
@@ -46828,11 +52262,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsRemovalMacBusy,
     settingsSecretsRemovalOnMac,
     settingsSecretsRemovalStartsHere,
+    settingsSecretsRestartToUse,
+    settingsSecretsRestartToUseThere,
     settingsSecretsRestoreNote,
     settingsSecretsRowOfferSays,
     settingsSecretsRowOfferTitle,
+    settingsSecretsSavedStillAsks,
     settingsSecretsSaving,
     settingsSecretsSignedInSites,
+    settingsSecretsSitesOnly,
     settingsSecretsStorageLocked,
     settingsSecretsStorageNoKeyring,
     settingsSecretsStorageNoStore,
@@ -46849,6 +52287,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSharingAskContribute,
     settingsSharingAskNotNow,
     settingsSharingAskTitle,
+    settingsSharingCardLinkUntil,
+    settingsSharingCardLinks,
+    settingsSharingCardLinksDescription,
+    settingsSharingCardLinksNone,
     settingsSharingCatalog,
     settingsSharingCatalogNote,
     settingsSharingContribution,
@@ -46860,6 +52302,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSharingDiagnosticsSentTitle,
     settingsSharingDiagnosticsWaiting,
     settingsSharingEventIosSceneLevel,
+    settingsSharingEventOutputReported,
     settingsSharingHeading,
     settingsSharingInstallId,
     settingsSharingInstallIdNote,
@@ -46869,6 +52312,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSharingReading,
     settingsSharingRecordsWaiting,
     settingsSharingRecordsWaitingNewest,
+    settingsSharingReportAppCard,
+    settingsSharingReportNoCard,
+    settingsSharingReportOnlyPhone,
     settingsSharingTerms,
     settingsSharingUpdateCheck,
     settingsSharingWhatWouldLeave,
@@ -46913,10 +52359,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSoundStyleWayfinderNightDescription,
     settingsSoundVolume,
     settingsSoundVolumeDescription,
+    settingsSpeedCostCodex,
+    settingsSpeedCostGrok,
     settingsSpeedCrewSpeed,
     settingsSpeedLabel,
+    settingsSpeedLastServed,
+    settingsSpeedRepliesUnknown,
     settingsSpeedSaveFailed,
     settingsSpeedSavedUnavailable,
+    settingsSpeedScope,
     settingsSpeedShared,
     settingsSpeedUnavailable,
     settingsSpeedUnknown,
@@ -47007,7 +52458,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsMenuUseResets,
     settingsSubscriptionsMenuUseResetsDetail,
     settingsSubscriptionsModelCheckBusy,
+    settingsSubscriptionsModelCheckCannotRun,
+    settingsSubscriptionsModelCheckCatalog,
+    settingsSubscriptionsModelCheckChatGpt,
     settingsSubscriptionsModelCheckDone,
+    settingsSubscriptionsModelCheckDoneAsked,
     settingsSubscriptionsModelCheckFailed,
     settingsSubscriptionsModelCheckMissing,
     settingsSubscriptionsModelCheckNone,
@@ -47095,8 +52550,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsTwoHomes,
     settingsTwoHomesNamed,
     settingsTwoHomesStay,
+    settingsUpdateChannelAbout,
     settingsUpdateChannelCask,
     settingsUpdateChannelCommand,
+    settingsUpdateChannelFollowsHere,
+    settingsUpdateChannelFollowsHome,
+    settingsUpdateChannelSetThere,
     settingsUsageAttributionRecorded,
     settingsUsageAttributionRequested,
     settingsUsageAttributionServed,
@@ -47401,8 +52860,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsWebSearchUseResult,
     settingsWebsiteSignInsAutomaticFailed,
     settingsWebsiteSignInsEmpty,
-    settingsWebsiteSignInsHeading,
-    settingsWebsiteSignInsLead,
     settingsWebsiteSignInsOn,
     settingsWebsiteSignInsRemove,
     settingsWebsiteSignInsRemoveAll,
@@ -47450,10 +52907,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleMergingChange,
     settleMergingChangeAfterTurn,
     settleProjectAddressChanged,
+    shareAddYourName,
+    shareAuthorNote,
+    shareCancel,
+    shareCardView,
+    shareClearAnchor,
+    shareClearAnchorLabel,
+    shareClose,
+    shareCounted,
+    shareCountedAsGuest,
+    shareCountedAsName,
+    shareDamagedHeading,
+    shareDamagedSaid,
+    shareDecided,
+    shareDecidedSaid,
+    shareDecidesNote,
+    shareDelete,
+    shareEarlierVersion,
+    shareEndedHeading,
+    shareEndedSaid,
+    shareFull,
+    shareGuest,
+    shareIncompleteHeading,
+    shareIncompleteSaid,
+    shareLinkHeading,
+    shareLinkOwnRefusedSaid,
+    shareLinkRefusedHeading,
+    shareLinkRefusedSaid,
+    shareLinkSaid,
+    shareLiveBusy,
+    shareLiveDay,
+    shareLiveIdle,
+    shareLiveLost,
+    shareLiveRefused,
+    shareLiveTooFast,
+    shareMadeWith,
+    shareNameLabel,
+    shareNamePlaceholder,
+    shareNameUnchecked,
+    shareNotSent,
+    shareNoteLabel,
+    shareNotePlaceholder,
+    shareNotesCollapse,
+    shareNotesCount,
+    shareNotesFull,
+    shareNotesHeading,
+    shareNotesShow,
+    shareNotesTab,
+    shareOpenLink,
+    sharePausedHeading,
+    sharePausedSaid,
+    sharePicture,
+    sharePlaceIn,
+    sharePointAt,
+    sharePost,
+    shareQuestionsFull,
+    shareReasonCopyright,
+    shareReasonHarmful,
+    shareReasonMalware,
+    shareReasonOther,
+    shareReasonPrivate,
+    shareReasonScam,
+    shareReconnect,
+    shareReply,
+    shareReplyingTo,
+    shareReport,
+    shareReportFailed,
+    shareReportHeading,
+    shareReportQuestion,
+    shareReportSaid,
+    shareReportSend,
+    shareReportTaken,
+    shareSayWhy,
+    shareSharedBy,
+    shareSharedCard,
+    shareTakeItBack,
+    shareTheAuthor,
+    shareTooFast,
+    shareTryAgain,
+    shareUnavailableHeading,
+    shareUnavailableSaid,
+    shareUncontainedAsk,
+    shareUncontainedAskName,
+    shareUncontainedHeading,
+    shareUncontainedSaid,
+    shareUpdated,
+    shareVerifyAgain,
+    shareVerifyFailed,
+    shareVerifyHeading,
+    shareVerifySaid,
+    shareVotesClosed,
+    shareVotesNone,
+    shareVotesSoFar,
+    shareVotingClosed,
+    shareWhatWouldYouDo,
     shellAmbientPlay,
     shellAmbientQuiet,
     shellAmbientStop,
     shellAmbientStyleNamed,
+    shellCallAgain,
+    shellCallBusy,
+    shellCallDropped,
+    shellCallNotStarted,
+    shellCallOpenSettings,
+    shellCallTryAgain,
+    shellCallUnavailable,
     shellCardFoldPanels,
     shellCardMateAnswering,
     shellCardNotesFirst,
@@ -47553,12 +53111,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellProjectMoreMenu,
     shellProjectPillWords,
     shellProjectShowAll,
+    shellPromptCheckConnection,
+    shellPromptConnectFirst,
+    shellPromptFirstTask,
+    shellPromptFirstTaskVoice,
+    shellPromptFirstTaskVoiceShort,
     shellPromptMessageFirstMate,
+    shellPromptOnCall,
     shellPromptReturnToMessage,
+    shellPromptReturnToMessageShort,
+    shellPromptReturnToMessageShortest,
     shellPromptTranscribing,
     shellPromptTranscribingShort,
+    shellPromptVoice,
+    shellPromptVoiceShort,
+    shellPromptVoiceShortest,
     shellReducedMotionChangeLinux,
     shellReducedMotionChangeMac,
+    shellReducedMotionChangeMacDisplay,
+    shellReducedMotionChangeMacPreferences,
     shellReducedMotionCrewSubject,
     shellReducedMotionCrewText,
     shellReducedMotionHeadline,
@@ -47635,6 +53206,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskBrowserStoppedIdle,
     taskBrowserStoppedQuit,
     taskBrowserStoppedTaskClosed,
+    taskChecksRequiredNotReported,
     taskChecksWaitingForBatch,
     taskFilesListen,
     taskFilesNone,
@@ -47677,6 +53249,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskNextMoveReviewStopped,
     taskNoteReworkHeld,
     taskNoteSameFiles,
+    taskNoteStepPutOff,
+    taskNoteStepPutOffNothing,
     taskOverrideDirectionGone,
     taskOverrideDirectionRevised,
     taskOverrideDirectionTask,
@@ -47693,6 +53267,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskPostureReview,
     taskPostureReviewUnnamed,
     taskPostureWaitingFor,
+    taskQueueWaitCouldNotStartAlso,
+    taskQueueWaitCouldNotStartRetries,
+    taskQueueWaitCouldNotStartRetriesAlso,
     taskQueueWaitEvent,
     taskQueueWaitFilingUnread,
     taskQueueWaitFilingYours,
@@ -47700,11 +53277,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskQueueWaitSince,
     taskQueueWaitSinceUnrecorded,
     taskQueueWaitTag,
+    taskQueueWaitTagApart,
+    taskQueueWaitTagApartIn,
     taskRecordCrashHeldGuidance,
     taskRecordCrashHeldNote,
     taskRecordCrewRefusedNote,
+    taskRecordHoldEnded,
     taskRecordLeftBacklogHeldFirstmate,
     taskRecordLeftBacklogHeldYou,
+    taskRecordRenewedBoth,
+    taskRecordRenewedInstructions,
+    taskRecordRenewedPersonal,
+    taskRecordRenewedTools,
+    taskRecordRenewedUpdate,
+    taskRecordStartAgainRoom,
     taskStartWaitsTag,
     taskStartWithFirstmate,
     taskStatusComputerCatchingUp,
@@ -47714,6 +53300,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskStatusComputerRestarting,
     taskStatusComputerUpdating,
     taskStatusFirstmateOnStart,
+    taskStatusStepBackOnAnyTag,
+    taskStatusStepBackOnEvent,
+    taskStatusStepBackOnTag,
+    taskStatusStepBackOnWork,
+    taskStatusStepPutOff,
     taskStatusStoppedByCrewmate,
     taskStatusStoppedByReview,
     taskStatusSwitchingModel,
@@ -47768,9 +53359,47 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     terminalStepNotRun,
     terminalStepPress,
     terminalStepVersion,
+    timelineActorApp,
+    timelineActorCaptain,
+    timelineActorCardScript,
+    timelineActorCrewmate,
+    timelineActorFirstmate,
+    timelineActorUnknown,
+    timelineBriefRevised,
+    timelineCardChoiceRecommended,
+    timelineCardEffectCompleted,
+    timelineCardEffectFailed,
+    timelineCardEffectQueued,
+    timelineCardEffectRefused,
+    timelineCardLine,
+    timelineCardLineUntitled,
+    timelineCardOffer,
+    timelineCardOnStage,
+    timelineCardOnStageUntitled,
+    timelineCardSaid,
+    timelineCardSaidUntitled,
+    timelineCardSeen,
+    timelineCardSeenUntitled,
+    timelineCardWaiting,
+    timelineCardWaitingUntitled,
+    timelineConversationDetails,
+    timelineConversationMoved,
+    timelineConversationRecorded,
+    timelineConversationResumed,
+    timelineConversationStarted,
     trayOpen,
     trayQuit,
     uiButtonPending,
+    uiCallArmed,
+    uiCallConnecting,
+    uiCallControls,
+    uiCallEnd,
+    uiCallMute,
+    uiCallMuted,
+    uiCallMutedKey,
+    uiCallSpoken,
+    uiCallStart,
+    uiCallUnmute,
     uiCardFind,
     uiCardFindClose,
     uiCardFindCount,
@@ -47780,6 +53409,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiCardFindPrevious,
     uiCardKindAttention,
     uiCardKindDecision,
+    uiCardKindEnded,
     uiCardKindNote,
     uiCardKindTask,
     uiCardListAside,
@@ -47837,6 +53467,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiPictureViewerPicturesFrom,
     uiPictureViewerPlay,
     uiPictureViewerPrevious,
+    uiPictureViewerRemove,
     uiPictureViewerReplay,
     uiPictureViewerSaveFailed,
     uiPictureViewerSaveToDownloads,
@@ -47892,6 +53523,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskPriorityNormal,
     uiTaskPriorityUrgent,
     uiTaskResourceRun,
+    uiTaskResourceRunDisk,
     uiTaskResourceRunFree,
     uiTaskResourceRunHigh,
     uiTaskResourceRunLow,
@@ -47919,6 +53551,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateDownloadUnreachable,
     updateInstallerNoStart,
     updateLinuxInstallerNeeds,
+    updateMacNotStaged,
     updateNotFollowed,
     updateNotInstalled,
     updateOwnBuild,
@@ -47993,10 +53626,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     viewHomeUpdateSaving,
     viewHomeUpdateStarting,
     viewHomeUpdateTryAgain,
-    viewHomeUpdateWaitingFor,
     viewLineControlOff,
     viewModelCheckUpdateThere,
     viewOwnListOutOfReach,
+    viewOwnUpdatePastHome,
     viewPillControlOff,
     viewPillNewer,
     viewPillNewerHears,
@@ -48116,13 +53749,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsAntigravityMissingApp": ["here"],
     "accountsAntigravityModelNotOffered": ["model"],
     "accountsAntigravityModelUnconfirmed": [],
-    "accountsAntigravityNoGemini": [],
     "accountsAntigravityNoModel": [],
     "accountsAntigravityNoOneShot": [],
     "accountsAntigravityNoReader": [],
     "accountsAntigravityNoTools": ["here"],
-    "accountsAntigravityNotGemini": ["model"],
     "accountsAntigravityNotNow": [],
+    "accountsAntigravityOnlyOrchestrator": [],
     "accountsAntigravityOrchestrator": ["model"],
     "accountsAntigravityRepositorySkillsOff": ["here"],
     "accountsAntigravitySignInGo": [],
@@ -48136,6 +53768,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsAntigravityTurnLimit": ["reason"],
     "accountsAntigravityTurnLimitUnknown": [],
     "accountsAntigravityWarningAllowed": [],
+    "accountsAntigravityWarningClaude": [],
     "accountsAntigravityWarningCrewOnly": [],
     "accountsAntigravityWarningFaq": [],
     "accountsAntigravityWarningRuns": ["here"],
@@ -48145,7 +53778,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsArrivalAway": ["computer"],
     "accountsArrivalReconnecting": ["computer"],
     "accountsClaudeAlreadyConnected": [],
+    "accountsClaudeChecking": [],
     "accountsClaudeInstallFirst": [],
+    "accountsClaudeLoginSilent": [],
     "accountsClaudeLoginUnfinished": ["here"],
     "accountsClaudeLoginUnreadable": ["here"],
     "accountsClaudeLoginUnreadableReopen": ["here"],
@@ -48488,6 +54123,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsSavedResetUsedAuto": ["account", "count"],
     "accountsSavedResetUsedAutoChecking": ["account"],
     "accountsSavedResetUsedChecking": ["account"],
+    "accountsSignInNoAnswer": ["name"],
     "accountsUseSavedResetsSignInFirst": ["account"],
     "activityLeftRailWidthReset": [],
     "activityLeftRailWidthSet": ["percent"],
@@ -48497,6 +54133,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "activityRightRailWidthSet": ["percent"],
     "activitySearchedWebWith": ["query", "source"],
     "attachCancelled": ["name"],
+    "automationDaysEveryDay": [],
+    "automationDaysFridays": [],
+    "automationDaysMondays": [],
+    "automationDaysSaturdays": [],
+    "automationDaysSundays": [],
+    "automationDaysThursdays": [],
+    "automationDaysTuesdays": [],
+    "automationDaysWednesdays": [],
+    "automationDaysWeekdays": [],
+    "automationDaysWeekends": [],
     "automationEventsSkipped": [],
     "automationKeptOffer": ["choice", "offer", "rule"],
     "automationLooksFailing": ["since"],
@@ -48507,10 +54153,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "automationRunSkipped": ["count", "date"],
     "automationRunSkippedState": [],
     "automationScreenedNote": [],
+    "automationStartedTask": ["name"],
+    "automationStartedTaskUnnamed": [],
+    "automationStateCompleted": [],
+    "automationStateDraft": [],
+    "automationStateEnabled": [],
     "automationStateFailing": [],
+    "automationStatePaused": [],
     "automationWaitsFor": [],
     "automationWaitsForNote": [],
     "automationWaitsForPlaceholder": [],
+    "automationWhenDaily": ["times"],
+    "automationWhenEventUnknown": [],
+    "automationWhenEveryHour": [],
+    "automationWhenEveryHours": ["count"],
+    "automationWhenEveryMinutes": ["count"],
+    "automationWhenOnce": ["date"],
+    "automationWhenWeekly": ["days", "times"],
     "batchesControlNotBatched": ["project"],
     "batchesControlStartEmpty": ["project"],
     "batchesControlStartOpen": ["label", "project"],
@@ -48626,6 +54285,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserControlName": ["action", "holder"],
     "cardBrowserCopyAddress": [],
     "cardBrowserCrewmateCannotSee": [],
+    "cardBrowserDialogAnswer": [],
+    "cardBrowserDialogCancel": [],
+    "cardBrowserDialogFailed": [],
+    "cardBrowserDialogFirst": [],
+    "cardBrowserDialogGone": [],
+    "cardBrowserDialogOk": [],
+    "cardBrowserDialogSays": ["site"],
     "cardBrowserEngineDebuggingOff": ["browser"],
     "cardBrowserEngineExtensionMissing": ["browser", "extension"],
     "cardBrowserEngineNotInstalled": [],
@@ -48635,6 +54301,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserForward": [],
     "cardBrowserFullOpen": ["count", "number"],
     "cardBrowserFullPress": ["count", "number"],
+    "cardBrowserGoogleRefused": [],
+    "cardBrowserGoogleRefusedHeld": [],
     "cardBrowserHandFailed": ["place"],
     "cardBrowserHttpUpdate": [],
     "cardBrowserManage": [],
@@ -48736,6 +54404,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardConsentReaches": [],
     "cardConsentReachesAll": [],
     "cardConsentReachesNamed": [],
+    "cardConsentReachesProject": ["project"],
     "cardConsentReads": [],
     "cardConsentReadsList": ["list"],
     "cardConsentReadsNothing": [],
@@ -48744,6 +54413,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardConsentShowsPanels": ["count"],
     "cardConsentTurnBackOn": [],
     "cardConsentTurnsOff": [],
+    "cardConsentTurnsOffInProject": ["project"],
     "cardConsentUses": [],
     "cardConsentUsesActions": ["count", "integration", "names"],
     "cardConsentUsesEvents": ["count", "integration", "names"],
@@ -48761,6 +54431,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardCrewmateSendFailed": [],
     "cardCrewmateSurface": [],
     "cardDecline": [],
+    "cardEndedClose": [],
+    "cardEndedCloseCard": [],
+    "cardEndedCloseRest": [],
+    "cardEndedLineCrewmate": [],
+    "cardEndedLineCrewmateReason": ["reason"],
+    "cardEndedLineFirstmate": [],
+    "cardEndedLineFirstmateReason": ["reason"],
     "cardEndedSettledLine": ["reason"],
     "cardFileInChange": [],
     "cardFileInFolder": ["folder"],
@@ -48790,6 +54467,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardFirstmateCrewOnlyTitle": ["model"],
     "cardGateStripHeading": ["label"],
     "cardGateStripNote": [],
+    "cardGotIt": [],
+    "cardGotItRest": [],
+    "cardGotItRestRecord": ["key"],
     "cardHeadMoreProjects": ["count"],
     "cardHeadMoreProjectsLabel": ["count"],
     "cardHeadProject": ["key"],
@@ -48797,6 +54477,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardHeadingBefore": [],
     "cardHeadingWhatChanged": [],
     "cardHeadingWhy": [],
+    "cardIntegrationAskAccount": ["account"],
     "cardKnowledgeConceptRef": ["id", "title"],
     "cardKnowledgeFindingRef": ["id", "title"],
     "cardKnowledgeRetired": [],
@@ -48816,8 +54497,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardLeaveHide": [],
     "cardLeaveHidePanelRest": [],
     "cardLeaveHideRest": [],
+    "cardLinkInputEmpty": [],
+    "cardLinkInputLead": [],
+    "cardLinkInputOpen": ["counts"],
+    "cardLinkInputTitle": [],
+    "cardLinkInputVotes": [],
+    "cardLinkNoteCount": ["count"],
+    "cardLinkNoteOnCard": [],
+    "cardLinkNoteOnPicture": [],
+    "cardLinkNoteOnWords": ["excerpt"],
+    "cardLinkNoteQuote": ["who"],
+    "cardLinkNoteRemove": [],
+    "cardLinkNoteRemoveFailed": [],
+    "cardLinkNoteUse": [],
     "cardLinkRefused": [],
     "cardLinkRefusedDismiss": [],
+    "cardLinkVoteCount": ["count"],
+    "cardLinkVotesFromLink": ["count"],
     "cardModelAndEffort": ["level", "model"],
     "cardModelCreditsMove": ["model"],
     "cardModelCreditsOthers": [],
@@ -48929,19 +54625,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRecordNoPlanWhy": [],
     "cardRecordNoReason": [],
     "cardRecordNoVerdict": [],
+    "cardRecordNotLoaded": [],
     "cardRecordPartOf": [],
     "cardRecordParts": [],
     "cardRecordProjectRepository": ["project", "repository"],
     "cardRecordRunsOn": [],
     "cardRecordSpend": [],
     "cardRecordStillStarting": [],
-    "cardRecordUnreadable": [],
     "cardRecordVerdict": ["verdict"],
     "cardRecordWaitsOn": [],
     "cardRecordWhy": [],
     "cardRecordYouSaid": [],
     "cardReplyHint": [],
     "cardRequiredActionCrewBrowser": [],
+    "cardRequiredActionMergedApart": ["project", "rest", "task"],
     "cardRequiredActionNothingMerged": ["task"],
     "cardRequiredActionTagFound": ["tag"],
     "cardRequiredActionTerminalClosed": [],
@@ -49002,9 +54699,78 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSavedResetCrewWaitsThere": ["where"],
     "cardSavedResetsNow": ["account", "count"],
     "cardSavedResetsOpenPage": ["site"],
+    "cardShareAllowance": ["inUse", "links"],
+    "cardShareChanged": [],
+    "cardShareClose": [],
+    "cardShareClosed": [],
+    "cardShareCopied": [],
+    "cardShareCopyLink": [],
+    "cardShareCreate": [],
+    "cardShareDayCount": ["count"],
+    "cardShareDayCountAfterFirstWeek": ["count"],
+    "cardShareDayCountFrom": ["count", "date"],
+    "cardShareDays": [],
+    "cardShareDetailCount": ["count"],
+    "cardShareDetailShow": ["text"],
+    "cardShareDetailsHeading": [],
+    "cardShareDetailsLead": [],
+    "cardShareDetailsNone": [],
+    "cardShareEnd": [],
+    "cardShareFirstWeek": ["days", "fullDays", "fullLinks", "links"],
+    "cardShareFirstWeekGrows": ["date", "days", "fullDays", "fullLinks", "links"],
+    "cardShareHideHeading": [],
+    "cardShareHideLead": [],
+    "cardShareHideSelection": [],
+    "cardShareHideWords": [],
+    "cardShareKeyNeverShown": [],
+    "cardShareKindAddress": [],
+    "cardShareKindComputer": [],
+    "cardShareKindEmail": [],
+    "cardShareKindKey": [],
+    "cardShareKindPath": [],
+    "cardShareLead": [],
+    "cardShareLinkUntil": ["date"],
+    "cardShareMenu": [],
+    "cardShareName": [],
+    "cardShareNameLead": [],
+    "cardShareNotOffered": [],
+    "cardShareOpen": [],
+    "cardSharePictureLeaveOut": [],
+    "cardSharePictureNumber": ["number"],
+    "cardSharePicturesHeading": [],
+    "cardSharePicturesLead": [],
+    "cardSharePreview": [],
+    "cardShareReading": [],
+    "cardShareRefusedChanged": [],
+    "cardShareRefusedClosed": [],
+    "cardShareRefusedDisabled": [],
+    "cardShareRefusedGone": [],
+    "cardShareRefusedNotShareable": [],
+    "cardShareRefusedOpenLinks": [],
+    "cardShareRefusedTooBig": [],
+    "cardShareRefusedTooMany": [],
+    "cardShareRefusedUnavailable": [],
+    "cardShareRefusedUnreachable": [],
+    "cardShareScripts": [],
+    "cardShareShowDecision": [],
+    "cardShareShowDecisionLead": [],
+    "cardShareStays": [],
+    "cardShareStaysFiles": ["names"],
+    "cardShareStaysHeading": [],
+    "cardShareStaysRecordings": [],
+    "cardShareTitle": [],
+    "cardShareUnhide": [],
+    "cardShareUpdate": [],
+    "cardSignInAgainNotNow": [],
     "cardSinceSeenApproved": ["when"],
     "cardSinceSeenChose": ["button", "when"],
     "cardSinceSeenSaw": ["when"],
+    "cardSkipStripExempt": ["count", "names", "place"],
+    "cardSkipStripFailedCheck": [],
+    "cardSkipStripHeading": ["place"],
+    "cardSkipStripMaySkip": ["place"],
+    "cardSkipStripNothingBefore": [],
+    "cardSkipStripRuleSet": ["name"],
     "cardSoundUnplayable": [],
     "cardSoundWord": [],
     "cardSpentStartAgain": [],
@@ -49054,8 +54820,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardThreadNewCount": ["count"],
     "cardThreadNoAnswer": [],
     "cardThreadNoComment": [],
-    "cardThreadRemoveNamed": ["name"],
-    "cardThreadRemovePicture": [],
     "cardThreadReplyField": [],
     "cardThreadRevisedBy": ["label"],
     "cardThreadRevisedByAfterClose": ["label"],
@@ -49106,6 +54870,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandBrowserControlWords": [],
     "commandBrowserPage": [],
     "commandBrowserPageWords": [],
+    "commandCallMute": [],
+    "commandCallMuteWords": [],
+    "commandCallToggle": [],
+    "commandCallToggleWords": [],
     "commandCancel": [],
     "commandCancelWords": [],
     "commandCardsChoice1": [],
@@ -49129,6 +54897,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCardsFindWords": [],
     "commandCardsGoTo": [],
     "commandCardsGoToWords": [],
+    "commandCardsLinkInput": [],
+    "commandCardsLinkInputWords": [],
     "commandCardsMaximize": [],
     "commandCardsMaximizeWords": [],
     "commandCardsMinimize": [],
@@ -49151,6 +54921,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCardsQuestionWords": [],
     "commandCardsSelectWords": [],
     "commandCardsSelectWordsWords": [],
+    "commandCardsShare": [],
+    "commandCardsShareWords": [],
     "commandCardsShowActivity": [],
     "commandCardsShowActivityWords": [],
     "commandCardsShowBrowser": [],
@@ -49178,8 +54950,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandComputersNext": [],
     "commandComputersPrevious": [],
     "commandCrewBrowse": [],
-    "commandCrewGroupingToggle": [],
-    "commandCrewGroupingToggleWords": [],
+    "commandCrewGroupingComputer": [],
+    "commandCrewGroupingComputerWords": [],
+    "commandCrewGroupingNone": [],
+    "commandCrewGroupingNoneWords": [],
+    "commandCrewGroupingProject": [],
+    "commandCrewGroupingProjectWords": [],
     "commandDevicesCrewCap": [],
     "commandDevicesCrewCapWords": [],
     "commandDevicesTryAgain": [],
@@ -49352,9 +55128,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "composerHintReplaces": [],
     "composerHintSendsAsNew": [],
     "composerLines": ["count"],
+    "composerPictureOpen": ["name"],
+    "composerPicturePeekHint": [],
     "composerPictureTooBig": ["max"],
     "composerPicturesBudget": ["max"],
+    "composerPicturesNotSent": [],
     "composerReplacesLast": [],
+    "composerTextNotSent": [],
     "composerTextTooBig": ["max"],
     "composerTooLargeForHome": [],
     "composerTooLongShorten": [],
@@ -49385,6 +55165,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewActivePage": ["page", "pages"],
     "crewBacklogPage": ["page", "pages"],
     "crewFirstmateLabel": ["state"],
+    "crewLabelReview": ["name"],
     "crewLabels": [],
     "crewNextComputers": [],
     "crewNextProjects": [],
@@ -49448,6 +55229,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateMoveReviewReadsValidation": [],
     "crewmateMoveSourceConfirms": ["computer"],
     "crewmateMoveSourceSilent": ["computer"],
+    "crewmateMoveSpentThere": ["computer", "model", "time"],
+    "crewmateMoveSpentThereUnread": ["computer", "model"],
     "crewmateNoOutput": [],
     "crewmateNoResult": [],
     "crewmateOpen": [],
@@ -49731,6 +55514,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveTask": ["computer"],
     "devicesMoveTasks": ["computer", "done", "total"],
     "devicesMoveWaitingInCopy": ["computer"],
+    "devicesMovedAtLogin": ["computer", "from"],
+    "devicesMovedNotAtLogin": ["computer", "from"],
     "devicesNearbyPort": [],
     "devicesNearbyPortPlaceholder": [],
     "devicesNearbyRemoteLoginOn": [],
@@ -49827,6 +55612,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesSourceWentBack": ["device"],
     "devicesTakesNoWork": ["device"],
     "devicesTerminalControlOnly": ["here"],
+    "devicesTerminalJoinNotSaved": ["here", "home"],
     "devicesTerminalJoinedControlOnly": ["here", "home"],
     "devicesTerminalWorkOnly": [],
     "devicesUpdateApp": [],
@@ -49839,12 +55625,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesUpdateSaving": ["device"],
     "devicesUpdateSavingUntil": ["time"],
     "devicesUpdateWaitingFor": ["tasks"],
+    "devicesWindowsInstallThere": ["device", "version"],
+    "devicesWindowsNoZip": ["version"],
+    "devicesWindowsZipUnreachable": ["version"],
     "devicesWorkCopyGone": ["device"],
     "devicesWorkJoinHeldMessage": [],
     "devicesWorkJoinHeldNext": [],
     "devicesWorkJoinHeldTitle": [],
     "devicesWorkJoined": [],
     "devicesWorkSavedByNewer": [],
+    "devicesWorkWelcomeNotSaved": ["here", "home"],
     "dialogAdd": [],
     "dialogAttach": [],
     "dialogCancel": [],
@@ -49861,6 +55651,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "displayXvfbSaid": ["said"],
     "displayXvfbSilent": [],
     "displayXvfbSlow": [],
+    "draftOnlyAsks": ["who"],
+    "draftOnlyButton": [],
+    "draftOnlyDenied": [],
+    "draftOnlyEligible": ["who"],
+    "draftOnlyMergeHold": [],
+    "draftOnlyMissing": [],
+    "draftOnlyMoved": [],
+    "draftOnlyNotSent": [],
+    "draftOnlyOfferEnded": [],
+    "draftOnlyRecipientsUnknown": [],
+    "draftOnlyRefused": [],
+    "draftOnlySignIn": [],
+    "draftOnlyUnavailable": [],
+    "draftOnlyUnknown": [],
+    "draftOnlyUnsupported": [],
     "feedAddRefusedNowhere": ["title"],
     "feedAddRefusedSources": ["entries", "title"],
     "feedAddRefusedUnreadable": ["title"],
@@ -49896,6 +55701,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedBatchQueuedHost": ["label", "project"],
     "feedBatchRetried": ["label", "project"],
     "feedBatchSentBack": ["project", "reason", "title"],
+    "feedBatchStoryTooLong": ["label", "project", "titles"],
     "feedBatchTrial": ["label", "project"],
     "feedBatchTrialFailed": ["checks", "label", "project"],
     "feedBatchTrialFailedUnnamed": ["label", "project"],
@@ -49941,6 +55747,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedComputerWorkOn": ["name", "where"],
     "feedContainerFinished": [],
     "feedContainerStopped": [],
+    "feedCrewMemoryHeld": ["program"],
+    "feedCrewMemoryHeldAny": [],
+    "feedCrewMemoryRefused": ["program"],
+    "feedCrewMemoryRefusedAny": [],
+    "feedCrewMemoryStopped": ["program"],
+    "feedCrewMemoryStoppedAny": [],
     "feedDeliveryBatched": [],
     "feedDeliveryInPlace": [],
     "feedDeliveryLocal": [],
@@ -49956,13 +55768,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedFileSettingsCleared": ["commit", "name"],
     "feedFileSettingsWaiting": ["commit", "name"],
     "feedFinished": [],
+    "feedFirstMateMovedKeptConversation": ["model", "provider"],
+    "feedFirstMateMovedNewConversation": ["model", "provider"],
     "feedFirstMateProblem": ["problem"],
+    "feedFirstMateRenewedInstructions": ["model", "provider"],
     "feedFirstMateSaid": ["text"],
     "feedFirstMateSet": ["text"],
     "feedFirstmateStepFiled": ["change"],
     "feedFirstmateStepFiledWhy": ["change", "why"],
     "feedGuidanceKeepsPlace": ["task"],
     "feedHandedToFirstmate": [],
+    "feedLineKeptByDirection": ["direction"],
+    "feedLineKeptOnCard": [],
     "feedMerged": [],
     "feedMergesOnItsOwn": [],
     "feedModelCreditsRanOut": [],
@@ -49973,10 +55790,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedNoted": ["text"],
     "feedPersonalized": ["text"],
     "feedProblem": ["problem"],
+    "feedProblemFirstMateTold": [],
+    "feedProblemNamedFirstMateTold": ["problem"],
+    "feedProblemRetriedOnItsOwn": ["problem"],
+    "feedProblemRetryStopped": ["problem"],
+    "feedProblemUnnamed": [],
     "feedProgramParts": ["done", "title", "total"],
     "feedProgramPartsStopped": ["done", "stopped", "title", "total"],
     "feedProjectCloned": ["name", "who"],
     "feedProjectCreated": ["name", "who"],
+    "feedProjectFolderBack": ["branch"],
+    "feedProjectFolderUpToDate": ["branch"],
     "feedProjectLinked": ["name", "who"],
     "feedProjectRemoved": ["name", "who"],
     "feedProjectRepositoryAdded": ["name", "project", "who"],
@@ -49993,6 +55817,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedResetRemovalRemoved": ["name"],
     "feedResetRemovalStayed": ["name"],
     "feedReviewBlocked": [],
+    "feedReviewBranchHasCommit": [],
+    "feedReviewCopyHasCommits": [],
+    "feedReviewCopyHasEdits": [],
     "feedReviewFindings": [],
     "feedReviewPassed": [],
     "feedReviewPassedRisk": ["risk"],
@@ -50005,6 +55832,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedRunsOnHere": ["computer", "here", "name"],
     "feedRunsOnThere": ["name", "where"],
     "feedServerReason": ["line", "reason"],
+    "feedSignedOff": [],
     "feedStarted": [],
     "feedStopped": [],
     "feedTagCheckFinished": ["count", "project"],
@@ -50126,6 +55954,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsAskChangeProject": [],
     "integrationsAskChangeTitle": ["place"],
     "integrationsAskDeny": [],
+    "integrationsAskFirstLine": [],
     "integrationsAskOnce": [],
     "integrationsAskOnceLine": [],
     "integrationsAskProject": [],
@@ -50164,7 +55993,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsConnectOfferNotNow": [],
     "integrationsConnectOfferOpen": ["name"],
     "integrationsConnectOfferTitle": ["name"],
+    "integrationsForgeSignInKeyLabel": ["account", "name"],
+    "integrationsForgeSignInReadOperation": ["name"],
+    "integrationsForgeSignInRenewOperation": ["name"],
+    "integrationsForgeSignInUseLabel": ["name"],
+    "integrationsForgeSignInUseReason": ["name"],
+    "integrationsForgeSignInUseResult": [],
     "integrationsForgeSignedIn": ["name"],
+    "integrationsGoogleAccountGone": [],
+    "integrationsGoogleAccountTaken": ["account"],
     "integrationsGoogleAgentOn": [],
     "integrationsGoogleAgentRefused": [],
     "integrationsGoogleAgentRefusedDetail": [],
@@ -50179,6 +56016,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsGoogleExchangeResult": [],
     "integrationsGoogleNotOnYet": ["count"],
     "integrationsGoogleOpenCloud": [],
+    "integrationsGoogleOtherAccountAdd": ["account"],
+    "integrationsGoogleOtherAccountGone": [],
+    "integrationsGoogleOtherAccountLead": ["account", "row"],
+    "integrationsGoogleOtherAccountNotNow": [],
+    "integrationsGoogleRemoveCancel": [],
+    "integrationsGoogleRemoveOthers": ["account"],
     "integrationsGoogleServiceCalendar": [],
     "integrationsGoogleServiceDocs": [],
     "integrationsGoogleServiceDrive": [],
@@ -50217,6 +56060,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsGoogleTurnOnSteps": [],
     "integrationsGoogleWithoutDrive": [],
     "integrationsGoogleWithoutDriveDetail": [],
+    "integrationsGroupNone": ["name"],
+    "integrationsGroupSendsAsk": [],
     "integrationsMcpAdd": ["name"],
     "integrationsMcpBlocked": [],
     "integrationsMcpBlockedDetail": [],
@@ -50248,9 +56093,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpOwnAppCopy": [],
     "integrationsMcpOwnAppHint": [],
     "integrationsMcpOwnAppId": [],
-    "integrationsMcpOwnAppOtherSite": ["name", "page", "token"],
     "integrationsMcpOwnAppReturn": [],
     "integrationsMcpOwnAppSecret": [],
+    "integrationsMcpOwnAppTokenAt": ["host"],
     "integrationsMcpPolicyNone": [],
     "integrationsMcpPolicyOnly": ["servers"],
     "integrationsMcpPolicySetting": ["names"],
@@ -50295,7 +56140,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsSlackSetupStepCopy": [],
     "integrationsSlackSetupStepPage": [],
     "integrationsSlackSetupTitle": [],
-    "keptCap": [],
+    "integrationsXOfferBody": ["name"],
+    "integrationsXOfferOpen": [],
+    "integrationsXOpenConnectedApps": [],
+    "integrationsXOutOfCredits": [],
+    "integrationsXRemoved": [],
+    "integrationsXSetupAnotherApp": [],
+    "integrationsXSetupClientId": [],
+    "integrationsXSetupClientSecret": [],
+    "integrationsXSetupLead": [],
+    "integrationsXSetupOpenPage": [],
+    "integrationsXSetupReuse": ["name"],
+    "integrationsXSetupRules": [],
+    "integrationsXSetupSecretHint": [],
+    "integrationsXSetupStays": [],
+    "integrationsXSetupStepApp": [],
+    "integrationsXSetupStepConnect": [],
+    "integrationsXSetupStepCopy": [],
+    "integrationsXSetupStepCredits": [],
+    "integrationsXSetupStepPage": [],
+    "integrationsXSetupTitle": [],
+    "integrationsXSetupTraining": [],
+    "integrationsXSetupWhichApp": [],
     "keptChecks": [],
     "keptChecksFailed": [],
     "keptConflict": [],
@@ -50303,6 +56169,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "keptEndedApprovalApp": [],
     "keptEndedApprovalYours": [],
     "keptEndedChanged": ["approval", "reason"],
+    "keptEndedChangedDirections": ["approval", "reason"],
     "keptEndedChangedSelf": ["approval", "reason"],
     "keptEndedReasonAssessedChanged": [],
     "keptEndedReasonAssessedFailed": [],
@@ -50312,6 +56179,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "keptGuidance": [],
     "keptHostQueue": ["place"],
     "keptHostRemoved": ["place"],
+    "keptOpenWork": ["hold"],
+    "keptOpenWorkChecks": ["hold"],
+    "keptOpenWorkChecksFailed": ["hold"],
+    "keptOpenWorkParts": ["count", "keys"],
+    "keptOpenWorkUnnamed": [],
+    "keptOpenWorkWaits": ["keys"],
     "keptProtected": ["place"],
     "keptQuestions": [],
     "keptQueueOwn": [],
@@ -50385,16 +56258,47 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeButtonAfterFixing": [],
     "mergeButtonBatch": [],
     "mergeButtonBranch": [],
+    "mergeButtonFailedChecks": [],
     "mergeButtonOnceApproved": [],
     "mergeButtonPullRequest": [],
     "mergeButtonSendForReview": [],
     "mergeButtonWhenChecksPass": [],
     "mergeContinues": [],
+    "mergeDirectionAsk": ["id"],
+    "mergeDirectionAtVersion": ["answer", "head"],
+    "mergeDirectionInvalidated": [],
+    "mergeDirectionNone": [],
+    "mergeDirectionPermit": ["id"],
+    "mergeDirectionReadingStopped": ["id"],
+    "mergeDirectionSource": ["id", "words"],
+    "mergeDirectionStale": [],
+    "mergeDirectionUnread": ["id"],
+    "mergeDirectionUnsure": [],
+    "mergeDirectionUseOff": [],
     "mergeHeldCommitted": [],
     "mergeHeldEarlier": [],
     "mergeHeldOther": [],
     "mergeHeldPushed": [],
     "mergeHeldUnpushed": [],
+    "mergeReadingAllLow": [],
+    "mergeReadingAskAnyHigh": [],
+    "mergeReadingAskHigh": ["dimension"],
+    "mergeReadingAskNotAllLow": [],
+    "mergeReadingNoHigh": [],
+    "mergeReadingNone": [],
+    "mergeReadingUnclear": ["id", "words"],
+    "mergeRecheckAsk": ["changes", "id"],
+    "mergeRecheckDirectionAdded": ["id"],
+    "mergeRecheckDirectionChanged": ["id"],
+    "mergeRecheckDirectionGone": ["id"],
+    "mergeRecheckFacts": [],
+    "mergeRecheckNone": ["changes"],
+    "mergeRecheckOther": [],
+    "mergeRecheckReview": [],
+    "mergeRecheckRigor": [],
+    "mergeRecheckUnasked": ["changes"],
+    "mergeRecheckUnsure": ["changes"],
+    "mergeRecheckWords": [],
     "mergeRefusedCommitted": [],
     "mergeRefusedEarlier": [],
     "mergeRefusedUnpushed": [],
@@ -50407,6 +56311,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeSentForReviewUnnamed": ["change", "place"],
     "mergeSetByFirstMate": [],
     "mergeSetInProject": [],
+    "mergeStartHoldChanged": ["id"],
+    "mergeStartHoldRisk": ["id"],
+    "mergeStartHoldUnread": ["id"],
+    "mergeStartSet": ["id"],
+    "mergeStartSetItem": ["id", "item"],
     "mergeWaitsForReview": [],
     "mergedAt": ["at"],
     "mergedChangeNewerOn": ["change", "place"],
@@ -50414,7 +56323,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergedChangeOnHost": ["change"],
     "mergedChangeSkippedReview": ["change", "place", "who"],
     "mergedChangeSkippedReviewUnnamed": ["change", "place"],
+    "mergedChangeSkippingRules": ["change", "place"],
     "mergedChangeWhereItLives": ["change"],
+    "mergedChangeWithFailedChecks": ["change", "place"],
     "mergedFiledNoShownStep": ["steps"],
     "mergedInCommit": ["commit"],
     "mergedInPull": ["change"],
@@ -50485,6 +56396,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "noticeAskInProject": ["ask", "project"],
     "noticeReadyToMerge": [],
     "noticeReply": [],
+    "panelAllow": [],
+    "panelAsksMore": ["project"],
     "panelBackgroundExited": [],
     "panelBackgroundPaused": [],
     "panelBackgroundStopped": [],
@@ -50592,6 +56505,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelMarkDeclined": ["place"],
     "panelMarkDetails": ["title"],
     "panelMarkFailing": ["time"],
+    "panelMarkMore": [],
     "panelMarkPaused": [],
     "panelMarkStopped": [],
     "panelMountFailed": [],
@@ -50652,8 +56566,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "pastedFileRemove": ["lines"],
     "pastedFileRemoveNamed": ["name"],
     "placeAs": ["user"],
+    "placeDirectedAwayWait": ["computer", "direction"],
+    "placeDirectedChose": ["computer", "direction"],
+    "placeDirectedHoldWait": ["computer", "direction"],
+    "placeDirectedRoomWait": ["computer", "direction"],
     "placeHeldRoomWait": [],
     "placeHere": [],
+    "placeHoldWait": ["computer"],
+    "placeHoursMoveAsked": ["direction", "from", "to"],
+    "placeHoursMoveAskedPlain": ["from", "to"],
+    "placeHoursMoved": ["direction", "from", "to"],
+    "placeHoursMovedPlain": ["from", "to"],
+    "placeHoursPaused": ["computer", "direction"],
+    "placeHoursPausedPlain": ["computer"],
+    "placeHoursResumed": ["computer"],
     "placeModelWait": [],
     "placeNamedModelWait": ["model"],
     "placeOn": ["computer"],
@@ -50708,6 +56634,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "planStepAsksAfter": ["need"],
     "planStepAsksAfterAll": [],
     "planStepAsksAtApproval": [],
+    "planStepAtApproval": [],
+    "planStepAtApprovalAfterWork": [],
+    "planStepCardUpAfterWork": [],
+    "planStepCardUpNow": [],
+    "planStepClosed": [],
+    "planStepCommand": [],
     "planStepYou": [],
     "policyAsksFirst": [],
     "policyCareBound": [],
@@ -50734,18 +56666,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectFilesFaultUnknownKey": ["key", "path"],
     "projectFilesFaultUnpaired": ["missing", "path"],
     "projectFilesFaultsTitle": ["commit"],
+    "projectFilesHeldPanel": ["panel"],
     "projectFilesHeldRule": ["rule"],
+    "projectFilesHeldRunbook": ["runbook"],
     "projectFilesHeldSettings": [],
+    "projectFilesLearnMore": [],
     "projectFilesMergeAdd": ["rule"],
     "projectFilesMergeBoth": ["rule"],
     "projectFilesMergeChecksOff": [],
     "projectFilesMergeChecksOn": [],
     "projectFilesMergeChecksRemoved": [],
     "projectFilesMergeOther": ["path"],
+    "projectFilesMergePanelAdd": ["panel", "project"],
+    "projectFilesMergePanelAddHere": ["panel"],
+    "projectFilesMergePanelChange": ["panel"],
+    "projectFilesMergePanelRemove": ["panel"],
     "projectFilesMergePrompt": ["rule"],
     "projectFilesMergeRemove": ["rule"],
     "projectFilesMergeRigor": ["rigor"],
     "projectFilesMergeRigorRemoved": [],
+    "projectFilesMergeRunbookAdd": ["project", "runbook"],
+    "projectFilesMergeRunbookAddHere": ["runbook"],
+    "projectFilesMergeRunbookChange": ["parts", "runbook"],
+    "projectFilesMergeRunbookRemove": ["runbook"],
     "projectFilesMergeScope": [],
     "projectFilesMergeScopeRemoved": [],
     "projectFilesMergeSettings": [],
@@ -50756,6 +56699,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectFilesPendingRemoved": ["commit"],
     "projectFilesRuleDelete": ["json", "md"],
     "projectFilesRuleRefused": ["json", "md"],
+    "projectFilesRunbookPartCrew": [],
+    "projectFilesRunbookPartGuide": [],
+    "projectFilesRunbookPartManifest": [],
+    "projectFilesRunbookPartOther": [],
+    "projectFilesRunbookPartSkills": [],
     "projectFilesSettingAppValue": [],
     "projectFilesSettingEmpty": [],
     "projectFilesSettingFrom": ["commit", "path"],
@@ -50795,6 +56743,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectsMoveNoTask": [],
     "projectsMoveNotNow": [],
     "projectsMoveOpenTasks": ["count", "project"],
+    "projectsMovePanels": ["count", "project"],
+    "projectsMoveRunbooks": ["count", "project"],
     "projectsMoveTitleInto": ["project", "repositories"],
     "projectsMoveTitleOwn": ["repositories"],
     "projectsPickerAll": [],
@@ -50818,6 +56768,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectsSetupDeliveryLocalOnly": [],
     "projectsSetupDeliveryQueuePr": [],
     "projectsSetupLeftFolder": [],
+    "projectsSetupPanels": ["count"],
+    "projectsSetupRunbooks": ["count"],
     "projectsSetupWorkLead": ["name"],
     "projectsSetupWorkLeadInto": ["key", "name", "project"],
     "projectsSetupWorkStart": [],
@@ -50845,9 +56797,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordCareCareful": [],
     "recordCareDefault": [],
     "recordCareQuick": [],
+    "recordClosedBeforeStart": [],
     "recordComparedComputers": [],
     "recordContinue": [],
+    "recordCreated": ["title"],
     "recordCrewmateOnModel": ["crewmate", "model"],
+    "recordCrewmateReplied": ["title", "words"],
+    "recordCrewmateRepliedUntitled": ["words"],
     "recordDeliveryBatched": [],
     "recordDeliveryLocalMerge": [],
     "recordDeliveryPullRequest": [],
@@ -50866,8 +56822,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordFactResult": [],
     "recordFactRunsOn": [],
     "recordFactTags": [],
+    "recordFirstmateReplied": ["title", "words"],
+    "recordFirstmateRepliedUntitled": ["words"],
     "recordFoldedMore": ["count"],
+    "recordFromCommand": ["command", "words"],
+    "recordFromCommandStop": ["command", "words"],
+    "recordFromPanel": ["panel", "words"],
     "recordFromTask": ["key"],
+    "recordFromVoice": ["spoken", "words"],
+    "recordFromVoiceStop": ["spoken", "words"],
     "recordGoCaptain": [],
     "recordGoFirstmate": [],
     "recordGoQueued": [],
@@ -50891,6 +56854,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordLabelMore": [],
     "recordLandsCare": ["care"],
     "recordLandsMerged": [],
+    "recordMergedPullRequest": ["change"],
     "recordMergingAsksFirst": [],
     "recordMergingOnItsOwn": [],
     "recordModeDirectPr": [],
@@ -50925,7 +56889,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordMoveCancelling": ["computer"],
     "recordMoveKeepsWorking": [],
     "recordMoveMessagesWait": [],
+    "recordMovedAfterSafeguards": ["from", "to"],
+    "recordMovedFromTo": ["from", "to"],
+    "recordMovedTo": ["to"],
     "recordOpenKeptEvidence": [],
+    "recordOpenedPullRequest": ["change"],
     "recordPartsClosedFold": ["count"],
     "recordPartsCountBacklog": ["count"],
     "recordPartsCountIdle": ["count"],
@@ -50946,12 +56914,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordPartsLastWorking": ["key"],
     "recordPartsOpen": ["open", "total"],
     "recordPartsOpenGuidance": ["counts"],
+    "recordPartsOpenUnderFinishedGuidance": ["counts", "under"],
+    "recordPartsUnderFinished": [],
+    "recordPartsUnderFinishedGuidance": ["under"],
     "recordPersonalNone": ["computer"],
     "recordPersonalVersion": ["computer", "version", "when"],
     "recordPolicyParentTask": [],
     "recordPolicyProject": [],
     "recordPolicyThisTask": [],
+    "recordPushedBranch": ["change"],
     "recordRecordedDetails": [],
+    "recordReplied": ["title", "words"],
+    "recordRepliedNoWords": ["title"],
+    "recordRepliedNoWordsUntitled": [],
+    "recordRepliedUntitled": ["words"],
     "recordReviewCarried": ["head", "key"],
     "recordReviewCarriedProof": ["head", "key"],
     "recordReviewPassedIn": ["key"],
@@ -50963,6 +56939,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordSourceGone": [],
     "recordStart": [],
     "recordStartAgain": [],
+    "recordStarted": ["who"],
+    "recordStartedCrewmate": [],
+    "recordStartedCrewmateOn": ["model"],
+    "recordStartedOn": ["model", "who"],
     "recordStarting": [],
     "recordSwitchKeep": ["running"],
     "recordSwitchNow": [],
@@ -50971,6 +56951,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordTagsEdit": [],
     "recordTagsFailed": [],
     "recordTagsNone": [],
+    "recordToldCrewmate": ["words"],
+    "recordToldCrewmateSomething": [],
     "recordTryAgain": [],
     "recordUndated": ["summary"],
     "recordUnreadable": [],
@@ -50989,6 +56971,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseACardCoversTheProjects": [],
     "refuseARecordingIsRunning": [],
     "refuseBrowserTabCannotBeFound": [],
+    "refuseCallsAreNotInThisBuild": [],
     "refuseCardIsComingUp": [],
     "refuseCloseTheOpenDialogFirst": [],
     "refuseCommandSearchIsOpen": [],
@@ -50998,6 +56981,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseFirstMateCannotControl": [],
     "refuseFirstMateShownNow": [],
     "refuseInfinitaryCouldNotConfirmHowThisCopy": [],
+    "refuseNoCallIsOn": [],
     "refuseNoCardIsShown": [],
     "refuseNoCardIsShownOrPutAside": [],
     "refuseNoCardThreadIsReadAboveIts": [],
@@ -51036,6 +57020,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseTheseAreTheLastProjects": [],
     "refuseThisCardAsksNoQuestions": [],
     "refuseThisCardCannotBeFound": [],
+    "refuseThisCardCannotBeShared": [],
     "refuseThisCardHasNoBodyToSelect": [],
     "refuseThisCardHasNoButtons": [],
     "refuseThisCardHasNoChangeLinks": [],
@@ -51049,6 +57034,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseThisCardIsPlayingNoSound": [],
     "refuseThisCardIsWorking": [],
     "refuseThisCardTakesNoReply": [],
+    "refuseThisCardWasNeverShared": [],
     "refuseThisIsTheOnlyCard": [],
     "resetCommandDone": [],
     "resetCommandHelp": [],
@@ -51111,10 +57097,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsAllowTask": [],
     "secretsApprovalAllowed": [],
     "secretsApprovalAlways": [],
-    "secretsApprovalAlwaysOn": ["computer"],
-    "secretsApprovalAlwaysProject": [],
+    "secretsApprovalAlwaysCap": [],
     "secretsApprovalAskedApp": [],
     "secretsApprovalCannotConfirm": [],
+    "secretsApprovalCannotConfirmNoPassword": [],
     "secretsApprovalChanged": [],
     "secretsApprovalChecked": [],
     "secretsApprovalComputer": [],
@@ -51138,6 +57124,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsApprovalNamedTwo": ["first", "second"],
     "secretsApprovalNever": [],
     "secretsApprovalNotKept": [],
+    "secretsApprovalNotKeptLate": [],
+    "secretsApprovalNotKeptLocked": [],
+    "secretsApprovalNotKeptUnavailable": [],
+    "secretsApprovalNotKeptUnconfirmed": [],
     "secretsApprovalOnce": [],
     "secretsApprovalRead": ["uses"],
     "secretsApprovalReason": [],
@@ -51239,6 +57229,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsPcNotSetUp": ["home"],
     "secretsPcSaveOnHome": ["home"],
     "secretsPcSaveOnHomeTask": ["home"],
+    "secretsRecoveryNoWindow": [],
+    "secretsRecoveryOldWindow": [],
     "secretsRowsAllow": [],
     "secretsRowsAlways": [],
     "secretsRowsAskedBy": ["task"],
@@ -51321,13 +57313,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceCrewGroupedByComputer": [],
     "settingsAppearanceCrewGroupedByProject": [],
     "settingsAppearanceCrewGrouping": [],
+    "settingsAppearanceCrewGroupingComputer": [],
     "settingsAppearanceCrewGroupingDescription": [],
+    "settingsAppearanceCrewGroupingNone": [],
+    "settingsAppearanceCrewGroupingProject": [],
     "settingsAppearanceCrewLabels": [],
     "settingsAppearanceCrewLabelsDescription": ["count"],
     "settingsAppearanceCrewLabelsKey": [],
     "settingsAppearanceCrewLabelsModel": [],
     "settingsAppearanceCrewLabelsOff": [],
     "settingsAppearanceCrewLabelsShort": [],
+    "settingsAppearanceCrewNotGrouped": [],
     "settingsAppearanceHeading": [],
     "settingsAppearanceKeepMaximized": [],
     "settingsAppearanceKeepMaximizedDescription": [],
@@ -51382,22 +57378,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationEventSlackThreadReplied": [],
     "settingsAutomationEventTaskClosed": [],
     "settingsAutomationEventTaskTagged": [],
+    "settingsAutomationEventWorkflowRunFailed": [],
+    "settingsAutomationEventWorkflowRunFinished": [],
+    "settingsAutomationEventWorkflowRunSucceeded": [],
     "settingsAutomationEventsPreview": [],
     "settingsAutomationFilterGmailSearch": [],
     "settingsAutomationFilterReleaseAtLeast": [],
-    "settingsAutomationFilterReleaseRepository": [],
+    "settingsAutomationFilterRepository": [],
+    "settingsAutomationFilterRunBranch": [],
+    "settingsAutomationFilterRunWorkflow": [],
     "settingsAutomationFilterSlackChannel": [],
     "settingsAutomationFilterSlackFrom": [],
     "settingsAutomationFilterSlackMentionChannel": [],
     "settingsAutomationFilterSlackThread": [],
     "settingsAutomationFilterTaggedTag": [],
     "settingsAutomationFilterTaggedTasks": [],
+    "settingsAutomationFilterXFrom": [],
     "settingsAutomationFirstMateGets": [],
     "settingsAutomationFri": [],
     "settingsAutomationFriday": [],
     "settingsAutomationHistory": [],
     "settingsAutomationInsert": [],
     "settingsAutomationInsertDetail": [],
+    "settingsAutomationInsertEvents": [],
+    "settingsAutomationInsertMissedRuns": [],
+    "settingsAutomationInsertScheduledTime": [],
+    "settingsAutomationInsertTimeZone": [],
     "settingsAutomationKeptCheck": [],
     "settingsAutomationKeptCheckUnfinished": ["time"],
     "settingsAutomationKeptDescription": [],
@@ -51509,8 +57515,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationTurnOn": [],
     "settingsAutomationTurnOnLabel": [],
     "settingsAutomationTurnOnQuestion": [],
+    "settingsAutomationUnreadable": [],
     "settingsAutomationUpdateForTimes": [],
     "settingsAutomationUpdateHomeForTimes": [],
+    "settingsAutomationUseOnNote": [],
+    "settingsAutomationUseOnWhen": [],
     "settingsAutomationVersion": ["version"],
     "settingsAutomationWed": [],
     "settingsAutomationWednesday": [],
@@ -51605,6 +57614,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsCrewActionsRunsAs": ["mode"],
     "settingsDecisionUseActionReviewName": [],
     "settingsDecisionUseActionReviewReads": [],
+    "settingsDecisionUseAwakeName": [],
+    "settingsDecisionUseAwakeReads": [],
     "settingsDecisionUseCardReaderChoice": [],
     "settingsDecisionUseCardReaderCost": [],
     "settingsDecisionUseCardReaderName": [],
@@ -51624,6 +57635,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionUseInsideJobShared": [],
     "settingsDecisionUseKindName": [],
     "settingsDecisionUseKindReads": [],
+    "settingsDecisionUseMergeName": [],
+    "settingsDecisionUseMergeReads": [],
     "settingsDecisionUseReplyChecksName": [],
     "settingsDecisionUseReplyChecksReads": [],
     "settingsDecisionUseReviewerName": [],
@@ -51638,6 +57651,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsAnswerActionHardDeny": [],
     "settingsDecisionsAnswerActionSignIn": [],
     "settingsDecisionsAnswerActionSoftDeny": [],
+    "settingsDecisionsAnswerAwakeAnyTime": [],
+    "settingsDecisionsAnswerAwakeKeep": [],
+    "settingsDecisionsAnswerAwakeNamed": [],
+    "settingsDecisionsAnswerAwakeNone": [],
+    "settingsDecisionsAnswerAwakeSleep": [],
+    "settingsDecisionsAnswerAwakeTimed": [],
+    "settingsDecisionsAnswerAwakeUsual": [],
     "settingsDecisionsAnswerComputerKeep": [],
     "settingsDecisionsAnswerComputerNamed": [],
     "settingsDecisionsAnswerComputerOther": [],
@@ -51780,6 +57800,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesAddressSay": ["sshOn"],
     "settingsDevicesAddressTitle": [],
     "settingsDevicesAnotherUserHere": [],
+    "settingsDevicesAwakeBattery": [],
+    "settingsDevicesAwakeCannot": [],
+    "settingsDevicesAwakeKeeps": [],
+    "settingsDevicesAwakeKeepsDirection": ["direction"],
+    "settingsDevicesAwakeSleeps": [],
+    "settingsDevicesAwakeSleepsDirection": ["direction"],
     "settingsDevicesBringingWork": [],
     "settingsDevicesBringingWorkOf": ["projects"],
     "settingsDevicesCancel": [],
@@ -51811,6 +57837,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesCopyCommandFailed": [],
     "settingsDevicesCopyLastSwitch": ["device"],
     "settingsDevicesCopyLinkFailed": [],
+    "settingsDevicesDirectedAvoid": ["direction"],
+    "settingsDevicesDirectedNotNow": ["direction"],
+    "settingsDevicesDirectedUse": ["direction"],
     "settingsDevicesDone": [],
     "settingsDevicesExpiredCommand": [],
     "settingsDevicesExpiredComputerReady": [],
@@ -51888,6 +57917,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesMoveSecretsStayNoConfirm": ["device"],
     "settingsDevicesMoveSecretsStayNoLock": ["device"],
     "settingsDevicesMoveSecretsStayOlder": ["device"],
+    "settingsDevicesMoveStartAtLogin": ["device"],
     "settingsDevicesMoveStartHere": [],
     "settingsDevicesMoveStartHereConfirm": [],
     "settingsDevicesMoveStartHereSure": ["device"],
@@ -52032,9 +58062,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesTailscaleOnPlace": ["place"],
     "settingsDevicesTailscaleOtherTailnet": ["device", "home", "tailnet"],
     "settingsDevicesTailscalePhoneInApp": [],
-    "settingsDevicesTailscalePhoneTurnOn": ["device"],
-    "settingsDevicesTailscalePhoneTurnOnAndroid": ["device"],
+    "settingsDevicesTailscalePhoneTurnOn": ["device", "home"],
+    "settingsDevicesTailscaleSaid": [],
     "settingsDevicesTailscaleSignIn": [],
+    "settingsDevicesTailscaleSignInUnreachable": [],
+    "settingsDevicesTailscaleSignInUnreachablePlace": ["place"],
+    "settingsDevicesTailscaleSignInWaiting": [],
+    "settingsDevicesTailscaleSignInWaitingPlace": ["place"],
     "settingsDevicesTailscaleSignOut": [],
     "settingsDevicesTailscaleStarting": [],
     "settingsDevicesTailscaleSwitchLabel": [],
@@ -52204,6 +58238,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralResetKeep": [],
     "settingsGeneralResetKeeps": [],
     "settingsGeneralResetKeptFiles": ["size"],
+    "settingsGeneralResetOpenLinks": ["count"],
     "settingsGeneralResetOpenTasks": ["count"],
     "settingsGeneralResetQuestion": [],
     "settingsGeneralResetQuestionBoth": ["home"],
@@ -52217,6 +58252,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralYourPanels": [],
     "settingsGeneralYourPanelsOn": [],
     "settingsGeneralYourPanelsSafeMode": [],
+    "settingsHomeFollowerAfter": ["name"],
+    "settingsHomeFollowerAfterHere": [],
+    "settingsHomeFollowerAsks": [],
+    "settingsHomeFollowerAway": [],
+    "settingsHomeFollowerBehind": ["version"],
+    "settingsHomeFollowerByHand": ["name"],
+    "settingsHomeFollowerByHandHere": [],
+    "settingsHomeFollowerCannot": [],
+    "settingsHomeFollowerFailed": ["version"],
+    "settingsHomeFollowerGetting": ["name", "percent", "version"],
+    "settingsHomeFollowerGettingHere": ["percent", "version"],
+    "settingsHomeFollowerNewer": ["name"],
+    "settingsHomeFollowerNewerHere": [],
+    "settingsHomeFollowerOpenDevices": [],
+    "settingsHomeFollowerOutOfReach": ["name"],
+    "settingsHomeFollowerRestart": ["name"],
+    "settingsHomeFollowerRestarting": ["version"],
+    "settingsHomeFollowerSame": [],
+    "settingsHomeFollowerWaiting": ["version"],
+    "settingsHomeFollowerWaitingHere": ["version"],
+    "settingsHomeUpdateCheckFailed": ["name"],
+    "settingsHomeUpdateChecksLater": ["name"],
+    "settingsHomeUpdateConfirmFollowers": ["count", "names"],
+    "settingsHomeUpdateFirstMate": [],
+    "settingsHomeUpdateFollowers": ["name"],
+    "settingsHomeUpdateFollowersHere": [],
+    "settingsHomeUpdateOutOfReach": ["name"],
+    "settingsHomeUpdateOwnCheck": ["name", "version"],
+    "settingsHomeUpdateSavesThere": [],
+    "settingsHomeUpdateStopsJobCount": ["count"],
+    "settingsHomeUpdateStopsJobs": ["count"],
+    "settingsHomeUpdateStopsJobsLabel": [],
+    "settingsHomeUpdateStopsList": [],
+    "settingsHomeUpdateStopsTasks": ["count", "minutes"],
+    "settingsHomeUpdateStopsTasksLabel": [],
+    "settingsHomeUpdateThisComputer": [],
+    "settingsHomeUpdateWaitingCount": ["count"],
     "settingsHooks": [],
     "settingsHooksAfter": [],
     "settingsHooksBefore": [],
@@ -52301,6 +58373,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsAs": ["account"],
     "settingsIntegrationsAskerLine": ["asker"],
     "settingsIntegrationsCheckNow": [],
+    "settingsIntegrationsCliCrewReach": [],
     "settingsIntegrationsCommandIntro": ["computer"],
     "settingsIntegrationsCommandOff": [],
     "settingsIntegrationsCommandOffKept": [],
@@ -52309,6 +58382,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsConnectionsTitle": [],
     "settingsIntegrationsCopying": [],
     "settingsIntegrationsData": [],
+    "settingsIntegrationsDestructive": [],
+    "settingsIntegrationsDirectionYesCount": ["count"],
+    "settingsIntegrationsDirectionYesEverywhere": [],
+    "settingsIntegrationsDirectionYesOpen": [],
+    "settingsIntegrationsDirectionYesProject": ["project"],
+    "settingsIntegrationsDirectionYeses": [],
+    "settingsIntegrationsDirectionYesesNote": [],
+    "settingsIntegrationsFind": [],
+    "settingsIntegrationsFindNone": [],
+    "settingsIntegrationsFindPlaceholder": [],
+    "settingsIntegrationsGroupAddedLater": ["rule"],
+    "settingsIntegrationsGroupAllDestructive": [],
+    "settingsIntegrationsGroupChanges": [],
+    "settingsIntegrationsGroupDestructive": ["count"],
+    "settingsIntegrationsGroupMixed": ["allowed", "count"],
+    "settingsIntegrationsGroupNoneOn": [],
+    "settingsIntegrationsGroupNote": [],
+    "settingsIntegrationsGroupNoteSends": [],
+    "settingsIntegrationsGroupReads": [],
+    "settingsIntegrationsGroupRuleLabel": ["group", "rule"],
+    "settingsIntegrationsGroupSends": [],
     "settingsIntegrationsHomeLine": ["count", "hosts"],
     "settingsIntegrationsHomeLineNone": [],
     "settingsIntegrationsIntro": [],
@@ -52342,6 +58436,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsThroughCli": [],
     "settingsIntegrationsTitle": [],
     "settingsIntegrationsUnreachable": [],
+    "settingsIntegrationsUseOnUnread": [],
     "settingsKeepHomeFailed": [],
     "settingsKeepHomeHere": [],
     "settingsKeepHomeLabel": [],
@@ -52367,15 +58462,66 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardCardOverlaySystemKept": ["kept", "key", "system"],
     "settingsKeyboardCardOverlayTaken": ["key", "system"],
     "settingsKeyboardChanged": [],
+    "settingsKeyboardClashCantStart": ["command", "keys", "place"],
     "settingsKeyboardClashMovesKeeps": ["clash", "command"],
     "settingsKeyboardClashMovesNoKey": ["clash", "command"],
+    "settingsKeyboardClashPlaceMainMessage": [],
+    "settingsKeyboardClashPlaceMessageField": [],
+    "settingsKeyboardClashPlaceWindow": [],
+    "settingsKeyboardClashSame": ["command", "keys", "place"],
+    "settingsKeyboardClashStarts": ["command", "keys", "place"],
     "settingsKeyboardFree": [],
     "settingsKeyboardHeading": [],
-    "settingsKeyboardJobSwitchesWorkspaces": [],
+    "settingsKeyboardJobChangesInputSource": ["key"],
+    "settingsKeyboardJobCharacterBack": ["key"],
+    "settingsKeyboardJobCharacterForward": ["key"],
+    "settingsKeyboardJobClosesWindow": ["key"],
+    "settingsKeyboardJobCopies": ["key"],
+    "settingsKeyboardJobCuts": ["key"],
+    "settingsKeyboardJobDeletesBefore": ["key"],
+    "settingsKeyboardJobDeletesNext": ["key"],
+    "settingsKeyboardJobFullScreen": ["key"],
+    "settingsKeyboardJobHides": ["key"],
+    "settingsKeyboardJobHidesOthers": ["key"],
+    "settingsKeyboardJobLineDown": ["key"],
+    "settingsKeyboardJobLineEnd": ["key"],
+    "settingsKeyboardJobLineStart": ["key"],
+    "settingsKeyboardJobLocksScreen": ["key"],
+    "settingsKeyboardJobMinimizes": ["key"],
+    "settingsKeyboardJobMovesBetweenWindows": ["key"],
+    "settingsKeyboardJobOpensCharacterViewer": ["key"],
+    "settingsKeyboardJobOpensEmojiPicker": ["key"],
+    "settingsKeyboardJobOpensLine": ["key"],
+    "settingsKeyboardJobOpensSpotlight": ["key"],
+    "settingsKeyboardJobOpensTerminal": ["key"],
+    "settingsKeyboardJobPastes": ["key"],
+    "settingsKeyboardJobQuits": ["key"],
+    "settingsKeyboardJobRedoes": ["key"],
+    "settingsKeyboardJobScreenshot": ["key"],
+    "settingsKeyboardJobSelectsAll": ["key"],
+    "settingsKeyboardJobSwapsCharacters": ["key"],
+    "settingsKeyboardJobSwitchesWorkspaces": ["key"],
+    "settingsKeyboardJobTextConsole": ["key"],
+    "settingsKeyboardJobTypesByCode": ["key"],
+    "settingsKeyboardJobUndoes": ["key"],
+    "settingsKeyboardKeysAnywhereCtrl": [],
+    "settingsKeyboardKeysAnywhereMac": [],
+    "settingsKeyboardKeysCommandMac": [],
     "settingsKeyboardNoKey": [],
     "settingsKeyboardNoMatch": [],
     "settingsKeyboardNotTyping": [],
     "settingsKeyboardOwn": [],
+    "settingsKeyboardOwnJobArrows": [],
+    "settingsKeyboardOwnJobDelete": [],
+    "settingsKeyboardOwnJobEnter": [],
+    "settingsKeyboardOwnJobEscape": [],
+    "settingsKeyboardOwnJobScroll": [],
+    "settingsKeyboardOwnJobSpace": [],
+    "settingsKeyboardOwnJobTab": [],
+    "settingsKeyboardPlaceMainMessage": [],
+    "settingsKeyboardPlaceMessageField": [],
+    "settingsKeyboardPlacePanel": ["panel"],
+    "settingsKeyboardPlaceWindow": [],
     "settingsKeyboardPrefix": [],
     "settingsKeyboardPrefixAlone": ["key"],
     "settingsKeyboardPrefixCancel": [],
@@ -52400,6 +58546,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardRecorderKeysSecond": ["addKey"],
     "settingsKeyboardRecordingLabel": ["command"],
     "settingsKeyboardRecordingWait": [],
+    "settingsKeyboardRefusalAccent": [],
+    "settingsKeyboardRefusalAnywhereHolds": ["keys"],
+    "settingsKeyboardRefusalCantKeep": ["command", "keys"],
+    "settingsKeyboardRefusalClashes": ["command", "keys"],
+    "settingsKeyboardRefusalCommand": ["command", "problem"],
+    "settingsKeyboardRefusalDesktop": ["key"],
+    "settingsKeyboardRefusalNotShortcut": [],
+    "settingsKeyboardRefusalNotTypingWindow": [],
+    "settingsKeyboardRefusalPrefix": ["problem"],
+    "settingsKeyboardRefusalPrefixAnswers": ["key"],
+    "settingsKeyboardRefusalPrefixHolds": ["keys"],
+    "settingsKeyboardRefusalTaken": ["command", "holder", "keys"],
+    "settingsKeyboardRefusalTwice": ["command", "keys"],
+    "settingsKeyboardRefusalTwoKeysStart": ["keys"],
+    "settingsKeyboardRefusalTwoKeysWindow": [],
     "settingsKeyboardReminders": [],
     "settingsKeyboardRemindersDescription": [],
     "settingsKeyboardRemove": [],
@@ -52418,6 +58579,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardTypingMarkEnabled": [],
     "settingsKeyboardUnknownCommand": [],
     "settingsKeyboardUnreadable": [],
+    "settingsKeyboardWarningClose": [],
+    "settingsKeyboardWarningOption": ["key"],
+    "settingsKeyboardWarningOptionTypes": ["character", "key"],
     "settingsKeyboardWhereLabel": ["command", "key"],
     "settingsLanguage": [],
     "settingsLanguageDefault": ["language"],
@@ -52477,6 +58641,48 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLevelsTurnOffLabel": ["model"],
     "settingsLevelsUsedAt": ["levels"],
     "settingsLevelsUsedNone": [],
+    "settingsLiveVoiceActions": [],
+    "settingsLiveVoiceAddKey": [],
+    "settingsLiveVoiceCannotCall": [],
+    "settingsLiveVoiceCheckLimited": ["model"],
+    "settingsLiveVoiceCheckNetwork": ["model"],
+    "settingsLiveVoiceCheckNoAccount": ["model"],
+    "settingsLiveVoiceCheckRefused": ["model"],
+    "settingsLiveVoiceCheckSignIn": ["model"],
+    "settingsLiveVoiceCheckTimeout": ["model"],
+    "settingsLiveVoiceChecking": ["model"],
+    "settingsLiveVoiceChoice": [],
+    "settingsLiveVoiceCostBedrock": [],
+    "settingsLiveVoiceCostGemini": [],
+    "settingsLiveVoiceCostGrok": [],
+    "settingsLiveVoiceCostOpenai": [],
+    "settingsLiveVoiceCostOpenrouter": [],
+    "settingsLiveVoiceHeading": [],
+    "settingsLiveVoiceKeyLabel": [],
+    "settingsLiveVoiceKeyNotKept": [],
+    "settingsLiveVoiceKeyNote": [],
+    "settingsLiveVoiceKeyPlaceholder": [],
+    "settingsLiveVoiceKeyRejected": [],
+    "settingsLiveVoiceKeySave": [],
+    "settingsLiveVoiceKeyTitle": [],
+    "settingsLiveVoiceKeysFrom": ["url"],
+    "settingsLiveVoiceLine": ["model", "provider"],
+    "settingsLiveVoiceModels": [],
+    "settingsLiveVoiceNoModels": [],
+    "settingsLiveVoiceOff": [],
+    "settingsLiveVoiceRemoveKey": [],
+    "settingsLiveVoiceReplaceKey": [],
+    "settingsLiveVoiceShared": ["model", "provider"],
+    "settingsLiveVoiceSharedOpenrouter": ["model"],
+    "settingsLiveVoiceSubtitle": [],
+    "settingsLiveVoiceTalkThrough": ["model"],
+    "settingsLiveVoiceTurnOff": [],
+    "settingsLiveVoiceTurnOn": [],
+    "settingsLiveVoiceTurnOnTitle": ["model"],
+    "settingsLiveVoiceUnavailable": ["model"],
+    "settingsLiveVoiceUseModels": [],
+    "settingsLiveVoiceUseResult": [],
+    "settingsLiveVoiceUseToken": [],
     "settingsLocalSeatEndpoint": [],
     "settingsLocalSeatEndpointDescription": ["url"],
     "settingsLocalSeatEndpointLabel": [],
@@ -52503,10 +58709,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsModelsSummaryDecisionsUnanswered": [],
     "settingsModelsSummaryNew": ["count"],
     "settingsModelsSummaryNotInUse": ["count"],
+    "settingsOffPanelFromProject": ["project"],
     "settingsOutsideDataDelete": ["what"],
     "settingsOutsideDataDeleteButton": [],
     "settingsOutsideDataDescription": ["computer", "days", "what"],
     "settingsOutsideDataGoogleContent": [],
+    "settingsOutsideDataXContent": [],
     "settingsPanelsAppOnlyHides": [],
     "settingsPanelsBottom": [],
     "settingsPanelsCollapsed": [],
@@ -52527,6 +58735,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsNothing": [],
     "settingsPanelsOffIn": ["project"],
     "settingsPanelsOffInFilter": [],
+    "settingsPanelsProjectMore": ["commit"],
+    "settingsPanelsProjectPolicy": [],
+    "settingsPanelsProjectWaiting": ["commit"],
     "settingsPanelsProjects": [],
     "settingsPanelsProjectsLegend": ["title"],
     "settingsPanelsProjectsOf": ["title"],
@@ -52544,7 +58755,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsWaitsForRule": [],
     "settingsPersonalResourcesPolicyRefused": [],
     "settingsPhoneAccountsThere": ["home"],
+    "settingsPhoneAutomationActive": ["count"],
     "settingsPhoneAutomationLead": [],
+    "settingsPhoneAutomationPaused": ["active", "count"],
+    "settingsPhoneAutomationUnreadable": ["summary"],
     "settingsPhoneAutomationsThere": ["home"],
     "settingsPhoneByFirstMate": [],
     "settingsPhoneLastRan": [],
@@ -52555,12 +58769,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPhonePauseAllAsk": ["count"],
     "settingsPhoneProjectsThere": ["home"],
     "settingsPhoneRunbooksLead": [],
+    "settingsPhoneRunbooksOff": ["count", "on"],
+    "settingsPhoneRunbooksOn": ["count"],
     "settingsPhoneSave": [],
     "settingsPhoneSignIn": ["action", "where"],
     "settingsPhoneSignInAction": [],
     "settingsPhoneStoppedThere": ["home", "reason"],
     "settingsPhoneTodayPartial": [],
     "settingsPhoneUsageThere": ["home"],
+    "settingsPhoneUseOnThere": ["home"],
     "settingsPlaceMissing": ["setting"],
     "settingsPlacePath": ["section", "setting"],
     "settingsPlaceSection": ["section"],
@@ -52612,10 +58829,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyBrowserHttp": [],
     "settingsPolicyBrowserHttpOff": [],
     "settingsPolicyBrowserOff": [],
+    "settingsPolicyCardSharing": [],
+    "settingsPolicyCardSharingOff": [],
     "settingsPolicyDiagnostics": [],
     "settingsPolicyDiagnosticsOff": [],
     "settingsPolicyFrom": ["sources"],
     "settingsPolicyHeading": [],
+    "settingsPolicyHeld": [],
+    "settingsPolicyHeldDescription": ["when"],
+    "settingsPolicyHeldSince": ["when"],
     "settingsPolicyHooks": [],
     "settingsPolicyHooksRun": [],
     "settingsPolicyInstallSources": [],
@@ -52665,6 +58887,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyRunbooksMissing": ["items"],
     "settingsPolicyRunbooksOff": ["items"],
     "settingsPolicyRunbooksOn": ["items"],
+    "settingsPolicySecretsWithoutAsking": [],
+    "settingsPolicySecretsWithoutAskingOff": [],
     "settingsPolicySourceProfile": [],
     "settingsPolicySourceProfileUser": [],
     "settingsPolicySourceWindowsMachine": [],
@@ -52677,6 +58901,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyUnknownValuesDescription": ["values"],
     "settingsPolicyUnreadable": [],
     "settingsPolicyUnreadableDescription": [],
+    "settingsPolicyUnreadableNoAnswer": [],
+    "settingsPolicyUnreadableNotPolicy": [],
+    "settingsPolicyUnreadableNotPolicyKey": ["key"],
+    "settingsPolicyUnreadableRefused": [],
+    "settingsPolicyUnreadableSince": ["when"],
     "settingsPolicyUpdateChannel": [],
     "settingsPolicyUpdateChannelAlpha": [],
     "settingsPolicyUpdateChannelStable": [],
@@ -52725,6 +58954,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsBatchHeldTitleRule": [],
     "settingsProjectsBatchHeldTitleSetting": [],
     "settingsProjectsBatchHeldTitleStalled": [],
+    "settingsProjectsBatchHeldTitleUnconfirmed": [],
+    "settingsProjectsBatchHeldUnconfirmed": ["since"],
     "settingsProjectsBatchHeldWhoApprove": ["key"],
     "settingsProjectsBatchHeldWhoCard": ["key"],
     "settingsProjectsBatchHeldWhoFixFailed": ["key"],
@@ -52801,6 +59032,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsFolderSave": [],
     "settingsProjectsFolderUseDefault": [],
     "settingsProjectsGroupNameDescription": ["key"],
+    "settingsProjectsIntegrations": [],
+    "settingsProjectsIntegrationsDescription": [],
+    "settingsProjectsIntegrationsNone": [],
     "settingsProjectsIntro": [],
     "settingsProjectsLabel": [],
     "settingsProjectsMoveChoose": [],
@@ -52977,11 +59211,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbooksFolder": [],
     "settingsRunbooksFolderHere": [],
     "settingsRunbooksFolderRemote": ["computer"],
+    "settingsRunbooksFromProjectNamed": ["project"],
+    "settingsRunbooksFromProjects": [],
     "settingsRunbooksMakeYourOwn": [],
     "settingsRunbooksOpenFailed": [],
     "settingsRunbooksOpenFolder": [],
     "settingsRunbooksPanels": ["panels"],
     "settingsRunbooksPersonalPolicy": [],
+    "settingsRunbooksProjectAsking": [],
+    "settingsRunbooksProjectAsksMore": ["commit"],
+    "settingsRunbooksProjectBehind": ["computer"],
+    "settingsRunbooksProjectFileAdded": ["path"],
+    "settingsRunbooksProjectFileChanged": ["path"],
+    "settingsRunbooksProjectFileRemoved": ["path"],
+    "settingsRunbooksProjectFrom": ["commit", "repository"],
+    "settingsRunbooksProjectPanels": ["panels"],
+    "settingsRunbooksProjectPolicy": [],
+    "settingsRunbooksProjectRemoved": ["commit"],
+    "settingsRunbooksProjectReplaces": ["name"],
+    "settingsRunbooksProjectWaiting": ["commit"],
     "settingsRunbooksRemoveAsk": ["name"],
     "settingsRunbooksRemoveConfirm": [],
     "settingsRunbooksRemoveKeep": [],
@@ -53006,10 +59254,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsScreenSections": [],
     "settingsSecretsAdd": [],
     "settingsSecretsAddedWithProgram": [],
+    "settingsSecretsAllowedBySetting": [],
     "settingsSecretsAllowedForItsTask": [],
     "settingsSecretsAllowedForItsTaskOn": ["computer"],
     "settingsSecretsAllowedForTaskRow": ["program", "task"],
     "settingsSecretsAllowedForTaskRowOn": ["computer", "program", "task"],
+    "settingsSecretsAlwaysConfirm": ["name"],
+    "settingsSecretsAlwaysLabel": [],
+    "settingsSecretsAlwaysNote": [],
+    "settingsSecretsAlwaysOffAnswer": [],
+    "settingsSecretsAlwaysOffBody": [],
+    "settingsSecretsAlwaysOffConfirm": ["name"],
+    "settingsSecretsAlwaysOffKeep": [],
+    "settingsSecretsAlwaysOffSaved": ["name"],
+    "settingsSecretsAlwaysOffTitle": ["name"],
+    "settingsSecretsAlwaysOnSaved": ["name"],
+    "settingsSecretsAlwaysOnlyThere": ["mac"],
+    "settingsSecretsAlwaysPolicyOff": [],
+    "settingsSecretsAlwaysStatus": ["status"],
     "settingsSecretsBackupNote": [],
     "settingsSecretsBroughtFrom": ["tool"],
     "settingsSecretsCancel": [],
@@ -53036,9 +59298,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsCountedUses": ["count", "day"],
     "settingsSecretsCrewElsewhere": ["devices"],
     "settingsSecretsCrewOffAppImage": [],
+    "settingsSecretsCrewOffApprover": [],
     "settingsSecretsCrewOffBody": [],
     "settingsSecretsCrewOffNix": [],
     "settingsSecretsCrewOffNoDesktop": [],
+    "settingsSecretsCrewOffNoPassword": [],
     "settingsSecretsCrewOffNote": [],
     "settingsSecretsCrewOffNoteThere": ["mac"],
     "settingsSecretsCrewOffOther": [],
@@ -53054,6 +59318,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsEndAllowance": [],
     "settingsSecretsExportFailed": [],
     "settingsSecretsExportHistory": [],
+    "settingsSecretsFailedMissingBeside": [],
+    "settingsSecretsFailedNamesCopy": [],
+    "settingsSecretsFailedNotStarted": [],
+    "settingsSecretsFailedReadOnlyCopy": [],
+    "settingsSecretsFailedSignal": ["signal"],
+    "settingsSecretsFailedTaskCommand": [],
     "settingsSecretsFinishForm": [],
     "settingsSecretsFinishFormOrChange": [],
     "settingsSecretsForgetRemovesThere": ["mac"],
@@ -53062,6 +59332,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsKeptDecisionModels": [],
     "settingsSecretsKeptForProgram": [],
     "settingsSecretsKeptLeftOver": [],
+    "settingsSecretsKeptLiveVoice": [],
     "settingsSecretsKeptSignIn": [],
     "settingsSecretsKeptUsageReport": [],
     "settingsSecretsKeptWebSearch": [],
@@ -53104,11 +59375,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsRemovalMacBusy": ["mac"],
     "settingsSecretsRemovalOnMac": ["mac"],
     "settingsSecretsRemovalStartsHere": ["mac"],
+    "settingsSecretsRestartToUse": [],
+    "settingsSecretsRestartToUseThere": ["mac"],
     "settingsSecretsRestoreNote": [],
     "settingsSecretsRowOfferSays": ["seconds"],
     "settingsSecretsRowOfferTitle": ["secret"],
+    "settingsSecretsSavedStillAsks": [],
     "settingsSecretsSaving": [],
     "settingsSecretsSignedInSites": [],
+    "settingsSecretsSitesOnly": ["place"],
     "settingsSecretsStorageLocked": [],
     "settingsSecretsStorageNoKeyring": [],
     "settingsSecretsStorageNoStore": [],
@@ -53125,6 +59400,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSharingAskContribute": [],
     "settingsSharingAskNotNow": [],
     "settingsSharingAskTitle": [],
+    "settingsSharingCardLinkUntil": ["date"],
+    "settingsSharingCardLinks": [],
+    "settingsSharingCardLinksDescription": [],
+    "settingsSharingCardLinksNone": [],
     "settingsSharingCatalog": [],
     "settingsSharingCatalogNote": [],
     "settingsSharingContribution": [],
@@ -53136,6 +59415,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSharingDiagnosticsSentTitle": [],
     "settingsSharingDiagnosticsWaiting": [],
     "settingsSharingEventIosSceneLevel": [],
+    "settingsSharingEventOutputReported": [],
     "settingsSharingHeading": [],
     "settingsSharingInstallId": [],
     "settingsSharingInstallIdNote": ["place"],
@@ -53145,6 +59425,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSharingReading": [],
     "settingsSharingRecordsWaiting": [],
     "settingsSharingRecordsWaitingNewest": ["shown", "total"],
+    "settingsSharingReportAppCard": [],
+    "settingsSharingReportNoCard": [],
+    "settingsSharingReportOnlyPhone": [],
     "settingsSharingTerms": [],
     "settingsSharingUpdateCheck": [],
     "settingsSharingWhatWouldLeave": ["place"],
@@ -53189,10 +59472,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSoundStyleWayfinderNightDescription": [],
     "settingsSoundVolume": [],
     "settingsSoundVolumeDescription": [],
+    "settingsSpeedCostCodex": [],
+    "settingsSpeedCostGrok": [],
     "settingsSpeedCrewSpeed": [],
     "settingsSpeedLabel": ["model"],
+    "settingsSpeedLastServed": ["provider", "speed"],
+    "settingsSpeedRepliesUnknown": ["provider"],
     "settingsSpeedSaveFailed": [],
     "settingsSpeedSavedUnavailable": ["speed"],
+    "settingsSpeedScope": [],
     "settingsSpeedShared": [],
     "settingsSpeedUnavailable": ["speed"],
     "settingsSpeedUnknown": [],
@@ -53283,7 +59571,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsMenuUseResets": [],
     "settingsSubscriptionsMenuUseResetsDetail": [],
     "settingsSubscriptionsModelCheckBusy": [],
+    "settingsSubscriptionsModelCheckCannotRun": ["models"],
+    "settingsSubscriptionsModelCheckCatalog": ["date"],
+    "settingsSubscriptionsModelCheckChatGpt": ["models"],
     "settingsSubscriptionsModelCheckDone": [],
+    "settingsSubscriptionsModelCheckDoneAsked": ["version"],
     "settingsSubscriptionsModelCheckFailed": [],
     "settingsSubscriptionsModelCheckMissing": ["provider"],
     "settingsSubscriptionsModelCheckNone": [],
@@ -53371,8 +59663,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsTwoHomes": [],
     "settingsTwoHomesNamed": ["other"],
     "settingsTwoHomesStay": ["name"],
+    "settingsUpdateChannelAbout": [],
     "settingsUpdateChannelCask": ["cask"],
     "settingsUpdateChannelCommand": [],
+    "settingsUpdateChannelFollowsHere": [],
+    "settingsUpdateChannelFollowsHome": ["name"],
+    "settingsUpdateChannelSetThere": ["name"],
     "settingsUsageAttributionRecorded": [],
     "settingsUsageAttributionRequested": [],
     "settingsUsageAttributionServed": [],
@@ -53677,8 +59973,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsWebSearchUseResult": [],
     "settingsWebsiteSignInsAutomaticFailed": ["place"],
     "settingsWebsiteSignInsEmpty": [],
-    "settingsWebsiteSignInsHeading": [],
-    "settingsWebsiteSignInsLead": [],
     "settingsWebsiteSignInsOn": ["computer"],
     "settingsWebsiteSignInsRemove": [],
     "settingsWebsiteSignInsRemoveAll": [],
@@ -53726,10 +60020,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleMergingChange": ["change"],
     "settleMergingChangeAfterTurn": ["change"],
     "settleProjectAddressChanged": [],
+    "shareAddYourName": [],
+    "shareAuthorNote": ["name"],
+    "shareCancel": [],
+    "shareCardView": [],
+    "shareClearAnchor": [],
+    "shareClearAnchorLabel": [],
+    "shareClose": [],
+    "shareCounted": [],
+    "shareCountedAsGuest": ["guest"],
+    "shareCountedAsName": ["name"],
+    "shareDamagedHeading": [],
+    "shareDamagedSaid": [],
+    "shareDecided": ["name"],
+    "shareDecidedSaid": ["name", "said"],
+    "shareDecidesNote": ["name"],
+    "shareDelete": [],
+    "shareEarlierVersion": [],
+    "shareEndedHeading": [],
+    "shareEndedSaid": [],
+    "shareFull": [],
+    "shareGuest": ["guest"],
+    "shareIncompleteHeading": [],
+    "shareIncompleteSaid": [],
+    "shareLinkHeading": [],
+    "shareLinkOwnRefusedSaid": [],
+    "shareLinkRefusedHeading": [],
+    "shareLinkRefusedSaid": [],
+    "shareLinkSaid": ["name"],
+    "shareLiveBusy": [],
+    "shareLiveDay": [],
+    "shareLiveIdle": [],
+    "shareLiveLost": [],
+    "shareLiveRefused": [],
+    "shareLiveTooFast": [],
+    "shareMadeWith": [],
+    "shareNameLabel": [],
+    "shareNamePlaceholder": [],
+    "shareNameUnchecked": ["name"],
+    "shareNotSent": [],
+    "shareNoteLabel": [],
+    "shareNotePlaceholder": [],
+    "shareNotesCollapse": [],
+    "shareNotesCount": ["count"],
+    "shareNotesFull": [],
+    "shareNotesHeading": [],
+    "shareNotesShow": ["notes"],
+    "shareNotesTab": ["count"],
+    "shareOpenLink": [],
+    "sharePausedHeading": [],
+    "sharePausedSaid": [],
+    "sharePicture": [],
+    "sharePlaceIn": ["excerpt"],
+    "sharePointAt": [],
+    "sharePost": [],
+    "shareQuestionsFull": [],
+    "shareReasonCopyright": [],
+    "shareReasonHarmful": [],
+    "shareReasonMalware": [],
+    "shareReasonOther": [],
+    "shareReasonPrivate": [],
+    "shareReasonScam": [],
+    "shareReconnect": [],
+    "shareReply": [],
+    "shareReplyingTo": ["name"],
+    "shareReport": [],
+    "shareReportFailed": [],
+    "shareReportHeading": [],
+    "shareReportQuestion": [],
+    "shareReportSaid": [],
+    "shareReportSend": [],
+    "shareReportTaken": [],
+    "shareSayWhy": [],
+    "shareSharedBy": ["name"],
+    "shareSharedCard": [],
+    "shareTakeItBack": [],
+    "shareTheAuthor": [],
+    "shareTooFast": [],
+    "shareTryAgain": [],
+    "shareUnavailableHeading": [],
+    "shareUnavailableSaid": [],
+    "shareUncontainedAsk": [],
+    "shareUncontainedAskName": ["name"],
+    "shareUncontainedHeading": [],
+    "shareUncontainedSaid": [],
+    "shareUpdated": ["name"],
+    "shareVerifyAgain": [],
+    "shareVerifyFailed": [],
+    "shareVerifyHeading": [],
+    "shareVerifySaid": [],
+    "shareVotesClosed": ["count"],
+    "shareVotesNone": [],
+    "shareVotesSoFar": ["count"],
+    "shareVotingClosed": [],
+    "shareWhatWouldYouDo": [],
     "shellAmbientPlay": [],
     "shellAmbientQuiet": [],
     "shellAmbientStop": [],
     "shellAmbientStyleNamed": ["name"],
+    "shellCallAgain": [],
+    "shellCallBusy": [],
+    "shellCallDropped": [],
+    "shellCallNotStarted": [],
+    "shellCallOpenSettings": [],
+    "shellCallTryAgain": [],
+    "shellCallUnavailable": [],
     "shellCardFoldPanels": [],
     "shellCardMateAnswering": [],
     "shellCardNotesFirst": [],
@@ -53829,12 +60224,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellProjectMoreMenu": [],
     "shellProjectPillWords": ["idle", "name", "waiting", "working"],
     "shellProjectShowAll": [],
+    "shellPromptCheckConnection": [],
+    "shellPromptConnectFirst": [],
+    "shellPromptFirstTask": [],
+    "shellPromptFirstTaskVoice": ["key"],
+    "shellPromptFirstTaskVoiceShort": ["key"],
     "shellPromptMessageFirstMate": [],
+    "shellPromptOnCall": [],
     "shellPromptReturnToMessage": ["key"],
+    "shellPromptReturnToMessageShort": ["key"],
+    "shellPromptReturnToMessageShortest": ["key"],
     "shellPromptTranscribing": [],
     "shellPromptTranscribingShort": [],
+    "shellPromptVoice": ["key"],
+    "shellPromptVoiceShort": ["key"],
+    "shellPromptVoiceShortest": ["key"],
     "shellReducedMotionChangeLinux": [],
     "shellReducedMotionChangeMac": [],
+    "shellReducedMotionChangeMacDisplay": [],
+    "shellReducedMotionChangeMacPreferences": [],
     "shellReducedMotionCrewSubject": [],
     "shellReducedMotionCrewText": [],
     "shellReducedMotionHeadline": [],
@@ -53911,6 +60319,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskBrowserStoppedIdle": [],
     "taskBrowserStoppedQuit": [],
     "taskBrowserStoppedTaskClosed": [],
+    "taskChecksRequiredNotReported": [],
     "taskChecksWaitingForBatch": [],
     "taskFilesListen": [],
     "taskFilesNone": [],
@@ -53953,6 +60362,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskNextMoveReviewStopped": ["ago", "review", "until", "why"],
     "taskNoteReworkHeld": ["title"],
     "taskNoteSameFiles": ["head", "reviewed"],
+    "taskNoteStepPutOff": ["back"],
+    "taskNoteStepPutOffNothing": [],
     "taskOverrideDirectionGone": ["direction", "holds"],
     "taskOverrideDirectionRevised": ["direction", "holds"],
     "taskOverrideDirectionTask": ["direction", "holds", "words"],
@@ -53969,6 +60380,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskPostureReview": ["who"],
     "taskPostureReviewUnnamed": [],
     "taskPostureWaitingFor": ["who"],
+    "taskQueueWaitCouldNotStartAlso": ["reason", "wait"],
+    "taskQueueWaitCouldNotStartRetries": ["reason"],
+    "taskQueueWaitCouldNotStartRetriesAlso": ["reason", "wait"],
     "taskQueueWaitEvent": ["event"],
     "taskQueueWaitFilingUnread": [],
     "taskQueueWaitFilingYours": [],
@@ -53976,11 +60390,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskQueueWaitSince": ["since", "wait"],
     "taskQueueWaitSinceUnrecorded": ["wait"],
     "taskQueueWaitTag": ["tasks"],
+    "taskQueueWaitTagApart": ["apart", "project"],
+    "taskQueueWaitTagApartIn": ["project", "tasks"],
     "taskRecordCrashHeldGuidance": [],
     "taskRecordCrashHeldNote": [],
     "taskRecordCrewRefusedNote": ["provider"],
+    "taskRecordHoldEnded": ["tasks"],
     "taskRecordLeftBacklogHeldFirstmate": [],
     "taskRecordLeftBacklogHeldYou": [],
+    "taskRecordRenewedBoth": [],
+    "taskRecordRenewedInstructions": [],
+    "taskRecordRenewedPersonal": [],
+    "taskRecordRenewedTools": [],
+    "taskRecordRenewedUpdate": [],
+    "taskRecordStartAgainRoom": [],
     "taskStartWaitsTag": ["task"],
     "taskStartWithFirstmate": ["task"],
     "taskStatusComputerCatchingUp": ["computer", "time"],
@@ -53990,6 +60413,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskStatusComputerRestarting": ["computer"],
     "taskStatusComputerUpdating": ["computer"],
     "taskStatusFirstmateOnStart": [],
+    "taskStatusStepBackOnAnyTag": [],
+    "taskStatusStepBackOnEvent": ["event"],
+    "taskStatusStepBackOnTag": ["tag"],
+    "taskStatusStepBackOnWork": ["tasks"],
+    "taskStatusStepPutOff": [],
     "taskStatusStoppedByCrewmate": ["why"],
     "taskStatusStoppedByReview": ["review", "why"],
     "taskStatusSwitchingModel": [],
@@ -54044,9 +60472,47 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "terminalStepNotRun": [],
     "terminalStepPress": [],
     "terminalStepVersion": ["version"],
+    "timelineActorApp": [],
+    "timelineActorCaptain": [],
+    "timelineActorCardScript": [],
+    "timelineActorCrewmate": [],
+    "timelineActorFirstmate": [],
+    "timelineActorUnknown": [],
+    "timelineBriefRevised": [],
+    "timelineCardChoiceRecommended": ["label"],
+    "timelineCardEffectCompleted": [],
+    "timelineCardEffectFailed": [],
+    "timelineCardEffectQueued": [],
+    "timelineCardEffectRefused": [],
+    "timelineCardLine": ["title"],
+    "timelineCardLineUntitled": [],
+    "timelineCardOffer": ["title"],
+    "timelineCardOnStage": ["title"],
+    "timelineCardOnStageUntitled": [],
+    "timelineCardSaid": ["title", "what"],
+    "timelineCardSaidUntitled": ["what"],
+    "timelineCardSeen": ["title"],
+    "timelineCardSeenUntitled": [],
+    "timelineCardWaiting": ["title"],
+    "timelineCardWaitingUntitled": [],
+    "timelineConversationDetails": [],
+    "timelineConversationMoved": [],
+    "timelineConversationRecorded": [],
+    "timelineConversationResumed": [],
+    "timelineConversationStarted": [],
     "trayOpen": [],
     "trayQuit": [],
     "uiButtonPending": [],
+    "uiCallArmed": [],
+    "uiCallConnecting": [],
+    "uiCallControls": [],
+    "uiCallEnd": [],
+    "uiCallMute": [],
+    "uiCallMuted": [],
+    "uiCallMutedKey": ["key"],
+    "uiCallSpoken": [],
+    "uiCallStart": [],
+    "uiCallUnmute": [],
     "uiCardFind": [],
     "uiCardFindClose": [],
     "uiCardFindCount": ["current", "total"],
@@ -54056,6 +60522,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiCardFindPrevious": [],
     "uiCardKindAttention": [],
     "uiCardKindDecision": [],
+    "uiCardKindEnded": [],
     "uiCardKindNote": [],
     "uiCardKindTask": [],
     "uiCardListAside": ["count"],
@@ -54113,6 +60580,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiPictureViewerPicturesFrom": ["title"],
     "uiPictureViewerPlay": [],
     "uiPictureViewerPrevious": [],
+    "uiPictureViewerRemove": [],
     "uiPictureViewerReplay": [],
     "uiPictureViewerSaveFailed": [],
     "uiPictureViewerSaveToDownloads": [],
@@ -54168,6 +60636,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskPriorityNormal": [],
     "uiTaskPriorityUrgent": [],
     "uiTaskResourceRun": [],
+    "uiTaskResourceRunDisk": ["space"],
     "uiTaskResourceRunFree": ["memory", "processors"],
     "uiTaskResourceRunHigh": [],
     "uiTaskResourceRunLow": [],
@@ -54195,6 +60664,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateDownloadUnreachable": [],
     "updateInstallerNoStart": [],
     "updateLinuxInstallerNeeds": ["needs"],
+    "updateMacNotStaged": [],
     "updateNotFollowed": [],
     "updateNotInstalled": [],
     "updateOwnBuild": [],
@@ -54269,10 +60739,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "viewHomeUpdateSaving": ["name"],
     "viewHomeUpdateStarting": ["name"],
     "viewHomeUpdateTryAgain": [],
-    "viewHomeUpdateWaitingFor": ["tasks"],
     "viewLineControlOff": [],
     "viewModelCheckUpdateThere": ["mac"],
     "viewOwnListOutOfReach": ["mac"],
+    "viewOwnUpdatePastHome": ["version"],
     "viewPillControlOff": ["name"],
     "viewPillNewer": ["name"],
     "viewPillNewerHears": ["name"],
@@ -54948,6 +61418,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return searchWords(commandCardsMaximizeWords());
       }
     },
+    // Share in the card's menu (docs/card-links.md, "The Share panel"): opens the shown card's Share panel. INF-15064
+    // gives it ⇧⌘S once Share moved into the ⋯ menu, a key no other command, preset or system key holds.
+    "cards.share": {
+      get label() {
+        return commandCardsShare();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "s", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandCardsShareWords());
+      }
+    },
+    // What came in from the link (docs/card-links.md, "What came in from the link"): opens the shown card's From the
+    // link view; chosen by name.
+    "cards.link-input": {
+      get label() {
+        return commandCardsLinkInput();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsLinkInputWords());
+      }
+    },
     // INF-5167's plan: ⌘F finds words in the shown card, as ⌘F finds in a
     // page; ⇧⌘F stays Find a task. ⌘G and ⇧⌘G step through the matches, as
     // on every Mac app.
@@ -55547,6 +62047,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return searchWords(commandFirstmateReplyWords());
       }
     },
+    // A call with the first mate (docs/live-voice.md): the same key starts
+    // one and ends the one on.
+    "call.toggle": {
+      get label() {
+        return commandCallToggle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "c", meta: true, alt: true }],
+      get searchWords() {
+        return searchWords(commandCallToggleWords());
+      },
+      section: "calls"
+    },
+    // Mute on a call (docs/live-voice.md, "Mute"): the dictation key is its
+    // everyday key, so it has no default key of its own.
+    "call.mute": {
+      get label() {
+        return commandCallMute();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCallMuteWords());
+      },
+      section: "calls"
+    },
     // Taking back the newest message within a minute of sending it
     // (docs/composer.md "The last turn"): chosen by name, with no default key.
     "message.take-back": {
@@ -55642,7 +62174,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       get searchWords() {
         return searchWords(commandSettingsSecretsWords());
       },
-      section: "secrets"
+      section: "secretsTab"
     },
     // INF-4718's plan, piece 2: starts the ask to move secrets from another tool
     // in the message box, for the captain to name the tool; no default key.
@@ -55721,11 +62253,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return searchWords(commandAmbientStyleWords());
       }
     },
-    // Settings → Appearance's Group crew animation by project switch
-    // (docs/crew-orbits.md, "Grouping by project"), flipped. No default key.
-    "crew-grouping.toggle": {
+    // Settings → Appearance's Group crew animation, one command for each of its
+    // three choices (docs/crew-orbits.md, "Grouping the crew"). No default keys.
+    "crew-grouping.computer": {
       get label() {
-        return commandCrewGroupingToggle();
+        return commandCrewGroupingComputer();
       },
       scope: "window",
       runs: "shell",
@@ -55733,7 +62265,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       risk: "view",
       keys: [],
       get searchWords() {
-        return searchWords(commandCrewGroupingToggleWords());
+        return searchWords(commandCrewGroupingComputerWords());
+      }
+    },
+    "crew-grouping.project": {
+      get label() {
+        return commandCrewGroupingProject();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCrewGroupingProjectWords());
+      }
+    },
+    "crew-grouping.none": {
+      get label() {
+        return commandCrewGroupingNone();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCrewGroupingNoneWords());
       }
     },
     // Tokens or estimated dollars, everywhere in Usage at once; it opens
@@ -56408,7 +62966,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     message: string()
   });
   const PANEL_FAILING_ANSWER_MAX = 300;
-  const panelReadSchema$1 = discriminatedUnion("kind", [
+  const panelReadSchema = discriminatedUnion("kind", [
     object({ kind: literal("background"), task: string().min(1).max(200) }),
     object({
       kind: literal("call"),
@@ -56423,7 +62981,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     })
   ]);
   const panelFailingReadSchema = object({
-    read: panelReadSchema$1,
+    read: panelReadSchema,
     /** The first failure in the row, ISO wall time. */
     since: string(),
     tries: number().int().min(1),
@@ -56446,6 +63004,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * served as an added panel and leaves when that runbook is turned off.
      */
     runbook: string().min(1).max(100).optional(),
+    /**
+     * The project whose repository's own folder brings it (docs/project-files.md,
+     * "Panels"): it is served as an added panel, its project's name is `by`,
+     * and it leaves when it is turned off or its repository leaves the app.
+     */
+    project: strictObject({ id: string().max(100), name: string().max(100) }).optional(),
+    /**
+     * A newer version of a project's panel asks for more than the captain
+     * agreed to: the version agreed keeps drawing, and the status mark offers
+     * Allow, which puts up its add card.
+     */
+    asksMore: literal(true).optional(),
     title: string().min(1).max(40),
     sharedData: literal(true).optional(),
     placement: personalPlacementSchema,
@@ -56919,7 +63489,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   const cardQuestionsGapSchema = _enum(["no-fresh-reading", "too-large", "invalid"]);
   const cardPressInputSchema = strictObject({
-    kind: _enum(["pointer", "key", "command-search"]),
+    kind: _enum(["pointer", "key", "command-search", "voice"]),
     pointer: _enum(["mouse", "pen", "touch"]).optional(),
     key: _enum(["Enter", "Space"]).optional(),
     command: string().max(64).optional(),
@@ -56970,6 +63540,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     strictObject({ ok: literal(false), refused: abilityRefusalSchema })
   ]);
   const deviceMakeSchema = _enum(["link", "command", "user-command"]);
+  const placedTaskIdSchema = string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+  string().min(1).max(128);
+  const commitSchema = string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/);
+  object({
+    task: placedTaskIdSchema,
+    headSha: commitSchema,
+    /** The last base assigned to this copy; refuse to replace any other commits. */
+    previousHead: commitSchema.optional()
+  });
+  string().min(1).max(4096);
+  object({ ok: literal(true) });
   const TERMINAL_OUTPUT_CHARS = 16e3;
   const INVISIBLE = new RegExp("^\\p{Default_Ignorable_Code_Point}$", "u");
   function refusedCharacter(code, allowLines) {
@@ -57033,11 +63614,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           message: "a version pins a folder: name the folder it must be at, or leave version out"
           // i18n-exempt: a refusal served to the model stays English
         });
-      if (!/^[0-9a-f]{40}$/.test(terminal.version))
+      if (!commitSchema.safeParse(terminal.version).success)
         ctx.addIssue({
           code: "custom",
           path: ["version"],
-          message: "the version is a full 40-character commit id from git rev-parse"
+          message: "the version is a full commit id from git rev-parse: 40 hex characters, or 64 in a SHA-256 repository"
+          // i18n-exempt: a refusal served to the model stays English
         });
     }
     if (new Set(terminal.on).size !== terminal.on.length)
@@ -57338,6 +63920,66 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     fileId: string().min(1).max(128)
   });
   _enum(["opened", "revealed", "missing", "failed"]);
+  const saidTimeSchema = strictObject({ time: number() });
+  const leafFillSchema = union([string(), number(), saidTimeSchema]);
+  const saidPartSchema = strictObject({
+    m: string(),
+    a: record(string(), leafFillSchema).optional()
+  });
+  const saidSchema = strictObject({
+    m: string(),
+    a: record(string(), union([leafFillSchema, saidPartSchema])).optional()
+  });
+  const SAID_LIST = "[list]";
+  function wordList(fills) {
+    const given = fills ?? {};
+    const items = [];
+    for (let at = 0; at < Object.keys(given).length; at++) {
+      const name = given[String(at)];
+      const item = typeof name === "string" ? wordSaid({ m: name }) : void 0;
+      if (item === void 0) return void 0;
+      items.push(item);
+    }
+    return items.length ? formatList(items) : void 0;
+  }
+  const SAID_WORDS = "[words]";
+  // @__NO_SIDE_EFFECTS__
+  function saidPart(m, ...args) {
+    const [a] = args;
+    return a && Object.keys(a).length ? { m, a } : { m };
+  }
+  function isMessage(name) {
+    return Object.hasOwn(MESSAGES, name);
+  }
+  function fillOf(value) {
+    if (typeof value === "string" || typeof value === "number") return value;
+    if ("time" in value) return formatTime(value.time, { hour: "numeric", minute: "2-digit" });
+    if (value.m === SAID_LIST) return wordList(value.a);
+    return wordSaid(value);
+  }
+  function wordSaid(fact) {
+    if (fact.m === SAID_WORDS) {
+      const words2 = fact.a?.[currentLanguage()] ?? fact.a?.[SOURCE_LANGUAGE];
+      return typeof words2 === "string" ? words2 : void 0;
+    }
+    if (!isMessage(fact.m)) return void 0;
+    const given = fact.a ?? {};
+    const input2 = {};
+    for (const blank of MESSAGE_FILLS[fact.m]) {
+      const value = given[blank];
+      if (value === void 0) return void 0;
+      const filled = fillOf(value);
+      if (filled === void 0) return void 0;
+      input2[blank] = filled;
+    }
+    const word = MESSAGES[fact.m];
+    return word(input2);
+  }
+  function wordedLine(line2) {
+    if (!line2.said) return line2.text;
+    return wordSaid(line2.said) ?? line2.text;
+  }
+  array(strictObject({ text: string(), said: saidSchema }));
   function formatDurationShort(ms) {
     const totalMinutes = Math.max(0, Math.round(ms / 6e4));
     const days = Math.floor(totalMinutes / (60 * 24));
@@ -57354,11 +63996,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** The core's operation lets a view predict the same change without classifying the card again. */
     operation: _enum(["aside", "read", "hide"]).optional()
   });
-  cardAnswerDone();
   const noteDoneSchema = object({
     label: string(),
     restWords: string(),
-    closesTask: boolean()
+    closesTask: boolean(),
+    /** Absent from a core before the button was worded from the catalog, an ended card's Close included. */
+    said: object({ label: saidSchema, restWords: saidSchema }).optional()
   });
   cardDecline();
   function answerWaitWords(since, now) {
@@ -57464,8 +64107,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** The author's reason, written for the captain; absent when it gave none. */
     reason: string().optional(),
     at: number(),
-    /** The thread's app line, whole, so every view draws the same words. */
-    line: string()
+    /** The thread's app line, whole, in English for a view that words nothing itself. */
+    line: string(),
+    /**
+     * The fact `line` was worded from, so each view words it in its own
+     * language (`endedLineWords`); absent on a card ended before it was saved.
+     */
+    said: saidSchema.optional()
   });
   const pastCarriedSchema = strictObject({
     notes: cardNotesSchema.optional(),
@@ -57561,20 +64209,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     terminal: requiredActionTerminalSchema.optional(),
     /**
-     * A plan card's step whose card waits for a tag holding the work it waits on, as a part's
-     * start can: start_plan sets it as update_task's moment tag and moment_tag on the filed step
-     * (docs/required-actions.md, "A step's waits").
+     * A step whose card waits for a tag holding the work it waits on - the parts or tasks it
+     * names, or on a merge card that merge - filed as a side-effect task's moment tag and
+     * moment_tag (docs/required-actions.md, "A step's waits").
      */
     moment: literal("tag").optional(),
-    moment_tag: string().trim().min(1).max(200).optional()
+    moment_tag: string().trim().min(1).max(200).optional(),
+    /**
+     * A step whose card goes up once the work it waits on merges, said outright: a step that
+     * waits on work names this, moment tag or waits_for. It is its own field, since a new member
+     * of `moment` would break an older side's card (`src/shared/contract-changes/step-moment.md`).
+     */
+    at_merge: literal(true).optional()
   });
   const requiredActionsSchema = array(requiredActionSchema).max(20);
   const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });
-  array(
-    newRequiredActionSchema.omit({ when: true, waits_for: true, moment: true, moment_tag: true })
-  ).max(20);
+  array(newRequiredActionSchema.omit({ when: true })).max(20);
+  array(newRequiredActionSchema).max(20);
   const declarationPrerequisites = requiredActionSchema.shape.prerequisites.default([]);
-  array(newRequiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
   array(requiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
   const requiredActionTextSchema = requiredActionSchema.pick({ title: true, consequence: true, instructions: true, criterion: true }).partial();
   const requiredActionCorrectionSchema = object({
@@ -57618,6 +64270,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     completedAt: number().optional(),
     cancelledReason: string().optional(),
     /**
+     * The key of the task that carries on a cancelled step's work: a drop that named it with
+     * `replaced_by` (docs/required-actions.md). The step stays cancelled, never confirmed.
+     */
+    carriedBy: string().optional(),
+    /**
      * The tag found holding the work a step waited for, kept when its card went up, with the
      * expression and merges it answered for (`TaskGraph.tagInputs`; docs/required-actions.md,
      * "A step's waits").
@@ -57631,10 +64288,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     opened: object({ runId: string(), computer: string() }).optional()
   });
+  const stepWayBackSchema = discriminatedUnion("kind", [
+    object({ kind: literal("event"), event: string() }),
+    object({ kind: literal("work"), work: array(string()) }),
+    object({ kind: literal("tag"), tag: string().optional() }),
+    object({ kind: literal("none") })
+  ]);
+  function stepWayBackWords(wayBack) {
+    switch (wayBack.kind) {
+      case "event":
+        return taskStatusStepBackOnEvent({ event: wayBack.event });
+      case "work":
+        return taskStatusStepBackOnWork({ tasks: wayBack.work.join(", ") });
+      case "tag":
+        return wayBack.tag ? taskStatusStepBackOnTag({ tag: wayBack.tag }) : taskStatusStepBackOnAnyTag();
+      case "none":
+        return void 0;
+    }
+  }
   const requiredActionStatusSchema = object({
     cardId: string(),
     state: _enum(["blocked", "ready", "deferred", "confirmed", "checked", "cancelled"]),
-    result: string()
+    result: string(),
+    /** Absent from an older home and on a closed step. */
+    wayBack: stepWayBackSchema.optional()
   });
   const rigorSchema = _enum(["quick", "standard", "reviewed"]);
   const reviewVerdictSchema = _enum(["pass", "findings", "blocked"]);
@@ -57653,6 +64330,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const OWN_SPELLING = "inf";
   const THROUGH_THE_COMMAND = "command";
   const throughSchema = literal(THROUGH_THE_COMMAND);
+  const THROUGH_THE_VOICE = "voice";
+  const markedThroughSchema = _enum([THROUGH_THE_COMMAND, THROUGH_THE_VOICE]);
   function isReadyDecision(card) {
     return !card.awaiting && card.actions.length > 0;
   }
@@ -57698,6 +64377,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * it, and a body's script cannot press it.
      */
     critique: literal(true).optional(),
+    /** Only the host binds this send to a draft observation; it carries no merge effect. */
+    sendDraft: string().optional(),
     /** The choice says no to every other one (INF-3108); a decision with none gets `withAppDecline`'s. */
     declines: literal(true).optional(),
     /** A put-off ("Not until…", INF-3846 piece 3): the host keeps the card and raises it again (`./putOff`). */
@@ -58082,8 +64763,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * together (`replyWithSettings`).
      */
     answers: cardAnswersSchema.optional(),
-    /** On a captain's line: sent from his own command, `infinitary-axi`, not the window. */
-    through: throughSchema.optional(),
+    /** On a captain's line: sent from his own command, `infinitary-axi`, or by a call's voice, not the window. */
+    through: markedThroughSchema.optional(),
     /** On a captain's line: the pictures it sent, each read with `inf:pictures:sent`. */
     sent: sentPicturesSchema.optional(),
     ...sentLineFields
@@ -58139,31 +64820,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     carried: pastCarriedSchema.optional(),
     messages: array(cardMessageSchema)
   });
-  const turnImageSchema = strictObject({
+  strictObject({
     mimeType: _enum(["image/png", "image/jpeg", "image/gif", "image/webp"]),
     data: string().min(1).max(75e5),
     /** The file's display name, when the picture came from a file; text, never markup. */
     name: string().max(120).optional()
   });
+  const shellBrowserSchema = object({
+    taskId: string(),
+    session: string(),
+    generation: number().int().positive(),
+    cardId: string(),
+    /**
+     * The card stays up unanswered, docked beside the page, so what the
+     * press carried from its field goes back there (`choice-attachments`).
+     */
+    docked: literal(true).optional()
+  });
   object({
     kind: literal("open"),
     target: _enum(["settings", "subscriptions", "projects", "devices", "browser", "wrapped"]),
-    /**
-     * `browser`: the task's browser view to open, as the card's attachment
-     * named it, with the card it came from (docs/task-browser.md, "Asking
-     * for help").
-     */
-    browser: object({
-      taskId: string(),
-      session: string(),
-      generation: number().int().positive(),
-      cardId: string(),
-      /**
-       * The card stays up unanswered, docked beside the page, so what the
-       * press carried from its field goes back there (`choice-attachments`).
-       */
-      docked: literal(true).optional()
-    }).optional(),
+    /** `browser`: the task's browser view to open. */
+    browser: shellBrowserSchema.optional(),
     restoreAccountId: string().optional(),
     /**
      * Settings -> Intelligence uses one saved Codex reset of this account on
@@ -58350,6 +65028,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     repeat: boolean()
   });
   const TYPING_CONTROL_SELECTOR = 'textarea, select, [role="textbox"], [data-keyboard-typing], [data-keyboard-recorder], input:not([type="checkbox" i], [type="radio" i], [type="range" i], [type="button" i], [type="submit" i], [type="reset" i], [type="image" i], [type="color" i], [type="file" i], [type="hidden" i])';
+  const directionChangeTextSchema = string().min(1).max(4e3);
   const QUERY_MAX = 200;
   const scopeSchema = string().min(1).max(64);
   const entryIdSchema = string().regex(/^[cf]-[a-z0-9]{6}$/);
@@ -58566,7 +65245,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     unavailableSchema$1
   ]);
   const directionChangeIdSchema = string().regex(/^(d:)?[a-z0-9][a-z0-9-]{0,63}$/);
-  const directionChangeTextSchema = string().min(1).max(4e3);
   const directionChangeReasonSchema = string().min(1).max(400);
   const directionChangeRevisionSchema = number().int().positive().optional();
   const directionChangeUntilSchema = strictObject({ task: string().trim().min(1).max(64), key: string().min(1).optional() }).nullable().optional();
@@ -58950,6 +65628,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "list-style-type"
   ];
   const FRAME_DRAFT_MAX = 500;
+  const FRAME_COPY_TEXT_MAX = 1048576;
+  const FRAME_COPY_WORD_ATTRIBUTE = "data-inf-copy-word";
+  const FRAME_COPIED_WORD_ATTRIBUTE = "data-inf-copied-word";
   const PICTURE_STRIP_SHOWN = 6;
   const AS_BUILT_WORDS = "As built";
   const DEFAULT_WORDS = "Default";
@@ -59149,6 +65830,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       type: literal("draft"),
       document: string(),
       text: string().min(1).max(FRAME_DRAFT_MAX).regex(/^[^\r\n]*$/)
+    }),
+    /**
+     * A press on Copy on a `data-inf-copy` block whose copy the frame's own
+     * browser refused: the block's shown text, for the host's own clipboard.
+     */
+    object({
+      fm: fmMarker,
+      type: literal("copy"),
+      document: string(),
+      text: string().max(FRAME_COPY_TEXT_MAX)
     }),
     object({
       fm: fmMarker,
@@ -59407,6 +66098,65 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var annotationStyle = document.createElement('style');
   annotationStyle.textContent = 'body:has([data-inf-target]){padding-block:var(--space-1)}[data-inf-point-lit]{background:var(--accent-dim)!important;border-radius:var(--radius-xs);box-shadow:0 0 0 3px var(--accent-dim),0 0 0 4px var(--line-2)}[data-inf-point-queued]:not(tr),tr[data-inf-point-queued]>:first-child{position:relative}[data-inf-point-queued]:not(tr)::before,tr[data-inf-point-queued]>:first-child::before{content:"";position:absolute;inset-inline-start:calc(-1 * var(--space-1));top:2px;bottom:2px;width:2px;border-radius:2px;background:var(--accent);pointer-events:none}img[data-inf-point-queued]{box-shadow:-4px 0 0 -2px var(--accent)}img[data-inf-point-queued]:dir(rtl){box-shadow:4px 0 0 -2px var(--accent)}::highlight(inf-point),::highlight(inf-point-reveal){background:var(--accent-dim);text-decoration:underline;text-decoration-color:var(--accent)}::highlight(inf-point-queued){text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px}';
   document.head.appendChild(annotationStyle);
+`;
+  const FRAME_COPIED_MS = 1500;
+  const FRAME_COPY_SCRIPT = `  var copying = { text: null, wrote: false };
+  var COPY_BLOCK = "[data-inf-copy]:not(button):not(input):not(select):not(textarea):not(option)";
+  listen.call(window, "copy", function (event) {
+    if (copying.text === null) return;
+    event.clipboardData.setData("text/plain", copying.text);
+    copying.wrote = true;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+  function copyShow(button, copied) {
+    var word = document.documentElement.getAttribute(copied ? ${JSON.stringify(FRAME_COPIED_WORD_ATTRIBUTE)} : ${JSON.stringify(FRAME_COPY_WORD_ATTRIBUTE)}) || "";
+    button.setAttribute("data-inf-word", word);
+    button.setAttribute("aria-label", word);
+    if (copied) button.setAttribute("data-inf-copied", "");
+    else button.removeAttribute("data-inf-copied");
+  }
+  function copyPress(event) {
+    if (!event.isTrusted && event !== press.clicking) return;
+    var button = event.currentTarget;
+    var block = button.parentElement;
+    if (!block || !block.matches(COPY_BLOCK)) return;
+    var text = block.innerText;
+    copying.text = text;
+    copying.wrote = false;
+    var done = false;
+    try { done = document.execCommand("copy") && copying.wrote; } catch (e) { done = false; }
+    copying.text = null;
+    if (!done) {
+      if (text.length > ${FRAME_COPY_TEXT_MAX}) return;
+      post({ type: "copy", text: text });
+    }
+    copyShow(button, true);
+    clearTimeout(button.infCopied);
+    button.infCopied = setTimeout(function () { copyShow(button, false); }, ${FRAME_COPIED_MS});
+  }
+  function decorateCopies() {
+    var blocks = document.querySelectorAll(COPY_BLOCK);
+    for (var i = 0; i < blocks.length; i++) {
+      var block = blocks[i];
+      var first = block.firstElementChild;
+      if (first && first.hasAttribute("data-inf-copy-button")) continue;
+      var button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("data-inf-copy-button", "");
+      copyShow(button, false);
+      listen.call(button, "click", copyPress);
+      block.insertBefore(button, block.firstChild);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", decorateCopies, { once: true });
+  else decorateCopies();
+  new MutationObserver(function (records) {
+    for (var i = 0; i < records.length; i++) {
+      var record = records[i];
+      if (record.type === "attributes" || record.addedNodes.length) { decorateCopies(); return; }
+    }
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-inf-copy"] });
 `;
   const FRAME_EXPAND_SCRIPT = `  var expandable = function () { return Array.prototype.slice.call(document.querySelectorAll("[data-inf-expand]")); };
   // inf.expand: false when the host opens none or the state is too large.
@@ -60447,11 +67197,12 @@ ${FRAME_TAG_SCRIPT}
     var field = row && form.fields.get(row);
     if (field && !field.hidden) field.focus();
   }
-  // A locked card answers nothing more, but its demo still plays and its
-  // starters still start the captain's message: a Play button is a viewer
-  // and a starter sends nothing, so neither is an answer.
+  // A locked card answers nothing more, but its demo still plays, its
+  // starters still start the captain's message and its Copy still copies: a
+  // Play button is a viewer, a starter and a copy send nothing, so none is an
+  // answer.
   function lockForm() {
-    document.querySelectorAll("input, select, textarea, button:not([data-inf-demo-play]):not([data-inf-draft]), fieldset").forEach(function (control) {
+    document.querySelectorAll("input, select, textarea, button:not([data-inf-demo-play]):not([data-inf-draft]):not([data-inf-copy-button]), fieldset").forEach(function (control) {
       if (!control.disabled) control.disabled = true;
     });
   }
@@ -61448,7 +68199,7 @@ ${FRAME_TAG_SCRIPT}
     return x >= left && x <= left + width && y >= top && y <= top + height ? STRIP_SHOWN : -1;
   }`;
   const WEBKIT_HIGHLIGHT_DELAY_MS = 120;
-  const FRAME_PRESS_SCRIPT = `  var press = { held: null, released: null, acted: false };
+  const FRAME_PRESS_SCRIPT = `  var press = { held: null, released: null, acted: false, clicking: null };
   var PRESS_OWN = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]), textarea, select, option, [contenteditable]:not([contenteditable=false]), video, audio, canvas, [draggable=true]";
   var PRESS_CONTROL = "a[href], button, label, summary, input, [role=button], [data-inf-action], [data-inf-draft], [data-inf-log], [data-inf-demo-play], img, svg";
   function takesOwnTouches(element) {
@@ -61466,10 +68217,12 @@ ${FRAME_TAG_SCRIPT}
     var activation = navigator.userActivation;
     if (activation && !activation.isActive && held.target.closest("[data-inf-picture]")) return;
     press.acted = true;
-    held.target.dispatchEvent(new MouseEvent("click", {
+    var click = new MouseEvent("click", {
       bubbles: true, cancelable: true, composed: true, view: window, detail: 1,
       screenX: at.screenX, screenY: at.screenY, clientX: at.clientX, clientY: at.clientY
-    }));
+    });
+    press.clicking = click;
+    try { held.target.dispatchEvent(click); } finally { press.clicking = null; }
   }
   window.addEventListener("pointerdown", function (event) {
     press.acted = false;
@@ -62337,6 +69090,7 @@ ${FRAME_TAG_SCRIPT}
   visualStyle.textContent = "[data-inf-visual-caret]{position:absolute;width:2px;border-radius:1px;background:var(--accent);pointer-events:none;z-index:2147483647}[data-inf-cursor]{position:absolute;background:var(--accent);color:var(--bg-0);border-radius:2px;pointer-events:none;white-space:pre;text-align:center;overflow:hidden;z-index:2147483647}";
   document.head.appendChild(visualStyle);
 `;
+  const CLASSIC_WEBRTC_GUARD = "delete this.RTCPeerConnection;delete this.webkitRTCPeerConnection;";
   function transferReadValue(previous, next) {
     const reuse = [];
     const compact = (before, after, key) => {
@@ -62382,7 +69136,7 @@ ${FRAME_TAG_SCRIPT}
   });
   return value;
 }`;
-  const FRAME_BRIDGE_SCRIPT = `(function () {
+  const FRAME_BRIDGE_SCRIPT = `${CLASSIC_WEBRTC_GUARD}(function () {
   var VERSION = ${FRAME_BRIDGE_VERSION};
   var LABEL_MAX = ${CARD_QUESTION_LABEL_MAX};
   var QUESTIONS_MAX_BYTES = ${CARD_QUESTIONS_MAX_BYTES};
@@ -62923,7 +69677,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
   ).join(" ")}
 ${FRAME_PICTURE_SCRIPT}
 ${FRAME_PRESS_SCRIPT}
-  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
+${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
   function selectionEnds(selection) {
     return [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
   }
@@ -63177,7 +69931,41 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-z0vyij5KB+8kgy09Hl2asTAvMtSSxUOlAPspNRba844=";
+  const FRAME_BRIDGE_SHA256 = "sha256-wrWk1RaCRv9y9hnvSYxr47Rcb+PQZ9uMGNnsId6ApDI=";
+  const VOTE_QUESTIONS_MAX = 200;
+  const VOTE_OPTIONS_MAX = 64;
+  const VOTE_WORD_MAX = 200;
+  const voteWordSchema = string().max(VOTE_WORD_MAX);
+  discriminatedUnion("type", [
+    strictObject({
+      infVotes: literal(1),
+      type: literal("questions"),
+      questions: array(
+        strictObject({
+          name: voteWordSchema.min(1),
+          many: boolean(),
+          options: array(strictObject({ value: voteWordSchema.min(1), label: voteWordSchema })).max(VOTE_OPTIONS_MAX)
+        })
+      ).max(VOTE_QUESTIONS_MAX)
+    }),
+    strictObject({
+      infVotes: literal(1),
+      type: literal("press"),
+      name: voteWordSchema.min(1),
+      value: voteWordSchema.min(1)
+    }),
+    strictObject({
+      infVotes: literal(1),
+      type: literal("act"),
+      act: _enum(["unvote", "why", "name"]),
+      name: voteWordSchema.min(1),
+      part: strictObject({
+        start: number().int().nonnegative(),
+        kind: literal("question"),
+        excerpt: voteWordSchema
+      }).optional()
+    })
+  ]);
   const APP_FRAME_SCHEME = "app-frame";
   const FILE_VIEW_KEYS = [
     "Escape",
@@ -63309,7 +70097,12 @@ ${FRAME_KEYBOARD_SCRIPT}
      * served from a host of its own, `app-frame://card-<id>/`, so the browser
      * gives it a site - and a renderer process - of its own.
      */
-    kind: literal("card")
+    kind: literal("card"),
+    /**
+     * The card is shared as a link: its document also runs the author's vote drawing (`FRAME_VOTE_AUTHOR_SCRIPT`), which
+     * draws counts beside the card's options and picks nothing (docs/card-links.md, "What came in from the link").
+     */
+    votes: literal(true).optional()
   });
   const panelModuleSchema = discriminatedUnion("source", [
     strictObject({
@@ -63420,7 +70213,8 @@ ${FRAME_KEYBOARD_SCRIPT}
   const FRAME_LOCALE_ATTRIBUTE = "data-locale";
   function languageAttributes(language2 = currentLanguage()) {
     const locale = regionalLocale(language2);
-    return `lang="${escapeAttribute(language2)}" dir="${textDirection(language2)}"${locale ? ` ${FRAME_LOCALE_ATTRIBUTE}="${escapeAttribute(locale)}"` : ""}`;
+    const [copy, copied] = inLanguage(language2, () => [cardNoteCopy(), cardNoteCopied()]);
+    return `lang="${escapeAttribute(language2)}" dir="${textDirection(language2)}"${locale ? ` ${FRAME_LOCALE_ATTRIBUTE}="${escapeAttribute(locale)}"` : ""} ${FRAME_COPY_WORD_ATTRIBUTE}="${escapeAttribute(copy)}" ${FRAME_COPIED_WORD_ATTRIBUTE}="${escapeAttribute(copied)}"`;
   }
   const PANEL_ROOT_ID = "inf-panel-root";
   const PANEL_CONFIG_ID = "inf-panel-config";
@@ -63541,12 +70335,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     ref: string(),
     mimeType: string()
   });
-  const crewResultTextSchema = object({
+  object({
     text: string(),
     /** How many characters past the cut were left out. */
     cut: number().int().nonnegative()
   });
-  const crewPictureSchema = object({
+  object({
     mimeType: string(),
     data: string()
   });
@@ -63691,317 +70485,57 @@ ${FRAME_KEYBOARD_SCRIPT}
     object({ ok: literal(true) }),
     object({ ok: literal(false), text: string() })
   ]);
-  const USE_ON_MAX = 200;
-  const useOnSchema = array(string().min(1).max(128)).min(1).max(USE_ON_MAX);
-  const savedUseOnSchema = array(string().min(1).max(128));
-  const saidTimeSchema = strictObject({ time: number() });
-  const leafFillSchema = union([string(), number(), saidTimeSchema]);
-  const saidPartSchema = strictObject({
-    m: string(),
-    a: record(string(), leafFillSchema).optional()
-  });
-  const saidSchema = strictObject({
-    m: string(),
-    a: record(string(), union([leafFillSchema, saidPartSchema])).optional()
-  });
-  const SAID_LIST = "[list]";
-  function wordList(fills) {
-    const given = fills ?? {};
-    const items = [];
-    for (let at = 0; at < Object.keys(given).length; at++) {
-      const name = given[String(at)];
-      const item = typeof name === "string" ? wordSaid({ m: name }) : void 0;
-      if (item === void 0) return void 0;
-      items.push(item);
-    }
-    return items.length ? formatList(items) : void 0;
-  }
-  const SAID_WORDS = "[words]";
-  // @__NO_SIDE_EFFECTS__
-  function saidPart(m, ...args) {
-    const [a] = args;
-    return a && Object.keys(a).length ? { m, a } : { m };
-  }
-  function isMessage(name) {
-    return Object.hasOwn(MESSAGES, name);
-  }
-  function fillOf(value) {
-    if (typeof value === "string" || typeof value === "number") return value;
-    if ("time" in value) return formatTime(value.time, { hour: "numeric", minute: "2-digit" });
-    if (value.m === SAID_LIST) return wordList(value.a);
-    return wordSaid(value);
-  }
-  function wordSaid(fact) {
-    if (fact.m === SAID_WORDS) {
-      const words2 = fact.a?.[currentLanguage()] ?? fact.a?.[SOURCE_LANGUAGE];
-      return typeof words2 === "string" ? words2 : void 0;
-    }
-    if (!isMessage(fact.m)) return void 0;
-    const given = fact.a ?? {};
-    const input2 = {};
-    for (const blank of MESSAGE_FILLS[fact.m]) {
-      const value = given[blank];
-      if (value === void 0) return void 0;
-      const filled = fillOf(value);
-      if (filled === void 0) return void 0;
-      input2[blank] = filled;
-    }
-    const word = MESSAGES[fact.m];
-    return word(input2);
-  }
-  function wordedLine(line2) {
-    if (!line2.said) return line2.text;
-    return wordSaid(line2.said) ?? line2.text;
-  }
-  array(strictObject({ text: string(), said: saidSchema }));
   const HERE = {
     this: "this computer"
   };
-  const unavailableSchema = object({
-    note: string(),
-    detail: string(),
-    link: object({ label: string(), url: string() }).optional(),
-    appFound: boolean().optional(),
-    /**
-     * The provider is off for now (`isComingSoonProvider`), not missing a
-     * program: the window says the computer's own words, never an install
-     * sentence of its own. A computer built before it
-     * (`unavailable-coming-soon.md`) sends none.
-     */
-    comingSoon: literal(true).optional()
-  });
-  const providerViewSchema = object({
-    id: string(),
-    name: string(),
-    /**
-     * Catalog placement. `key` is an API-key sign-in. `escape_hatch` remains
-     * so an older view still parses; nothing in the catalog uses it, and the
-     * chip labels both as "API key".
-     */
-    tier: _enum(["subscription", "key", "escape_hatch"]),
-    /** Auth methods Pi offers for this provider. */
-    authTypes: array(_enum(["oauth", "api_key"])),
-    /**
-     * Why there is no way in right now, when the provider's backend has a
-     * sentence for it and `authTypes` is empty: `note` is the short line on the
-     * chip, `detail` the sentence behind it. A Claude account runs the Claude
-     * Code the person installed (F14), so a Mac without it says so here.
-     * `link` is where the person installs what is missing, drawn beside the
-     * chip; `appFound` says the provider's own desktop app is there without
-     * the program Infinitary runs (Antigravity's app or IDE without `agy`), so
-     * the home can say so in its own words for another computer. A computer
-     * built before either (`unavailable-install-link.md`) sends neither.
-     */
-    unavailable: unavailableSchema.optional(),
-    connected: boolean(),
-    activeAuthType: _enum(["oauth", "api_key"]).optional(),
-    billedPerToken: boolean(),
-    /**
-     * The provider keeps one account on this computer, on the sign-in its own
-     * program keeps (Antigravity while `antigravityMultiAccount` is off): once
-     * a row is there the chip adds no other, and rows offer no Make active and
-     * no sign-in with another account. A computer built before it
-     * (`provider-one-account.md`) sends none.
-     */
-    oneAccount: literal(true).optional()
-  });
-  const authPromptSchema = object({
-    promptId: string(),
-    providerId: string(),
-    /** Which account row this prompt belongs to, when a login is account-scoped. */
-    accountId: string().optional(),
-    kind: _enum(["text", "secret", "select", "manual_code"]),
-    message: string(),
-    placeholder: string().optional(),
-    /**
-     * What a text prompt's field starts with, such as a value read from the
-     * person's own settings. Absent, the field starts empty.
-     */
-    value: string().optional(),
-    options: array(object({ id: string(), label: string(), description: string().optional() })).optional()
-  });
-  const authNoticeSchema = object({
-    providerId: string(),
-    /** Which account row this notice belongs to, when a login is account-scoped. */
-    accountId: string().optional(),
-    kind: _enum(["info", "auth_url", "device_code", "progress"]),
-    message: string(),
-    url: string().optional(),
-    userCode: string().optional(),
-    /**
-     * When a device code stops working, in epoch milliseconds, from the
-     * provider's own answer (`expires_in`): the code step says the code
-     * expired once a sign-in ends past it.
-     */
-    expiresAt: number().optional(),
-    /** Set when the system opener could not launch a browser for this address. */
-    openFailed: boolean().optional(),
-    /** Set when this sign-in flow offered Pi's headless device_code method. */
-    deviceCodeOption: boolean().optional()
-  });
-  _enum(["pi", "claude", "antigravity"]);
-  const STATUS_PATTERNS = [
-    // formatProviderError "<status>: <body>"; SDK messages leading with the status.
-    /^\s*40[13]\b/,
-    // formatProviderError "<prefix> (<status>): <body>".
-    /\(40[13]\)/,
-    // "status code 401", "Error Code 403", '"status": 401'.
-    /\b(?:status(?:\s+code)?|code)["']?\s*[:=]?\s*["']?40[13]\b/i,
-    // "401 Unauthorized" / "403 Forbidden" reason-phrase pairs anywhere.
-    /\b40[13]\s+(?:unauthorized|forbidden)\b/i
-  ];
-  const REASON_PHRASE_PATTERN = /\b(?:unauthorized|forbidden)\b/i;
-  const AUTH_CODE_PATTERN = /\b(?:invalid_api_key|authentication_error|unauthenticated|permission_denied|permission_error|invalid_grant|invalid_token|token_expired|access_denied)\b/i;
-  const PI_PREFLIGHT_PATTERNS = [
-    /^No API key (?:found )?for /m,
-    /^Authentication failed for "/m
-  ];
-  function isAuthFailureMessage(message) {
-    return STATUS_PATTERNS.some((pattern) => pattern.test(message)) || REASON_PHRASE_PATTERN.test(message) || AUTH_CODE_PATTERN.test(message) || PI_PREFLIGHT_PATTERNS.some((pattern) => pattern.test(message));
-  }
-  const CUT_OFF_CLASSES = ["signed_out", "no_headroom", "refused"];
-  const SPEND_PERIODS = ["day", "week", "month"];
-  const accountBudgetSchema = object({
-    usd: number().finite().positive(),
-    period: _enum(SPEND_PERIODS)
-  });
-  const quotaBudgetSchema = accountBudgetSchema.extend({
-    spent: number().nonnegative(),
-    partial: boolean()
-  });
-  const CLAUDE_ACCESS_SOURCES = ["organization", "claude-settings"];
-  const ACCOUNT_LABEL_MAX = 64;
-  const credentialKindSchema = _enum(["subscription_oauth", "api_key"]);
-  const accountViewSchema = object({
-    id: string(),
-    providerId: string(),
-    kind: credentialKindSchema,
-    /** User-facing name: Claude follows its current identity; other providers can be renamed. */
-    label: string(),
-    /** Disabled accounts keep their credentials but leave the selection pool. */
-    enabled: boolean(),
-    /** Whether the store currently holds a usable credential. */
-    connected: boolean(),
-    /**
-     * Local proof this account needs a sign-in (a lapsed refresh token).
-     * Distinct from a missing first-run login and from a retryable miss.
-     */
-    needsReauth: boolean().optional(),
-    /** The provider-level account pin (the one that always wins selection). */
-    pinned: boolean(),
-    /**
-     * Keep going on credits (docs/quota.md): once its allowance is spent, the
-     * account keeps serving on the credits set up with its provider. Absent is off.
-     */
-    keepGoingOnCredits: boolean().optional(),
-    /**
-     * The allowance reader the person saved for this account (docs/quota.md,
-     * "An allowance reader"), so Settings can show and edit it. Absent is
-     * none, and on an older side.
-     */
-    allowanceReader: string().optional(),
-    /**
-     * The spending budget the person set for an account billed by use
-     * (docs/quota.md, "A spending budget"). Absent is none, and on an older side.
-     */
-    budget: accountBudgetSchema.optional(),
-    /**
-     * Use saved resets on their own (docs/quota.md "Saved resets on their
-     * own"): with work waiting on its spent Codex allowance, Infinitary may
-     * use one of its saved resets without a click. Absent is off.
-     */
-    useSavedResets: boolean().optional(),
-    /**
-     * Use on (`src/shared/accountUseOn.ts`): the projects this account may
-     * serve, by id. Absent is All projects.
-     */
-    useOn: savedUseOnSchema.optional(),
-    createdAt: number(),
-    lastConnectedAt: number().optional(),
-    /**
-     * Who the provider says signed in - an email or org - where the provider
-     * reports one at all: Claude's email, or the GitHub username a Copilot
-     * account signed in as. Never a credential, and never the internal
-     * account id.
-     */
-    identity: string().optional(),
-    /** The plan the provider reports ("Max", "Pro"), when it reports one. */
-    plan: string().optional(),
-    /**
-     * The organization a Claude subscription's own client last said its login
-     * signs in under, which the card asking it to sign in once more names
-     * (docs/claude-client.md). Absent while it has not said, and for other accounts.
-     */
-    organization: string().optional(),
-    /**
-     * Which login a Claude subscription on this computer uses: its own Claude
-     * Code folder, signed in for Infinitary only, or the Terminal's login an
-     * account connected before each kept its own folder still uses
-     * (docs/claude-client.md). Absent for other accounts.
-     */
-    claudeLogin: _enum(["own-folder", "terminal"]).optional(),
-    /**
-     * Which login an Antigravity account on this computer uses: its own folder
-     * in the vault, signed in for Infinitary only, or the Terminal's Keychain
-     * sign-in an account connected before each kept its own folder still uses
-     * (docs/antigravity-client.md). Absent for other accounts.
-     */
-    antigravityLogin: _enum(["own-folder", "terminal"]).optional(),
-    /**
-     * Retired (`account-use-on`): a Claude subscription's plan kind, which a
-     * side built before Use on may still send. Nothing reads it, and nothing
-     * sends it any more.
-     */
-    planSide: _enum(["work", "personal"]).optional(),
-    /**
-     * Where a Claude account's access comes from when it is not a
-     * subscription sign-in: a token command set up for Claude Code by an
-     * organization, or in the person's own Claude Code settings
-     * (`src/shared/claudeAccess.ts`). Absent for a subscription.
-     */
-    access: _enum(CLAUDE_ACCESS_SOURCES).optional(),
-    /**
-     * Who set the address a Claude subscription's requests go to, when Claude
-     * Code's settings name an address and no token command. Absent otherwise.
-     */
-    gateway: _enum(CLAUDE_ACCESS_SOURCES).optional(),
-    /**
-     * The host an Amazon Bedrock account's requests are sent through, when its
-     * sign-in saved an organization address. Absent when they go to AWS.
-     */
-    sentThrough: string().optional(),
-    /**
-     * Why this account cannot serve right now although its credential is
-     * fine, in the backend's own sentence: a Claude account whose machine has
-     * no Claude Code, or one too old (`src/shared/claudeClient.ts`). Rendered
-     * verbatim; absent when the account can serve.
-     */
-    detail: string().optional(),
-    /**
-     * A typed cut-off standing on this account (docs/quota.md, "Typed
-     * cut-offs"): its class, when it was seen, and a spent allowance's reset
-     * (epoch ms). A computer that runs work tells its home this with its
-     * sign-ins, so a task there waits as one on the home's own accounts does
-     * (docs/helper.md, "Its own sign-ins"). Absent when none stands.
-     * `credits` marks a refusal for want of usage credits (`CutOff.credits`).
-     */
-    cutOff: object({
-      class: _enum(CUT_OFF_CLASSES),
-      since: number(),
-      resetsAt: number().optional(),
-      credits: literal(true).optional()
-    }).optional(),
-    /**
-     * The models of this account held on a spent usage-credits allowance
-     * while it serves its others (docs/quota.md, "A hold on one model"):
-     * each model id, when the hold began and when it resets (epoch ms). A
-     * computer that runs work tells its home this with its sign-ins, so a
-     * task there on that model waits as one on the home's own accounts does.
-     * Absent when none stands.
-     */
-    modelHolds: array(object({ model: string(), since: number(), resetsAt: number() })).optional()
-  });
-  const machineLoginOutcomeSchema = _enum(["signed-out", "kept", "not-signed-out"]);
+  const HERE_IN = {
+    en: [HERE.this],
+    de: ["diesem Computer", "dieser Computer", "diesen Computer", ["dieses Computers", "von {name}"]],
+    es: ["esta computadora", "este ordenador", "este equipo"],
+    fr: ["cet ordinateur"],
+    ja: ["このコンピューター", "このコンピュータ"],
+    ko: ["이 컴퓨터"],
+    "pt-BR": [
+      "este computador",
+      "esse computador",
+      ["neste computador", "em {name}"],
+      ["nesse computador", "em {name}"],
+      ["deste computador", "de {name}"],
+      ["desse computador", "de {name}"]
+    ],
+    ru: [
+      "этот компьютер",
+      "этом компьютере",
+      "этого компьютера",
+      "этому компьютеру",
+      "этим компьютером"
+    ],
+    vi: ["máy tính này"],
+    "zh-Hans": ["这台电脑", "此电脑"],
+    "zh-Hant": ["這台電腦", "此電腦"],
+    ar: ["هذا الحاسوب", "هذا الكمبيوتر"],
+    pl: [
+      ["ten komputer", "komputer {name}"],
+      ["tego komputera", "komputera {name}"],
+      ["temu komputerowi", "komputerowi {name}"],
+      ["tym komputerze", "komputerze {name}"],
+      ["tym komputerem", "komputerem {name}"]
+    ]
+  };
+  const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+  const HERE_FORMS = new Map(
+    Object.values(HERE_IN).flat().flatMap((form) => {
+      const [said, around] = typeof form === "string" ? [form, "{name}"] : form;
+      return [
+        [said, around],
+        [capitalized(said), capitalized(around)]
+      ];
+    }).sort(([a], [b]) => b.length - a.length)
+  );
+  new RegExp(
+    [...HERE_FORMS.keys()].map((form) => form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+    "g"
+  );
   const appFollowStepSchema = _enum(["getting", "waiting", "restarting", "cannot", "failed"]);
   const appFollowReasonSchema = _enum([
     "package-manager",
@@ -64025,6 +70559,32 @@ ${FRAME_KEYBOARD_SCRIPT}
     pressed: literal(true).optional()
   });
   strictObject({ deviceId: string().min(1).max(64) });
+  const AWAKE_SAYS = ["keep", "sleep", "usual"];
+  const awakeSaySchema = _enum(AWAKE_SAYS);
+  const awakePowerSchema = _enum(["plugged", "battery"]);
+  const AWAKE_DIRECTION_MAX = 500;
+  const awakeRuleSchema = strictObject({
+    plugged: awakeSaySchema,
+    battery: awakeSaySchema,
+    /** The standing direction that decided, whole or cut to its first words. */
+    direction: string().min(1).max(AWAKE_DIRECTION_MAX).optional()
+  });
+  const awakeLineSchema = strictObject({
+    keeps: boolean(),
+    power: awakePowerSchema,
+    can: boolean(),
+    direction: string().min(1).max(AWAKE_DIRECTION_MAX).optional()
+  });
+  strictObject({
+    power: awakePowerSchema,
+    can: boolean()
+  });
+  const AWAKE_ORDER = "inf:computer:awake";
+  ({
+    [AWAKE_ORDER]: {
+      request: tuple([awakeRuleSchema])
+    }
+  });
   const buildIdentitySchema = object({
     /** The commit the build was made from: a release's source index's, or a source run's. */
     commit: string().regex(/^[a-f0-9]{40,64}$/).optional(),
@@ -64069,6 +70629,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     magicDnsEnabled: boolean().optional(),
     httpsEnabled: boolean().optional(),
     certDomains: array(string().max(255)).max(8).optional(),
+    /**
+     * Why it is not running: the helper's own failure while `state` is `error`, or,
+     * while `state` is `needs-login` with no `authUrl`, Tailscale's last
+     * sign-in error, such as its sign-in service refusing the connection.
+     * Carried in this field a computer on an older version already reads.
+     */
     error: string().max(500).optional()
   });
   strictObject({
@@ -64431,6 +70997,13 @@ ${FRAME_KEYBOARD_SCRIPT}
        */
       homeUpdates: literal(true).optional(),
       /**
+       * The first mate there also checks for updates and changes its update
+       * channel when this Mac asks (`inf:home-update:check` and `:channel`,
+       * the `home-update-check` contract change), so its update row offers
+       * Check for updates and the Update channel row sets that computer's channel.
+       */
+      homeUpdateChecks: literal(true).optional(),
+      /**
        * The first mate's computer resets itself when this Mac's Reset
        * Infinitary row asks (`inf:home-reset:start`, the `home-reset` contract
        * change), so Settings → General offers that row (docs/reset.md).
@@ -64475,6 +71048,12 @@ ${FRAME_KEYBOARD_SCRIPT}
        * Integrations offers its fields (docs/integrations.md, "An app of your own").
        */
       mcpOwnApps: literal(true).optional(),
+      /**
+       * The first mate's computer knows X's row (the `x-integration` contract
+       * change), so Settings → Integrations offers X's setup and a kept app
+       * (docs/integrations.md, "X").
+       */
+      xIntegration: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest
@@ -64935,7 +71514,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * finished setting up"). Absent otherwise, and for a Mac whose window has
      * not said.
      */
-    workSetup: deviceWorkSetupSchema.optional()
+    workSetup: deviceWorkSetupSchema.optional(),
+    /**
+     * Whether it stays awake while it works, from the last time the home told
+     * it (`computer-awake.md`); absent before then, and on a computer without
+     * the change.
+     */
+    awake: awakeLineSchema.optional()
   });
   strictObject({
     moving: number().int().nonnegative(),
@@ -65012,8 +71597,275 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   strictObject({
     name: string().min(1).max(256),
-    chosen: deviceNameSchema.optional()
+    chosen: deviceNameSchema.optional(),
+    /** Whether this computer stays awake while its crew works (`computer-awake.md`). */
+    awake: awakeLineSchema.optional()
   });
+  const USE_ON_MAX = 200;
+  const useOnSchema = array(string().min(1).max(128)).min(1).max(USE_ON_MAX);
+  const savedUseOnSchema = array(string().min(1).max(128));
+  const crewSpeedSchema = _enum(["standard", "fast", "ultrafast"]);
+  object({
+    requested: crewSpeedSchema,
+    sent: crewSpeedSchema,
+    /** Only a provider reply can confirm service. */
+    confirmed: string().optional(),
+    reason: string().optional()
+  });
+  const unavailableSchema = object({
+    note: string(),
+    detail: string(),
+    link: object({ label: string(), url: string() }).optional(),
+    appFound: boolean().optional(),
+    /**
+     * The provider is off for now (`isComingSoonProvider`), not missing a
+     * program: the window says the computer's own words, never an install
+     * sentence of its own. A computer built before it
+     * (`unavailable-coming-soon.md`) sends none.
+     */
+    comingSoon: literal(true).optional()
+  });
+  const providerViewSchema = object({
+    id: string(),
+    name: string(),
+    /**
+     * Catalog placement. `key` is an API-key sign-in. `escape_hatch` remains
+     * so an older view still parses; nothing in the catalog uses it, and the
+     * chip labels both as "API key".
+     */
+    tier: _enum(["subscription", "key", "escape_hatch"]),
+    /** Auth methods Pi offers for this provider. */
+    authTypes: array(_enum(["oauth", "api_key"])),
+    /**
+     * Why there is no way in right now, when the provider's backend has a
+     * sentence for it and `authTypes` is empty: `note` is the short line on the
+     * chip, `detail` the sentence behind it. A Claude account runs the Claude
+     * Code the person installed (F14), so a Mac without it says so here.
+     * `link` is where the person installs what is missing, drawn beside the
+     * chip; `appFound` says the provider's own desktop app is there without
+     * the program Infinitary runs (Antigravity's app or IDE without `agy`), so
+     * the home can say so in its own words for another computer. A computer
+     * built before either (`unavailable-install-link.md`) sends neither.
+     */
+    unavailable: unavailableSchema.optional(),
+    connected: boolean(),
+    activeAuthType: _enum(["oauth", "api_key"]).optional(),
+    billedPerToken: boolean(),
+    /**
+     * The provider keeps one account on this computer, on the sign-in its own
+     * program keeps (Antigravity while `antigravityMultiAccount` is off): once
+     * a row is there the chip adds no other, and rows offer no Make active and
+     * no sign-in with another account. A computer built before it
+     * (`provider-one-account.md`) sends none.
+     */
+    oneAccount: literal(true).optional()
+  });
+  const authPromptSchema = object({
+    promptId: string(),
+    providerId: string(),
+    /** Which account row this prompt belongs to, when a login is account-scoped. */
+    accountId: string().optional(),
+    kind: _enum(["text", "secret", "select", "manual_code"]),
+    message: string(),
+    placeholder: string().optional(),
+    /**
+     * What a text prompt's field starts with, such as a value read from the
+     * person's own settings. Absent, the field starts empty.
+     */
+    value: string().optional(),
+    options: array(object({ id: string(), label: string(), description: string().optional() })).optional()
+  });
+  const authNoticeSchema = object({
+    providerId: string(),
+    /** Which account row this notice belongs to, when a login is account-scoped. */
+    accountId: string().optional(),
+    kind: _enum(["info", "auth_url", "device_code", "progress"]),
+    message: string(),
+    url: string().optional(),
+    userCode: string().optional(),
+    /**
+     * When a device code stops working, in epoch milliseconds, from the
+     * provider's own answer (`expires_in`): the code step says the code
+     * expired once a sign-in ends past it.
+     */
+    expiresAt: number().optional(),
+    /** Set when the system opener could not launch a browser for this address. */
+    openFailed: boolean().optional(),
+    /** Set when this sign-in flow offered Pi's headless device_code method. */
+    deviceCodeOption: boolean().optional()
+  });
+  _enum(["pi", "claude", "antigravity"]);
+  const STATUS_PATTERNS = [
+    // formatProviderError "<status>: <body>"; SDK messages leading with the status.
+    /^\s*40[13]\b/,
+    // formatProviderError "<prefix> (<status>): <body>".
+    /\(40[13]\)/,
+    // "status code 401", "Error Code 403", '"status": 401'.
+    /\b(?:status(?:\s+code)?|code)["']?\s*[:=]?\s*["']?40[13]\b/i,
+    // "401 Unauthorized" / "403 Forbidden" reason-phrase pairs anywhere.
+    /\b40[13]\s+(?:unauthorized|forbidden)\b/i
+  ];
+  const REASON_PHRASE_PATTERN = /\b(?:unauthorized|forbidden)\b/i;
+  const AUTH_CODE_PATTERN = /\b(?:invalid_api_key|authentication_error|unauthenticated|permission_denied|permission_error|invalid_grant|invalid_token|token_expired|access_denied)\b/i;
+  const PI_PREFLIGHT_PATTERNS = [
+    /^No API key (?:found )?for /m,
+    /^Authentication failed for "/m
+  ];
+  function isAuthFailureMessage(message) {
+    return STATUS_PATTERNS.some((pattern) => pattern.test(message)) || REASON_PHRASE_PATTERN.test(message) || AUTH_CODE_PATTERN.test(message) || PI_PREFLIGHT_PATTERNS.some((pattern) => pattern.test(message));
+  }
+  const CUT_OFF_CLASSES = ["signed_out", "no_headroom", "refused"];
+  const SPEND_PERIODS = ["day", "week", "month"];
+  const accountBudgetSchema = object({
+    usd: number().finite().positive(),
+    period: _enum(SPEND_PERIODS)
+  });
+  const quotaBudgetSchema = accountBudgetSchema.extend({
+    spent: number().nonnegative(),
+    partial: boolean()
+  });
+  const CLAUDE_ACCESS_SOURCES = ["organization", "claude-settings"];
+  const ACCOUNT_LABEL_MAX = 64;
+  const credentialKindSchema = _enum(["subscription_oauth", "api_key"]);
+  const accountViewSchema = object({
+    id: string(),
+    providerId: string(),
+    kind: credentialKindSchema,
+    /** User-facing name: Claude follows its current identity; other providers can be renamed. */
+    label: string(),
+    /** Disabled accounts keep their credentials but leave the selection pool. */
+    enabled: boolean(),
+    /** Whether the store currently holds a usable credential. */
+    connected: boolean(),
+    /**
+     * Local proof this account needs a sign-in (a lapsed refresh token).
+     * Distinct from a missing first-run login and from a retryable miss.
+     */
+    needsReauth: boolean().optional(),
+    /** The provider-level account pin (the one that always wins selection). */
+    pinned: boolean(),
+    /**
+     * Keep going on credits (docs/quota.md): once its allowance is spent, the
+     * account keeps serving on the credits set up with its provider. Absent is off.
+     */
+    keepGoingOnCredits: boolean().optional(),
+    /**
+     * The allowance reader the person saved for this account (docs/quota.md,
+     * "An allowance reader"), so Settings can show and edit it. Absent is
+     * none, and on an older side.
+     */
+    allowanceReader: string().optional(),
+    /**
+     * The spending budget the person set for an account billed by use
+     * (docs/quota.md, "A spending budget"). Absent is none, and on an older side.
+     */
+    budget: accountBudgetSchema.optional(),
+    /**
+     * Use saved resets on their own (docs/quota.md "Saved resets on their
+     * own"): with work waiting on its spent Codex allowance, Infinitary may
+     * use one of its saved resets without a click. Absent is off.
+     */
+    useSavedResets: boolean().optional(),
+    /**
+     * Use on (`src/shared/accountUseOn.ts`): the projects this account may
+     * serve, by id. Absent is All projects.
+     */
+    useOn: savedUseOnSchema.optional(),
+    createdAt: number(),
+    lastConnectedAt: number().optional(),
+    /**
+     * Who the provider says signed in - an email or org - where the provider
+     * reports one at all: Claude's email, or the GitHub username a Copilot
+     * account signed in as. Never a credential, and never the internal
+     * account id.
+     */
+    identity: string().optional(),
+    /** The plan the provider reports ("Max", "Pro"), when it reports one. */
+    plan: string().optional(),
+    /**
+     * The organization a Claude subscription's own client last said its login
+     * signs in under, which the card asking it to sign in once more names
+     * (docs/claude-client.md). Absent while it has not said, and for other accounts.
+     */
+    organization: string().optional(),
+    /**
+     * Which login a Claude subscription on this computer uses: its own Claude
+     * Code folder, signed in for Infinitary only, or the Terminal's login an
+     * account connected before each kept its own folder still uses
+     * (docs/claude-client.md). Absent for other accounts.
+     */
+    claudeLogin: _enum(["own-folder", "terminal"]).optional(),
+    /**
+     * Which login an Antigravity account on this computer uses: its own folder
+     * in the vault, signed in for Infinitary only, or the Terminal's Keychain
+     * sign-in an account connected before each kept its own folder still uses
+     * (docs/antigravity-client.md). Absent for other accounts.
+     */
+    antigravityLogin: _enum(["own-folder", "terminal"]).optional(),
+    /**
+     * Retired (`account-use-on`): a Claude subscription's plan kind, which a
+     * side built before Use on may still send. Nothing reads it, and nothing
+     * sends it any more.
+     */
+    planSide: _enum(["work", "personal"]).optional(),
+    /**
+     * Where a Claude account's access comes from when it is not a
+     * subscription sign-in: a token command set up for Claude Code by an
+     * organization, or in the person's own Claude Code settings
+     * (`src/shared/claudeAccess.ts`). Absent for a subscription.
+     */
+    access: _enum(CLAUDE_ACCESS_SOURCES).optional(),
+    /**
+     * Who set the address a Claude subscription's requests go to, when Claude
+     * Code's settings name an address and no token command. Absent otherwise.
+     */
+    gateway: _enum(CLAUDE_ACCESS_SOURCES).optional(),
+    /**
+     * The host an Amazon Bedrock account's requests are sent through, when its
+     * sign-in saved an organization address. Absent when they go to AWS.
+     */
+    sentThrough: string().optional(),
+    /**
+     * Why this account cannot serve right now although its credential is
+     * fine, in the backend's own sentence: a Claude account whose machine has
+     * no Claude Code, or one too old (`src/shared/claudeClient.ts`). Rendered
+     * verbatim; absent when the account can serve.
+     */
+    detail: string().optional(),
+    /**
+     * A typed cut-off standing on this account (docs/quota.md, "Typed
+     * cut-offs"): its class, when it was seen, and a spent allowance's reset
+     * (epoch ms). A computer that runs work tells its home this with its
+     * sign-ins, so a task there waits as one on the home's own accounts does
+     * (docs/helper.md, "Its own sign-ins"). Absent when none stands.
+     * `credits` marks a refusal for want of usage credits (`CutOff.credits`).
+     */
+    cutOff: object({
+      class: _enum(CUT_OFF_CLASSES),
+      since: number(),
+      resetsAt: number().optional(),
+      credits: literal(true).optional()
+    }).optional(),
+    /**
+     * The models of this account held on a spent usage-credits allowance
+     * while it serves its others (docs/quota.md, "A hold on one model"):
+     * each model id, when the hold began and when it resets (epoch ms). A
+     * computer that runs work tells its home this with its sign-ins, so a
+     * task there on that model waits as one on the home's own accounts does.
+     * Absent when none stands. `limit` names the model group whose own spent
+     * limit holds the model, as the provider names it, when that and not
+     * usage credits is what is spent (`model-hold-limits.md`).
+     */
+    modelHolds: array(
+      object({
+        model: string(),
+        since: number(),
+        resetsAt: number(),
+        limit: string().optional()
+      })
+    ).optional()
+  });
+  const machineLoginOutcomeSchema = _enum(["signed-out", "kept", "not-signed-out"]);
   const REPLY_EMOTES = ["nod", "salute", "tick", "tuck", "aww"];
   const FIRSTMATE_EMOTES = [
     "greet",
@@ -65069,6 +71921,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     reply: lastTurnReplySchema.nullable(),
     /** The message came from the captain's own command, `infinitary-axi`, not the window. */
     through: throughSchema.optional(),
+    /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
+    spoken: literal(true).optional(),
     /** The message's id, which a take back names; absent from an older core. */
     askId: string().optional(),
     /**
@@ -65081,14 +71935,6 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   lastRoundSchema.extend({
     previous: lastRoundSchema.nullable().optional()
-  });
-  const crewSpeedSchema = _enum(["standard", "fast", "ultrafast"]);
-  object({
-    requested: crewSpeedSchema,
-    sent: crewSpeedSchema,
-    /** Only a provider reply can confirm service. */
-    confirmed: string().optional(),
-    reason: string().optional()
   });
   const slotSchema = _enum(["premium", "high", "medium", "low"]);
   const slotMembershipSchema = union([slotSchema, array(slotSchema)]).transform((value) => Array.isArray(value) ? value : [value]);
@@ -65119,13 +71965,16 @@ ${FRAME_KEYBOARD_SCRIPT}
     arrived: record(string(), number()).optional()
   });
   record(string(), array(string()));
+  const CODEX_CLIENT_VERSION_PATTERN = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
   const servedStartersSchema = object({
     schema: literal(1),
-    starters: record(string(), record(string(), array(slotSchema)))
+    starters: record(string(), record(string(), array(slotSchema))),
+    codexClientVersion: string().regex(CODEX_CLIENT_VERSION_PATTERN).optional().catch(void 0)
   });
   object({
     starters: servedStartersSchema.shape.starters.nullable(),
-    checkedAt: number()
+    checkedAt: number(),
+    codexClientVersion: string().regex(CODEX_CLIENT_VERSION_PATTERN).optional()
   });
   const slotModelViewSchema = object({
     /** Pi provider id serving this model (never the quota id). */
@@ -65139,6 +71988,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     speed: crewSpeedSchema.optional(),
     /** Union of fresh account capabilities, not a promise about a routed account. */
     speeds: array(crewSpeedSchema).optional(),
+    /**
+     * The speed this model's newest reply to a faster crew request served, on
+     * any account, within the last 24 hours, for a provider whose replies are
+     * its speed availability (Grok). Absent: no such reply is fresh.
+     */
+    servedSpeed: crewSpeedSchema.optional(),
     reasoning: partialRecord(
       slotSchema,
       object({
@@ -65377,6 +72232,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     body: string(),
     /** When it was approved (epoch ms): the line's order. */
     at: number(),
+    /**
+     * When this version last joined the line (epoch ms), which can be long after `at`: a version
+     * repaired under a kept approval joins only once its checks pass. Absent on entries saved
+     * before it was kept, whose time is unknown.
+     */
+    admitted: number().optional(),
     /** Its own pull request, where it has one; closed with a link once the batch merges. */
     number: number().int().positive().optional(),
     /**
@@ -65462,6 +72323,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     checks: array(string()),
     /** The host's own words for a merge it refused. */
     detail: string().optional(),
+    /**
+     * The host never said how the merge sent at `head` ended, and its pull request is still
+     * open there (`BATCH_WORDS.unconfirmed`): neither merged nor refused, so the Batches panel
+     * and Settings say the merge was not confirmed. Absent on every other hold, and on one
+     * kept before it was recorded, which reads as refused.
+     */
+    unconfirmed: literal(true).optional(),
     /**
      * The checks of the held version that were cancelled, skipped or still
      * unfinished when last read: none of them ran to an end on its changes.
@@ -65614,7 +72482,20 @@ ${FRAME_KEYBOARD_SCRIPT}
      * "Words to a change's crewmate"): nothing is sent while one stands, and one still standing
      * `WORDS_WAIT_MS` later leaves the batch. A combine starts without it.
      */
-    waits: array(object({ taskId: string(), since: number() })).optional()
+    waits: array(object({ taskId: string(), since: number() })).optional(),
+    /**
+     * Its checks passed at `head` with nothing holding it, since `since` (docs/forge.md, "A batch
+     * whose checks passed"): the panel says merging, not checking. `tries` counts the merges the
+     * host failed with a passing error since then, each tried again at the next pass, and `said`
+     * is the host's words for the last. A reading that is pending or failed again, or a fresh
+     * hold, ends it; a mark at another version is stale (`mergingAt`).
+     */
+    merging: object({
+      head: string(),
+      since: number(),
+      tries: number().int().positive().optional(),
+      said: string().optional()
+    }).optional()
   });
   const batchReceiptSchema = object({
     taskId: string(),
@@ -65922,7 +72803,9 @@ ${FRAME_KEYBOARD_SCRIPT}
             reason: _enum(["checks", "merge-way", "rules"]),
             at: number(),
             checks: array(string()),
-            detail: string().nullable()
+            detail: string().nullable(),
+            /** The host did not confirm its merge (`BatchHold.unconfirmed`); absent otherwise, and from an older home. */
+            unconfirmed: literal(true).optional()
           }).nullable(),
           /** In the host's own merge queue at its version. */
           queued: boolean(),
@@ -65935,6 +72818,16 @@ ${FRAME_KEYBOARD_SCRIPT}
            * captain's newer words (`OpenBatch.waits`); absent with none, and from an older home.
            */
           waits: array(batchTaskSchema.extend({ since: number() })).optional(),
+          /**
+           * Its checks passed at its version with nothing holding it (`mergingAt`): since when,
+           * how many merges the host failed since, and the host's words for the last. Absent
+           * while its checks run or it is held, and from an older home.
+           */
+          merging: object({
+            since: number(),
+            tries: number().int().nonnegative(),
+            said: string().nullable()
+          }).optional(),
           /** Its checks as last read at its version; null before the first reading. */
           checks: batchChecksReadingSchema.nullable(),
           /**
@@ -66041,6 +72934,175 @@ ${FRAME_KEYBOARD_SCRIPT}
     unpriced: number().int().nonnegative(),
     limit: costLimitSchema,
     source: _enum(["task", "project", "app"])
+  });
+  const crewCapShareSchema = union([literal(25), literal(50), literal(75)]);
+  const crewCapSettingSchema = strictObject({
+    on: boolean(),
+    share: crewCapShareSchema
+  });
+  strictObject({
+    deviceId: string().min(1).max(64).nullable(),
+    on: boolean(),
+    share: crewCapShareSchema
+  });
+  const loadDemandSchema = object({
+    cpu: number().finite().positive(),
+    memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
+  });
+  const loadPrioritySchema = number().int().min(0).max(3);
+  const loadRunSchema = object({
+    id: string().uuid(),
+    taskId: string().min(1),
+    demand: loadDemandSchema,
+    state: _enum(["waiting", "running"]),
+    ahead: number().int().nonnegative(),
+    /** Its task's priority when it is not normal (2); absent from an older computer. */
+    priority: loadPrioritySchema.optional(),
+    reason: _enum(["line", "capacity", "pressure", "unavailable"]).optional(),
+    /** First in line and waiting for room: what the line had to give when it last compared. */
+    free: object({
+      cpu: number().finite().nonnegative(),
+      memoryBytes: number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
+    }).optional(),
+    /**
+     * A waiting run its line holds because the disk holding its task's work reads
+     * under the disk floor: that disk's free bytes. It starts once the disk reads
+     * above the floor. Absent otherwise, and from an older computer (`load-disk-hold.md`).
+     */
+    diskFreeBytes: number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
+    /**
+     * Milliseconds since the run joined the line, read on the computer that owns
+     * the line from its own saved join time, so no two computers' clocks are compared.
+     */
+    ageMs: number().int().nonnegative().optional(),
+    /** Time since admission, absent when a running hold has no recorded admission time. */
+    runningMs: number().int().nonnegative().optional(),
+    /**
+     * A running run's quiet stretch: milliseconds over which its processes used
+     * almost no processor (`QUIET_CPU`), read on the computer that owns the line;
+     * absent until its processes have been seen working, when their processor time
+     * could not be read, and from an older computer.
+     */
+    quietMs: number().int().nonnegative().optional(),
+    /**
+     * A running run whose program has ended while processes it left live on in its
+     * group, keeping it in the line: how many the newest process table listed. Its
+     * reservation is then only what they use, and its task's cancel stops them.
+     * Absent while its program runs, and from an older computer (`load-processes-left.md`).
+     */
+    processesLeft: number().int().positive().optional()
+  });
+  const crewBytesSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const crewMemoryEventSchema = object({
+    /** Unique to this event on the computer that saw it, across its restarts. */
+    id: string().min(1).max(64),
+    taskId: string().min(1),
+    kind: _enum(["held", "stopped"]),
+    /**
+     * A held event where Windows refused a program's allocation past the
+     * ceiling instead of slowing it. Absent elsewhere and from an older computer.
+     */
+    refused: literal(true).optional(),
+    /** The command or program the app started for the task, capped; absent when none could be named. */
+    program: string().max(200).optional(),
+    /** The stopped program's last measured memory, or the held task's programs' memory together. */
+    memoryBytes: crewBytesSchema,
+    ceilingBytes: crewBytesSchema,
+    /** Milliseconds since that computer saw it, on its own clock. */
+    agoMs: crewBytesSchema
+  });
+  const loadSnapshotSchema = object({
+    runs: array(loadRunSchema),
+    /**
+     * Where the computer holds task programs under the crew's memory ceiling:
+     * the ceiling and what its kernel did there in the last ten minutes. Absent
+     * elsewhere and from an older computer.
+     */
+    crew: object({ ceilingBytes: crewBytesSchema, events: array(crewMemoryEventSchema).max(200) }).optional()
+  });
+  const computerLoadReadingSchema = loadSnapshotSchema.extend({
+    status: _enum(["fresh", "unknown"])
+  });
+  const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
+  const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const loadEndedRunSchema = object({
+    id: string().uuid(),
+    taskId: string().min(1),
+    how: _enum(LOAD_ENDINGS),
+    demand: loadDemandSchema,
+    /** The highest summed resident memory its readings measured while it ran; absent when none did. */
+    peakBytes: wholeSchema.optional(),
+    /** How many readings measured it running; 0 when none did. */
+    readings: number().int().nonnegative(),
+    /**
+     * The app on that computer restarted while it ran, so its peak and readings
+     * count only the readings since the restart (`load-ended-restart.md`).
+     * Absent for a run read from its start, and from an older computer.
+     */
+    countedSinceRestart: literal(true).optional(),
+    /** Milliseconds since it left the line. */
+    endedAgoMs: wholeSchema,
+    /** From joining the line to its admission or, when its wrapper was never told to start it, to its end; absent when its join time was never saved. */
+    waitedMs: wholeSchema.optional(),
+    /** From its admission to its end; absent when its wrapper was never told to start it or its admission time was never saved. */
+    ranMs: wholeSchema.optional(),
+    /**
+     * It left waiting because its task moves, and keeps its place until the move
+     * ends (`load-moved-places.md`): how much of its passing window it had used
+     * when it left, absent when it was never first in line. Absent for every
+     * other run, and from an older computer.
+     */
+    place: object({ windowUsedMs: wholeSchema.optional() }).optional()
+  });
+  const loadPlaceSchema = object({
+    /** The run that left, by the id its first line gave it. */
+    id: string().uuid(),
+    taskId: string().min(1),
+    demand: loadDemandSchema,
+    /** From its first join to now: a claim taking the place keeps this wait. */
+    waitedMs: wholeSchema,
+    /** How much of its passing window it had used, absent when it was never first in line. */
+    windowUsedMs: wholeSchema.optional()
+  });
+  const LOAD_ORDER = "inf:computer:load";
+  loadSnapshotSchema.extend({
+    /**
+     * Runs that left this computer's line and that no order has named kept
+     * yet; an older home reads past them, and an older computer sends none.
+     */
+    ended: array(loadEndedRunSchema).optional(),
+    /** Processors its crew's programs use, from a computer that can hold a followed share. */
+    crewUsed: number().finite().nonnegative().optional(),
+    /**
+     * The ids of the order's `places` this line holds or already gave to a
+     * claim, so the home stops sending them; absent to an order without `places`.
+     */
+    placed: array(string().uuid()).optional()
+  });
+  ({
+    [LOAD_ORDER]: {
+      request: tuple([
+        object({
+          overrides: array(string().min(1)),
+          moving: array(string().min(1)).optional(),
+          priorities: record(string().min(1), loadPrioritySchema).optional(),
+          /**
+           * The ended runs the home kept from that computer's earlier answers
+           * (`load-ended-runs.md`), which it then stops answering.
+           */
+          endedKept: array(string().uuid()).optional(),
+          cap: crewCapSettingSchema.optional(),
+          /** Percent of all processors while the home's person uses the PC; null while they do not. */
+          follow: object({ share: number().positive().max(100).nullable() }).optional(),
+          /**
+           * The places of runs that left a line for their task's move, whose move
+           * ended with the task on this computer (`load-moved-places.md`); sent,
+           * empty or not, only to a computer that lists the change.
+           */
+          places: array(loadPlaceSchema).optional()
+        })
+      ])
+    }
   });
   const bytes$1 = number().int().nonnegative();
   const growth = number().int().positive();
@@ -66159,108 +73221,6 @@ ${FRAME_KEYBOARD_SCRIPT}
       tasks: number().int().nonnegative()
     })
   );
-  const crewCapShareSchema = union([literal(25), literal(50), literal(75)]);
-  const crewCapSettingSchema = strictObject({
-    on: boolean(),
-    share: crewCapShareSchema
-  });
-  strictObject({
-    deviceId: string().min(1).max(64).nullable(),
-    on: boolean(),
-    share: crewCapShareSchema
-  });
-  const loadDemandSchema = object({
-    cpu: number().finite().positive(),
-    memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
-  });
-  const loadPrioritySchema = number().int().min(0).max(3);
-  const loadRunSchema = object({
-    id: string().uuid(),
-    taskId: string().min(1),
-    demand: loadDemandSchema,
-    state: _enum(["waiting", "running"]),
-    ahead: number().int().nonnegative(),
-    /** Its task's priority when it is not normal (2); absent from an older computer. */
-    priority: loadPrioritySchema.optional(),
-    reason: _enum(["line", "capacity", "pressure", "unavailable"]).optional(),
-    /** First in line and waiting for room: what the line had to give when it last compared. */
-    free: object({
-      cpu: number().finite().nonnegative(),
-      memoryBytes: number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
-    }).optional(),
-    /**
-     * Milliseconds since the run joined the line, read on the computer that owns
-     * the line from its own saved join time, so no two computers' clocks are compared.
-     */
-    ageMs: number().int().nonnegative().optional(),
-    /** Time since admission, absent when a running hold has no recorded admission time. */
-    runningMs: number().int().nonnegative().optional(),
-    /**
-     * A running run's quiet stretch: milliseconds over which its processes used
-     * almost no processor (`QUIET_CPU`), read on the computer that owns the line;
-     * absent until its processes have been seen working, when their processor time
-     * could not be read, and from an older computer.
-     */
-    quietMs: number().int().nonnegative().optional(),
-    /**
-     * A running run whose program has ended while processes it left live on in its
-     * group, keeping it in the line: how many the newest process table listed. Its
-     * reservation is then only what they use, and its task's cancel stops them.
-     * Absent while its program runs, and from an older computer (`load-processes-left.md`).
-     */
-    processesLeft: number().int().positive().optional()
-  });
-  const loadSnapshotSchema = object({ runs: array(loadRunSchema) });
-  const computerLoadReadingSchema = loadSnapshotSchema.extend({
-    status: _enum(["fresh", "unknown"])
-  });
-  const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
-  const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
-  const loadEndedRunSchema = object({
-    id: string().uuid(),
-    taskId: string().min(1),
-    how: _enum(LOAD_ENDINGS),
-    demand: loadDemandSchema,
-    /** The highest summed resident memory its readings measured while it ran; absent when none did. */
-    peakBytes: wholeSchema.optional(),
-    /** How many readings measured it running; 0 when none did. */
-    readings: number().int().nonnegative(),
-    /** Milliseconds since it left the line. */
-    endedAgoMs: wholeSchema,
-    /** From joining the line to its admission or, when its wrapper was never told to start it, to its end; absent when its join time was never saved. */
-    waitedMs: wholeSchema.optional(),
-    /** From its admission to its end; absent when its wrapper was never told to start it or its admission time was never saved. */
-    ranMs: wholeSchema.optional()
-  });
-  const LOAD_ORDER = "inf:computer:load";
-  loadSnapshotSchema.extend({
-    /**
-     * Runs that left this computer's line and that no order has named kept
-     * yet; an older home reads past them, and an older computer sends none.
-     */
-    ended: array(loadEndedRunSchema).optional(),
-    /** Processors its crew's programs use, from a computer that can hold a followed share. */
-    crewUsed: number().finite().nonnegative().optional()
-  });
-  ({
-    [LOAD_ORDER]: {
-      request: tuple([
-        object({
-          overrides: array(string().min(1)),
-          moving: array(string().min(1)).optional(),
-          priorities: record(string().min(1), loadPrioritySchema).optional(),
-          /**
-           * The ended runs the home kept from that computer's earlier answers
-           * (`load-ended-runs.md`), which it then stops answering.
-           */
-          endedKept: array(string().uuid()).optional(),
-          cap: crewCapSettingSchema.optional(),
-          /** Percent of all processors while the home's person uses the PC; null while they do not. */
-          follow: object({ share: number().positive().max(100).nullable() }).optional()
-        })
-      ])
-    }
-  });
   const stopLabelSchema = string().trim().min(1).max(120);
   const stopCommandSchema = string().trim().min(1).max(4e3);
   const taskStopSchema = object({
@@ -66513,12 +73473,23 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Processor equivalents from cumulative process-time deltas; omitted for new/unreadable processes. */
     cpuCores: number().nonnegative().optional()
   });
+  const machineShareSchema = object({
+    /** Its runtime, such as `ios-simulator`, `android-avd` or `lima`; `machine` when no runtime's folder names it. */
+    kind: string().min(1).max(64),
+    /** Its name in its runtime's folder, such as a simulator's device identifier or an emulator's AVD name. */
+    name: string().min(1).max(256).optional(),
+    taskIds: array(string().min(1)).min(1).max(64),
+    processCount: number().int().nonnegative(),
+    residentBytes: bytes
+  });
   const processResourcesSchema = discriminatedUnion("status", [
     object({
       status: literal("sampled"),
       processCount: number().int().nonnegative(),
       tasks: array(processShareSchema.extend({ taskId: string().min(1) })),
-      other: processShareSchema
+      other: processShareSchema,
+      /** Absent from a computer that predates `memory-warning-machines`, or with no tied machine. */
+      machines: array(machineShareSchema).max(256).optional()
     }),
     object({ status: literal("unknown") })
   ]);
@@ -66541,7 +73512,14 @@ ${FRAME_KEYBOARD_SCRIPT}
     processes: processResourcesSchema.optional(),
     disk: diskResourcesSchema.optional(),
     /** macOS system daemon only; absent elsewhere or when its reading is unavailable. */
-    fseventsd: fseventsdReadingSchema.optional()
+    fseventsd: fseventsdReadingSchema.optional(),
+    /**
+     * Whether someone is using this computer now: its screen lit and unlocked,
+     * no screen saver, and touched within the last five minutes. Only a Mac or
+     * a Windows PC says it; absent on Linux, an isolated run and an older
+     * computer, where nobody can tell (`computer-directions-hours.md`).
+     */
+    someoneUsing: boolean().optional()
   });
   discriminatedUnion("status", [
     sampledResourceObservationSchema,
@@ -66650,7 +73628,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     signIn: string().min(1),
     name: string().min(1)
   });
-  const panelReadSchema = object({ panel: literal(true) });
+  object({ panel: literal(true) });
   const quotaWindowViewSchema = object({
     id: string(),
     label: string(),
@@ -67535,6 +74513,13 @@ ${FRAME_KEYBOARD_SCRIPT}
   const computerServedModelSchema = object({
     speeds: array(crewSpeedSchema).optional(),
     speedsUntil: number().int().nonnegative().optional(),
+    /**
+     * The speed a reply to a faster crew request last served on this account
+     * and model, and when, for a provider whose replies are its speed
+     * availability (Grok, `grok-crew-speed.md`). An older computer sends none.
+     */
+    servedSpeed: crewSpeedSchema.optional(),
+    servedSpeedAt: number().int().nonnegative().optional(),
     reasoningCapabilities: reasoningCapabilitiesSchema.optional(),
     provider: string().min(1).max(256),
     id: string().min(1).max(256),
@@ -68094,6 +75079,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     memoryBytes: number().int().nonnegative()
   });
   const modelSchema = object({ provider: string().max(256), id: string().max(256) });
+  strictObject({
+    computerId: string().nullable(),
+    says: _enum(["use", "avoid", "not-now"]),
+    direction: directionChangeTextSchema
+  });
   const placementSnapshotSchema = object({
     version: literal(1),
     at: number(),
@@ -68113,7 +75103,11 @@ ${FRAME_KEYBOARD_SCRIPT}
      * person's standing directions (`src/core/placed/computerChoice.ts`), with
      * the model that answered. Absent when the ordinary rules chose.
      */
-    picked: object({ source: string().max(256).optional() }).optional(),
+    picked: object({
+      source: string().max(256).optional(),
+      /** The standing direction that decided, on one line (`directionQuote`). */
+      direction: directionChangeTextSchema.optional()
+    }).optional(),
     demand: demandSchema,
     model: modelSchema,
     acceptedFallback: boolean(),
@@ -68185,12 +75179,36 @@ ${FRAME_KEYBOARD_SCRIPT}
     unconfirmed: literal(true).optional(),
     listed: literal(true).optional(),
     card: string().min(1).optional(),
-    joined: literal(true).optional()
+    joined: literal(true).optional(),
+    hours: object({ direction: directionChangeTextSchema.optional() }).optional()
+  });
+  const hoursWatchSchema = object({
+    watched: literal(true).optional(),
+    moved: number().optional(),
+    paused: object({
+      on: string().min(1).nullable(),
+      direction: directionChangeTextSchema.optional(),
+      at: number()
+    }).optional()
+  });
+  const lineKeepSchema = object({
+    on: string().min(1).nullable(),
+    from: string().min(1),
+    at: number()
   });
   const moveCancelSchema = object({
     from: string().min(1),
     to: string().min(1),
     at: number()
+  });
+  const linePlaceSchema = object({
+    id: string().uuid(),
+    demand: loadDemandSchema,
+    joined: number().optional(),
+    windowUsedMs: number().int().nonnegative().optional(),
+    /** When the home heard it left, on the home's clock: a move's end names the runs that left since it was asked. */
+    left: number(),
+    due: string().min(1).optional()
   });
   const homeCopySchema = object({ sha: string().min(1), at: number() });
   const awayCopySchema = object({
@@ -68205,6 +75223,349 @@ ${FRAME_KEYBOARD_SCRIPT}
       removed: number().optional()
     }).optional(),
     told: literal(true).optional()
+  });
+  const CARD_SECTION_PLACES = [
+    "why",
+    "what-changed",
+    "before-after",
+    "checked",
+    "how-it-was-checked",
+    "heading"
+  ];
+  const CARD_SECTION_RECORDS = ["live-validation", "checked", "verification"];
+  function isCardSectionRecord(id2) {
+    return CARD_SECTION_RECORDS.includes(id2);
+  }
+  const sectionId = string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(64);
+  const sectionTitle = string().trim().min(1).max(100);
+  const order = number().int().min(0).max(1e3);
+  const SECTION_DATA_MAX = 2e4;
+  const sectionData = json().refine((data) => JSON.stringify(data).length <= SECTION_DATA_MAX, {
+    // i18n-exempt: served to the crewmate as a tool answer
+    message: "A section's data is at most 20,000 characters of JSON."
+  });
+  const cardSectionDeclarationSchema = strictObject({
+    id: sectionId,
+    title: sectionTitle,
+    place: _enum(CARD_SECTION_PLACES),
+    order: order.optional(),
+    /** The host record the data comes from, in place of the crewmate (`CARD_SECTION_RECORDS`). */
+    from: _enum(CARD_SECTION_RECORDS).optional(),
+    /** A JSON Schema file the data must match: the crewmate's, or the host's for a section drawn from a record. */
+    schema: string().min(1),
+    /** The card template, filled with each value escaped as HTML text. */
+    card: string().min(1),
+    /** The pull request template, filled with each value escaped as Markdown text. */
+    pullRequest: string().min(1),
+    /** Shared files the templates draw with `{{>name}}`, by name. */
+    partials: record(string().regex(/^[A-Za-z0-9_-]+$/), string().min(1)).optional(),
+    /**
+     * A state on the merge card's foot counting a list in the data
+     * (docs/card-authoring.md, "The fact strip"): `label` and `value` name
+     * words in the runbook's `messages/<language>.json`, `value` filled with
+     * `{count}`, and `count` names the list. `rest` is a template whose plain
+     * text the state shows on rest.
+     */
+    foot: strictObject({
+      label: string().min(1),
+      value: string().min(1),
+      count: string().min(1),
+      rest: string().min(1).optional()
+    }).optional()
+  }).superRefine((section, context) => {
+    if (section.from !== void 0 && section.from !== section.id)
+      context.addIssue({
+        code: "custom",
+        path: ["id"],
+        // i18n-exempt: a runbook author's manifest problem, shown with the runbook
+        message: `A section drawn from the ${section.from} record has the id ${section.from}.`
+      });
+    else if (section.from === void 0 && isCardSectionRecord(section.id))
+      context.addIssue({
+        code: "custom",
+        path: ["from"],
+        // i18n-exempt: a runbook author's manifest problem, shown with the runbook
+        message: `The id ${section.id} belongs to the host's ${section.id} record: declare "from": "${section.id}" to redraw it, or choose another id.`
+      });
+  });
+  const cardSectionAskSchema = union([sectionId, array(sectionId).min(1).max(8)]);
+  const declaredSectionSchema = strictObject({ id: sectionId, data: sectionData });
+  const pullRequestLines = array(string().trim().min(1).max(1e3)).min(1).max(20);
+  const DECLARED_FIELDS = ["id", "data"];
+  const FREE_FIELDS = ["title", "place", "body", "text"];
+  strictObject({
+    id: sectionId.optional(),
+    data: record(string(), unknown()).optional(),
+    title: sectionTitle.optional(),
+    place: _enum(CARD_SECTION_PLACES).optional(),
+    order: order.optional(),
+    body: string().min(1).max(4096).optional(),
+    text: pullRequestLines.optional()
+  }).superRefine((section, context) => {
+    const given = (fields) => fields.filter((field) => section[field] !== void 0);
+    const declared = given(DECLARED_FIELDS);
+    const free = given([...FREE_FIELDS, "order"]);
+    if (declared.length && free.length)
+      context.addIssue({
+        code: "custom",
+        // i18n-exempt: served to the crewmate as a tool answer
+        message: `A section is {id, data} or your own {title, place, order?, body, text}, never both; this one gives ${[...declared, ...free].join(", ")}.`
+      });
+    else if (declared.length && declared.length !== DECLARED_FIELDS.length)
+      context.addIssue({
+        code: "custom",
+        // i18n-exempt: served to the crewmate as a tool answer
+        message: "A declared section gives both id and data."
+      });
+    else if (!declared.length && given(FREE_FIELDS).length !== FREE_FIELDS.length)
+      context.addIssue({
+        code: "custom",
+        // i18n-exempt: served to the crewmate as a tool answer
+        message: "Your own section gives title, place, body and text."
+      });
+    else if (section.data !== void 0 && JSON.stringify(section.data).length > SECTION_DATA_MAX)
+      context.addIssue({
+        code: "custom",
+        path: ["data"],
+        // i18n-exempt: served to the crewmate as a tool answer
+        message: "A section's data is at most 20,000 characters of JSON."
+      });
+  });
+  const cardMarkup = string().max(6e4);
+  const stagedFreeSectionSchema = strictObject({
+    title: sectionTitle,
+    place: _enum(CARD_SECTION_PLACES),
+    order: order.optional(),
+    card: cardMarkup.min(1),
+    text: pullRequestLines
+  });
+  union([declaredSectionSchema, stagedFreeSectionSchema]);
+  const languageWords = record(string().max(16), string().max(200)).refine((words2) => typeof words2.en === "string", { message: "English words are required." });
+  strictObject({
+    /** The declared section's id; absent for the crewmate's own. */
+    id: sectionId.optional(),
+    title: sectionTitle,
+    place: _enum(CARD_SECTION_PLACES),
+    order: order.optional(),
+    data: json().optional(),
+    card: cardMarkup,
+    markdown: cardMarkup,
+    foot: strictObject({
+      label: languageWords,
+      value: languageWords,
+      rest: string().max(2e3).optional()
+    }).optional()
+  });
+  const HEARTBEAT_WAKE = "heartbeat";
+  const PULL_REQUEST_COMMENTS_WAKE = "pull-request-comments";
+  const RUNBOOK_WAKES = [PULL_REQUEST_COMMENTS_WAKE, HEARTBEAT_WAKE];
+  const offerId = string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  const messageKey = string().regex(/^[A-Za-z][A-Za-z0-9]*$/);
+  const readerOfferChoiceSchema = strictObject({
+    id: offerId,
+    label: messageKey,
+    help: messageKey,
+    effect: string(),
+    /** The captain's From now on may keep this choice as an automation's standing answer. */
+    stands: literal(true).optional(),
+    /** The choice a row comes picked with; exactly one per offer. */
+    picked: literal(true).optional()
+  });
+  const readerOfferDeclarationSchema = strictObject({
+    id: offerId,
+    /** How the row names how its task starts, such as Reproduce first. */
+    label: messageKey,
+    /** The row's choices' legend, such as When to start it. */
+    legend: messageKey,
+    /** The From now on tick's words, filling `{rule}`; absent, no choice can stand. */
+    always: messageKey.optional(),
+    kind: string(),
+    internalStep: literal(true).optional(),
+    /** A JSON Schema file the task's typed result answers. */
+    result: string().optional(),
+    /** The filed task's brief, a template of the runbook's that fills `goal` and `why`. */
+    brief: string(),
+    choices: array(readerOfferChoiceSchema).min(2).max(5)
+  });
+  const BATCHED_PULL_REQUESTS_OFFER = "batched-pull-requests";
+  const CLEANUP_LOOK_OFFER = "cleanup-look";
+  const FSEVENTSD_WATCH_OFFER = "fseventsd-watch";
+  const RUNBOOK_OFFERS = [
+    BATCHED_PULL_REQUESTS_OFFER,
+    CLEANUP_LOOK_OFFER,
+    FSEVENTSD_WATCH_OFFER
+  ];
+  const runbookMatchSchema = strictObject({
+    kind: array(string()).optional(),
+    place: array(_enum(["project", "personal"])).optional(),
+    delivery: array(string()).optional(),
+    care: array(string()).optional(),
+    backend: array(string()).optional(),
+    project: array(string()).optional(),
+    /** Whether the task is a side-effect task (`shape.side_effect`, docs/task-graph.md). */
+    sideEffect: array(boolean()).optional(),
+    /** Whether the task is an unsafe data reader (`shape.unsafe_data_reader`, docs/agents-reach.md). */
+    reader: array(boolean()).optional()
+  });
+  const runbookSectionSchema = strictObject({
+    file: string(),
+    when: runbookMatchSchema.optional(),
+    /**
+     * The card sections every story of a crewmate served this section gives
+     * (docs/runbooks.md, "Card sections"): once a conversation was served it,
+     * the host refuses a story without one, so the ask is kept as a fact and
+     * never parsed from the section's words.
+     */
+    asks: array(cardSectionAskSchema).max(8).optional()
+  });
+  const runbookIdSchema = string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  function projectRunbookIdSchema() {
+    return string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*@[A-Za-z0-9_-]{1,64}$/);
+  }
+  strictObject({
+    id: runbookIdSchema,
+    name: string().min(1),
+    description: string(),
+    author: string().min(1).optional(),
+    version: string().min(1).optional(),
+    panels: array(string()).optional(),
+    firstmate: string().optional(),
+    /**
+     * The moment the first mate reads its first-mate guide, as the one line
+     * the guide index serves in its place (docs/runbooks.md, "Serving and
+     * switches"); absent, the description stands in.
+     */
+    firstmateWhen: string().min(1).optional(),
+    crew: union([runbookSectionSchema, array(runbookSectionSchema)]).optional(),
+    skills: string().optional(),
+    parts: string().optional(),
+    projects: array(string()).optional(),
+    replaces: string().optional(),
+    /** Kept when reading or copying older manifests, never interpreted by the host. */
+    naming: object({
+      pattern: string(),
+      message: string(),
+      compose: string().optional(),
+      footer: string().optional()
+    }).optional(),
+    /** Off until its switch is turned on, for a runbook that ships as an experiment. */
+    startsOff: literal(true).optional(),
+    /**
+     * The host's wakes this runbook asks for while it is on, such as new
+     * comments on a pull request (`RUNBOOK_WAKES`, docs/runbooks.md "Built-ins").
+     */
+    wakes: array(_enum(RUNBOOK_WAKES)).optional(),
+    /** The choices this runbook offers while it is on (`RUNBOOK_OFFERS`). */
+    offers: array(_enum(RUNBOOK_OFFERS)).optional(),
+    /** The merge card sections this runbook declares in its own files (docs/runbooks.md, "Card sections"). */
+    cardSections: array(cardSectionDeclarationSchema).max(8).optional(),
+    /**
+     * The kinds of task an unsafe data reader may propose from an open issue,
+     * with the choices its row gives the captain (docs/runbooks.md, "Reader offers").
+     */
+    readerOffers: array(readerOfferDeclarationSchema).max(8).optional()
+  });
+  const PROJECT_RUNBOOK_CHANGED_FILES = 50;
+  const PROJECT_RUNBOOK_CHANGE_TEXT = 16 * 1024;
+  function projectRunbookViewSchema() {
+    return strictObject({
+      /** The project it serves, by its id and name. */
+      id: string(),
+      name: string(),
+      repository: strictObject({ id: string(), name: string() }),
+      /** Its folder's name under `.infinitary/runbooks/`. */
+      folder: string(),
+      /** The commit it serves, once added, or the one its folder was last read at. */
+      commit: string().optional(),
+      /** Its add card is up, waiting for the captain's Add it. */
+      asking: literal(true).optional(),
+      /**
+       * An administrator's `disableRepositorySkills` keeps it from serving
+       * (docs/managed-policy.md): its row says why, with no switch.
+       */
+      policyOff: literal(true).optional(),
+      /** The built-in runbook it turns off for this project's tasks while it is on. */
+      replaces: string().optional(),
+      /** The panel folders its manifest lists, each shown while it is on (docs/project-files.md, "Panels"). */
+      panels: array(string()).optional(),
+      /**
+       * A change to its folder the captain did not merge, or one that asks a
+       * panel for more, waiting while the version added keeps serving.
+       */
+      waiting: projectFolderWaitingSchema().optional()
+    });
+  }
+  function projectFolderWaitingSchema() {
+    return strictObject({
+      commit: string(),
+      removed: literal(true).optional(),
+      more: literal(true).optional(),
+      files: array(
+        strictObject({
+          path: string(),
+          change: _enum(["add", "edit", "remove"]),
+          before: string().max(PROJECT_RUNBOOK_CHANGE_TEXT).optional(),
+          after: string().max(PROJECT_RUNBOOK_CHANGE_TEXT).optional()
+        })
+      ).max(PROJECT_RUNBOOK_CHANGED_FILES)
+    });
+  }
+  strictObject({
+    id: string(),
+    name: string(),
+    description: string(),
+    enabled: boolean(),
+    path: string().optional(),
+    source: _enum(["builtin", "installed", "personal"]).optional(),
+    error: string().optional(),
+    /**
+     * The organization's policy keeps the person's own runbooks from being
+     * served (`disablePersonalResources`, docs/managed-policy.md): a personal
+     * one shows why, quietly, with no switch.
+     */
+    policyOff: literal(true).optional(),
+    /**
+     * The organization's policy no longer allows the place this added runbook
+     * came from (`allowedInstallSources`, docs/managed-policy.md): it is not
+     * served, and its row says so with Remove in place of its switch.
+     */
+    policyBlocked: literal(true).optional(),
+    /**
+     * The organization's policy locks this runbook on or off (`runbooks`,
+     * docs/managed-policy.md): it shows its state and who set it, with no switch.
+     */
+    policyLocked: literal(true).optional(),
+    /**
+     * The name of the runbook the policy keeps on in this built-in's place
+     * (`runbooks`, docs/managed-policy.md): the built-in is kept off, and its
+     * row says which runbook replaces it, with no switch.
+     */
+    policyReplacedBy: string().optional(),
+    /**
+     * The panels it shows on the rail while it is on (docs/runbooks.md,
+     * "Panels"), each by its panel id and title; absent when it lists none.
+     */
+    panels: array(strictObject({ id: string(), title: string() })).optional(),
+    /**
+     * A runbook from a repository's own `.infinitary/runbooks/` folder
+     * (docs/project-files.md, "Runbooks"), which carries no `source`, so a
+     * side from before lists it with yours: the project it serves, the
+     * repository and commit it comes from, and what waits on the captain.
+     */
+    project: projectRunbookViewSchema().optional()
+  });
+  record(string(), boolean());
+  strictObject({
+    name: string().regex(/^[a-zA-Z0-9_-]+$/),
+    files: record(string(), string())
+  });
+  strictObject({
+    id: union([runbookIdSchema, projectRunbookIdSchema()]),
+    /**
+     * `project` is sent only to a computer that lists `project-runbooks`; an
+     * older one gets no turn on a task served one (docs/project-files.md, "Runbooks").
+     */
+    source: _enum(["builtin", "installed", "personal", "project"])
   });
   function isWorkingBranchName(name) {
     if (name.length < 1 || name.length > 250) return false;
@@ -68272,7 +75633,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     workingBranch: string().optional()
   });
   strictObject({
-    commit: string().regex(/^[0-9a-f]{40}$/),
+    commit: commitSchema,
     at: number(),
     settings: projectFileSettingsSchema
   });
@@ -68740,7 +76101,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     class: _enum(CUT_OFF_CLASSES),
     resetsAt: number().optional(),
     /** The model a refusal for usage credits held, where the plan's allowance did not (`docs/quota.md`, "A hold on one model"). */
-    model: string().min(1).optional()
+    model: string().min(1).optional(),
+    /** The model group whose own spent limit holds `model`, as the provider names it (`model-hold-limits.md`). */
+    limit: string().min(1).optional()
   });
   const taskStatusSchema$1 = _enum(["completed", "cancelled", "failed"]);
   const feedRunSchema = object({ id: string(), withdrawn: boolean().optional() });
@@ -69209,6 +76572,8 @@ ${FRAME_KEYBOARD_SCRIPT}
       text: string(),
       /** Sent from the captain's own command, `infinitary-axi`, not the window. */
       through: throughSchema.optional(),
+      /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
+      spoken: literal(true).optional(),
       /** The message's id, which a take back names (src/shared/lastTurn.ts). Absent from an older core. */
       askId: string().optional(),
       /** When the core accepted the message, in ms since the epoch. Absent from an older core. */
@@ -69608,9 +76973,24 @@ ${FRAME_KEYBOARD_SCRIPT}
       line: /* @__PURE__ */ saidPart("settleBranchOpenElsewhere")
     }
   ];
+  const REVIEW_COPY_RULES = [
+    {
+      test: (error2) => /The working copy has edits; nothing was replaced\./.test(error2),
+      line: /* @__PURE__ */ saidPart("feedReviewCopyHasEdits")
+    },
+    {
+      test: (error2) => /The working copy has other commits; nothing was replaced\./.test(error2),
+      line: /* @__PURE__ */ saidPart("feedReviewCopyHasCommits")
+    },
+    {
+      test: (error2) => /The task's branch holds another commit; nothing was replaced\./.test(error2),
+      line: /* @__PURE__ */ saidPart("feedReviewBranchHasCommit")
+    }
+  ];
   const CONVERSATION_FULL_LINE = "the conversation grew too long for the model - try again";
   const RULES = [
     ...GIT_RULES,
+    ...REVIEW_COPY_RULES,
     {
       test: (error2) => isAuthFailureMessage(error2) || error2.includes("No signed-in model"),
       line: SIGN_IN_LINE,
@@ -69678,6 +77058,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     name: string(),
     state: checkStateSchema,
     manual: boolean().optional(),
+    expected: boolean().optional(),
     failureAllowed: boolean().optional()
   });
   const checkSnapshotSchema = object({
@@ -69699,10 +77080,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     at: number(),
     items: array(object({ name: string(), state: checkStateSchema }))
   });
+  const CREW_STOP_OWNERS = ["task", "firstmate", "outside", "captain"];
   const recordDeliveryFactSchema = object({
     basis: _enum(["checked", "stated", "unread"]),
     text: string().min(1)
   });
+  const WRITE_SLOT = "{write}";
   const HOLDS = {
     "asks-first": {
       level: "soft",
@@ -69786,7 +77169,14 @@ ${FRAME_KEYBOARD_SCRIPT}
       level: "soft",
       restsOn: "consent",
       name: "the kept write",
-      way: "the captain clicks the button that sends it, or github_write names as its allowance a yes that still stands and covers it: a direction the task's crew is served, heard from the captain, by its d: id, a card on the task's Already allowed list, or standing for the captain's standing override"
+      way: `the captain clicks the button that sends it, or ${WRITE_SLOT} names as its allowance a yes that still stands and covers it: a direction the task's crew is served, heard from the captain, by its d: id, a card on the task's Already allowed list, or standing for the captain's standing override`
+    },
+    // i18n-exempt: the merge refusal is served to agents in English
+    "draft-review-only": {
+      level: "soft",
+      restsOn: "consent",
+      name: "the review-only merge hold",
+      way: "the captain chooses Send for review only if this pull request is still a draft, then clicks Merge on its current merge card; neither words nor an override pass it"
     },
     "host-rules": {
       level: "fixed",
@@ -69907,7 +77297,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     revision,
     deviceId: string().nullable(),
     at: number(),
-    /** Check request ids that actually authorized this run, kept for the private audit. */
+    /**
+     * The check approvals, or the approved effect whose one run it observed
+     * (INF-15072), that authorized this run's live observations, kept for the
+     * private audit.
+     */
     checkApprovals: array(id).optional()
   });
   const validationReviewSchema = object({
@@ -70201,6 +77595,15 @@ ${FRAME_KEYBOARD_SCRIPT}
     "unreadable"
   ]);
   const folderNoticedSchema = _enum(["merge", "start", "branch-home", "land", "app-start"]);
+  const fetchFailureKindSchema = _enum(["timeout", "ref-update", "transport", "other"]);
+  const fetchFailureSchema = object({
+    kind: fetchFailureKindSchema,
+    /** Git's own line, with any sign-in in an address and any token taken out (`fetchFailure`). */
+    said: string().optional()
+  });
+  const statusFailureSchema = object({
+    said: string().optional()
+  });
   const modelSwitchSchema = object({
     at: number(),
     by: _enum(["captain", "firstmate"]),
@@ -70252,9 +77655,16 @@ ${FRAME_KEYBOARD_SCRIPT}
     }),
     object({ ok: literal(false), text: string().min(1) })
   ]);
+  const startDirectionSchema = object({
+    id: string(),
+    revision: number().int().nonnegative(),
+    item: string().optional()
+  });
   const taskPolicyEditsSchema = object({
     delivery: repoDeliverySchema.nullable().optional(),
     autonomy: boolean().nullable().optional(),
+    /** With `autonomy` true: the direction that set it at start; absent for the captain's own words. */
+    autonomyDirection: startDirectionSchema.nullable().optional(),
     rigor: rigorSchema.nullable().optional(),
     /**
      * The task's own Decision cards (docs/fleet.md, "Decision cards"), on the
@@ -70269,7 +77679,11 @@ ${FRAME_KEYBOARD_SCRIPT}
   const sourceSchema = _enum(["task", "project"]);
   const effectiveTaskPoliciesSchema = object({
     delivery: object({ value: repoDeliverySchema, source: sourceSchema }),
-    autonomy: object({ value: boolean(), source: sourceSchema }),
+    autonomy: object({
+      value: boolean(),
+      source: sourceSchema,
+      direction: startDirectionSchema.optional()
+    }),
     rigor: object({ value: rigorSchema, source: sourceSchema, requested: rigorSchema }),
     revision: number().int().nonnegative()
   });
@@ -70375,6 +77789,12 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     autonomy_ask: boolean().optional(),
     /**
+     * The captain's heard standing direction, with its item, that the first
+     * mate cited for `autonomy_ask` true at the start (`startDirectionSchema`);
+     * the host sets it only after checking the direction, never from the ask.
+     */
+    autonomy_direction: startDirectionSchema.optional(),
+    /**
      * The captain said in words where this task runs (docs/helper.md, "A
      * task's own Runs on"): a computer that runs work by its device id, or
      * `this-mac` (`RUNS_ON_THIS_MAC`). The Firstmate passes it only then, at
@@ -70400,12 +77820,18 @@ ${FRAME_KEYBOARD_SCRIPT}
     }).optional(),
     /** A started task's move to another computer, written only by the host (`computerMoveSchema`). */
     computer_move: computerMoveSchema.optional(),
+    /** The captain's keep of the task in its computer's heavy-run line, written only by the host (`lineKeepSchema`). */
+    line_kept: lineKeepSchema.optional(),
+    /** The end of a direction's hours watched for a started Automatic task, written only by the host (`hoursWatchSchema`). */
+    hours_watch: hoursWatchSchema.optional(),
     /** A switch to another model waiting for its crewmate's turn to end, written only by the host (`modelSwitchSchema`). */
     model_switch: modelSwitchSchema.optional(),
     /** A cancelled move the computer it waited on has not confirmed yet, written only by the host (`moveCancelSchema`). */
     move_cancel: moveCancelSchema.optional(),
     /** The commit this Mac last brought home of its branch on a computer that runs work, written only by the host (`homeCopySchema`). */
     home_copy: homeCopySchema.optional(),
+    /** Places of its heavy runs that left a line for its move, written only by the host (`linePlaceSchema`). */
+    line_places: array(linePlaceSchema).max(64).optional(),
     /** What it left on computers it moved off while they were out of reach, written only by the host (`awayCopySchema`). */
     away_copies: array(awayCopySchema).max(16).optional(),
     /**
@@ -70619,6 +78045,10 @@ ${FRAME_KEYBOARD_SCRIPT}
         reach: string().optional(),
         remote: string().optional(),
         cause: folderRefreshCauseSchema,
+        /** How the fetch failed, on `fetch-failed` (INF-14571); absent on a repair filed before it. */
+        fetch: fetchFailureSchema.optional(),
+        /** How git status failed, on `unreadable` (INF-14995); absent on a repair filed before it. */
+        status: statusFailureSchema.optional(),
         /** The merged task whose refresh was refused, by key, or the task that found the folder. */
         after: string().optional(),
         /** What found the folder so (INF-572); absent on a repair a merge filed before it. */
@@ -70661,6 +78091,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     rigor_ask: true,
     delivery_ask: true,
     autonomy_ask: true,
+    autonomy_direction: true,
     runs_on_ask: true,
     placement_requirements: true,
     internal_step: true,
@@ -71338,7 +78769,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   ]);
   const TASK_BROWSER_PAGE_MIN = { width: 320, height: 240 };
   const TASK_BROWSER_PAGE_MAX = { width: 3840, height: 2400 };
-  const taskBrowserSizeSchema = object({
+  object({
     width: number().int().min(TASK_BROWSER_PAGE_MIN.width).max(TASK_BROWSER_PAGE_MAX.width),
     height: number().int().min(TASK_BROWSER_PAGE_MIN.height).max(TASK_BROWSER_PAGE_MAX.height)
   });
@@ -71383,13 +78814,21 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** A passkey the captain let run with Use passkey: Chrome's own prompt answers it now. */
     allowed: literal(true).optional()
   });
+  const TASK_BROWSER_DIALOG_KINDS = ["alert", "confirm", "prompt"];
+  const TASK_BROWSER_DIALOG_TEXT_MAX = 4e3;
+  const taskBrowserDialogSchema = object({
+    id: number().int().positive(),
+    kind: _enum(TASK_BROWSER_DIALOG_KINDS),
+    site: string(),
+    message: string().max(TASK_BROWSER_DIALOG_TEXT_MAX),
+    text: string().max(TASK_BROWSER_DIALOG_TEXT_MAX).optional()
+  });
   const taskBrowserToldSchema = object({
     kind: literal("passkey"),
     site: string(),
     where: _enum(["engine", "away"])
   });
   const taskBrowserToldAppSchema = object({ site: string() });
-  const TASK_BROWSER_ASK_ANSWERS = ["allow", "not-now", "show"];
   const TASK_BROWSER_BLOCKS = ["local", "private", "insecure"];
   const taskBrowserFactSchema = discriminatedUnion("state", [
     object({
@@ -71459,6 +78898,8 @@ ${FRAME_KEYBOARD_SCRIPT}
       offer: offeredSignInSchema.optional(),
       /** While the captain holds it, what its page asks the captain now (docs/task-browser.md, "A site's asks"). */
       ask: taskBrowserAskSchema.optional(),
+      /** While the captain holds it, the dialog its page waits on the captain to answer (docs/task-browser.md, "A page's dialog"). */
+      dialog: taskBrowserDialogSchema.optional(),
       /** While the captain holds it, the passkey request it last told the site no to. */
       told: taskBrowserToldSchema.optional(),
       /** While the captain holds it, a move to another app it last refused, when no passkey was told since. */
@@ -71491,6 +78932,14 @@ ${FRAME_KEYBOARD_SCRIPT}
        * read the fact (`browser-policy-rules.md`).
        */
       policyBlocked: literal(true).optional(),
+      /**
+       * The page is Google's refusal of a sign-in in a browser built into an
+       * app, and the browser runs the built-in engine (docs/task-browser.md,
+       * "Google's sign-in"): the view says why and that Google Chrome on the
+       * browser's computer lets task browsers sign in. Read off the page's
+       * address as it is now, so it goes once the page moves on.
+       */
+      googleRefused: literal(true).optional(),
       /**
        * The organization turned Open over http off on the browser's computer
        * (`disableBrowserHttpOverride`): the view never offers it.
@@ -71526,7 +78975,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     y: number().min(0).max(TASK_BROWSER_PAGE_MAX.height)
   };
   const modifiers = number().int().min(0).max(15);
-  const taskBrowserInputSchema = discriminatedUnion("kind", [
+  discriminatedUnion("kind", [
     object({
       kind: literal("pointer"),
       type: _enum(["move", "down", "up"]),
@@ -71574,9 +79023,20 @@ ${FRAME_KEYBOARD_SCRIPT}
      * computer reads it again and allows its origin over http until Return
      * control or a stop.
      */
-    object({ kind: literal("http"), url: string().min(1).max(TASK_BROWSER_PASTE_MAX) })
+    object({ kind: literal("http"), url: string().min(1).max(TASK_BROWSER_PASTE_MAX) }),
+    /**
+     * The captain's OK (`accept`) or Cancel on the page's dialog numbered `id`
+     * (docs/task-browser.md, "A page's dialog"); with OK on a prompt, `text` is
+     * the answer the page gets.
+     */
+    object({
+      kind: literal("dialog"),
+      id: number().int().positive(),
+      accept: boolean(),
+      text: string().max(TASK_BROWSER_DIALOG_TEXT_MAX).optional()
+    })
   ]);
-  const taskBrowserHandleSchema = object({
+  object({
     session: string().min(1).max(64),
     generation: number().int().positive()
   });
@@ -71617,7 +79077,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     }),
     object({ ok: literal(false) })
   ]);
-  const taskBrowserReturnSchema = object({
+  object({
     remember: boolean().optional(),
     site: string().optional(),
     savedId: string().optional(),
@@ -71773,11 +79233,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         task.requiredAction?.result ?? (task.closedReason === "failed" ? "Failed" : "")
       );
     }
-    if (task.requiredAction)
-      return reading(
-        "waiting",
-        task.requiredAction.state === "blocked" ? "Waiting for prerequisites" : ""
-      );
+    if (task.requiredAction) return reading("waiting", stepStatusWords(task.requiredAction));
     if (task.answerNoteId)
       return {
         ...reading(
@@ -71853,6 +79309,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     const time2 = formatTime(date2, { hour: "numeric", minute: "2-digit" });
     if (date2.toDateString() === new Date(now).toDateString()) return time2;
     return `${formatDate(date2, { month: "short", day: "numeric" })}, ${time2}`;
+  }
+  function stepStatusWords({ state: state2, wayBack }) {
+    const back = wayBack ? stepWayBackWords(wayBack) : void 0;
+    if (state2 === "deferred") return back ?? (wayBack ? taskStatusStepPutOff() : "");
+    if (state2 === "blocked") return back ?? "Waiting for prerequisites";
+    return "";
   }
   const taskWaitSchema = object({
     id: string(),
@@ -71978,10 +79440,38 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const timelineReadingSchema = object({
     entry: timelineEntrySchema,
+    /**
+     * The fact the entry's summary was worded from (docs/i18n.md, "Saved
+     * facts"), such as a card's offer or how it ended, which a window words in
+     * its own language and cuts to one line as the summary is. Its English
+     * fills a card's title or label with the fact its body saved those words
+     * from, where it saved one. The entry, as agents read it, keeps the
+     * English. Absent where the summary is a record's own words, and from an
+     * older home.
+     */
+    summarySaid: saidSchema.optional(),
+    /** Who recorded it, in English; a window words it again from `entry.actor`. */
     actorLabel: string(),
     /** A folded Activity parent, for presentation only, never a claimed cause. */
     activityRowId: number().int().optional(),
     text: string().nullable(),
+    /**
+     * The fact the plain reading opens with (docs/i18n.md, "Saved facts"): its
+     * English is `text`'s opening, such as a card's ending before its author's
+     * note, which a window words in its own language, the rest kept as written.
+     * Absent where the reading opens with no words of the app's own, and from
+     * an older home.
+     */
+    textSaid: saidSchema.optional(),
+    /**
+     * The facts of an offer's choices, which `text` lists last, one line each
+     * (docs/i18n.md, "Saved facts"): a line's fact is the app's own words in
+     * it, such as the recommended mark or the app's Decline, and its English
+     * is the whole line; null on a line of the card's author's words alone. A
+     * window words each line in its own language. Absent where no line holds
+     * the app's words, and from an older home.
+     */
+    choicesSaid: array(saidSchema.nullable()).optional(),
     /** Exact retained raw text, disclosed beneath the plain reading when present. */
     details: string().optional()
   });
@@ -72158,7 +79648,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     since: number()
   });
   const startNoticeSchema = object({
-    reason: string()
+    reason: string(),
+    /**
+     * The start failed for want of room where the task runs, so the app starts
+     * it again by itself once a subscription there has room
+     * (docs/task-graph.md, "A start that found no room").
+     */
+    retries: literal(true).optional()
   });
   const taskMoveAllowanceSchema = discriminatedUnion("ok", [
     object({ ok: literal(true) }),
@@ -72238,12 +79734,16 @@ ${FRAME_KEYBOARD_SCRIPT}
     }),
     object({ ok: literal(false), text: string().min(1) })
   ]);
-  const crewStopSchema = strictObject({
+  const crewStopViewSchema = strictObject({
     by: _enum(["crewmate", "review"]),
     /** The review's key, when the review stopped the change it reads. */
     review: string().optional(),
     why: string(),
     until: string()
+  });
+  crewStopViewSchema.extend({
+    /** A stop saved before owners were typed has none. */
+    owner: _enum(CREW_STOP_OWNERS).optional()
   });
   const taskViewShape = {
     id: string(),
@@ -72295,6 +79795,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * written, and on an older home: a reader uses `taskShortTitle`.
      */
     shortTitle: string().optional(),
+    /**
+     * The task's goal text. A home with `board-rows-slim` sends null on every
+     * row it sends as a Tasks row (the board, its pushes, search and key
+     * lookups, a record's parts), which keeps the published row shape, and the
+     * whole text on the record's own read (`inf:tasks:detail`); an older home
+     * sends it on every row.
+     */
     goal: string().nullable(),
     /** 0 urgent .. 3 low. */
     priority: number(),
@@ -72333,11 +79840,16 @@ ${FRAME_KEYBOARD_SCRIPT}
     /**
      * Its parts: how many, how many closed, and the closed ones' ids in the
      * order they closed, oldest first. `closedIds` is absent on an older home.
+     * `tree` counts every task under it at any depth the same way, on a board
+     * row one of whose parts has parts of its own (the Tasks panel's count and
+     * bar, INF-13436's plan, the captain's choice "Count and bar read the
+     * whole tree"); absent on every other row, and from an older home.
      */
     children: object({
       total: number(),
       closed: number(),
-      closedIds: array(string()).optional()
+      closedIds: array(string()).optional(),
+      tree: object({ total: number(), closed: number(), closedIds: array(string()) }).optional()
     }),
     /**
      * The most pressing status among its open parts, on a backlog parent that
@@ -72366,6 +79878,11 @@ ${FRAME_KEYBOARD_SCRIPT}
        */
       into: string().optional()
     }).nullable(),
+    /**
+     * On a Tasks row from a home with `board-rows-slim`, only the summary its
+     * rows draw (`BOARD_DELIVERY_FIELDS`): the change, its checks and its
+     * review. The record's own read carries the whole delivery.
+     */
     delivery: taskDeliveryViewSchema.nullable(),
     /**
      * The latest report's one-line headline: the summary its crewmate gave,
@@ -72439,7 +79956,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * until, as they wrote them. Absent when the captain or the first mate
      * moved it, and on an older home.
      */
-    backlogStop: crewStopSchema.optional(),
+    backlogStop: crewStopViewSchema.optional(),
     /**
      * When the captain pinned it to the top of Tasks (INF-3127): it lists in
      * Pinned whatever its state. Absent while it is not pinned, and on an older home.
@@ -72455,6 +79972,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     startedAt: number().nullable(),
     closedAt: number().nullable()
   };
+  const TASK_KEYS_PER_READ = 500;
   const taskViewSchema = object(taskViewShape);
   function isUnstartedWork(task) {
     return task.kind === "work" && task.status === "open" && task.startedAt == null && task.activity == null;
@@ -72533,7 +80051,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     closedLeftOut: object({ done: record(string(), array(string())) }).optional()
   });
-  const taskBoardReadSchema = object({ closed: boolean() });
+  object({ closed: boolean() });
+  strictObject({ board: literal(true).optional() });
   const taskEventViewSchema = object({
     id: number(),
     at: number(),
@@ -72625,8 +80144,14 @@ ${FRAME_KEYBOARD_SCRIPT}
     state: _enum(["open", "closed"]),
     /** Open but taken off the Mac stack by the captain. */
     minimized: literal(true).optional(),
-    /** How a closed card ended (`pastCardEndingWords`); absent while it is open. */
+    /** How a closed card ended, in English (`endingSaid`'s); absent while it is open. */
     ending: string().optional(),
+    /**
+     * The fact `ending` was worded from (`pastCardEndingSaid`), which a window
+     * and the phone word in their own language; absent while it is open, and
+     * from an older home.
+     */
+    endingSaid: saidSchema.optional(),
     /** When it ended, or when an open card was raised. */
     at: number(),
     /**
@@ -72643,6 +80168,14 @@ ${FRAME_KEYBOARD_SCRIPT}
      * older home.
      */
     parts: array(taskViewSchema).optional(),
+    /**
+     * The open work under its finished parts, each as its Tasks row reads it:
+     * down each line from a finished part, the nearest open task. Its parts
+     * sentence counts these beside its open parts, as its status word reads
+     * them (INF-13436's plan). Absent when there is none, and from an older
+     * home.
+     */
+    partsUnderFinished: array(taskViewSchema).optional(),
     liveValidation: liveValidationSummarySchema.optional(),
     /** Current policies, separate from dispatch and published delivery history. */
     policies: effectiveTaskPoliciesSchema.nullable().optional(),
@@ -72829,6 +80362,38 @@ ${FRAME_KEYBOARD_SCRIPT}
     }
     return next;
   }
+  function boardDeltaMovesRecord(delta, id2, held) {
+    if (!held || delta.removed.length > 0) return true;
+    const named = /* @__PURE__ */ new Set([id2, ...held.blockedBy, ...held.blocks]);
+    const under = /* @__PURE__ */ new Set([id2]);
+    for (const part of [...held.parts ?? [], ...held.partsUnderFinished ?? []]) {
+      named.add(part.id);
+      under.add(part.id);
+    }
+    for (const other of [
+      held.parentId,
+      held.replacedBy,
+      held.reviewOf,
+      held.waitChain?.on,
+      held.waitChain?.end,
+      held.basis?.ref
+    ])
+      if (other) named.add(other);
+    for (const row of held.activityLog) {
+      for (const line2 of [row, ...row.folded ?? []]) if (line2.from) named.add(line2.from.id);
+    }
+    return delta.upserts.some(
+      (row) => named.has(row.id) || named.has(row.key) || row.parentId !== null && under.has(row.parentId)
+    ) || [...delta.links.added, ...delta.links.removed].some(
+      (link) => link.fromId === id2 || link.toId === id2
+    );
+  }
+  function responseMovesRecord(taskId2, id2, held) {
+    if (!held || taskId2 === id2) return true;
+    const parts = held.parts ?? [];
+    const underFinished = held.partsUnderFinished ?? [];
+    return underFinished.length > 0 || parts.some((part) => part.id === taskId2 || part.status === "open" || part.status === "active");
+  }
   object({
     // The kind supplies the activity line's semantic dot color and accessible label.
     kind: _enum(["info", "ok", "warn", "danger", "you"]),
@@ -72900,250 +80465,6 @@ ${FRAME_KEYBOARD_SCRIPT}
   function changesFeed(event) {
     return isFeedEvent(event) && writesFeedLine(event) || feedRunOf(event)?.withdrawn === true;
   }
-  const privateSiteSchema = string().min(1).max(253);
-  object({
-    available: boolean(),
-    sites: array(privateSiteSchema)
-  });
-  discriminatedUnion("ok", [
-    object({ ok: literal(true), sites: array(privateSiteSchema) }),
-    object({ ok: literal(false), text: string() })
-  ]);
-  const MESSAGE_PICTURES_MAX_BYTES = 25 * 1024 * 1024;
-  const MESSAGE_FILES_MAX_BYTES = 25 * 1024 * 1024;
-  const turnKeptFileSchema = object({
-    name: string().min(1).max(120),
-    /** Base64 without the data: prefix; at most 25 MB binary (~33.4 MB base64). */
-    data: string().max(36e6)
-  });
-  const turnReferencedFileSchema = object({
-    kind: literal("reference"),
-    name: string().min(1).max(120),
-    path: string().min(1).max(4096).refine((value) => !hasControlChars(value), {
-      // i18n-exempt: schema refusal, never shown directly to a person
-      message: "A referenced file path cannot contain control characters."
-    }),
-    bytes: number().int().positive().max(REFERENCED_FILE_MAX_BYTES),
-    sha256: string().regex(/^[0-9a-f]{64}$/)
-  });
-  const turnFileSchema = union([turnReferencedFileSchema, turnKeptFileSchema]);
-  function messageFilesBytes(files) {
-    return files.reduce((sum, file) => {
-      if (file.reference || file.kind === "reference" || !file.data) return sum;
-      return sum + base64Bytes(file.data);
-    }, 0);
-  }
-  function messageFilesFit(files) {
-    return messageFilesBytes(files) <= MESSAGE_FILES_MAX_BYTES;
-  }
-  const MESSAGE_FILES_REFUSAL = `A message takes attached files up to ${MESSAGE_FILES_MAX_BYTES / (1024 * 1024)} MB together.`;
-  array(turnFileSchema).refine(messageFilesFit, { message: MESSAGE_FILES_REFUSAL });
-  function base64Bytes(data) {
-    const padding = data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0;
-    return Math.max(0, Math.floor(data.length * 3 / 4) - padding);
-  }
-  function picturesBytes(images) {
-    return images.reduce((sum, image) => sum + base64Bytes(image.data), 0);
-  }
-  function picturesFit(images) {
-    return picturesBytes(images) <= MESSAGE_PICTURES_MAX_BYTES;
-  }
-  const PICTURE_SET_REFUSAL = `A message takes pictures up to ${MESSAGE_PICTURES_MAX_BYTES / (1024 * 1024)} MB together.`;
-  array(turnImageSchema).refine(picturesFit, { message: PICTURE_SET_REFUSAL });
-  const PASTE_FILE_MAX_BYTES = 5 * 1024 * 1024;
-  const PASTE_FILES_MAX = 4;
-  array(
-    object({
-      /** The file's display name when the text came from a dropped or chosen file. */
-      name: string().max(120).optional(),
-      text: string().refine((text) => new TextEncoder().encode(text).length <= PASTE_FILE_MAX_BYTES)
-    })
-  ).max(PASTE_FILES_MAX);
-  object({ ok: literal(true) });
-  const TASK_KEYS_PER_READ = 500;
-  ({
-    // `{ panel: true }` reads it as a panel or a card is handed it, each
-    // Claude sign-in email written as its account's name (`panel-read-names.md`).
-    "inf:feed:recent": {
-      request: tuple([panelReadSchema.optional()])
-    },
-    "inf:crew:counts": {
-      request: tuple([])
-    },
-    // The task protocol (task-system P3, design section 9): the board a
-    // late-attaching client resyncs from (live pushes ride inf:tasks), one
-    // record in full, and the project index. Reads, plus opening a filing,
-    // which clears its new mark. The record's lifecycle toggles ride
-    // `inf:task:run`; every other write to a task happens by talking to the
-    // Firstmate.
-    // `{ closed: false }` reads it without the closed rows, the first read a
-    // view makes when it comes back (`boardWithoutClosed`).
-    "inf:tasks:board": {
-      request: tuple([taskBoardReadSchema.optional()])
-    },
-    // The first mate's show-task (primitives/app-actions.md): the captain's
-    // window opens the task's record, as a panel's point.openTask does, and
-    // nothing is stored. It answers the task it named.
-    "inf:tasks:show": {
-      request: tuple([string().trim().min(1).max(64)]),
-      response: object({ id: string(), key: string(), title: string() })
-    },
-    // `{ panel: true }` reads the record as a panel or a card is handed it, as
-    // `inf:feed:recent` does.
-    "inf:tasks:detail": {
-      request: tuple([string().min(1).max(64), panelReadSchema.optional()])
-    },
-    // The task card's Crewmate tab (docs/task-card-tabs.md, "The Crewmate
-    // tab"): the crewmate's sessions read as a transcript, its running turn's
-    // words that its session does not hold yet, and one call's whole result
-    // or one picture it holds, read when the tab opens or shows it.
-    // The second argument is the revision the reader holds, as long as its
-    // sessions make it; when the transcript has not moved since, the answer
-    // carries no lines (`crewmate-transcript-held.md`).
-    "inf:tasks:crewmate": {
-      request: tuple([string().min(1).max(64), string().optional()])
-    },
-    "inf:tasks:crewmate:live": {
-      request: tuple([string().min(1).max(64)])
-    },
-    "inf:tasks:crewmate:result": {
-      request: tuple([string().min(1).max(64), string().min(1).max(512)]),
-      response: crewResultTextSchema.nullable()
-    },
-    "inf:tasks:crewmate:picture": {
-      request: tuple([string().min(1).max(64), string().min(1).max(512)]),
-      response: crewPictureSchema.nullable()
-    },
-    // Closed work the board no longer lists, found by typed text (FI3-579
-    // piece 3): the Tasks filter's "earlier" group. Empty text finds nothing.
-    "inf:tasks:search": {
-      request: tuple([string().max(200)])
-    },
-    // The recorded tasks with exactly these keys, live or closed at any age
-    // (INF-3896): the window looks up every task key it draws that the board
-    // does not list in one request. A key that names no task is left out.
-    "inf:tasks:keys": {
-      request: tuple([array(string().min(1).max(64)).min(1).max(TASK_KEYS_PER_READ)])
-    },
-    // Opening a filing clears its new mark (quiet ledger). Not a verdict.
-    "inf:tasks:opened": {
-      request: tuple([string().min(1).max(64)]),
-      response: object({ opened: boolean() })
-    },
-    // The captain's view watches a task's browser (docs/task-browser.md, "The
-    // view"): pictures of its page go to whoever asked - a window, or a
-    // computer that controls the first mate over the connection - on
-    // `inf:browser:frame`, until it unwatches, its window reloads or closes, or
-    // its connection goes. False when there is no browser to watch.
-    "inf:browser:watch": {
-      request: tuple([string().min(1).max(64)]),
-      response: object({ watching: boolean() })
-    },
-    "inf:browser:unwatch": {
-      request: tuple([string().min(1).max(64)])
-    },
-    // The room the asker's maximized view gives the task's page, or none once
-    // it is restored (docs/task-browser.md, "The view"): the page lays out at
-    // it while that asker watches. Asked of a watch the asker holds.
-    "inf:browser:size": {
-      request: tuple([string().min(1).max(64), taskBrowserSizeSchema.nullable()])
-    },
-    // A window in a program of its own says when it comes to the front and
-    // when it leaves it (docs/phone-push.md, "When the computer sends"): the
-    // window opened beside a first mate a command started, or a view on
-    // another Mac. The first mate keeps each connection's latest word until
-    // that connection drops, and pushes no card to a phone while one says it
-    // is in front.
-    "inf:window:front": {
-      request: tuple([boolean()])
-    },
-    // A window in a program of its own says whether someone is at its
-    // computer (docs/phone-push.md, "When the computer sends"), from its own
-    // program's reading of the lock, the display, the screen saver, the
-    // keyboard and mouse, and the captain acting on a phone. The first mate
-    // keeps each connection's latest word until that connection drops, and
-    // holds a card's push to a phone while one says someone is there.
-    "inf:window:someone-here": {
-      request: tuple([boolean()])
-    },
-    // The captain's own input to a task's page while he has control
-    // (docs/task-browser.md, "Taking control"): the pointer and keys of the
-    // window he sits at, on whichever computer; the core refuses it unless he
-    // holds the browser, and nothing records it.
-    "inf:browser:input": {
-      request: tuple([string().min(1).max(64), taskBrowserInputSchema])
-    },
-    // What the outline of a task's page names on screen now, each by role, name and
-    // box (docs/task-browser.md, "Pointing at a page"; `card-note-places.md`): read once
-    // when the captain's Point at holds the page's picture, from any view. Names only.
-    "inf:browser:places": {
-      request: tuple([string().min(1).max(64)])
-    },
-    // A task's own browser, from the captain's view of it (docs/task-browser.md,
-    // "The view"): Stop browser, and Open again on a stopped one, from any
-    // view; refused in words when it cannot.
-    "inf:browser:stop": {
-      request: tuple([string().min(1).max(64)])
-    },
-    "inf:browser:reopen": {
-      request: tuple([string().min(1).max(64)])
-    },
-    // The captain's Take control and Return control (docs/task-browser.md,
-    // "Taking control"), naming the browser his view shows, from any view.
-    "inf:browser:take": {
-      request: tuple([string().min(1).max(64), taskBrowserHandleSchema])
-    },
-    // The captain's answer to what a task's page asks (docs/task-browser.md,
-    // "A site's asks"), naming the browser and the ask the captain's view shows.
-    "inf:browser:ask": {
-      request: tuple([
-        string().min(1).max(64),
-        taskBrowserHandleSchema,
-        number().int().positive(),
-        _enum(TASK_BROWSER_ASK_ANSWERS)
-      ])
-    },
-    "inf:browser:return": {
-      request: tuple([
-        string().min(1).max(64),
-        taskBrowserHandleSchema,
-        taskBrowserReturnSchema.optional()
-      ])
-    },
-    // The website sign-ins saved on this Mac for task browsers, and the
-    // captain's Remove in Settings (docs/task-browser.md, "Signed-in sites").
-    // They are this Mac's own, so no paired device asks.
-    "inf:browser:sign-ins": {
-      request: tuple([])
-    },
-    "inf:browser:sign-ins:automatic": {
-      // With a computer that runs work, that computer's own entry (`kept-sign-ins.md`).
-      request: tuple([
-        string().min(1).max(260),
-        string().min(1),
-        boolean(),
-        string().min(1).max(64).optional()
-      ])
-    },
-    "inf:browser:sign-ins:remove": {
-      request: tuple([string().min(1).max(260), string().min(1).max(64).optional()])
-    },
-    "inf:browser:sign-ins:remove-all": {
-      request: tuple([string().min(1).max(64).optional()])
-    },
-    // The captain's private sites list for task browsers on every computer
-    // (docs/task-browser.md, "Private sites"): kept at the home, so a
-    // computer that only runs work never holds it.
-    "inf:browser:private-sites": {
-      request: tuple([])
-    },
-    "inf:browser:private-sites:add": {
-      request: tuple([string().min(1).max(2048)])
-    },
-    "inf:browser:private-sites:remove": {
-      request: tuple([privateSiteSchema])
-    }
-  });
   const PANEL_SETTING_NAMES = [
     "theme",
     "font",
@@ -73683,14 +81004,26 @@ ${FRAME_KEYBOARD_SCRIPT}
       channel: "inf:tasks:detail",
       args: taskArgs,
       toRequest: (args, grant) => grant.panel ? [args.id, { panel: true }] : [args.id],
+      // A shown record has two readers, the record card and its body's frame.
+      shared: true,
       invalidate: {
         presentation: true,
         // A card closing or leaving changes the record's Cards row too.
-        pushes: ["inf:tasks", "inf:tasks:delta", "inf:cards"],
+        pushes: ["inf:tasks", "inf:cards"],
+        // Most board changes are other tasks'; a record re-reads on those
+        // that touch a row it names (`boardDeltaMovesRecord`).
+        pushesWhen: [
+          {
+            channel: "inf:tasks:delta",
+            moves: (delta, args, held) => boardDeltaMovesRecord(delta, args.id, held)
+          }
+        ],
         // Its own browser's fact moves on every command the crewmate runs,
         // and so does its Now line, which a card's thread shows while the
-        // crewmate works on the captain's reply (INF-990 friction 3).
-        events: (event, args) => event.type === "personalized" || event.type === "repo_configured" || event.type === "turn_end" || event.type === "tool_end" && event.usage !== void 0 || (event.type === "task_changed" || event.type === "task_event" || event.type === "task_browser" || event.type === "tool_start" || event.type === "tool_end") && event.taskId === args.id
+        // crewmate works on the captain's reply (INF-990 friction 3). Its
+        // family spend moves on a model response of a task under it, and
+        // every crewmate's model request ends a turn (`responseMovesRecord`).
+        events: (event, args, held) => event.type === "personalized" || event.type === "repo_configured" || (event.type === "turn_end" || event.type === "tool_end" && event.usage !== void 0) && responseMovesRecord(event.taskId, args.id, held) || (event.type === "task_changed" || event.type === "task_event" || event.type === "task_browser" || event.type === "tool_start" || event.type === "tool_end") && event.taskId === args.id
       },
       description: "One task in full: goal, the captain's words, graph, report, timeline, delivery."
     }),
@@ -73934,7 +81267,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       const { narrows } = entry2;
       const asksLess = narrows?.asksLess(args) ?? false;
       const whole = asksLess ? entry2.args.parse({}) : args;
-      const key = invalidate.valueFromPush || invalidate.deltaFromPush ? `${name}\0${JSON.stringify(entry2.toRequest(whole, grant))}` : void 0;
+      const key = invalidate.valueFromPush || invalidate.deltaFromPush || entry2.shared ? `${name}\0${JSON.stringify(entry2.toRequest(whole, grant))}` : void 0;
       let source = key === void 0 ? void 0 : this.shared.get(key);
       if (!source) {
         source = this.open(readName, entry2, whole, grant, () => {
@@ -73965,6 +81298,8 @@ ${FRAME_KEYBOARD_SCRIPT}
       let inFlight = false;
       let inFlightLesser = false;
       let dirty = false;
+      let failed = false;
+      let retry = false;
       let timer;
       let epoch = 0;
       let current;
@@ -73974,6 +81309,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         epoch += 1;
         current = value;
         hasValue = true;
+        failed = false;
         const shown = this.api.present?.(readName, value, grant) ?? value;
         each((listener) => listener.onValue(shown));
       };
@@ -73986,6 +81322,7 @@ ${FRAME_KEYBOARD_SCRIPT}
           return;
         }
         inFlight = true;
+        retry = false;
         inFlightLesser = narrows !== void 0 && wholeReaders.size === 0;
         const started = epoch;
         const held = entry2.held && hasValue && !heldUnfit ? entry2.held.of(current) : void 0;
@@ -73993,23 +81330,25 @@ ${FRAME_KEYBOARD_SCRIPT}
         this.api.read(readName, readArgs(), grant, ...held === void 0 ? [] : [held]).then((value) => {
           if (disposed) return;
           if (started !== epoch) {
-            if (wantsWhole()) dirty = true;
+            if (failed || wantsWhole()) dirty = true;
             return;
           }
           let next = value;
           if (held !== void 0 && entry2.held) {
             next = entry2.held.after(current, value);
-            if (next === current) return;
+            if (next === current && !failed) return;
             if (next === null) {
               heldUnfit = true;
               dirty = true;
               return;
             }
           }
-          if (hasValue && sameValue?.(current, next)) return;
+          if (hasValue && !failed && sameValue?.(current, next)) return;
           deliver(next);
         }).catch((caught) => {
           if (!disposed) {
+            failed = true;
+            if (retry) dirty = true;
             const error2 = {
               code: "read_failed",
               message: caught instanceof Error ? caught.message : String(caught)
@@ -74045,12 +81384,19 @@ ${FRAME_KEYBOARD_SCRIPT}
         const accepts = invalidate.events;
         detach.push(
           this.api.onEvent((event) => {
-            if (accepts(event, args)) schedule();
+            if (accepts(event, args, hasValue ? current : void 0)) schedule();
           })
         );
       }
       for (const channel of invalidate.pushes ?? []) {
         detach.push(this.api.onPush(channel, schedule));
+      }
+      for (const { channel, moves } of invalidate.pushesWhen ?? []) {
+        detach.push(
+          this.api.onPush(channel, (payload) => {
+            if (moves(payload, args, hasValue ? current : void 0)) schedule();
+          })
+        );
       }
       if (invalidate.valueFromPush) {
         detach.push(
@@ -74079,6 +81425,14 @@ ${FRAME_KEYBOARD_SCRIPT}
         detach.push(() => clearInterval(poll));
       }
       if (this.api.onResync) detach.push(this.api.onResync(schedule));
+      if (this.api.onRetryFailed) {
+        detach.push(
+          this.api.onRetryFailed(() => {
+            if (inFlight) retry = true;
+            else if (failed) schedule();
+          })
+        );
+      }
       const stop = () => {
         if (disposed) return;
         disposed = true;
@@ -74133,6 +81487,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     live = /* @__PURE__ */ new Map();
     /** The read each live subscription names, so a declaration that drops it ends it. */
     named = /* @__PURE__ */ new Map();
+    /** Each live subscription as asked, with its last delivered value. */
+    asked = /* @__PURE__ */ new Map();
     /** Subscriptions the host ended because their read is no longer declared. */
     revoked = /* @__PURE__ */ new Set();
     get size() {
@@ -74158,6 +81514,8 @@ ${FRAME_KEYBOARD_SCRIPT}
         };
       }
       const sub = request.sub;
+      const grant = isAppPlugin(declaration.pluginId) ? declaration.grant ?? {} : { ...declaration.grant, panel: true };
+      const asked = { read: request.read, args: request.args, grant, last: void 0 };
       let previous;
       let stop;
       try {
@@ -74169,6 +81527,7 @@ ${FRAME_KEYBOARD_SCRIPT}
               if (!this.live.has(sub)) return;
               const transfer = this.reuseReads() ? transferReadValue(previous, value) : { value };
               previous = value;
+              asked.last = value;
               this.post({ fm: FRAME_BRIDGE_VERSION, type: "data", sub, ...transfer });
               this.delivered();
             },
@@ -74177,7 +81536,7 @@ ${FRAME_KEYBOARD_SCRIPT}
                 this.post({ fm: FRAME_BRIDGE_VERSION, type: "data", sub, error: error2 });
             }
           },
-          isAppPlugin(declaration.pluginId) ? declaration.grant : { ...declaration.grant, panel: true }
+          grant
         );
       } catch (caught) {
         if (caught instanceof ReadSubscriptionError)
@@ -74189,7 +81548,12 @@ ${FRAME_KEYBOARD_SCRIPT}
       }
       this.live.set(sub, stop);
       this.named.set(sub, request.read);
+      this.asked.set(sub, asked);
       return void 0;
+    }
+    /** Every read held live now, as asked, with the value each last delivered. */
+    liveReads() {
+      return [...this.asked.values()].map((read) => ({ ...read }));
     }
     /** Ends one subscription the frame asked to stop, or says why not. */
     unsubscribe(sub) {
@@ -74198,6 +81562,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       if (!stop) return { code: "subscription_unknown", message: `no subscription ${sub}` };
       this.live.delete(sub);
       this.named.delete(sub);
+      this.asked.delete(sub);
       stop();
       return void 0;
     }
@@ -74214,6 +81579,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         this.live.get(sub)?.();
         this.live.delete(sub);
         this.named.delete(sub);
+        this.asked.delete(sub);
         this.revoked.add(sub);
         this.post({
           fm: FRAME_BRIDGE_VERSION,
@@ -74232,6 +81598,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       for (const stop of this.live.values()) stop();
       this.live.clear();
       this.named.clear();
+      this.asked.clear();
       this.revoked.clear();
     }
   }
@@ -74406,6 +81773,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     }
     get subscriptionCount() {
       return this.subscriptions.size;
+    }
+    /** The reads the page holds live now, as it asked for them, with their last values. */
+    liveReads() {
+      return this.subscriptions.liveReads();
     }
     /**
      * The latest declaration; a card's actions can change between renders. A
@@ -74787,8 +82158,8 @@ ${FRAME_KEYBOARD_SCRIPT}
       return offer ? this.reveal(offer, target.start, false, target.span, picture) : Promise.resolve(void 0);
     }
     /** Reveal a known target on this exact offer; a retired or silent document answers nothing. */
-    reveal(offerId, start, keyboard, span, picture) {
-      if (this.disposed || !this.ready || !this.documentId || this.spec.revision?.offerId !== offerId || !this.spec.revision.starts.includes(start))
+    reveal(offerId2, start, keyboard, span, picture) {
+      if (this.disposed || !this.ready || !this.documentId || this.spec.revision?.offerId !== offerId2 || !this.spec.revision.starts.includes(start))
         return Promise.resolve(void 0);
       this.revealing?.resolve(void 0);
       const seq = ++this.revealSeq;
@@ -74799,13 +82170,13 @@ ${FRAME_KEYBOARD_SCRIPT}
           resolve(box);
         };
         const timer = globalThis.setTimeout(() => finish(void 0), FRAME_COLLECT_TIMEOUT_MS);
-        this.revealing = { seq, offerId, resolve: finish };
+        this.revealing = { seq, offerId: offerId2, resolve: finish };
         this.port.post({
           fm: V,
           type: "reveal",
           document: this.documentId,
           seq,
-          offerId,
+          offerId: offerId2,
           start,
           keyboard,
           ...span ? { span } : {},
@@ -75460,6 +82831,7 @@ details[open]::details-content {
   /* accent — ice cyan, the Firstmate's light */
   --accent: #7fdcff;
   --accent-strong: #38aae6;
+  --accent-hover: #38aae6; /* an accent-filled control under the pointer; --on-accent reads at least 4.5:1 on it */
   --accent-dim: rgba(127, 220, 255, 0.14);
   --accent-glow: rgba(127, 220, 255, 0.35);
   --on-accent: #05070d; /* words and marks on an accent-filled control */
@@ -75508,6 +82880,7 @@ details[open]::details-content {
   --fg-3: #6c7891;
   --accent: #0e8fd0;
   --accent-strong: #0a72a8;
+  --accent-hover: #0c80bc; /* halfway to --accent-strong: --accent-strong itself leaves --on-accent at 3.8:1 */
   --accent-dim: rgba(14, 143, 208, 0.1);
   --accent-glow: rgba(14, 143, 208, 0.25);
   --on-accent: #05070d;
@@ -76136,6 +83509,7 @@ svg { ${pinned} }
     { name: "--fg-3", dark: "#7a86a0", light: "#6c7891" },
     { name: "--accent", dark: "#7fdcff", light: "#0e8fd0" },
     { name: "--accent-strong", dark: "#38aae6", light: "#0a72a8" },
+    { name: "--accent-hover", dark: "#38aae6", light: "#0c80bc" },
     { name: "--accent-dim", dark: "rgba(127, 220, 255, 0.14)", light: "rgba(14, 143, 208, 0.1)" },
     { name: "--accent-glow", dark: "rgba(127, 220, 255, 0.35)", light: "rgba(14, 143, 208, 0.25)" },
     { name: "--on-accent", dark: "#05070d", light: "#05070d" },
@@ -76473,6 +83847,12 @@ svg { ${pinned} }
     const onAccent = dark && contrast(bg0, accent) >= contrast("#ffffff", accent) ? bg0 : contrast("#ffffff", accent) >= contrast(SHIPPED_ON_ACCENT, accent) ? "#ffffff" : SHIPPED_ON_ACCENT;
     if (contrast(onAccent, accent) < FLOORS.onAccent)
       moved.push(`button words on accent reach only ${contrast(onAccent, accent).toFixed(1)}:1`);
+    const accentHover = lift(
+      accentStrong,
+      onAccent,
+      FLOORS.onAccent,
+      luminance(onAccent) < luminance(accentStrong)
+    ).color;
     const line2 = fromLch(dark ? { L: 0.777, C: 0.113, H: hue } : { L: 0.323, C: 0.076, H: hue });
     const idle = fromLch({ L: dark ? 0.519 : 0.672, C: 0.04, H: hue });
     const slotLow = fromLch({ L: dark ? 0.663 : 0.672, C: 0.034, H: hue });
@@ -76507,6 +83887,7 @@ svg { ${pinned} }
       "--fg-3": fg3,
       "--accent": accent,
       "--accent-strong": accentStrong,
+      "--accent-hover": accentHover,
       "--accent-dim": rgba(accent, dim),
       "--accent-glow": rgba(accent, dark ? 0.35 : 0.25),
       "--ok": accent,

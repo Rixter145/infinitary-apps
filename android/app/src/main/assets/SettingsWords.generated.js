@@ -27,6 +27,20 @@ var PhoneSettingsWords = (function(exports) {
   function regionalLocale(tag = language$1) {
     return tag === SOURCE_LANGUAGE ? computerLocale : languageFormatTag(tag);
   }
+  function isHigh(code) {
+    return code >= 55296 && code <= 56319;
+  }
+  function isLow(code) {
+    return code >= 56320 && code <= 57343;
+  }
+  function cutText(text, max) {
+    if (text.length <= max) return text;
+    const end = Math.max(0, max);
+    if (end > 0 && isHigh(text.charCodeAt(end - 1)) && isLow(text.charCodeAt(end))) {
+      return text.slice(0, end - 1);
+    }
+    return text.slice(0, end);
+  }
   function getEnumValues(entries) {
     const numericValues = Object.values(entries).filter((v) => typeof v === "number");
     const values = Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
@@ -6480,6 +6494,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.`;
   }
+  function accountsAntigravityWarningClaude() {
+    const translation = translated(currentLanguage())?.accountsAntigravityWarningClaude;
+    if (translation) return translation(NO_FILLS);
+    return `Claude models your plan offers start in Not in use, so crewmates spend your plan's Claude allowance only after you place one in a level in Settings.`;
+  }
   function accountsAntigravityWarningCrewOnly() {
     const translation = translated(currentLanguage())?.accountsAntigravityWarningCrewOnly;
     if (translation) return translation(NO_FILLS);
@@ -6494,7 +6513,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.accountsAntigravityWarningRuns;
     if (translation) return translation(input);
     const here = input.here;
-    return `Crewmates run on the Gemini models in your plan, through Antigravity on ${here} and your own Google sign-in.`;
+    return `Crewmates run on the models your plan offers, Claude models included, through Antigravity on ${here} and your own Google sign-in.`;
   }
   function accountsAntigravityWarningSignIn() {
     const translation = translated(currentLanguage())?.accountsAntigravityWarningSignIn;
@@ -6510,6 +6529,56 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.accountsAntigravityWarningTitle;
     if (translation) return translation(NO_FILLS);
     return `Use your Google AI plan`;
+  }
+  function automationDaysEveryDay() {
+    const translation = translated(currentLanguage())?.automationDaysEveryDay;
+    if (translation) return translation(NO_FILLS);
+    return `Every day`;
+  }
+  function automationDaysFridays() {
+    const translation = translated(currentLanguage())?.automationDaysFridays;
+    if (translation) return translation(NO_FILLS);
+    return `Fridays`;
+  }
+  function automationDaysMondays() {
+    const translation = translated(currentLanguage())?.automationDaysMondays;
+    if (translation) return translation(NO_FILLS);
+    return `Mondays`;
+  }
+  function automationDaysSaturdays() {
+    const translation = translated(currentLanguage())?.automationDaysSaturdays;
+    if (translation) return translation(NO_FILLS);
+    return `Saturdays`;
+  }
+  function automationDaysSundays() {
+    const translation = translated(currentLanguage())?.automationDaysSundays;
+    if (translation) return translation(NO_FILLS);
+    return `Sundays`;
+  }
+  function automationDaysThursdays() {
+    const translation = translated(currentLanguage())?.automationDaysThursdays;
+    if (translation) return translation(NO_FILLS);
+    return `Thursdays`;
+  }
+  function automationDaysTuesdays() {
+    const translation = translated(currentLanguage())?.automationDaysTuesdays;
+    if (translation) return translation(NO_FILLS);
+    return `Tuesdays`;
+  }
+  function automationDaysWednesdays() {
+    const translation = translated(currentLanguage())?.automationDaysWednesdays;
+    if (translation) return translation(NO_FILLS);
+    return `Wednesdays`;
+  }
+  function automationDaysWeekdays() {
+    const translation = translated(currentLanguage())?.automationDaysWeekdays;
+    if (translation) return translation(NO_FILLS);
+    return `Weekdays`;
+  }
+  function automationDaysWeekends() {
+    const translation = translated(currentLanguage())?.automationDaysWeekends;
+    if (translation) return translation(NO_FILLS);
+    return `Weekends`;
   }
   function automationEventsSkipped() {
     const translation = translated(currentLanguage())?.automationEventsSkipped;
@@ -6556,10 +6625,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Not sent to your first mate: the decision model read these events as plainly not meeting this automation's Only if condition.`;
   }
+  function automationStateCompleted() {
+    const translation = translated(currentLanguage())?.automationStateCompleted;
+    if (translation) return translation(NO_FILLS);
+    return `Done`;
+  }
+  function automationStateDraft() {
+    const translation = translated(currentLanguage())?.automationStateDraft;
+    if (translation) return translation(NO_FILLS);
+    return `Draft`;
+  }
+  function automationStateEnabled() {
+    const translation = translated(currentLanguage())?.automationStateEnabled;
+    if (translation) return translation(NO_FILLS);
+    return `Running`;
+  }
   function automationStateFailing() {
     const translation = translated(currentLanguage())?.automationStateFailing;
     if (translation) return translation(NO_FILLS);
     return `Failing`;
+  }
+  function automationStatePaused() {
+    const translation = translated(currentLanguage())?.automationStatePaused;
+    if (translation) return translation(NO_FILLS);
+    return `Paused`;
   }
   function automationWaitsFor() {
     const translation = translated(currentLanguage())?.automationWaitsFor;
@@ -6570,6 +6659,57 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.automationWaitsForNote;
     if (translation) return translation(NO_FILLS);
     return `Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation's history.`;
+  }
+  function automationWhenDaily(input) {
+    const translation = translated(currentLanguage())?.automationWhenDaily;
+    if (translation) return translation(input);
+    const times = input.times;
+    return `Every day at ${times}`;
+  }
+  function automationWhenEventUnknown() {
+    const translation = translated(currentLanguage())?.automationWhenEventUnknown;
+    if (translation) return translation(NO_FILLS);
+    return `When something happens in an integration not connected now`;
+  }
+  function automationWhenEveryHour() {
+    const translation = translated(currentLanguage())?.automationWhenEveryHour;
+    if (translation) return translation(NO_FILLS);
+    return `Every hour`;
+  }
+  function automationWhenEveryHours(input) {
+    const translation = translated(currentLanguage())?.automationWhenEveryHours;
+    if (translation) return translation(input);
+    const count = formatNumber(input.count);
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `Every ${count} hour`;
+      default:
+        return `Every ${count} hours`;
+    }
+  }
+  function automationWhenEveryMinutes(input) {
+    const translation = translated(currentLanguage())?.automationWhenEveryMinutes;
+    if (translation) return translation(input);
+    const count = formatNumber(input.count);
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `Every minute`;
+      default:
+        return `Every ${count} minutes`;
+    }
+  }
+  function automationWhenOnce(input) {
+    const translation = translated(currentLanguage())?.automationWhenOnce;
+    if (translation) return translation(input);
+    const date2 = input.date;
+    return `Once, ${date2}`;
+  }
+  function automationWhenWeekly(input) {
+    const translation = translated(currentLanguage())?.automationWhenWeekly;
+    if (translation) return translation(input);
+    const days = input.days;
+    const times = input.times;
+    return `${days} at ${times}`;
   }
   function devicesAwayRestarting() {
     const translation = translated(currentLanguage())?.devicesAwayRestarting;
@@ -6595,6 +6735,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.feedCareStandard;
     if (translation) return translation(NO_FILLS);
     return `Default`;
+  }
+  function panelAllow() {
+    const translation = translated(currentLanguage())?.panelAllow;
+    if (translation) return translation(NO_FILLS);
+    return `Allow`;
   }
   function placeAs(input) {
     const translation = translated(currentLanguage())?.placeAs;
@@ -6633,6 +6778,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.projectFilesApply;
     if (translation) return translation(NO_FILLS);
     return `Apply`;
+  }
+  function projectFilesBefore() {
+    const translation = translated(currentLanguage())?.projectFilesBefore;
+    if (translation) return translation(NO_FILLS);
+    return `Before`;
   }
   function projectFilesPending(input) {
     const translation = translated(currentLanguage())?.projectFilesPending;
@@ -6772,10 +6922,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Your first mate gets`;
   }
+  function settingsAutomationFri() {
+    const translation = translated(currentLanguage())?.settingsAutomationFri;
+    if (translation) return translation(NO_FILLS);
+    return `Fri`;
+  }
   function settingsAutomationHistory() {
     const translation = translated(currentLanguage())?.settingsAutomationHistory;
     if (translation) return translation(NO_FILLS);
     return `History`;
+  }
+  function settingsAutomationInsertEvents() {
+    const translation = translated(currentLanguage())?.settingsAutomationInsertEvents;
+    if (translation) return translation(NO_FILLS);
+    return `Events`;
+  }
+  function settingsAutomationInsertMissedRuns() {
+    const translation = translated(currentLanguage())?.settingsAutomationInsertMissedRuns;
+    if (translation) return translation(NO_FILLS);
+    return `Missed runs`;
+  }
+  function settingsAutomationInsertScheduledTime() {
+    const translation = translated(currentLanguage())?.settingsAutomationInsertScheduledTime;
+    if (translation) return translation(NO_FILLS);
+    return `Scheduled time`;
+  }
+  function settingsAutomationInsertTimeZone() {
+    const translation = translated(currentLanguage())?.settingsAutomationInsertTimeZone;
+    if (translation) return translation(NO_FILLS);
+    return `Time zone`;
   }
   function settingsAutomationLedTo() {
     const translation = translated(currentLanguage())?.settingsAutomationLedTo;
@@ -6830,6 +7005,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsAutomationMissedTime;
     if (translation) return translation(NO_FILLS);
     return `A missed time`;
+  }
+  function settingsAutomationMon() {
+    const translation = translated(currentLanguage())?.settingsAutomationMon;
+    if (translation) return translation(NO_FILLS);
+    return `Mon`;
   }
   function settingsAutomationNextRuns() {
     const translation = translated(currentLanguage())?.settingsAutomationNextRuns;
@@ -6994,15 +7174,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Each time new events arrive. Infinitary looks every ${count} minutes.`;
     }
   }
+  function settingsAutomationSat() {
+    const translation = translated(currentLanguage())?.settingsAutomationSat;
+    if (translation) return translation(NO_FILLS);
+    return `Sat`;
+  }
   function settingsAutomationStoppedWhen() {
     const translation = translated(currentLanguage())?.settingsAutomationStoppedWhen;
     if (translation) return translation(NO_FILLS);
     return `Waiting for its integration to be picked again`;
   }
+  function settingsAutomationSun() {
+    const translation = translated(currentLanguage())?.settingsAutomationSun;
+    if (translation) return translation(NO_FILLS);
+    return `Sun`;
+  }
+  function settingsAutomationThu() {
+    const translation = translated(currentLanguage())?.settingsAutomationThu;
+    if (translation) return translation(NO_FILLS);
+    return `Thu`;
+  }
   function settingsAutomationTimeZone() {
     const translation = translated(currentLanguage())?.settingsAutomationTimeZone;
     if (translation) return translation(NO_FILLS);
     return `Time zone`;
+  }
+  function settingsAutomationTue() {
+    const translation = translated(currentLanguage())?.settingsAutomationTue;
+    if (translation) return translation(NO_FILLS);
+    return `Tue`;
   }
   function settingsAutomationTurnOn() {
     const translation = translated(currentLanguage())?.settingsAutomationTurnOn;
@@ -7014,11 +7214,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Turn on this automation?`;
   }
+  function settingsAutomationUnreadable() {
+    const translation = translated(currentLanguage())?.settingsAutomationUnreadable;
+    if (translation) return translation(NO_FILLS);
+    return `Your automations cannot be read right now.`;
+  }
+  function settingsAutomationUseOnWhen() {
+    const translation = translated(currentLanguage())?.settingsAutomationUseOnWhen;
+    if (translation) return translation(NO_FILLS);
+    return `Waiting for its integration's Use on to list its project`;
+  }
   function settingsAutomationVersion(input) {
     const translation = translated(currentLanguage())?.settingsAutomationVersion;
     if (translation) return translation(input);
     const version2 = input.version;
     return `version ${version2}`;
+  }
+  function settingsAutomationWed() {
+    const translation = translated(currentLanguage())?.settingsAutomationWed;
+    if (translation) return translation(NO_FILLS);
+    return `Wed`;
   }
   function settingsAutomationWhatItSends() {
     const translation = translated(currentLanguage())?.settingsAutomationWhatItSends;
@@ -7076,10 +7291,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const home = input.home;
     return `Sign-ins stay on ${home}. Add, pause or remove an account there.`;
   }
+  function settingsPhoneAutomationActive(input) {
+    const translation = translated(currentLanguage())?.settingsPhoneAutomationActive;
+    if (translation) return translation(input);
+    const count = formatNumber(input.count);
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `${count} active`;
+      default:
+        return `${count} active`;
+    }
+  }
   function settingsPhoneAutomationLead() {
     const translation = translated(currentLanguage())?.settingsPhoneAutomationLead;
     if (translation) return translation(NO_FILLS);
     return `Prompts your first mate gets on a schedule.`;
+  }
+  function settingsPhoneAutomationPaused(input) {
+    const translation = translated(currentLanguage())?.settingsPhoneAutomationPaused;
+    if (translation) return translation(input);
+    const active = input.active;
+    const count = formatNumber(input.count);
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `${active} · ${count} paused`;
+      default:
+        return `${active} · ${count} paused`;
+    }
+  }
+  function settingsPhoneAutomationUnreadable(input) {
+    const translation = translated(currentLanguage())?.settingsPhoneAutomationUnreadable;
+    if (translation) return translation(input);
+    const summary = input.summary;
+    return `${summary} · cannot be read`;
   }
   function settingsPhoneAutomationsThere(input) {
     const translation = translated(currentLanguage())?.settingsPhoneAutomationsThere;
@@ -7141,6 +7385,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Guidance your first mate and crew follow. Turn one off to work without it.`;
   }
+  function settingsPhoneRunbooksOff(input) {
+    const translation = translated(currentLanguage())?.settingsPhoneRunbooksOff;
+    if (translation) return translation(input);
+    const count = formatNumber(input.count);
+    const on = input.on;
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `${on} · ${count} off`;
+      default:
+        return `${on} · ${count} off`;
+    }
+  }
+  function settingsPhoneRunbooksOn(input) {
+    const translation = translated(currentLanguage())?.settingsPhoneRunbooksOn;
+    if (translation) return translation(input);
+    const count = formatNumber(input.count);
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `${count} on`;
+      default:
+        return `${count} on`;
+    }
+  }
   function settingsPhoneSave() {
     const translation = translated(currentLanguage())?.settingsPhoneSave;
     if (translation) return translation(NO_FILLS);
@@ -7175,6 +7442,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input);
     const home = input.home;
     return `Recent tasks and each model's detail are in Settings → Usage on ${home}.`;
+  }
+  function settingsPhoneUseOnThere(input) {
+    const translation = translated(currentLanguage())?.settingsPhoneUseOnThere;
+    if (translation) return translation(input);
+    const home = input.home;
+    return `Its integration's Use on keeps this rule's project out, so it reads no events. Change Use on in Settings → Integrations on ${home}.`;
   }
   function settingsPolicyRefused(input) {
     const translation = translated(currentLanguage())?.settingsPolicyRefused;
@@ -7684,10 +7957,81 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const computer = input.computer;
     return `Your runbooks folder is on ${computer}. Open and view runbooks there.`;
   }
+  function settingsRunbooksFromProjectNamed(input) {
+    const translation = translated(currentLanguage())?.settingsRunbooksFromProjectNamed;
+    if (translation) return translation(input);
+    const project = input.project;
+    return `From your projects: ${project}`;
+  }
   function settingsRunbooksPersonalPolicy() {
     const translation = translated(currentLanguage())?.settingsRunbooksPersonalPolicy;
     if (translation) return translation(NO_FILLS);
     return `Not used: your organization turned off your own runbooks, your copies of built-in runbooks included. A built-in runbook your copy replaced is used in its place.`;
+  }
+  function settingsRunbooksProjectAsking() {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectAsking;
+    if (translation) return translation(NO_FILLS);
+    return `Its add card is waiting for your answer.`;
+  }
+  function settingsRunbooksProjectAsksMore(input) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectAsksMore;
+    if (translation) return translation(input);
+    const commit = input.commit;
+    return `Its panels at ${commit} ask to read or do more than you agreed to. The version you added serves until you allow them.`;
+  }
+  function settingsRunbooksProjectFileAdded(input) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectFileAdded;
+    if (translation) return translation(input);
+    const path = input.path;
+    return `${path} added`;
+  }
+  function settingsRunbooksProjectFileChanged(input) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectFileChanged;
+    if (translation) return translation(input);
+    const path = input.path;
+    return `${path} changed`;
+  }
+  function settingsRunbooksProjectFileRemoved(input) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectFileRemoved;
+    if (translation) return translation(input);
+    const path = input.path;
+    return `${path} removed`;
+  }
+  function settingsRunbooksProjectFrom(input) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectFrom;
+    if (translation) return translation(input);
+    const commit = input.commit;
+    const repository = input.repository;
+    return `From ${repository} at ${commit}`;
+  }
+  function settingsRunbooksProjectPanels(input) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectPanels;
+    if (translation) return translation(input);
+    const panels = input.panels;
+    return `It shows the panels ${panels} in this project while it is on.`;
+  }
+  function settingsRunbooksProjectPolicy() {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectPolicy;
+    if (translation) return translation(NO_FILLS);
+    return `Not used: your organization turned off runbooks from your projects' own files.`;
+  }
+  function settingsRunbooksProjectRemoved(input) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectRemoved;
+    if (translation) return translation(input);
+    const commit = input.commit;
+    return `Its folder was removed at ${commit} in a change you did not merge. Apply turns it off.`;
+  }
+  function settingsRunbooksProjectReplaces(input) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectReplaces;
+    if (translation) return translation(input);
+    const name = input.name;
+    return `While it is on, ${name} is off for this project's tasks.`;
+  }
+  function settingsRunbooksProjectWaiting(input) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectWaiting;
+    if (translation) return translation(input);
+    const commit = input.commit;
+    return `Its folder changed at ${commit} in a change you did not merge. The version you added serves until you apply this change.`;
   }
   function settingsRunbooksReplacedByPolicy(input) {
     const translation = translated(currentLanguage())?.settingsRunbooksReplacedByPolicy;
@@ -8430,6 +8774,360 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     text: string().trim().min(1).max(4e3),
     action: findingActionSchema
   });
+  const CARD_SECTION_PLACES = [
+    "why",
+    "what-changed",
+    "before-after",
+    "checked",
+    "how-it-was-checked",
+    "heading"
+  ];
+  const CARD_SECTION_RECORDS = ["live-validation", "checked", "verification"];
+  function isCardSectionRecord(id) {
+    return CARD_SECTION_RECORDS.includes(id);
+  }
+  const sectionId = string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(64);
+  const sectionTitle = string().trim().min(1).max(100);
+  const order = number().int().min(0).max(1e3);
+  const SECTION_DATA_MAX = 2e4;
+  const sectionData = json().refine((data) => JSON.stringify(data).length <= SECTION_DATA_MAX, {
+    // i18n-exempt: served to the crewmate as a tool answer
+    message: "A section's data is at most 20,000 characters of JSON."
+  });
+  const cardSectionDeclarationSchema = strictObject({
+    id: sectionId,
+    title: sectionTitle,
+    place: _enum(CARD_SECTION_PLACES),
+    order: order.optional(),
+    /** The host record the data comes from, in place of the crewmate (`CARD_SECTION_RECORDS`). */
+    from: _enum(CARD_SECTION_RECORDS).optional(),
+    /** A JSON Schema file the data must match: the crewmate's, or the host's for a section drawn from a record. */
+    schema: string().min(1),
+    /** The card template, filled with each value escaped as HTML text. */
+    card: string().min(1),
+    /** The pull request template, filled with each value escaped as Markdown text. */
+    pullRequest: string().min(1),
+    /** Shared files the templates draw with `{{>name}}`, by name. */
+    partials: record(string().regex(/^[A-Za-z0-9_-]+$/), string().min(1)).optional(),
+    /**
+     * A state on the merge card's foot counting a list in the data
+     * (docs/card-authoring.md, "The fact strip"): `label` and `value` name
+     * words in the runbook's `messages/<language>.json`, `value` filled with
+     * `{count}`, and `count` names the list. `rest` is a template whose plain
+     * text the state shows on rest.
+     */
+    foot: strictObject({
+      label: string().min(1),
+      value: string().min(1),
+      count: string().min(1),
+      rest: string().min(1).optional()
+    }).optional()
+  }).superRefine((section, context) => {
+    if (section.from !== void 0 && section.from !== section.id)
+      context.addIssue({
+        code: "custom",
+        path: ["id"],
+        // i18n-exempt: a runbook author's manifest problem, shown with the runbook
+        message: `A section drawn from the ${section.from} record has the id ${section.from}.`
+      });
+    else if (section.from === void 0 && isCardSectionRecord(section.id))
+      context.addIssue({
+        code: "custom",
+        path: ["from"],
+        // i18n-exempt: a runbook author's manifest problem, shown with the runbook
+        message: `The id ${section.id} belongs to the host's ${section.id} record: declare "from": "${section.id}" to redraw it, or choose another id.`
+      });
+  });
+  const cardSectionAskSchema = union([sectionId, array(sectionId).min(1).max(8)]);
+  const declaredSectionSchema = strictObject({ id: sectionId, data: sectionData });
+  const pullRequestLines = array(string().trim().min(1).max(1e3)).min(1).max(20);
+  const DECLARED_FIELDS = ["id", "data"];
+  const FREE_FIELDS = ["title", "place", "body", "text"];
+  strictObject({
+    id: sectionId.optional(),
+    data: record(string(), unknown()).optional(),
+    title: sectionTitle.optional(),
+    place: _enum(CARD_SECTION_PLACES).optional(),
+    order: order.optional(),
+    body: string().min(1).max(4096).optional(),
+    text: pullRequestLines.optional()
+  }).superRefine((section, context) => {
+    const given = (fields) => fields.filter((field) => section[field] !== void 0);
+    const declared = given(DECLARED_FIELDS);
+    const free = given([...FREE_FIELDS, "order"]);
+    if (declared.length && free.length)
+      context.addIssue({
+        code: "custom",
+        // i18n-exempt: served to the crewmate as a tool answer
+        message: `A section is {id, data} or your own {title, place, order?, body, text}, never both; this one gives ${[...declared, ...free].join(", ")}.`
+      });
+    else if (declared.length && declared.length !== DECLARED_FIELDS.length)
+      context.addIssue({
+        code: "custom",
+        // i18n-exempt: served to the crewmate as a tool answer
+        message: "A declared section gives both id and data."
+      });
+    else if (!declared.length && given(FREE_FIELDS).length !== FREE_FIELDS.length)
+      context.addIssue({
+        code: "custom",
+        // i18n-exempt: served to the crewmate as a tool answer
+        message: "Your own section gives title, place, body and text."
+      });
+    else if (section.data !== void 0 && JSON.stringify(section.data).length > SECTION_DATA_MAX)
+      context.addIssue({
+        code: "custom",
+        path: ["data"],
+        // i18n-exempt: served to the crewmate as a tool answer
+        message: "A section's data is at most 20,000 characters of JSON."
+      });
+  });
+  const cardMarkup = string().max(6e4);
+  const stagedFreeSectionSchema = strictObject({
+    title: sectionTitle,
+    place: _enum(CARD_SECTION_PLACES),
+    order: order.optional(),
+    card: cardMarkup.min(1),
+    text: pullRequestLines
+  });
+  union([declaredSectionSchema, stagedFreeSectionSchema]);
+  const languageWords = record(string().max(16), string().max(200)).refine((words) => typeof words.en === "string", { message: "English words are required." });
+  strictObject({
+    /** The declared section's id; absent for the crewmate's own. */
+    id: sectionId.optional(),
+    title: sectionTitle,
+    place: _enum(CARD_SECTION_PLACES),
+    order: order.optional(),
+    data: json().optional(),
+    card: cardMarkup,
+    markdown: cardMarkup,
+    foot: strictObject({
+      label: languageWords,
+      value: languageWords,
+      rest: string().max(2e3).optional()
+    }).optional()
+  });
+  const HEARTBEAT_WAKE = "heartbeat";
+  const PULL_REQUEST_COMMENTS_WAKE = "pull-request-comments";
+  const RUNBOOK_WAKES = [PULL_REQUEST_COMMENTS_WAKE, HEARTBEAT_WAKE];
+  const offerId = string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  const messageKey = string().regex(/^[A-Za-z][A-Za-z0-9]*$/);
+  const readerOfferChoiceSchema = strictObject({
+    id: offerId,
+    label: messageKey,
+    help: messageKey,
+    effect: string(),
+    /** The captain's From now on may keep this choice as an automation's standing answer. */
+    stands: literal(true).optional(),
+    /** The choice a row comes picked with; exactly one per offer. */
+    picked: literal(true).optional()
+  });
+  const readerOfferDeclarationSchema = strictObject({
+    id: offerId,
+    /** How the row names how its task starts, such as Reproduce first. */
+    label: messageKey,
+    /** The row's choices' legend, such as When to start it. */
+    legend: messageKey,
+    /** The From now on tick's words, filling `{rule}`; absent, no choice can stand. */
+    always: messageKey.optional(),
+    kind: string(),
+    internalStep: literal(true).optional(),
+    /** A JSON Schema file the task's typed result answers. */
+    result: string().optional(),
+    /** The filed task's brief, a template of the runbook's that fills `goal` and `why`. */
+    brief: string(),
+    choices: array(readerOfferChoiceSchema).min(2).max(5)
+  });
+  const BATCHED_PULL_REQUESTS_OFFER = "batched-pull-requests";
+  const CLEANUP_LOOK_OFFER = "cleanup-look";
+  const FSEVENTSD_WATCH_OFFER = "fseventsd-watch";
+  const RUNBOOK_OFFERS = [
+    BATCHED_PULL_REQUESTS_OFFER,
+    CLEANUP_LOOK_OFFER,
+    FSEVENTSD_WATCH_OFFER
+  ];
+  const runbookMatchSchema = strictObject({
+    kind: array(string()).optional(),
+    place: array(_enum(["project", "personal"])).optional(),
+    delivery: array(string()).optional(),
+    care: array(string()).optional(),
+    backend: array(string()).optional(),
+    project: array(string()).optional(),
+    /** Whether the task is a side-effect task (`shape.side_effect`, docs/task-graph.md). */
+    sideEffect: array(boolean()).optional(),
+    /** Whether the task is an unsafe data reader (`shape.unsafe_data_reader`, docs/agents-reach.md). */
+    reader: array(boolean()).optional()
+  });
+  const runbookSectionSchema = strictObject({
+    file: string(),
+    when: runbookMatchSchema.optional(),
+    /**
+     * The card sections every story of a crewmate served this section gives
+     * (docs/runbooks.md, "Card sections"): once a conversation was served it,
+     * the host refuses a story without one, so the ask is kept as a fact and
+     * never parsed from the section's words.
+     */
+    asks: array(cardSectionAskSchema).max(8).optional()
+  });
+  const runbookIdSchema = string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  function projectRunbookIdSchema() {
+    return string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*@[A-Za-z0-9_-]{1,64}$/);
+  }
+  strictObject({
+    id: runbookIdSchema,
+    name: string().min(1),
+    description: string(),
+    author: string().min(1).optional(),
+    version: string().min(1).optional(),
+    panels: array(string()).optional(),
+    firstmate: string().optional(),
+    /**
+     * The moment the first mate reads its first-mate guide, as the one line
+     * the guide index serves in its place (docs/runbooks.md, "Serving and
+     * switches"); absent, the description stands in.
+     */
+    firstmateWhen: string().min(1).optional(),
+    crew: union([runbookSectionSchema, array(runbookSectionSchema)]).optional(),
+    skills: string().optional(),
+    parts: string().optional(),
+    projects: array(string()).optional(),
+    replaces: string().optional(),
+    /** Kept when reading or copying older manifests, never interpreted by the host. */
+    naming: object({
+      pattern: string(),
+      message: string(),
+      compose: string().optional(),
+      footer: string().optional()
+    }).optional(),
+    /** Off until its switch is turned on, for a runbook that ships as an experiment. */
+    startsOff: literal(true).optional(),
+    /**
+     * The host's wakes this runbook asks for while it is on, such as new
+     * comments on a pull request (`RUNBOOK_WAKES`, docs/runbooks.md "Built-ins").
+     */
+    wakes: array(_enum(RUNBOOK_WAKES)).optional(),
+    /** The choices this runbook offers while it is on (`RUNBOOK_OFFERS`). */
+    offers: array(_enum(RUNBOOK_OFFERS)).optional(),
+    /** The merge card sections this runbook declares in its own files (docs/runbooks.md, "Card sections"). */
+    cardSections: array(cardSectionDeclarationSchema).max(8).optional(),
+    /**
+     * The kinds of task an unsafe data reader may propose from an open issue,
+     * with the choices its row gives the captain (docs/runbooks.md, "Reader offers").
+     */
+    readerOffers: array(readerOfferDeclarationSchema).max(8).optional()
+  });
+  const PROJECT_RUNBOOK_CHANGED_FILES = 50;
+  const PROJECT_RUNBOOK_CHANGE_TEXT = 16 * 1024;
+  function projectRunbookViewSchema() {
+    return strictObject({
+      /** The project it serves, by its id and name. */
+      id: string(),
+      name: string(),
+      repository: strictObject({ id: string(), name: string() }),
+      /** Its folder's name under `.infinitary/runbooks/`. */
+      folder: string(),
+      /** The commit it serves, once added, or the one its folder was last read at. */
+      commit: string().optional(),
+      /** Its add card is up, waiting for the captain's Add it. */
+      asking: literal(true).optional(),
+      /**
+       * An administrator's `disableRepositorySkills` keeps it from serving
+       * (docs/managed-policy.md): its row says why, with no switch.
+       */
+      policyOff: literal(true).optional(),
+      /** The built-in runbook it turns off for this project's tasks while it is on. */
+      replaces: string().optional(),
+      /** The panel folders its manifest lists, each shown while it is on (docs/project-files.md, "Panels"). */
+      panels: array(string()).optional(),
+      /**
+       * A change to its folder the captain did not merge, or one that asks a
+       * panel for more, waiting while the version added keeps serving.
+       */
+      waiting: projectFolderWaitingSchema().optional()
+    });
+  }
+  function projectFolderWaitingSchema() {
+    return strictObject({
+      commit: string(),
+      removed: literal(true).optional(),
+      more: literal(true).optional(),
+      files: array(
+        strictObject({
+          path: string(),
+          change: _enum(["add", "edit", "remove"]),
+          before: string().max(PROJECT_RUNBOOK_CHANGE_TEXT).optional(),
+          after: string().max(PROJECT_RUNBOOK_CHANGE_TEXT).optional()
+        })
+      ).max(PROJECT_RUNBOOK_CHANGED_FILES)
+    });
+  }
+  strictObject({
+    id: string(),
+    name: string(),
+    description: string(),
+    enabled: boolean(),
+    path: string().optional(),
+    source: _enum(["builtin", "installed", "personal"]).optional(),
+    error: string().optional(),
+    /**
+     * The organization's policy keeps the person's own runbooks from being
+     * served (`disablePersonalResources`, docs/managed-policy.md): a personal
+     * one shows why, quietly, with no switch.
+     */
+    policyOff: literal(true).optional(),
+    /**
+     * The organization's policy no longer allows the place this added runbook
+     * came from (`allowedInstallSources`, docs/managed-policy.md): it is not
+     * served, and its row says so with Remove in place of its switch.
+     */
+    policyBlocked: literal(true).optional(),
+    /**
+     * The organization's policy locks this runbook on or off (`runbooks`,
+     * docs/managed-policy.md): it shows its state and who set it, with no switch.
+     */
+    policyLocked: literal(true).optional(),
+    /**
+     * The name of the runbook the policy keeps on in this built-in's place
+     * (`runbooks`, docs/managed-policy.md): the built-in is kept off, and its
+     * row says which runbook replaces it, with no switch.
+     */
+    policyReplacedBy: string().optional(),
+    /**
+     * The panels it shows on the rail while it is on (docs/runbooks.md,
+     * "Panels"), each by its panel id and title; absent when it lists none.
+     */
+    panels: array(strictObject({ id: string(), title: string() })).optional(),
+    /**
+     * A runbook from a repository's own `.infinitary/runbooks/` folder
+     * (docs/project-files.md, "Runbooks"), which carries no `source`, so a
+     * side from before lists it with yours: the project it serves, the
+     * repository and commit it comes from, and what waits on the captain.
+     */
+    project: projectRunbookViewSchema().optional()
+  });
+  record(string(), boolean());
+  strictObject({
+    name: string().regex(/^[a-zA-Z0-9_-]+$/),
+    files: record(string(), string())
+  });
+  strictObject({
+    id: union([runbookIdSchema, projectRunbookIdSchema()]),
+    /**
+     * `project` is sent only to a computer that lists `project-runbooks`; an
+     * older one gets no turn on a task served one (docs/project-files.md, "Runbooks").
+     */
+    source: _enum(["builtin", "installed", "personal", "project"])
+  });
+  const placedTaskIdSchema = string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+  string().min(1).max(128);
+  const commitSchema = string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/);
+  object({
+    task: placedTaskIdSchema,
+    headSha: commitSchema,
+    /** The last base assigned to this copy; refuse to replace any other commits. */
+    previousHead: commitSchema.optional()
+  });
+  string().min(1).max(4096);
+  object({ ok: literal(true) });
   function isWorkingBranchName(name) {
     if (name.length < 1 || name.length > 250) return false;
     if (name.startsWith("-") || name.startsWith("/") || name.endsWith("/") || name.endsWith("."))
@@ -8445,7 +9143,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const PROJECT_FOLDER = ".infinitary";
   const PROJECT_SETTINGS_PATH = `${PROJECT_FOLDER}/settings.json`;
   const clock = string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
-  const WEEKDAYS = [
+  const WEEKDAYS$1 = [
     "sunday",
     "monday",
     "tuesday",
@@ -8463,7 +9161,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }),
     strictObject({
       kind: literal("weekly"),
-      days: array(_enum(WEEKDAYS)).min(1).max(7),
+      days: array(_enum(WEEKDAYS$1)).min(1).max(7),
       times: array(clock).min(1),
       timeZone: string().min(1).max(64).optional()
     }),
@@ -8498,7 +9196,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     workingBranch: string().optional()
   });
   strictObject({
-    commit: string().regex(/^[0-9a-f]{40}$/),
+    commit: commitSchema,
     at: number(),
     settings: projectFileSettingsSchema
   });
@@ -8639,6 +9337,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     stopped: string().optional(),
     /**
+     * Why `stopped` is set: `connection` for a removed or replaced connection
+     * or a rule saved before rules kept one, which a save with `reconnect`
+     * picks again; `use-on` for a connection whose Use on keeps the rule's
+     * project out, which no save of the rule changes. Absent from a home older
+     * than the `integration-use-on` change, whose only stop is `connection`.
+     */
+    stoppedBy: _enum(["connection", "use-on"]).optional(),
+    /**
      * A turned-on event rule whose every look failed for an hour
      * (docs/automation.md, "When every look fails"): when the first failed look
      * was, and what the newest answered, in the integration's own words. It
@@ -8699,7 +9405,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       files: array(automationFileFaultsSchema).optional()
     })
   ]);
-  const AUTOMATION_UNREADABLE = "Your automations cannot be read right now.";
   const automationDeliverySchema = _enum([
     "waiting",
     "retrying",
@@ -8769,10 +9474,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   strictObject({ rule: string().min(1) });
   strictObject({ dates: array(number()) });
   const SCHEDULE_DETAILS = [
-    { id: "time", label: "Scheduled time", token: "{{scheduled time}}" },
-    { id: "zone", label: "Time zone", token: "{{time zone}}" },
-    { id: "missed", label: "Missed runs", token: "{{missed runs}}" },
-    { id: "events", label: "Events", token: "{{events}}" }
+    {
+      id: "time",
+      get label() {
+        return settingsAutomationInsertScheduledTime();
+      },
+      token: "{{scheduled time}}"
+    },
+    {
+      id: "zone",
+      get label() {
+        return settingsAutomationInsertTimeZone();
+      },
+      token: "{{time zone}}"
+    },
+    {
+      id: "missed",
+      get label() {
+        return settingsAutomationInsertMissedRuns();
+      },
+      token: "{{missed runs}}"
+    },
+    {
+      id: "events",
+      get label() {
+        return settingsAutomationInsertEvents();
+      },
+      token: "{{events}}"
+    }
   ];
   function scheduledTimeWords(at, timeZone) {
     return new Date(at).toLocaleString(SERVED_LOCALE, {
@@ -8802,25 +9531,19 @@ ${events}` : prompt;
       placed
     );
   }
-  function isHigh(code) {
-    return code >= 55296 && code <= 56319;
-  }
-  function isLow(code) {
-    return code >= 56320 && code <= 57343;
-  }
-  function cutText(text, max) {
-    if (text.length <= max) return text;
-    const end = Math.max(0, max);
-    if (end > 0 && isHigh(text.charCodeAt(end - 1)) && isLow(text.charCodeAt(end))) {
-      return text.slice(0, end - 1);
-    }
-    return text.slice(0, end);
-  }
   const AUTOMATION_STATE_WORDS = {
-    draft: "Draft",
-    enabled: "Running",
-    paused: "Paused",
-    completed: "Done"
+    get draft() {
+      return automationStateDraft();
+    },
+    get enabled() {
+      return automationStateEnabled();
+    },
+    get paused() {
+      return automationStatePaused();
+    },
+    get completed() {
+      return automationStateCompleted();
+    }
   };
   const AUTOMATION_STATE_TONES = {
     draft: "ring",
@@ -8846,15 +9569,14 @@ ${events}` : prompt;
       automationLooksFailingAnswer({ reason: failing.reason })
     ];
   }
-  const WEEKDAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const WEEKDAYS_PLURAL = [
-    "Sundays",
-    "Mondays",
-    "Tuesdays",
-    "Wednesdays",
-    "Thursdays",
-    "Fridays",
-    "Saturdays"
+  const WEEKDAYS = [
+    { short: settingsAutomationSun, every: automationDaysSundays },
+    { short: settingsAutomationMon, every: automationDaysMondays },
+    { short: settingsAutomationTue, every: automationDaysTuesdays },
+    { short: settingsAutomationWed, every: automationDaysWednesdays },
+    { short: settingsAutomationThu, every: automationDaysThursdays },
+    { short: settingsAutomationFri, every: automationDaysFridays },
+    { short: settingsAutomationSat, every: automationDaysSaturdays }
   ];
   function hereZone$1() {
     return Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -8871,11 +9593,11 @@ ${events}` : prompt;
   }
   function automationDaysWords(days) {
     const set = [...new Set(days)].sort((a, b) => a - b);
-    if (set.length === 7) return "Every day";
-    if (set.join() === "1,2,3,4,5") return "Weekdays";
-    if (set.join() === "0,6") return "Weekends";
-    if (set.length === 1) return WEEKDAYS_PLURAL[set[0] ?? 0] ?? "";
-    return set.map((day) => WEEKDAYS_SHORT[day] ?? "").join(", ");
+    if (set.length === 7) return automationDaysEveryDay();
+    if (set.join() === "1,2,3,4,5") return automationDaysWeekdays();
+    if (set.join() === "0,6") return automationDaysWeekends();
+    if (set.length === 1) return WEEKDAYS[set[0] ?? 0]?.every() ?? "";
+    return formatList(set.map((day) => WEEKDAYS[day]?.short() ?? ""));
   }
   function automationZoneWords(zone) {
     const parts = zone.split("/");
@@ -8900,19 +9622,22 @@ ${events}` : prompt;
   function automationEventWords(label, integration) {
     return `When ${label.charAt(0).toLowerCase()}${label.slice(1)} in ${integration}`;
   }
-  const AUTOMATION_EVENT_UNKNOWN = "When something happens in an integration not connected now";
   function automationWhenWords(spec, when) {
     switch (spec.kind) {
       case "event":
-        return when ?? AUTOMATION_EVENT_UNKNOWN;
+        return when ?? automationWhenEventUnknown();
       case "every":
-        return spec.minutes % 60 === 0 ? spec.minutes === 60 ? "Every hour" : `Every ${spec.minutes / 60} hours` : `Every ${spec.minutes} minutes`;
+        if (spec.minutes === 60) return automationWhenEveryHour();
+        return spec.minutes % 60 === 0 ? automationWhenEveryHours({ count: spec.minutes / 60 }) : automationWhenEveryMinutes({ count: spec.minutes });
       case "daily":
-        return `Every day at ${automationClocksWords(spec)}`;
+        return automationWhenDaily({ times: automationClocksWords(spec) });
       case "weekly":
-        return `${automationDaysWords(spec.days)} at ${automationClocksWords(spec)}`;
+        return automationWhenWeekly({
+          days: automationDaysWords(spec.days),
+          times: automationClocksWords(spec)
+        });
       case "once":
-        return `Once, ${automationDateWords(spec.at)}`;
+        return automationWhenOnce({ date: automationDateWords(spec.at) });
     }
   }
   function automationRuleTitle(rule) {
@@ -8924,15 +9649,12 @@ ${events}` : prompt;
     }
     return automationStateWords(rule);
   }
-  const AUTOMATION_UNREADABLE_SUMMARY = "cannot be read";
   function automationSummary(rules, unreadable = false) {
     const active = rules.filter((rule) => rule.state === "enabled").length;
     const paused = rules.filter((rule) => rule.state === "paused").length;
-    return [
-      `${active} active`,
-      ...paused > 0 ? [`${paused} paused`] : [],
-      ...unreadable ? [AUTOMATION_UNREADABLE_SUMMARY] : []
-    ];
+    const activeWords = settingsPhoneAutomationActive({ count: active });
+    const counts = paused > 0 ? settingsPhoneAutomationPaused({ active: activeWords, count: paused }) : activeWords;
+    return unreadable ? settingsPhoneAutomationUnreadable({ summary: counts }) : counts;
   }
   const COST_LIMIT_DEFAULT_USD = 50;
   const costLimitSchema = union([
@@ -8976,11 +9698,70 @@ ${events}` : prompt;
     reason: string().optional()
   });
   const HERE = {
-    this: "this computer",
-    This: "This computer"
+    this: "this computer"
   };
+  const HERE_IN = {
+    en: [HERE.this],
+    de: ["diesem Computer", "dieser Computer", "diesen Computer", ["dieses Computers", "von {name}"]],
+    es: ["esta computadora", "este ordenador", "este equipo"],
+    fr: ["cet ordinateur"],
+    ja: ["このコンピューター", "このコンピュータ"],
+    ko: ["이 컴퓨터"],
+    "pt-BR": [
+      "este computador",
+      "esse computador",
+      ["neste computador", "em {name}"],
+      ["nesse computador", "em {name}"],
+      ["deste computador", "de {name}"],
+      ["desse computador", "de {name}"]
+    ],
+    ru: [
+      "этот компьютер",
+      "этом компьютере",
+      "этого компьютера",
+      "этому компьютеру",
+      "этим компьютером"
+    ],
+    vi: ["máy tính này"],
+    "zh-Hans": ["这台电脑", "此电脑"],
+    "zh-Hant": ["這台電腦", "此電腦"],
+    ar: ["هذا الحاسوب", "هذا الكمبيوتر"],
+    pl: [
+      ["ten komputer", "komputer {name}"],
+      ["tego komputera", "komputera {name}"],
+      ["temu komputerowi", "komputerowi {name}"],
+      ["tym komputerze", "komputerze {name}"],
+      ["tym komputerem", "komputerem {name}"]
+    ]
+  };
+  const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+  const HERE_FORMS = new Map(
+    Object.values(HERE_IN).flat().flatMap((form) => {
+      const [said, around] = typeof form === "string" ? [form, "{name}"] : form;
+      return [
+        [said, around],
+        [capitalized(said), capitalized(around)]
+      ];
+    }).sort(([a], [b]) => b.length - a.length)
+  );
+  const HERE_PATTERN = new RegExp(
+    [...HERE_FORMS.keys()].map((form) => form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+    "g"
+  );
+  function hereAt(text, name) {
+    const moves = [];
+    const named = text.replace(HERE_PATTERN, (phrase, offset) => {
+      const around = (HERE_FORMS.get(phrase) ?? "{name}").replace(/\{name\}/i, () => name);
+      moves.push({ end: offset + phrase.length, by: around.length - phrase.length });
+      return around;
+    });
+    return {
+      text: named,
+      at: (offset) => moves.reduce((at, move) => move.end <= offset ? at + move.by : at, offset)
+    };
+  }
   function hereAs(text, name) {
-    return name === null ? text : text.replaceAll(HERE.This, name).replaceAll(HERE.this, name);
+    return name === null ? text : hereAt(text, name).text;
   }
   const COMPUTER = {
     one: "computer"
@@ -8996,6 +9777,7 @@ ${events}` : prompt;
     sentencesAt(here = HERE.this) {
       return [
         accountsAntigravityWarningRuns({ here }),
+        accountsAntigravityWarningClaude(),
         accountsAntigravityWarningSignIn(),
         accountsAntigravityWarningAllowed(),
         accountsAntigravityWarningCrewOnly(),
@@ -9140,8 +9922,20 @@ ${events}` : prompt;
       accountMode: "spread",
       // The app's own tool on the Codex backend's search (`createWebSearchTool`,
       // src/core/pi/codexSearch.ts; INF-10079's plan, part 2).
-      crewSearch: { tool: "web_search" }
+      crewSearch: { tool: "web_search" },
       // i18n-exempt: a tool's own name
+      speedOffer: {
+        speeds: ["fast", "ultrafast"],
+        tiers: { standard: "default", fast: "priority", ultrafast: "ultrafast" },
+        availability: "list",
+        refusal: "stream-code",
+        keepsCostEstimate: false,
+        // i18n-exempt: served to the first mate; the window reads settingsSpeedCostCodex.
+        costLine: "Codex Ultrafast uses 8× plan allowance or 6× purchased credits; Fast uses 2.5× allowance or 2× credits.",
+        costBrief: "Ultrafast 8× allowance/6× credits",
+        // i18n-exempt: served to the first mate
+        costMessage: "codex"
+      }
     },
     {
       id: "xai",
@@ -9150,7 +9944,23 @@ ${events}` : prompt;
       backend: "pi",
       roles: ["firstmate", "crewmate"],
       accountMode: "spread",
-      crewSearch: null
+      crewSearch: null,
+      // xAI priority processing on the same model (INF-13274's plan; measured
+      // on a Grok subscription in INF-13278): every listed model served it,
+      // the model list names no tiers, and each reply names the tier served.
+      speedOffer: {
+        speeds: ["fast"],
+        tiers: { standard: "default", fast: "priority" },
+        availability: "replies",
+        refusal: "http-body",
+        keepsCostEstimate: true,
+        // i18n-exempt: served to the first mate; the window reads settingsSpeedCostGrok.
+        costLine: "Grok Fast costs 2× the token rate; on a Grok subscription it can draw about 6× the weekly credits of Standard on Grok 4.5 to 4.7, and 2× on other models.",
+        costBrief: "2× token rate, about 6× subscription credits on Grok 4.5-4.7",
+        // i18n-exempt: served to the first mate
+        costMessage: "grok",
+        since: "grok-crew-speed"
+      }
     },
     {
       id: CLAUDE_PROVIDER_ID,
@@ -9284,13 +10094,16 @@ ${events}` : prompt;
     arrived: record(string(), number()).optional()
   });
   record(string(), array(string()));
+  const CODEX_CLIENT_VERSION_PATTERN = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
   const servedStartersSchema = object({
     schema: literal(1),
-    starters: record(string(), record(string(), array(slotSchema)))
+    starters: record(string(), record(string(), array(slotSchema))),
+    codexClientVersion: string().regex(CODEX_CLIENT_VERSION_PATTERN).optional().catch(void 0)
   });
   object({
     starters: servedStartersSchema.shape.starters.nullable(),
-    checkedAt: number()
+    checkedAt: number(),
+    codexClientVersion: string().regex(CODEX_CLIENT_VERSION_PATTERN).optional()
   });
   const slotModelViewSchema = object({
     /** Pi provider id serving this model (never the quota id). */
@@ -9304,6 +10117,12 @@ ${events}` : prompt;
     speed: crewSpeedSchema.optional(),
     /** Union of fresh account capabilities, not a promise about a routed account. */
     speeds: array(crewSpeedSchema).optional(),
+    /**
+     * The speed this model's newest reply to a faster crew request served, on
+     * any account, within the last 24 hours, for a provider whose replies are
+     * its speed availability (Grok). Absent: no such reply is fresh.
+     */
+    servedSpeed: crewSpeedSchema.optional(),
     reasoning: partialRecord(
       slotSchema,
       object({
@@ -10001,6 +10820,12 @@ ${events}` : prompt;
     body: string(),
     /** When it was approved (epoch ms): the line's order. */
     at: number(),
+    /**
+     * When this version last joined the line (epoch ms), which can be long after `at`: a version
+     * repaired under a kept approval joins only once its checks pass. Absent on entries saved
+     * before it was kept, whose time is unknown.
+     */
+    admitted: number().optional(),
     /** Its own pull request, where it has one; closed with a link once the batch merges. */
     number: number().int().positive().optional(),
     /**
@@ -10086,6 +10911,13 @@ ${events}` : prompt;
     checks: array(string()),
     /** The host's own words for a merge it refused. */
     detail: string().optional(),
+    /**
+     * The host never said how the merge sent at `head` ended, and its pull request is still
+     * open there (`BATCH_WORDS.unconfirmed`): neither merged nor refused, so the Batches panel
+     * and Settings say the merge was not confirmed. Absent on every other hold, and on one
+     * kept before it was recorded, which reads as refused.
+     */
+    unconfirmed: literal(true).optional(),
     /**
      * The checks of the held version that were cancelled, skipped or still
      * unfinished when last read: none of them ran to an end on its changes.
@@ -10238,7 +11070,20 @@ ${events}` : prompt;
      * "Words to a change's crewmate"): nothing is sent while one stands, and one still standing
      * `WORDS_WAIT_MS` later leaves the batch. A combine starts without it.
      */
-    waits: array(object({ taskId: string(), since: number() })).optional()
+    waits: array(object({ taskId: string(), since: number() })).optional(),
+    /**
+     * Its checks passed at `head` with nothing holding it, since `since` (docs/forge.md, "A batch
+     * whose checks passed"): the panel says merging, not checking. `tries` counts the merges the
+     * host failed with a passing error since then, each tried again at the next pass, and `said`
+     * is the host's words for the last. A reading that is pending or failed again, or a fresh
+     * hold, ends it; a mark at another version is stale (`mergingAt`).
+     */
+    merging: object({
+      head: string(),
+      since: number(),
+      tries: number().int().positive().optional(),
+      said: string().optional()
+    }).optional()
   });
   const batchReceiptSchema = object({
     taskId: string(),
@@ -10546,7 +11391,9 @@ ${events}` : prompt;
             reason: _enum(["checks", "merge-way", "rules"]),
             at: number(),
             checks: array(string()),
-            detail: string().nullable()
+            detail: string().nullable(),
+            /** The host did not confirm its merge (`BatchHold.unconfirmed`); absent otherwise, and from an older home. */
+            unconfirmed: literal(true).optional()
           }).nullable(),
           /** In the host's own merge queue at its version. */
           queued: boolean(),
@@ -10559,6 +11406,16 @@ ${events}` : prompt;
            * captain's newer words (`OpenBatch.waits`); absent with none, and from an older home.
            */
           waits: array(batchTaskSchema.extend({ since: number() })).optional(),
+          /**
+           * Its checks passed at its version with nothing holding it (`mergingAt`): since when,
+           * how many merges the host failed since, and the host's words for the last. Absent
+           * while its checks run or it is held, and from an older home.
+           */
+          merging: object({
+            since: number(),
+            tries: number().int().nonnegative(),
+            said: string().nullable()
+          }).optional(),
           /** Its checks as last read at its version; null before the first reading. */
           checks: batchChecksReadingSchema.nullable(),
           /**
@@ -10786,6 +11643,32 @@ ${events}` : prompt;
     pressed: literal(true).optional()
   });
   strictObject({ deviceId: string().min(1).max(64) });
+  const AWAKE_SAYS = ["keep", "sleep", "usual"];
+  const awakeSaySchema = _enum(AWAKE_SAYS);
+  const awakePowerSchema = _enum(["plugged", "battery"]);
+  const AWAKE_DIRECTION_MAX = 500;
+  const awakeRuleSchema = strictObject({
+    plugged: awakeSaySchema,
+    battery: awakeSaySchema,
+    /** The standing direction that decided, whole or cut to its first words. */
+    direction: string().min(1).max(AWAKE_DIRECTION_MAX).optional()
+  });
+  const awakeLineSchema = strictObject({
+    keeps: boolean(),
+    power: awakePowerSchema,
+    can: boolean(),
+    direction: string().min(1).max(AWAKE_DIRECTION_MAX).optional()
+  });
+  strictObject({
+    power: awakePowerSchema,
+    can: boolean()
+  });
+  const AWAKE_ORDER = "inf:computer:awake";
+  ({
+    [AWAKE_ORDER]: {
+      request: tuple([awakeRuleSchema])
+    }
+  });
   object({
     /** The commit the build was made from: a release's source index's, or a source run's. */
     commit: string().regex(/^[a-f0-9]{40,64}$/).optional(),
@@ -10865,6 +11748,12 @@ ${events}` : prompt;
     magicDnsEnabled: boolean().optional(),
     httpsEnabled: boolean().optional(),
     certDomains: array(string().max(255)).max(8).optional(),
+    /**
+     * Why it is not running: the helper's own failure while `state` is `error`, or,
+     * while `state` is `needs-login` with no `authUrl`, Tailscale's last
+     * sign-in error, such as its sign-in service refusing the connection.
+     * Carried in this field a computer on an older version already reads.
+     */
     error: string().max(500).optional()
   });
   strictObject({
@@ -11227,6 +12116,13 @@ ${events}` : prompt;
        */
       homeUpdates: literal(true).optional(),
       /**
+       * The first mate there also checks for updates and changes its update
+       * channel when this Mac asks (`inf:home-update:check` and `:channel`,
+       * the `home-update-check` contract change), so its update row offers
+       * Check for updates and the Update channel row sets that computer's channel.
+       */
+      homeUpdateChecks: literal(true).optional(),
+      /**
        * The first mate's computer resets itself when this Mac's Reset
        * Infinitary row asks (`inf:home-reset:start`, the `home-reset` contract
        * change), so Settings → General offers that row (docs/reset.md).
@@ -11271,6 +12167,12 @@ ${events}` : prompt;
        * Integrations offers its fields (docs/integrations.md, "An app of your own").
        */
       mcpOwnApps: literal(true).optional(),
+      /**
+       * The first mate's computer knows X's row (the `x-integration` contract
+       * change), so Settings → Integrations offers X's setup and a kept app
+       * (docs/integrations.md, "X").
+       */
+      xIntegration: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest
@@ -11736,7 +12638,13 @@ ${events}` : prompt;
      * finished setting up"). Absent otherwise, and for a Mac whose window has
      * not said.
      */
-    workSetup: deviceWorkSetupSchema.optional()
+    workSetup: deviceWorkSetupSchema.optional(),
+    /**
+     * Whether it stays awake while it works, from the last time the home told
+     * it (`computer-awake.md`); absent before then, and on a computer without
+     * the change.
+     */
+    awake: awakeLineSchema.optional()
   });
   strictObject({
     moving: number().int().nonnegative(),
@@ -11824,7 +12732,179 @@ ${events}` : prompt;
   }
   strictObject({
     name: string().min(1).max(256),
-    chosen: deviceNameSchema.optional()
+    chosen: deviceNameSchema.optional(),
+    /** Whether this computer stays awake while its crew works (`computer-awake.md`). */
+    awake: awakeLineSchema.optional()
+  });
+  const directionChangeTextSchema = string().min(1).max(4e3);
+  const crewCapShareSchema = union([literal(25), literal(50), literal(75)]);
+  const crewCapSettingSchema = strictObject({
+    on: boolean(),
+    share: crewCapShareSchema
+  });
+  strictObject({
+    deviceId: string().min(1).max(64).nullable(),
+    on: boolean(),
+    share: crewCapShareSchema
+  });
+  const loadDemandSchema = object({
+    cpu: number().finite().positive(),
+    memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
+  });
+  const loadPrioritySchema = number().int().min(0).max(3);
+  const loadRunSchema = object({
+    id: string().uuid(),
+    taskId: string().min(1),
+    demand: loadDemandSchema,
+    state: _enum(["waiting", "running"]),
+    ahead: number().int().nonnegative(),
+    /** Its task's priority when it is not normal (2); absent from an older computer. */
+    priority: loadPrioritySchema.optional(),
+    reason: _enum(["line", "capacity", "pressure", "unavailable"]).optional(),
+    /** First in line and waiting for room: what the line had to give when it last compared. */
+    free: object({
+      cpu: number().finite().nonnegative(),
+      memoryBytes: number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
+    }).optional(),
+    /**
+     * A waiting run its line holds because the disk holding its task's work reads
+     * under the disk floor: that disk's free bytes. It starts once the disk reads
+     * above the floor. Absent otherwise, and from an older computer (`load-disk-hold.md`).
+     */
+    diskFreeBytes: number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
+    /**
+     * Milliseconds since the run joined the line, read on the computer that owns
+     * the line from its own saved join time, so no two computers' clocks are compared.
+     */
+    ageMs: number().int().nonnegative().optional(),
+    /** Time since admission, absent when a running hold has no recorded admission time. */
+    runningMs: number().int().nonnegative().optional(),
+    /**
+     * A running run's quiet stretch: milliseconds over which its processes used
+     * almost no processor (`QUIET_CPU`), read on the computer that owns the line;
+     * absent until its processes have been seen working, when their processor time
+     * could not be read, and from an older computer.
+     */
+    quietMs: number().int().nonnegative().optional(),
+    /**
+     * A running run whose program has ended while processes it left live on in its
+     * group, keeping it in the line: how many the newest process table listed. Its
+     * reservation is then only what they use, and its task's cancel stops them.
+     * Absent while its program runs, and from an older computer (`load-processes-left.md`).
+     */
+    processesLeft: number().int().positive().optional()
+  });
+  const crewBytesSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const crewMemoryEventSchema = object({
+    /** Unique to this event on the computer that saw it, across its restarts. */
+    id: string().min(1).max(64),
+    taskId: string().min(1),
+    kind: _enum(["held", "stopped"]),
+    /**
+     * A held event where Windows refused a program's allocation past the
+     * ceiling instead of slowing it. Absent elsewhere and from an older computer.
+     */
+    refused: literal(true).optional(),
+    /** The command or program the app started for the task, capped; absent when none could be named. */
+    program: string().max(200).optional(),
+    /** The stopped program's last measured memory, or the held task's programs' memory together. */
+    memoryBytes: crewBytesSchema,
+    ceilingBytes: crewBytesSchema,
+    /** Milliseconds since that computer saw it, on its own clock. */
+    agoMs: crewBytesSchema
+  });
+  const loadSnapshotSchema = object({
+    runs: array(loadRunSchema),
+    /**
+     * Where the computer holds task programs under the crew's memory ceiling:
+     * the ceiling and what its kernel did there in the last ten minutes. Absent
+     * elsewhere and from an older computer.
+     */
+    crew: object({ ceilingBytes: crewBytesSchema, events: array(crewMemoryEventSchema).max(200) }).optional()
+  });
+  const computerLoadReadingSchema = loadSnapshotSchema.extend({
+    status: _enum(["fresh", "unknown"])
+  });
+  const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
+  const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const loadEndedRunSchema = object({
+    id: string().uuid(),
+    taskId: string().min(1),
+    how: _enum(LOAD_ENDINGS),
+    demand: loadDemandSchema,
+    /** The highest summed resident memory its readings measured while it ran; absent when none did. */
+    peakBytes: wholeSchema.optional(),
+    /** How many readings measured it running; 0 when none did. */
+    readings: number().int().nonnegative(),
+    /**
+     * The app on that computer restarted while it ran, so its peak and readings
+     * count only the readings since the restart (`load-ended-restart.md`).
+     * Absent for a run read from its start, and from an older computer.
+     */
+    countedSinceRestart: literal(true).optional(),
+    /** Milliseconds since it left the line. */
+    endedAgoMs: wholeSchema,
+    /** From joining the line to its admission or, when its wrapper was never told to start it, to its end; absent when its join time was never saved. */
+    waitedMs: wholeSchema.optional(),
+    /** From its admission to its end; absent when its wrapper was never told to start it or its admission time was never saved. */
+    ranMs: wholeSchema.optional(),
+    /**
+     * It left waiting because its task moves, and keeps its place until the move
+     * ends (`load-moved-places.md`): how much of its passing window it had used
+     * when it left, absent when it was never first in line. Absent for every
+     * other run, and from an older computer.
+     */
+    place: object({ windowUsedMs: wholeSchema.optional() }).optional()
+  });
+  const loadPlaceSchema = object({
+    /** The run that left, by the id its first line gave it. */
+    id: string().uuid(),
+    taskId: string().min(1),
+    demand: loadDemandSchema,
+    /** From its first join to now: a claim taking the place keeps this wait. */
+    waitedMs: wholeSchema,
+    /** How much of its passing window it had used, absent when it was never first in line. */
+    windowUsedMs: wholeSchema.optional()
+  });
+  const LOAD_ORDER = "inf:computer:load";
+  loadSnapshotSchema.extend({
+    /**
+     * Runs that left this computer's line and that no order has named kept
+     * yet; an older home reads past them, and an older computer sends none.
+     */
+    ended: array(loadEndedRunSchema).optional(),
+    /** Processors its crew's programs use, from a computer that can hold a followed share. */
+    crewUsed: number().finite().nonnegative().optional(),
+    /**
+     * The ids of the order's `places` this line holds or already gave to a
+     * claim, so the home stops sending them; absent to an order without `places`.
+     */
+    placed: array(string().uuid()).optional()
+  });
+  ({
+    [LOAD_ORDER]: {
+      request: tuple([
+        object({
+          overrides: array(string().min(1)),
+          moving: array(string().min(1)).optional(),
+          priorities: record(string().min(1), loadPrioritySchema).optional(),
+          /**
+           * The ended runs the home kept from that computer's earlier answers
+           * (`load-ended-runs.md`), which it then stops answering.
+           */
+          endedKept: array(string().uuid()).optional(),
+          cap: crewCapSettingSchema.optional(),
+          /** Percent of all processors while the home's person uses the PC; null while they do not. */
+          follow: object({ share: number().positive().max(100).nullable() }).optional(),
+          /**
+           * The places of runs that left a line for their task's move, whose move
+           * ended with the task on this computer (`load-moved-places.md`); sent,
+           * empty or not, only to a computer that lists the change.
+           */
+          places: array(loadPlaceSchema).optional()
+        })
+      ])
+    }
   });
   const bytes$1 = number().int().nonnegative();
   const growth = number().int().positive();
@@ -11943,108 +13023,6 @@ ${events}` : prompt;
       tasks: number().int().nonnegative()
     })
   );
-  const crewCapShareSchema = union([literal(25), literal(50), literal(75)]);
-  const crewCapSettingSchema = strictObject({
-    on: boolean(),
-    share: crewCapShareSchema
-  });
-  strictObject({
-    deviceId: string().min(1).max(64).nullable(),
-    on: boolean(),
-    share: crewCapShareSchema
-  });
-  const loadDemandSchema = object({
-    cpu: number().finite().positive(),
-    memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
-  });
-  const loadPrioritySchema = number().int().min(0).max(3);
-  const loadRunSchema = object({
-    id: string().uuid(),
-    taskId: string().min(1),
-    demand: loadDemandSchema,
-    state: _enum(["waiting", "running"]),
-    ahead: number().int().nonnegative(),
-    /** Its task's priority when it is not normal (2); absent from an older computer. */
-    priority: loadPrioritySchema.optional(),
-    reason: _enum(["line", "capacity", "pressure", "unavailable"]).optional(),
-    /** First in line and waiting for room: what the line had to give when it last compared. */
-    free: object({
-      cpu: number().finite().nonnegative(),
-      memoryBytes: number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
-    }).optional(),
-    /**
-     * Milliseconds since the run joined the line, read on the computer that owns
-     * the line from its own saved join time, so no two computers' clocks are compared.
-     */
-    ageMs: number().int().nonnegative().optional(),
-    /** Time since admission, absent when a running hold has no recorded admission time. */
-    runningMs: number().int().nonnegative().optional(),
-    /**
-     * A running run's quiet stretch: milliseconds over which its processes used
-     * almost no processor (`QUIET_CPU`), read on the computer that owns the line;
-     * absent until its processes have been seen working, when their processor time
-     * could not be read, and from an older computer.
-     */
-    quietMs: number().int().nonnegative().optional(),
-    /**
-     * A running run whose program has ended while processes it left live on in its
-     * group, keeping it in the line: how many the newest process table listed. Its
-     * reservation is then only what they use, and its task's cancel stops them.
-     * Absent while its program runs, and from an older computer (`load-processes-left.md`).
-     */
-    processesLeft: number().int().positive().optional()
-  });
-  const loadSnapshotSchema = object({ runs: array(loadRunSchema) });
-  const computerLoadReadingSchema = loadSnapshotSchema.extend({
-    status: _enum(["fresh", "unknown"])
-  });
-  const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
-  const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
-  const loadEndedRunSchema = object({
-    id: string().uuid(),
-    taskId: string().min(1),
-    how: _enum(LOAD_ENDINGS),
-    demand: loadDemandSchema,
-    /** The highest summed resident memory its readings measured while it ran; absent when none did. */
-    peakBytes: wholeSchema.optional(),
-    /** How many readings measured it running; 0 when none did. */
-    readings: number().int().nonnegative(),
-    /** Milliseconds since it left the line. */
-    endedAgoMs: wholeSchema,
-    /** From joining the line to its admission or, when its wrapper was never told to start it, to its end; absent when its join time was never saved. */
-    waitedMs: wholeSchema.optional(),
-    /** From its admission to its end; absent when its wrapper was never told to start it or its admission time was never saved. */
-    ranMs: wholeSchema.optional()
-  });
-  const LOAD_ORDER = "inf:computer:load";
-  loadSnapshotSchema.extend({
-    /**
-     * Runs that left this computer's line and that no order has named kept
-     * yet; an older home reads past them, and an older computer sends none.
-     */
-    ended: array(loadEndedRunSchema).optional(),
-    /** Processors its crew's programs use, from a computer that can hold a followed share. */
-    crewUsed: number().finite().nonnegative().optional()
-  });
-  ({
-    [LOAD_ORDER]: {
-      request: tuple([
-        object({
-          overrides: array(string().min(1)),
-          moving: array(string().min(1)).optional(),
-          priorities: record(string().min(1), loadPrioritySchema).optional(),
-          /**
-           * The ended runs the home kept from that computer's earlier answers
-           * (`load-ended-runs.md`), which it then stops answering.
-           */
-          endedKept: array(string().uuid()).optional(),
-          cap: crewCapSettingSchema.optional(),
-          /** Percent of all processors while the home's person uses the PC; null while they do not. */
-          follow: object({ share: number().positive().max(100).nullable() }).optional()
-        })
-      ])
-    }
-  });
   const stopLabelSchema = string().trim().min(1).max(120);
   const stopCommandSchema = string().trim().min(1).max(4e3);
   const taskStopSchema = object({
@@ -12297,12 +13275,23 @@ ${events}` : prompt;
     /** Processor equivalents from cumulative process-time deltas; omitted for new/unreadable processes. */
     cpuCores: number().nonnegative().optional()
   });
+  const machineShareSchema = object({
+    /** Its runtime, such as `ios-simulator`, `android-avd` or `lima`; `machine` when no runtime's folder names it. */
+    kind: string().min(1).max(64),
+    /** Its name in its runtime's folder, such as a simulator's device identifier or an emulator's AVD name. */
+    name: string().min(1).max(256).optional(),
+    taskIds: array(string().min(1)).min(1).max(64),
+    processCount: number().int().nonnegative(),
+    residentBytes: bytes
+  });
   const processResourcesSchema = discriminatedUnion("status", [
     object({
       status: literal("sampled"),
       processCount: number().int().nonnegative(),
       tasks: array(processShareSchema.extend({ taskId: string().min(1) })),
-      other: processShareSchema
+      other: processShareSchema,
+      /** Absent from a computer that predates `memory-warning-machines`, or with no tied machine. */
+      machines: array(machineShareSchema).max(256).optional()
     }),
     object({ status: literal("unknown") })
   ]);
@@ -12325,7 +13314,14 @@ ${events}` : prompt;
     processes: processResourcesSchema.optional(),
     disk: diskResourcesSchema.optional(),
     /** macOS system daemon only; absent elsewhere or when its reading is unavailable. */
-    fseventsd: fseventsdReadingSchema.optional()
+    fseventsd: fseventsdReadingSchema.optional(),
+    /**
+     * Whether someone is using this computer now: its screen lit and unlocked,
+     * no screen saver, and touched within the last five minutes. Only a Mac or
+     * a Windows PC says it; absent on Linux, an isolated run and an older
+     * computer, where nobody can tell (`computer-directions-hours.md`).
+     */
+    someoneUsing: boolean().optional()
   });
   discriminatedUnion("status", [
     sampledResourceObservationSchema,
@@ -12547,9 +13543,18 @@ ${events}` : prompt;
      * each model id, when the hold began and when it resets (epoch ms). A
      * computer that runs work tells its home this with its sign-ins, so a
      * task there on that model waits as one on the home's own accounts does.
-     * Absent when none stands.
+     * Absent when none stands. `limit` names the model group whose own spent
+     * limit holds the model, as the provider names it, when that and not
+     * usage credits is what is spent (`model-hold-limits.md`).
      */
-    modelHolds: array(object({ model: string(), since: number(), resetsAt: number() })).optional()
+    modelHolds: array(
+      object({
+        model: string(),
+        since: number(),
+        resetsAt: number(),
+        limit: string().optional()
+      })
+    ).optional()
   });
   function asksOwnFolderSignIn(account) {
     return asksOwnFolderSignInOn({
@@ -12838,6 +13843,13 @@ ${events}` : prompt;
   const computerServedModelSchema = object({
     speeds: array(crewSpeedSchema).optional(),
     speedsUntil: number().int().nonnegative().optional(),
+    /**
+     * The speed a reply to a faster crew request last served on this account
+     * and model, and when, for a provider whose replies are its speed
+     * availability (Grok, `grok-crew-speed.md`). An older computer sends none.
+     */
+    servedSpeed: crewSpeedSchema.optional(),
+    servedSpeedAt: number().int().nonnegative().optional(),
     reasoningCapabilities: reasoningCapabilitiesSchema.optional(),
     provider: string().min(1).max(256),
     id: string().min(1).max(256),
@@ -13451,6 +14463,11 @@ ${events}` : prompt;
     memoryBytes: number().int().nonnegative()
   });
   const modelSchema = object({ provider: string().max(256), id: string().max(256) });
+  strictObject({
+    computerId: string().nullable(),
+    says: _enum(["use", "avoid", "not-now"]),
+    direction: directionChangeTextSchema
+  });
   const placementSnapshotSchema = object({
     version: literal(1),
     at: number(),
@@ -13470,7 +14487,11 @@ ${events}` : prompt;
      * person's standing directions (`src/core/placed/computerChoice.ts`), with
      * the model that answered. Absent when the ordinary rules chose.
      */
-    picked: object({ source: string().max(256).optional() }).optional(),
+    picked: object({
+      source: string().max(256).optional(),
+      /** The standing direction that decided, on one line (`directionQuote`). */
+      direction: directionChangeTextSchema.optional()
+    }).optional(),
     demand: demandSchema,
     model: modelSchema,
     acceptedFallback: boolean(),
@@ -13542,12 +14563,36 @@ ${events}` : prompt;
     unconfirmed: literal(true).optional(),
     listed: literal(true).optional(),
     card: string().min(1).optional(),
-    joined: literal(true).optional()
+    joined: literal(true).optional(),
+    hours: object({ direction: directionChangeTextSchema.optional() }).optional()
+  });
+  object({
+    watched: literal(true).optional(),
+    moved: number().optional(),
+    paused: object({
+      on: string().min(1).nullable(),
+      direction: directionChangeTextSchema.optional(),
+      at: number()
+    }).optional()
+  });
+  object({
+    on: string().min(1).nullable(),
+    from: string().min(1),
+    at: number()
   });
   object({
     from: string().min(1),
     to: string().min(1),
     at: number()
+  });
+  object({
+    id: string().uuid(),
+    demand: loadDemandSchema,
+    joined: number().optional(),
+    windowUsedMs: number().int().nonnegative().optional(),
+    /** When the home heard it left, on the home's clock: a move's end names the runs that left since it was asked. */
+    left: number(),
+    due: string().min(1).optional()
   });
   object({ sha: string().min(1), at: number() });
   object({
@@ -13899,7 +14944,8 @@ ${events}` : prompt;
     const usable = books.filter((book) => !book.error);
     const on = usable.filter((book) => book.enabled).length;
     const off = usable.length - on;
-    return off > 0 ? `${on} on · ${off} off` : `${on} on`;
+    const onWords = settingsPhoneRunbooksOn({ count: on });
+    return off > 0 ? settingsPhoneRunbooksOff({ on: onWords, count: off }) : onWords;
   }
   const REFERENCED_FILE_MAX_BYTES = 1024 * 1024 * 1024;
   const IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
@@ -14048,6 +15094,8 @@ ${events}` : prompt;
   }
   const THROUGH_THE_COMMAND = "command";
   const throughSchema = literal(THROUGH_THE_COMMAND);
+  const THROUGH_THE_VOICE = "voice";
+  _enum([THROUGH_THE_COMMAND, THROUGH_THE_VOICE]);
   const lastTurnEligibilitySchema = _enum(["completed", "queued"]);
   const lastTurnReplySchema = object({
     text: string(),
@@ -14087,6 +15135,8 @@ ${events}` : prompt;
     reply: lastTurnReplySchema.nullable(),
     /** The message came from the captain's own command, `infinitary-axi`, not the window. */
     through: throughSchema.optional(),
+    /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
+    spoken: literal(true).optional(),
     /** The message's id, which a take back names; absent from an older core. */
     askId: string().optional(),
     /**
@@ -14441,7 +15491,9 @@ ${events}` : prompt;
     class: _enum(CUT_OFF_CLASSES),
     resetsAt: number().optional(),
     /** The model a refusal for usage credits held, where the plan's allowance did not (`docs/quota.md`, "A hold on one model"). */
-    model: string().min(1).optional()
+    model: string().min(1).optional(),
+    /** The model group whose own spent limit holds `model`, as the provider names it (`model-hold-limits.md`). */
+    limit: string().min(1).optional()
   });
   const taskStatusSchema = _enum(["completed", "cancelled", "failed"]);
   const feedRunSchema = object({ id: string(), withdrawn: boolean().optional() });
@@ -14910,6 +15962,8 @@ ${events}` : prompt;
       text: string(),
       /** Sent from the captain's own command, `infinitary-axi`, not the window. */
       through: throughSchema.optional(),
+      /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
+      spoken: literal(true).optional(),
       /** The message's id, which a take back names (src/shared/lastTurn.ts). Absent from an older core. */
       askId: string().optional(),
       /** When the core accepted the message, in ms since the epoch. Absent from an older core. */
@@ -15276,8 +16330,8 @@ ${events}` : prompt;
     return parts;
   }
   function orderedAccounts(accounts, providers) {
-    const order = new Map(providers.map((provider, index) => [provider.id, index]));
-    const place = (account) => order.get(account.providerId) ?? Number.MAX_SAFE_INTEGER;
+    const order2 = new Map(providers.map((provider, index) => [provider.id, index]));
+    const place = (account) => order2.get(account.providerId) ?? Number.MAX_SAFE_INTEGER;
     return [...accounts].sort((a, b) => place(a) - place(b) || a.createdAt - b.createdAt);
   }
   const PACE_TONES = {
@@ -15941,8 +16995,15 @@ ${events}` : prompt;
     /** A stopped event rule's When, at the top of its sheet. */
     get stoppedWhen() {
       return settingsAutomationStoppedWhen();
+    },
+    /** A rule its connection's Use on keeps out: its When, and the note saying why, which no save of the rule changes. */
+    get useOnWhen() {
+      return settingsAutomationUseOnWhen();
     }
   };
+  function automationStoppedWhen(rule) {
+    return rule.stoppedBy === "use-on" ? AUTOMATION_SHEET_WORDS.useOnWhen : AUTOMATION_SHEET_WORDS.stoppedWhen;
+  }
   function previewPrompt(spec, prompt, dates, now) {
     const first = spec.kind === "event" ? now : dates[0];
     if (first === void 0) return prompt.trim();
@@ -16440,6 +17501,8 @@ ${events}` : prompt;
     pauseAllAsk: (count) => settingsPhonePauseAllAsk({ count }),
     /** Why a rule stopped, then where its integration is picked again. */
     stoppedThere: (reason, home) => settingsPhoneStoppedThere({ reason, home }),
+    /** Why a rule its connection's Use on keeps out reads nothing, then where Use on changes. */
+    limitedThere: (home) => settingsPhoneUseOnThere({ home }),
     get byFirstMate() {
       return settingsPhoneByFirstMate();
     },
@@ -16595,7 +17658,7 @@ ${events}` : prompt;
     };
   }
   function ruleWhen(rule) {
-    return rule.stopped ? AUTOMATION_SHEET_WORDS.stoppedWhen : automationWhenWords(rule.spec, rule.when);
+    return rule.stopped ? automationStoppedWhen(rule) : automationWhenWords(rule.spec, rule.when);
   }
   function runsNext(rule) {
     return rule.state === "enabled" && rule.nextFire !== null;
@@ -16614,9 +17677,9 @@ ${events}` : prompt;
     const unreadable = list.state === "unavailable";
     const running = list.rules.filter((rule) => rule.state === "enabled").length;
     return {
-      summary: automationSummary(list.rules, unreadable).join(" · "),
+      summary: automationSummary(list.rules, unreadable),
       lead: settingsPhoneAutomationLead(),
-      ...unreadable ? { unreadable: AUTOMATION_UNREADABLE } : {},
+      ...unreadable ? { unreadable: settingsAutomationUnreadable() } : {},
       rules: list.rules.map((rule) => {
         const action = ruleAction(rule);
         return {
@@ -16699,7 +17762,9 @@ ${events}` : prompt;
       state: automationStateWords(rule),
       notes: [
         ...rule.failing ? automationLooksFailingWords(rule.failing) : [],
-        ...rule.stopped ? [PHONE_SETTINGS_WORDS.stoppedThere(rule.stopped, home)] : [],
+        ...rule.stopped ? [
+          rule.stoppedBy === "use-on" ? PHONE_SETTINGS_WORDS.limitedThere(home) : PHONE_SETTINGS_WORDS.stoppedThere(rule.stopped, home)
+        ] : [],
         ...rule.state === "draft" && !rule.stopped ? [AUTOMATION_SHEET_WORDS.draftNote] : [],
         // A rule from a repository's files names its file below instead.
         ...rule.captainRequested || rule.source ? [] : [PHONE_SETTINGS_WORDS.byFirstMate],
@@ -16974,6 +18039,42 @@ ${events}` : prompt;
       foot: PHONE_SETTINGS_WORDS.projectsThere(home)
     };
   }
+  function projectRunbookLines(project) {
+    const notes = [];
+    if (project.asking) notes.push(settingsRunbooksProjectAsking());
+    if (project.replaces) notes.push(settingsRunbooksProjectReplaces({ name: project.replaces }));
+    if (project.panels?.length)
+      notes.push(settingsRunbooksProjectPanels({ panels: formatList(project.panels) }));
+    const waiting = project.waiting;
+    if (waiting) {
+      const commit = waiting.commit.slice(0, 7);
+      notes.push(
+        waiting.removed ? settingsRunbooksProjectRemoved({ commit }) : waiting.more ? settingsRunbooksProjectAsksMore({ commit }) : settingsRunbooksProjectWaiting({ commit })
+      );
+      for (const file of waiting.files) {
+        notes.push(
+          file.change === "add" ? settingsRunbooksProjectFileAdded({ path: file.path }) : file.change === "remove" ? settingsRunbooksProjectFileRemoved({ path: file.path }) : settingsRunbooksProjectFileChanged({ path: file.path })
+        );
+        if (file.before !== void 0) notes.push(`${projectFilesBefore()}
+${file.before}`);
+        if (file.after !== void 0) notes.push(`${projectFilesAfter()}
+${file.after}`);
+      }
+    }
+    return {
+      from: project.commit ? settingsRunbooksProjectFrom({
+        repository: project.repository.name,
+        commit: project.commit.slice(0, 7)
+      }) : project.repository.name,
+      ...notes.length ? { notes } : {},
+      ...waiting ? {
+        apply: {
+          commit: waiting.commit,
+          label: waiting.more ? panelAllow() : projectFilesApply()
+        }
+      } : {}
+    };
+  }
   function runbooksPage(input) {
     const { books, home } = input;
     const row = (book) => ({
@@ -16985,15 +18086,33 @@ ${events}` : prompt;
       // The phone's row has one line beside a runbook it cannot switch: the policy's words ride it.
       ...book.policyOff && !book.error ? { error: settingsRunbooksPersonalPolicy() } : {},
       ...book.policyBlocked && !book.error ? { error: settingsRunbooksBlockedPolicy() } : {},
+      // The policy is the first mate's computer's, and a phone is never that computer, so it names it.
       ...book.policyLocked && !book.error ? {
-        error: settingsPolicyRefused({
-          setting: settingsPolicyRunbook({ name: runbookName(book) })
-        })
+        error: hereAs(
+          settingsPolicyRefused({
+            setting: settingsPolicyRunbook({ name: runbookName(book) })
+          }),
+          home
+        )
       } : {},
-      ...book.policyReplacedBy && !book.error ? { error: settingsRunbooksReplacedByPolicy({ name: book.policyReplacedBy }) } : {}
+      ...book.policyReplacedBy && !book.error ? { error: settingsRunbooksReplacedByPolicy({ name: book.policyReplacedBy }) } : {},
+      ...book.project ? {
+        ...projectRunbookLines(book.project),
+        ...book.project.policyOff && !book.error ? { error: settingsRunbooksProjectPolicy() } : {}
+      } : {}
     });
     const builtin = books.filter((book) => book.source === "builtin");
-    const yours = books.filter((book) => book.source !== "builtin");
+    const yours = books.filter((book) => book.source !== "builtin" && !book.project);
+    const projects = /* @__PURE__ */ new Map();
+    for (const book of books) {
+      if (!book.project) continue;
+      const group = projects.get(book.project.id) ?? {
+        label: settingsRunbooksFromProjectNamed({ project: book.project.name }),
+        books: []
+      };
+      group.books.push(book);
+      projects.set(book.project.id, group);
+    }
     return {
       summary: runbooksSummary(books),
       lead: PHONE_SETTINGS_WORDS.runbooksLead,
@@ -17004,7 +18123,12 @@ ${events}` : prompt;
           label: settingsRunbooksYours(),
           ...yours.length === 0 ? { empty: settingsRunbooksYoursEmpty() } : {},
           books: yours.map(row)
-        }
+        },
+        ...[...projects.entries()].map(([id, group]) => ({
+          id: `project-${id}`,
+          label: group.label,
+          books: group.books.map(row)
+        }))
       ],
       foot: settingsRunbooksFolderRemote({ computer: home })
     };

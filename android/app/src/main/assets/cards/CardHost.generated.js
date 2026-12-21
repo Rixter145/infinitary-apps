@@ -6613,12 +6613,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsAntigravityModelUnconfirmed() {
     const translation = translated(currentLanguage())?.accountsAntigravityModelUnconfirmed;
     if (translation) return translation(NO_FILLS);
-    return `Antigravity did not confirm the Gemini model, so Infinitary sent it no work.`;
-  }
-  function accountsAntigravityNoGemini() {
-    const translation = translated(currentLanguage())?.accountsAntigravityNoGemini;
-    if (translation) return translation(NO_FILLS);
-    return `Antigravity offers no Gemini model on this sign-in.`;
+    return `Antigravity did not confirm the model, so Infinitary sent it no work.`;
   }
   function accountsAntigravityNoModel() {
     const translation = translated(currentLanguage())?.accountsAntigravityNoModel;
@@ -6641,22 +6636,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const here = input2.here;
     return `The Antigravity on ${here} cannot reach Infinitary's tools. Update Antigravity, then start the task again.`;
   }
-  function accountsAntigravityNotGemini(input2) {
-    const translation = translated(currentLanguage())?.accountsAntigravityNotGemini;
-    if (translation) return translation(input2);
-    const model = input2.model;
-    return `Infinitary runs Antigravity on Gemini models only, and ${model} is not one.`;
-  }
   function accountsAntigravityNotNow() {
     const translation = translated(currentLanguage())?.accountsAntigravityNotNow;
     if (translation) return translation(NO_FILLS);
     return `Not now`;
   }
+  function accountsAntigravityOnlyOrchestrator() {
+    const translation = translated(currentLanguage())?.accountsAntigravityOnlyOrchestrator;
+    if (translation) return translation(NO_FILLS);
+    return `Antigravity offers only Orchestrator models on this sign-in, and Infinitary does not run those.`;
+  }
   function accountsAntigravityOrchestrator(input2) {
     const translation = translated(currentLanguage())?.accountsAntigravityOrchestrator;
     if (translation) return translation(input2);
     const model = input2.model;
-    return `${model} works only inside Antigravity, so Infinitary cannot run it.`;
+    return `${model} pairs a planner and an executor, each with a thinking level, that Antigravity's own settings choose, and Infinitary can neither choose nor show them, so it does not run it.`;
   }
   function accountsAntigravityRepositorySkillsOff(input2) {
     const translation = translated(currentLanguage())?.accountsAntigravityRepositorySkillsOff;
@@ -6727,6 +6721,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.`;
   }
+  function accountsAntigravityWarningClaude() {
+    const translation = translated(currentLanguage())?.accountsAntigravityWarningClaude;
+    if (translation) return translation(NO_FILLS);
+    return `Claude models your plan offers start in Not in use, so crewmates spend your plan's Claude allowance only after you place one in a level in Settings.`;
+  }
   function accountsAntigravityWarningCrewOnly() {
     const translation = translated(currentLanguage())?.accountsAntigravityWarningCrewOnly;
     if (translation) return translation(NO_FILLS);
@@ -6741,7 +6740,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.accountsAntigravityWarningRuns;
     if (translation) return translation(input2);
     const here = input2.here;
-    return `Crewmates run on the Gemini models in your plan, through Antigravity on ${here} and your own Google sign-in.`;
+    return `Crewmates run on the models your plan offers, Claude models included, through Antigravity on ${here} and your own Google sign-in.`;
   }
   function accountsAntigravityWarningSignIn() {
     const translation = translated(currentLanguage())?.accountsAntigravityWarningSignIn;
@@ -6775,10 +6774,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `This Claude account is already connected. To add another, sign in to a different Claude account.`;
   }
+  function accountsClaudeChecking() {
+    const translation = translated(currentLanguage())?.accountsClaudeChecking;
+    if (translation) return translation(NO_FILLS);
+    return `Checking Claude Code...`;
+  }
   function accountsClaudeInstallFirst() {
     const translation = translated(currentLanguage())?.accountsClaudeInstallFirst;
     if (translation) return translation(NO_FILLS);
     return `install Claude Code first`;
+  }
+  function accountsClaudeLoginSilent() {
+    const translation = translated(currentLanguage())?.accountsClaudeLoginSilent;
+    if (translation) return translation(NO_FILLS);
+    return `Claude Code didn't open its sign-in page within half a minute, so the sign-in stopped. Update Claude Code, then try again.`;
   }
   function accountsClaudeLoginUnfinished(input2) {
     const translation = translated(currentLanguage())?.accountsClaudeLoginUnfinished;
@@ -7299,7 +7308,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsCustomApiColumnFirstmate() {
     const translation = translated(currentLanguage())?.accountsCustomApiColumnFirstmate;
     if (translation) return translation(NO_FILLS);
-    return `FIRSTMATE`;
+    return `FIRST MATE`;
   }
   function accountsCustomApiColumnModel() {
     const translation = translated(currentLanguage())?.accountsCustomApiColumnModel;
@@ -8669,6 +8678,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const account = input2.account;
     return `Used a saved reset on ${account}. Infinitary is checking its allowance again.`;
   }
+  function accountsSignInNoAnswer(input2) {
+    const translation = translated(currentLanguage())?.accountsSignInNoAnswer;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} didn't answer within a minute, so its sign-in never started. Try again.`;
+  }
   function accountsUseSavedResetsSignInFirst(input2) {
     const translation = translated(currentLanguage())?.accountsUseSavedResetsSignInFirst;
     if (translation) return translation(input2);
@@ -8720,6 +8735,56 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const name = input2.name;
     return `Cancelled ${name}`;
+  }
+  function automationDaysEveryDay() {
+    const translation = translated(currentLanguage())?.automationDaysEveryDay;
+    if (translation) return translation(NO_FILLS);
+    return `Every day`;
+  }
+  function automationDaysFridays() {
+    const translation = translated(currentLanguage())?.automationDaysFridays;
+    if (translation) return translation(NO_FILLS);
+    return `Fridays`;
+  }
+  function automationDaysMondays() {
+    const translation = translated(currentLanguage())?.automationDaysMondays;
+    if (translation) return translation(NO_FILLS);
+    return `Mondays`;
+  }
+  function automationDaysSaturdays() {
+    const translation = translated(currentLanguage())?.automationDaysSaturdays;
+    if (translation) return translation(NO_FILLS);
+    return `Saturdays`;
+  }
+  function automationDaysSundays() {
+    const translation = translated(currentLanguage())?.automationDaysSundays;
+    if (translation) return translation(NO_FILLS);
+    return `Sundays`;
+  }
+  function automationDaysThursdays() {
+    const translation = translated(currentLanguage())?.automationDaysThursdays;
+    if (translation) return translation(NO_FILLS);
+    return `Thursdays`;
+  }
+  function automationDaysTuesdays() {
+    const translation = translated(currentLanguage())?.automationDaysTuesdays;
+    if (translation) return translation(NO_FILLS);
+    return `Tuesdays`;
+  }
+  function automationDaysWednesdays() {
+    const translation = translated(currentLanguage())?.automationDaysWednesdays;
+    if (translation) return translation(NO_FILLS);
+    return `Wednesdays`;
+  }
+  function automationDaysWeekdays() {
+    const translation = translated(currentLanguage())?.automationDaysWeekdays;
+    if (translation) return translation(NO_FILLS);
+    return `Weekdays`;
+  }
+  function automationDaysWeekends() {
+    const translation = translated(currentLanguage())?.automationDaysWeekends;
+    if (translation) return translation(NO_FILLS);
+    return `Weekends`;
   }
   function automationEventsSkipped() {
     const translation = translated(currentLanguage())?.automationEventsSkipped;
@@ -8786,10 +8851,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Not sent to your first mate: the decision model read these events as plainly not meeting this automation's Only if condition.`;
   }
+  function automationStartedTask(input2) {
+    const translation = translated(currentLanguage())?.automationStartedTask;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Started while answering the automation “${name}”`;
+  }
+  function automationStartedTaskUnnamed() {
+    const translation = translated(currentLanguage())?.automationStartedTaskUnnamed;
+    if (translation) return translation(NO_FILLS);
+    return `Started while answering an automation`;
+  }
+  function automationStateCompleted() {
+    const translation = translated(currentLanguage())?.automationStateCompleted;
+    if (translation) return translation(NO_FILLS);
+    return `Done`;
+  }
+  function automationStateDraft() {
+    const translation = translated(currentLanguage())?.automationStateDraft;
+    if (translation) return translation(NO_FILLS);
+    return `Draft`;
+  }
+  function automationStateEnabled() {
+    const translation = translated(currentLanguage())?.automationStateEnabled;
+    if (translation) return translation(NO_FILLS);
+    return `Running`;
+  }
   function automationStateFailing() {
     const translation = translated(currentLanguage())?.automationStateFailing;
     if (translation) return translation(NO_FILLS);
     return `Failing`;
+  }
+  function automationStatePaused() {
+    const translation = translated(currentLanguage())?.automationStatePaused;
+    if (translation) return translation(NO_FILLS);
+    return `Paused`;
   }
   function automationWaitsFor() {
     const translation = translated(currentLanguage())?.automationWaitsFor;
@@ -8805,6 +8901,57 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.automationWaitsForPlaceholder;
     if (translation) return translation(NO_FILLS);
     return `Every event`;
+  }
+  function automationWhenDaily(input2) {
+    const translation = translated(currentLanguage())?.automationWhenDaily;
+    if (translation) return translation(input2);
+    const times = input2.times;
+    return `Every day at ${times}`;
+  }
+  function automationWhenEventUnknown() {
+    const translation = translated(currentLanguage())?.automationWhenEventUnknown;
+    if (translation) return translation(NO_FILLS);
+    return `When something happens in an integration not connected now`;
+  }
+  function automationWhenEveryHour() {
+    const translation = translated(currentLanguage())?.automationWhenEveryHour;
+    if (translation) return translation(NO_FILLS);
+    return `Every hour`;
+  }
+  function automationWhenEveryHours(input2) {
+    const translation = translated(currentLanguage())?.automationWhenEveryHours;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Every ${count} hour`;
+      default:
+        return `Every ${count} hours`;
+    }
+  }
+  function automationWhenEveryMinutes(input2) {
+    const translation = translated(currentLanguage())?.automationWhenEveryMinutes;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Every minute`;
+      default:
+        return `Every ${count} minutes`;
+    }
+  }
+  function automationWhenOnce(input2) {
+    const translation = translated(currentLanguage())?.automationWhenOnce;
+    if (translation) return translation(input2);
+    const date2 = input2.date;
+    return `Once, ${date2}`;
+  }
+  function automationWhenWeekly(input2) {
+    const translation = translated(currentLanguage())?.automationWhenWeekly;
+    if (translation) return translation(input2);
+    const days = input2.days;
+    const times = input2.times;
+    return `${days} at ${times}`;
   }
   function batchesControlNotBatched(input2) {
     const translation = translated(currentLanguage())?.batchesControlNotBatched;
@@ -9478,6 +9625,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `The crewmate cannot see this page.`;
   }
+  function cardBrowserDialogAnswer() {
+    const translation = translated(currentLanguage())?.cardBrowserDialogAnswer;
+    if (translation) return translation(NO_FILLS);
+    return `Your answer`;
+  }
+  function cardBrowserDialogCancel() {
+    const translation = translated(currentLanguage())?.cardBrowserDialogCancel;
+    if (translation) return translation(NO_FILLS);
+    return `Cancel`;
+  }
+  function cardBrowserDialogFailed() {
+    const translation = translated(currentLanguage())?.cardBrowserDialogFailed;
+    if (translation) return translation(NO_FILLS);
+    return `The page did not take that answer.`;
+  }
+  function cardBrowserDialogFirst() {
+    const translation = translated(currentLanguage())?.cardBrowserDialogFirst;
+    if (translation) return translation(NO_FILLS);
+    return `Answer the page's dialog first.`;
+  }
+  function cardBrowserDialogGone() {
+    const translation = translated(currentLanguage())?.cardBrowserDialogGone;
+    if (translation) return translation(NO_FILLS);
+    return `The page no longer shows that dialog.`;
+  }
+  function cardBrowserDialogOk() {
+    const translation = translated(currentLanguage())?.cardBrowserDialogOk;
+    if (translation) return translation(NO_FILLS);
+    return `OK`;
+  }
+  function cardBrowserDialogSays(input2) {
+    const translation = translated(currentLanguage())?.cardBrowserDialogSays;
+    if (translation) return translation(input2);
+    const site = input2.site;
+    return `${site} says`;
+  }
   function cardBrowserEngineDebuggingOff(input2) {
     const translation = translated(currentLanguage())?.cardBrowserEngineDebuggingOff;
     if (translation) return translation(input2);
@@ -9541,6 +9724,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       default:
         return `${number2} task browsers are already open on this computer. Stop one, then press the button again.`;
     }
+  }
+  function cardBrowserGoogleRefused() {
+    const translation = translated(currentLanguage())?.cardBrowserGoogleRefused;
+    if (translation) return translation(NO_FILLS);
+    return `Google refuses sign-in in browsers built into apps. Once Google Chrome is on the browser's computer, task browsers use it.`;
+  }
+  function cardBrowserGoogleRefusedHeld() {
+    const translation = translated(currentLanguage())?.cardBrowserGoogleRefusedHeld;
+    if (translation) return translation(NO_FILLS);
+    return `Google refuses sign-in in browsers built into apps. Install Google Chrome on the browser's computer, then return control.`;
   }
   function cardBrowserHandFailed(input2) {
     const translation = translated(currentLanguage())?.cardBrowserHandFailed;
@@ -10118,6 +10311,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `The projects it names`;
   }
+  function cardConsentReachesProject(input2) {
+    const translation = translated(currentLanguage())?.cardConsentReachesProject;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    return `Your first mate's guides and the tasks of ${project}`;
+  }
   function cardConsentReads() {
     const translation = translated(currentLanguage())?.cardConsentReads;
     if (translation) return translation(NO_FILLS);
@@ -10178,6 +10377,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.cardConsentTurnsOff;
     if (translation) return translation(NO_FILLS);
     return `Turns off`;
+  }
+  function cardConsentTurnsOffInProject(input2) {
+    const translation = translated(currentLanguage())?.cardConsentTurnsOffInProject;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    return `Only for the tasks of ${project}, while this is on.`;
   }
   function cardConsentUses() {
     const translation = translated(currentLanguage())?.cardConsentUses;
@@ -10288,6 +10493,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.cardDecline;
     if (translation) return translation(NO_FILLS);
     return `Decline`;
+  }
+  function cardEndedClose() {
+    const translation = translated(currentLanguage())?.cardEndedClose;
+    if (translation) return translation(NO_FILLS);
+    return `Close`;
+  }
+  function cardEndedCloseCard() {
+    const translation = translated(currentLanguage())?.cardEndedCloseCard;
+    if (translation) return translation(NO_FILLS);
+    return `Close card`;
+  }
+  function cardEndedCloseRest() {
+    const translation = translated(currentLanguage())?.cardEndedCloseRest;
+    if (translation) return translation(NO_FILLS);
+    return `Close · nothing on it waits on you`;
+  }
+  function cardEndedLineCrewmate() {
+    const translation = translated(currentLanguage())?.cardEndedLineCrewmate;
+    if (translation) return translation(NO_FILLS);
+    return `Its crewmate ended this card. Nothing on it waits on you.`;
+  }
+  function cardEndedLineCrewmateReason(input2) {
+    const translation = translated(currentLanguage())?.cardEndedLineCrewmateReason;
+    if (translation) return translation(input2);
+    const reason = input2.reason;
+    return `Its crewmate ended this card: ${reason}. Nothing on it waits on you.`;
+  }
+  function cardEndedLineFirstmate() {
+    const translation = translated(currentLanguage())?.cardEndedLineFirstmate;
+    if (translation) return translation(NO_FILLS);
+    return `Your first mate ended this card. Nothing on it waits on you.`;
+  }
+  function cardEndedLineFirstmateReason(input2) {
+    const translation = translated(currentLanguage())?.cardEndedLineFirstmateReason;
+    if (translation) return translation(input2);
+    const reason = input2.reason;
+    return `Your first mate ended this card: ${reason}. Nothing on it waits on you.`;
   }
   function cardEndedSettledLine(input2) {
     const translation = translated(currentLanguage())?.cardEndedSettledLine;
@@ -10462,6 +10704,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Nothing runs before your click. The same call again needs another yes.`;
   }
+  function cardGotIt() {
+    const translation = translated(currentLanguage())?.cardGotIt;
+    if (translation) return translation(NO_FILLS);
+    return `Got it`;
+  }
+  function cardGotItRest() {
+    const translation = translated(currentLanguage())?.cardGotItRest;
+    if (translation) return translation(NO_FILLS);
+    return `Got it · the note stays saved`;
+  }
+  function cardGotItRestRecord(input2) {
+    const translation = translated(currentLanguage())?.cardGotItRestRecord;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `Got it · the note stays on ${key}'s record`;
+  }
   function cardHeadMoreProjects(input2) {
     const translation = translated(currentLanguage())?.cardHeadMoreProjects;
     if (translation) return translation(input2);
@@ -10504,6 +10762,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.cardHeadingWhy;
     if (translation) return translation(NO_FILLS);
     return `Why`;
+  }
+  function cardIntegrationAskAccount(input2) {
+    const translation = translated(currentLanguage())?.cardIntegrationAskAccount;
+    if (translation) return translation(input2);
+    const account = input2.account;
+    return `Signed in as ${account}.`;
   }
   function cardKnowledgeConceptRef(input2) {
     const translation = translated(currentLanguage())?.cardKnowledgeConceptRef;
@@ -10618,6 +10882,80 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Hide · the task goes on`;
   }
+  function cardLinkInputEmpty() {
+    const translation = translated(currentLanguage())?.cardLinkInputEmpty;
+    if (translation) return translation(NO_FILLS);
+    return `Nothing has come in from the link yet.`;
+  }
+  function cardLinkInputLead() {
+    const translation = translated(currentLanguage())?.cardLinkInputLead;
+    if (translation) return translation(NO_FILLS);
+    return `People with the link wrote these. Names are what they typed, and nobody checked them.`;
+  }
+  function cardLinkInputOpen(input2) {
+    const translation = translated(currentLanguage())?.cardLinkInputOpen;
+    if (translation) return translation(input2);
+    const counts = input2.counts;
+    return `From the link: ${counts}`;
+  }
+  function cardLinkInputTitle() {
+    const translation = translated(currentLanguage())?.cardLinkInputTitle;
+    if (translation) return translation(NO_FILLS);
+    return `From the link`;
+  }
+  function cardLinkInputVotes() {
+    const translation = translated(currentLanguage())?.cardLinkInputVotes;
+    if (translation) return translation(NO_FILLS);
+    return `Votes`;
+  }
+  function cardLinkNoteCount(input2) {
+    const translation = translated(currentLanguage())?.cardLinkNoteCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} note`;
+      default:
+        return `${count} notes`;
+    }
+  }
+  function cardLinkNoteOnCard() {
+    const translation = translated(currentLanguage())?.cardLinkNoteOnCard;
+    if (translation) return translation(NO_FILLS);
+    return `On the whole card`;
+  }
+  function cardLinkNoteOnPicture() {
+    const translation = translated(currentLanguage())?.cardLinkNoteOnPicture;
+    if (translation) return translation(NO_FILLS);
+    return `On a picture`;
+  }
+  function cardLinkNoteOnWords(input2) {
+    const translation = translated(currentLanguage())?.cardLinkNoteOnWords;
+    if (translation) return translation(input2);
+    const excerpt = input2.excerpt;
+    return `On “${excerpt}”`;
+  }
+  function cardLinkNoteQuote(input2) {
+    const translation = translated(currentLanguage())?.cardLinkNoteQuote;
+    if (translation) return translation(input2);
+    const who = input2.who;
+    return `A viewer of the link, ${who}, wrote:`;
+  }
+  function cardLinkNoteRemove() {
+    const translation = translated(currentLanguage())?.cardLinkNoteRemove;
+    if (translation) return translation(NO_FILLS);
+    return `Remove`;
+  }
+  function cardLinkNoteRemoveFailed() {
+    const translation = translated(currentLanguage())?.cardLinkNoteRemoveFailed;
+    if (translation) return translation(NO_FILLS);
+    return `The share service could not be reached. The note was not removed.`;
+  }
+  function cardLinkNoteUse() {
+    const translation = translated(currentLanguage())?.cardLinkNoteUse;
+    if (translation) return translation(NO_FILLS);
+    return `Use in my reply`;
+  }
   function cardLinkRefused() {
     const translation = translated(currentLanguage())?.cardLinkRefused;
     if (translation) return translation(NO_FILLS);
@@ -10627,6 +10965,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.cardLinkRefusedDismiss;
     if (translation) return translation(NO_FILLS);
     return `Dismiss`;
+  }
+  function cardLinkVoteCount(input2) {
+    const translation = translated(currentLanguage())?.cardLinkVoteCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} vote`;
+      default:
+        return `${count} votes`;
+    }
+  }
+  function cardLinkVotesFromLink(input2) {
+    const translation = translated(currentLanguage())?.cardLinkVotesFromLink;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} vote from the link`;
+      default:
+        return `${count} votes from the link`;
+    }
   }
   function cardModelAndEffort(input2) {
     const translation = translated(currentLanguage())?.cardModelAndEffort;
@@ -11250,6 +11610,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Your first mate has not said yet.`;
   }
+  function cardRecordNotLoaded() {
+    const translation = translated(currentLanguage())?.cardRecordNotLoaded;
+    if (translation) return translation(NO_FILLS);
+    return `Not loaded`;
+  }
   function cardRecordPartOf() {
     const translation = translated(currentLanguage())?.cardRecordPartOf;
     if (translation) return translation(NO_FILLS);
@@ -11282,11 +11647,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Still starting. You can keep working.`;
   }
-  function cardRecordUnreadable() {
-    const translation = translated(currentLanguage())?.cardRecordUnreadable;
-    if (translation) return translation(NO_FILLS);
-    return `this record could not be read`;
-  }
   function cardRecordVerdict(input2) {
     const translation = translated(currentLanguage())?.cardRecordVerdict;
     if (translation) return translation(input2);
@@ -11318,6 +11678,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Do it in the crew's browser`;
   }
+  function cardRequiredActionMergedApart(input2) {
+    const translation = translated(currentLanguage())?.cardRequiredActionMergedApart;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    const rest = input2.rest;
+    const task = input2.task;
+    return `${task} merged in ${project} and the rest of the work in ${rest}, so no one tag will hold all of it.`;
+  }
   function cardRequiredActionNothingMerged(input2) {
     const translation = translated(currentLanguage())?.cardRequiredActionNothingMerged;
     if (translation) return translation(input2);
@@ -11338,7 +11706,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardRequiredActionTerminalCompletes() {
     const translation = translated(currentLanguage())?.cardRequiredActionTerminalCompletes;
     if (translation) return translation(NO_FILLS);
-    return `The step completes when the command exits with status 0.`;
+    return `The step completes when the command exits with status 0, or when you choose I ran it myself.`;
   }
   function cardRequiredActionTerminalDeclined() {
     const translation = translated(currentLanguage())?.cardRequiredActionTerminalDeclined;
@@ -11370,7 +11738,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardRequiredActionTerminalIRanIt() {
     const translation = translated(currentLanguage())?.cardRequiredActionTerminalIRanIt;
     if (translation) return translation(NO_FILLS);
-    return `I ran it`;
+    return `I ran it myself`;
   }
   function cardRequiredActionTerminalNoTerminal(input2) {
     const translation = translated(currentLanguage())?.cardRequiredActionTerminalNoTerminal;
@@ -11687,6 +12055,361 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const site = input2.site;
     return `Open the usage page on ${site}`;
   }
+  function cardShareAllowance(input2) {
+    const translation = translated(currentLanguage())?.cardShareAllowance;
+    if (translation) return translation(input2);
+    const inUse = input2.inUse;
+    const links = input2.links;
+    return `${inUse} of ${links} free links in use.`;
+  }
+  function cardShareChanged() {
+    const translation = translated(currentLanguage())?.cardShareChanged;
+    if (translation) return translation(NO_FILLS);
+    return `The card changed since you shared it, and Update link sends this version.`;
+  }
+  function cardShareClose() {
+    const translation = translated(currentLanguage())?.cardShareClose;
+    if (translation) return translation(NO_FILLS);
+    return `Close`;
+  }
+  function cardShareClosed() {
+    const translation = translated(currentLanguage())?.cardShareClosed;
+    if (translation) return translation(NO_FILLS);
+    return `Sharing links is closed for now`;
+  }
+  function cardShareCopied() {
+    const translation = translated(currentLanguage())?.cardShareCopied;
+    if (translation) return translation(NO_FILLS);
+    return `Copied`;
+  }
+  function cardShareCopyLink() {
+    const translation = translated(currentLanguage())?.cardShareCopyLink;
+    if (translation) return translation(NO_FILLS);
+    return `Copy link`;
+  }
+  function cardShareCreate() {
+    const translation = translated(currentLanguage())?.cardShareCreate;
+    if (translation) return translation(NO_FILLS);
+    return `Create link`;
+  }
+  function cardShareDayCount(input2) {
+    const translation = translated(currentLanguage())?.cardShareDayCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} day`;
+      default:
+        return `${count} days`;
+    }
+  }
+  function cardShareDayCountAfterFirstWeek(input2) {
+    const translation = translated(currentLanguage())?.cardShareDayCountAfterFirstWeek;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} day, after your first week`;
+      default:
+        return `${count} days, after your first week`;
+    }
+  }
+  function cardShareDayCountFrom(input2) {
+    const translation = translated(currentLanguage())?.cardShareDayCountFrom;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    const date2 = input2.date;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} day, from ${date2}`;
+      default:
+        return `${count} days, from ${date2}`;
+    }
+  }
+  function cardShareDays() {
+    const translation = translated(currentLanguage())?.cardShareDays;
+    if (translation) return translation(NO_FILLS);
+    return `Link lasts`;
+  }
+  function cardShareDetailCount(input2) {
+    const translation = translated(currentLanguage())?.cardShareDetailCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} time`;
+      default:
+        return `${count} times`;
+    }
+  }
+  function cardShareDetailShow(input2) {
+    const translation = translated(currentLanguage())?.cardShareDetailShow;
+    if (translation) return translation(input2);
+    const text = input2.text;
+    return `Show ${text} on the page`;
+  }
+  function cardShareDetailsHeading() {
+    const translation = translated(currentLanguage())?.cardShareDetailsHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Private details found`;
+  }
+  function cardShareDetailsLead() {
+    const translation = translated(currentLanguage())?.cardShareDetailsLead;
+    if (translation) return translation(NO_FILLS);
+    return `Each one is hidden on the page until you show it.`;
+  }
+  function cardShareDetailsNone() {
+    const translation = translated(currentLanguage())?.cardShareDetailsNone;
+    if (translation) return translation(NO_FILLS);
+    return `None found.`;
+  }
+  function cardShareEnd() {
+    const translation = translated(currentLanguage())?.cardShareEnd;
+    if (translation) return translation(NO_FILLS);
+    return `End link`;
+  }
+  function cardShareFirstWeek(input2) {
+    const translation = translated(currentLanguage())?.cardShareFirstWeek;
+    if (translation) return translation(input2);
+    const days = input2.days;
+    const fullDays = input2.fullDays;
+    const fullLinks = input2.fullLinks;
+    const links = input2.links;
+    return `In your first week, links last up to ${days} days and ${links} can be open; after it, ${fullLinks} links of up to ${fullDays} days.`;
+  }
+  function cardShareFirstWeekGrows(input2) {
+    const translation = translated(currentLanguage())?.cardShareFirstWeekGrows;
+    if (translation) return translation(input2);
+    const date2 = input2.date;
+    const days = input2.days;
+    const fullDays = input2.fullDays;
+    const fullLinks = input2.fullLinks;
+    const links = input2.links;
+    return `Until ${date2}, links last up to ${days} days and ${links} can be open; then ${fullLinks} links of up to ${fullDays} days.`;
+  }
+  function cardShareHideHeading() {
+    const translation = translated(currentLanguage())?.cardShareHideHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Words to hide`;
+  }
+  function cardShareHideLead() {
+    const translation = translated(currentLanguage())?.cardShareHideLead;
+    if (translation) return translation(NO_FILLS);
+    return `Select words in the page and press Hide selected words, or type them. They are hidden everywhere they appear.`;
+  }
+  function cardShareHideSelection() {
+    const translation = translated(currentLanguage())?.cardShareHideSelection;
+    if (translation) return translation(NO_FILLS);
+    return `Hide selected words`;
+  }
+  function cardShareHideWords() {
+    const translation = translated(currentLanguage())?.cardShareHideWords;
+    if (translation) return translation(NO_FILLS);
+    return `Type words to hide, then press Return`;
+  }
+  function cardShareKeyNeverShown() {
+    const translation = translated(currentLanguage())?.cardShareKeyNeverShown;
+    if (translation) return translation(NO_FILLS);
+    return `Keys and tokens are never shown.`;
+  }
+  function cardShareKindAddress() {
+    const translation = translated(currentLanguage())?.cardShareKindAddress;
+    if (translation) return translation(NO_FILLS);
+    return `Network address`;
+  }
+  function cardShareKindComputer() {
+    const translation = translated(currentLanguage())?.cardShareKindComputer;
+    if (translation) return translation(NO_FILLS);
+    return `Computer name`;
+  }
+  function cardShareKindEmail() {
+    const translation = translated(currentLanguage())?.cardShareKindEmail;
+    if (translation) return translation(NO_FILLS);
+    return `Email address`;
+  }
+  function cardShareKindKey() {
+    const translation = translated(currentLanguage())?.cardShareKindKey;
+    if (translation) return translation(NO_FILLS);
+    return `Key or token`;
+  }
+  function cardShareKindPath() {
+    const translation = translated(currentLanguage())?.cardShareKindPath;
+    if (translation) return translation(NO_FILLS);
+    return `File path`;
+  }
+  function cardShareLead() {
+    const translation = translated(currentLanguage())?.cardShareLead;
+    if (translation) return translation(NO_FILLS);
+    return `Whoever has the link can see the page below. Nothing is sent until you press Create link.`;
+  }
+  function cardShareLinkUntil(input2) {
+    const translation = translated(currentLanguage())?.cardShareLinkUntil;
+    if (translation) return translation(input2);
+    const date2 = input2.date;
+    return `Open until ${date2}.`;
+  }
+  function cardShareMenu() {
+    const translation = translated(currentLanguage())?.cardShareMenu;
+    if (translation) return translation(NO_FILLS);
+    return `Card menu`;
+  }
+  function cardShareName() {
+    const translation = translated(currentLanguage())?.cardShareName;
+    if (translation) return translation(NO_FILLS);
+    return `Your name on the page`;
+  }
+  function cardShareNameLead() {
+    const translation = translated(currentLanguage())?.cardShareNameLead;
+    if (translation) return translation(NO_FILLS);
+    return `Optional. People see it beside the card.`;
+  }
+  function cardShareNotOffered() {
+    const translation = translated(currentLanguage())?.cardShareNotOffered;
+    if (translation) return translation(NO_FILLS);
+    return `This card cannot be shared`;
+  }
+  function cardShareOpen() {
+    const translation = translated(currentLanguage())?.cardShareOpen;
+    if (translation) return translation(NO_FILLS);
+    return `Share…`;
+  }
+  function cardSharePictureLeaveOut() {
+    const translation = translated(currentLanguage())?.cardSharePictureLeaveOut;
+    if (translation) return translation(NO_FILLS);
+    return `Leave out`;
+  }
+  function cardSharePictureNumber(input2) {
+    const translation = translated(currentLanguage())?.cardSharePictureNumber;
+    if (translation) return translation(input2);
+    const number2 = input2.number;
+    return `Picture ${number2}`;
+  }
+  function cardSharePicturesHeading() {
+    const translation = translated(currentLanguage())?.cardSharePicturesHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Pictures`;
+  }
+  function cardSharePicturesLead() {
+    const translation = translated(currentLanguage())?.cardSharePicturesLead;
+    if (translation) return translation(NO_FILLS);
+    return `Text inside a picture is not found, so leave out a picture that shows something private. Pictures lose their hidden metadata.`;
+  }
+  function cardSharePreview() {
+    const translation = translated(currentLanguage())?.cardSharePreview;
+    if (translation) return translation(NO_FILLS);
+    return `The page people see`;
+  }
+  function cardShareReading() {
+    const translation = translated(currentLanguage())?.cardShareReading;
+    if (translation) return translation(NO_FILLS);
+    return `Reading…`;
+  }
+  function cardShareRefusedChanged() {
+    const translation = translated(currentLanguage())?.cardShareRefusedChanged;
+    if (translation) return translation(NO_FILLS);
+    return `The card changed while this panel was open. Check the page above, then press again.`;
+  }
+  function cardShareRefusedClosed() {
+    const translation = translated(currentLanguage())?.cardShareRefusedClosed;
+    if (translation) return translation(NO_FILLS);
+    return `Sharing links is closed for now. Nothing was sent.`;
+  }
+  function cardShareRefusedDisabled() {
+    const translation = translated(currentLanguage())?.cardShareRefusedDisabled;
+    if (translation) return translation(NO_FILLS);
+    return `Your organization turned off sharing cards as links.`;
+  }
+  function cardShareRefusedGone() {
+    const translation = translated(currentLanguage())?.cardShareRefusedGone;
+    if (translation) return translation(NO_FILLS);
+    return `This link already ended.`;
+  }
+  function cardShareRefusedNotShareable() {
+    const translation = translated(currentLanguage())?.cardShareRefusedNotShareable;
+    if (translation) return translation(NO_FILLS);
+    return `This card cannot be shared. Cards that sign in, pay, open a secret or ask for consent stay here.`;
+  }
+  function cardShareRefusedOpenLinks() {
+    const translation = translated(currentLanguage())?.cardShareRefusedOpenLinks;
+    if (translation) return translation(NO_FILLS);
+    return `Every free link is in use. End one in Settings, under Sharing, to share another.`;
+  }
+  function cardShareRefusedTooBig() {
+    const translation = translated(currentLanguage())?.cardShareRefusedTooBig;
+    if (translation) return translation(NO_FILLS);
+    return `This card is too large to share. Leave out a picture and try again.`;
+  }
+  function cardShareRefusedTooMany() {
+    const translation = translated(currentLanguage())?.cardShareRefusedTooMany;
+    if (translation) return translation(NO_FILLS);
+    return `Too many links were made recently. Try again later.`;
+  }
+  function cardShareRefusedUnavailable() {
+    const translation = translated(currentLanguage())?.cardShareRefusedUnavailable;
+    if (translation) return translation(NO_FILLS);
+    return `The share service did not take it. Try again later.`;
+  }
+  function cardShareRefusedUnreachable() {
+    const translation = translated(currentLanguage())?.cardShareRefusedUnreachable;
+    if (translation) return translation(NO_FILLS);
+    return `The share service could not be reached. Nothing was sent.`;
+  }
+  function cardShareScripts() {
+    const translation = translated(currentLanguage())?.cardShareScripts;
+    if (translation) return translation(NO_FILLS);
+    return `This card runs scripts, so the link shows only a warning page, not the card.`;
+  }
+  function cardShareShowDecision() {
+    const translation = translated(currentLanguage())?.cardShareShowDecision;
+    if (translation) return translation(NO_FILLS);
+    return `Show what I decide`;
+  }
+  function cardShareShowDecisionLead() {
+    const translation = translated(currentLanguage())?.cardShareShowDecisionLead;
+    if (translation) return translation(NO_FILLS);
+    return `Off, the page says only that you decided. Once shown, a decision stays shown.`;
+  }
+  function cardShareStays() {
+    const translation = translated(currentLanguage())?.cardShareStays;
+    if (translation) return translation(NO_FILLS);
+    return `The thread, earlier versions, the task, project and model, and your answer.`;
+  }
+  function cardShareStaysFiles(input2) {
+    const translation = translated(currentLanguage())?.cardShareStaysFiles;
+    if (translation) return translation(input2);
+    const names = input2.names;
+    return `Attached files, which the page names only: ${names}`;
+  }
+  function cardShareStaysHeading() {
+    const translation = translated(currentLanguage())?.cardShareStaysHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Never sent`;
+  }
+  function cardShareStaysRecordings() {
+    const translation = translated(currentLanguage())?.cardShareStaysRecordings;
+    if (translation) return translation(NO_FILLS);
+    return `Recordings and sounds. The page shows their still picture.`;
+  }
+  function cardShareTitle() {
+    const translation = translated(currentLanguage())?.cardShareTitle;
+    if (translation) return translation(NO_FILLS);
+    return `Share this card as a link`;
+  }
+  function cardShareUnhide() {
+    const translation = translated(currentLanguage())?.cardShareUnhide;
+    if (translation) return translation(NO_FILLS);
+    return `Show again`;
+  }
+  function cardShareUpdate() {
+    const translation = translated(currentLanguage())?.cardShareUpdate;
+    if (translation) return translation(NO_FILLS);
+    return `Update link`;
+  }
+  function cardSignInAgainNotNow() {
+    const translation = translated(currentLanguage())?.cardSignInAgainNotNow;
+    if (translation) return translation(NO_FILLS);
+    return `Not now`;
+  }
   function cardSinceSeenApproved(input2) {
     const translation = translated(currentLanguage())?.cardSinceSeenApproved;
     if (translation) return translation(input2);
@@ -11705,6 +12428,47 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const when = input2.when;
     return `Since the card you saw · ${when}`;
+  }
+  function cardSkipStripExempt(input2) {
+    const translation = translated(currentLanguage())?.cardSkipStripExempt;
+    if (translation) return translation(input2);
+    formatNumber(input2.count);
+    const names = input2.names;
+    const place = input2.place;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${place} says your sign-in is exempt from the rule set ${names}, so it applies none of its rules to this merge.`;
+      default:
+        return `${place} says your sign-in is exempt from the rule sets ${names}, so it applies none of their rules to this merge.`;
+    }
+  }
+  function cardSkipStripFailedCheck() {
+    const translation = translated(currentLanguage())?.cardSkipStripFailedCheck;
+    if (translation) return translation(NO_FILLS);
+    return `failed check`;
+  }
+  function cardSkipStripHeading(input2) {
+    const translation = translated(currentLanguage())?.cardSkipStripHeading;
+    if (translation) return translation(input2);
+    const place = input2.place;
+    return `Your click merges this on ${place}, once`;
+  }
+  function cardSkipStripMaySkip(input2) {
+    const translation = translated(currentLanguage())?.cardSkipStripMaySkip;
+    if (translation) return translation(input2);
+    const place = input2.place;
+    return `${place} says your sign-in may skip each rule.`;
+  }
+  function cardSkipStripNothingBefore() {
+    const translation = translated(currentLanguage())?.cardSkipStripNothingBefore;
+    if (translation) return translation(NO_FILLS);
+    return `Nothing merges before your click, and a changed pull request merges nothing.`;
+  }
+  function cardSkipStripRuleSet(input2) {
+    const translation = translated(currentLanguage())?.cardSkipStripRuleSet;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `rule set ${name}`;
   }
   function cardSoundUnplayable() {
     const translation = translated(currentLanguage())?.cardSoundUnplayable;
@@ -11992,17 +12756,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `No comment`;
   }
-  function cardThreadRemoveNamed(input2) {
-    const translation = translated(currentLanguage())?.cardThreadRemoveNamed;
-    if (translation) return translation(input2);
-    const name = input2.name;
-    return `Remove ${name}`;
-  }
-  function cardThreadRemovePicture() {
-    const translation = translated(currentLanguage())?.cardThreadRemovePicture;
-    if (translation) return translation(NO_FILLS);
-    return `Remove picture`;
-  }
   function cardThreadReplyField() {
     const translation = translated(currentLanguage())?.cardThreadReplyField;
     if (translation) return translation(NO_FILLS);
@@ -12273,6 +13026,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `page, browser, back, focus`;
   }
+  function commandCallMute() {
+    const translation = translated(currentLanguage())?.commandCallMute;
+    if (translation) return translation(NO_FILLS);
+    return `Mute or unmute yourself on a call`;
+  }
+  function commandCallMuteWords() {
+    const translation = translated(currentLanguage())?.commandCallMuteWords;
+    if (translation) return translation(NO_FILLS);
+    return `microphone, mic, silence, quiet, voice`;
+  }
+  function commandCallToggle() {
+    const translation = translated(currentLanguage())?.commandCallToggle;
+    if (translation) return translation(NO_FILLS);
+    return `Call your first mate or end the call`;
+  }
+  function commandCallToggleWords() {
+    const translation = translated(currentLanguage())?.commandCallToggleWords;
+    if (translation) return translation(NO_FILLS);
+    return `voice, talk, phone, speak, hang up`;
+  }
   function commandCancel() {
     const translation = translated(currentLanguage())?.commandCancel;
     if (translation) return translation(NO_FILLS);
@@ -12388,6 +13161,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `switch, open, jump, list`;
   }
+  function commandCardsLinkInput() {
+    const translation = translated(currentLanguage())?.commandCardsLinkInput;
+    if (translation) return translation(NO_FILLS);
+    return `Show what came in from the link`;
+  }
+  function commandCardsLinkInputWords() {
+    const translation = translated(currentLanguage())?.commandCardsLinkInputWords;
+    if (translation) return translation(NO_FILLS);
+    return `votes, notes, viewers, comments, link, web`;
+  }
   function commandCardsMaximize() {
     const translation = translated(currentLanguage())?.commandCardsMaximize;
     if (translation) return translation(NO_FILLS);
@@ -12497,6 +13280,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.commandCardsSelectWordsWords;
     if (translation) return translation(NO_FILLS);
     return `visual, vim, select, highlight, copy, annotate`;
+  }
+  function commandCardsShare() {
+    const translation = translated(currentLanguage())?.commandCardsShare;
+    if (translation) return translation(NO_FILLS);
+    return `Share card as a link`;
+  }
+  function commandCardsShareWords() {
+    const translation = translated(currentLanguage())?.commandCardsShareWords;
+    if (translation) return translation(NO_FILLS);
+    return `link, web, publish, url, send`;
   }
   function commandCardsShowActivity() {
     const translation = translated(currentLanguage())?.commandCardsShowActivity;
@@ -12633,15 +13426,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Browse crew`;
   }
-  function commandCrewGroupingToggle() {
-    const translation = translated(currentLanguage())?.commandCrewGroupingToggle;
+  function commandCrewGroupingComputer() {
+    const translation = translated(currentLanguage())?.commandCrewGroupingComputer;
     if (translation) return translation(NO_FILLS);
-    return `Group crew animation by project or by computer`;
+    return `Group crew animation by computer`;
   }
-  function commandCrewGroupingToggleWords() {
-    const translation = translated(currentLanguage())?.commandCrewGroupingToggleWords;
+  function commandCrewGroupingComputerWords() {
+    const translation = translated(currentLanguage())?.commandCrewGroupingComputerWords;
     if (translation) return translation(NO_FILLS);
-    return `crew, animation, orbit, project, computer, group`;
+    return `crew, animation, orbit, computer, group`;
+  }
+  function commandCrewGroupingNone() {
+    const translation = translated(currentLanguage())?.commandCrewGroupingNone;
+    if (translation) return translation(NO_FILLS);
+    return `No grouping in crew animation`;
+  }
+  function commandCrewGroupingNoneWords() {
+    const translation = translated(currentLanguage())?.commandCrewGroupingNoneWords;
+    if (translation) return translation(NO_FILLS);
+    return `crew, animation, orbit, ungroup, together, first mate`;
+  }
+  function commandCrewGroupingProject() {
+    const translation = translated(currentLanguage())?.commandCrewGroupingProject;
+    if (translation) return translation(NO_FILLS);
+    return `Group crew animation by project`;
+  }
+  function commandCrewGroupingProjectWords() {
+    const translation = translated(currentLanguage())?.commandCrewGroupingProjectWords;
+    if (translation) return translation(NO_FILLS);
+    return `crew, animation, orbit, project, group`;
   }
   function commandDevicesCrewCap() {
     const translation = translated(currentLanguage())?.commandDevicesCrewCap;
@@ -13513,6 +14326,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} lines`;
     }
   }
+  function composerPictureOpen(input2) {
+    const translation = translated(currentLanguage())?.composerPictureOpen;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Open ${name}`;
+  }
+  function composerPicturePeekHint() {
+    const translation = translated(currentLanguage())?.composerPicturePeekHint;
+    if (translation) return translation(NO_FILLS);
+    return `Click or Enter to open`;
+  }
   function composerPictureTooBig(input2) {
     const translation = translated(currentLanguage())?.composerPictureTooBig;
     if (translation) return translation(input2);
@@ -13525,10 +14349,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const max = input2.max;
     return `A message takes up to ${max} MB of pictures together.`;
   }
+  function composerPicturesNotSent() {
+    const translation = translated(currentLanguage())?.composerPicturesNotSent;
+    if (translation) return translation(NO_FILLS);
+    return `Pictures not sent yet`;
+  }
   function composerReplacesLast() {
     const translation = translated(currentLanguage())?.composerReplacesLast;
     if (translation) return translation(NO_FILLS);
     return `Replaces your last message`;
+  }
+  function composerTextNotSent() {
+    const translation = translated(currentLanguage())?.composerTextNotSent;
+    if (translation) return translation(NO_FILLS);
+    return `Text not sent yet`;
   }
   function composerTextTooBig(input2) {
     const translation = translated(currentLanguage())?.composerTextTooBig;
@@ -13696,6 +14530,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const state = input2.state;
     return `First mate - ${state}`;
+  }
+  function crewLabelReview(input2) {
+    const translation = translated(currentLanguage())?.crewLabelReview;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Review: ${name}`;
   }
   function crewLabels() {
     const translation = translated(currentLanguage())?.crewLabels;
@@ -14088,6 +14928,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const computer = input2.computer;
     return `${computer} is connected but does not answer, so the move cannot go on there`;
+  }
+  function crewmateMoveSpentThere(input2) {
+    const translation = translated(currentLanguage())?.crewmateMoveSpentThere;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const model = input2.model;
+    const time2 = input2.time;
+    return `The allowance for ${model} on ${computer} is used up; it resets at ${time2}.`;
+  }
+  function crewmateMoveSpentThereUnread(input2) {
+    const translation = translated(currentLanguage())?.crewmateMoveSpentThereUnread;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const model = input2.model;
+    return `The allowance for ${model} on ${computer} is used up, and no reading says when it resets.`;
   }
   function crewmateNoOutput() {
     const translation = translated(currentLanguage())?.crewmateNoOutput;
@@ -15724,6 +16579,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const computer = input2.computer;
     return `${computer} is out of reach, so the copy waits for it. It carries on where it stopped once ${computer} is back.`;
   }
+  function devicesMovedAtLogin(input2) {
+    const translation = translated(currentLanguage())?.devicesMovedAtLogin;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const from = input2.from;
+    return `Your first mate moved from ${from} to ${computer}, and starts when ${computer} signs in`;
+  }
+  function devicesMovedNotAtLogin(input2) {
+    const translation = translated(currentLanguage())?.devicesMovedNotAtLogin;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const from = input2.from;
+    return `Your first mate moved from ${from} to ${computer}, and does not start when ${computer} signs in. To change that, turn on Start at login in Settings → General on ${computer}`;
+  }
   function devicesNearbyPort() {
     const translation = translated(currentLanguage())?.devicesNearbyPort;
     if (translation) return translation(NO_FILLS);
@@ -16262,6 +17131,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const here = input2.here;
     return `It can control your first mate from Infinitary opened on ${here}, and takes no work.`;
   }
+  function devicesTerminalJoinNotSaved(input2) {
+    const translation = translated(currentLanguage())?.devicesTerminalJoinNotSaved;
+    if (translation) return translation(input2);
+    const here = input2.here;
+    const home = input2.home;
+    return `${here} could not save what that command gave it, and the command is used now. Make a new one on ${home}.`;
+  }
   function devicesTerminalJoinedControlOnly(input2) {
     const translation = translated(currentLanguage())?.devicesTerminalJoinedControlOnly;
     if (translation) return translation(input2);
@@ -16331,6 +17207,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const tasks = input2.tasks;
     return `Waiting for ${tasks} to finish what is running.`;
   }
+  function devicesWindowsInstallThere(input2) {
+    const translation = translated(currentLanguage())?.devicesWindowsInstallThere;
+    if (translation) return translation(input2);
+    const device = input2.device;
+    const version2 = input2.version;
+    return `Update ${device} again later, once Infinitary ${version2} for Windows can be downloaded.`;
+  }
+  function devicesWindowsNoZip(input2) {
+    const translation = translated(currentLanguage())?.devicesWindowsNoZip;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `No Windows copy of Infinitary ${version2} is published, so nothing changed there.`;
+  }
+  function devicesWindowsZipUnreachable(input2) {
+    const translation = translated(currentLanguage())?.devicesWindowsZipUnreachable;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `The downloads of Infinitary ${version2} could not be reached, so nothing changed there.`;
+  }
   function devicesWorkCopyGone(input2) {
     const translation = translated(currentLanguage())?.devicesWorkCopyGone;
     if (translation) return translation(input2);
@@ -16361,6 +17256,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.devicesWorkSavedByNewer;
     if (translation) return translation(NO_FILLS);
     return `A newer Infinitary saved this work, so this version leaves it as it is. Install that newer Infinitary here to carry on.`;
+  }
+  function devicesWorkWelcomeNotSaved(input2) {
+    const translation = translated(currentLanguage())?.devicesWorkWelcomeNotSaved;
+    if (translation) return translation(input2);
+    const here = input2.here;
+    const home = input2.home;
+    return `${here} could not save what ${home} said when it answered. Its work goes on, and it tries again when ${home} next answers.`;
   }
   function dialogAdd() {
     const translation = translated(currentLanguage())?.dialogAdd;
@@ -16442,6 +17344,83 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.displayXvfbSlow;
     if (translation) return translation(NO_FILLS);
     return `Xvfb was still starting when Infinitary stopped waiting for it.`;
+  }
+  function draftOnlyAsks(input2) {
+    const translation = translated(currentLanguage())?.draftOnlyAsks;
+    if (translation) return translation(input2);
+    const who = input2.who;
+    return `Your click asks ${who} for review.`;
+  }
+  function draftOnlyButton() {
+    const translation = translated(currentLanguage())?.draftOnlyButton;
+    if (translation) return translation(NO_FILLS);
+    return `Send for review only`;
+  }
+  function draftOnlyDenied() {
+    const translation = translated(currentLanguage())?.draftOnlyDenied;
+    if (translation) return translation(NO_FILLS);
+    return `The host denied permission to send this draft for review.`;
+  }
+  function draftOnlyEligible(input2) {
+    const translation = translated(currentLanguage())?.draftOnlyEligible;
+    if (translation) return translation(input2);
+    const who = input2.who;
+    return `No automatic requests. ${who} can approve.`;
+  }
+  function draftOnlyMergeHold() {
+    const translation = translated(currentLanguage())?.draftOnlyMergeHold;
+    if (translation) return translation(NO_FILLS);
+    return `Sending a draft for review grants no merge approval. Its merge needs a separate decision.`;
+  }
+  function draftOnlyMissing() {
+    const translation = translated(currentLanguage())?.draftOnlyMissing;
+    if (translation) return translation(NO_FILLS);
+    return `The host could not find the draft.`;
+  }
+  function draftOnlyMoved() {
+    const translation = translated(currentLanguage())?.draftOnlyMoved;
+    if (translation) return translation(NO_FILLS);
+    return `The version changed during the ready request. Reviewers may see the newer version. No merge was approved.`;
+  }
+  function draftOnlyNotSent() {
+    const translation = translated(currentLanguage())?.draftOnlyNotSent;
+    if (translation) return translation(NO_FILLS);
+    return `The draft changed or could not be checked. No ready request was sent.`;
+  }
+  function draftOnlyOfferEnded() {
+    const translation = translated(currentLanguage())?.draftOnlyOfferEnded;
+    if (translation) return translation(NO_FILLS);
+    return `This offer no longer matches an unsent draft. The crew can show a new card after verifying the current request.`;
+  }
+  function draftOnlyRecipientsUnknown() {
+    const translation = translated(currentLanguage())?.draftOnlyRecipientsUnknown;
+    if (translation) return translation(NO_FILLS);
+    return `The host did not identify who would be asked.`;
+  }
+  function draftOnlyRefused() {
+    const translation = translated(currentLanguage())?.draftOnlyRefused;
+    if (translation) return translation(NO_FILLS);
+    return `The host refused the request to send the draft for review.`;
+  }
+  function draftOnlySignIn() {
+    const translation = translated(currentLanguage())?.draftOnlySignIn;
+    if (translation) return translation(NO_FILLS);
+    return `The host did not accept the sign-in. The draft was not sent for review.`;
+  }
+  function draftOnlyUnavailable() {
+    const translation = translated(currentLanguage())?.draftOnlyUnavailable;
+    if (translation) return translation(NO_FILLS);
+    return `A temporary host error prevented sending the draft for review.`;
+  }
+  function draftOnlyUnknown() {
+    const translation = translated(currentLanguage())?.draftOnlyUnknown;
+    if (translation) return translation(NO_FILLS);
+    return `The app could not confirm the draft became ready. It will not send the request again.`;
+  }
+  function draftOnlyUnsupported() {
+    const translation = translated(currentLanguage())?.draftOnlyUnsupported;
+    if (translation) return translation(NO_FILLS);
+    return `The host does not support sending this draft for review.`;
   }
   function feedAddRefusedNowhere(input2) {
     const translation = translated(currentLanguage())?.feedAddRefusedNowhere;
@@ -16710,6 +17689,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const reason = input2.reason;
     const title = input2.title;
     return `${project}: "${title}" was sent back from its batch: ${reason}`;
+  }
+  function feedBatchStoryTooLong(input2) {
+    const translation = translated(currentLanguage())?.feedBatchStoryTooLong;
+    if (translation) return translation(input2);
+    const label = input2.label;
+    const project = input2.project;
+    const titles = input2.titles;
+    return `${project}: ${label} is open without the story of ${titles}: it is longer than one description or comment holds where the project lives, so the batch cannot carry it.`;
   }
   function feedBatchTrial(input2) {
     const translation = translated(currentLanguage())?.feedBatchTrial;
@@ -16994,6 +17981,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Stopped: nothing under it went ahead`;
   }
+  function feedCrewMemoryHeld(input2) {
+    const translation = translated(currentLanguage())?.feedCrewMemoryHeld;
+    if (translation) return translation(input2);
+    const program2 = input2.program;
+    return `Slowed ${program2}: memory limit reached`;
+  }
+  function feedCrewMemoryHeldAny() {
+    const translation = translated(currentLanguage())?.feedCrewMemoryHeldAny;
+    if (translation) return translation(NO_FILLS);
+    return `Slowed this task's programs: memory limit reached`;
+  }
+  function feedCrewMemoryRefused(input2) {
+    const translation = translated(currentLanguage())?.feedCrewMemoryRefused;
+    if (translation) return translation(input2);
+    const program2 = input2.program;
+    return `Refused more memory to ${program2}: memory limit reached`;
+  }
+  function feedCrewMemoryRefusedAny() {
+    const translation = translated(currentLanguage())?.feedCrewMemoryRefusedAny;
+    if (translation) return translation(NO_FILLS);
+    return `Refused a program more memory: memory limit reached`;
+  }
+  function feedCrewMemoryStopped(input2) {
+    const translation = translated(currentLanguage())?.feedCrewMemoryStopped;
+    if (translation) return translation(input2);
+    const program2 = input2.program;
+    return `Computer stopped ${program2}: out of memory`;
+  }
+  function feedCrewMemoryStoppedAny() {
+    const translation = translated(currentLanguage())?.feedCrewMemoryStoppedAny;
+    if (translation) return translation(NO_FILLS);
+    return `Computer stopped a program: out of memory`;
+  }
   function feedDeliveryBatched() {
     const translation = translated(currentLanguage())?.feedDeliveryBatched;
     if (translation) return translation(NO_FILLS);
@@ -17081,11 +18101,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Finished`;
   }
+  function feedFirstMateMovedKeptConversation(input2) {
+    const translation = translated(currentLanguage())?.feedFirstMateMovedKeptConversation;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    const provider = input2.provider;
+    return `Your first mate moved to ${provider} (${model}); it keeps its conversation.`;
+  }
+  function feedFirstMateMovedNewConversation(input2) {
+    const translation = translated(currentLanguage())?.feedFirstMateMovedNewConversation;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    const provider = input2.provider;
+    return `Your first mate moved to ${provider} (${model}); it starts a new conversation there.`;
+  }
   function feedFirstMateProblem(input2) {
     const translation = translated(currentLanguage())?.feedFirstMateProblem;
     if (translation) return translation(input2);
     const problem = input2.problem;
     return `First mate · problem: ${problem}`;
+  }
+  function feedFirstMateRenewedInstructions(input2) {
+    const translation = translated(currentLanguage())?.feedFirstMateRenewedInstructions;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    const provider = input2.provider;
+    return `Your first mate's instructions changed, so it carries on in a new conversation on ${provider} (${model}).`;
   }
   function feedFirstMateSaid(input2) {
     const translation = translated(currentLanguage())?.feedFirstMateSaid;
@@ -17122,6 +18163,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.feedHandedToFirstmate;
     if (translation) return translation(NO_FILLS);
     return `Handed to your first mate, which does it with its own tools`;
+  }
+  function feedLineKeptByDirection(input2) {
+    const translation = translated(currentLanguage())?.feedLineKeptByDirection;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    return `Stays in the heavy-run line here, as your direction says: ${direction}`;
+  }
+  function feedLineKeptOnCard() {
+    const translation = translated(currentLanguage())?.feedLineKeptOnCard;
+    if (translation) return translation(NO_FILLS);
+    return `Stays in the heavy-run line here: you kept it, so moving it is not offered again`;
   }
   function feedMerged() {
     const translation = translated(currentLanguage())?.feedMerged;
@@ -17184,6 +18236,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const problem = input2.problem;
     return `Problem: ${problem}`;
   }
+  function feedProblemFirstMateTold() {
+    const translation = translated(currentLanguage())?.feedProblemFirstMateTold;
+    if (translation) return translation(NO_FILLS);
+    return `something went wrong - your first mate is told`;
+  }
+  function feedProblemNamedFirstMateTold(input2) {
+    const translation = translated(currentLanguage())?.feedProblemNamedFirstMateTold;
+    if (translation) return translation(input2);
+    const problem = input2.problem;
+    return `${problem} - your first mate is told`;
+  }
+  function feedProblemRetriedOnItsOwn(input2) {
+    const translation = translated(currentLanguage())?.feedProblemRetriedOnItsOwn;
+    if (translation) return translation(input2);
+    const problem = input2.problem;
+    return `${problem} - the app tries again on its own`;
+  }
+  function feedProblemRetryStopped(input2) {
+    const translation = translated(currentLanguage())?.feedProblemRetryStopped;
+    if (translation) return translation(input2);
+    const problem = input2.problem;
+    return `${problem} - the app stopped retrying, and your first mate is choosing what to do`;
+  }
+  function feedProblemUnnamed() {
+    const translation = translated(currentLanguage())?.feedProblemUnnamed;
+    if (translation) return translation(NO_FILLS);
+    return `something went wrong`;
+  }
   function feedProgramParts(input2) {
     const translation = translated(currentLanguage())?.feedProgramParts;
     if (translation) return translation(input2);
@@ -17214,6 +18294,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const name = input2.name;
     const who = input2.who;
     return `${who}Project ${name} · created`;
+  }
+  function feedProjectFolderBack(input2) {
+    const translation = translated(currentLanguage())?.feedProjectFolderBack;
+    if (translation) return translation(input2);
+    const branch = input2.branch;
+    return `The project's folder is back: on ${branch}, with no uncommitted edits.`;
+  }
+  function feedProjectFolderUpToDate(input2) {
+    const translation = translated(currentLanguage())?.feedProjectFolderUpToDate;
+    if (translation) return translation(input2);
+    const branch = input2.branch;
+    return `The project's folder is up to date: on ${branch}, with no uncommitted edits.`;
   }
   function feedProjectLinked(input2) {
     const translation = translated(currentLanguage())?.feedProjectLinked;
@@ -17323,6 +18415,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `The review could not finish`;
   }
+  function feedReviewBranchHasCommit() {
+    const translation = translated(currentLanguage())?.feedReviewBranchHasCommit;
+    if (translation) return translation(NO_FILLS);
+    return `its branch holds another commit, so it could not move to the builder's newer version - your first mate is told`;
+  }
+  function feedReviewCopyHasCommits() {
+    const translation = translated(currentLanguage())?.feedReviewCopyHasCommits;
+    if (translation) return translation(NO_FILLS);
+    return `its working copy has commits of its own, so it could not move to the builder's newer version - your first mate is told`;
+  }
+  function feedReviewCopyHasEdits() {
+    const translation = translated(currentLanguage())?.feedReviewCopyHasEdits;
+    if (translation) return translation(NO_FILLS);
+    return `its working copy has edits not committed yet, so it could not move to the builder's newer version - your first mate is told`;
+  }
   function feedReviewFindings() {
     const translation = translated(currentLanguage())?.feedReviewFindings;
     if (translation) return translation(NO_FILLS);
@@ -17401,6 +18508,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const line2 = input2.line;
     const reason = input2.reason;
     return `${line2} · The server said: ${reason}`;
+  }
+  function feedSignedOff() {
+    const translation = translated(currentLanguage())?.feedSignedOff;
+    if (translation) return translation(NO_FILLS);
+    return `Its crewmate signed the answer off under your reply`;
   }
   function feedStarted() {
     const translation = translated(currentLanguage())?.feedStarted;
@@ -18057,7 +19169,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function integrationsAheadNote() {
     const translation = translated(currentLanguage())?.integrationsAheadNote;
     if (translation) return translation(NO_FILLS);
-    return `Your yes covers the ticked lines until this task closes. Anything else still asks.`;
+    return `Your yes covers the ticked lines for this task and any task that takes over its work. Anything else still asks.`;
   }
   function integrationsAheadTitle(input2) {
     const translation = translated(currentLanguage())?.integrationsAheadTitle;
@@ -18112,6 +19224,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.integrationsAskDeny;
     if (translation) return translation(NO_FILLS);
     return `Not now`;
+  }
+  function integrationsAskFirstLine() {
+    const translation = translated(currentLanguage())?.integrationsAskFirstLine;
+    if (translation) return translation(NO_FILLS);
+    return `Crew actions is Ask first, so every change or send asks you once.`;
   }
   function integrationsAskOnce() {
     const translation = translated(currentLanguage())?.integrationsAskOnce;
@@ -18323,11 +19440,58 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const name = input2.name;
     return `Connect ${name}`;
   }
+  function integrationsForgeSignInKeyLabel(input2) {
+    const translation = translated(currentLanguage())?.integrationsForgeSignInKeyLabel;
+    if (translation) return translation(input2);
+    const account = input2.account;
+    const name = input2.name;
+    return `${name} sign-in: ${account}`;
+  }
+  function integrationsForgeSignInReadOperation(input2) {
+    const translation = translated(currentLanguage())?.integrationsForgeSignInReadOperation;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Read your ${name} sign-in into Infinitary's memory for its own requests and git`;
+  }
+  function integrationsForgeSignInRenewOperation(input2) {
+    const translation = translated(currentLanguage())?.integrationsForgeSignInRenewOperation;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Renew your ${name} sign-in so your projects there keep working`;
+  }
+  function integrationsForgeSignInUseLabel(input2) {
+    const translation = translated(currentLanguage())?.integrationsForgeSignInUseLabel;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} sign-in`;
+  }
+  function integrationsForgeSignInUseReason(input2) {
+    const translation = translated(currentLanguage())?.integrationsForgeSignInUseReason;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Infinitary uses your ${name} sign-in for your projects there.`;
+  }
+  function integrationsForgeSignInUseResult() {
+    const translation = translated(currentLanguage())?.integrationsForgeSignInUseResult;
+    if (translation) return translation(NO_FILLS);
+    return `A token kept only in Infinitary's memory`;
+  }
   function integrationsForgeSignedIn(input2) {
     const translation = translated(currentLanguage())?.integrationsForgeSignedIn;
     if (translation) return translation(input2);
     const name = input2.name;
     return `Signed in to ${name}.`;
+  }
+  function integrationsGoogleAccountGone() {
+    const translation = translated(currentLanguage())?.integrationsGoogleAccountGone;
+    if (translation) return translation(NO_FILLS);
+    return `That Google account is no longer connected.`;
+  }
+  function integrationsGoogleAccountTaken(input2) {
+    const translation = translated(currentLanguage())?.integrationsGoogleAccountTaken;
+    if (translation) return translation(input2);
+    const account = input2.account;
+    return `${account} is already connected. On Google's page, choose the account you want to add.`;
   }
   function integrationsGoogleAgentOn() {
     const translation = translated(currentLanguage())?.integrationsGoogleAgentOn;
@@ -18404,6 +19568,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.integrationsGoogleOpenCloud;
     if (translation) return translation(NO_FILLS);
     return `Open Google Cloud`;
+  }
+  function integrationsGoogleOtherAccountAdd(input2) {
+    const translation = translated(currentLanguage())?.integrationsGoogleOtherAccountAdd;
+    if (translation) return translation(input2);
+    const account = input2.account;
+    return `Add ${account}`;
+  }
+  function integrationsGoogleOtherAccountGone() {
+    const translation = translated(currentLanguage())?.integrationsGoogleOtherAccountGone;
+    if (translation) return translation(NO_FILLS);
+    return `That sign-in has ended. Sign in again to add the account.`;
+  }
+  function integrationsGoogleOtherAccountLead(input2) {
+    const translation = translated(currentLanguage())?.integrationsGoogleOtherAccountLead;
+    if (translation) return translation(input2);
+    const account = input2.account;
+    const row = input2.row;
+    return `You signed in as ${account} on Google's page, so ${row} stays as it was. Add ${account} as another Google account?`;
+  }
+  function integrationsGoogleOtherAccountNotNow() {
+    const translation = translated(currentLanguage())?.integrationsGoogleOtherAccountNotNow;
+    if (translation) return translation(NO_FILLS);
+    return `Not now`;
+  }
+  function integrationsGoogleRemoveCancel() {
+    const translation = translated(currentLanguage())?.integrationsGoogleRemoveCancel;
+    if (translation) return translation(NO_FILLS);
+    return `Cancel`;
+  }
+  function integrationsGoogleRemoveOthers(input2) {
+    const translation = translated(currentLanguage())?.integrationsGoogleRemoveOthers;
+    if (translation) return translation(input2);
+    const account = input2.account;
+    return `Removing ${account} also deletes the Google content your first mate and crew read through your other Google accounts.`;
   }
   function integrationsGoogleServiceCalendar() {
     const translation = translated(currentLanguage())?.integrationsGoogleServiceCalendar;
@@ -18620,6 +19818,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Your Google sign-in leaves out Drive, Docs and Sheets. Gmail and Calendar keep working. To add them, sign in again and press Select all on Google's page.`;
   }
+  function integrationsGroupNone(input2) {
+    const translation = translated(currentLanguage())?.integrationsGroupNone;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} has no actions in that group that one press sets.`;
+  }
+  function integrationsGroupSendsAsk() {
+    const translation = translated(currentLanguage())?.integrationsGroupSendsAsk;
+    if (translation) return translation(NO_FILLS);
+    return `A send reaches other people, so a group press only sets sends to Asks you. Set one send on its own to allow it.`;
+  }
   function integrationsMcpAdd(input2) {
     const translation = translated(currentLanguage())?.integrationsMcpAdd;
     if (translation) return translation(input2);
@@ -18780,14 +19989,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `App ID`;
   }
-  function integrationsMcpOwnAppOtherSite(input2) {
-    const translation = translated(currentLanguage())?.integrationsMcpOwnAppOtherSite;
-    if (translation) return translation(input2);
-    const name = input2.name;
-    const page = input2.page;
-    const token = input2.token;
-    return `${name}'s sign-in page is at ${page}, but its documents send your app's code and secret to ${token}, another site. Infinitary does not use an app of your own with a sign-in split across sites.`;
-  }
   function integrationsMcpOwnAppReturn() {
     const translation = translated(currentLanguage())?.integrationsMcpOwnAppReturn;
     if (translation) return translation(NO_FILLS);
@@ -18797,6 +19998,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.integrationsMcpOwnAppSecret;
     if (translation) return translation(NO_FILLS);
     return `App secret, if it has one`;
+  }
+  function integrationsMcpOwnAppTokenAt(input2) {
+    const translation = translated(currentLanguage())?.integrationsMcpOwnAppTokenAt;
+    if (translation) return translation(input2);
+    const host = input2.host;
+    return `Your app's code and secret go to ${host}.`;
   }
   function integrationsMcpPolicyNone() {
     const translation = translated(currentLanguage())?.integrationsMcpPolicyNone;
@@ -19041,20 +20248,127 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Connect Slack through your team's own app`;
   }
-  function keptCap() {
-    const translation = translated(currentLanguage())?.keptCap;
+  function integrationsXOfferBody(input2) {
+    const translation = translated(currentLanguage())?.integrationsXOfferBody;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} connects through an X app you make on X's developer console, paid from your own X credits. Its tools then ask you on a card until you choose Always allow.`;
+  }
+  function integrationsXOfferOpen() {
+    const translation = translated(currentLanguage())?.integrationsXOfferOpen;
     if (translation) return translation(NO_FILLS);
-    return `Cannot merge yet: it is waiting for your answer about its repair attempts. Your merge is kept for after that.`;
+    return `Open Integrations: X's setup opens, and nothing starts until you press Connect.`;
+  }
+  function integrationsXOpenConnectedApps() {
+    const translation = translated(currentLanguage())?.integrationsXOpenConnectedApps;
+    if (translation) return translation(NO_FILLS);
+    return `Open X's connected apps`;
+  }
+  function integrationsXOutOfCredits() {
+    const translation = translated(currentLanguage())?.integrationsXOutOfCredits;
+    if (translation) return translation(NO_FILLS);
+    return `X's credits ran out, so X refuses its calls until you buy more.`;
+  }
+  function integrationsXRemoved() {
+    const translation = translated(currentLanguage())?.integrationsXRemoved;
+    if (translation) return translation(NO_FILLS);
+    return `Infinitary removed the X sign-in. X keeps your app's access until you remove it in X's settings.`;
+  }
+  function integrationsXSetupAnotherApp() {
+    const translation = translated(currentLanguage())?.integrationsXSetupAnotherApp;
+    if (translation) return translation(NO_FILLS);
+    return `Another X app`;
+  }
+  function integrationsXSetupClientId() {
+    const translation = translated(currentLanguage())?.integrationsXSetupClientId;
+    if (translation) return translation(NO_FILLS);
+    return `Client ID`;
+  }
+  function integrationsXSetupClientSecret() {
+    const translation = translated(currentLanguage())?.integrationsXSetupClientSecret;
+    if (translation) return translation(NO_FILLS);
+    return `Client Secret, only for a confidential app`;
+  }
+  function integrationsXSetupLead() {
+    const translation = translated(currentLanguage())?.integrationsXSetupLead;
+    if (translation) return translation(NO_FILLS);
+    return `X lets an app like Infinitary in only through an X app you make on X's developer console. X takes each call's price from that account's pay-per-use credits.`;
+  }
+  function integrationsXSetupOpenPage() {
+    const translation = translated(currentLanguage())?.integrationsXSetupOpenPage;
+    if (translation) return translation(NO_FILLS);
+    return `Open X's developer console`;
+  }
+  function integrationsXSetupReuse(input2) {
+    const translation = translated(currentLanguage())?.integrationsXSetupReuse;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `The app ${name} uses`;
+  }
+  function integrationsXSetupRules() {
+    const translation = translated(currentLanguage())?.integrationsXSetupRules;
+    if (translation) return translation(NO_FILLS);
+    return `X's automation rules apply: a reply goes only to a post that mentions or quotes you, and an account that posts without your click needs X's Automated label.`;
+  }
+  function integrationsXSetupSecretHint() {
+    const translation = translated(currentLanguage())?.integrationsXSetupSecretHint;
+    if (translation) return translation(NO_FILLS);
+    return `A Native App has none. Infinitary keeps a secret in Secrets on this computer and sends it only to X.`;
+  }
+  function integrationsXSetupStays() {
+    const translation = translated(currentLanguage())?.integrationsXSetupStays;
+    if (translation) return translation(NO_FILLS);
+    return `Your first mate and your crew reach only the X tools Infinitary lists: search, reading posts and mentions, posting and replying.`;
+  }
+  function integrationsXSetupStepApp() {
+    const translation = translated(currentLanguage())?.integrationsXSetupStepApp;
+    if (translation) return translation(NO_FILLS);
+    return `In the app's sign-in settings, choose Native App, give it Read and write access, and set its callback address to this one:`;
+  }
+  function integrationsXSetupStepConnect() {
+    const translation = translated(currentLanguage())?.integrationsXSetupStepConnect;
+    if (translation) return translation(NO_FILLS);
+    return `Press Connect, then sign in to X in your browser with the account to connect and press Authorize app.`;
+  }
+  function integrationsXSetupStepCopy() {
+    const translation = translated(currentLanguage())?.integrationsXSetupStepCopy;
+    if (translation) return translation(NO_FILLS);
+    return `Copy the app's OAuth 2.0 Client ID here.`;
+  }
+  function integrationsXSetupStepCredits() {
+    const translation = translated(currentLanguage())?.integrationsXSetupStepCredits;
+    if (translation) return translation(NO_FILLS);
+    return `Buy credits on the console. X charges each call at its own prices, such as $0.005 to read a post, $0.015 to post and $0.20 to post with a link, and the X row here says when the credits run out.`;
+  }
+  function integrationsXSetupStepPage() {
+    const translation = translated(currentLanguage())?.integrationsXSetupStepPage;
+    if (translation) return translation(NO_FILLS);
+    return `Press Open X's developer console and sign in. Create an app used only for Infinitary, in the Pay-per-use package and the Production environment.`;
+  }
+  function integrationsXSetupTitle() {
+    const translation = translated(currentLanguage())?.integrationsXSetupTitle;
+    if (translation) return translation(NO_FILLS);
+    return `Connect X through an app of your own`;
+  }
+  function integrationsXSetupTraining() {
+    const translation = translated(currentLanguage())?.integrationsXSetupTraining;
+    if (translation) return translation(NO_FILLS);
+    return `X forbids training a foundation model on its posts. What your AI provider trains on is decided by that provider's own terms.`;
+  }
+  function integrationsXSetupWhichApp() {
+    const translation = translated(currentLanguage())?.integrationsXSetupWhichApp;
+    if (translation) return translation(NO_FILLS);
+    return `X app`;
   }
   function keptChecks() {
     const translation = translated(currentLanguage())?.keptChecks;
     if (translation) return translation(NO_FILLS);
-    return `Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again, unless the task merges on its own; otherwise the merge runs when its checks pass.`;
+    return `Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again, unless the task merges on its own or one of your standing directions covers it; otherwise the merge runs when its checks pass.`;
   }
   function keptChecksFailed() {
     const translation = translated(currentLanguage())?.keptChecksFailed;
     if (translation) return translation(NO_FILLS);
-    return `Your merge waits for a fix: its checks failed. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own; otherwise your merge runs once they pass.`;
+    return `Your merge waits for a fix: its checks failed. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own or one of your standing directions covers it; otherwise your merge runs once they pass.`;
   }
   function keptConflict() {
     const translation = translated(currentLanguage())?.keptConflict;
@@ -19082,6 +20396,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const approval = input2.approval;
     const reason = input2.reason;
     return `${approval} ended: ${reason}. You decide on its new merge card.`;
+  }
+  function keptEndedChangedDirections(input2) {
+    const translation = translated(currentLanguage())?.keptEndedChangedDirections;
+    if (translation) return translation(input2);
+    const approval = input2.approval;
+    const reason = input2.reason;
+    return `${approval} ended: ${reason}. Its new merge card asks you unless one of your standing directions covers it.`;
   }
   function keptEndedChangedSelf(input2) {
     const translation = translated(currentLanguage())?.keptEndedChangedSelf;
@@ -19131,6 +20452,47 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const place = input2.place;
     return `Cannot merge yet: ${place} removed this version from your project's merge queue without merging it. Your merge is kept. A fixed version from its crewmate goes to the queue again.`;
+  }
+  function keptOpenWork(input2) {
+    const translation = translated(currentLanguage())?.keptOpenWork;
+    if (translation) return translation(input2);
+    const hold = input2.hold;
+    return `Cannot merge yet: ${hold}. Your merge is kept and runs once that work closes.`;
+  }
+  function keptOpenWorkChecks(input2) {
+    const translation = translated(currentLanguage())?.keptOpenWorkChecks;
+    if (translation) return translation(input2);
+    const hold = input2.hold;
+    return `Cannot merge yet: ${hold}, and its checks have not all passed. Your merge is kept and runs once that work closes and its checks pass.`;
+  }
+  function keptOpenWorkChecksFailed(input2) {
+    const translation = translated(currentLanguage())?.keptOpenWorkChecksFailed;
+    if (translation) return translation(input2);
+    const hold = input2.hold;
+    return `Cannot merge yet: ${hold}, and its checks failed. Your merge is kept. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own or one of your standing directions covers it; otherwise your merge runs once that work closes and the checks pass.`;
+  }
+  function keptOpenWorkParts(input2) {
+    const translation = translated(currentLanguage())?.keptOpenWorkParts;
+    if (translation) return translation(input2);
+    formatNumber(input2.count);
+    const keys = input2.keys;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `its part ${keys} is still open`;
+      default:
+        return `its parts ${keys} are still open`;
+    }
+  }
+  function keptOpenWorkUnnamed() {
+    const translation = translated(currentLanguage())?.keptOpenWorkUnnamed;
+    if (translation) return translation(NO_FILLS);
+    return `it waits on other work to close first`;
+  }
+  function keptOpenWorkWaits(input2) {
+    const translation = translated(currentLanguage())?.keptOpenWorkWaits;
+    if (translation) return translation(input2);
+    const keys = input2.keys;
+    return `it waits on ${keys} to close first`;
   }
   function keptProtected(input2) {
     const translation = translated(currentLanguage())?.keptProtected;
@@ -19529,6 +20891,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Merge the branch`;
   }
+  function mergeButtonFailedChecks() {
+    const translation = translated(currentLanguage())?.mergeButtonFailedChecks;
+    if (translation) return translation(NO_FILLS);
+    return `Merge with failed checks`;
+  }
   function mergeButtonOnceApproved() {
     const translation = translated(currentLanguage())?.mergeButtonOnceApproved;
     if (translation) return translation(NO_FILLS);
@@ -19554,6 +20921,69 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `The task continues after this merge.`;
   }
+  function mergeDirectionAsk(input2) {
+    const translation = translated(currentLanguage())?.mergeDirectionAsk;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `Your direction ${id2} leaves this merge to you.`;
+  }
+  function mergeDirectionAtVersion(input2) {
+    const translation = translated(currentLanguage())?.mergeDirectionAtVersion;
+    if (translation) return translation(input2);
+    const answer = input2.answer;
+    const head2 = input2.head;
+    return `Version ${head2}: ${answer}`;
+  }
+  function mergeDirectionInvalidated() {
+    const translation = translated(currentLanguage())?.mergeDirectionInvalidated;
+    if (translation) return translation(NO_FILLS);
+    return `the direction no longer approves this version`;
+  }
+  function mergeDirectionNone() {
+    const translation = translated(currentLanguage())?.mergeDirectionNone;
+    if (translation) return translation(NO_FILLS);
+    return `No standing direction covers this merge.`;
+  }
+  function mergeDirectionPermit(input2) {
+    const translation = translated(currentLanguage())?.mergeDirectionPermit;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `Your direction ${id2} permits this merge.`;
+  }
+  function mergeDirectionReadingStopped(input2) {
+    const translation = translated(currentLanguage())?.mergeDirectionReadingStopped;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `Your direction ${id2} would cover this merge, but the decision model could not read its words for a risk rating, so this merge asks you.`;
+  }
+  function mergeDirectionSource(input2) {
+    const translation = translated(currentLanguage())?.mergeDirectionSource;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    const words2 = input2.words;
+    return `Under your direction ${id2}: “${words2}”`;
+  }
+  function mergeDirectionStale() {
+    const translation = translated(currentLanguage())?.mergeDirectionStale;
+    if (translation) return translation(NO_FILLS);
+    return `This merge needs a new offer because the version or its approval changed.`;
+  }
+  function mergeDirectionUnread(input2) {
+    const translation = translated(currentLanguage())?.mergeDirectionUnread;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `The decision model could not read your direction ${id2} for a risk rating, so this merge asks you.`;
+  }
+  function mergeDirectionUnsure() {
+    const translation = translated(currentLanguage())?.mergeDirectionUnsure;
+    if (translation) return translation(NO_FILLS);
+    return `The decision model could not tell whether a direction covers this merge.`;
+  }
+  function mergeDirectionUseOff() {
+    const translation = translated(currentLanguage())?.mergeDirectionUseOff;
+    if (translation) return translation(NO_FILLS);
+    return `Merge under your directions was turned off`;
+  }
   function mergeHeldCommitted() {
     const translation = translated(currentLanguage())?.mergeHeldCommitted;
     if (translation) return translation(NO_FILLS);
@@ -19578,6 +21008,112 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.mergeHeldUnpushed;
     if (translation) return translation(NO_FILLS);
     return `This task's branch has newer commits that were not pushed. Merge returns when the crewmate pushes them and shows this card again.`;
+  }
+  function mergeReadingAllLow() {
+    const translation = translated(currentLanguage())?.mergeReadingAllLow;
+    if (translation) return translation(NO_FILLS);
+    return `A direction merges a change only when every risk is rated low.`;
+  }
+  function mergeReadingAskAnyHigh() {
+    const translation = translated(currentLanguage())?.mergeReadingAskAnyHigh;
+    if (translation) return translation(NO_FILLS);
+    return `A direction leaves a change with any risk rated high to you.`;
+  }
+  function mergeReadingAskHigh(input2) {
+    const translation = translated(currentLanguage())?.mergeReadingAskHigh;
+    if (translation) return translation(input2);
+    const dimension = input2.dimension;
+    return `A direction leaves a change rated high on ${dimension} to you.`;
+  }
+  function mergeReadingAskNotAllLow() {
+    const translation = translated(currentLanguage())?.mergeReadingAskNotAllLow;
+    if (translation) return translation(NO_FILLS);
+    return `A direction leaves a change to you unless every risk is rated low.`;
+  }
+  function mergeReadingNoHigh() {
+    const translation = translated(currentLanguage())?.mergeReadingNoHigh;
+    if (translation) return translation(NO_FILLS);
+    return `A direction merges a change only when no risk is rated high.`;
+  }
+  function mergeReadingNone() {
+    const translation = translated(currentLanguage())?.mergeReadingNone;
+    if (translation) return translation(NO_FILLS);
+    return `A direction names no risk rating.`;
+  }
+  function mergeReadingUnclear(input2) {
+    const translation = translated(currentLanguage())?.mergeReadingUnclear;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    const words2 = input2.words;
+    return `The decision model could not read your direction ${id2} (“${words2}”) for a risk rating. Every merge under it asks you first.`;
+  }
+  function mergeRecheckAsk(input2) {
+    const translation = translated(currentLanguage())?.mergeRecheckAsk;
+    if (translation) return translation(input2);
+    const changes = input2.changes;
+    const id2 = input2.id;
+    return `${changes}, and read again at this version, direction ${id2} leaves this merge to you`;
+  }
+  function mergeRecheckDirectionAdded(input2) {
+    const translation = translated(currentLanguage())?.mergeRecheckDirectionAdded;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `direction ${id2} was added`;
+  }
+  function mergeRecheckDirectionChanged(input2) {
+    const translation = translated(currentLanguage())?.mergeRecheckDirectionChanged;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `direction ${id2} changed`;
+  }
+  function mergeRecheckDirectionGone(input2) {
+    const translation = translated(currentLanguage())?.mergeRecheckDirectionGone;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `direction ${id2} no longer applies`;
+  }
+  function mergeRecheckFacts() {
+    const translation = translated(currentLanguage())?.mergeRecheckFacts;
+    if (translation) return translation(NO_FILLS);
+    return `the facts your directions were read against changed`;
+  }
+  function mergeRecheckNone(input2) {
+    const translation = translated(currentLanguage())?.mergeRecheckNone;
+    if (translation) return translation(input2);
+    const changes = input2.changes;
+    return `${changes}, and read again at this version, your directions no longer cover this merge`;
+  }
+  function mergeRecheckOther() {
+    const translation = translated(currentLanguage())?.mergeRecheckOther;
+    if (translation) return translation(NO_FILLS);
+    return `the project's merge setting, the change's batch or what started the task changed`;
+  }
+  function mergeRecheckReview() {
+    const translation = translated(currentLanguage())?.mergeRecheckReview;
+    if (translation) return translation(NO_FILLS);
+    return `the review at this version changed`;
+  }
+  function mergeRecheckRigor() {
+    const translation = translated(currentLanguage())?.mergeRecheckRigor;
+    if (translation) return translation(NO_FILLS);
+    return `the task's rigor changed`;
+  }
+  function mergeRecheckUnasked(input2) {
+    const translation = translated(currentLanguage())?.mergeRecheckUnasked;
+    if (translation) return translation(input2);
+    const changes = input2.changes;
+    return `${changes}, and your directions could not be read again at this version`;
+  }
+  function mergeRecheckUnsure(input2) {
+    const translation = translated(currentLanguage())?.mergeRecheckUnsure;
+    if (translation) return translation(input2);
+    const changes = input2.changes;
+    return `${changes}, and read again at this version, the decision model could not tell whether a direction covers this merge`;
+  }
+  function mergeRecheckWords() {
+    const translation = translated(currentLanguage())?.mergeRecheckWords;
+    if (translation) return translation(NO_FILLS);
+    return `your words on the task changed`;
   }
   function mergeRefusedCommitted() {
     const translation = translated(currentLanguage())?.mergeRefusedCommitted;
@@ -19649,6 +21185,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Set in this project's settings.`;
   }
+  function mergeStartHoldChanged(input2) {
+    const translation = translated(currentLanguage())?.mergeStartHoldChanged;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `Your direction ${id2} changed or was retired after this task started, so this merge asks you.`;
+  }
+  function mergeStartHoldRisk(input2) {
+    const translation = translated(currentLanguage())?.mergeStartHoldRisk;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `This change's risk ratings do not meet the risk rule in your direction ${id2}, so this merge asks you.`;
+  }
+  function mergeStartHoldUnread(input2) {
+    const translation = translated(currentLanguage())?.mergeStartHoldUnread;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `The decision model has no clear risk reading of your direction ${id2}, so this merge asks you.`;
+  }
+  function mergeStartSet(input2) {
+    const translation = translated(currentLanguage())?.mergeStartSet;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    return `Set by your first mate at the start, from your direction ${id2}.`;
+  }
+  function mergeStartSetItem(input2) {
+    const translation = translated(currentLanguage())?.mergeStartSetItem;
+    if (translation) return translation(input2);
+    const id2 = input2.id;
+    const item = input2.item;
+    return `Set by your first mate at the start, from item ${item} of your direction ${id2}.`;
+  }
   function mergeWaitsForReview() {
     const translation = translated(currentLanguage())?.mergeWaitsForReview;
     if (translation) return translation(NO_FILLS);
@@ -19695,11 +21262,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const place = input2.place;
     return `Merged ${change} on ${place}. ${place} let your sign-in skip the review it requires`;
   }
+  function mergedChangeSkippingRules(input2) {
+    const translation = translated(currentLanguage())?.mergedChangeSkippingRules;
+    if (translation) return translation(input2);
+    const change = input2.change;
+    const place = input2.place;
+    return `Merged ${change} on ${place}, skipping the branch rules`;
+  }
   function mergedChangeWhereItLives(input2) {
     const translation = translated(currentLanguage())?.mergedChangeWhereItLives;
     if (translation) return translation(input2);
     const change = input2.change;
     return `Merged ${change} where the project lives`;
+  }
+  function mergedChangeWithFailedChecks(input2) {
+    const translation = translated(currentLanguage())?.mergedChangeWithFailedChecks;
+    if (translation) return translation(input2);
+    const change = input2.change;
+    const place = input2.place;
+    return `Merged ${change} on ${place} with failed checks`;
   }
   function mergedFiledNoShownStep(input2) {
     const translation = translated(currentLanguage())?.mergedFiledNoShownStep;
@@ -20088,6 +21669,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Reply`;
   }
+  function panelAllow() {
+    const translation = translated(currentLanguage())?.panelAllow;
+    if (translation) return translation(NO_FILLS);
+    return `Allow`;
+  }
+  function panelAsksMore(input2) {
+    const translation = translated(currentLanguage())?.panelAsksMore;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    return `A newer version from ${project} asks to read or do more. This panel keeps showing the version you added until you allow the new one.`;
+  }
   function panelBackgroundExited() {
     const translation = translated(currentLanguage())?.panelBackgroundExited;
     if (translation) return translation(NO_FILLS);
@@ -20181,7 +21773,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function panelChangeCrewGrouping() {
     const translation = translated(currentLanguage())?.panelChangeCrewGrouping;
     if (translation) return translation(NO_FILLS);
-    return `Group the crew animation by project`;
+    return `How the crew animation groups the crew`;
   }
   function panelChangeCrewLabels() {
     const translation = translated(currentLanguage())?.panelChangeCrewLabels;
@@ -20659,6 +22251,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const time2 = input2.time;
     return `Background reads failing since ${time2}`;
   }
+  function panelMarkMore() {
+    const translation = translated(currentLanguage())?.panelMarkMore;
+    if (translation) return translation(NO_FILLS);
+    return `Newer version asks for more`;
+  }
   function panelMarkPaused() {
     const translation = translated(currentLanguage())?.panelMarkPaused;
     if (translation) return translation(NO_FILLS);
@@ -20981,6 +22578,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const user = input2.user;
     return `as ${user}`;
   }
+  function placeDirectedAwayWait(input2) {
+    const translation = translated(currentLanguage())?.placeDirectedAwayWait;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const direction = input2.direction;
+    return `Waiting for ${computer} to come back, as your standing direction says: “${direction}”. Existing work stays where it started.`;
+  }
+  function placeDirectedChose(input2) {
+    const translation = translated(currentLanguage())?.placeDirectedChose;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const direction = input2.direction;
+    return `Automatic chose ${computer}, following your standing direction “${direction}”.`;
+  }
+  function placeDirectedHoldWait(input2) {
+    const translation = translated(currentLanguage())?.placeDirectedHoldWait;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const direction = input2.direction;
+    return `Waiting until your standing direction lets ${computer} take it: “${direction}”. Existing work stays where it started.`;
+  }
+  function placeDirectedRoomWait(input2) {
+    const translation = translated(currentLanguage())?.placeDirectedRoomWait;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const direction = input2.direction;
+    return `Waiting for room on ${computer}, as your standing direction says: “${direction}”. Existing work stays where it started.`;
+  }
   function placeHeldRoomWait() {
     const translation = translated(currentLanguage())?.placeHeldRoomWait;
     if (translation) return translation(NO_FILLS);
@@ -20990,6 +22615,61 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.placeHere;
     if (translation) return translation(NO_FILLS);
     return `here`;
+  }
+  function placeHoldWait(input2) {
+    const translation = translated(currentLanguage())?.placeHoldWait;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    return `Waiting until your standing directions let ${computer} take it. Existing work stays where it started.`;
+  }
+  function placeHoursMoveAsked(input2) {
+    const translation = translated(currentLanguage())?.placeHoursMoveAsked;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    const from = input2.from;
+    const to = input2.to;
+    return `Moves from ${from} to ${to} at its turn's end, as your standing direction says: “${direction}”.`;
+  }
+  function placeHoursMoveAskedPlain(input2) {
+    const translation = translated(currentLanguage())?.placeHoursMoveAskedPlain;
+    if (translation) return translation(input2);
+    const from = input2.from;
+    const to = input2.to;
+    return `Moves from ${from} to ${to} at its turn's end: your standing directions no longer allow ${from} now.`;
+  }
+  function placeHoursMoved(input2) {
+    const translation = translated(currentLanguage())?.placeHoursMoved;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    const from = input2.from;
+    const to = input2.to;
+    return `Moved from ${from} to ${to}, as your standing direction says: “${direction}”.`;
+  }
+  function placeHoursMovedPlain(input2) {
+    const translation = translated(currentLanguage())?.placeHoursMovedPlain;
+    if (translation) return translation(input2);
+    const from = input2.from;
+    const to = input2.to;
+    return `Moved from ${from} to ${to}: your standing directions no longer allow ${from} now.`;
+  }
+  function placeHoursPaused(input2) {
+    const translation = translated(currentLanguage())?.placeHoursPaused;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    const direction = input2.direction;
+    return `Paused on ${computer} until your standing direction lets a computer take it: “${direction}”. Messages to it wait.`;
+  }
+  function placeHoursPausedPlain(input2) {
+    const translation = translated(currentLanguage())?.placeHoursPausedPlain;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    return `Paused on ${computer} until your standing directions let a computer take it. Messages to it wait.`;
+  }
+  function placeHoursResumed(input2) {
+    const translation = translated(currentLanguage())?.placeHoursResumed;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    return `Continues on ${computer}: your standing directions allow it there again.`;
   }
   function placeModelWait() {
     const translation = translated(currentLanguage())?.placeModelWait;
@@ -21034,7 +22714,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.placePremiumModelWait;
     if (translation) return translation(input2);
     const model = input2.model;
-    return `Waiting: ${model}, the model named for this task, is now at Premium, and premium was not asked for. Existing work stays where it started.`;
+    return `Waiting: ${model}, the model named for this task, is now at On demand, and an on demand model was not asked for. Existing work stays where it started.`;
   }
   function placeRunningAs(input2) {
     const translation = translated(currentLanguage())?.placeRunningAs;
@@ -21295,6 +22975,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Asks you when you approve this plan`;
   }
+  function planStepAtApproval() {
+    const translation = translated(currentLanguage())?.planStepAtApproval;
+    if (translation) return translation(NO_FILLS);
+    return `Asks you once you approve`;
+  }
+  function planStepAtApprovalAfterWork() {
+    const translation = translated(currentLanguage())?.planStepAtApprovalAfterWork;
+    if (translation) return translation(NO_FILLS);
+    return `Asks you once you approve and the work it waits on is done`;
+  }
+  function planStepCardUpAfterWork() {
+    const translation = translated(currentLanguage())?.planStepCardUpAfterWork;
+    if (translation) return translation(NO_FILLS);
+    return `Its own card comes up once the work it waits on is done`;
+  }
+  function planStepCardUpNow() {
+    const translation = translated(currentLanguage())?.planStepCardUpNow;
+    if (translation) return translation(NO_FILLS);
+    return `Its own card is up now`;
+  }
+  function planStepClosed() {
+    const translation = translated(currentLanguage())?.planStepClosed;
+    if (translation) return translation(NO_FILLS);
+    return `Already closed, so it does not ask you again`;
+  }
+  function planStepCommand() {
+    const translation = translated(currentLanguage())?.planStepCommand;
+    if (translation) return translation(NO_FILLS);
+    return `The command it runs`;
+  }
   function planStepYou() {
     const translation = translated(currentLanguage())?.planStepYou;
     if (translation) return translation(NO_FILLS);
@@ -21448,16 +23158,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const commit = input2.commit;
     return `Faults in the project's files at ${commit}`;
   }
+  function projectFilesHeldPanel(input2) {
+    const translation = translated(currentLanguage())?.projectFilesHeldPanel;
+    if (translation) return translation(input2);
+    const panel = input2.panel;
+    return `The ${panel} panel keeps its last added version.`;
+  }
   function projectFilesHeldRule(input2) {
     const translation = translated(currentLanguage())?.projectFilesHeldRule;
     if (translation) return translation(input2);
     const rule = input2.rule;
     return `The ${rule} rule keeps its last applied version.`;
   }
+  function projectFilesHeldRunbook(input2) {
+    const translation = translated(currentLanguage())?.projectFilesHeldRunbook;
+    if (translation) return translation(input2);
+    const runbook = input2.runbook;
+    return `The ${runbook} runbook keeps its last applied version.`;
+  }
   function projectFilesHeldSettings() {
     const translation = translated(currentLanguage())?.projectFilesHeldSettings;
     if (translation) return translation(NO_FILLS);
     return `The settings keep their last applied version.`;
+  }
+  function projectFilesLearnMore() {
+    const translation = translated(currentLanguage())?.projectFilesLearnMore;
+    if (translation) return translation(NO_FILLS);
+    return `Learn more`;
   }
   function projectFilesMergeAdd(input2) {
     const translation = translated(currentLanguage())?.projectFilesMergeAdd;
@@ -21492,6 +23219,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const path = input2.path;
     return `Merging changes ${path}, which the app does not read.`;
   }
+  function projectFilesMergePanelAdd(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergePanelAdd;
+    if (translation) return translation(input2);
+    const panel = input2.panel;
+    const project = input2.project;
+    return `Merging adds the ${panel} panel to ${project}; it arrives off.`;
+  }
+  function projectFilesMergePanelAddHere(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergePanelAddHere;
+    if (translation) return translation(input2);
+    const panel = input2.panel;
+    return `Merging adds the ${panel} panel to this project; it arrives off.`;
+  }
+  function projectFilesMergePanelChange(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergePanelChange;
+    if (translation) return translation(input2);
+    const panel = input2.panel;
+    return `Merging changes the ${panel} panel; a version that asks to read or do more waits for your Allow.`;
+  }
+  function projectFilesMergePanelRemove(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergePanelRemove;
+    if (translation) return translation(input2);
+    const panel = input2.panel;
+    return `Merging removes the ${panel} panel.`;
+  }
   function projectFilesMergePrompt(input2) {
     const translation = translated(currentLanguage())?.projectFilesMergePrompt;
     if (translation) return translation(input2);
@@ -21514,6 +23266,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.projectFilesMergeRigorRemoved;
     if (translation) return translation(NO_FILLS);
     return `Merging returns this repository's rigor to the value saved in the app.`;
+  }
+  function projectFilesMergeRunbookAdd(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergeRunbookAdd;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    const runbook = input2.runbook;
+    return `Merging adds the ${runbook} runbook to ${project}; it arrives off.`;
+  }
+  function projectFilesMergeRunbookAddHere(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergeRunbookAddHere;
+    if (translation) return translation(input2);
+    const runbook = input2.runbook;
+    return `Merging adds the ${runbook} runbook to this project; it arrives off.`;
+  }
+  function projectFilesMergeRunbookChange(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergeRunbookChange;
+    if (translation) return translation(input2);
+    const parts = input2.parts;
+    const runbook = input2.runbook;
+    return `Merging changes the ${runbook} runbook's ${parts}.`;
+  }
+  function projectFilesMergeRunbookRemove(input2) {
+    const translation = translated(currentLanguage())?.projectFilesMergeRunbookRemove;
+    if (translation) return translation(input2);
+    const runbook = input2.runbook;
+    return `Merging removes the ${runbook} runbook.`;
   }
   function projectFilesMergeScope() {
     const translation = translated(currentLanguage())?.projectFilesMergeScope;
@@ -21572,6 +23350,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const json2 = input2.json;
     const md = input2.md;
     return `This automation comes from ${json2} and ${md} in the project's repository. Change those files on its default branch to change it.`;
+  }
+  function projectFilesRunbookPartCrew() {
+    const translation = translated(currentLanguage())?.projectFilesRunbookPartCrew;
+    if (translation) return translation(NO_FILLS);
+    return `crew sections`;
+  }
+  function projectFilesRunbookPartGuide() {
+    const translation = translated(currentLanguage())?.projectFilesRunbookPartGuide;
+    if (translation) return translation(NO_FILLS);
+    return `first-mate guide`;
+  }
+  function projectFilesRunbookPartManifest() {
+    const translation = translated(currentLanguage())?.projectFilesRunbookPartManifest;
+    if (translation) return translation(NO_FILLS);
+    return `manifest`;
+  }
+  function projectFilesRunbookPartOther() {
+    const translation = translated(currentLanguage())?.projectFilesRunbookPartOther;
+    if (translation) return translation(NO_FILLS);
+    return `other files`;
+  }
+  function projectFilesRunbookPartSkills() {
+    const translation = translated(currentLanguage())?.projectFilesRunbookPartSkills;
+    if (translation) return translation(NO_FILLS);
+    return `skills`;
   }
   function projectFilesSettingAppValue() {
     const translation = translated(currentLanguage())?.projectFilesSettingAppValue;
@@ -21855,6 +23658,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} open tasks join ${project}, keys kept:`;
     }
   }
+  function projectsMovePanels(input2) {
+    const translation = translated(currentLanguage())?.projectsMovePanels;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    const project = input2.project;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} panel from the moving repositories' files arrives in ${project} off; add it again there to show it.`;
+      default:
+        return `${count} panels from the moving repositories' files arrive in ${project} off; add each again there to show it.`;
+    }
+  }
+  function projectsMoveRunbooks(input2) {
+    const translation = translated(currentLanguage())?.projectsMoveRunbooks;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    const project = input2.project;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} runbook from the moving repositories' files arrives in ${project} off; add it again there to use it.`;
+      default:
+        return `${count} runbooks from the moving repositories' files arrive in ${project} off; add each again there to use it.`;
+    }
+  }
   function projectsMoveTitleInto(input2) {
     const translation = translated(currentLanguage())?.projectsMoveTitleInto;
     if (translation) return translation(input2);
@@ -21986,6 +23813,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.projectsSetupLeftFolder;
     if (translation) return translation(NO_FILLS);
     return `Its folder is still in your projects folder, so adding it links that folder instead of cloning a second copy.`;
+  }
+  function projectsSetupPanels(input2) {
+    const translation = translated(currentLanguage())?.projectsSetupPanels;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Its files bring ${count} panel, which arrives off; Settings, Panels turns it on.`;
+      default:
+        return `Its files bring ${count} panels, which arrive off; Settings, Panels turns each on.`;
+    }
+  }
+  function projectsSetupRunbooks(input2) {
+    const translation = translated(currentLanguage())?.projectsSetupRunbooks;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Its files bring ${count} runbook, which arrives off; Settings, Runbooks turns it on.`;
+      default:
+        return `Its files bring ${count} runbooks, which arrive off; Settings, Runbooks turns each on.`;
+    }
   }
   function projectsSetupWorkLead(input2) {
     const translation = translated(currentLanguage())?.projectsSetupWorkLead;
@@ -22165,6 +24014,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Quick`;
   }
+  function recordClosedBeforeStart() {
+    const translation = translated(currentLanguage())?.recordClosedBeforeStart;
+    if (translation) return translation(NO_FILLS);
+    return `You closed this task before it started.`;
+  }
   function recordComparedComputers() {
     const translation = translated(currentLanguage())?.recordComparedComputers;
     if (translation) return translation(NO_FILLS);
@@ -22175,12 +24029,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Continue`;
   }
+  function recordCreated(input2) {
+    const translation = translated(currentLanguage())?.recordCreated;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    return `created "${title}"`;
+  }
   function recordCrewmateOnModel(input2) {
     const translation = translated(currentLanguage())?.recordCrewmateOnModel;
     if (translation) return translation(input2);
     const crewmate = input2.crewmate;
     const model = input2.model;
     return `${crewmate} on ${model}`;
+  }
+  function recordCrewmateReplied(input2) {
+    const translation = translated(currentLanguage())?.recordCrewmateReplied;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    const words2 = input2.words;
+    return `The crewmate replied under "${title}": ${words2}`;
+  }
+  function recordCrewmateRepliedUntitled(input2) {
+    const translation = translated(currentLanguage())?.recordCrewmateRepliedUntitled;
+    if (translation) return translation(input2);
+    const words2 = input2.words;
+    return `The crewmate replied under a card: ${words2}`;
   }
   function recordDeliveryBatched() {
     const translation = translated(currentLanguage())?.recordDeliveryBatched;
@@ -22272,6 +24145,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Tags`;
   }
+  function recordFirstmateReplied(input2) {
+    const translation = translated(currentLanguage())?.recordFirstmateReplied;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    const words2 = input2.words;
+    return `The first mate replied under "${title}": ${words2}`;
+  }
+  function recordFirstmateRepliedUntitled(input2) {
+    const translation = translated(currentLanguage())?.recordFirstmateRepliedUntitled;
+    if (translation) return translation(input2);
+    const words2 = input2.words;
+    return `The first mate replied under a card: ${words2}`;
+  }
   function recordFoldedMore(input2) {
     const translation = translated(currentLanguage())?.recordFoldedMore;
     if (translation) return translation(input2);
@@ -22283,11 +24169,46 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} more`;
     }
   }
+  function recordFromCommand(input2) {
+    const translation = translated(currentLanguage())?.recordFromCommand;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const words2 = input2.words;
+    return `${words2} From ${command}.`;
+  }
+  function recordFromCommandStop(input2) {
+    const translation = translated(currentLanguage())?.recordFromCommandStop;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const words2 = input2.words;
+    return `${words2}. From ${command}.`;
+  }
+  function recordFromPanel(input2) {
+    const translation = translated(currentLanguage())?.recordFromPanel;
+    if (translation) return translation(input2);
+    const panel = input2.panel;
+    const words2 = input2.words;
+    return `${words2} From the ${panel} panel.`;
+  }
   function recordFromTask(input2) {
     const translation = translated(currentLanguage())?.recordFromTask;
     if (translation) return translation(input2);
     const key = input2.key;
     return `from ${key}`;
+  }
+  function recordFromVoice(input2) {
+    const translation = translated(currentLanguage())?.recordFromVoice;
+    if (translation) return translation(input2);
+    const spoken = input2.spoken;
+    const words2 = input2.words;
+    return `${words2} ${spoken}.`;
+  }
+  function recordFromVoiceStop(input2) {
+    const translation = translated(currentLanguage())?.recordFromVoiceStop;
+    if (translation) return translation(input2);
+    const spoken = input2.spoken;
+    const words2 = input2.words;
+    return `${words2}. ${spoken}.`;
   }
   function recordGoCaptain() {
     const translation = translated(currentLanguage())?.recordGoCaptain;
@@ -22437,6 +24358,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.recordLandsMerged;
     if (translation) return translation(NO_FILLS);
     return `merged`;
+  }
+  function recordMergedPullRequest(input2) {
+    const translation = translated(currentLanguage())?.recordMergedPullRequest;
+    if (translation) return translation(input2);
+    const change = input2.change;
+    return `Merged pull request ${change}.`;
   }
   function recordMergingAsksFirst() {
     const translation = translated(currentLanguage())?.recordMergingAsksFirst;
@@ -22623,10 +24550,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Messages to it wait until it is open there.`;
   }
+  function recordMovedAfterSafeguards(input2) {
+    const translation = translated(currentLanguage())?.recordMovedAfterSafeguards;
+    if (translation) return translation(input2);
+    const from = input2.from;
+    const to = input2.to;
+    return `Moved from ${from} to ${to} after ${from}'s safeguards stopped a reply.`;
+  }
+  function recordMovedFromTo(input2) {
+    const translation = translated(currentLanguage())?.recordMovedFromTo;
+    if (translation) return translation(input2);
+    const from = input2.from;
+    const to = input2.to;
+    return `Moved from ${from} to ${to}.`;
+  }
+  function recordMovedTo(input2) {
+    const translation = translated(currentLanguage())?.recordMovedTo;
+    if (translation) return translation(input2);
+    const to = input2.to;
+    return `Moved to ${to}.`;
+  }
   function recordOpenKeptEvidence() {
     const translation = translated(currentLanguage())?.recordOpenKeptEvidence;
     if (translation) return translation(NO_FILLS);
     return `Open kept evidence`;
+  }
+  function recordOpenedPullRequest(input2) {
+    const translation = translated(currentLanguage())?.recordOpenedPullRequest;
+    if (translation) return translation(input2);
+    const change = input2.change;
+    return `Opened pull request ${change}.`;
   }
   function recordPartsClosedFold(input2) {
     const translation = translated(currentLanguage())?.recordPartsClosedFold;
@@ -22791,6 +24744,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const counts = input2.counts;
     return `${counts}. This task closes by itself once its parts close.`;
   }
+  function recordPartsOpenUnderFinishedGuidance(input2) {
+    const translation = translated(currentLanguage())?.recordPartsOpenUnderFinishedGuidance;
+    if (translation) return translation(input2);
+    const counts = input2.counts;
+    const under = input2.under;
+    return `${counts}. Under its finished parts: ${under}. This task closes by itself once its parts close.`;
+  }
+  function recordPartsUnderFinished() {
+    const translation = translated(currentLanguage())?.recordPartsUnderFinished;
+    if (translation) return translation(NO_FILLS);
+    return `Waiting for the work under its finished parts`;
+  }
+  function recordPartsUnderFinishedGuidance(input2) {
+    const translation = translated(currentLanguage())?.recordPartsUnderFinishedGuidance;
+    if (translation) return translation(input2);
+    const under = input2.under;
+    return `Under its finished parts: ${under}.`;
+  }
   function recordPersonalNone(input2) {
     const translation = translated(currentLanguage())?.recordPersonalNone;
     if (translation) return translation(input2);
@@ -22820,10 +24791,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `This task`;
   }
+  function recordPushedBranch(input2) {
+    const translation = translated(currentLanguage())?.recordPushedBranch;
+    if (translation) return translation(input2);
+    const change = input2.change;
+    return `Pushed the branch ${change}.`;
+  }
   function recordRecordedDetails() {
     const translation = translated(currentLanguage())?.recordRecordedDetails;
     if (translation) return translation(NO_FILLS);
     return `Recorded details`;
+  }
+  function recordReplied(input2) {
+    const translation = translated(currentLanguage())?.recordReplied;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    const words2 = input2.words;
+    return `You replied under "${title}": ${words2}`;
+  }
+  function recordRepliedNoWords(input2) {
+    const translation = translated(currentLanguage())?.recordRepliedNoWords;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    return `You replied under "${title}".`;
+  }
+  function recordRepliedNoWordsUntitled() {
+    const translation = translated(currentLanguage())?.recordRepliedNoWordsUntitled;
+    if (translation) return translation(NO_FILLS);
+    return `You replied under a card.`;
+  }
+  function recordRepliedUntitled(input2) {
+    const translation = translated(currentLanguage())?.recordRepliedUntitled;
+    if (translation) return translation(input2);
+    const words2 = input2.words;
+    return `You replied under a card: ${words2}`;
   }
   function recordReviewCarried(input2) {
     const translation = translated(currentLanguage())?.recordReviewCarried;
@@ -22892,6 +24893,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Start again`;
   }
+  function recordStarted(input2) {
+    const translation = translated(currentLanguage())?.recordStarted;
+    if (translation) return translation(input2);
+    const who = input2.who;
+    return `${who} started.`;
+  }
+  function recordStartedCrewmate() {
+    const translation = translated(currentLanguage())?.recordStartedCrewmate;
+    if (translation) return translation(NO_FILLS);
+    return `A crewmate started.`;
+  }
+  function recordStartedCrewmateOn(input2) {
+    const translation = translated(currentLanguage())?.recordStartedCrewmateOn;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `A crewmate started on ${model}.`;
+  }
+  function recordStartedOn(input2) {
+    const translation = translated(currentLanguage())?.recordStartedOn;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    const who = input2.who;
+    return `${who} started on ${model}.`;
+  }
   function recordStarting() {
     const translation = translated(currentLanguage())?.recordStarting;
     if (translation) return translation(NO_FILLS);
@@ -22935,6 +24960,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.recordTagsNone;
     if (translation) return translation(NO_FILLS);
     return `No tags`;
+  }
+  function recordToldCrewmate(input2) {
+    const translation = translated(currentLanguage())?.recordToldCrewmate;
+    if (translation) return translation(input2);
+    const words2 = input2.words;
+    return `You told the crewmate: ${words2}`;
+  }
+  function recordToldCrewmateSomething() {
+    const translation = translated(currentLanguage())?.recordToldCrewmateSomething;
+    if (translation) return translation(NO_FILLS);
+    return `You told the crewmate something.`;
   }
   function recordTryAgain() {
     const translation = translated(currentLanguage())?.recordTryAgain;
@@ -23038,6 +25074,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `The Browser tab shows a picture of a page, so its words cannot be found`;
   }
+  function refuseCallsAreNotInThisBuild() {
+    const translation = translated(currentLanguage())?.refuseCallsAreNotInThisBuild;
+    if (translation) return translation(NO_FILLS);
+    return `Calls are not in this build`;
+  }
   function refuseCardIsComingUp() {
     const translation = translated(currentLanguage())?.refuseCardIsComingUp;
     if (translation) return translation(NO_FILLS);
@@ -23083,6 +25124,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.refuseInfinitaryCouldNotConfirmHowThisCopy;
     if (translation) return translation(NO_FILLS);
     return `Infinitary could not confirm how this copy was installed`;
+  }
+  function refuseNoCallIsOn() {
+    const translation = translated(currentLanguage())?.refuseNoCallIsOn;
+    if (translation) return translation(NO_FILLS);
+    return `No call is on`;
   }
   function refuseNoCardIsShown() {
     const translation = translated(currentLanguage())?.refuseNoCardIsShown;
@@ -23277,6 +25323,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Words are found in a card, a past card or a task's record`;
   }
+  function refuseThisCardCannotBeShared() {
+    const translation = translated(currentLanguage())?.refuseThisCardCannotBeShared;
+    if (translation) return translation(NO_FILLS);
+    return `This card cannot be shared`;
+  }
   function refuseThisCardHasNoBodyToSelect() {
     const translation = translated(currentLanguage())?.refuseThisCardHasNoBodyToSelect;
     if (translation) return translation(NO_FILLS);
@@ -23341,6 +25392,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.refuseThisCardTakesNoReply;
     if (translation) return translation(NO_FILLS);
     return `This card takes no reply`;
+  }
+  function refuseThisCardWasNeverShared() {
+    const translation = translated(currentLanguage())?.refuseThisCardWasNeverShared;
+    if (translation) return translation(NO_FILLS);
+    return `This card was never shared as a link`;
   }
   function refuseThisIsTheOnlyCard() {
     const translation = translated(currentLanguage())?.refuseThisIsTheOnlyCard;
@@ -23656,23 +25712,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsApprovalAllowed() {
     const translation = translated(currentLanguage())?.secretsApprovalAllowed;
     if (translation) return translation(NO_FILLS);
-    return `Allowed. This exact run is now a saved decision.`;
+    return `Allowed. Its secrets are now Always allowed.`;
   }
   function secretsApprovalAlways() {
     const translation = translated(currentLanguage())?.secretsApprovalAlways;
     if (translation) return translation(NO_FILLS);
-    return `This exact run, from any task, until removed in Settings`;
+    return `Any program, any task, any of your computers, until you switch it off in Settings`;
   }
-  function secretsApprovalAlwaysOn(input2) {
-    const translation = translated(currentLanguage())?.secretsApprovalAlwaysOn;
-    if (translation) return translation(input2);
-    const computer = input2.computer;
-    return `This exact run on ${computer}, from any task, until removed in Settings`;
-  }
-  function secretsApprovalAlwaysProject() {
-    const translation = translated(currentLanguage())?.secretsApprovalAlwaysProject;
+  function secretsApprovalAlwaysCap() {
+    const translation = translated(currentLanguage())?.secretsApprovalAlwaysCap;
     if (translation) return translation(NO_FILLS);
-    return `This exact run in this project, on any of your computers, from any task, until removed in Settings`;
+    return `Always allow suits a key with a spending cap.`;
   }
   function secretsApprovalAskedApp() {
     const translation = translated(currentLanguage())?.secretsApprovalAskedApp;
@@ -23683,6 +25733,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.secretsApprovalCannotConfirm;
     if (translation) return translation(NO_FILLS);
     return `This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. On Linux, the .deb or .rpm package installs that confirmation; an AppImage cannot.`;
+  }
+  function secretsApprovalCannotConfirmNoPassword() {
+    const translation = translated(currentLanguage())?.secretsApprovalCannotConfirmNoPassword;
+    if (translation) return translation(NO_FILLS);
+    return `This computer cannot confirm it is you, so it offers no Allow, and no phone, Mac or Windows PC approves secret uses. Your Windows account has no password: set one in Windows Settings, Accounts, Sign-in options.`;
   }
   function secretsApprovalChanged() {
     const translation = translated(currentLanguage())?.secretsApprovalChanged;
@@ -23707,7 +25762,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsApprovalConfirmAlways() {
     const translation = translated(currentLanguage())?.secretsApprovalConfirmAlways;
     if (translation) return translation(NO_FILLS);
-    return `Allow the exact Secrets use shown in Infinitary now and every time it is asked again.`;
+    return `Allow the Secrets use shown in Infinitary now, and set its secrets to Always allowed for any program.`;
   }
   function secretsApprovalConfirmElsewhere(input2) {
     const translation = translated(currentLanguage())?.secretsApprovalConfirmElsewhere;
@@ -23809,12 +25864,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsApprovalNever() {
     const translation = translated(currentLanguage())?.secretsApprovalNever;
     if (translation) return translation(NO_FILLS);
-    return `Allowing never approves a separate action, such as deploying or sending something.`;
+    return `Allowing approves this run and, when a crewmate's reason names a test, that test; never anything else, such as deploying or sending something.`;
   }
   function secretsApprovalNotKept() {
     const translation = translated(currentLanguage())?.secretsApprovalNotKept;
     if (translation) return translation(NO_FILLS);
-    return `This run was allowed, but the saved decision was not kept because your decisions changed while it ran. Nothing else changed.`;
+    return `This run was allowed, but its secrets were not set to Always allowed because your decisions changed while it ran. Nothing else changed.`;
+  }
+  function secretsApprovalNotKeptLate() {
+    const translation = translated(currentLanguage())?.secretsApprovalNotKeptLate;
+    if (translation) return translation(NO_FILLS);
+    return `This run was allowed, but its secrets were not set to Always allowed because the run took too long to start.`;
+  }
+  function secretsApprovalNotKeptLocked() {
+    const translation = translated(currentLanguage())?.secretsApprovalNotKeptLocked;
+    if (translation) return translation(NO_FILLS);
+    return `This run was allowed, but its secrets were not set to Always allowed because the system’s secret store is locked.`;
+  }
+  function secretsApprovalNotKeptUnavailable() {
+    const translation = translated(currentLanguage())?.secretsApprovalNotKeptUnavailable;
+    if (translation) return translation(NO_FILLS);
+    return `This run was allowed, but its secrets were not set to Always allowed because Secrets could not reach its protected storage.`;
+  }
+  function secretsApprovalNotKeptUnconfirmed() {
+    const translation = translated(currentLanguage())?.secretsApprovalNotKeptUnconfirmed;
+    if (translation) return translation(NO_FILLS);
+    return `This run was allowed, but Secrets could not confirm whether its secrets were set to Always allowed. Restart Infinitary to use Secrets again and see whether they were.`;
   }
   function secretsApprovalOnce() {
     const translation = translated(currentLanguage())?.secretsApprovalOnce;
@@ -24330,7 +26405,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.secretsMacSaveOnHomeTask;
     if (translation) return translation(input2);
     const home = input2.home;
-    return `Save a decision on ${home}. This Mac can allow only this time or for this task.`;
+    return `Save a decision on ${home}. This computer can allow only this time or for this task.`;
   }
   function secretsMoveReasonApprovers(input2) {
     const translation = translated(currentLanguage())?.secretsMoveReasonApprovers;
@@ -24393,6 +26468,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const home = input2.home;
     return `Save a decision on ${home}. This PC can allow only this time or for this task.`;
   }
+  function secretsRecoveryNoWindow() {
+    const translation = translated(currentLanguage())?.secretsRecoveryNoWindow;
+    if (translation) return translation(NO_FILLS);
+    return `No file picker opened because Infinitary's window is closed. Open it, then try again. Nothing changed.`;
+  }
+  function secretsRecoveryOldWindow() {
+    const translation = translated(currentLanguage())?.secretsRecoveryOldWindow;
+    if (translation) return translation(NO_FILLS);
+    return `Infinitary's window is from an older version and cannot open these file pickers. Quit Infinitary and open it again, then try again. Nothing changed.`;
+  }
   function secretsRowsAllow() {
     const translation = translated(currentLanguage())?.secretsRowsAllow;
     if (translation) return translation(NO_FILLS);
@@ -24401,7 +26486,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsRowsAlways() {
     const translation = translated(currentLanguage())?.secretsRowsAlways;
     if (translation) return translation(NO_FILLS);
-    return `Each ticked run exactly, from any task, until removed in Settings`;
+    return `Sets every secret the ticked runs name to Always allowed: any program, any task, any of your computers, until you switch it off in Settings`;
   }
   function secretsRowsAskedBy(input2) {
     const translation = translated(currentLanguage())?.secretsRowsAskedBy;
@@ -24420,9 +26505,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const count = formatNumber(input2.count);
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `Allow the ${count} exact Secrets use shown in Infinitary now and every time it is asked again.`;
+        return `Allow the ${count} Secrets use shown in Infinitary now, and set its secrets to Always allowed for any program.`;
       default:
-        return `Allow the ${count} exact Secrets uses shown in Infinitary now and every time each is asked again.`;
+        return `Allow the ${count} Secrets uses shown in Infinitary now, and set their secrets to Always allowed for any program.`;
     }
   }
   function secretsRowsConfirmElsewhere(input2) {
@@ -24878,12 +26963,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsAppearanceCrewGrouping() {
     const translation = translated(currentLanguage())?.settingsAppearanceCrewGrouping;
     if (translation) return translation(NO_FILLS);
-    return `Group crew animation by project`;
+    return `Group crew animation`;
+  }
+  function settingsAppearanceCrewGroupingComputer() {
+    const translation = translated(currentLanguage())?.settingsAppearanceCrewGroupingComputer;
+    if (translation) return translation(NO_FILLS);
+    return `By computer`;
   }
   function settingsAppearanceCrewGroupingDescription() {
     const translation = translated(currentLanguage())?.settingsAppearanceCrewGroupingDescription;
     if (translation) return translation(NO_FILLS);
-    return `In the crew animation, each project's crew orbit together, whichever computer runs them.`;
+    return `Which crew orbit together in the crew animation. Set on this computer only.`;
+  }
+  function settingsAppearanceCrewGroupingNone() {
+    const translation = translated(currentLanguage())?.settingsAppearanceCrewGroupingNone;
+    if (translation) return translation(NO_FILLS);
+    return `No grouping`;
+  }
+  function settingsAppearanceCrewGroupingProject() {
+    const translation = translated(currentLanguage())?.settingsAppearanceCrewGroupingProject;
+    if (translation) return translation(NO_FILLS);
+    return `By project`;
   }
   function settingsAppearanceCrewLabels() {
     const translation = translated(currentLanguage())?.settingsAppearanceCrewLabels;
@@ -24915,6 +27015,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsAppearanceCrewLabelsShort;
     if (translation) return translation(NO_FILLS);
     return `Short title`;
+  }
+  function settingsAppearanceCrewNotGrouped() {
+    const translation = translated(currentLanguage())?.settingsAppearanceCrewNotGrouped;
+    if (translation) return translation(NO_FILLS);
+    return `Crew animation not grouped`;
   }
   function settingsAppearanceHeading() {
     const translation = translated(currentLanguage())?.settingsAppearanceHeading;
@@ -25197,6 +27302,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Work reaches a tag`;
   }
+  function settingsAutomationEventWorkflowRunFailed() {
+    const translation = translated(currentLanguage())?.settingsAutomationEventWorkflowRunFailed;
+    if (translation) return translation(NO_FILLS);
+    return `A workflow run fails`;
+  }
+  function settingsAutomationEventWorkflowRunFinished() {
+    const translation = translated(currentLanguage())?.settingsAutomationEventWorkflowRunFinished;
+    if (translation) return translation(NO_FILLS);
+    return `A workflow run finishes`;
+  }
+  function settingsAutomationEventWorkflowRunSucceeded() {
+    const translation = translated(currentLanguage())?.settingsAutomationEventWorkflowRunSucceeded;
+    if (translation) return translation(NO_FILLS);
+    return `A workflow run succeeds`;
+  }
   function settingsAutomationEventsPreview() {
     const translation = translated(currentLanguage())?.settingsAutomationEventsPreview;
     if (translation) return translation(NO_FILLS);
@@ -25212,10 +27332,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Lowest version (empty for any new release)`;
   }
-  function settingsAutomationFilterReleaseRepository() {
-    const translation = translated(currentLanguage())?.settingsAutomationFilterReleaseRepository;
+  function settingsAutomationFilterRepository() {
+    const translation = translated(currentLanguage())?.settingsAutomationFilterRepository;
     if (translation) return translation(NO_FILLS);
     return `Repository (owner/name)`;
+  }
+  function settingsAutomationFilterRunBranch() {
+    const translation = translated(currentLanguage())?.settingsAutomationFilterRunBranch;
+    if (translation) return translation(NO_FILLS);
+    return `Branch (empty for every one)`;
+  }
+  function settingsAutomationFilterRunWorkflow() {
+    const translation = translated(currentLanguage())?.settingsAutomationFilterRunWorkflow;
+    if (translation) return translation(NO_FILLS);
+    return `Workflow (name or file; empty for every one)`;
   }
   function settingsAutomationFilterSlackChannel() {
     const translation = translated(currentLanguage())?.settingsAutomationFilterSlackChannel;
@@ -25247,6 +27377,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Tasks (one or more, separated by commas)`;
   }
+  function settingsAutomationFilterXFrom() {
+    const translation = translated(currentLanguage())?.settingsAutomationFilterXFrom;
+    if (translation) return translation(NO_FILLS);
+    return `From (an X handle, such as @handle, empty for anyone)`;
+  }
   function settingsAutomationFirstMateGets() {
     const translation = translated(currentLanguage())?.settingsAutomationFirstMateGets;
     if (translation) return translation(NO_FILLS);
@@ -25276,6 +27411,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsAutomationInsertDetail;
     if (translation) return translation(NO_FILLS);
     return `Insert schedule detail`;
+  }
+  function settingsAutomationInsertEvents() {
+    const translation = translated(currentLanguage())?.settingsAutomationInsertEvents;
+    if (translation) return translation(NO_FILLS);
+    return `Events`;
+  }
+  function settingsAutomationInsertMissedRuns() {
+    const translation = translated(currentLanguage())?.settingsAutomationInsertMissedRuns;
+    if (translation) return translation(NO_FILLS);
+    return `Missed runs`;
+  }
+  function settingsAutomationInsertScheduledTime() {
+    const translation = translated(currentLanguage())?.settingsAutomationInsertScheduledTime;
+    if (translation) return translation(NO_FILLS);
+    return `Scheduled time`;
+  }
+  function settingsAutomationInsertTimeZone() {
+    const translation = translated(currentLanguage())?.settingsAutomationInsertTimeZone;
+    if (translation) return translation(NO_FILLS);
+    return `Time zone`;
   }
   function settingsAutomationKeptCheck() {
     const translation = translated(currentLanguage())?.settingsAutomationKeptCheck;
@@ -25885,6 +28040,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Turn on this automation?`;
   }
+  function settingsAutomationUnreadable() {
+    const translation = translated(currentLanguage())?.settingsAutomationUnreadable;
+    if (translation) return translation(NO_FILLS);
+    return `Your automations cannot be read right now.`;
+  }
   function settingsAutomationUpdateForTimes() {
     const translation = translated(currentLanguage())?.settingsAutomationUpdateForTimes;
     if (translation) return translation(NO_FILLS);
@@ -25894,6 +28054,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsAutomationUpdateHomeForTimes;
     if (translation) return translation(NO_FILLS);
     return `Update Infinitary on the computer where your first mate lives before giving an automation several times a day.`;
+  }
+  function settingsAutomationUseOnNote() {
+    const translation = translated(currentLanguage())?.settingsAutomationUseOnNote;
+    if (translation) return translation(NO_FILLS);
+    return `Its integration's Use on in Settings → Integrations keeps this rule's project out, so it reads no events until Use on lists the project or the rule moves to a listed one.`;
+  }
+  function settingsAutomationUseOnWhen() {
+    const translation = translated(currentLanguage())?.settingsAutomationUseOnWhen;
+    if (translation) return translation(NO_FILLS);
+    return `Waiting for its integration's Use on to list its project`;
   }
   function settingsAutomationVersion(input2) {
     const translation = translated(currentLanguage())?.settingsAutomationVersion;
@@ -26192,7 +28362,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsControllingCarriedOn;
     if (translation) return translation(input2);
     const name = input2.name;
-    return `${name} keeps one row for this Mac now, the one that runs its work. This window carries on with that row, so nothing changed here.`;
+    return `${name} keeps one row for this computer now, the one that runs its work. This window carries on with that row, so nothing changed here.`;
   }
   function settingsControllingJoined(input2) {
     const translation = translated(currentLanguage())?.settingsControllingJoined;
@@ -26407,6 +28577,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Under Automatic review, each command, web request or outside edit a crewmate is about to make is checked before it runs, and a risky one is stopped. It reads the action, the task's goal, your words, the crewmate's recent work and your organization's review rules.`;
   }
+  function settingsDecisionUseAwakeName() {
+    const translation = translated(currentLanguage())?.settingsDecisionUseAwakeName;
+    if (translation) return translation(NO_FILLS);
+    return `Keep a computer awake while it works`;
+  }
+  function settingsDecisionUseAwakeReads() {
+    const translation = translated(currentLanguage())?.settingsDecisionUseAwakeReads;
+    if (translation) return translation(NO_FILLS);
+    return `While your crew works on a computer, it stays awake while plugged in, unless your standing directions say otherwise. It reads your standing directions, the local time, and whether that computer is plugged in or on battery.`;
+  }
   function settingsDecisionUseCardReaderChoice() {
     const translation = translated(currentLanguage())?.settingsDecisionUseCardReaderChoice;
     if (translation) return translation(NO_FILLS);
@@ -26502,6 +28682,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Each new task runs on a model that fits the work, so easy tasks spend less of your plan's allowance. It reads the task's title, goal and your words, its project and related work.`;
   }
+  function settingsDecisionUseMergeName() {
+    const translation = translated(currentLanguage())?.settingsDecisionUseMergeName;
+    if (translation) return translation(NO_FILLS);
+    return `Merge under your directions`;
+  }
+  function settingsDecisionUseMergeReads() {
+    const translation = translated(currentLanguage())?.settingsDecisionUseMergeReads;
+    if (translation) return translation(NO_FILLS);
+    return `At a merge request, compare the card, changed file names and counts, task origin, review and your words with your standing directions. No diff is sent.`;
+  }
   function settingsDecisionUseReplyChecksName() {
     const translation = translated(currentLanguage())?.settingsDecisionUseReplyChecksName;
     if (translation) return translation(NO_FILLS);
@@ -26571,6 +28761,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsDecisionsAnswerActionSoftDeny;
     if (translation) return translation(NO_FILLS);
     return `blocked: a soft deny rule`;
+  }
+  function settingsDecisionsAnswerAwakeAnyTime() {
+    const translation = translated(currentLanguage())?.settingsDecisionsAnswerAwakeAnyTime;
+    if (translation) return translation(NO_FILLS);
+    return `at any time`;
+  }
+  function settingsDecisionsAnswerAwakeKeep() {
+    const translation = translated(currentLanguage())?.settingsDecisionsAnswerAwakeKeep;
+    if (translation) return translation(NO_FILLS);
+    return `keep it awake`;
+  }
+  function settingsDecisionsAnswerAwakeNamed() {
+    const translation = translated(currentLanguage())?.settingsDecisionsAnswerAwakeNamed;
+    if (translation) return translation(NO_FILLS);
+    return `a direction decides`;
+  }
+  function settingsDecisionsAnswerAwakeNone() {
+    const translation = translated(currentLanguage())?.settingsDecisionsAnswerAwakeNone;
+    if (translation) return translation(NO_FILLS);
+    return `no direction`;
+  }
+  function settingsDecisionsAnswerAwakeSleep() {
+    const translation = translated(currentLanguage())?.settingsDecisionsAnswerAwakeSleep;
+    if (translation) return translation(NO_FILLS);
+    return `let it sleep`;
+  }
+  function settingsDecisionsAnswerAwakeTimed() {
+    const translation = translated(currentLanguage())?.settingsDecisionsAnswerAwakeTimed;
+    if (translation) return translation(NO_FILLS);
+    return `depends on the time`;
+  }
+  function settingsDecisionsAnswerAwakeUsual() {
+    const translation = translated(currentLanguage())?.settingsDecisionsAnswerAwakeUsual;
+    if (translation) return translation(NO_FILLS);
+    return `as usual`;
   }
   function settingsDecisionsAnswerComputerKeep() {
     const translation = translated(currentLanguage())?.settingsDecisionsAnswerComputerKeep;
@@ -27357,6 +29582,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `another user on this computer`;
   }
+  function settingsDevicesAwakeBattery() {
+    const translation = translated(currentLanguage())?.settingsDevicesAwakeBattery;
+    if (translation) return translation(NO_FILLS);
+    return `Sleeps as usual: on battery`;
+  }
+  function settingsDevicesAwakeCannot() {
+    const translation = translated(currentLanguage())?.settingsDevicesAwakeCannot;
+    if (translation) return translation(NO_FILLS);
+    return `Infinitary cannot keep it awake`;
+  }
+  function settingsDevicesAwakeKeeps() {
+    const translation = translated(currentLanguage())?.settingsDevicesAwakeKeeps;
+    if (translation) return translation(NO_FILLS);
+    return `Stays awake while it works`;
+  }
+  function settingsDevicesAwakeKeepsDirection(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesAwakeKeepsDirection;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    return `Stays awake while it works: “${direction}”`;
+  }
+  function settingsDevicesAwakeSleeps() {
+    const translation = translated(currentLanguage())?.settingsDevicesAwakeSleeps;
+    if (translation) return translation(NO_FILLS);
+    return `Sleeps as usual`;
+  }
+  function settingsDevicesAwakeSleepsDirection(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesAwakeSleepsDirection;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    return `Sleeps as usual: “${direction}”`;
+  }
   function settingsDevicesBringingWork() {
     const translation = translated(currentLanguage())?.settingsDevicesBringingWork;
     if (translation) return translation(NO_FILLS);
@@ -27536,6 +29793,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsDevicesCopyLinkFailed;
     if (translation) return translation(NO_FILLS);
     return `Could not copy the link. Select it and copy it yourself.`;
+  }
+  function settingsDevicesDirectedAvoid(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesDirectedAvoid;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    return `Your direction keeps work off it: “${direction}”`;
+  }
+  function settingsDevicesDirectedNotNow(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesDirectedNotNow;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    return `Your direction keeps new work off it for now: “${direction}”`;
+  }
+  function settingsDevicesDirectedUse(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesDirectedUse;
+    if (translation) return translation(input2);
+    const direction = input2.direction;
+    return `Your direction sends work here: “${direction}”`;
   }
   function settingsDevicesDone() {
     const translation = translated(currentLanguage())?.settingsDevicesDone;
@@ -27950,6 +30225,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const device = input2.device;
     return `Your Secrets stay on this computer: ${device} runs an older Infinitary that cannot take them. Update it there before the move, or add them again on ${device} afterwards.`;
+  }
+  function settingsDevicesMoveStartAtLogin(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesMoveStartAtLogin;
+    if (translation) return translation(input2);
+    const device = input2.device;
+    return `Start the first mate when ${device} signs in`;
   }
   function settingsDevicesMoveStartHere() {
     const translation = translated(currentLanguage())?.settingsDevicesMoveStartHere;
@@ -28777,18 +31058,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsDevicesTailscalePhoneTurnOn;
     if (translation) return translation(input2);
     const device = input2.device;
-    return `Turn it on in Infinitary on ${device}, under Settings, Devices.`;
+    const home = input2.home;
+    return `Turn it on in Infinitary on ${device}, on the page for ${home} in Settings.`;
   }
-  function settingsDevicesTailscalePhoneTurnOnAndroid(input2) {
-    const translation = translated(currentLanguage())?.settingsDevicesTailscalePhoneTurnOnAndroid;
-    if (translation) return translation(input2);
-    const device = input2.device;
-    return `Turn it on in Infinitary on ${device}, under Settings, Your computer.`;
+  function settingsDevicesTailscaleSaid() {
+    const translation = translated(currentLanguage())?.settingsDevicesTailscaleSaid;
+    if (translation) return translation(NO_FILLS);
+    return `What Tailscale said`;
   }
   function settingsDevicesTailscaleSignIn() {
     const translation = translated(currentLanguage())?.settingsDevicesTailscaleSignIn;
     if (translation) return translation(NO_FILLS);
     return `Sign in to Tailscale`;
+  }
+  function settingsDevicesTailscaleSignInUnreachable() {
+    const translation = translated(currentLanguage())?.settingsDevicesTailscaleSignInUnreachable;
+    if (translation) return translation(NO_FILLS);
+    return `This computer could not reach Tailscale's sign-in service.`;
+  }
+  function settingsDevicesTailscaleSignInUnreachablePlace(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesTailscaleSignInUnreachablePlace;
+    if (translation) return translation(input2);
+    const place = input2.place;
+    return `${place} could not reach Tailscale's sign-in service.`;
+  }
+  function settingsDevicesTailscaleSignInWaiting() {
+    const translation = translated(currentLanguage())?.settingsDevicesTailscaleSignInWaiting;
+    if (translation) return translation(NO_FILLS);
+    return `Waiting for Tailscale's sign-in page…`;
+  }
+  function settingsDevicesTailscaleSignInWaitingPlace(input2) {
+    const translation = translated(currentLanguage())?.settingsDevicesTailscaleSignInWaitingPlace;
+    if (translation) return translation(input2);
+    const place = input2.place;
+    return `Waiting for Tailscale's sign-in page for ${place}…`;
   }
   function settingsDevicesTailscaleSignOut() {
     const translation = translated(currentLanguage())?.settingsDevicesTailscaleSignOut;
@@ -29617,7 +31920,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsGeneralModelAccountDescription;
     if (translation) return translation(input2);
     const provider = input2.provider;
-    return `The model your first mate itself answers with, and the ${provider} account it answers on; crew work keeps its own preferred account. Auto tries your models for hard tasks, then normal, premium, then simple, across your subscriptions; a change applies at the next idle moment.`;
+    return `The model your first mate itself answers with, and the ${provider} account it answers on; crew work keeps its own preferred account. Auto tries your models for hard tasks, then normal, on demand, then simple, across your subscriptions; a change applies at the next idle moment.`;
   }
   function settingsGeneralModelAuto() {
     const translation = translated(currentLanguage())?.settingsGeneralModelAuto;
@@ -29637,7 +31940,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsGeneralModelDescription() {
     const translation = translated(currentLanguage())?.settingsGeneralModelDescription;
     if (translation) return translation(NO_FILLS);
-    return `The model your first mate itself answers with. Auto tries your models for hard tasks, then normal, premium, then simple, across your subscriptions; a change applies at the next idle moment.`;
+    return `The model your first mate itself answers with. Auto tries your models for hard tasks, then normal, on demand, then simple, across your subscriptions; a change applies at the next idle moment.`;
   }
   function settingsGeneralModelStranded(input2) {
     const translation = translated(currentLanguage())?.settingsGeneralModelStranded;
@@ -29653,7 +31956,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsGeneralNotifyDescription() {
     const translation = translated(currentLanguage())?.settingsGeneralNotifyDescription;
     if (translation) return translation(NO_FILLS);
-    return `A quiet notification for decisions and reports while the window is in the background.`;
+    return `A quiet notification on your computers for decisions and reports while the window is in the background. Phones and tablets follow their own notification settings.`;
   }
   function settingsGeneralPurge() {
     const translation = translated(currentLanguage())?.settingsGeneralPurge;
@@ -29731,6 +32034,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const size = input2.size;
     return `Kept working files of closed tasks, ${size}, go too.`;
+  }
+  function settingsGeneralResetOpenLinks(input2) {
+    const translation = translated(currentLanguage())?.settingsGeneralResetOpenLinks;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} shared card link ends first.`;
+      default:
+        return `${count} shared card links end first.`;
+    }
   }
   function settingsGeneralResetOpenTasks(input2) {
     const translation = translated(currentLanguage())?.settingsGeneralResetOpenTasks;
@@ -29810,6 +32124,244 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsGeneralYourPanelsSafeMode;
     if (translation) return translation(NO_FILLS);
     return `Turned off after the app closed twice just after starting. Turn them back on when you are ready.`;
+  }
+  function settingsHomeFollowerAfter(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerAfter;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Follows by itself after ${name}.`;
+  }
+  function settingsHomeFollowerAfterHere() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerAfterHere;
+    if (translation) return translation(NO_FILLS);
+    return `Follows by itself after this computer.`;
+  }
+  function settingsHomeFollowerAsks() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerAsks;
+    if (translation) return translation(NO_FILLS);
+    return `Waits for you to update it in Devices.`;
+  }
+  function settingsHomeFollowerAway() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerAway;
+    if (translation) return translation(NO_FILLS);
+    return `Catches up the next time it connects.`;
+  }
+  function settingsHomeFollowerBehind(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerBehind;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `Catching up to ${version2} by itself.`;
+  }
+  function settingsHomeFollowerByHand(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerByHand;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Update it in Devices after ${name}.`;
+  }
+  function settingsHomeFollowerByHandHere() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerByHandHere;
+    if (translation) return translation(NO_FILLS);
+    return `Update it in Devices after this computer.`;
+  }
+  function settingsHomeFollowerCannot() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerCannot;
+    if (translation) return translation(NO_FILLS);
+    return `Cannot catch up by itself.`;
+  }
+  function settingsHomeFollowerFailed(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerFailed;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `Could not get ${version2}.`;
+  }
+  function settingsHomeFollowerGetting(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerGetting;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    const percent = input2.percent;
+    const version2 = input2.version;
+    return `Getting ${version2} to match ${name}, ${percent}%.`;
+  }
+  function settingsHomeFollowerGettingHere(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerGettingHere;
+    if (translation) return translation(input2);
+    const percent = input2.percent;
+    const version2 = input2.version;
+    return `Getting ${version2} to match this computer, ${percent}%.`;
+  }
+  function settingsHomeFollowerNewer(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerNewer;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Runs a newer version than ${name}. Update ${name} to match.`;
+  }
+  function settingsHomeFollowerNewerHere() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerNewerHere;
+    if (translation) return translation(NO_FILLS);
+    return `Runs a newer version than this computer. Update this computer to match.`;
+  }
+  function settingsHomeFollowerOpenDevices() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerOpenDevices;
+    if (translation) return translation(NO_FILLS);
+    return `Open Devices`;
+  }
+  function settingsHomeFollowerOutOfReach(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerOutOfReach;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Follows ${name} once it is back in reach.`;
+  }
+  function settingsHomeFollowerRestart(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerRestart;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Restart ${name}`;
+  }
+  function settingsHomeFollowerRestarting(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerRestarting;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `Restarting on ${version2}.`;
+  }
+  function settingsHomeFollowerSame() {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerSame;
+    if (translation) return translation(NO_FILLS);
+    return `Same version.`;
+  }
+  function settingsHomeFollowerWaiting(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerWaiting;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `Has ${version2} and restarts on it once nobody uses it.`;
+  }
+  function settingsHomeFollowerWaitingHere(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeFollowerWaitingHere;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `Has ${version2} and restarts on it once you leave it.`;
+  }
+  function settingsHomeUpdateCheckFailed(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateCheckFailed;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Updates could not be checked on ${name}.`;
+  }
+  function settingsHomeUpdateChecksLater(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateChecksLater;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Checking from here works once ${name} runs a newer Infinitary.`;
+  }
+  function settingsHomeUpdateConfirmFollowers(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateConfirmFollowers;
+    if (translation) return translation(input2);
+    formatNumber(input2.count);
+    const names = input2.names;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${names} follows by itself after.`;
+      default:
+        return `${names} follow by themselves after.`;
+    }
+  }
+  function settingsHomeUpdateFirstMate() {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateFirstMate;
+    if (translation) return translation(NO_FILLS);
+    return `First mate`;
+  }
+  function settingsHomeUpdateFollowers(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateFollowers;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Computers that follow ${name}`;
+  }
+  function settingsHomeUpdateFollowersHere() {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateFollowersHere;
+    if (translation) return translation(NO_FILLS);
+    return `Computers that follow this computer`;
+  }
+  function settingsHomeUpdateOutOfReach(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateOutOfReach;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} is out of reach, so its update cannot be read.`;
+  }
+  function settingsHomeUpdateOwnCheck(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateOwnCheck;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    const version2 = input2.version;
+    return `Version ${version2} is available, from ${name}'s own check every 4 hours.`;
+  }
+  function settingsHomeUpdateSavesThere() {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateSavesThere;
+    if (translation) return translation(NO_FILLS);
+    return `Update saves running work there first.`;
+  }
+  function settingsHomeUpdateStopsJobCount(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateStopsJobCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} job`;
+      default:
+        return `${count} jobs`;
+    }
+  }
+  function settingsHomeUpdateStopsJobs(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateStopsJobs;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} background job stops at the restart.`;
+      default:
+        return `${count} background jobs stop at the restart.`;
+    }
+  }
+  function settingsHomeUpdateStopsJobsLabel() {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateStopsJobsLabel;
+    if (translation) return translation(NO_FILLS);
+    return `Background jobs`;
+  }
+  function settingsHomeUpdateStopsList() {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateStopsList;
+    if (translation) return translation(NO_FILLS);
+    return `What stops`;
+  }
+  function settingsHomeUpdateStopsTasks(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateStopsTasks;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    const minutes = input2.minutes;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} running task finishes what it is running, for up to ${minutes} minutes, then carries on after the restart.`;
+      default:
+        return `${count} running tasks finish what they are running, for up to ${minutes} minutes, then carry on after the restart.`;
+    }
+  }
+  function settingsHomeUpdateStopsTasksLabel() {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateStopsTasksLabel;
+    if (translation) return translation(NO_FILLS);
+    return `Running tasks`;
+  }
+  function settingsHomeUpdateThisComputer() {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateThisComputer;
+    if (translation) return translation(NO_FILLS);
+    return `This computer`;
+  }
+  function settingsHomeUpdateWaitingCount(input2) {
+    const translation = translated(currentLanguage())?.settingsHomeUpdateWaitingCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Waiting for ${count} running task to finish what it is running.`;
+      default:
+        return `Waiting for ${count} running tasks to finish what they are running.`;
+    }
   }
   function settingsHooks() {
     const translation = translated(currentLanguage())?.settingsHooks;
@@ -30253,6 +32805,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Check now`;
   }
+  function settingsIntegrationsCliCrewReach() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsCliCrewReach;
+    if (translation) return translation(NO_FILLS);
+    return `Crewmates' commands can still read the sign-in GitHub CLI keeps for your own use.`;
+  }
   function settingsIntegrationsCommandIntro(input2) {
     const translation = translated(currentLanguage())?.settingsIntegrationsCommandIntro;
     if (translation) return translation(input2);
@@ -30293,6 +32850,129 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsIntegrationsData;
     if (translation) return translation(NO_FILLS);
     return `Data`;
+  }
+  function settingsIntegrationsDestructive() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsDestructive;
+    if (translation) return translation(NO_FILLS);
+    return `Destructive`;
+  }
+  function settingsIntegrationsDirectionYesCount(input2) {
+    const translation = translated(currentLanguage())?.settingsIntegrationsDirectionYesCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} direction`;
+      default:
+        return `${count} directions`;
+    }
+  }
+  function settingsIntegrationsDirectionYesEverywhere() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsDirectionYesEverywhere;
+    if (translation) return translation(NO_FILLS);
+    return `For every project`;
+  }
+  function settingsIntegrationsDirectionYesOpen() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsDirectionYesOpen;
+    if (translation) return translation(NO_FILLS);
+    return `Show`;
+  }
+  function settingsIntegrationsDirectionYesProject(input2) {
+    const translation = translated(currentLanguage())?.settingsIntegrationsDirectionYesProject;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    return `For ${project}`;
+  }
+  function settingsIntegrationsDirectionYeses() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsDirectionYeses;
+    if (translation) return translation(NO_FILLS);
+    return `Allowed by your directions`;
+  }
+  function settingsIntegrationsDirectionYesesNote() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsDirectionYesesNote;
+    if (translation) return translation(NO_FILLS);
+    return `A crewmate's write goes without asking when it names one whose words cover it.`;
+  }
+  function settingsIntegrationsFind() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsFind;
+    if (translation) return translation(NO_FILLS);
+    return `Find an action`;
+  }
+  function settingsIntegrationsFindNone() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsFindNone;
+    if (translation) return translation(NO_FILLS);
+    return `No action matches.`;
+  }
+  function settingsIntegrationsFindPlaceholder() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsFindPlaceholder;
+    if (translation) return translation(NO_FILLS);
+    return `Name or words`;
+  }
+  function settingsIntegrationsGroupAddedLater(input2) {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupAddedLater;
+    if (translation) return translation(input2);
+    const rule = input2.rule;
+    return `Added later: ${rule}`;
+  }
+  function settingsIntegrationsGroupAllDestructive() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupAllDestructive;
+    if (translation) return translation(NO_FILLS);
+    return `Each destructive action keeps its own rule; set it on its own line`;
+  }
+  function settingsIntegrationsGroupChanges() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupChanges;
+    if (translation) return translation(NO_FILLS);
+    return `Changes`;
+  }
+  function settingsIntegrationsGroupDestructive(input2) {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupDestructive;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} destructive keeps its own rule`;
+      default:
+        return `${count} destructive keep their own rule`;
+    }
+  }
+  function settingsIntegrationsGroupMixed(input2) {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupMixed;
+    if (translation) return translation(input2);
+    const allowed = input2.allowed;
+    const count = input2.count;
+    return `Mixed: ${allowed} of ${count} allowed`;
+  }
+  function settingsIntegrationsGroupNoneOn() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupNoneOn;
+    if (translation) return translation(NO_FILLS);
+    return `Turn an action on to change this group's approval`;
+  }
+  function settingsIntegrationsGroupNote() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupNote;
+    if (translation) return translation(NO_FILLS);
+    return `Sets every action in this group, except destructive ones`;
+  }
+  function settingsIntegrationsGroupNoteSends() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupNoteSends;
+    if (translation) return translation(NO_FILLS);
+    return `Sends reach other people, so this sets them all to Asks you; allow one on its own line`;
+  }
+  function settingsIntegrationsGroupReads() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupReads;
+    if (translation) return translation(NO_FILLS);
+    return `Reads`;
+  }
+  function settingsIntegrationsGroupRuleLabel(input2) {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupRuleLabel;
+    if (translation) return translation(input2);
+    const group = input2.group;
+    const rule = input2.rule;
+    return `${group}: ${rule}`;
+  }
+  function settingsIntegrationsGroupSends() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsGroupSends;
+    if (translation) return translation(NO_FILLS);
+    return `Sends`;
   }
   function settingsIntegrationsHomeLine(input2) {
     const translation = translated(currentLanguage())?.settingsIntegrationsHomeLine;
@@ -30468,7 +33148,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsIntegrationsTaskYesesNote() {
     const translation = translated(currentLanguage())?.settingsIntegrationsTaskYesesNote;
     if (translation) return translation(NO_FILLS);
-    return `Each lasts until its task closes.`;
+    return `Each lasts while its task is open, and carries to a task that takes over its work.`;
   }
   function settingsIntegrationsThroughCli() {
     const translation = translated(currentLanguage())?.settingsIntegrationsThroughCli;
@@ -30484,6 +33164,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsIntegrationsUnreachable;
     if (translation) return translation(NO_FILLS);
     return `could not reach it`;
+  }
+  function settingsIntegrationsUseOnUnread() {
+    const translation = translated(currentLanguage())?.settingsIntegrationsUseOnUnread;
+    if (translation) return translation(NO_FILLS);
+    return `Couldn't be read. Choose again`;
   }
   function settingsKeepHomeFailed() {
     const translation = translated(currentLanguage())?.settingsKeepHomeFailed;
@@ -30626,6 +33311,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Changed`;
   }
+  function settingsKeyboardClashCantStart(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardClashCantStart;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const keys = input2.keys;
+    const place = input2.place;
+    return `${keys} runs “${command}” ${place}, so it can't start two keys`;
+  }
   function settingsKeyboardClashMovesKeeps(input2) {
     const translation = translated(currentLanguage())?.settingsKeyboardClashMovesKeeps;
     if (translation) return translation(input2);
@@ -30640,6 +33333,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const command = input2.command;
     return `${clash}. Saving moves it here, and “${command}” will have no key.`;
   }
+  function settingsKeyboardClashPlaceMainMessage() {
+    const translation = translated(currentLanguage())?.settingsKeyboardClashPlaceMainMessage;
+    if (translation) return translation(NO_FILLS);
+    return `in the main message`;
+  }
+  function settingsKeyboardClashPlaceMessageField() {
+    const translation = translated(currentLanguage())?.settingsKeyboardClashPlaceMessageField;
+    if (translation) return translation(NO_FILLS);
+    return `in the main message and a card's reply`;
+  }
+  function settingsKeyboardClashPlaceWindow() {
+    const translation = translated(currentLanguage())?.settingsKeyboardClashPlaceWindow;
+    if (translation) return translation(NO_FILLS);
+    return `anywhere in the window`;
+  }
+  function settingsKeyboardClashSame(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardClashSame;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const keys = input2.keys;
+    const place = input2.place;
+    return `${keys} already runs “${command}” ${place}`;
+  }
+  function settingsKeyboardClashStarts(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardClashStarts;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const keys = input2.keys;
+    const place = input2.place;
+    return `${keys} runs “${command}” ${place}, and starts with this key`;
+  }
   function settingsKeyboardFree() {
     const translation = translated(currentLanguage())?.settingsKeyboardFree;
     if (translation) return translation(NO_FILLS);
@@ -30650,10 +33374,212 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Keyboard`;
   }
-  function settingsKeyboardJobSwitchesWorkspaces() {
+  function settingsKeyboardJobChangesInputSource(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobChangesInputSource;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} changes the input source`;
+  }
+  function settingsKeyboardJobCharacterBack(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobCharacterBack;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} moves back a character`;
+  }
+  function settingsKeyboardJobCharacterForward(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobCharacterForward;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} moves forward a character`;
+  }
+  function settingsKeyboardJobClosesWindow(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobClosesWindow;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} closes the window`;
+  }
+  function settingsKeyboardJobCopies(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobCopies;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} copies`;
+  }
+  function settingsKeyboardJobCuts(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobCuts;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} cuts`;
+  }
+  function settingsKeyboardJobDeletesBefore(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobDeletesBefore;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} deletes the character before`;
+  }
+  function settingsKeyboardJobDeletesNext(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobDeletesNext;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} deletes the next character`;
+  }
+  function settingsKeyboardJobFullScreen(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobFullScreen;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} makes the window full screen`;
+  }
+  function settingsKeyboardJobHides(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobHides;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} hides Infinitary`;
+  }
+  function settingsKeyboardJobHidesOthers(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobHidesOthers;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} hides the other apps`;
+  }
+  function settingsKeyboardJobLineDown(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobLineDown;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} moves down a line`;
+  }
+  function settingsKeyboardJobLineEnd(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobLineEnd;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} moves to the end of the line`;
+  }
+  function settingsKeyboardJobLineStart(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobLineStart;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} moves to the start of the line`;
+  }
+  function settingsKeyboardJobLocksScreen(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobLocksScreen;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} locks the screen`;
+  }
+  function settingsKeyboardJobMinimizes(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobMinimizes;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} minimizes the window`;
+  }
+  function settingsKeyboardJobMovesBetweenWindows(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobMovesBetweenWindows;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} moves between windows`;
+  }
+  function settingsKeyboardJobOpensCharacterViewer(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobOpensCharacterViewer;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} opens the character viewer`;
+  }
+  function settingsKeyboardJobOpensEmojiPicker(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobOpensEmojiPicker;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} opens the emoji picker`;
+  }
+  function settingsKeyboardJobOpensLine(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobOpensLine;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} opens a new line`;
+  }
+  function settingsKeyboardJobOpensSpotlight(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobOpensSpotlight;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} opens Spotlight`;
+  }
+  function settingsKeyboardJobOpensTerminal(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobOpensTerminal;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} opens a terminal`;
+  }
+  function settingsKeyboardJobPastes(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobPastes;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} pastes`;
+  }
+  function settingsKeyboardJobQuits(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobQuits;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} quits Infinitary`;
+  }
+  function settingsKeyboardJobRedoes(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobRedoes;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} redoes`;
+  }
+  function settingsKeyboardJobScreenshot(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobScreenshot;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} takes a screenshot`;
+  }
+  function settingsKeyboardJobSelectsAll(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobSelectsAll;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} selects all`;
+  }
+  function settingsKeyboardJobSwapsCharacters(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobSwapsCharacters;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} swaps two characters`;
+  }
+  function settingsKeyboardJobSwitchesWorkspaces(input2) {
     const translation = translated(currentLanguage())?.settingsKeyboardJobSwitchesWorkspaces;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} switches workspaces`;
+  }
+  function settingsKeyboardJobTextConsole(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobTextConsole;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} switches to a text console`;
+  }
+  function settingsKeyboardJobTypesByCode(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobTypesByCode;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} types a character by its code`;
+  }
+  function settingsKeyboardJobUndoes(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardJobUndoes;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} undoes`;
+  }
+  function settingsKeyboardKeysAnywhereCtrl() {
+    const translation = translated(currentLanguage())?.settingsKeyboardKeysAnywhereCtrl;
     if (translation) return translation(NO_FILLS);
-    return `switches workspaces`;
+    return `Ctrl or Alt`;
+  }
+  function settingsKeyboardKeysAnywhereMac() {
+    const translation = translated(currentLanguage())?.settingsKeyboardKeysAnywhereMac;
+    if (translation) return translation(NO_FILLS);
+    return `⌘, ⌃ or ⌥`;
+  }
+  function settingsKeyboardKeysCommandMac() {
+    const translation = translated(currentLanguage())?.settingsKeyboardKeysCommandMac;
+    if (translation) return translation(NO_FILLS);
+    return `⌘ or ⌃`;
   }
   function settingsKeyboardNoKey() {
     const translation = translated(currentLanguage())?.settingsKeyboardNoKey;
@@ -30674,6 +33600,62 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsKeyboardOwn;
     if (translation) return translation(NO_FILLS);
     return `That is already its key.`;
+  }
+  function settingsKeyboardOwnJobArrows() {
+    const translation = translated(currentLanguage())?.settingsKeyboardOwnJobArrows;
+    if (translation) return translation(NO_FILLS);
+    return `The arrow keys move the cursor and through lists, and keep that job`;
+  }
+  function settingsKeyboardOwnJobDelete() {
+    const translation = translated(currentLanguage())?.settingsKeyboardOwnJobDelete;
+    if (translation) return translation(NO_FILLS);
+    return `Delete erases text, and keeps that job`;
+  }
+  function settingsKeyboardOwnJobEnter() {
+    const translation = translated(currentLanguage())?.settingsKeyboardOwnJobEnter;
+    if (translation) return translation(NO_FILLS);
+    return `Enter sends and chooses, and keeps that job`;
+  }
+  function settingsKeyboardOwnJobEscape() {
+    const translation = translated(currentLanguage())?.settingsKeyboardOwnJobEscape;
+    if (translation) return translation(NO_FILLS);
+    return `Escape closes what is open, and keeps that job`;
+  }
+  function settingsKeyboardOwnJobScroll() {
+    const translation = translated(currentLanguage())?.settingsKeyboardOwnJobScroll;
+    if (translation) return translation(NO_FILLS);
+    return `Home, End and the page keys scroll, and keep that job`;
+  }
+  function settingsKeyboardOwnJobSpace() {
+    const translation = translated(currentLanguage())?.settingsKeyboardOwnJobSpace;
+    if (translation) return translation(NO_FILLS);
+    return `Space scrolls and presses controls, and keeps that job`;
+  }
+  function settingsKeyboardOwnJobTab() {
+    const translation = translated(currentLanguage())?.settingsKeyboardOwnJobTab;
+    if (translation) return translation(NO_FILLS);
+    return `Tab moves between controls, and keeps that job`;
+  }
+  function settingsKeyboardPlaceMainMessage() {
+    const translation = translated(currentLanguage())?.settingsKeyboardPlaceMainMessage;
+    if (translation) return translation(NO_FILLS);
+    return `In the main message`;
+  }
+  function settingsKeyboardPlaceMessageField() {
+    const translation = translated(currentLanguage())?.settingsKeyboardPlaceMessageField;
+    if (translation) return translation(NO_FILLS);
+    return `In the main message and a card's reply`;
+  }
+  function settingsKeyboardPlacePanel(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardPlacePanel;
+    if (translation) return translation(input2);
+    const panel = input2.panel;
+    return `${panel} · anywhere in the window`;
+  }
+  function settingsKeyboardPlaceWindow() {
+    const translation = translated(currentLanguage())?.settingsKeyboardPlaceWindow;
+    if (translation) return translation(NO_FILLS);
+    return `Anywhere in the window`;
   }
   function settingsKeyboardPrefix() {
     const translation = translated(currentLanguage())?.settingsKeyboardPrefix;
@@ -30801,6 +33783,98 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Recording…`;
   }
+  function settingsKeyboardRefusalAccent() {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalAccent;
+    if (translation) return translation(NO_FILLS);
+    return `That key starts an accent, so it can't be a shortcut`;
+  }
+  function settingsKeyboardRefusalAnywhereHolds(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalAnywhereHolds;
+    if (translation) return translation(input2);
+    const keys = input2.keys;
+    return `A shortcut that works anywhere holds ${keys}; a plain key works only when not typing`;
+  }
+  function settingsKeyboardRefusalCantKeep(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalCantKeep;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const keys = input2.keys;
+    return `“${command}” can't keep ${keys}`;
+  }
+  function settingsKeyboardRefusalClashes(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalClashes;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const keys = input2.keys;
+    return `${command}: ${keys} clashes with another key`;
+  }
+  function settingsKeyboardRefusalCommand(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalCommand;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const problem = input2.problem;
+    return `${command}: ${problem}`;
+  }
+  function settingsKeyboardRefusalDesktop(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalDesktop;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} belongs to your desktop`;
+  }
+  function settingsKeyboardRefusalNotShortcut() {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalNotShortcut;
+    if (translation) return translation(NO_FILLS);
+    return `That key can't be a shortcut`;
+  }
+  function settingsKeyboardRefusalNotTypingWindow() {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalNotTypingWindow;
+    if (translation) return translation(NO_FILLS);
+    return `Only a window command can work when not typing`;
+  }
+  function settingsKeyboardRefusalPrefix(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalPrefix;
+    if (translation) return translation(input2);
+    const problem = input2.problem;
+    return `Prefix: ${problem}`;
+  }
+  function settingsKeyboardRefusalPrefixAnswers(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalPrefixAnswers;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} answers a card, and keeps that job`;
+  }
+  function settingsKeyboardRefusalPrefixHolds(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalPrefixHolds;
+    if (translation) return translation(input2);
+    const keys = input2.keys;
+    return `A prefix holds ${keys}, so typing never presses it`;
+  }
+  function settingsKeyboardRefusalTaken(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalTaken;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const holder = input2.holder;
+    const keys = input2.keys;
+    return `${keys} runs “${holder}” now, so “${command}” can't have it too`;
+  }
+  function settingsKeyboardRefusalTwice(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalTwice;
+    if (translation) return translation(input2);
+    const command = input2.command;
+    const keys = input2.keys;
+    return `${command} lists ${keys} twice`;
+  }
+  function settingsKeyboardRefusalTwoKeysStart(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalTwoKeysStart;
+    if (translation) return translation(input2);
+    const keys = input2.keys;
+    return `A two-key shortcut starts with ${keys}, or works when not typing`;
+  }
+  function settingsKeyboardRefusalTwoKeysWindow() {
+    const translation = translated(currentLanguage())?.settingsKeyboardRefusalTwoKeysWindow;
+    if (translation) return translation(NO_FILLS);
+    return `Only a command that works anywhere in the window takes two keys`;
+  }
   function settingsKeyboardReminders() {
     const translation = translated(currentLanguage())?.settingsKeyboardReminders;
     if (translation) return translation(NO_FILLS);
@@ -30892,6 +33966,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsKeyboardUnreadable;
     if (translation) return translation(NO_FILLS);
     return `Your saved keys could not be read, so Infinitary's own keys are in use. Changing a key saves over them.`;
+  }
+  function settingsKeyboardWarningClose() {
+    const translation = translated(currentLanguage())?.settingsKeyboardWarningClose;
+    if (translation) return translation(NO_FILLS);
+    return `One press of this key can answer or close a card. This can also happen while typing inside a card if Infinitary does not recognize its text field.`;
+  }
+  function settingsKeyboardWarningOption(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardWarningOption;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} will no longer type in any text field once it is a shortcut.`;
+  }
+  function settingsKeyboardWarningOptionTypes(input2) {
+    const translation = translated(currentLanguage())?.settingsKeyboardWarningOptionTypes;
+    if (translation) return translation(input2);
+    const character = input2.character;
+    const key = input2.key;
+    return `${key} types “${character}”, which no text field will take from this key once it is a shortcut.`;
   }
   function settingsKeyboardWhereLabel(input2) {
     const translation = translated(currentLanguage())?.settingsKeyboardWhereLabel;
@@ -31027,7 +34119,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsLevelsEmptyPremium() {
     const translation = translated(currentLanguage())?.settingsLevelsEmptyPremium;
     if (translation) return translation(NO_FILLS);
-    return `Empty. Work that asks for premium waits until you add a model here or choose to run it lower.`;
+    return `Empty. Work that asks for an on demand model waits until you add a model here or choose to run it lower.`;
   }
   function settingsLevelsEmptyRunsOnHigh() {
     const translation = translated(currentLanguage())?.settingsLevelsEmptyRunsOnHigh;
@@ -31222,6 +34314,232 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Not in use. It is never picked on its own.`;
   }
+  function settingsLiveVoiceActions() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceActions;
+    if (translation) return translation(NO_FILLS);
+    return `Live voice actions`;
+  }
+  function settingsLiveVoiceAddKey() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceAddKey;
+    if (translation) return translation(NO_FILLS);
+    return `Add a Gemini key`;
+  }
+  function settingsLiveVoiceCannotCall() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCannotCall;
+    if (translation) return translation(NO_FILLS);
+    return `cannot hold a call`;
+  }
+  function settingsLiveVoiceCheckLimited(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCheckLimited;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `${model} is limited right now · nothing changed`;
+  }
+  function settingsLiveVoiceCheckNetwork(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCheckNetwork;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `${model} could not be reached · nothing changed`;
+  }
+  function settingsLiveVoiceCheckNoAccount(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCheckNoAccount;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `No sign-in reaches ${model} now · nothing changed`;
+  }
+  function settingsLiveVoiceCheckRefused(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCheckRefused;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `${model} answered the test call without speaking or acting · it cannot hold a call`;
+  }
+  function settingsLiveVoiceCheckSignIn(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCheckSignIn;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `${model} refused the sign-in · nothing changed`;
+  }
+  function settingsLiveVoiceCheckTimeout(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCheckTimeout;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `${model} did not answer the test call in time · nothing changed`;
+  }
+  function settingsLiveVoiceChecking(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceChecking;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `Holding a short test call with ${model}`;
+  }
+  function settingsLiveVoiceChoice() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceChoice;
+    if (translation) return translation(NO_FILLS);
+    return `Pick another model or turn calls off at any time. Nothing is sent until you start a call, apart from one short test call now.`;
+  }
+  function settingsLiveVoiceCostBedrock() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCostBedrock;
+    if (translation) return translation(NO_FILLS);
+    return `Amazon bills each call to your AWS account for as long as it is on.`;
+  }
+  function settingsLiveVoiceCostGemini() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCostGemini;
+    if (translation) return translation(NO_FILLS);
+    return `Google bills each call to your Gemini key's account for as long as it is on.`;
+  }
+  function settingsLiveVoiceCostGrok() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCostGrok;
+    if (translation) return translation(NO_FILLS);
+    return `Each call uses your Grok subscription's allowance for as long as it is on.`;
+  }
+  function settingsLiveVoiceCostOpenai() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCostOpenai;
+    if (translation) return translation(NO_FILLS);
+    return `OpenAI bills each call to your key's account for as long as it is on.`;
+  }
+  function settingsLiveVoiceCostOpenrouter() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceCostOpenrouter;
+    if (translation) return translation(NO_FILLS);
+    return `Each call uses your OpenRouter balance for as long as it is on.`;
+  }
+  function settingsLiveVoiceHeading() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Live voice`;
+  }
+  function settingsLiveVoiceKeyLabel() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeyLabel;
+    if (translation) return translation(NO_FILLS);
+    return `Gemini key for live voice`;
+  }
+  function settingsLiveVoiceKeyNotKept() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeyNotKept;
+    if (translation) return translation(NO_FILLS);
+    return `Secrets could not keep the key just now. Open Settings → Secrets, then add the key again.`;
+  }
+  function settingsLiveVoiceKeyNote() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeyNote;
+    if (translation) return translation(NO_FILLS);
+    return `Infinitary keeps the key in Secrets and sends it only to Google, to list its live models and to open each call.`;
+  }
+  function settingsLiveVoiceKeyPlaceholder() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeyPlaceholder;
+    if (translation) return translation(NO_FILLS);
+    return `Your Gemini API key`;
+  }
+  function settingsLiveVoiceKeyRejected() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeyRejected;
+    if (translation) return translation(NO_FILLS);
+    return `Google refused the Gemini key · replace it to list Gemini models`;
+  }
+  function settingsLiveVoiceKeySave() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeySave;
+    if (translation) return translation(NO_FILLS);
+    return `Keep key`;
+  }
+  function settingsLiveVoiceKeyTitle() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeyTitle;
+    if (translation) return translation(NO_FILLS);
+    return `Add a Gemini key for live voice`;
+  }
+  function settingsLiveVoiceKeysFrom(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceKeysFrom;
+    if (translation) return translation(input2);
+    const url = input2.url;
+    return `Keys come from ${url}`;
+  }
+  function settingsLiveVoiceLine(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceLine;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    const provider = input2.provider;
+    return `${model} · ${provider}`;
+  }
+  function settingsLiveVoiceModels() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceModels;
+    if (translation) return translation(NO_FILLS);
+    return `Live voice models`;
+  }
+  function settingsLiveVoiceNoModels() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceNoModels;
+    if (translation) return translation(NO_FILLS);
+    return `No live voice model yet · sign in to a Grok subscription, add a Gemini key, or connect OpenAI, Amazon Bedrock or OpenRouter`;
+  }
+  function settingsLiveVoiceOff() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceOff;
+    if (translation) return translation(NO_FILLS);
+    return `Calls off · pick a live voice model`;
+  }
+  function settingsLiveVoiceRemoveKey() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceRemoveKey;
+    if (translation) return translation(NO_FILLS);
+    return `Remove the Gemini key`;
+  }
+  function settingsLiveVoiceReplaceKey() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceReplaceKey;
+    if (translation) return translation(NO_FILLS);
+    return `Replace the Gemini key`;
+  }
+  function settingsLiveVoiceShared(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceShared;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    const provider = input2.provider;
+    return `While a call is on, what you say, the title, words and choices of the card in front of you, and your first mate's spoken replies go to ${provider}'s ${model}. Audio is never kept on this computer.`;
+  }
+  function settingsLiveVoiceSharedOpenrouter(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceSharedOpenrouter;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `While a call is on, what you say, the title, words and choices of the card in front of you, and your first mate's spoken replies go to OpenRouter, which passes them on to xAI's ${model}. Audio is never kept on this computer.`;
+  }
+  function settingsLiveVoiceSubtitle() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceSubtitle;
+    if (translation) return translation(NO_FILLS);
+    return `The voice your first mate talks in on a call`;
+  }
+  function settingsLiveVoiceTalkThrough(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceTalkThrough;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `Talk through ${model}`;
+  }
+  function settingsLiveVoiceTurnOff() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceTurnOff;
+    if (translation) return translation(NO_FILLS);
+    return `Turn calls off`;
+  }
+  function settingsLiveVoiceTurnOn() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceTurnOn;
+    if (translation) return translation(NO_FILLS);
+    return `Turn on`;
+  }
+  function settingsLiveVoiceTurnOnTitle(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceTurnOnTitle;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `Talk through ${model}`;
+  }
+  function settingsLiveVoiceUnavailable(input2) {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceUnavailable;
+    if (translation) return translation(input2);
+    const model = input2.model;
+    return `${model} · its sign-in or key is gone`;
+  }
+  function settingsLiveVoiceUseModels() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceUseModels;
+    if (translation) return translation(NO_FILLS);
+    return `List the live voice models your Gemini key reaches`;
+  }
+  function settingsLiveVoiceUseResult() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceUseResult;
+    if (translation) return translation(NO_FILLS);
+    return `Google's model list, or a call token that works once`;
+  }
+  function settingsLiveVoiceUseToken() {
+    const translation = translated(currentLanguage())?.settingsLiveVoiceUseToken;
+    if (translation) return translation(NO_FILLS);
+    return `Open a call with a Gemini live voice model`;
+  }
   function settingsLocalSeatEndpoint() {
     const translation = translated(currentLanguage())?.settingsLocalSeatEndpoint;
     if (translation) return translation(NO_FILLS);
@@ -31358,6 +34676,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const count = input2.count;
     return `${count} not in use`;
   }
+  function settingsOffPanelFromProject(input2) {
+    const translation = translated(currentLanguage())?.settingsOffPanelFromProject;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    return `From ${project}`;
+  }
   function settingsOutsideDataDelete(input2) {
     const translation = translated(currentLanguage())?.settingsOutsideDataDelete;
     if (translation) return translation(input2);
@@ -31381,6 +34705,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsOutsideDataGoogleContent;
     if (translation) return translation(NO_FILLS);
     return `Google content`;
+  }
+  function settingsOutsideDataXContent() {
+    const translation = translated(currentLanguage())?.settingsOutsideDataXContent;
+    if (translation) return translation(NO_FILLS);
+    return `X content`;
   }
   function settingsPanelsAppOnlyHides() {
     const translation = translated(currentLanguage())?.settingsPanelsAppOnlyHides;
@@ -31483,6 +34812,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Off for the project filter`;
   }
+  function settingsPanelsProjectMore(input2) {
+    const translation = translated(currentLanguage())?.settingsPanelsProjectMore;
+    if (translation) return translation(input2);
+    const commit = input2.commit;
+    return `Its folder changed at ${commit} and now asks to read or do more. The version you added shows until you allow this one.`;
+  }
+  function settingsPanelsProjectPolicy() {
+    const translation = translated(currentLanguage())?.settingsPanelsProjectPolicy;
+    if (translation) return translation(NO_FILLS);
+    return `Not shown: your organization turned off what your projects' own files bring.`;
+  }
+  function settingsPanelsProjectWaiting(input2) {
+    const translation = translated(currentLanguage())?.settingsPanelsProjectWaiting;
+    if (translation) return translation(input2);
+    const commit = input2.commit;
+    return `Its folder changed at ${commit} in a change you did not merge. The version you added shows until you apply this change.`;
+  }
   function settingsPanelsProjects() {
     const translation = translated(currentLanguage())?.settingsPanelsProjects;
     if (translation) return translation(NO_FILLS);
@@ -31572,10 +34918,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const home = input2.home;
     return `Sign-ins stay on ${home}. Add, pause or remove an account there.`;
   }
+  function settingsPhoneAutomationActive(input2) {
+    const translation = translated(currentLanguage())?.settingsPhoneAutomationActive;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} active`;
+      default:
+        return `${count} active`;
+    }
+  }
   function settingsPhoneAutomationLead() {
     const translation = translated(currentLanguage())?.settingsPhoneAutomationLead;
     if (translation) return translation(NO_FILLS);
     return `Prompts your first mate gets on a schedule.`;
+  }
+  function settingsPhoneAutomationPaused(input2) {
+    const translation = translated(currentLanguage())?.settingsPhoneAutomationPaused;
+    if (translation) return translation(input2);
+    const active = input2.active;
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${active} · ${count} paused`;
+      default:
+        return `${active} · ${count} paused`;
+    }
+  }
+  function settingsPhoneAutomationUnreadable(input2) {
+    const translation = translated(currentLanguage())?.settingsPhoneAutomationUnreadable;
+    if (translation) return translation(input2);
+    const summary = input2.summary;
+    return `${summary} · cannot be read`;
   }
   function settingsPhoneAutomationsThere(input2) {
     const translation = translated(currentLanguage())?.settingsPhoneAutomationsThere;
@@ -31637,6 +35012,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Guidance your first mate and crew follow. Turn one off to work without it.`;
   }
+  function settingsPhoneRunbooksOff(input2) {
+    const translation = translated(currentLanguage())?.settingsPhoneRunbooksOff;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    const on = input2.on;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${on} · ${count} off`;
+      default:
+        return `${on} · ${count} off`;
+    }
+  }
+  function settingsPhoneRunbooksOn(input2) {
+    const translation = translated(currentLanguage())?.settingsPhoneRunbooksOn;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} on`;
+      default:
+        return `${count} on`;
+    }
+  }
   function settingsPhoneSave() {
     const translation = translated(currentLanguage())?.settingsPhoneSave;
     if (translation) return translation(NO_FILLS);
@@ -31671,6 +35069,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const home = input2.home;
     return `Recent tasks and each model's detail are in Settings → Usage on ${home}.`;
+  }
+  function settingsPhoneUseOnThere(input2) {
+    const translation = translated(currentLanguage())?.settingsPhoneUseOnThere;
+    if (translation) return translation(input2);
+    const home = input2.home;
+    return `Its integration's Use on keeps this rule's project out, so it reads no events. Change Use on in Settings → Integrations on ${home}.`;
   }
   function settingsPlaceMissing(input2) {
     const translation = translated(currentLanguage())?.settingsPlaceMissing;
@@ -31941,6 +35345,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Off. The crew opens no web page in a browser of its own.`;
   }
+  function settingsPolicyCardSharing() {
+    const translation = translated(currentLanguage())?.settingsPolicyCardSharing;
+    if (translation) return translation(NO_FILLS);
+    return `Card links`;
+  }
+  function settingsPolicyCardSharingOff() {
+    const translation = translated(currentLanguage())?.settingsPolicyCardSharingOff;
+    if (translation) return translation(NO_FILLS);
+    return `Off. Nobody can share a card as a link.`;
+  }
   function settingsPolicyDiagnostics() {
     const translation = translated(currentLanguage())?.settingsPolicyDiagnostics;
     if (translation) return translation(NO_FILLS);
@@ -31961,6 +35375,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsPolicyHeading;
     if (translation) return translation(NO_FILLS);
     return `Set by your organization`;
+  }
+  function settingsPolicyHeld() {
+    const translation = translated(currentLanguage())?.settingsPolicyHeld;
+    if (translation) return translation(NO_FILLS);
+    return `Policy not answering`;
+  }
+  function settingsPolicyHeldDescription(input2) {
+    const translation = translated(currentLanguage())?.settingsPolicyHeldDescription;
+    if (translation) return translation(input2);
+    const when = input2.when;
+    return `Its last reading applies until ${when}. After that, Infinitary treats it as a policy that could not be read until the computer answers.`;
+  }
+  function settingsPolicyHeldSince(input2) {
+    const translation = translated(currentLanguage())?.settingsPolicyHeldSince;
+    if (translation) return translation(input2);
+    const when = input2.when;
+    return `Not answering since ${when}.`;
   }
   function settingsPolicyHooks() {
     const translation = translated(currentLanguage())?.settingsPolicyHooks;
@@ -32028,7 +35459,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsPolicyLocalApprovalOn() {
     const translation = translated(currentLanguage())?.settingsPolicyLocalApprovalOn;
     if (translation) return translation(NO_FILLS);
-    return `Required. Another device drives nothing here until someone at this computer says yes.`;
+    return `Required. Another device drives nothing on this computer until someone at it says yes.`;
   }
   function settingsPolicyLocalYesEnd() {
     const translation = translated(currentLanguage())?.settingsPolicyLocalYesEnd;
@@ -32207,7 +35638,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsPolicyRunbooksMissing;
     if (translation) return translation(input2);
     const items = input2.items;
-    return `Not installed here: ${items}.`;
+    return `Not installed on this computer: ${items}.`;
   }
   function settingsPolicyRunbooksOff(input2) {
     const translation = translated(currentLanguage())?.settingsPolicyRunbooksOff;
@@ -32220,6 +35651,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const items = input2.items;
     return `Kept on: ${items}.`;
+  }
+  function settingsPolicySecretsWithoutAsking() {
+    const translation = translated(currentLanguage())?.settingsPolicySecretsWithoutAsking;
+    if (translation) return translation(NO_FILLS);
+    return `Secrets used without asking`;
+  }
+  function settingsPolicySecretsWithoutAskingOff() {
+    const translation = translated(currentLanguage())?.settingsPolicySecretsWithoutAskingOff;
+    if (translation) return translation(NO_FILLS);
+    return `Off. No secret can be set to Always allowed, and one set before asks again.`;
   }
   function settingsPolicySourceProfile() {
     const translation = translated(currentLanguage())?.settingsPolicySourceProfile;
@@ -32283,6 +35724,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsPolicyUnreadableDescription;
     if (translation) return translation(NO_FILLS);
     return `Infinitary could not read it, so every other setting above stays off, no MCP server starts, the crew works only under Ask first, and updates stay on stable releases, until it can.`;
+  }
+  function settingsPolicyUnreadableNoAnswer() {
+    const translation = translated(currentLanguage())?.settingsPolicyUnreadableNoAnswer;
+    if (translation) return translation(NO_FILLS);
+    return `The computer gave no answer within 10 seconds when Infinitary asked for it.`;
+  }
+  function settingsPolicyUnreadableNotPolicy() {
+    const translation = translated(currentLanguage())?.settingsPolicyUnreadableNotPolicy;
+    if (translation) return translation(NO_FILLS);
+    return `It is not a policy Infinitary can read.`;
+  }
+  function settingsPolicyUnreadableNotPolicyKey(input2) {
+    const translation = translated(currentLanguage())?.settingsPolicyUnreadableNotPolicyKey;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `Its ${key} value is not one Infinitary can read.`;
+  }
+  function settingsPolicyUnreadableRefused() {
+    const translation = translated(currentLanguage())?.settingsPolicyUnreadableRefused;
+    if (translation) return translation(NO_FILLS);
+    return `The computer refused to let Infinitary read it.`;
+  }
+  function settingsPolicyUnreadableSince(input2) {
+    const translation = translated(currentLanguage())?.settingsPolicyUnreadableSince;
+    if (translation) return translation(input2);
+    const when = input2.when;
+    return `Unreadable since ${when}.`;
   }
   function settingsPolicyUpdateChannel() {
     const translation = translated(currentLanguage())?.settingsPolicyUpdateChannel;
@@ -32572,6 +36040,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsProjectsBatchHeldTitleStalled;
     if (translation) return translation(NO_FILLS);
     return `Batch held: nothing is moving it`;
+  }
+  function settingsProjectsBatchHeldTitleUnconfirmed() {
+    const translation = translated(currentLanguage())?.settingsProjectsBatchHeldTitleUnconfirmed;
+    if (translation) return translation(NO_FILLS);
+    return `Batch held: its merge was not confirmed`;
+  }
+  function settingsProjectsBatchHeldUnconfirmed(input2) {
+    const translation = translated(currentLanguage())?.settingsProjectsBatchHeldUnconfirmed;
+    if (translation) return translation(input2);
+    const since = input2.since;
+    return `Held since ${since}: its checks passed, but the merge was not confirmed where the project lives, and the pull request is still open there. Nothing was sent again: Try again sends a new merge.`;
   }
   function settingsProjectsBatchHeldWhoApprove(input2) {
     const translation = translated(currentLanguage())?.settingsProjectsBatchHeldWhoApprove;
@@ -32989,6 +36468,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const key = input2.key;
     return `Your project keeps its key ${key} and its history. Each repository keeps its own name.`;
+  }
+  function settingsProjectsIntegrations() {
+    const translation = translated(currentLanguage())?.settingsProjectsIntegrations;
+    if (translation) return translation(NO_FILLS);
+    return `Integrations`;
+  }
+  function settingsProjectsIntegrationsDescription() {
+    const translation = translated(currentLanguage())?.settingsProjectsIntegrationsDescription;
+    if (translation) return translation(NO_FILLS);
+    return `The connections limited by Use on that this project's work may reach. Change a connection's Use on in Settings → Integrations.`;
+  }
+  function settingsProjectsIntegrationsNone() {
+    const translation = translated(currentLanguage())?.settingsProjectsIntegrationsNone;
+    if (translation) return translation(NO_FILLS);
+    return `None. Its work reaches only connections on All projects.`;
   }
   function settingsProjectsIntro() {
     const translation = translated(currentLanguage())?.settingsProjectsIntro;
@@ -33943,6 +37437,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const computer = input2.computer;
     return `Your runbooks folder is on ${computer}. Open and view runbooks there.`;
   }
+  function settingsRunbooksFromProjectNamed(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksFromProjectNamed;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    return `From your projects: ${project}`;
+  }
+  function settingsRunbooksFromProjects() {
+    const translation = translated(currentLanguage())?.settingsRunbooksFromProjects;
+    if (translation) return translation(NO_FILLS);
+    return `From your projects`;
+  }
   function settingsRunbooksMakeYourOwn() {
     const translation = translated(currentLanguage())?.settingsRunbooksMakeYourOwn;
     if (translation) return translation(NO_FILLS);
@@ -33968,6 +37473,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsRunbooksPersonalPolicy;
     if (translation) return translation(NO_FILLS);
     return `Not used: your organization turned off your own runbooks, your copies of built-in runbooks included. A built-in runbook your copy replaced is used in its place.`;
+  }
+  function settingsRunbooksProjectAsking() {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectAsking;
+    if (translation) return translation(NO_FILLS);
+    return `Its add card is waiting for your answer.`;
+  }
+  function settingsRunbooksProjectAsksMore(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectAsksMore;
+    if (translation) return translation(input2);
+    const commit = input2.commit;
+    return `Its panels at ${commit} ask to read or do more than you agreed to. The version you added serves until you allow them.`;
+  }
+  function settingsRunbooksProjectBehind(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectBehind;
+    if (translation) return translation(input2);
+    const computer = input2.computer;
+    return `Update Infinitary on ${computer} before it runs this task: it uses a runbook from your project's files, which only a newer version holds to its policy.`;
+  }
+  function settingsRunbooksProjectFileAdded(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectFileAdded;
+    if (translation) return translation(input2);
+    const path = input2.path;
+    return `${path} added`;
+  }
+  function settingsRunbooksProjectFileChanged(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectFileChanged;
+    if (translation) return translation(input2);
+    const path = input2.path;
+    return `${path} changed`;
+  }
+  function settingsRunbooksProjectFileRemoved(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectFileRemoved;
+    if (translation) return translation(input2);
+    const path = input2.path;
+    return `${path} removed`;
+  }
+  function settingsRunbooksProjectFrom(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectFrom;
+    if (translation) return translation(input2);
+    const commit = input2.commit;
+    const repository = input2.repository;
+    return `From ${repository} at ${commit}`;
+  }
+  function settingsRunbooksProjectPanels(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectPanels;
+    if (translation) return translation(input2);
+    const panels = input2.panels;
+    return `It shows the panels ${panels} in this project while it is on.`;
+  }
+  function settingsRunbooksProjectPolicy() {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectPolicy;
+    if (translation) return translation(NO_FILLS);
+    return `Not used: your organization turned off runbooks from your projects' own files.`;
+  }
+  function settingsRunbooksProjectRemoved(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectRemoved;
+    if (translation) return translation(input2);
+    const commit = input2.commit;
+    return `Its folder was removed at ${commit} in a change you did not merge. Apply turns it off.`;
+  }
+  function settingsRunbooksProjectReplaces(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectReplaces;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `While it is on, ${name} is off for this project's tasks.`;
+  }
+  function settingsRunbooksProjectWaiting(input2) {
+    const translation = translated(currentLanguage())?.settingsRunbooksProjectWaiting;
+    if (translation) return translation(input2);
+    const commit = input2.commit;
+    return `Its folder changed at ${commit} in a change you did not merge. The version you added serves until you apply this change.`;
   }
   function settingsRunbooksRemoveAsk(input2) {
     const translation = translated(currentLanguage())?.settingsRunbooksRemoveAsk;
@@ -34095,6 +37671,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Added with the program`;
   }
+  function settingsSecretsAllowedBySetting() {
+    const translation = translated(currentLanguage())?.settingsSecretsAllowedBySetting;
+    if (translation) return translation(NO_FILLS);
+    return `Allowed by your setting`;
+  }
   function settingsSecretsAllowedForItsTask() {
     const translation = translated(currentLanguage())?.settingsSecretsAllowedForItsTask;
     if (translation) return translation(NO_FILLS);
@@ -34120,6 +37701,78 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const program2 = input2.program;
     const task = input2.task;
     return `${program2} on ${computer} may use it for “${task}”`;
+  }
+  function settingsSecretsAlwaysConfirm(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysConfirm;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Set ${name} to Always allowed, so any program the crew runs can use it without asking you.`;
+  }
+  function settingsSecretsAlwaysLabel() {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysLabel;
+    if (translation) return translation(NO_FILLS);
+    return `Crew use`;
+  }
+  function settingsSecretsAlwaysNote() {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysNote;
+    if (translation) return translation(NO_FILLS);
+    return `Any program your crew runs can use this key, on any of your computers, with no card. What receives it can keep or send it. Choose this only for a key with a spending cap at its provider.`;
+  }
+  function settingsSecretsAlwaysOffAnswer() {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOffAnswer;
+    if (translation) return translation(NO_FILLS);
+    return `Ask each time`;
+  }
+  function settingsSecretsAlwaysOffBody() {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOffBody;
+    if (translation) return translation(NO_FILLS);
+    return `Each use of it shows its card again, and nothing runs until you allow it.`;
+  }
+  function settingsSecretsAlwaysOffConfirm(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOffConfirm;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Set ${name} to ask you before each use.`;
+  }
+  function settingsSecretsAlwaysOffKeep() {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOffKeep;
+    if (translation) return translation(NO_FILLS);
+    return `Keep Always allowed`;
+  }
+  function settingsSecretsAlwaysOffSaved(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOffSaved;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} asks you again before each use.`;
+  }
+  function settingsSecretsAlwaysOffTitle(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOffTitle;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Ask before ${name} is used?`;
+  }
+  function settingsSecretsAlwaysOnSaved(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOnSaved;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} is now Always allowed.`;
+  }
+  function settingsSecretsAlwaysOnlyThere(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysOnlyThere;
+    if (translation) return translation(input2);
+    const mac = input2.mac;
+    return `Turn on Always allowed in Infinitary on ${mac}`;
+  }
+  function settingsSecretsAlwaysPolicyOff() {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysPolicyOff;
+    if (translation) return translation(NO_FILLS);
+    return `Your organization turned off Always allowed for secrets.`;
+  }
+  function settingsSecretsAlwaysStatus(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsAlwaysStatus;
+    if (translation) return translation(input2);
+    const status = input2.status;
+    return `Always allowed · ${status}`;
   }
   function settingsSecretsBackupNote() {
     const translation = translated(currentLanguage())?.settingsSecretsBackupNote;
@@ -34270,10 +37923,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Install Infinitary from the .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) or Arch package instead of the AppImage: each installs that confirmation.`;
   }
+  function settingsSecretsCrewOffApprover() {
+    const translation = translated(currentLanguage())?.settingsSecretsCrewOffApprover;
+    if (translation) return translation(NO_FILLS);
+    return `Or set up a phone, Mac or Windows PC to approve secret uses: on a computer that controls your first mate, turn on Approves secret uses on that device's row in Settings → Devices.`;
+  }
   function settingsSecretsCrewOffBody() {
     const translation = translated(currentLanguage())?.settingsSecretsCrewOffBody;
     if (translation) return translation(NO_FILLS);
-    return `It cannot confirm it is you, which allowing a use needs. Uses you saved with Always allow still run, what you keep here stays, and your sign-ins in Integrations keep working.`;
+    return `It cannot confirm it is you, which allowing a use needs. Uses you saved with Always allow still run, what you keep in Secrets stays, and your sign-ins in Integrations keep working.`;
   }
   function settingsSecretsCrewOffNix() {
     const translation = translated(currentLanguage())?.settingsSecretsCrewOffNix;
@@ -34284,6 +37942,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsSecretsCrewOffNoDesktop;
     if (translation) return translation(NO_FILLS);
     return `This computer has no desktop at its own screen, where polkit could ask you. Set up a phone, Mac or Windows PC to approve secret uses instead: on a computer that controls your first mate, turn on Approves secret uses on that device's row in Settings → Devices.`;
+  }
+  function settingsSecretsCrewOffNoPassword() {
+    const translation = translated(currentLanguage())?.settingsSecretsCrewOffNoPassword;
+    if (translation) return translation(NO_FILLS);
+    return `Your Windows account has no password, so Windows has nothing to ask you for. Set a password in Windows Settings, Accounts, Sign-in options, where you can set up Windows Hello too.`;
   }
   function settingsSecretsCrewOffNote() {
     const translation = translated(currentLanguage())?.settingsSecretsCrewOffNote;
@@ -34363,6 +38026,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Export history`;
   }
+  function settingsSecretsFailedMissingBeside() {
+    const translation = translated(currentLanguage())?.settingsSecretsFailedMissingBeside;
+    if (translation) return translation(NO_FILLS);
+    return `A file it needs beside it was missing from its copy`;
+  }
+  function settingsSecretsFailedNamesCopy() {
+    const translation = translated(currentLanguage())?.settingsSecretsFailedNamesCopy;
+    if (translation) return translation(NO_FILLS);
+    return `Failed in its copy; it may need files beside it`;
+  }
+  function settingsSecretsFailedNotStarted() {
+    const translation = translated(currentLanguage())?.settingsSecretsFailedNotStarted;
+    if (translation) return translation(NO_FILLS);
+    return `Did not start`;
+  }
+  function settingsSecretsFailedReadOnlyCopy() {
+    const translation = translated(currentLanguage())?.settingsSecretsFailedReadOnlyCopy;
+    if (translation) return translation(NO_FILLS);
+    return `Tried to run a read-only copy of a file`;
+  }
+  function settingsSecretsFailedSignal(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsFailedSignal;
+    if (translation) return translation(input2);
+    const signal = input2.signal;
+    return `Stopped by ${signal}`;
+  }
+  function settingsSecretsFailedTaskCommand() {
+    const translation = translated(currentLanguage())?.settingsSecretsFailedTaskCommand;
+    if (translation) return translation(NO_FILLS);
+    return `Called an Infinitary task command, which cannot run here`;
+  }
   function settingsSecretsFinishForm() {
     const translation = translated(currentLanguage())?.settingsSecretsFinishForm;
     if (translation) return translation(NO_FILLS);
@@ -34404,6 +38098,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsSecretsKeptLeftOver;
     if (translation) return translation(NO_FILLS);
     return `No reporting connection uses this header any more, so nothing is lost if you forget it.`;
+  }
+  function settingsSecretsKeptLiveVoice() {
+    const translation = translated(currentLanguage())?.settingsSecretsKeptLiveVoice;
+    if (translation) return translation(NO_FILLS);
+    return `Infinitary keeps this key for Gemini live voice models and sends it without asking: adding it in Settings → Intelligence was your consent. Replace or remove it there.`;
   }
   function settingsSecretsKeptSignIn() {
     const translation = translated(currentLanguage())?.settingsSecretsKeptSignIn;
@@ -34628,6 +38327,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const mac = input2.mac;
     return `Start a removal from its row here, then confirm it in Settings → Secrets on ${mac}.`;
   }
+  function settingsSecretsRestartToUse() {
+    const translation = translated(currentLanguage())?.settingsSecretsRestartToUse;
+    if (translation) return translation(NO_FILLS);
+    return `Secrets stopped because it could not confirm a save. Restart Infinitary to use your secrets again.`;
+  }
+  function settingsSecretsRestartToUseThere(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsRestartToUseThere;
+    if (translation) return translation(input2);
+    const mac = input2.mac;
+    return `Secrets stopped because it could not confirm a save. Restart Infinitary on ${mac} to use your secrets again.`;
+  }
   function settingsSecretsRestoreNote() {
     const translation = translated(currentLanguage())?.settingsSecretsRestoreNote;
     if (translation) return translation(NO_FILLS);
@@ -34645,6 +38355,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const secret = input2.secret;
     return `Open ${secret} in Secrets`;
   }
+  function settingsSecretsSavedStillAsks() {
+    const translation = translated(currentLanguage())?.settingsSecretsSavedStillAsks;
+    if (translation) return translation(NO_FILLS);
+    return `Saved. It still asks you before each use, because Always allowed was not confirmed.`;
+  }
   function settingsSecretsSaving() {
     const translation = translated(currentLanguage())?.settingsSecretsSaving;
     if (translation) return translation(NO_FILLS);
@@ -34654,6 +38369,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsSecretsSignedInSites;
     if (translation) return translation(NO_FILLS);
     return `Signed-in sites`;
+  }
+  function settingsSecretsSitesOnly(input2) {
+    const translation = translated(currentLanguage())?.settingsSecretsSitesOnly;
+    if (translation) return translation(input2);
+    const place = input2.place;
+    return `${place} keeps no protected secrets, so only signed-in sites show here.`;
   }
   function settingsSecretsStorageLocked() {
     const translation = translated(currentLanguage())?.settingsSecretsStorageLocked;
@@ -34738,6 +38459,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Help the next model learn?`;
   }
+  function settingsSharingCardLinkUntil(input2) {
+    const translation = translated(currentLanguage())?.settingsSharingCardLinkUntil;
+    if (translation) return translation(input2);
+    const date2 = input2.date;
+    return `Until ${date2}`;
+  }
+  function settingsSharingCardLinks() {
+    const translation = translated(currentLanguage())?.settingsSharingCardLinks;
+    if (translation) return translation(NO_FILLS);
+    return `Card links`;
+  }
+  function settingsSharingCardLinksDescription() {
+    const translation = translated(currentLanguage())?.settingsSharingCardLinksDescription;
+    if (translation) return translation(NO_FILLS);
+    return `Cards you shared as links. Whoever has a link can see its card until it ends.`;
+  }
+  function settingsSharingCardLinksNone() {
+    const translation = translated(currentLanguage())?.settingsSharingCardLinksNone;
+    if (translation) return translation(NO_FILLS);
+    return `No open links.`;
+  }
   function settingsSharingCatalog() {
     const translation = translated(currentLanguage())?.settingsSharingCatalog;
     if (translation) return translation(NO_FILLS);
@@ -34796,6 +38538,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Android phone: the quality level the crew scene settled at.`;
   }
+  function settingsSharingEventOutputReported() {
+    const translation = translated(currentLanguage())?.settingsSharingEventOutputReported;
+    if (translation) return translation(NO_FILLS);
+    return `Phone: a report of a model’s words someone sent with Report, sent once whatever Diagnostics says, with a new random ID in place of the install ID.`;
+  }
   function settingsSharingHeading() {
     const translation = translated(currentLanguage())?.settingsSharingHeading;
     if (translation) return translation(NO_FILLS);
@@ -34843,6 +38590,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const shown = input2.shown;
     const total = input2.total;
     return `Decision records waiting to send (newest ${shown} of ${total})`;
+  }
+  function settingsSharingReportAppCard() {
+    const translation = translated(currentLanguage())?.settingsSharingReportAppCard;
+    if (translation) return translation(NO_FILLS);
+    return `Infinitary wrote this card itself, not a model.`;
+  }
+  function settingsSharingReportNoCard() {
+    const translation = translated(currentLanguage())?.settingsSharingReportNoCard;
+    if (translation) return translation(NO_FILLS);
+    return `This computer keeps no such card.`;
+  }
+  function settingsSharingReportOnlyPhone() {
+    const translation = translated(currentLanguage())?.settingsSharingReportOnlyPhone;
+    if (translation) return translation(NO_FILLS);
+    return `Only a paired phone sends a report of a model’s words.`;
   }
   function settingsSharingTerms() {
     const translation = translated(currentLanguage())?.settingsSharingTerms;
@@ -35066,6 +38828,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `How loud the ambient music plays.`;
   }
+  function settingsSpeedCostCodex() {
+    const translation = translated(currentLanguage())?.settingsSpeedCostCodex;
+    if (translation) return translation(NO_FILLS);
+    return `Ultrafast uses 8× your plan’s allowance or 6× purchased credits. Fast uses 2.5× allowance or 2× credits.`;
+  }
+  function settingsSpeedCostGrok() {
+    const translation = translated(currentLanguage())?.settingsSpeedCostGrok;
+    if (translation) return translation(NO_FILLS);
+    return `Grok charges Fast at 2× its token rate. On a Grok subscription, Fast can use about 6× the weekly credits of Standard on Grok 4.5 to 4.7, and 2× on other models.`;
+  }
   function settingsSpeedCrewSpeed() {
     const translation = translated(currentLanguage())?.settingsSpeedCrewSpeed;
     if (translation) return translation(NO_FILLS);
@@ -35077,6 +38849,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const model = input2.model;
     return `${model} crew speed`;
   }
+  function settingsSpeedLastServed(input2) {
+    const translation = translated(currentLanguage())?.settingsSpeedLastServed;
+    if (translation) return translation(input2);
+    const provider = input2.provider;
+    const speed = input2.speed;
+    return `${provider} last served ${speed} on this model in the past day.`;
+  }
+  function settingsSpeedRepliesUnknown(input2) {
+    const translation = translated(currentLanguage())?.settingsSpeedRepliesUnknown;
+    if (translation) return translation(input2);
+    const provider = input2.provider;
+    return `${provider} names the speed it served on each reply. No reply to a faster request in the past day yet.`;
+  }
   function settingsSpeedSaveFailed() {
     const translation = translated(currentLanguage())?.settingsSpeedSaveFailed;
     if (translation) return translation(NO_FILLS);
@@ -35087,6 +38872,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const speed = input2.speed;
     return `${speed} · saved, unavailable`;
+  }
+  function settingsSpeedScope() {
+    const translation = translated(currentLanguage())?.settingsSpeedScope;
+    if (translation) return translation(NO_FILLS);
+    return `Crew work and its conversation summaries only. Your first mate and Decisions stay Standard.`;
   }
   function settingsSpeedShared() {
     const translation = translated(currentLanguage())?.settingsSpeedShared;
@@ -35167,7 +38957,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsSteppedDownKept() {
     const translation = translated(currentLanguage())?.settingsSteppedDownKept;
     if (translation) return translation(NO_FILLS);
-    return `This Mac keeps its own record of that time set aside, and nothing opens it again.`;
+    return `This computer keeps its own record of that time set aside, and nothing opens it again.`;
   }
   function settingsSteppedDownLabel() {
     const translation = translated(currentLanguage())?.settingsSteppedDownLabel;
@@ -35178,20 +38968,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsSteppedDownNothing;
     if (translation) return translation(input2);
     const name = input2.name;
-    return `Nothing: ${name} had everything this Mac saved.`;
+    return `Nothing: ${name} had everything this computer saved.`;
   }
   function settingsSteppedDownSay(input2) {
     const translation = translated(currentLanguage())?.settingsSteppedDownSay;
     if (translation) return translation(input2);
     const name = input2.name;
     const when = input2.when;
-    return `This Mac ran your first mate until ${name} took over from its copy of ${when}. What this Mac saved after that never reached ${name}:`;
+    return `This computer ran your first mate until ${name} took over from its copy of ${when}. What this computer saved after that never reached ${name}:`;
   }
   function settingsSteppedDownSayNone(input2) {
     const translation = translated(currentLanguage())?.settingsSteppedDownSayNone;
     if (translation) return translation(input2);
     const name = input2.name;
-    return `This Mac ran your first mate until ${name} took over. What this Mac saved that never reached ${name}:`;
+    return `This computer ran your first mate until ${name} took over. What this computer saved that never reached ${name}:`;
   }
   function settingsSubscriptionsAccountNotActive(input2) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsAccountNotActive;
@@ -35586,10 +39376,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Not checked: this account is busy. It checks again on its own later.`;
   }
+  function settingsSubscriptionsModelCheckCannotRun(input2) {
+    const translation = translated(currentLanguage())?.settingsSubscriptionsModelCheckCannotRun;
+    if (translation) return translation(input2);
+    const models = input2.models;
+    return `This account also offers models Infinitary can't run yet: ${models}.`;
+  }
+  function settingsSubscriptionsModelCheckCatalog(input2) {
+    const translation = translated(currentLanguage())?.settingsSubscriptionsModelCheckCatalog;
+    if (translation) return translation(input2);
+    const date2 = input2.date;
+    return `Infinitary's list of models it can run dates from ${date2}.`;
+  }
+  function settingsSubscriptionsModelCheckChatGpt(input2) {
+    const translation = translated(currentLanguage())?.settingsSubscriptionsModelCheckChatGpt;
+    if (translation) return translation(input2);
+    const models = input2.models;
+    return `This account also offers models that never run with a ChatGPT account: ${models}.`;
+  }
   function settingsSubscriptionsModelCheckDone() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsModelCheckDone;
     if (translation) return translation(NO_FILLS);
     return `Checked just now`;
+  }
+  function settingsSubscriptionsModelCheckDoneAsked(input2) {
+    const translation = translated(currentLanguage())?.settingsSubscriptionsModelCheckDoneAsked;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `Checked just now as Codex ${version2}`;
   }
   function settingsSubscriptionsModelCheckFailed() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsModelCheckFailed;
@@ -36071,7 +39885,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsTwoHomesStay;
     if (translation) return translation(input2);
     const name = input2.name;
-    return `This Mac stays with ${name}. Keep one in Settings → Devices on either of them; the other then stops running your first mate and keeps a copy.`;
+    return `This computer stays with ${name}. Keep one in Settings → Devices on either of them; the other then stops running your first mate and keeps a copy.`;
+  }
+  function settingsUpdateChannelAbout() {
+    const translation = translated(currentLanguage())?.settingsUpdateChannelAbout;
+    if (translation) return translation(NO_FILLS);
+    return `Stable follows published releases. Alpha includes early releases. Changing channels never installs an older version.`;
   }
   function settingsUpdateChannelCask(input2) {
     const translation = translated(currentLanguage())?.settingsUpdateChannelCask;
@@ -36083,6 +39902,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.settingsUpdateChannelCommand;
     if (translation) return translation(NO_FILLS);
     return `To update this copy, run`;
+  }
+  function settingsUpdateChannelFollowsHere() {
+    const translation = translated(currentLanguage())?.settingsUpdateChannelFollowsHere;
+    if (translation) return translation(NO_FILLS);
+    return `Every computer follows this computer's version.`;
+  }
+  function settingsUpdateChannelFollowsHome(input2) {
+    const translation = translated(currentLanguage())?.settingsUpdateChannelFollowsHome;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Every computer follows ${name}'s version.`;
+  }
+  function settingsUpdateChannelSetThere(input2) {
+    const translation = translated(currentLanguage())?.settingsUpdateChannelSetThere;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name}'s update channel is set at that computer.`;
   }
   function settingsUsageAttributionRecorded() {
     const translation = translated(currentLanguage())?.settingsUsageAttributionRecorded;
@@ -37739,16 +41575,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `None yet. A site is added when you sign in to it in a task's browser and return control.`;
   }
-  function settingsWebsiteSignInsHeading() {
-    const translation = translated(currentLanguage())?.settingsWebsiteSignInsHeading;
-    if (translation) return translation(NO_FILLS);
-    return `Website sign-ins`;
-  }
-  function settingsWebsiteSignInsLead() {
-    const translation = translated(currentLanguage())?.settingsWebsiteSignInsLead;
-    if (translation) return translation(NO_FILLS);
-    return `Sites you signed in to in a task's browser. Each computer keeps its own in its own browser profile. For each site, later tasks use it without asking or ask you each time.`;
-  }
   function settingsWebsiteSignInsOn(input2) {
     const translation = translated(currentLanguage())?.settingsWebsiteSignInsOn;
     if (translation) return translation(input2);
@@ -38012,6 +41838,516 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `The project address changed. Show a new merge card.`;
   }
+  function shareAddYourName() {
+    const translation = translated(currentLanguage())?.shareAddYourName;
+    if (translation) return translation(NO_FILLS);
+    return `Add your name`;
+  }
+  function shareAuthorNote(input2) {
+    const translation = translated(currentLanguage())?.shareAuthorNote;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} (shared this card)`;
+  }
+  function shareCancel() {
+    const translation = translated(currentLanguage())?.shareCancel;
+    if (translation) return translation(NO_FILLS);
+    return `Cancel`;
+  }
+  function shareCardView() {
+    const translation = translated(currentLanguage())?.shareCardView;
+    if (translation) return translation(NO_FILLS);
+    return `Card`;
+  }
+  function shareClearAnchor() {
+    const translation = translated(currentLanguage())?.shareClearAnchor;
+    if (translation) return translation(NO_FILLS);
+    return `Remove`;
+  }
+  function shareClearAnchorLabel() {
+    const translation = translated(currentLanguage())?.shareClearAnchorLabel;
+    if (translation) return translation(NO_FILLS);
+    return `Stop pointing this note at it`;
+  }
+  function shareClose() {
+    const translation = translated(currentLanguage())?.shareClose;
+    if (translation) return translation(NO_FILLS);
+    return `Close`;
+  }
+  function shareCounted() {
+    const translation = translated(currentLanguage())?.shareCounted;
+    if (translation) return translation(NO_FILLS);
+    return `Your vote counts.`;
+  }
+  function shareCountedAsGuest(input2) {
+    const translation = translated(currentLanguage())?.shareCountedAsGuest;
+    if (translation) return translation(input2);
+    const guest = input2.guest;
+    return `Counted as Guest ${guest}.`;
+  }
+  function shareCountedAsName(input2) {
+    const translation = translated(currentLanguage())?.shareCountedAsName;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Counted as ${name}.`;
+  }
+  function shareDamagedHeading() {
+    const translation = translated(currentLanguage())?.shareDamagedHeading;
+    if (translation) return translation(NO_FILLS);
+    return `This link does not open`;
+  }
+  function shareDamagedSaid() {
+    const translation = translated(currentLanguage())?.shareDamagedSaid;
+    if (translation) return translation(NO_FILLS);
+    return `Its key does not match the card. Ask whoever sent it for the whole link again.`;
+  }
+  function shareDecided(input2) {
+    const translation = translated(currentLanguage())?.shareDecided;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} has decided. Voting is closed.`;
+  }
+  function shareDecidedSaid(input2) {
+    const translation = translated(currentLanguage())?.shareDecidedSaid;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    const said = input2.said;
+    return `${name} has decided: ${said}. Voting is closed.`;
+  }
+  function shareDecidesNote(input2) {
+    const translation = translated(currentLanguage())?.shareDecidesNote;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} decides. Votes and notes only inform.`;
+  }
+  function shareDelete() {
+    const translation = translated(currentLanguage())?.shareDelete;
+    if (translation) return translation(NO_FILLS);
+    return `Delete`;
+  }
+  function shareEarlierVersion() {
+    const translation = translated(currentLanguage())?.shareEarlierVersion;
+    if (translation) return translation(NO_FILLS);
+    return `On an earlier version`;
+  }
+  function shareEndedHeading() {
+    const translation = translated(currentLanguage())?.shareEndedHeading;
+    if (translation) return translation(NO_FILLS);
+    return `This link has ended`;
+  }
+  function shareEndedSaid() {
+    const translation = translated(currentLanguage())?.shareEndedSaid;
+    if (translation) return translation(NO_FILLS);
+    return `Its card, votes and notes were deleted.`;
+  }
+  function shareFull() {
+    const translation = translated(currentLanguage())?.shareFull;
+    if (translation) return translation(NO_FILLS);
+    return `This card has as many people as it takes. You can still read it.`;
+  }
+  function shareGuest(input2) {
+    const translation = translated(currentLanguage())?.shareGuest;
+    if (translation) return translation(input2);
+    const guest = input2.guest;
+    return `Guest ${guest}`;
+  }
+  function shareIncompleteHeading() {
+    const translation = translated(currentLanguage())?.shareIncompleteHeading;
+    if (translation) return translation(NO_FILLS);
+    return `This link is incomplete`;
+  }
+  function shareIncompleteSaid() {
+    const translation = translated(currentLanguage())?.shareIncompleteSaid;
+    if (translation) return translation(NO_FILLS);
+    return `Part of it was lost when it was copied. Ask whoever sent it for the whole link, including everything after #.`;
+  }
+  function shareLinkHeading() {
+    const translation = translated(currentLanguage())?.shareLinkHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Open this address?`;
+  }
+  function shareLinkOwnRefusedSaid() {
+    const translation = translated(currentLanguage())?.shareLinkOwnRefusedSaid;
+    if (translation) return translation(NO_FILLS);
+    return `Addresses on your own computer or phone never open from a shared card.`;
+  }
+  function shareLinkRefusedHeading() {
+    const translation = translated(currentLanguage())?.shareLinkRefusedHeading;
+    if (translation) return translation(NO_FILLS);
+    return `This address cannot be opened`;
+  }
+  function shareLinkRefusedSaid() {
+    const translation = translated(currentLanguage())?.shareLinkRefusedSaid;
+    if (translation) return translation(NO_FILLS);
+    return `Only web addresses that start with https open from a shared card.`;
+  }
+  function shareLinkSaid(input2) {
+    const translation = translated(currentLanguage())?.shareLinkSaid;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `The card links here. ${name} wrote it, and nobody checked where it goes.`;
+  }
+  function shareLiveBusy() {
+    const translation = translated(currentLanguage())?.shareLiveBusy;
+    if (translation) return translation(NO_FILLS);
+    return `Too many pages have this link open. Try again soon.`;
+  }
+  function shareLiveDay() {
+    const translation = translated(currentLanguage())?.shareLiveDay;
+    if (translation) return translation(NO_FILLS);
+    return `This browser sent as much as one day allows. Votes and notes show again tomorrow.`;
+  }
+  function shareLiveIdle() {
+    const translation = translated(currentLanguage())?.shareLiveIdle;
+    if (translation) return translation(NO_FILLS);
+    return `This page went quiet, so new votes and notes stopped showing.`;
+  }
+  function shareLiveLost() {
+    const translation = translated(currentLanguage())?.shareLiveLost;
+    if (translation) return translation(NO_FILLS);
+    return `The connection dropped, so new votes and notes are not showing.`;
+  }
+  function shareLiveRefused() {
+    const translation = translated(currentLanguage())?.shareLiveRefused;
+    if (translation) return translation(NO_FILLS);
+    return `This browser sent too much that was refused, so the connection closed.`;
+  }
+  function shareLiveTooFast() {
+    const translation = translated(currentLanguage())?.shareLiveTooFast;
+    if (translation) return translation(NO_FILLS);
+    return `This page sent too much too quickly, so the connection closed.`;
+  }
+  function shareMadeWith() {
+    const translation = translated(currentLanguage())?.shareMadeWith;
+    if (translation) return translation(NO_FILLS);
+    return `Made with Infinitary`;
+  }
+  function shareNameLabel() {
+    const translation = translated(currentLanguage())?.shareNameLabel;
+    if (translation) return translation(NO_FILLS);
+    return `Your name`;
+  }
+  function shareNamePlaceholder() {
+    const translation = translated(currentLanguage())?.shareNamePlaceholder;
+    if (translation) return translation(NO_FILLS);
+    return `Your name (optional)`;
+  }
+  function shareNameUnchecked(input2) {
+    const translation = translated(currentLanguage())?.shareNameUnchecked;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} (name not checked)`;
+  }
+  function shareNotSent() {
+    const translation = translated(currentLanguage())?.shareNotSent;
+    if (translation) return translation(NO_FILLS);
+    return `That did not go through. Try again in a minute.`;
+  }
+  function shareNoteLabel() {
+    const translation = translated(currentLanguage())?.shareNoteLabel;
+    if (translation) return translation(NO_FILLS);
+    return `Your note`;
+  }
+  function shareNotePlaceholder() {
+    const translation = translated(currentLanguage())?.shareNotePlaceholder;
+    if (translation) return translation(NO_FILLS);
+    return `Your note. Everyone with the link sees it.`;
+  }
+  function shareNotesCollapse() {
+    const translation = translated(currentLanguage())?.shareNotesCollapse;
+    if (translation) return translation(NO_FILLS);
+    return `Collapse notes`;
+  }
+  function shareNotesCount(input2) {
+    const translation = translated(currentLanguage())?.shareNotesCount;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} note`;
+      default:
+        return `${count} notes`;
+    }
+  }
+  function shareNotesFull() {
+    const translation = translated(currentLanguage())?.shareNotesFull;
+    if (translation) return translation(NO_FILLS);
+    return `This card holds as many notes as it can.`;
+  }
+  function shareNotesHeading() {
+    const translation = translated(currentLanguage())?.shareNotesHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Notes`;
+  }
+  function shareNotesShow(input2) {
+    const translation = translated(currentLanguage())?.shareNotesShow;
+    if (translation) return translation(input2);
+    const notes2 = input2.notes;
+    return `Show notes, ${notes2}`;
+  }
+  function shareNotesTab(input2) {
+    const translation = translated(currentLanguage())?.shareNotesTab;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Notes · ${count}`;
+      default:
+        return `Notes · ${count}`;
+    }
+  }
+  function shareOpenLink() {
+    const translation = translated(currentLanguage())?.shareOpenLink;
+    if (translation) return translation(NO_FILLS);
+    return `Open`;
+  }
+  function sharePausedHeading() {
+    const translation = translated(currentLanguage())?.sharePausedHeading;
+    if (translation) return translation(NO_FILLS);
+    return `This page is paused`;
+  }
+  function sharePausedSaid() {
+    const translation = translated(currentLanguage())?.sharePausedSaid;
+    if (translation) return translation(NO_FILLS);
+    return `People reported it, so it is hidden until someone looks at it.`;
+  }
+  function sharePicture() {
+    const translation = translated(currentLanguage())?.sharePicture;
+    if (translation) return translation(NO_FILLS);
+    return `Picture`;
+  }
+  function sharePlaceIn(input2) {
+    const translation = translated(currentLanguage())?.sharePlaceIn;
+    if (translation) return translation(input2);
+    const excerpt = input2.excerpt;
+    return `A place in: ${excerpt}`;
+  }
+  function sharePointAt() {
+    const translation = translated(currentLanguage())?.sharePointAt;
+    if (translation) return translation(NO_FILLS);
+    return `Point at`;
+  }
+  function sharePost() {
+    const translation = translated(currentLanguage())?.sharePost;
+    if (translation) return translation(NO_FILLS);
+    return `Post`;
+  }
+  function shareQuestionsFull() {
+    const translation = translated(currentLanguage())?.shareQuestionsFull;
+    if (translation) return translation(NO_FILLS);
+    return `This card takes no votes on more questions.`;
+  }
+  function shareReasonCopyright() {
+    const translation = translated(currentLanguage())?.shareReasonCopyright;
+    if (translation) return translation(NO_FILLS);
+    return `It copies someone's work`;
+  }
+  function shareReasonHarmful() {
+    const translation = translated(currentLanguage())?.shareReasonHarmful;
+    if (translation) return translation(NO_FILLS);
+    return `It is hateful, violent or harmful`;
+  }
+  function shareReasonMalware() {
+    const translation = translated(currentLanguage())?.shareReasonMalware;
+    if (translation) return translation(NO_FILLS);
+    return `It tries to install something`;
+  }
+  function shareReasonOther() {
+    const translation = translated(currentLanguage())?.shareReasonOther;
+    if (translation) return translation(NO_FILLS);
+    return `Something else`;
+  }
+  function shareReasonPrivate() {
+    const translation = translated(currentLanguage())?.shareReasonPrivate;
+    if (translation) return translation(NO_FILLS);
+    return `It shows someone's private details`;
+  }
+  function shareReasonScam() {
+    const translation = translated(currentLanguage())?.shareReasonScam;
+    if (translation) return translation(NO_FILLS);
+    return `It is a scam or asks for passwords`;
+  }
+  function shareReconnect() {
+    const translation = translated(currentLanguage())?.shareReconnect;
+    if (translation) return translation(NO_FILLS);
+    return `Reconnect`;
+  }
+  function shareReply() {
+    const translation = translated(currentLanguage())?.shareReply;
+    if (translation) return translation(NO_FILLS);
+    return `Reply`;
+  }
+  function shareReplyingTo(input2) {
+    const translation = translated(currentLanguage())?.shareReplyingTo;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Replying to ${name}`;
+  }
+  function shareReport() {
+    const translation = translated(currentLanguage())?.shareReport;
+    if (translation) return translation(NO_FILLS);
+    return `Report this page`;
+  }
+  function shareReportFailed() {
+    const translation = translated(currentLanguage())?.shareReportFailed;
+    if (translation) return translation(NO_FILLS);
+    return `The report did not go through. Try again in a minute.`;
+  }
+  function shareReportHeading() {
+    const translation = translated(currentLanguage())?.shareReportHeading;
+    if (translation) return translation(NO_FILLS);
+    return `Report this page`;
+  }
+  function shareReportQuestion() {
+    const translation = translated(currentLanguage())?.shareReportQuestion;
+    if (translation) return translation(NO_FILLS);
+    return `What is wrong with it?`;
+  }
+  function shareReportSaid() {
+    const translation = translated(currentLanguage())?.shareReportSaid;
+    if (translation) return translation(NO_FILLS);
+    return `A person at Infinitary reads each report. Pages reported by several people are hidden until then.`;
+  }
+  function shareReportSend() {
+    const translation = translated(currentLanguage())?.shareReportSend;
+    if (translation) return translation(NO_FILLS);
+    return `Send report`;
+  }
+  function shareReportTaken() {
+    const translation = translated(currentLanguage())?.shareReportTaken;
+    if (translation) return translation(NO_FILLS);
+    return `Thanks. Your report was sent.`;
+  }
+  function shareSayWhy() {
+    const translation = translated(currentLanguage())?.shareSayWhy;
+    if (translation) return translation(NO_FILLS);
+    return `Say why`;
+  }
+  function shareSharedBy(input2) {
+    const translation = translated(currentLanguage())?.shareSharedBy;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Shared by ${name}`;
+  }
+  function shareSharedCard() {
+    const translation = translated(currentLanguage())?.shareSharedCard;
+    if (translation) return translation(NO_FILLS);
+    return `A shared card`;
+  }
+  function shareTakeItBack() {
+    const translation = translated(currentLanguage())?.shareTakeItBack;
+    if (translation) return translation(NO_FILLS);
+    return `Take it back`;
+  }
+  function shareTheAuthor() {
+    const translation = translated(currentLanguage())?.shareTheAuthor;
+    if (translation) return translation(NO_FILLS);
+    return `The person who shared it`;
+  }
+  function shareTooFast() {
+    const translation = translated(currentLanguage())?.shareTooFast;
+    if (translation) return translation(NO_FILLS);
+    return `That was a lot at once. Wait a minute, then try again.`;
+  }
+  function shareTryAgain() {
+    const translation = translated(currentLanguage())?.shareTryAgain;
+    if (translation) return translation(NO_FILLS);
+    return `Try again`;
+  }
+  function shareUnavailableHeading() {
+    const translation = translated(currentLanguage())?.shareUnavailableHeading;
+    if (translation) return translation(NO_FILLS);
+    return `This card cannot be shown now`;
+  }
+  function shareUnavailableSaid() {
+    const translation = translated(currentLanguage())?.shareUnavailableSaid;
+    if (translation) return translation(NO_FILLS);
+    return `Sharing is not answering. Try again in a few minutes.`;
+  }
+  function shareUncontainedAsk() {
+    const translation = translated(currentLanguage())?.shareUncontainedAsk;
+    if (translation) return translation(NO_FILLS);
+    return `Ask the person who shared it to share it with you another way.`;
+  }
+  function shareUncontainedAskName(input2) {
+    const translation = translated(currentLanguage())?.shareUncontainedAskName;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `Ask ${name} to share it with you another way.`;
+  }
+  function shareUncontainedHeading() {
+    const translation = translated(currentLanguage())?.shareUncontainedHeading;
+    if (translation) return translation(NO_FILLS);
+    return `This card cannot be shown on the web`;
+  }
+  function shareUncontainedSaid() {
+    const translation = translated(currentLanguage())?.shareUncontainedSaid;
+    if (translation) return translation(NO_FILLS);
+    return `This card carries scripts of its own, and no web browser can keep them from sending what they read to another site, so nothing of it loads here.`;
+  }
+  function shareUpdated(input2) {
+    const translation = translated(currentLanguage())?.shareUpdated;
+    if (translation) return translation(input2);
+    const name = input2.name;
+    return `${name} updated this card. Votes on changed options started again.`;
+  }
+  function shareVerifyAgain() {
+    const translation = translated(currentLanguage())?.shareVerifyAgain;
+    if (translation) return translation(NO_FILLS);
+    return `Check again that you are a person, then try once more.`;
+  }
+  function shareVerifyFailed() {
+    const translation = translated(currentLanguage())?.shareVerifyFailed;
+    if (translation) return translation(NO_FILLS);
+    return `The check did not pass, so nothing was sent.`;
+  }
+  function shareVerifyHeading() {
+    const translation = translated(currentLanguage())?.shareVerifyHeading;
+    if (translation) return translation(NO_FILLS);
+    return `One quick check`;
+  }
+  function shareVerifySaid() {
+    const translation = translated(currentLanguage())?.shareVerifySaid;
+    if (translation) return translation(NO_FILLS);
+    return `Before your first vote or note, Cloudflare checks that you are a person.`;
+  }
+  function shareVotesClosed(input2) {
+    const translation = translated(currentLanguage())?.shareVotesClosed;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} vote. Voting is closed.`;
+      default:
+        return `${count} votes. Voting is closed.`;
+    }
+  }
+  function shareVotesNone() {
+    const translation = translated(currentLanguage())?.shareVotesNone;
+    if (translation) return translation(NO_FILLS);
+    return `No votes yet.`;
+  }
+  function shareVotesSoFar(input2) {
+    const translation = translated(currentLanguage())?.shareVotesSoFar;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} vote so far. Vote to see how it went.`;
+      default:
+        return `${count} votes so far. Vote to see how they split.`;
+    }
+  }
+  function shareVotingClosed() {
+    const translation = translated(currentLanguage())?.shareVotingClosed;
+    if (translation) return translation(NO_FILLS);
+    return `Voting is closed.`;
+  }
+  function shareWhatWouldYouDo() {
+    const translation = translated(currentLanguage())?.shareWhatWouldYouDo;
+    if (translation) return translation(NO_FILLS);
+    return `What would you do?`;
+  }
   function shellAmbientPlay() {
     const translation = translated(currentLanguage())?.shellAmbientPlay;
     if (translation) return translation(NO_FILLS);
@@ -38032,6 +42368,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const name = input2.name;
     return `Style: ${name}`;
+  }
+  function shellCallAgain() {
+    const translation = translated(currentLanguage())?.shellCallAgain;
+    if (translation) return translation(NO_FILLS);
+    return `Call again`;
+  }
+  function shellCallBusy() {
+    const translation = translated(currentLanguage())?.shellCallBusy;
+    if (translation) return translation(NO_FILLS);
+    return `A call is already on in another window.`;
+  }
+  function shellCallDropped() {
+    const translation = translated(currentLanguage())?.shellCallDropped;
+    if (translation) return translation(NO_FILLS);
+    return `The call dropped.`;
+  }
+  function shellCallNotStarted() {
+    const translation = translated(currentLanguage())?.shellCallNotStarted;
+    if (translation) return translation(NO_FILLS);
+    return `The call could not start.`;
+  }
+  function shellCallOpenSettings() {
+    const translation = translated(currentLanguage())?.shellCallOpenSettings;
+    if (translation) return translation(NO_FILLS);
+    return `Open settings`;
+  }
+  function shellCallTryAgain() {
+    const translation = translated(currentLanguage())?.shellCallTryAgain;
+    if (translation) return translation(NO_FILLS);
+    return `Try again`;
+  }
+  function shellCallUnavailable() {
+    const translation = translated(currentLanguage())?.shellCallUnavailable;
+    if (translation) return translation(NO_FILLS);
+    return `The live voice model's sign-in or key is gone.`;
   }
   function shellCardFoldPanels() {
     const translation = translated(currentLanguage())?.shellCardFoldPanels;
@@ -38556,16 +42927,60 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Show all projects`;
   }
+  function shellPromptCheckConnection() {
+    const translation = translated(currentLanguage())?.shellPromptCheckConnection;
+    if (translation) return translation(NO_FILLS);
+    return `check your connection first`;
+  }
+  function shellPromptConnectFirst() {
+    const translation = translated(currentLanguage())?.shellPromptConnectFirst;
+    if (translation) return translation(NO_FILLS);
+    return `connect a subscription first`;
+  }
+  function shellPromptFirstTask() {
+    const translation = translated(currentLanguage())?.shellPromptFirstTask;
+    if (translation) return translation(NO_FILLS);
+    return `give your first mate a task`;
+  }
+  function shellPromptFirstTaskVoice(input2) {
+    const translation = translated(currentLanguage())?.shellPromptFirstTaskVoice;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `give your first mate a task, or press/hold right ${key} to talk`;
+  }
+  function shellPromptFirstTaskVoiceShort(input2) {
+    const translation = translated(currentLanguage())?.shellPromptFirstTaskVoiceShort;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `give your first mate a task, or hold right ${key} to talk`;
+  }
   function shellPromptMessageFirstMate() {
     const translation = translated(currentLanguage())?.shellPromptMessageFirstMate;
     if (translation) return translation(NO_FILLS);
     return `message your first mate`;
+  }
+  function shellPromptOnCall() {
+    const translation = translated(currentLanguage())?.shellPromptOnCall;
+    if (translation) return translation(NO_FILLS);
+    return `talk, or type`;
   }
   function shellPromptReturnToMessage(input2) {
     const translation = translated(currentLanguage())?.shellPromptReturnToMessage;
     if (translation) return translation(input2);
     const key = input2.key;
     return `press ${key} to write a message`;
+  }
+  function shellPromptReturnToMessageShort(input2) {
+    const translation = translated(currentLanguage())?.shellPromptReturnToMessageShort;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `press ${key} to write`;
+  }
+  function shellPromptReturnToMessageShortest(input2) {
+    const translation = translated(currentLanguage())?.shellPromptReturnToMessageShortest;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `${key} to write`;
   }
   function shellPromptTranscribing() {
     const translation = translated(currentLanguage())?.shellPromptTranscribing;
@@ -38577,6 +42992,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `transcribing`;
   }
+  function shellPromptVoice(input2) {
+    const translation = translated(currentLanguage())?.shellPromptVoice;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `type, or press/hold right ${key} to talk`;
+  }
+  function shellPromptVoiceShort(input2) {
+    const translation = translated(currentLanguage())?.shellPromptVoiceShort;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `press/hold right ${key} to talk`;
+  }
+  function shellPromptVoiceShortest(input2) {
+    const translation = translated(currentLanguage())?.shellPromptVoiceShortest;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `hold right ${key} to talk`;
+  }
   function shellReducedMotionChangeLinux() {
     const translation = translated(currentLanguage())?.shellReducedMotionChangeLinux;
     if (translation) return translation(NO_FILLS);
@@ -38585,7 +43018,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function shellReducedMotionChangeMac() {
     const translation = translated(currentLanguage())?.shellReducedMotionChangeMac;
     if (translation) return translation(NO_FILLS);
+    return `To change it, open System Settings › Accessibility › Motion › Reduce motion.`;
+  }
+  function shellReducedMotionChangeMacDisplay() {
+    const translation = translated(currentLanguage())?.shellReducedMotionChangeMacDisplay;
+    if (translation) return translation(NO_FILLS);
     return `To change it, open System Settings › Accessibility › Display › Reduce motion.`;
+  }
+  function shellReducedMotionChangeMacPreferences() {
+    const translation = translated(currentLanguage())?.shellReducedMotionChangeMacPreferences;
+    if (translation) return translation(NO_FILLS);
+    return `To change it, open System Preferences › Accessibility › Display › Reduce motion.`;
   }
   function shellReducedMotionCrewSubject() {
     const translation = translated(currentLanguage())?.shellReducedMotionCrewSubject;
@@ -38982,6 +43425,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `stopped when the task closed`;
   }
+  function taskChecksRequiredNotReported() {
+    const translation = translated(currentLanguage())?.taskChecksRequiredNotReported;
+    if (translation) return translation(NO_FILLS);
+    return `required, not reported`;
+  }
   function taskChecksWaitingForBatch() {
     const translation = translated(currentLanguage())?.taskChecksWaitingForBatch;
     if (translation) return translation(NO_FILLS);
@@ -39229,6 +43677,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const reviewed = input2.reviewed;
     return `${head2} has the same files as ${reviewed}, so the review and proof there cover it.`;
   }
+  function taskNoteStepPutOff(input2) {
+    const translation = translated(currentLanguage())?.taskNoteStepPutOff;
+    if (translation) return translation(input2);
+    const back = input2.back;
+    return `You put this step off with Not now. ${back}.`;
+  }
+  function taskNoteStepPutOffNothing() {
+    const translation = translated(currentLanguage())?.taskNoteStepPutOffNothing;
+    if (translation) return translation(NO_FILLS);
+    return `You put this step off with Not now. Nothing is set to bring its card back; Show the card on this task puts it up again.`;
+  }
   function taskOverrideDirectionGone(input2) {
     const translation = translated(currentLanguage())?.taskOverrideDirectionGone;
     if (translation) return translation(input2);
@@ -39323,6 +43782,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const who = input2.who;
     return `Waiting for ${who}`;
   }
+  function taskQueueWaitCouldNotStartAlso(input2) {
+    const translation = translated(currentLanguage())?.taskQueueWaitCouldNotStartAlso;
+    if (translation) return translation(input2);
+    const reason = input2.reason;
+    const wait = input2.wait;
+    return `Could not start. ${reason} Also: ${wait}`;
+  }
+  function taskQueueWaitCouldNotStartRetries(input2) {
+    const translation = translated(currentLanguage())?.taskQueueWaitCouldNotStartRetries;
+    if (translation) return translation(input2);
+    const reason = input2.reason;
+    return `Could not start. ${reason} It starts again by itself once a subscription there has room.`;
+  }
+  function taskQueueWaitCouldNotStartRetriesAlso(input2) {
+    const translation = translated(currentLanguage())?.taskQueueWaitCouldNotStartRetriesAlso;
+    if (translation) return translation(input2);
+    const reason = input2.reason;
+    const wait = input2.wait;
+    return `Could not start. ${reason} It starts again by itself once a subscription there has room. Also: ${wait}`;
+  }
   function taskQueueWaitEvent(input2) {
     const translation = translated(currentLanguage())?.taskQueueWaitEvent;
     if (translation) return translation(input2);
@@ -39363,6 +43842,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const tasks = input2.tasks;
     return `Waiting for a tag holding ${tasks}`;
   }
+  function taskQueueWaitTagApart(input2) {
+    const translation = translated(currentLanguage())?.taskQueueWaitTagApart;
+    if (translation) return translation(input2);
+    const apart = input2.apart;
+    const project = input2.project;
+    return `Cannot start by itself: no one tag holds work merged in more than one project (${apart}; the rest in ${project})`;
+  }
+  function taskQueueWaitTagApartIn(input2) {
+    const translation = translated(currentLanguage())?.taskQueueWaitTagApartIn;
+    if (translation) return translation(input2);
+    const project = input2.project;
+    const tasks = input2.tasks;
+    return `${tasks} in ${project}`;
+  }
   function taskRecordCrashHeldGuidance() {
     const translation = translated(currentLanguage())?.taskRecordCrashHeldGuidance;
     if (translation) return translation(NO_FILLS);
@@ -39379,6 +43872,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const provider = input2.provider;
     return `Your first mate read this task's report as ${provider} refusing its account. That account takes no new crew work, and crew work already on it waits, until you resume it.`;
   }
+  function taskRecordHoldEnded(input2) {
+    const translation = translated(currentLanguage())?.taskRecordHoldEnded;
+    if (translation) return translation(input2);
+    const tasks = input2.tasks;
+    return `Your hold ended once ${tasks} closed. Your first mate asks you whether to start it.`;
+  }
   function taskRecordLeftBacklogHeldFirstmate() {
     const translation = translated(currentLanguage())?.taskRecordLeftBacklogHeldFirstmate;
     if (translation) return translation(NO_FILLS);
@@ -39388,6 +43887,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.taskRecordLeftBacklogHeldYou;
     if (translation) return translation(NO_FILLS);
     return `You started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.`;
+  }
+  function taskRecordRenewedBoth() {
+    const translation = translated(currentLanguage())?.taskRecordRenewedBoth;
+    if (translation) return translation(NO_FILLS);
+    return `It moved to a new conversation, because the instructions and tools its earlier one started with changed. The earlier one is kept.`;
+  }
+  function taskRecordRenewedInstructions() {
+    const translation = translated(currentLanguage())?.taskRecordRenewedInstructions;
+    if (translation) return translation(NO_FILLS);
+    return `It moved to a new conversation, because the instructions its earlier one started with changed. The earlier one is kept.`;
+  }
+  function taskRecordRenewedPersonal() {
+    const translation = translated(currentLanguage())?.taskRecordRenewedPersonal;
+    if (translation) return translation(NO_FILLS);
+    return `It moved to a new conversation, because the global instructions and skills its earlier one started with changed. The earlier one is kept.`;
+  }
+  function taskRecordRenewedTools() {
+    const translation = translated(currentLanguage())?.taskRecordRenewedTools;
+    if (translation) return translation(NO_FILLS);
+    return `It moved to a new conversation, because the tools its earlier one started with changed. The earlier one is kept.`;
+  }
+  function taskRecordRenewedUpdate() {
+    const translation = translated(currentLanguage())?.taskRecordRenewedUpdate;
+    if (translation) return translation(NO_FILLS);
+    return `It moved to a new conversation, because the app was updated. The earlier one is kept.`;
+  }
+  function taskRecordStartAgainRoom() {
+    const translation = translated(currentLanguage())?.taskRecordStartAgainRoom;
+    if (translation) return translation(NO_FILLS);
+    return `Starting again by itself: a subscription where it runs has room now`;
   }
   function taskStartWaitsTag(input2) {
     const translation = translated(currentLanguage())?.taskStartWaitsTag;
@@ -39442,6 +43971,34 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.taskStatusFirstmateOnStart;
     if (translation) return translation(NO_FILLS);
     return `Your first mate does it when you press Start`;
+  }
+  function taskStatusStepBackOnAnyTag() {
+    const translation = translated(currentLanguage())?.taskStatusStepBackOnAnyTag;
+    if (translation) return translation(NO_FILLS);
+    return `Its card comes up once a tag holds its work`;
+  }
+  function taskStatusStepBackOnEvent(input2) {
+    const translation = translated(currentLanguage())?.taskStatusStepBackOnEvent;
+    if (translation) return translation(input2);
+    const event = input2.event;
+    return `Its card comes up after ${event}`;
+  }
+  function taskStatusStepBackOnTag(input2) {
+    const translation = translated(currentLanguage())?.taskStatusStepBackOnTag;
+    if (translation) return translation(input2);
+    const tag = input2.tag;
+    return `Its card comes up once a tag matching ${tag} holds its work`;
+  }
+  function taskStatusStepBackOnWork(input2) {
+    const translation = translated(currentLanguage())?.taskStatusStepBackOnWork;
+    if (translation) return translation(input2);
+    const tasks = input2.tasks;
+    return `Its card comes up once this work is done: ${tasks}`;
+  }
+  function taskStatusStepPutOff() {
+    const translation = translated(currentLanguage())?.taskStatusStepPutOff;
+    if (translation) return translation(NO_FILLS);
+    return `Put off · nothing is set to bring its card back`;
   }
   function taskStatusStoppedByCrewmate(input2) {
     const translation = translated(currentLanguage())?.taskStatusStoppedByCrewmate;
@@ -39751,6 +44308,155 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const version2 = input2.version;
     return `At version ${version2}, with nothing uncommitted.`;
   }
+  function timelineActorApp() {
+    const translation = translated(currentLanguage())?.timelineActorApp;
+    if (translation) return translation(NO_FILLS);
+    return `Recorded by the app`;
+  }
+  function timelineActorCaptain() {
+    const translation = translated(currentLanguage())?.timelineActorCaptain;
+    if (translation) return translation(NO_FILLS);
+    return `Recorded by you`;
+  }
+  function timelineActorCardScript() {
+    const translation = translated(currentLanguage())?.timelineActorCardScript;
+    if (translation) return translation(NO_FILLS);
+    return `Recorded by the card's script`;
+  }
+  function timelineActorCrewmate() {
+    const translation = translated(currentLanguage())?.timelineActorCrewmate;
+    if (translation) return translation(NO_FILLS);
+    return `Recorded by the crewmate`;
+  }
+  function timelineActorFirstmate() {
+    const translation = translated(currentLanguage())?.timelineActorFirstmate;
+    if (translation) return translation(NO_FILLS);
+    return `Recorded by the first mate`;
+  }
+  function timelineActorUnknown() {
+    const translation = translated(currentLanguage())?.timelineActorUnknown;
+    if (translation) return translation(NO_FILLS);
+    return `Author unknown`;
+  }
+  function timelineBriefRevised() {
+    const translation = translated(currentLanguage())?.timelineBriefRevised;
+    if (translation) return translation(NO_FILLS);
+    return `The brief was revised.`;
+  }
+  function timelineCardChoiceRecommended(input2) {
+    const translation = translated(currentLanguage())?.timelineCardChoiceRecommended;
+    if (translation) return translation(input2);
+    const label = input2.label;
+    return `${label} (recommended)`;
+  }
+  function timelineCardEffectCompleted() {
+    const translation = translated(currentLanguage())?.timelineCardEffectCompleted;
+    if (translation) return translation(NO_FILLS);
+    return `Its effect completed`;
+  }
+  function timelineCardEffectFailed() {
+    const translation = translated(currentLanguage())?.timelineCardEffectFailed;
+    if (translation) return translation(NO_FILLS);
+    return `Its effect failed`;
+  }
+  function timelineCardEffectQueued() {
+    const translation = translated(currentLanguage())?.timelineCardEffectQueued;
+    if (translation) return translation(NO_FILLS);
+    return `Its effect is queued`;
+  }
+  function timelineCardEffectRefused() {
+    const translation = translated(currentLanguage())?.timelineCardEffectRefused;
+    if (translation) return translation(NO_FILLS);
+    return `Its effect was refused`;
+  }
+  function timelineCardLine(input2) {
+    const translation = translated(currentLanguage())?.timelineCardLine;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    return `A line under "${title}"`;
+  }
+  function timelineCardLineUntitled() {
+    const translation = translated(currentLanguage())?.timelineCardLineUntitled;
+    if (translation) return translation(NO_FILLS);
+    return `A line under a card`;
+  }
+  function timelineCardOffer(input2) {
+    const translation = translated(currentLanguage())?.timelineCardOffer;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    return `Card "${title}"`;
+  }
+  function timelineCardOnStage(input2) {
+    const translation = translated(currentLanguage())?.timelineCardOnStage;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    return `"${title}" on the stage`;
+  }
+  function timelineCardOnStageUntitled() {
+    const translation = translated(currentLanguage())?.timelineCardOnStageUntitled;
+    if (translation) return translation(NO_FILLS);
+    return `A card on the stage`;
+  }
+  function timelineCardSaid(input2) {
+    const translation = translated(currentLanguage())?.timelineCardSaid;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    const what = input2.what;
+    return `"${title}": ${what}`;
+  }
+  function timelineCardSaidUntitled(input2) {
+    const translation = translated(currentLanguage())?.timelineCardSaidUntitled;
+    if (translation) return translation(input2);
+    const what = input2.what;
+    return `A card: ${what}`;
+  }
+  function timelineCardSeen(input2) {
+    const translation = translated(currentLanguage())?.timelineCardSeen;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    return `"${title}" seen`;
+  }
+  function timelineCardSeenUntitled() {
+    const translation = translated(currentLanguage())?.timelineCardSeenUntitled;
+    if (translation) return translation(NO_FILLS);
+    return `A card seen`;
+  }
+  function timelineCardWaiting(input2) {
+    const translation = translated(currentLanguage())?.timelineCardWaiting;
+    if (translation) return translation(input2);
+    const title = input2.title;
+    return `"${title}" waiting`;
+  }
+  function timelineCardWaitingUntitled() {
+    const translation = translated(currentLanguage())?.timelineCardWaitingUntitled;
+    if (translation) return translation(NO_FILLS);
+    return `A card waiting`;
+  }
+  function timelineConversationDetails() {
+    const translation = translated(currentLanguage())?.timelineConversationDetails;
+    if (translation) return translation(NO_FILLS);
+    return `The conversation's details were recorded.`;
+  }
+  function timelineConversationMoved() {
+    const translation = translated(currentLanguage())?.timelineConversationMoved;
+    if (translation) return translation(NO_FILLS);
+    return `The conversation moved.`;
+  }
+  function timelineConversationRecorded() {
+    const translation = translated(currentLanguage())?.timelineConversationRecorded;
+    if (translation) return translation(NO_FILLS);
+    return `The conversation was recorded.`;
+  }
+  function timelineConversationResumed() {
+    const translation = translated(currentLanguage())?.timelineConversationResumed;
+    if (translation) return translation(NO_FILLS);
+    return `The conversation resumed.`;
+  }
+  function timelineConversationStarted() {
+    const translation = translated(currentLanguage())?.timelineConversationStarted;
+    if (translation) return translation(NO_FILLS);
+    return `The conversation started.`;
+  }
   function trayOpen() {
     const translation = translated(currentLanguage())?.trayOpen;
     if (translation) return translation(NO_FILLS);
@@ -39765,6 +44471,57 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.uiButtonPending;
     if (translation) return translation(NO_FILLS);
     return `Working...`;
+  }
+  function uiCallArmed() {
+    const translation = translated(currentLanguage())?.uiCallArmed;
+    if (translation) return translation(NO_FILLS);
+    return `Waiting for your yes`;
+  }
+  function uiCallConnecting() {
+    const translation = translated(currentLanguage())?.uiCallConnecting;
+    if (translation) return translation(NO_FILLS);
+    return `Connecting…`;
+  }
+  function uiCallControls() {
+    const translation = translated(currentLanguage())?.uiCallControls;
+    if (translation) return translation(NO_FILLS);
+    return `Call with your first mate`;
+  }
+  function uiCallEnd() {
+    const translation = translated(currentLanguage())?.uiCallEnd;
+    if (translation) return translation(NO_FILLS);
+    return `End call`;
+  }
+  function uiCallMute() {
+    const translation = translated(currentLanguage())?.uiCallMute;
+    if (translation) return translation(NO_FILLS);
+    return `Mute`;
+  }
+  function uiCallMuted() {
+    const translation = translated(currentLanguage())?.uiCallMuted;
+    if (translation) return translation(NO_FILLS);
+    return `Muted`;
+  }
+  function uiCallMutedKey(input2) {
+    const translation = translated(currentLanguage())?.uiCallMutedKey;
+    if (translation) return translation(input2);
+    const key = input2.key;
+    return `Muted · right ${key} opens the microphone`;
+  }
+  function uiCallSpoken() {
+    const translation = translated(currentLanguage())?.uiCallSpoken;
+    if (translation) return translation(NO_FILLS);
+    return `Said on a call`;
+  }
+  function uiCallStart() {
+    const translation = translated(currentLanguage())?.uiCallStart;
+    if (translation) return translation(NO_FILLS);
+    return `Call your first mate`;
+  }
+  function uiCallUnmute() {
+    const translation = translated(currentLanguage())?.uiCallUnmute;
+    if (translation) return translation(NO_FILLS);
+    return `Unmute`;
   }
   function uiCardFind() {
     const translation = translated(currentLanguage())?.uiCardFind;
@@ -39812,6 +44569,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const translation = translated(currentLanguage())?.uiCardKindDecision;
     if (translation) return translation(NO_FILLS);
     return `Decision`;
+  }
+  function uiCardKindEnded() {
+    const translation = translated(currentLanguage())?.uiCardKindEnded;
+    if (translation) return translation(NO_FILLS);
+    return `Ended`;
   }
   function uiCardKindNote() {
     const translation = translated(currentLanguage())?.uiCardKindNote;
@@ -40126,6 +44888,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Previous picture`;
   }
+  function uiPictureViewerRemove() {
+    const translation = translated(currentLanguage())?.uiPictureViewerRemove;
+    if (translation) return translation(NO_FILLS);
+    return `Remove from message`;
+  }
   function uiPictureViewerReplay() {
     const translation = translated(currentLanguage())?.uiPictureViewerReplay;
     if (translation) return translation(NO_FILLS);
@@ -40239,7 +45006,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function uiSlotPremium() {
     const translation = translated(currentLanguage())?.uiSlotPremium;
     if (translation) return translation(NO_FILLS);
-    return `Premium`;
+    return `On demand`;
   }
   function uiSubscriptionPinModel() {
     const translation = translated(currentLanguage())?.uiSubscriptionPinModel;
@@ -40439,6 +45206,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Run`;
   }
+  function uiTaskResourceRunDisk(input2) {
+    const translation = translated(currentLanguage())?.uiTaskResourceRunDisk;
+    if (translation) return translation(input2);
+    const space = input2.space;
+    return `waiting for disk space · ${space} GB free`;
+  }
   function uiTaskResourceRunFree(input2) {
     const translation = translated(currentLanguage())?.uiTaskResourceRunFree;
     if (translation) return translation(input2);
@@ -40599,6 +45372,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const needs = input2.needs;
     return `The system's installer stopped, so nothing changed. It could not install what this version needs: ${needs}.`;
+  }
+  function updateMacNotStaged() {
+    const translation = translated(currentLanguage())?.updateMacNotStaged;
+    if (translation) return translation(NO_FILLS);
+    return `The update downloaded, but it could not be prepared to replace this copy, so nothing changed. Try again, or download the disk image from the releases page.`;
   }
   function updateNotFollowed() {
     const translation = translated(currentLanguage())?.updateNotFollowed;
@@ -41031,12 +45809,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(NO_FILLS);
     return `Try again`;
   }
-  function viewHomeUpdateWaitingFor(input2) {
-    const translation = translated(currentLanguage())?.viewHomeUpdateWaitingFor;
-    if (translation) return translation(input2);
-    const tasks = input2.tasks;
-    return `Waiting for ${tasks} to finish what is running.`;
-  }
   function viewLineControlOff() {
     const translation = translated(currentLanguage())?.viewLineControlOff;
     if (translation) return translation(NO_FILLS);
@@ -41053,6 +45825,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (translation) return translation(input2);
     const mac = input2.mac;
     return `${mac} is out of reach. Try again once it is back.`;
+  }
+  function viewOwnUpdatePastHome(input2) {
+    const translation = translated(currentLanguage())?.viewOwnUpdatePastHome;
+    if (translation) return translation(input2);
+    const version2 = input2.version;
+    return `This computer follows the first mate's computer, which runs ${version2}. Update that computer first.`;
   }
   function viewPillControlOff(input2) {
     const translation = translated(currentLanguage())?.viewPillControlOff;
@@ -41602,13 +46380,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsAntigravityMissingApp,
     accountsAntigravityModelNotOffered,
     accountsAntigravityModelUnconfirmed,
-    accountsAntigravityNoGemini,
     accountsAntigravityNoModel,
     accountsAntigravityNoOneShot,
     accountsAntigravityNoReader,
     accountsAntigravityNoTools,
-    accountsAntigravityNotGemini,
     accountsAntigravityNotNow,
+    accountsAntigravityOnlyOrchestrator,
     accountsAntigravityOrchestrator,
     accountsAntigravityRepositorySkillsOff,
     accountsAntigravitySignInGo,
@@ -41622,6 +46399,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsAntigravityTurnLimit,
     accountsAntigravityTurnLimitUnknown,
     accountsAntigravityWarningAllowed,
+    accountsAntigravityWarningClaude,
     accountsAntigravityWarningCrewOnly,
     accountsAntigravityWarningFaq,
     accountsAntigravityWarningRuns,
@@ -41631,7 +46409,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsArrivalAway,
     accountsArrivalReconnecting,
     accountsClaudeAlreadyConnected,
+    accountsClaudeChecking,
     accountsClaudeInstallFirst,
+    accountsClaudeLoginSilent,
     accountsClaudeLoginUnfinished,
     accountsClaudeLoginUnreadable,
     accountsClaudeLoginUnreadableReopen,
@@ -41974,6 +46754,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsSavedResetUsedAuto,
     accountsSavedResetUsedAutoChecking,
     accountsSavedResetUsedChecking,
+    accountsSignInNoAnswer,
     accountsUseSavedResetsSignInFirst,
     activityLeftRailWidthReset,
     activityLeftRailWidthSet,
@@ -41983,6 +46764,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     activityRightRailWidthSet,
     activitySearchedWebWith,
     attachCancelled,
+    automationDaysEveryDay,
+    automationDaysFridays,
+    automationDaysMondays,
+    automationDaysSaturdays,
+    automationDaysSundays,
+    automationDaysThursdays,
+    automationDaysTuesdays,
+    automationDaysWednesdays,
+    automationDaysWeekdays,
+    automationDaysWeekends,
     automationEventsSkipped,
     automationKeptOffer,
     automationLooksFailing,
@@ -41993,10 +46784,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     automationRunSkipped,
     automationRunSkippedState,
     automationScreenedNote,
+    automationStartedTask,
+    automationStartedTaskUnnamed,
+    automationStateCompleted,
+    automationStateDraft,
+    automationStateEnabled,
     automationStateFailing,
+    automationStatePaused,
     automationWaitsFor,
     automationWaitsForNote,
     automationWaitsForPlaceholder,
+    automationWhenDaily,
+    automationWhenEventUnknown,
+    automationWhenEveryHour,
+    automationWhenEveryHours,
+    automationWhenEveryMinutes,
+    automationWhenOnce,
+    automationWhenWeekly,
     batchesControlNotBatched,
     batchesControlStartEmpty,
     batchesControlStartOpen,
@@ -42112,6 +46916,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserControlName,
     cardBrowserCopyAddress,
     cardBrowserCrewmateCannotSee,
+    cardBrowserDialogAnswer,
+    cardBrowserDialogCancel,
+    cardBrowserDialogFailed,
+    cardBrowserDialogFirst,
+    cardBrowserDialogGone,
+    cardBrowserDialogOk,
+    cardBrowserDialogSays,
     cardBrowserEngineDebuggingOff,
     cardBrowserEngineExtensionMissing,
     cardBrowserEngineNotInstalled,
@@ -42121,6 +46932,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserForward,
     cardBrowserFullOpen,
     cardBrowserFullPress,
+    cardBrowserGoogleRefused,
+    cardBrowserGoogleRefusedHeld,
     cardBrowserHandFailed,
     cardBrowserHttpUpdate,
     cardBrowserManage,
@@ -42222,6 +47035,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardConsentReaches,
     cardConsentReachesAll,
     cardConsentReachesNamed,
+    cardConsentReachesProject,
     cardConsentReads,
     cardConsentReadsList,
     cardConsentReadsNothing,
@@ -42230,6 +47044,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardConsentShowsPanels,
     cardConsentTurnBackOn,
     cardConsentTurnsOff,
+    cardConsentTurnsOffInProject,
     cardConsentUses,
     cardConsentUsesActions,
     cardConsentUsesEvents,
@@ -42247,6 +47062,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardCrewmateSendFailed,
     cardCrewmateSurface,
     cardDecline,
+    cardEndedClose,
+    cardEndedCloseCard,
+    cardEndedCloseRest,
+    cardEndedLineCrewmate,
+    cardEndedLineCrewmateReason,
+    cardEndedLineFirstmate,
+    cardEndedLineFirstmateReason,
     cardEndedSettledLine,
     cardFileInChange,
     cardFileInFolder,
@@ -42276,6 +47098,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardFirstmateCrewOnlyTitle,
     cardGateStripHeading,
     cardGateStripNote,
+    cardGotIt,
+    cardGotItRest,
+    cardGotItRestRecord,
     cardHeadMoreProjects,
     cardHeadMoreProjectsLabel,
     cardHeadProject,
@@ -42283,6 +47108,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardHeadingBefore,
     cardHeadingWhatChanged,
     cardHeadingWhy,
+    cardIntegrationAskAccount,
     cardKnowledgeConceptRef,
     cardKnowledgeFindingRef,
     cardKnowledgeRetired,
@@ -42302,8 +47128,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardLeaveHide,
     cardLeaveHidePanelRest,
     cardLeaveHideRest,
+    cardLinkInputEmpty,
+    cardLinkInputLead,
+    cardLinkInputOpen,
+    cardLinkInputTitle,
+    cardLinkInputVotes,
+    cardLinkNoteCount,
+    cardLinkNoteOnCard,
+    cardLinkNoteOnPicture,
+    cardLinkNoteOnWords,
+    cardLinkNoteQuote,
+    cardLinkNoteRemove,
+    cardLinkNoteRemoveFailed,
+    cardLinkNoteUse,
     cardLinkRefused,
     cardLinkRefusedDismiss,
+    cardLinkVoteCount,
+    cardLinkVotesFromLink,
     cardModelAndEffort,
     cardModelCreditsMove,
     cardModelCreditsOthers,
@@ -42415,19 +47256,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardRecordNoPlanWhy,
     cardRecordNoReason,
     cardRecordNoVerdict,
+    cardRecordNotLoaded,
     cardRecordPartOf,
     cardRecordParts,
     cardRecordProjectRepository,
     cardRecordRunsOn,
     cardRecordSpend,
     cardRecordStillStarting,
-    cardRecordUnreadable,
     cardRecordVerdict,
     cardRecordWaitsOn,
     cardRecordWhy,
     cardRecordYouSaid,
     cardReplyHint,
     cardRequiredActionCrewBrowser,
+    cardRequiredActionMergedApart,
     cardRequiredActionNothingMerged,
     cardRequiredActionTagFound,
     cardRequiredActionTerminalClosed,
@@ -42488,9 +47330,78 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSavedResetCrewWaitsThere,
     cardSavedResetsNow,
     cardSavedResetsOpenPage,
+    cardShareAllowance,
+    cardShareChanged,
+    cardShareClose,
+    cardShareClosed,
+    cardShareCopied,
+    cardShareCopyLink,
+    cardShareCreate,
+    cardShareDayCount,
+    cardShareDayCountAfterFirstWeek,
+    cardShareDayCountFrom,
+    cardShareDays,
+    cardShareDetailCount,
+    cardShareDetailShow,
+    cardShareDetailsHeading,
+    cardShareDetailsLead,
+    cardShareDetailsNone,
+    cardShareEnd,
+    cardShareFirstWeek,
+    cardShareFirstWeekGrows,
+    cardShareHideHeading,
+    cardShareHideLead,
+    cardShareHideSelection,
+    cardShareHideWords,
+    cardShareKeyNeverShown,
+    cardShareKindAddress,
+    cardShareKindComputer,
+    cardShareKindEmail,
+    cardShareKindKey,
+    cardShareKindPath,
+    cardShareLead,
+    cardShareLinkUntil,
+    cardShareMenu,
+    cardShareName,
+    cardShareNameLead,
+    cardShareNotOffered,
+    cardShareOpen,
+    cardSharePictureLeaveOut,
+    cardSharePictureNumber,
+    cardSharePicturesHeading,
+    cardSharePicturesLead,
+    cardSharePreview,
+    cardShareReading,
+    cardShareRefusedChanged,
+    cardShareRefusedClosed,
+    cardShareRefusedDisabled,
+    cardShareRefusedGone,
+    cardShareRefusedNotShareable,
+    cardShareRefusedOpenLinks,
+    cardShareRefusedTooBig,
+    cardShareRefusedTooMany,
+    cardShareRefusedUnavailable,
+    cardShareRefusedUnreachable,
+    cardShareScripts,
+    cardShareShowDecision,
+    cardShareShowDecisionLead,
+    cardShareStays,
+    cardShareStaysFiles,
+    cardShareStaysHeading,
+    cardShareStaysRecordings,
+    cardShareTitle,
+    cardShareUnhide,
+    cardShareUpdate,
+    cardSignInAgainNotNow,
     cardSinceSeenApproved,
     cardSinceSeenChose,
     cardSinceSeenSaw,
+    cardSkipStripExempt,
+    cardSkipStripFailedCheck,
+    cardSkipStripHeading,
+    cardSkipStripMaySkip,
+    cardSkipStripNothingBefore,
+    cardSkipStripRuleSet,
     cardSoundUnplayable,
     cardSoundWord,
     cardSpentStartAgain,
@@ -42540,8 +47451,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardThreadNewCount,
     cardThreadNoAnswer,
     cardThreadNoComment,
-    cardThreadRemoveNamed,
-    cardThreadRemovePicture,
     cardThreadReplyField,
     cardThreadRevisedBy,
     cardThreadRevisedByAfterClose,
@@ -42592,6 +47501,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandBrowserControlWords,
     commandBrowserPage,
     commandBrowserPageWords,
+    commandCallMute,
+    commandCallMuteWords,
+    commandCallToggle,
+    commandCallToggleWords,
     commandCancel,
     commandCancelWords,
     commandCardsChoice1,
@@ -42615,6 +47528,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCardsFindWords,
     commandCardsGoTo,
     commandCardsGoToWords,
+    commandCardsLinkInput,
+    commandCardsLinkInputWords,
     commandCardsMaximize,
     commandCardsMaximizeWords,
     commandCardsMinimize,
@@ -42637,6 +47552,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCardsQuestionWords,
     commandCardsSelectWords,
     commandCardsSelectWordsWords,
+    commandCardsShare,
+    commandCardsShareWords,
     commandCardsShowActivity,
     commandCardsShowActivityWords,
     commandCardsShowBrowser,
@@ -42664,8 +47581,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandComputersNext,
     commandComputersPrevious,
     commandCrewBrowse,
-    commandCrewGroupingToggle,
-    commandCrewGroupingToggleWords,
+    commandCrewGroupingComputer,
+    commandCrewGroupingComputerWords,
+    commandCrewGroupingNone,
+    commandCrewGroupingNoneWords,
+    commandCrewGroupingProject,
+    commandCrewGroupingProjectWords,
     commandDevicesCrewCap,
     commandDevicesCrewCapWords,
     commandDevicesTryAgain,
@@ -42838,9 +47759,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     composerHintReplaces,
     composerHintSendsAsNew,
     composerLines,
+    composerPictureOpen,
+    composerPicturePeekHint,
     composerPictureTooBig,
     composerPicturesBudget,
+    composerPicturesNotSent,
     composerReplacesLast,
+    composerTextNotSent,
     composerTextTooBig,
     composerTooLargeForHome,
     composerTooLongShorten,
@@ -42871,6 +47796,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewActivePage,
     crewBacklogPage,
     crewFirstmateLabel,
+    crewLabelReview,
     crewLabels,
     crewNextComputers,
     crewNextProjects,
@@ -42934,6 +47860,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmateMoveReviewReadsValidation,
     crewmateMoveSourceConfirms,
     crewmateMoveSourceSilent,
+    crewmateMoveSpentThere,
+    crewmateMoveSpentThereUnread,
     crewmateNoOutput,
     crewmateNoResult,
     crewmateOpen,
@@ -43217,6 +48145,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveTask,
     devicesMoveTasks,
     devicesMoveWaitingInCopy,
+    devicesMovedAtLogin,
+    devicesMovedNotAtLogin,
     devicesNearbyPort,
     devicesNearbyPortPlaceholder,
     devicesNearbyRemoteLoginOn,
@@ -43313,6 +48243,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesSourceWentBack,
     devicesTakesNoWork,
     devicesTerminalControlOnly,
+    devicesTerminalJoinNotSaved,
     devicesTerminalJoinedControlOnly,
     devicesTerminalWorkOnly,
     devicesUpdateApp,
@@ -43325,12 +48256,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesUpdateSaving,
     devicesUpdateSavingUntil,
     devicesUpdateWaitingFor,
+    devicesWindowsInstallThere,
+    devicesWindowsNoZip,
+    devicesWindowsZipUnreachable,
     devicesWorkCopyGone,
     devicesWorkJoinHeldMessage,
     devicesWorkJoinHeldNext,
     devicesWorkJoinHeldTitle,
     devicesWorkJoined,
     devicesWorkSavedByNewer,
+    devicesWorkWelcomeNotSaved,
     dialogAdd,
     dialogAttach,
     dialogCancel,
@@ -43347,6 +48282,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     displayXvfbSaid,
     displayXvfbSilent,
     displayXvfbSlow,
+    draftOnlyAsks,
+    draftOnlyButton,
+    draftOnlyDenied,
+    draftOnlyEligible,
+    draftOnlyMergeHold,
+    draftOnlyMissing,
+    draftOnlyMoved,
+    draftOnlyNotSent,
+    draftOnlyOfferEnded,
+    draftOnlyRecipientsUnknown,
+    draftOnlyRefused,
+    draftOnlySignIn,
+    draftOnlyUnavailable,
+    draftOnlyUnknown,
+    draftOnlyUnsupported,
     feedAddRefusedNowhere,
     feedAddRefusedSources,
     feedAddRefusedUnreadable,
@@ -43382,6 +48332,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedBatchQueuedHost,
     feedBatchRetried,
     feedBatchSentBack,
+    feedBatchStoryTooLong,
     feedBatchTrial,
     feedBatchTrialFailed,
     feedBatchTrialFailedUnnamed,
@@ -43427,6 +48378,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedComputerWorkOn,
     feedContainerFinished,
     feedContainerStopped,
+    feedCrewMemoryHeld,
+    feedCrewMemoryHeldAny,
+    feedCrewMemoryRefused,
+    feedCrewMemoryRefusedAny,
+    feedCrewMemoryStopped,
+    feedCrewMemoryStoppedAny,
     feedDeliveryBatched,
     feedDeliveryInPlace,
     feedDeliveryLocal,
@@ -43442,13 +48399,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedFileSettingsCleared,
     feedFileSettingsWaiting,
     feedFinished,
+    feedFirstMateMovedKeptConversation,
+    feedFirstMateMovedNewConversation,
     feedFirstMateProblem,
+    feedFirstMateRenewedInstructions,
     feedFirstMateSaid,
     feedFirstMateSet,
     feedFirstmateStepFiled,
     feedFirstmateStepFiledWhy,
     feedGuidanceKeepsPlace,
     feedHandedToFirstmate,
+    feedLineKeptByDirection,
+    feedLineKeptOnCard,
     feedMerged,
     feedMergesOnItsOwn,
     feedModelCreditsRanOut,
@@ -43459,10 +48421,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedNoted,
     feedPersonalized,
     feedProblem,
+    feedProblemFirstMateTold,
+    feedProblemNamedFirstMateTold,
+    feedProblemRetriedOnItsOwn,
+    feedProblemRetryStopped,
+    feedProblemUnnamed,
     feedProgramParts,
     feedProgramPartsStopped,
     feedProjectCloned,
     feedProjectCreated,
+    feedProjectFolderBack,
+    feedProjectFolderUpToDate,
     feedProjectLinked,
     feedProjectRemoved,
     feedProjectRepositoryAdded,
@@ -43479,6 +48448,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedResetRemovalRemoved,
     feedResetRemovalStayed,
     feedReviewBlocked,
+    feedReviewBranchHasCommit,
+    feedReviewCopyHasCommits,
+    feedReviewCopyHasEdits,
     feedReviewFindings,
     feedReviewPassed,
     feedReviewPassedRisk,
@@ -43491,6 +48463,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedRunsOnHere,
     feedRunsOnThere,
     feedServerReason,
+    feedSignedOff,
     feedStarted,
     feedStopped,
     feedTagCheckFinished,
@@ -43612,6 +48585,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsAskChangeProject,
     integrationsAskChangeTitle,
     integrationsAskDeny,
+    integrationsAskFirstLine,
     integrationsAskOnce,
     integrationsAskOnceLine,
     integrationsAskProject,
@@ -43650,7 +48624,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsConnectOfferNotNow,
     integrationsConnectOfferOpen,
     integrationsConnectOfferTitle,
+    integrationsForgeSignInKeyLabel,
+    integrationsForgeSignInReadOperation,
+    integrationsForgeSignInRenewOperation,
+    integrationsForgeSignInUseLabel,
+    integrationsForgeSignInUseReason,
+    integrationsForgeSignInUseResult,
     integrationsForgeSignedIn,
+    integrationsGoogleAccountGone,
+    integrationsGoogleAccountTaken,
     integrationsGoogleAgentOn,
     integrationsGoogleAgentRefused,
     integrationsGoogleAgentRefusedDetail,
@@ -43665,6 +48647,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsGoogleExchangeResult,
     integrationsGoogleNotOnYet,
     integrationsGoogleOpenCloud,
+    integrationsGoogleOtherAccountAdd,
+    integrationsGoogleOtherAccountGone,
+    integrationsGoogleOtherAccountLead,
+    integrationsGoogleOtherAccountNotNow,
+    integrationsGoogleRemoveCancel,
+    integrationsGoogleRemoveOthers,
     integrationsGoogleServiceCalendar,
     integrationsGoogleServiceDocs,
     integrationsGoogleServiceDrive,
@@ -43703,6 +48691,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsGoogleTurnOnSteps,
     integrationsGoogleWithoutDrive,
     integrationsGoogleWithoutDriveDetail,
+    integrationsGroupNone,
+    integrationsGroupSendsAsk,
     integrationsMcpAdd,
     integrationsMcpBlocked,
     integrationsMcpBlockedDetail,
@@ -43734,9 +48724,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsMcpOwnAppCopy,
     integrationsMcpOwnAppHint,
     integrationsMcpOwnAppId,
-    integrationsMcpOwnAppOtherSite,
     integrationsMcpOwnAppReturn,
     integrationsMcpOwnAppSecret,
+    integrationsMcpOwnAppTokenAt,
     integrationsMcpPolicyNone,
     integrationsMcpPolicyOnly,
     integrationsMcpPolicySetting,
@@ -43781,7 +48771,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrationsSlackSetupStepCopy,
     integrationsSlackSetupStepPage,
     integrationsSlackSetupTitle,
-    keptCap,
+    integrationsXOfferBody,
+    integrationsXOfferOpen,
+    integrationsXOpenConnectedApps,
+    integrationsXOutOfCredits,
+    integrationsXRemoved,
+    integrationsXSetupAnotherApp,
+    integrationsXSetupClientId,
+    integrationsXSetupClientSecret,
+    integrationsXSetupLead,
+    integrationsXSetupOpenPage,
+    integrationsXSetupReuse,
+    integrationsXSetupRules,
+    integrationsXSetupSecretHint,
+    integrationsXSetupStays,
+    integrationsXSetupStepApp,
+    integrationsXSetupStepConnect,
+    integrationsXSetupStepCopy,
+    integrationsXSetupStepCredits,
+    integrationsXSetupStepPage,
+    integrationsXSetupTitle,
+    integrationsXSetupTraining,
+    integrationsXSetupWhichApp,
     keptChecks,
     keptChecksFailed,
     keptConflict,
@@ -43789,6 +48800,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     keptEndedApprovalApp,
     keptEndedApprovalYours,
     keptEndedChanged,
+    keptEndedChangedDirections,
     keptEndedChangedSelf,
     keptEndedReasonAssessedChanged,
     keptEndedReasonAssessedFailed,
@@ -43798,6 +48810,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     keptGuidance,
     keptHostQueue,
     keptHostRemoved,
+    keptOpenWork,
+    keptOpenWorkChecks,
+    keptOpenWorkChecksFailed,
+    keptOpenWorkParts,
+    keptOpenWorkUnnamed,
+    keptOpenWorkWaits,
     keptProtected,
     keptQuestions,
     keptQueueOwn,
@@ -43871,16 +48889,47 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeButtonAfterFixing,
     mergeButtonBatch,
     mergeButtonBranch,
+    mergeButtonFailedChecks,
     mergeButtonOnceApproved,
     mergeButtonPullRequest,
     mergeButtonSendForReview,
     mergeButtonWhenChecksPass,
     mergeContinues,
+    mergeDirectionAsk,
+    mergeDirectionAtVersion,
+    mergeDirectionInvalidated,
+    mergeDirectionNone,
+    mergeDirectionPermit,
+    mergeDirectionReadingStopped,
+    mergeDirectionSource,
+    mergeDirectionStale,
+    mergeDirectionUnread,
+    mergeDirectionUnsure,
+    mergeDirectionUseOff,
     mergeHeldCommitted,
     mergeHeldEarlier,
     mergeHeldOther,
     mergeHeldPushed,
     mergeHeldUnpushed,
+    mergeReadingAllLow,
+    mergeReadingAskAnyHigh,
+    mergeReadingAskHigh,
+    mergeReadingAskNotAllLow,
+    mergeReadingNoHigh,
+    mergeReadingNone,
+    mergeReadingUnclear,
+    mergeRecheckAsk,
+    mergeRecheckDirectionAdded,
+    mergeRecheckDirectionChanged,
+    mergeRecheckDirectionGone,
+    mergeRecheckFacts,
+    mergeRecheckNone,
+    mergeRecheckOther,
+    mergeRecheckReview,
+    mergeRecheckRigor,
+    mergeRecheckUnasked,
+    mergeRecheckUnsure,
+    mergeRecheckWords,
     mergeRefusedCommitted,
     mergeRefusedEarlier,
     mergeRefusedUnpushed,
@@ -43893,6 +48942,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeSentForReviewUnnamed,
     mergeSetByFirstMate,
     mergeSetInProject,
+    mergeStartHoldChanged,
+    mergeStartHoldRisk,
+    mergeStartHoldUnread,
+    mergeStartSet,
+    mergeStartSetItem,
     mergeWaitsForReview,
     mergedAt,
     mergedChangeNewerOn,
@@ -43900,7 +48954,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergedChangeOnHost,
     mergedChangeSkippedReview,
     mergedChangeSkippedReviewUnnamed,
+    mergedChangeSkippingRules,
     mergedChangeWhereItLives,
+    mergedChangeWithFailedChecks,
     mergedFiledNoShownStep,
     mergedInCommit,
     mergedInPull,
@@ -43971,6 +49027,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     noticeAskInProject,
     noticeReadyToMerge,
     noticeReply,
+    panelAllow,
+    panelAsksMore,
     panelBackgroundExited,
     panelBackgroundPaused,
     panelBackgroundStopped,
@@ -44078,6 +49136,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelMarkDeclined,
     panelMarkDetails,
     panelMarkFailing,
+    panelMarkMore,
     panelMarkPaused,
     panelMarkStopped,
     panelMountFailed,
@@ -44138,8 +49197,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     pastedFileRemove,
     pastedFileRemoveNamed,
     placeAs,
+    placeDirectedAwayWait,
+    placeDirectedChose,
+    placeDirectedHoldWait,
+    placeDirectedRoomWait,
     placeHeldRoomWait,
     placeHere,
+    placeHoldWait,
+    placeHoursMoveAsked,
+    placeHoursMoveAskedPlain,
+    placeHoursMoved,
+    placeHoursMovedPlain,
+    placeHoursPaused,
+    placeHoursPausedPlain,
+    placeHoursResumed,
     placeModelWait,
     placeNamedModelWait,
     placeOn,
@@ -44194,6 +49265,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     planStepAsksAfter,
     planStepAsksAfterAll,
     planStepAsksAtApproval,
+    planStepAtApproval,
+    planStepAtApprovalAfterWork,
+    planStepCardUpAfterWork,
+    planStepCardUpNow,
+    planStepClosed,
+    planStepCommand,
     planStepYou,
     policyAsksFirst,
     policyCareBound,
@@ -44220,18 +49297,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectFilesFaultUnknownKey,
     projectFilesFaultUnpaired,
     projectFilesFaultsTitle,
+    projectFilesHeldPanel,
     projectFilesHeldRule,
+    projectFilesHeldRunbook,
     projectFilesHeldSettings,
+    projectFilesLearnMore,
     projectFilesMergeAdd,
     projectFilesMergeBoth,
     projectFilesMergeChecksOff,
     projectFilesMergeChecksOn,
     projectFilesMergeChecksRemoved,
     projectFilesMergeOther,
+    projectFilesMergePanelAdd,
+    projectFilesMergePanelAddHere,
+    projectFilesMergePanelChange,
+    projectFilesMergePanelRemove,
     projectFilesMergePrompt,
     projectFilesMergeRemove,
     projectFilesMergeRigor,
     projectFilesMergeRigorRemoved,
+    projectFilesMergeRunbookAdd,
+    projectFilesMergeRunbookAddHere,
+    projectFilesMergeRunbookChange,
+    projectFilesMergeRunbookRemove,
     projectFilesMergeScope,
     projectFilesMergeScopeRemoved,
     projectFilesMergeSettings,
@@ -44242,6 +49330,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectFilesPendingRemoved,
     projectFilesRuleDelete,
     projectFilesRuleRefused,
+    projectFilesRunbookPartCrew,
+    projectFilesRunbookPartGuide,
+    projectFilesRunbookPartManifest,
+    projectFilesRunbookPartOther,
+    projectFilesRunbookPartSkills,
     projectFilesSettingAppValue,
     projectFilesSettingEmpty,
     projectFilesSettingFrom,
@@ -44281,6 +49374,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectsMoveNoTask,
     projectsMoveNotNow,
     projectsMoveOpenTasks,
+    projectsMovePanels,
+    projectsMoveRunbooks,
     projectsMoveTitleInto,
     projectsMoveTitleOwn,
     projectsPickerAll,
@@ -44304,6 +49399,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectsSetupDeliveryLocalOnly,
     projectsSetupDeliveryQueuePr,
     projectsSetupLeftFolder,
+    projectsSetupPanels,
+    projectsSetupRunbooks,
     projectsSetupWorkLead,
     projectsSetupWorkLeadInto,
     projectsSetupWorkStart,
@@ -44331,9 +49428,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordCareCareful,
     recordCareDefault,
     recordCareQuick,
+    recordClosedBeforeStart,
     recordComparedComputers,
     recordContinue,
+    recordCreated,
     recordCrewmateOnModel,
+    recordCrewmateReplied,
+    recordCrewmateRepliedUntitled,
     recordDeliveryBatched,
     recordDeliveryLocalMerge,
     recordDeliveryPullRequest,
@@ -44352,8 +49453,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordFactResult,
     recordFactRunsOn,
     recordFactTags,
+    recordFirstmateReplied,
+    recordFirstmateRepliedUntitled,
     recordFoldedMore,
+    recordFromCommand,
+    recordFromCommandStop,
+    recordFromPanel,
     recordFromTask,
+    recordFromVoice,
+    recordFromVoiceStop,
     recordGoCaptain,
     recordGoFirstmate,
     recordGoQueued,
@@ -44377,6 +49485,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordLabelMore,
     recordLandsCare,
     recordLandsMerged,
+    recordMergedPullRequest,
     recordMergingAsksFirst,
     recordMergingOnItsOwn,
     recordModeDirectPr,
@@ -44411,7 +49520,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordMoveCancelling,
     recordMoveKeepsWorking,
     recordMoveMessagesWait,
+    recordMovedAfterSafeguards,
+    recordMovedFromTo,
+    recordMovedTo,
     recordOpenKeptEvidence,
+    recordOpenedPullRequest,
     recordPartsClosedFold,
     recordPartsCountBacklog,
     recordPartsCountIdle,
@@ -44432,12 +49545,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordPartsLastWorking,
     recordPartsOpen,
     recordPartsOpenGuidance,
+    recordPartsOpenUnderFinishedGuidance,
+    recordPartsUnderFinished,
+    recordPartsUnderFinishedGuidance,
     recordPersonalNone,
     recordPersonalVersion,
     recordPolicyParentTask,
     recordPolicyProject,
     recordPolicyThisTask,
+    recordPushedBranch,
     recordRecordedDetails,
+    recordReplied,
+    recordRepliedNoWords,
+    recordRepliedNoWordsUntitled,
+    recordRepliedUntitled,
     recordReviewCarried,
     recordReviewCarriedProof,
     recordReviewPassedIn,
@@ -44449,6 +49570,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordSourceGone,
     recordStart,
     recordStartAgain,
+    recordStarted,
+    recordStartedCrewmate,
+    recordStartedCrewmateOn,
+    recordStartedOn,
     recordStarting,
     recordSwitchKeep,
     recordSwitchNow,
@@ -44457,6 +49582,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordTagsEdit,
     recordTagsFailed,
     recordTagsNone,
+    recordToldCrewmate,
+    recordToldCrewmateSomething,
     recordTryAgain,
     recordUndated,
     recordUnreadable,
@@ -44475,6 +49602,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseACardCoversTheProjects,
     refuseARecordingIsRunning,
     refuseBrowserTabCannotBeFound,
+    refuseCallsAreNotInThisBuild,
     refuseCardIsComingUp,
     refuseCloseTheOpenDialogFirst,
     refuseCommandSearchIsOpen,
@@ -44484,6 +49612,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseFirstMateCannotControl,
     refuseFirstMateShownNow,
     refuseInfinitaryCouldNotConfirmHowThisCopy,
+    refuseNoCallIsOn,
     refuseNoCardIsShown,
     refuseNoCardIsShownOrPutAside,
     refuseNoCardThreadIsReadAboveIts,
@@ -44522,6 +49651,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseTheseAreTheLastProjects,
     refuseThisCardAsksNoQuestions,
     refuseThisCardCannotBeFound,
+    refuseThisCardCannotBeShared,
     refuseThisCardHasNoBodyToSelect,
     refuseThisCardHasNoButtons,
     refuseThisCardHasNoChangeLinks,
@@ -44535,6 +49665,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseThisCardIsPlayingNoSound,
     refuseThisCardIsWorking,
     refuseThisCardTakesNoReply,
+    refuseThisCardWasNeverShared,
     refuseThisIsTheOnlyCard,
     resetCommandDone,
     resetCommandHelp,
@@ -44597,10 +49728,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsAllowTask,
     secretsApprovalAllowed,
     secretsApprovalAlways,
-    secretsApprovalAlwaysOn,
-    secretsApprovalAlwaysProject,
+    secretsApprovalAlwaysCap,
     secretsApprovalAskedApp,
     secretsApprovalCannotConfirm,
+    secretsApprovalCannotConfirmNoPassword,
     secretsApprovalChanged,
     secretsApprovalChecked,
     secretsApprovalComputer,
@@ -44624,6 +49755,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsApprovalNamedTwo,
     secretsApprovalNever,
     secretsApprovalNotKept,
+    secretsApprovalNotKeptLate,
+    secretsApprovalNotKeptLocked,
+    secretsApprovalNotKeptUnavailable,
+    secretsApprovalNotKeptUnconfirmed,
     secretsApprovalOnce,
     secretsApprovalRead,
     secretsApprovalReason,
@@ -44725,6 +49860,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsPcNotSetUp,
     secretsPcSaveOnHome,
     secretsPcSaveOnHomeTask,
+    secretsRecoveryNoWindow,
+    secretsRecoveryOldWindow,
     secretsRowsAllow,
     secretsRowsAlways,
     secretsRowsAskedBy,
@@ -44807,13 +49944,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceCrewGroupedByComputer,
     settingsAppearanceCrewGroupedByProject,
     settingsAppearanceCrewGrouping,
+    settingsAppearanceCrewGroupingComputer,
     settingsAppearanceCrewGroupingDescription,
+    settingsAppearanceCrewGroupingNone,
+    settingsAppearanceCrewGroupingProject,
     settingsAppearanceCrewLabels,
     settingsAppearanceCrewLabelsDescription,
     settingsAppearanceCrewLabelsKey,
     settingsAppearanceCrewLabelsModel,
     settingsAppearanceCrewLabelsOff,
     settingsAppearanceCrewLabelsShort,
+    settingsAppearanceCrewNotGrouped,
     settingsAppearanceHeading,
     settingsAppearanceKeepMaximized,
     settingsAppearanceKeepMaximizedDescription,
@@ -44868,22 +50009,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationEventSlackThreadReplied,
     settingsAutomationEventTaskClosed,
     settingsAutomationEventTaskTagged,
+    settingsAutomationEventWorkflowRunFailed,
+    settingsAutomationEventWorkflowRunFinished,
+    settingsAutomationEventWorkflowRunSucceeded,
     settingsAutomationEventsPreview,
     settingsAutomationFilterGmailSearch,
     settingsAutomationFilterReleaseAtLeast,
-    settingsAutomationFilterReleaseRepository,
+    settingsAutomationFilterRepository,
+    settingsAutomationFilterRunBranch,
+    settingsAutomationFilterRunWorkflow,
     settingsAutomationFilterSlackChannel,
     settingsAutomationFilterSlackFrom,
     settingsAutomationFilterSlackMentionChannel,
     settingsAutomationFilterSlackThread,
     settingsAutomationFilterTaggedTag,
     settingsAutomationFilterTaggedTasks,
+    settingsAutomationFilterXFrom,
     settingsAutomationFirstMateGets,
     settingsAutomationFri,
     settingsAutomationFriday,
     settingsAutomationHistory,
     settingsAutomationInsert,
     settingsAutomationInsertDetail,
+    settingsAutomationInsertEvents,
+    settingsAutomationInsertMissedRuns,
+    settingsAutomationInsertScheduledTime,
+    settingsAutomationInsertTimeZone,
     settingsAutomationKeptCheck,
     settingsAutomationKeptCheckUnfinished,
     settingsAutomationKeptDescription,
@@ -44995,8 +50146,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAutomationTurnOn,
     settingsAutomationTurnOnLabel,
     settingsAutomationTurnOnQuestion,
+    settingsAutomationUnreadable,
     settingsAutomationUpdateForTimes,
     settingsAutomationUpdateHomeForTimes,
+    settingsAutomationUseOnNote,
+    settingsAutomationUseOnWhen,
     settingsAutomationVersion,
     settingsAutomationWed,
     settingsAutomationWednesday,
@@ -45091,6 +50245,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsCrewActionsRunsAs,
     settingsDecisionUseActionReviewName,
     settingsDecisionUseActionReviewReads,
+    settingsDecisionUseAwakeName,
+    settingsDecisionUseAwakeReads,
     settingsDecisionUseCardReaderChoice,
     settingsDecisionUseCardReaderCost,
     settingsDecisionUseCardReaderName,
@@ -45110,6 +50266,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionUseInsideJobShared,
     settingsDecisionUseKindName,
     settingsDecisionUseKindReads,
+    settingsDecisionUseMergeName,
+    settingsDecisionUseMergeReads,
     settingsDecisionUseReplyChecksName,
     settingsDecisionUseReplyChecksReads,
     settingsDecisionUseReviewerName,
@@ -45124,6 +50282,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionsAnswerActionHardDeny,
     settingsDecisionsAnswerActionSignIn,
     settingsDecisionsAnswerActionSoftDeny,
+    settingsDecisionsAnswerAwakeAnyTime,
+    settingsDecisionsAnswerAwakeKeep,
+    settingsDecisionsAnswerAwakeNamed,
+    settingsDecisionsAnswerAwakeNone,
+    settingsDecisionsAnswerAwakeSleep,
+    settingsDecisionsAnswerAwakeTimed,
+    settingsDecisionsAnswerAwakeUsual,
     settingsDecisionsAnswerComputerKeep,
     settingsDecisionsAnswerComputerNamed,
     settingsDecisionsAnswerComputerOther,
@@ -45266,6 +50431,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesAddressSay,
     settingsDevicesAddressTitle,
     settingsDevicesAnotherUserHere,
+    settingsDevicesAwakeBattery,
+    settingsDevicesAwakeCannot,
+    settingsDevicesAwakeKeeps,
+    settingsDevicesAwakeKeepsDirection,
+    settingsDevicesAwakeSleeps,
+    settingsDevicesAwakeSleepsDirection,
     settingsDevicesBringingWork,
     settingsDevicesBringingWorkOf,
     settingsDevicesCancel,
@@ -45297,6 +50468,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesCopyCommandFailed,
     settingsDevicesCopyLastSwitch,
     settingsDevicesCopyLinkFailed,
+    settingsDevicesDirectedAvoid,
+    settingsDevicesDirectedNotNow,
+    settingsDevicesDirectedUse,
     settingsDevicesDone,
     settingsDevicesExpiredCommand,
     settingsDevicesExpiredComputerReady,
@@ -45374,6 +50548,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesMoveSecretsStayNoConfirm,
     settingsDevicesMoveSecretsStayNoLock,
     settingsDevicesMoveSecretsStayOlder,
+    settingsDevicesMoveStartAtLogin,
     settingsDevicesMoveStartHere,
     settingsDevicesMoveStartHereConfirm,
     settingsDevicesMoveStartHereSure,
@@ -45519,8 +50694,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesTailscaleOtherTailnet,
     settingsDevicesTailscalePhoneInApp,
     settingsDevicesTailscalePhoneTurnOn,
-    settingsDevicesTailscalePhoneTurnOnAndroid,
+    settingsDevicesTailscaleSaid,
     settingsDevicesTailscaleSignIn,
+    settingsDevicesTailscaleSignInUnreachable,
+    settingsDevicesTailscaleSignInUnreachablePlace,
+    settingsDevicesTailscaleSignInWaiting,
+    settingsDevicesTailscaleSignInWaitingPlace,
     settingsDevicesTailscaleSignOut,
     settingsDevicesTailscaleStarting,
     settingsDevicesTailscaleSwitchLabel,
@@ -45690,6 +50869,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralResetKeep,
     settingsGeneralResetKeeps,
     settingsGeneralResetKeptFiles,
+    settingsGeneralResetOpenLinks,
     settingsGeneralResetOpenTasks,
     settingsGeneralResetQuestion,
     settingsGeneralResetQuestionBoth,
@@ -45703,6 +50883,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsGeneralYourPanels,
     settingsGeneralYourPanelsOn,
     settingsGeneralYourPanelsSafeMode,
+    settingsHomeFollowerAfter,
+    settingsHomeFollowerAfterHere,
+    settingsHomeFollowerAsks,
+    settingsHomeFollowerAway,
+    settingsHomeFollowerBehind,
+    settingsHomeFollowerByHand,
+    settingsHomeFollowerByHandHere,
+    settingsHomeFollowerCannot,
+    settingsHomeFollowerFailed,
+    settingsHomeFollowerGetting,
+    settingsHomeFollowerGettingHere,
+    settingsHomeFollowerNewer,
+    settingsHomeFollowerNewerHere,
+    settingsHomeFollowerOpenDevices,
+    settingsHomeFollowerOutOfReach,
+    settingsHomeFollowerRestart,
+    settingsHomeFollowerRestarting,
+    settingsHomeFollowerSame,
+    settingsHomeFollowerWaiting,
+    settingsHomeFollowerWaitingHere,
+    settingsHomeUpdateCheckFailed,
+    settingsHomeUpdateChecksLater,
+    settingsHomeUpdateConfirmFollowers,
+    settingsHomeUpdateFirstMate,
+    settingsHomeUpdateFollowers,
+    settingsHomeUpdateFollowersHere,
+    settingsHomeUpdateOutOfReach,
+    settingsHomeUpdateOwnCheck,
+    settingsHomeUpdateSavesThere,
+    settingsHomeUpdateStopsJobCount,
+    settingsHomeUpdateStopsJobs,
+    settingsHomeUpdateStopsJobsLabel,
+    settingsHomeUpdateStopsList,
+    settingsHomeUpdateStopsTasks,
+    settingsHomeUpdateStopsTasksLabel,
+    settingsHomeUpdateThisComputer,
+    settingsHomeUpdateWaitingCount,
     settingsHooks,
     settingsHooksAfter,
     settingsHooksBefore,
@@ -45787,6 +51004,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsAs,
     settingsIntegrationsAskerLine,
     settingsIntegrationsCheckNow,
+    settingsIntegrationsCliCrewReach,
     settingsIntegrationsCommandIntro,
     settingsIntegrationsCommandOff,
     settingsIntegrationsCommandOffKept,
@@ -45795,6 +51013,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsConnectionsTitle,
     settingsIntegrationsCopying,
     settingsIntegrationsData,
+    settingsIntegrationsDestructive,
+    settingsIntegrationsDirectionYesCount,
+    settingsIntegrationsDirectionYesEverywhere,
+    settingsIntegrationsDirectionYesOpen,
+    settingsIntegrationsDirectionYesProject,
+    settingsIntegrationsDirectionYeses,
+    settingsIntegrationsDirectionYesesNote,
+    settingsIntegrationsFind,
+    settingsIntegrationsFindNone,
+    settingsIntegrationsFindPlaceholder,
+    settingsIntegrationsGroupAddedLater,
+    settingsIntegrationsGroupAllDestructive,
+    settingsIntegrationsGroupChanges,
+    settingsIntegrationsGroupDestructive,
+    settingsIntegrationsGroupMixed,
+    settingsIntegrationsGroupNoneOn,
+    settingsIntegrationsGroupNote,
+    settingsIntegrationsGroupNoteSends,
+    settingsIntegrationsGroupReads,
+    settingsIntegrationsGroupRuleLabel,
+    settingsIntegrationsGroupSends,
     settingsIntegrationsHomeLine,
     settingsIntegrationsHomeLineNone,
     settingsIntegrationsIntro,
@@ -45828,6 +51067,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsThroughCli,
     settingsIntegrationsTitle,
     settingsIntegrationsUnreachable,
+    settingsIntegrationsUseOnUnread,
     settingsKeepHomeFailed,
     settingsKeepHomeHere,
     settingsKeepHomeLabel,
@@ -45853,15 +51093,66 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardCardOverlaySystemKept,
     settingsKeyboardCardOverlayTaken,
     settingsKeyboardChanged,
+    settingsKeyboardClashCantStart,
     settingsKeyboardClashMovesKeeps,
     settingsKeyboardClashMovesNoKey,
+    settingsKeyboardClashPlaceMainMessage,
+    settingsKeyboardClashPlaceMessageField,
+    settingsKeyboardClashPlaceWindow,
+    settingsKeyboardClashSame,
+    settingsKeyboardClashStarts,
     settingsKeyboardFree,
     settingsKeyboardHeading,
+    settingsKeyboardJobChangesInputSource,
+    settingsKeyboardJobCharacterBack,
+    settingsKeyboardJobCharacterForward,
+    settingsKeyboardJobClosesWindow,
+    settingsKeyboardJobCopies,
+    settingsKeyboardJobCuts,
+    settingsKeyboardJobDeletesBefore,
+    settingsKeyboardJobDeletesNext,
+    settingsKeyboardJobFullScreen,
+    settingsKeyboardJobHides,
+    settingsKeyboardJobHidesOthers,
+    settingsKeyboardJobLineDown,
+    settingsKeyboardJobLineEnd,
+    settingsKeyboardJobLineStart,
+    settingsKeyboardJobLocksScreen,
+    settingsKeyboardJobMinimizes,
+    settingsKeyboardJobMovesBetweenWindows,
+    settingsKeyboardJobOpensCharacterViewer,
+    settingsKeyboardJobOpensEmojiPicker,
+    settingsKeyboardJobOpensLine,
+    settingsKeyboardJobOpensSpotlight,
+    settingsKeyboardJobOpensTerminal,
+    settingsKeyboardJobPastes,
+    settingsKeyboardJobQuits,
+    settingsKeyboardJobRedoes,
+    settingsKeyboardJobScreenshot,
+    settingsKeyboardJobSelectsAll,
+    settingsKeyboardJobSwapsCharacters,
     settingsKeyboardJobSwitchesWorkspaces,
+    settingsKeyboardJobTextConsole,
+    settingsKeyboardJobTypesByCode,
+    settingsKeyboardJobUndoes,
+    settingsKeyboardKeysAnywhereCtrl,
+    settingsKeyboardKeysAnywhereMac,
+    settingsKeyboardKeysCommandMac,
     settingsKeyboardNoKey,
     settingsKeyboardNoMatch,
     settingsKeyboardNotTyping,
     settingsKeyboardOwn,
+    settingsKeyboardOwnJobArrows,
+    settingsKeyboardOwnJobDelete,
+    settingsKeyboardOwnJobEnter,
+    settingsKeyboardOwnJobEscape,
+    settingsKeyboardOwnJobScroll,
+    settingsKeyboardOwnJobSpace,
+    settingsKeyboardOwnJobTab,
+    settingsKeyboardPlaceMainMessage,
+    settingsKeyboardPlaceMessageField,
+    settingsKeyboardPlacePanel,
+    settingsKeyboardPlaceWindow,
     settingsKeyboardPrefix,
     settingsKeyboardPrefixAlone,
     settingsKeyboardPrefixCancel,
@@ -45886,6 +51177,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardRecorderKeysSecond,
     settingsKeyboardRecordingLabel,
     settingsKeyboardRecordingWait,
+    settingsKeyboardRefusalAccent,
+    settingsKeyboardRefusalAnywhereHolds,
+    settingsKeyboardRefusalCantKeep,
+    settingsKeyboardRefusalClashes,
+    settingsKeyboardRefusalCommand,
+    settingsKeyboardRefusalDesktop,
+    settingsKeyboardRefusalNotShortcut,
+    settingsKeyboardRefusalNotTypingWindow,
+    settingsKeyboardRefusalPrefix,
+    settingsKeyboardRefusalPrefixAnswers,
+    settingsKeyboardRefusalPrefixHolds,
+    settingsKeyboardRefusalTaken,
+    settingsKeyboardRefusalTwice,
+    settingsKeyboardRefusalTwoKeysStart,
+    settingsKeyboardRefusalTwoKeysWindow,
     settingsKeyboardReminders,
     settingsKeyboardRemindersDescription,
     settingsKeyboardRemove,
@@ -45904,6 +51210,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsKeyboardTypingMarkEnabled,
     settingsKeyboardUnknownCommand,
     settingsKeyboardUnreadable,
+    settingsKeyboardWarningClose,
+    settingsKeyboardWarningOption,
+    settingsKeyboardWarningOptionTypes,
     settingsKeyboardWhereLabel,
     settingsLanguage,
     settingsLanguageDefault,
@@ -45963,6 +51272,48 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLevelsTurnOffLabel,
     settingsLevelsUsedAt,
     settingsLevelsUsedNone,
+    settingsLiveVoiceActions,
+    settingsLiveVoiceAddKey,
+    settingsLiveVoiceCannotCall,
+    settingsLiveVoiceCheckLimited,
+    settingsLiveVoiceCheckNetwork,
+    settingsLiveVoiceCheckNoAccount,
+    settingsLiveVoiceCheckRefused,
+    settingsLiveVoiceCheckSignIn,
+    settingsLiveVoiceCheckTimeout,
+    settingsLiveVoiceChecking,
+    settingsLiveVoiceChoice,
+    settingsLiveVoiceCostBedrock,
+    settingsLiveVoiceCostGemini,
+    settingsLiveVoiceCostGrok,
+    settingsLiveVoiceCostOpenai,
+    settingsLiveVoiceCostOpenrouter,
+    settingsLiveVoiceHeading,
+    settingsLiveVoiceKeyLabel,
+    settingsLiveVoiceKeyNotKept,
+    settingsLiveVoiceKeyNote,
+    settingsLiveVoiceKeyPlaceholder,
+    settingsLiveVoiceKeyRejected,
+    settingsLiveVoiceKeySave,
+    settingsLiveVoiceKeyTitle,
+    settingsLiveVoiceKeysFrom,
+    settingsLiveVoiceLine,
+    settingsLiveVoiceModels,
+    settingsLiveVoiceNoModels,
+    settingsLiveVoiceOff,
+    settingsLiveVoiceRemoveKey,
+    settingsLiveVoiceReplaceKey,
+    settingsLiveVoiceShared,
+    settingsLiveVoiceSharedOpenrouter,
+    settingsLiveVoiceSubtitle,
+    settingsLiveVoiceTalkThrough,
+    settingsLiveVoiceTurnOff,
+    settingsLiveVoiceTurnOn,
+    settingsLiveVoiceTurnOnTitle,
+    settingsLiveVoiceUnavailable,
+    settingsLiveVoiceUseModels,
+    settingsLiveVoiceUseResult,
+    settingsLiveVoiceUseToken,
     settingsLocalSeatEndpoint,
     settingsLocalSeatEndpointDescription,
     settingsLocalSeatEndpointLabel,
@@ -45989,10 +51340,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsModelsSummaryDecisionsUnanswered,
     settingsModelsSummaryNew,
     settingsModelsSummaryNotInUse,
+    settingsOffPanelFromProject,
     settingsOutsideDataDelete,
     settingsOutsideDataDeleteButton,
     settingsOutsideDataDescription,
     settingsOutsideDataGoogleContent,
+    settingsOutsideDataXContent,
     settingsPanelsAppOnlyHides,
     settingsPanelsBottom,
     settingsPanelsCollapsed,
@@ -46013,6 +51366,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsNothing,
     settingsPanelsOffIn,
     settingsPanelsOffInFilter,
+    settingsPanelsProjectMore,
+    settingsPanelsProjectPolicy,
+    settingsPanelsProjectWaiting,
     settingsPanelsProjects,
     settingsPanelsProjectsLegend,
     settingsPanelsProjectsOf,
@@ -46030,7 +51386,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsWaitsForRule,
     settingsPersonalResourcesPolicyRefused,
     settingsPhoneAccountsThere,
+    settingsPhoneAutomationActive,
     settingsPhoneAutomationLead,
+    settingsPhoneAutomationPaused,
+    settingsPhoneAutomationUnreadable,
     settingsPhoneAutomationsThere,
     settingsPhoneByFirstMate,
     settingsPhoneLastRan,
@@ -46041,12 +51400,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPhonePauseAllAsk,
     settingsPhoneProjectsThere,
     settingsPhoneRunbooksLead,
+    settingsPhoneRunbooksOff,
+    settingsPhoneRunbooksOn,
     settingsPhoneSave,
     settingsPhoneSignIn,
     settingsPhoneSignInAction,
     settingsPhoneStoppedThere,
     settingsPhoneTodayPartial,
     settingsPhoneUsageThere,
+    settingsPhoneUseOnThere,
     settingsPlaceMissing,
     settingsPlacePath,
     settingsPlaceSection,
@@ -46098,10 +51460,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyBrowserHttp,
     settingsPolicyBrowserHttpOff,
     settingsPolicyBrowserOff,
+    settingsPolicyCardSharing,
+    settingsPolicyCardSharingOff,
     settingsPolicyDiagnostics,
     settingsPolicyDiagnosticsOff,
     settingsPolicyFrom,
     settingsPolicyHeading,
+    settingsPolicyHeld,
+    settingsPolicyHeldDescription,
+    settingsPolicyHeldSince,
     settingsPolicyHooks,
     settingsPolicyHooksRun,
     settingsPolicyInstallSources,
@@ -46151,6 +51518,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyRunbooksMissing,
     settingsPolicyRunbooksOff,
     settingsPolicyRunbooksOn,
+    settingsPolicySecretsWithoutAsking,
+    settingsPolicySecretsWithoutAskingOff,
     settingsPolicySourceProfile,
     settingsPolicySourceProfileUser,
     settingsPolicySourceWindowsMachine,
@@ -46163,6 +51532,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPolicyUnknownValuesDescription,
     settingsPolicyUnreadable,
     settingsPolicyUnreadableDescription,
+    settingsPolicyUnreadableNoAnswer,
+    settingsPolicyUnreadableNotPolicy,
+    settingsPolicyUnreadableNotPolicyKey,
+    settingsPolicyUnreadableRefused,
+    settingsPolicyUnreadableSince,
     settingsPolicyUpdateChannel,
     settingsPolicyUpdateChannelAlpha,
     settingsPolicyUpdateChannelStable,
@@ -46211,6 +51585,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsBatchHeldTitleRule,
     settingsProjectsBatchHeldTitleSetting,
     settingsProjectsBatchHeldTitleStalled,
+    settingsProjectsBatchHeldTitleUnconfirmed,
+    settingsProjectsBatchHeldUnconfirmed,
     settingsProjectsBatchHeldWhoApprove,
     settingsProjectsBatchHeldWhoCard,
     settingsProjectsBatchHeldWhoFixFailed,
@@ -46287,6 +51663,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsFolderSave,
     settingsProjectsFolderUseDefault,
     settingsProjectsGroupNameDescription,
+    settingsProjectsIntegrations,
+    settingsProjectsIntegrationsDescription,
+    settingsProjectsIntegrationsNone,
     settingsProjectsIntro,
     settingsProjectsLabel,
     settingsProjectsMoveChoose,
@@ -46463,11 +51842,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbooksFolder,
     settingsRunbooksFolderHere,
     settingsRunbooksFolderRemote,
+    settingsRunbooksFromProjectNamed,
+    settingsRunbooksFromProjects,
     settingsRunbooksMakeYourOwn,
     settingsRunbooksOpenFailed,
     settingsRunbooksOpenFolder,
     settingsRunbooksPanels,
     settingsRunbooksPersonalPolicy,
+    settingsRunbooksProjectAsking,
+    settingsRunbooksProjectAsksMore,
+    settingsRunbooksProjectBehind,
+    settingsRunbooksProjectFileAdded,
+    settingsRunbooksProjectFileChanged,
+    settingsRunbooksProjectFileRemoved,
+    settingsRunbooksProjectFrom,
+    settingsRunbooksProjectPanels,
+    settingsRunbooksProjectPolicy,
+    settingsRunbooksProjectRemoved,
+    settingsRunbooksProjectReplaces,
+    settingsRunbooksProjectWaiting,
     settingsRunbooksRemoveAsk,
     settingsRunbooksRemoveConfirm,
     settingsRunbooksRemoveKeep,
@@ -46492,10 +51885,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsScreenSections,
     settingsSecretsAdd,
     settingsSecretsAddedWithProgram,
+    settingsSecretsAllowedBySetting,
     settingsSecretsAllowedForItsTask,
     settingsSecretsAllowedForItsTaskOn,
     settingsSecretsAllowedForTaskRow,
     settingsSecretsAllowedForTaskRowOn,
+    settingsSecretsAlwaysConfirm,
+    settingsSecretsAlwaysLabel,
+    settingsSecretsAlwaysNote,
+    settingsSecretsAlwaysOffAnswer,
+    settingsSecretsAlwaysOffBody,
+    settingsSecretsAlwaysOffConfirm,
+    settingsSecretsAlwaysOffKeep,
+    settingsSecretsAlwaysOffSaved,
+    settingsSecretsAlwaysOffTitle,
+    settingsSecretsAlwaysOnSaved,
+    settingsSecretsAlwaysOnlyThere,
+    settingsSecretsAlwaysPolicyOff,
+    settingsSecretsAlwaysStatus,
     settingsSecretsBackupNote,
     settingsSecretsBroughtFrom,
     settingsSecretsCancel,
@@ -46522,9 +51929,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsCountedUses,
     settingsSecretsCrewElsewhere,
     settingsSecretsCrewOffAppImage,
+    settingsSecretsCrewOffApprover,
     settingsSecretsCrewOffBody,
     settingsSecretsCrewOffNix,
     settingsSecretsCrewOffNoDesktop,
+    settingsSecretsCrewOffNoPassword,
     settingsSecretsCrewOffNote,
     settingsSecretsCrewOffNoteThere,
     settingsSecretsCrewOffOther,
@@ -46540,6 +51949,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsEndAllowance,
     settingsSecretsExportFailed,
     settingsSecretsExportHistory,
+    settingsSecretsFailedMissingBeside,
+    settingsSecretsFailedNamesCopy,
+    settingsSecretsFailedNotStarted,
+    settingsSecretsFailedReadOnlyCopy,
+    settingsSecretsFailedSignal,
+    settingsSecretsFailedTaskCommand,
     settingsSecretsFinishForm,
     settingsSecretsFinishFormOrChange,
     settingsSecretsForgetRemovesThere,
@@ -46548,6 +51963,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsKeptDecisionModels,
     settingsSecretsKeptForProgram,
     settingsSecretsKeptLeftOver,
+    settingsSecretsKeptLiveVoice,
     settingsSecretsKeptSignIn,
     settingsSecretsKeptUsageReport,
     settingsSecretsKeptWebSearch,
@@ -46590,11 +52006,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsRemovalMacBusy,
     settingsSecretsRemovalOnMac,
     settingsSecretsRemovalStartsHere,
+    settingsSecretsRestartToUse,
+    settingsSecretsRestartToUseThere,
     settingsSecretsRestoreNote,
     settingsSecretsRowOfferSays,
     settingsSecretsRowOfferTitle,
+    settingsSecretsSavedStillAsks,
     settingsSecretsSaving,
     settingsSecretsSignedInSites,
+    settingsSecretsSitesOnly,
     settingsSecretsStorageLocked,
     settingsSecretsStorageNoKeyring,
     settingsSecretsStorageNoStore,
@@ -46611,6 +52031,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSharingAskContribute,
     settingsSharingAskNotNow,
     settingsSharingAskTitle,
+    settingsSharingCardLinkUntil,
+    settingsSharingCardLinks,
+    settingsSharingCardLinksDescription,
+    settingsSharingCardLinksNone,
     settingsSharingCatalog,
     settingsSharingCatalogNote,
     settingsSharingContribution,
@@ -46622,6 +52046,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSharingDiagnosticsSentTitle,
     settingsSharingDiagnosticsWaiting,
     settingsSharingEventIosSceneLevel,
+    settingsSharingEventOutputReported,
     settingsSharingHeading,
     settingsSharingInstallId,
     settingsSharingInstallIdNote,
@@ -46631,6 +52056,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSharingReading,
     settingsSharingRecordsWaiting,
     settingsSharingRecordsWaitingNewest,
+    settingsSharingReportAppCard,
+    settingsSharingReportNoCard,
+    settingsSharingReportOnlyPhone,
     settingsSharingTerms,
     settingsSharingUpdateCheck,
     settingsSharingWhatWouldLeave,
@@ -46675,10 +52103,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSoundStyleWayfinderNightDescription,
     settingsSoundVolume,
     settingsSoundVolumeDescription,
+    settingsSpeedCostCodex,
+    settingsSpeedCostGrok,
     settingsSpeedCrewSpeed,
     settingsSpeedLabel,
+    settingsSpeedLastServed,
+    settingsSpeedRepliesUnknown,
     settingsSpeedSaveFailed,
     settingsSpeedSavedUnavailable,
+    settingsSpeedScope,
     settingsSpeedShared,
     settingsSpeedUnavailable,
     settingsSpeedUnknown,
@@ -46769,7 +52202,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsMenuUseResets,
     settingsSubscriptionsMenuUseResetsDetail,
     settingsSubscriptionsModelCheckBusy,
+    settingsSubscriptionsModelCheckCannotRun,
+    settingsSubscriptionsModelCheckCatalog,
+    settingsSubscriptionsModelCheckChatGpt,
     settingsSubscriptionsModelCheckDone,
+    settingsSubscriptionsModelCheckDoneAsked,
     settingsSubscriptionsModelCheckFailed,
     settingsSubscriptionsModelCheckMissing,
     settingsSubscriptionsModelCheckNone,
@@ -46857,8 +52294,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsTwoHomes,
     settingsTwoHomesNamed,
     settingsTwoHomesStay,
+    settingsUpdateChannelAbout,
     settingsUpdateChannelCask,
     settingsUpdateChannelCommand,
+    settingsUpdateChannelFollowsHere,
+    settingsUpdateChannelFollowsHome,
+    settingsUpdateChannelSetThere,
     settingsUsageAttributionRecorded,
     settingsUsageAttributionRequested,
     settingsUsageAttributionServed,
@@ -47163,8 +52604,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsWebSearchUseResult,
     settingsWebsiteSignInsAutomaticFailed,
     settingsWebsiteSignInsEmpty,
-    settingsWebsiteSignInsHeading,
-    settingsWebsiteSignInsLead,
     settingsWebsiteSignInsOn,
     settingsWebsiteSignInsRemove,
     settingsWebsiteSignInsRemoveAll,
@@ -47212,10 +52651,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleMergingChange,
     settleMergingChangeAfterTurn,
     settleProjectAddressChanged,
+    shareAddYourName,
+    shareAuthorNote,
+    shareCancel,
+    shareCardView,
+    shareClearAnchor,
+    shareClearAnchorLabel,
+    shareClose,
+    shareCounted,
+    shareCountedAsGuest,
+    shareCountedAsName,
+    shareDamagedHeading,
+    shareDamagedSaid,
+    shareDecided,
+    shareDecidedSaid,
+    shareDecidesNote,
+    shareDelete,
+    shareEarlierVersion,
+    shareEndedHeading,
+    shareEndedSaid,
+    shareFull,
+    shareGuest,
+    shareIncompleteHeading,
+    shareIncompleteSaid,
+    shareLinkHeading,
+    shareLinkOwnRefusedSaid,
+    shareLinkRefusedHeading,
+    shareLinkRefusedSaid,
+    shareLinkSaid,
+    shareLiveBusy,
+    shareLiveDay,
+    shareLiveIdle,
+    shareLiveLost,
+    shareLiveRefused,
+    shareLiveTooFast,
+    shareMadeWith,
+    shareNameLabel,
+    shareNamePlaceholder,
+    shareNameUnchecked,
+    shareNotSent,
+    shareNoteLabel,
+    shareNotePlaceholder,
+    shareNotesCollapse,
+    shareNotesCount,
+    shareNotesFull,
+    shareNotesHeading,
+    shareNotesShow,
+    shareNotesTab,
+    shareOpenLink,
+    sharePausedHeading,
+    sharePausedSaid,
+    sharePicture,
+    sharePlaceIn,
+    sharePointAt,
+    sharePost,
+    shareQuestionsFull,
+    shareReasonCopyright,
+    shareReasonHarmful,
+    shareReasonMalware,
+    shareReasonOther,
+    shareReasonPrivate,
+    shareReasonScam,
+    shareReconnect,
+    shareReply,
+    shareReplyingTo,
+    shareReport,
+    shareReportFailed,
+    shareReportHeading,
+    shareReportQuestion,
+    shareReportSaid,
+    shareReportSend,
+    shareReportTaken,
+    shareSayWhy,
+    shareSharedBy,
+    shareSharedCard,
+    shareTakeItBack,
+    shareTheAuthor,
+    shareTooFast,
+    shareTryAgain,
+    shareUnavailableHeading,
+    shareUnavailableSaid,
+    shareUncontainedAsk,
+    shareUncontainedAskName,
+    shareUncontainedHeading,
+    shareUncontainedSaid,
+    shareUpdated,
+    shareVerifyAgain,
+    shareVerifyFailed,
+    shareVerifyHeading,
+    shareVerifySaid,
+    shareVotesClosed,
+    shareVotesNone,
+    shareVotesSoFar,
+    shareVotingClosed,
+    shareWhatWouldYouDo,
     shellAmbientPlay,
     shellAmbientQuiet,
     shellAmbientStop,
     shellAmbientStyleNamed,
+    shellCallAgain,
+    shellCallBusy,
+    shellCallDropped,
+    shellCallNotStarted,
+    shellCallOpenSettings,
+    shellCallTryAgain,
+    shellCallUnavailable,
     shellCardFoldPanels,
     shellCardMateAnswering,
     shellCardNotesFirst,
@@ -47315,12 +52855,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellProjectMoreMenu,
     shellProjectPillWords,
     shellProjectShowAll,
+    shellPromptCheckConnection,
+    shellPromptConnectFirst,
+    shellPromptFirstTask,
+    shellPromptFirstTaskVoice,
+    shellPromptFirstTaskVoiceShort,
     shellPromptMessageFirstMate,
+    shellPromptOnCall,
     shellPromptReturnToMessage,
+    shellPromptReturnToMessageShort,
+    shellPromptReturnToMessageShortest,
     shellPromptTranscribing,
     shellPromptTranscribingShort,
+    shellPromptVoice,
+    shellPromptVoiceShort,
+    shellPromptVoiceShortest,
     shellReducedMotionChangeLinux,
     shellReducedMotionChangeMac,
+    shellReducedMotionChangeMacDisplay,
+    shellReducedMotionChangeMacPreferences,
     shellReducedMotionCrewSubject,
     shellReducedMotionCrewText,
     shellReducedMotionHeadline,
@@ -47397,6 +52950,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskBrowserStoppedIdle,
     taskBrowserStoppedQuit,
     taskBrowserStoppedTaskClosed,
+    taskChecksRequiredNotReported,
     taskChecksWaitingForBatch,
     taskFilesListen,
     taskFilesNone,
@@ -47439,6 +52993,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskNextMoveReviewStopped,
     taskNoteReworkHeld,
     taskNoteSameFiles,
+    taskNoteStepPutOff,
+    taskNoteStepPutOffNothing,
     taskOverrideDirectionGone,
     taskOverrideDirectionRevised,
     taskOverrideDirectionTask,
@@ -47455,6 +53011,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskPostureReview,
     taskPostureReviewUnnamed,
     taskPostureWaitingFor,
+    taskQueueWaitCouldNotStartAlso,
+    taskQueueWaitCouldNotStartRetries,
+    taskQueueWaitCouldNotStartRetriesAlso,
     taskQueueWaitEvent,
     taskQueueWaitFilingUnread,
     taskQueueWaitFilingYours,
@@ -47462,11 +53021,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskQueueWaitSince,
     taskQueueWaitSinceUnrecorded,
     taskQueueWaitTag,
+    taskQueueWaitTagApart,
+    taskQueueWaitTagApartIn,
     taskRecordCrashHeldGuidance,
     taskRecordCrashHeldNote,
     taskRecordCrewRefusedNote,
+    taskRecordHoldEnded,
     taskRecordLeftBacklogHeldFirstmate,
     taskRecordLeftBacklogHeldYou,
+    taskRecordRenewedBoth,
+    taskRecordRenewedInstructions,
+    taskRecordRenewedPersonal,
+    taskRecordRenewedTools,
+    taskRecordRenewedUpdate,
+    taskRecordStartAgainRoom,
     taskStartWaitsTag,
     taskStartWithFirstmate,
     taskStatusComputerCatchingUp,
@@ -47476,6 +53044,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskStatusComputerRestarting,
     taskStatusComputerUpdating,
     taskStatusFirstmateOnStart,
+    taskStatusStepBackOnAnyTag,
+    taskStatusStepBackOnEvent,
+    taskStatusStepBackOnTag,
+    taskStatusStepBackOnWork,
+    taskStatusStepPutOff,
     taskStatusStoppedByCrewmate,
     taskStatusStoppedByReview,
     taskStatusSwitchingModel,
@@ -47530,9 +53103,47 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     terminalStepNotRun,
     terminalStepPress,
     terminalStepVersion,
+    timelineActorApp,
+    timelineActorCaptain,
+    timelineActorCardScript,
+    timelineActorCrewmate,
+    timelineActorFirstmate,
+    timelineActorUnknown,
+    timelineBriefRevised,
+    timelineCardChoiceRecommended,
+    timelineCardEffectCompleted,
+    timelineCardEffectFailed,
+    timelineCardEffectQueued,
+    timelineCardEffectRefused,
+    timelineCardLine,
+    timelineCardLineUntitled,
+    timelineCardOffer,
+    timelineCardOnStage,
+    timelineCardOnStageUntitled,
+    timelineCardSaid,
+    timelineCardSaidUntitled,
+    timelineCardSeen,
+    timelineCardSeenUntitled,
+    timelineCardWaiting,
+    timelineCardWaitingUntitled,
+    timelineConversationDetails,
+    timelineConversationMoved,
+    timelineConversationRecorded,
+    timelineConversationResumed,
+    timelineConversationStarted,
     trayOpen,
     trayQuit,
     uiButtonPending,
+    uiCallArmed,
+    uiCallConnecting,
+    uiCallControls,
+    uiCallEnd,
+    uiCallMute,
+    uiCallMuted,
+    uiCallMutedKey,
+    uiCallSpoken,
+    uiCallStart,
+    uiCallUnmute,
     uiCardFind,
     uiCardFindClose,
     uiCardFindCount,
@@ -47542,6 +53153,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiCardFindPrevious,
     uiCardKindAttention,
     uiCardKindDecision,
+    uiCardKindEnded,
     uiCardKindNote,
     uiCardKindTask,
     uiCardListAside,
@@ -47599,6 +53211,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiPictureViewerPicturesFrom,
     uiPictureViewerPlay,
     uiPictureViewerPrevious,
+    uiPictureViewerRemove,
     uiPictureViewerReplay,
     uiPictureViewerSaveFailed,
     uiPictureViewerSaveToDownloads,
@@ -47654,6 +53267,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskPriorityNormal,
     uiTaskPriorityUrgent,
     uiTaskResourceRun,
+    uiTaskResourceRunDisk,
     uiTaskResourceRunFree,
     uiTaskResourceRunHigh,
     uiTaskResourceRunLow,
@@ -47681,6 +53295,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateDownloadUnreachable,
     updateInstallerNoStart,
     updateLinuxInstallerNeeds,
+    updateMacNotStaged,
     updateNotFollowed,
     updateNotInstalled,
     updateOwnBuild,
@@ -47755,10 +53370,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     viewHomeUpdateSaving,
     viewHomeUpdateStarting,
     viewHomeUpdateTryAgain,
-    viewHomeUpdateWaitingFor,
     viewLineControlOff,
     viewModelCheckUpdateThere,
     viewOwnListOutOfReach,
+    viewOwnUpdatePastHome,
     viewPillControlOff,
     viewPillNewer,
     viewPillNewerHears,
@@ -47878,13 +53493,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsAntigravityMissingApp": ["here"],
     "accountsAntigravityModelNotOffered": ["model"],
     "accountsAntigravityModelUnconfirmed": [],
-    "accountsAntigravityNoGemini": [],
     "accountsAntigravityNoModel": [],
     "accountsAntigravityNoOneShot": [],
     "accountsAntigravityNoReader": [],
     "accountsAntigravityNoTools": ["here"],
-    "accountsAntigravityNotGemini": ["model"],
     "accountsAntigravityNotNow": [],
+    "accountsAntigravityOnlyOrchestrator": [],
     "accountsAntigravityOrchestrator": ["model"],
     "accountsAntigravityRepositorySkillsOff": ["here"],
     "accountsAntigravitySignInGo": [],
@@ -47898,6 +53512,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsAntigravityTurnLimit": ["reason"],
     "accountsAntigravityTurnLimitUnknown": [],
     "accountsAntigravityWarningAllowed": [],
+    "accountsAntigravityWarningClaude": [],
     "accountsAntigravityWarningCrewOnly": [],
     "accountsAntigravityWarningFaq": [],
     "accountsAntigravityWarningRuns": ["here"],
@@ -47907,7 +53522,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsArrivalAway": ["computer"],
     "accountsArrivalReconnecting": ["computer"],
     "accountsClaudeAlreadyConnected": [],
+    "accountsClaudeChecking": [],
     "accountsClaudeInstallFirst": [],
+    "accountsClaudeLoginSilent": [],
     "accountsClaudeLoginUnfinished": ["here"],
     "accountsClaudeLoginUnreadable": ["here"],
     "accountsClaudeLoginUnreadableReopen": ["here"],
@@ -48250,6 +53867,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsSavedResetUsedAuto": ["account", "count"],
     "accountsSavedResetUsedAutoChecking": ["account"],
     "accountsSavedResetUsedChecking": ["account"],
+    "accountsSignInNoAnswer": ["name"],
     "accountsUseSavedResetsSignInFirst": ["account"],
     "activityLeftRailWidthReset": [],
     "activityLeftRailWidthSet": ["percent"],
@@ -48259,6 +53877,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "activityRightRailWidthSet": ["percent"],
     "activitySearchedWebWith": ["query", "source"],
     "attachCancelled": ["name"],
+    "automationDaysEveryDay": [],
+    "automationDaysFridays": [],
+    "automationDaysMondays": [],
+    "automationDaysSaturdays": [],
+    "automationDaysSundays": [],
+    "automationDaysThursdays": [],
+    "automationDaysTuesdays": [],
+    "automationDaysWednesdays": [],
+    "automationDaysWeekdays": [],
+    "automationDaysWeekends": [],
     "automationEventsSkipped": [],
     "automationKeptOffer": ["choice", "offer", "rule"],
     "automationLooksFailing": ["since"],
@@ -48269,10 +53897,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "automationRunSkipped": ["count", "date"],
     "automationRunSkippedState": [],
     "automationScreenedNote": [],
+    "automationStartedTask": ["name"],
+    "automationStartedTaskUnnamed": [],
+    "automationStateCompleted": [],
+    "automationStateDraft": [],
+    "automationStateEnabled": [],
     "automationStateFailing": [],
+    "automationStatePaused": [],
     "automationWaitsFor": [],
     "automationWaitsForNote": [],
     "automationWaitsForPlaceholder": [],
+    "automationWhenDaily": ["times"],
+    "automationWhenEventUnknown": [],
+    "automationWhenEveryHour": [],
+    "automationWhenEveryHours": ["count"],
+    "automationWhenEveryMinutes": ["count"],
+    "automationWhenOnce": ["date"],
+    "automationWhenWeekly": ["days", "times"],
     "batchesControlNotBatched": ["project"],
     "batchesControlStartEmpty": ["project"],
     "batchesControlStartOpen": ["label", "project"],
@@ -48388,6 +54029,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserControlName": ["action", "holder"],
     "cardBrowserCopyAddress": [],
     "cardBrowserCrewmateCannotSee": [],
+    "cardBrowserDialogAnswer": [],
+    "cardBrowserDialogCancel": [],
+    "cardBrowserDialogFailed": [],
+    "cardBrowserDialogFirst": [],
+    "cardBrowserDialogGone": [],
+    "cardBrowserDialogOk": [],
+    "cardBrowserDialogSays": ["site"],
     "cardBrowserEngineDebuggingOff": ["browser"],
     "cardBrowserEngineExtensionMissing": ["browser", "extension"],
     "cardBrowserEngineNotInstalled": [],
@@ -48397,6 +54045,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserForward": [],
     "cardBrowserFullOpen": ["count", "number"],
     "cardBrowserFullPress": ["count", "number"],
+    "cardBrowserGoogleRefused": [],
+    "cardBrowserGoogleRefusedHeld": [],
     "cardBrowserHandFailed": ["place"],
     "cardBrowserHttpUpdate": [],
     "cardBrowserManage": [],
@@ -48498,6 +54148,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardConsentReaches": [],
     "cardConsentReachesAll": [],
     "cardConsentReachesNamed": [],
+    "cardConsentReachesProject": ["project"],
     "cardConsentReads": [],
     "cardConsentReadsList": ["list"],
     "cardConsentReadsNothing": [],
@@ -48506,6 +54157,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardConsentShowsPanels": ["count"],
     "cardConsentTurnBackOn": [],
     "cardConsentTurnsOff": [],
+    "cardConsentTurnsOffInProject": ["project"],
     "cardConsentUses": [],
     "cardConsentUsesActions": ["count", "integration", "names"],
     "cardConsentUsesEvents": ["count", "integration", "names"],
@@ -48523,6 +54175,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardCrewmateSendFailed": [],
     "cardCrewmateSurface": [],
     "cardDecline": [],
+    "cardEndedClose": [],
+    "cardEndedCloseCard": [],
+    "cardEndedCloseRest": [],
+    "cardEndedLineCrewmate": [],
+    "cardEndedLineCrewmateReason": ["reason"],
+    "cardEndedLineFirstmate": [],
+    "cardEndedLineFirstmateReason": ["reason"],
     "cardEndedSettledLine": ["reason"],
     "cardFileInChange": [],
     "cardFileInFolder": ["folder"],
@@ -48552,6 +54211,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardFirstmateCrewOnlyTitle": ["model"],
     "cardGateStripHeading": ["label"],
     "cardGateStripNote": [],
+    "cardGotIt": [],
+    "cardGotItRest": [],
+    "cardGotItRestRecord": ["key"],
     "cardHeadMoreProjects": ["count"],
     "cardHeadMoreProjectsLabel": ["count"],
     "cardHeadProject": ["key"],
@@ -48559,6 +54221,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardHeadingBefore": [],
     "cardHeadingWhatChanged": [],
     "cardHeadingWhy": [],
+    "cardIntegrationAskAccount": ["account"],
     "cardKnowledgeConceptRef": ["id", "title"],
     "cardKnowledgeFindingRef": ["id", "title"],
     "cardKnowledgeRetired": [],
@@ -48578,8 +54241,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardLeaveHide": [],
     "cardLeaveHidePanelRest": [],
     "cardLeaveHideRest": [],
+    "cardLinkInputEmpty": [],
+    "cardLinkInputLead": [],
+    "cardLinkInputOpen": ["counts"],
+    "cardLinkInputTitle": [],
+    "cardLinkInputVotes": [],
+    "cardLinkNoteCount": ["count"],
+    "cardLinkNoteOnCard": [],
+    "cardLinkNoteOnPicture": [],
+    "cardLinkNoteOnWords": ["excerpt"],
+    "cardLinkNoteQuote": ["who"],
+    "cardLinkNoteRemove": [],
+    "cardLinkNoteRemoveFailed": [],
+    "cardLinkNoteUse": [],
     "cardLinkRefused": [],
     "cardLinkRefusedDismiss": [],
+    "cardLinkVoteCount": ["count"],
+    "cardLinkVotesFromLink": ["count"],
     "cardModelAndEffort": ["level", "model"],
     "cardModelCreditsMove": ["model"],
     "cardModelCreditsOthers": [],
@@ -48691,19 +54369,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardRecordNoPlanWhy": [],
     "cardRecordNoReason": [],
     "cardRecordNoVerdict": [],
+    "cardRecordNotLoaded": [],
     "cardRecordPartOf": [],
     "cardRecordParts": [],
     "cardRecordProjectRepository": ["project", "repository"],
     "cardRecordRunsOn": [],
     "cardRecordSpend": [],
     "cardRecordStillStarting": [],
-    "cardRecordUnreadable": [],
     "cardRecordVerdict": ["verdict"],
     "cardRecordWaitsOn": [],
     "cardRecordWhy": [],
     "cardRecordYouSaid": [],
     "cardReplyHint": [],
     "cardRequiredActionCrewBrowser": [],
+    "cardRequiredActionMergedApart": ["project", "rest", "task"],
     "cardRequiredActionNothingMerged": ["task"],
     "cardRequiredActionTagFound": ["tag"],
     "cardRequiredActionTerminalClosed": [],
@@ -48764,9 +54443,78 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSavedResetCrewWaitsThere": ["where"],
     "cardSavedResetsNow": ["account", "count"],
     "cardSavedResetsOpenPage": ["site"],
+    "cardShareAllowance": ["inUse", "links"],
+    "cardShareChanged": [],
+    "cardShareClose": [],
+    "cardShareClosed": [],
+    "cardShareCopied": [],
+    "cardShareCopyLink": [],
+    "cardShareCreate": [],
+    "cardShareDayCount": ["count"],
+    "cardShareDayCountAfterFirstWeek": ["count"],
+    "cardShareDayCountFrom": ["count", "date"],
+    "cardShareDays": [],
+    "cardShareDetailCount": ["count"],
+    "cardShareDetailShow": ["text"],
+    "cardShareDetailsHeading": [],
+    "cardShareDetailsLead": [],
+    "cardShareDetailsNone": [],
+    "cardShareEnd": [],
+    "cardShareFirstWeek": ["days", "fullDays", "fullLinks", "links"],
+    "cardShareFirstWeekGrows": ["date", "days", "fullDays", "fullLinks", "links"],
+    "cardShareHideHeading": [],
+    "cardShareHideLead": [],
+    "cardShareHideSelection": [],
+    "cardShareHideWords": [],
+    "cardShareKeyNeverShown": [],
+    "cardShareKindAddress": [],
+    "cardShareKindComputer": [],
+    "cardShareKindEmail": [],
+    "cardShareKindKey": [],
+    "cardShareKindPath": [],
+    "cardShareLead": [],
+    "cardShareLinkUntil": ["date"],
+    "cardShareMenu": [],
+    "cardShareName": [],
+    "cardShareNameLead": [],
+    "cardShareNotOffered": [],
+    "cardShareOpen": [],
+    "cardSharePictureLeaveOut": [],
+    "cardSharePictureNumber": ["number"],
+    "cardSharePicturesHeading": [],
+    "cardSharePicturesLead": [],
+    "cardSharePreview": [],
+    "cardShareReading": [],
+    "cardShareRefusedChanged": [],
+    "cardShareRefusedClosed": [],
+    "cardShareRefusedDisabled": [],
+    "cardShareRefusedGone": [],
+    "cardShareRefusedNotShareable": [],
+    "cardShareRefusedOpenLinks": [],
+    "cardShareRefusedTooBig": [],
+    "cardShareRefusedTooMany": [],
+    "cardShareRefusedUnavailable": [],
+    "cardShareRefusedUnreachable": [],
+    "cardShareScripts": [],
+    "cardShareShowDecision": [],
+    "cardShareShowDecisionLead": [],
+    "cardShareStays": [],
+    "cardShareStaysFiles": ["names"],
+    "cardShareStaysHeading": [],
+    "cardShareStaysRecordings": [],
+    "cardShareTitle": [],
+    "cardShareUnhide": [],
+    "cardShareUpdate": [],
+    "cardSignInAgainNotNow": [],
     "cardSinceSeenApproved": ["when"],
     "cardSinceSeenChose": ["button", "when"],
     "cardSinceSeenSaw": ["when"],
+    "cardSkipStripExempt": ["count", "names", "place"],
+    "cardSkipStripFailedCheck": [],
+    "cardSkipStripHeading": ["place"],
+    "cardSkipStripMaySkip": ["place"],
+    "cardSkipStripNothingBefore": [],
+    "cardSkipStripRuleSet": ["name"],
     "cardSoundUnplayable": [],
     "cardSoundWord": [],
     "cardSpentStartAgain": [],
@@ -48816,8 +54564,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardThreadNewCount": ["count"],
     "cardThreadNoAnswer": [],
     "cardThreadNoComment": [],
-    "cardThreadRemoveNamed": ["name"],
-    "cardThreadRemovePicture": [],
     "cardThreadReplyField": [],
     "cardThreadRevisedBy": ["label"],
     "cardThreadRevisedByAfterClose": ["label"],
@@ -48868,6 +54614,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandBrowserControlWords": [],
     "commandBrowserPage": [],
     "commandBrowserPageWords": [],
+    "commandCallMute": [],
+    "commandCallMuteWords": [],
+    "commandCallToggle": [],
+    "commandCallToggleWords": [],
     "commandCancel": [],
     "commandCancelWords": [],
     "commandCardsChoice1": [],
@@ -48891,6 +54641,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCardsFindWords": [],
     "commandCardsGoTo": [],
     "commandCardsGoToWords": [],
+    "commandCardsLinkInput": [],
+    "commandCardsLinkInputWords": [],
     "commandCardsMaximize": [],
     "commandCardsMaximizeWords": [],
     "commandCardsMinimize": [],
@@ -48913,6 +54665,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCardsQuestionWords": [],
     "commandCardsSelectWords": [],
     "commandCardsSelectWordsWords": [],
+    "commandCardsShare": [],
+    "commandCardsShareWords": [],
     "commandCardsShowActivity": [],
     "commandCardsShowActivityWords": [],
     "commandCardsShowBrowser": [],
@@ -48940,8 +54694,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandComputersNext": [],
     "commandComputersPrevious": [],
     "commandCrewBrowse": [],
-    "commandCrewGroupingToggle": [],
-    "commandCrewGroupingToggleWords": [],
+    "commandCrewGroupingComputer": [],
+    "commandCrewGroupingComputerWords": [],
+    "commandCrewGroupingNone": [],
+    "commandCrewGroupingNoneWords": [],
+    "commandCrewGroupingProject": [],
+    "commandCrewGroupingProjectWords": [],
     "commandDevicesCrewCap": [],
     "commandDevicesCrewCapWords": [],
     "commandDevicesTryAgain": [],
@@ -49114,9 +54872,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "composerHintReplaces": [],
     "composerHintSendsAsNew": [],
     "composerLines": ["count"],
+    "composerPictureOpen": ["name"],
+    "composerPicturePeekHint": [],
     "composerPictureTooBig": ["max"],
     "composerPicturesBudget": ["max"],
+    "composerPicturesNotSent": [],
     "composerReplacesLast": [],
+    "composerTextNotSent": [],
     "composerTextTooBig": ["max"],
     "composerTooLargeForHome": [],
     "composerTooLongShorten": [],
@@ -49147,6 +54909,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewActivePage": ["page", "pages"],
     "crewBacklogPage": ["page", "pages"],
     "crewFirstmateLabel": ["state"],
+    "crewLabelReview": ["name"],
     "crewLabels": [],
     "crewNextComputers": [],
     "crewNextProjects": [],
@@ -49210,6 +54973,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmateMoveReviewReadsValidation": [],
     "crewmateMoveSourceConfirms": ["computer"],
     "crewmateMoveSourceSilent": ["computer"],
+    "crewmateMoveSpentThere": ["computer", "model", "time"],
+    "crewmateMoveSpentThereUnread": ["computer", "model"],
     "crewmateNoOutput": [],
     "crewmateNoResult": [],
     "crewmateOpen": [],
@@ -49493,6 +55258,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveTask": ["computer"],
     "devicesMoveTasks": ["computer", "done", "total"],
     "devicesMoveWaitingInCopy": ["computer"],
+    "devicesMovedAtLogin": ["computer", "from"],
+    "devicesMovedNotAtLogin": ["computer", "from"],
     "devicesNearbyPort": [],
     "devicesNearbyPortPlaceholder": [],
     "devicesNearbyRemoteLoginOn": [],
@@ -49589,6 +55356,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesSourceWentBack": ["device"],
     "devicesTakesNoWork": ["device"],
     "devicesTerminalControlOnly": ["here"],
+    "devicesTerminalJoinNotSaved": ["here", "home"],
     "devicesTerminalJoinedControlOnly": ["here", "home"],
     "devicesTerminalWorkOnly": [],
     "devicesUpdateApp": [],
@@ -49601,12 +55369,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesUpdateSaving": ["device"],
     "devicesUpdateSavingUntil": ["time"],
     "devicesUpdateWaitingFor": ["tasks"],
+    "devicesWindowsInstallThere": ["device", "version"],
+    "devicesWindowsNoZip": ["version"],
+    "devicesWindowsZipUnreachable": ["version"],
     "devicesWorkCopyGone": ["device"],
     "devicesWorkJoinHeldMessage": [],
     "devicesWorkJoinHeldNext": [],
     "devicesWorkJoinHeldTitle": [],
     "devicesWorkJoined": [],
     "devicesWorkSavedByNewer": [],
+    "devicesWorkWelcomeNotSaved": ["here", "home"],
     "dialogAdd": [],
     "dialogAttach": [],
     "dialogCancel": [],
@@ -49623,6 +55395,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "displayXvfbSaid": ["said"],
     "displayXvfbSilent": [],
     "displayXvfbSlow": [],
+    "draftOnlyAsks": ["who"],
+    "draftOnlyButton": [],
+    "draftOnlyDenied": [],
+    "draftOnlyEligible": ["who"],
+    "draftOnlyMergeHold": [],
+    "draftOnlyMissing": [],
+    "draftOnlyMoved": [],
+    "draftOnlyNotSent": [],
+    "draftOnlyOfferEnded": [],
+    "draftOnlyRecipientsUnknown": [],
+    "draftOnlyRefused": [],
+    "draftOnlySignIn": [],
+    "draftOnlyUnavailable": [],
+    "draftOnlyUnknown": [],
+    "draftOnlyUnsupported": [],
     "feedAddRefusedNowhere": ["title"],
     "feedAddRefusedSources": ["entries", "title"],
     "feedAddRefusedUnreadable": ["title"],
@@ -49658,6 +55445,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedBatchQueuedHost": ["label", "project"],
     "feedBatchRetried": ["label", "project"],
     "feedBatchSentBack": ["project", "reason", "title"],
+    "feedBatchStoryTooLong": ["label", "project", "titles"],
     "feedBatchTrial": ["label", "project"],
     "feedBatchTrialFailed": ["checks", "label", "project"],
     "feedBatchTrialFailedUnnamed": ["label", "project"],
@@ -49703,6 +55491,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedComputerWorkOn": ["name", "where"],
     "feedContainerFinished": [],
     "feedContainerStopped": [],
+    "feedCrewMemoryHeld": ["program"],
+    "feedCrewMemoryHeldAny": [],
+    "feedCrewMemoryRefused": ["program"],
+    "feedCrewMemoryRefusedAny": [],
+    "feedCrewMemoryStopped": ["program"],
+    "feedCrewMemoryStoppedAny": [],
     "feedDeliveryBatched": [],
     "feedDeliveryInPlace": [],
     "feedDeliveryLocal": [],
@@ -49718,13 +55512,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedFileSettingsCleared": ["commit", "name"],
     "feedFileSettingsWaiting": ["commit", "name"],
     "feedFinished": [],
+    "feedFirstMateMovedKeptConversation": ["model", "provider"],
+    "feedFirstMateMovedNewConversation": ["model", "provider"],
     "feedFirstMateProblem": ["problem"],
+    "feedFirstMateRenewedInstructions": ["model", "provider"],
     "feedFirstMateSaid": ["text"],
     "feedFirstMateSet": ["text"],
     "feedFirstmateStepFiled": ["change"],
     "feedFirstmateStepFiledWhy": ["change", "why"],
     "feedGuidanceKeepsPlace": ["task"],
     "feedHandedToFirstmate": [],
+    "feedLineKeptByDirection": ["direction"],
+    "feedLineKeptOnCard": [],
     "feedMerged": [],
     "feedMergesOnItsOwn": [],
     "feedModelCreditsRanOut": [],
@@ -49735,10 +55534,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedNoted": ["text"],
     "feedPersonalized": ["text"],
     "feedProblem": ["problem"],
+    "feedProblemFirstMateTold": [],
+    "feedProblemNamedFirstMateTold": ["problem"],
+    "feedProblemRetriedOnItsOwn": ["problem"],
+    "feedProblemRetryStopped": ["problem"],
+    "feedProblemUnnamed": [],
     "feedProgramParts": ["done", "title", "total"],
     "feedProgramPartsStopped": ["done", "stopped", "title", "total"],
     "feedProjectCloned": ["name", "who"],
     "feedProjectCreated": ["name", "who"],
+    "feedProjectFolderBack": ["branch"],
+    "feedProjectFolderUpToDate": ["branch"],
     "feedProjectLinked": ["name", "who"],
     "feedProjectRemoved": ["name", "who"],
     "feedProjectRepositoryAdded": ["name", "project", "who"],
@@ -49755,6 +55561,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedResetRemovalRemoved": ["name"],
     "feedResetRemovalStayed": ["name"],
     "feedReviewBlocked": [],
+    "feedReviewBranchHasCommit": [],
+    "feedReviewCopyHasCommits": [],
+    "feedReviewCopyHasEdits": [],
     "feedReviewFindings": [],
     "feedReviewPassed": [],
     "feedReviewPassedRisk": ["risk"],
@@ -49767,6 +55576,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedRunsOnHere": ["computer", "here", "name"],
     "feedRunsOnThere": ["name", "where"],
     "feedServerReason": ["line", "reason"],
+    "feedSignedOff": [],
     "feedStarted": [],
     "feedStopped": [],
     "feedTagCheckFinished": ["count", "project"],
@@ -49888,6 +55698,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsAskChangeProject": [],
     "integrationsAskChangeTitle": ["place"],
     "integrationsAskDeny": [],
+    "integrationsAskFirstLine": [],
     "integrationsAskOnce": [],
     "integrationsAskOnceLine": [],
     "integrationsAskProject": [],
@@ -49926,7 +55737,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsConnectOfferNotNow": [],
     "integrationsConnectOfferOpen": ["name"],
     "integrationsConnectOfferTitle": ["name"],
+    "integrationsForgeSignInKeyLabel": ["account", "name"],
+    "integrationsForgeSignInReadOperation": ["name"],
+    "integrationsForgeSignInRenewOperation": ["name"],
+    "integrationsForgeSignInUseLabel": ["name"],
+    "integrationsForgeSignInUseReason": ["name"],
+    "integrationsForgeSignInUseResult": [],
     "integrationsForgeSignedIn": ["name"],
+    "integrationsGoogleAccountGone": [],
+    "integrationsGoogleAccountTaken": ["account"],
     "integrationsGoogleAgentOn": [],
     "integrationsGoogleAgentRefused": [],
     "integrationsGoogleAgentRefusedDetail": [],
@@ -49941,6 +55760,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsGoogleExchangeResult": [],
     "integrationsGoogleNotOnYet": ["count"],
     "integrationsGoogleOpenCloud": [],
+    "integrationsGoogleOtherAccountAdd": ["account"],
+    "integrationsGoogleOtherAccountGone": [],
+    "integrationsGoogleOtherAccountLead": ["account", "row"],
+    "integrationsGoogleOtherAccountNotNow": [],
+    "integrationsGoogleRemoveCancel": [],
+    "integrationsGoogleRemoveOthers": ["account"],
     "integrationsGoogleServiceCalendar": [],
     "integrationsGoogleServiceDocs": [],
     "integrationsGoogleServiceDrive": [],
@@ -49979,6 +55804,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsGoogleTurnOnSteps": [],
     "integrationsGoogleWithoutDrive": [],
     "integrationsGoogleWithoutDriveDetail": [],
+    "integrationsGroupNone": ["name"],
+    "integrationsGroupSendsAsk": [],
     "integrationsMcpAdd": ["name"],
     "integrationsMcpBlocked": [],
     "integrationsMcpBlockedDetail": [],
@@ -50010,9 +55837,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsMcpOwnAppCopy": [],
     "integrationsMcpOwnAppHint": [],
     "integrationsMcpOwnAppId": [],
-    "integrationsMcpOwnAppOtherSite": ["name", "page", "token"],
     "integrationsMcpOwnAppReturn": [],
     "integrationsMcpOwnAppSecret": [],
+    "integrationsMcpOwnAppTokenAt": ["host"],
     "integrationsMcpPolicyNone": [],
     "integrationsMcpPolicyOnly": ["servers"],
     "integrationsMcpPolicySetting": ["names"],
@@ -50057,7 +55884,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "integrationsSlackSetupStepCopy": [],
     "integrationsSlackSetupStepPage": [],
     "integrationsSlackSetupTitle": [],
-    "keptCap": [],
+    "integrationsXOfferBody": ["name"],
+    "integrationsXOfferOpen": [],
+    "integrationsXOpenConnectedApps": [],
+    "integrationsXOutOfCredits": [],
+    "integrationsXRemoved": [],
+    "integrationsXSetupAnotherApp": [],
+    "integrationsXSetupClientId": [],
+    "integrationsXSetupClientSecret": [],
+    "integrationsXSetupLead": [],
+    "integrationsXSetupOpenPage": [],
+    "integrationsXSetupReuse": ["name"],
+    "integrationsXSetupRules": [],
+    "integrationsXSetupSecretHint": [],
+    "integrationsXSetupStays": [],
+    "integrationsXSetupStepApp": [],
+    "integrationsXSetupStepConnect": [],
+    "integrationsXSetupStepCopy": [],
+    "integrationsXSetupStepCredits": [],
+    "integrationsXSetupStepPage": [],
+    "integrationsXSetupTitle": [],
+    "integrationsXSetupTraining": [],
+    "integrationsXSetupWhichApp": [],
     "keptChecks": [],
     "keptChecksFailed": [],
     "keptConflict": [],
@@ -50065,6 +55913,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "keptEndedApprovalApp": [],
     "keptEndedApprovalYours": [],
     "keptEndedChanged": ["approval", "reason"],
+    "keptEndedChangedDirections": ["approval", "reason"],
     "keptEndedChangedSelf": ["approval", "reason"],
     "keptEndedReasonAssessedChanged": [],
     "keptEndedReasonAssessedFailed": [],
@@ -50074,6 +55923,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "keptGuidance": [],
     "keptHostQueue": ["place"],
     "keptHostRemoved": ["place"],
+    "keptOpenWork": ["hold"],
+    "keptOpenWorkChecks": ["hold"],
+    "keptOpenWorkChecksFailed": ["hold"],
+    "keptOpenWorkParts": ["count", "keys"],
+    "keptOpenWorkUnnamed": [],
+    "keptOpenWorkWaits": ["keys"],
     "keptProtected": ["place"],
     "keptQuestions": [],
     "keptQueueOwn": [],
@@ -50147,16 +56002,47 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeButtonAfterFixing": [],
     "mergeButtonBatch": [],
     "mergeButtonBranch": [],
+    "mergeButtonFailedChecks": [],
     "mergeButtonOnceApproved": [],
     "mergeButtonPullRequest": [],
     "mergeButtonSendForReview": [],
     "mergeButtonWhenChecksPass": [],
     "mergeContinues": [],
+    "mergeDirectionAsk": ["id"],
+    "mergeDirectionAtVersion": ["answer", "head"],
+    "mergeDirectionInvalidated": [],
+    "mergeDirectionNone": [],
+    "mergeDirectionPermit": ["id"],
+    "mergeDirectionReadingStopped": ["id"],
+    "mergeDirectionSource": ["id", "words"],
+    "mergeDirectionStale": [],
+    "mergeDirectionUnread": ["id"],
+    "mergeDirectionUnsure": [],
+    "mergeDirectionUseOff": [],
     "mergeHeldCommitted": [],
     "mergeHeldEarlier": [],
     "mergeHeldOther": [],
     "mergeHeldPushed": [],
     "mergeHeldUnpushed": [],
+    "mergeReadingAllLow": [],
+    "mergeReadingAskAnyHigh": [],
+    "mergeReadingAskHigh": ["dimension"],
+    "mergeReadingAskNotAllLow": [],
+    "mergeReadingNoHigh": [],
+    "mergeReadingNone": [],
+    "mergeReadingUnclear": ["id", "words"],
+    "mergeRecheckAsk": ["changes", "id"],
+    "mergeRecheckDirectionAdded": ["id"],
+    "mergeRecheckDirectionChanged": ["id"],
+    "mergeRecheckDirectionGone": ["id"],
+    "mergeRecheckFacts": [],
+    "mergeRecheckNone": ["changes"],
+    "mergeRecheckOther": [],
+    "mergeRecheckReview": [],
+    "mergeRecheckRigor": [],
+    "mergeRecheckUnasked": ["changes"],
+    "mergeRecheckUnsure": ["changes"],
+    "mergeRecheckWords": [],
     "mergeRefusedCommitted": [],
     "mergeRefusedEarlier": [],
     "mergeRefusedUnpushed": [],
@@ -50169,6 +56055,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeSentForReviewUnnamed": ["change", "place"],
     "mergeSetByFirstMate": [],
     "mergeSetInProject": [],
+    "mergeStartHoldChanged": ["id"],
+    "mergeStartHoldRisk": ["id"],
+    "mergeStartHoldUnread": ["id"],
+    "mergeStartSet": ["id"],
+    "mergeStartSetItem": ["id", "item"],
     "mergeWaitsForReview": [],
     "mergedAt": ["at"],
     "mergedChangeNewerOn": ["change", "place"],
@@ -50176,7 +56067,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergedChangeOnHost": ["change"],
     "mergedChangeSkippedReview": ["change", "place", "who"],
     "mergedChangeSkippedReviewUnnamed": ["change", "place"],
+    "mergedChangeSkippingRules": ["change", "place"],
     "mergedChangeWhereItLives": ["change"],
+    "mergedChangeWithFailedChecks": ["change", "place"],
     "mergedFiledNoShownStep": ["steps"],
     "mergedInCommit": ["commit"],
     "mergedInPull": ["change"],
@@ -50247,6 +56140,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "noticeAskInProject": ["ask", "project"],
     "noticeReadyToMerge": [],
     "noticeReply": [],
+    "panelAllow": [],
+    "panelAsksMore": ["project"],
     "panelBackgroundExited": [],
     "panelBackgroundPaused": [],
     "panelBackgroundStopped": [],
@@ -50354,6 +56249,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelMarkDeclined": ["place"],
     "panelMarkDetails": ["title"],
     "panelMarkFailing": ["time"],
+    "panelMarkMore": [],
     "panelMarkPaused": [],
     "panelMarkStopped": [],
     "panelMountFailed": [],
@@ -50414,8 +56310,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "pastedFileRemove": ["lines"],
     "pastedFileRemoveNamed": ["name"],
     "placeAs": ["user"],
+    "placeDirectedAwayWait": ["computer", "direction"],
+    "placeDirectedChose": ["computer", "direction"],
+    "placeDirectedHoldWait": ["computer", "direction"],
+    "placeDirectedRoomWait": ["computer", "direction"],
     "placeHeldRoomWait": [],
     "placeHere": [],
+    "placeHoldWait": ["computer"],
+    "placeHoursMoveAsked": ["direction", "from", "to"],
+    "placeHoursMoveAskedPlain": ["from", "to"],
+    "placeHoursMoved": ["direction", "from", "to"],
+    "placeHoursMovedPlain": ["from", "to"],
+    "placeHoursPaused": ["computer", "direction"],
+    "placeHoursPausedPlain": ["computer"],
+    "placeHoursResumed": ["computer"],
     "placeModelWait": [],
     "placeNamedModelWait": ["model"],
     "placeOn": ["computer"],
@@ -50470,6 +56378,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "planStepAsksAfter": ["need"],
     "planStepAsksAfterAll": [],
     "planStepAsksAtApproval": [],
+    "planStepAtApproval": [],
+    "planStepAtApprovalAfterWork": [],
+    "planStepCardUpAfterWork": [],
+    "planStepCardUpNow": [],
+    "planStepClosed": [],
+    "planStepCommand": [],
     "planStepYou": [],
     "policyAsksFirst": [],
     "policyCareBound": [],
@@ -50496,18 +56410,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectFilesFaultUnknownKey": ["key", "path"],
     "projectFilesFaultUnpaired": ["missing", "path"],
     "projectFilesFaultsTitle": ["commit"],
+    "projectFilesHeldPanel": ["panel"],
     "projectFilesHeldRule": ["rule"],
+    "projectFilesHeldRunbook": ["runbook"],
     "projectFilesHeldSettings": [],
+    "projectFilesLearnMore": [],
     "projectFilesMergeAdd": ["rule"],
     "projectFilesMergeBoth": ["rule"],
     "projectFilesMergeChecksOff": [],
     "projectFilesMergeChecksOn": [],
     "projectFilesMergeChecksRemoved": [],
     "projectFilesMergeOther": ["path"],
+    "projectFilesMergePanelAdd": ["panel", "project"],
+    "projectFilesMergePanelAddHere": ["panel"],
+    "projectFilesMergePanelChange": ["panel"],
+    "projectFilesMergePanelRemove": ["panel"],
     "projectFilesMergePrompt": ["rule"],
     "projectFilesMergeRemove": ["rule"],
     "projectFilesMergeRigor": ["rigor"],
     "projectFilesMergeRigorRemoved": [],
+    "projectFilesMergeRunbookAdd": ["project", "runbook"],
+    "projectFilesMergeRunbookAddHere": ["runbook"],
+    "projectFilesMergeRunbookChange": ["parts", "runbook"],
+    "projectFilesMergeRunbookRemove": ["runbook"],
     "projectFilesMergeScope": [],
     "projectFilesMergeScopeRemoved": [],
     "projectFilesMergeSettings": [],
@@ -50518,6 +56443,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectFilesPendingRemoved": ["commit"],
     "projectFilesRuleDelete": ["json", "md"],
     "projectFilesRuleRefused": ["json", "md"],
+    "projectFilesRunbookPartCrew": [],
+    "projectFilesRunbookPartGuide": [],
+    "projectFilesRunbookPartManifest": [],
+    "projectFilesRunbookPartOther": [],
+    "projectFilesRunbookPartSkills": [],
     "projectFilesSettingAppValue": [],
     "projectFilesSettingEmpty": [],
     "projectFilesSettingFrom": ["commit", "path"],
@@ -50557,6 +56487,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectsMoveNoTask": [],
     "projectsMoveNotNow": [],
     "projectsMoveOpenTasks": ["count", "project"],
+    "projectsMovePanels": ["count", "project"],
+    "projectsMoveRunbooks": ["count", "project"],
     "projectsMoveTitleInto": ["project", "repositories"],
     "projectsMoveTitleOwn": ["repositories"],
     "projectsPickerAll": [],
@@ -50580,6 +56512,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectsSetupDeliveryLocalOnly": [],
     "projectsSetupDeliveryQueuePr": [],
     "projectsSetupLeftFolder": [],
+    "projectsSetupPanels": ["count"],
+    "projectsSetupRunbooks": ["count"],
     "projectsSetupWorkLead": ["name"],
     "projectsSetupWorkLeadInto": ["key", "name", "project"],
     "projectsSetupWorkStart": [],
@@ -50607,9 +56541,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordCareCareful": [],
     "recordCareDefault": [],
     "recordCareQuick": [],
+    "recordClosedBeforeStart": [],
     "recordComparedComputers": [],
     "recordContinue": [],
+    "recordCreated": ["title"],
     "recordCrewmateOnModel": ["crewmate", "model"],
+    "recordCrewmateReplied": ["title", "words"],
+    "recordCrewmateRepliedUntitled": ["words"],
     "recordDeliveryBatched": [],
     "recordDeliveryLocalMerge": [],
     "recordDeliveryPullRequest": [],
@@ -50628,8 +56566,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordFactResult": [],
     "recordFactRunsOn": [],
     "recordFactTags": [],
+    "recordFirstmateReplied": ["title", "words"],
+    "recordFirstmateRepliedUntitled": ["words"],
     "recordFoldedMore": ["count"],
+    "recordFromCommand": ["command", "words"],
+    "recordFromCommandStop": ["command", "words"],
+    "recordFromPanel": ["panel", "words"],
     "recordFromTask": ["key"],
+    "recordFromVoice": ["spoken", "words"],
+    "recordFromVoiceStop": ["spoken", "words"],
     "recordGoCaptain": [],
     "recordGoFirstmate": [],
     "recordGoQueued": [],
@@ -50653,6 +56598,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordLabelMore": [],
     "recordLandsCare": ["care"],
     "recordLandsMerged": [],
+    "recordMergedPullRequest": ["change"],
     "recordMergingAsksFirst": [],
     "recordMergingOnItsOwn": [],
     "recordModeDirectPr": [],
@@ -50687,7 +56633,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordMoveCancelling": ["computer"],
     "recordMoveKeepsWorking": [],
     "recordMoveMessagesWait": [],
+    "recordMovedAfterSafeguards": ["from", "to"],
+    "recordMovedFromTo": ["from", "to"],
+    "recordMovedTo": ["to"],
     "recordOpenKeptEvidence": [],
+    "recordOpenedPullRequest": ["change"],
     "recordPartsClosedFold": ["count"],
     "recordPartsCountBacklog": ["count"],
     "recordPartsCountIdle": ["count"],
@@ -50708,12 +56658,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordPartsLastWorking": ["key"],
     "recordPartsOpen": ["open", "total"],
     "recordPartsOpenGuidance": ["counts"],
+    "recordPartsOpenUnderFinishedGuidance": ["counts", "under"],
+    "recordPartsUnderFinished": [],
+    "recordPartsUnderFinishedGuidance": ["under"],
     "recordPersonalNone": ["computer"],
     "recordPersonalVersion": ["computer", "version", "when"],
     "recordPolicyParentTask": [],
     "recordPolicyProject": [],
     "recordPolicyThisTask": [],
+    "recordPushedBranch": ["change"],
     "recordRecordedDetails": [],
+    "recordReplied": ["title", "words"],
+    "recordRepliedNoWords": ["title"],
+    "recordRepliedNoWordsUntitled": [],
+    "recordRepliedUntitled": ["words"],
     "recordReviewCarried": ["head", "key"],
     "recordReviewCarriedProof": ["head", "key"],
     "recordReviewPassedIn": ["key"],
@@ -50725,6 +56683,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordSourceGone": [],
     "recordStart": [],
     "recordStartAgain": [],
+    "recordStarted": ["who"],
+    "recordStartedCrewmate": [],
+    "recordStartedCrewmateOn": ["model"],
+    "recordStartedOn": ["model", "who"],
     "recordStarting": [],
     "recordSwitchKeep": ["running"],
     "recordSwitchNow": [],
@@ -50733,6 +56695,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordTagsEdit": [],
     "recordTagsFailed": [],
     "recordTagsNone": [],
+    "recordToldCrewmate": ["words"],
+    "recordToldCrewmateSomething": [],
     "recordTryAgain": [],
     "recordUndated": ["summary"],
     "recordUnreadable": [],
@@ -50751,6 +56715,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseACardCoversTheProjects": [],
     "refuseARecordingIsRunning": [],
     "refuseBrowserTabCannotBeFound": [],
+    "refuseCallsAreNotInThisBuild": [],
     "refuseCardIsComingUp": [],
     "refuseCloseTheOpenDialogFirst": [],
     "refuseCommandSearchIsOpen": [],
@@ -50760,6 +56725,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseFirstMateCannotControl": [],
     "refuseFirstMateShownNow": [],
     "refuseInfinitaryCouldNotConfirmHowThisCopy": [],
+    "refuseNoCallIsOn": [],
     "refuseNoCardIsShown": [],
     "refuseNoCardIsShownOrPutAside": [],
     "refuseNoCardThreadIsReadAboveIts": [],
@@ -50798,6 +56764,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseTheseAreTheLastProjects": [],
     "refuseThisCardAsksNoQuestions": [],
     "refuseThisCardCannotBeFound": [],
+    "refuseThisCardCannotBeShared": [],
     "refuseThisCardHasNoBodyToSelect": [],
     "refuseThisCardHasNoButtons": [],
     "refuseThisCardHasNoChangeLinks": [],
@@ -50811,6 +56778,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseThisCardIsPlayingNoSound": [],
     "refuseThisCardIsWorking": [],
     "refuseThisCardTakesNoReply": [],
+    "refuseThisCardWasNeverShared": [],
     "refuseThisIsTheOnlyCard": [],
     "resetCommandDone": [],
     "resetCommandHelp": [],
@@ -50873,10 +56841,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsAllowTask": [],
     "secretsApprovalAllowed": [],
     "secretsApprovalAlways": [],
-    "secretsApprovalAlwaysOn": ["computer"],
-    "secretsApprovalAlwaysProject": [],
+    "secretsApprovalAlwaysCap": [],
     "secretsApprovalAskedApp": [],
     "secretsApprovalCannotConfirm": [],
+    "secretsApprovalCannotConfirmNoPassword": [],
     "secretsApprovalChanged": [],
     "secretsApprovalChecked": [],
     "secretsApprovalComputer": [],
@@ -50900,6 +56868,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsApprovalNamedTwo": ["first", "second"],
     "secretsApprovalNever": [],
     "secretsApprovalNotKept": [],
+    "secretsApprovalNotKeptLate": [],
+    "secretsApprovalNotKeptLocked": [],
+    "secretsApprovalNotKeptUnavailable": [],
+    "secretsApprovalNotKeptUnconfirmed": [],
     "secretsApprovalOnce": [],
     "secretsApprovalRead": ["uses"],
     "secretsApprovalReason": [],
@@ -51001,6 +56973,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsPcNotSetUp": ["home"],
     "secretsPcSaveOnHome": ["home"],
     "secretsPcSaveOnHomeTask": ["home"],
+    "secretsRecoveryNoWindow": [],
+    "secretsRecoveryOldWindow": [],
     "secretsRowsAllow": [],
     "secretsRowsAlways": [],
     "secretsRowsAskedBy": ["task"],
@@ -51083,13 +57057,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceCrewGroupedByComputer": [],
     "settingsAppearanceCrewGroupedByProject": [],
     "settingsAppearanceCrewGrouping": [],
+    "settingsAppearanceCrewGroupingComputer": [],
     "settingsAppearanceCrewGroupingDescription": [],
+    "settingsAppearanceCrewGroupingNone": [],
+    "settingsAppearanceCrewGroupingProject": [],
     "settingsAppearanceCrewLabels": [],
     "settingsAppearanceCrewLabelsDescription": ["count"],
     "settingsAppearanceCrewLabelsKey": [],
     "settingsAppearanceCrewLabelsModel": [],
     "settingsAppearanceCrewLabelsOff": [],
     "settingsAppearanceCrewLabelsShort": [],
+    "settingsAppearanceCrewNotGrouped": [],
     "settingsAppearanceHeading": [],
     "settingsAppearanceKeepMaximized": [],
     "settingsAppearanceKeepMaximizedDescription": [],
@@ -51144,22 +57122,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationEventSlackThreadReplied": [],
     "settingsAutomationEventTaskClosed": [],
     "settingsAutomationEventTaskTagged": [],
+    "settingsAutomationEventWorkflowRunFailed": [],
+    "settingsAutomationEventWorkflowRunFinished": [],
+    "settingsAutomationEventWorkflowRunSucceeded": [],
     "settingsAutomationEventsPreview": [],
     "settingsAutomationFilterGmailSearch": [],
     "settingsAutomationFilterReleaseAtLeast": [],
-    "settingsAutomationFilterReleaseRepository": [],
+    "settingsAutomationFilterRepository": [],
+    "settingsAutomationFilterRunBranch": [],
+    "settingsAutomationFilterRunWorkflow": [],
     "settingsAutomationFilterSlackChannel": [],
     "settingsAutomationFilterSlackFrom": [],
     "settingsAutomationFilterSlackMentionChannel": [],
     "settingsAutomationFilterSlackThread": [],
     "settingsAutomationFilterTaggedTag": [],
     "settingsAutomationFilterTaggedTasks": [],
+    "settingsAutomationFilterXFrom": [],
     "settingsAutomationFirstMateGets": [],
     "settingsAutomationFri": [],
     "settingsAutomationFriday": [],
     "settingsAutomationHistory": [],
     "settingsAutomationInsert": [],
     "settingsAutomationInsertDetail": [],
+    "settingsAutomationInsertEvents": [],
+    "settingsAutomationInsertMissedRuns": [],
+    "settingsAutomationInsertScheduledTime": [],
+    "settingsAutomationInsertTimeZone": [],
     "settingsAutomationKeptCheck": [],
     "settingsAutomationKeptCheckUnfinished": ["time"],
     "settingsAutomationKeptDescription": [],
@@ -51271,8 +57259,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAutomationTurnOn": [],
     "settingsAutomationTurnOnLabel": [],
     "settingsAutomationTurnOnQuestion": [],
+    "settingsAutomationUnreadable": [],
     "settingsAutomationUpdateForTimes": [],
     "settingsAutomationUpdateHomeForTimes": [],
+    "settingsAutomationUseOnNote": [],
+    "settingsAutomationUseOnWhen": [],
     "settingsAutomationVersion": ["version"],
     "settingsAutomationWed": [],
     "settingsAutomationWednesday": [],
@@ -51367,6 +57358,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsCrewActionsRunsAs": ["mode"],
     "settingsDecisionUseActionReviewName": [],
     "settingsDecisionUseActionReviewReads": [],
+    "settingsDecisionUseAwakeName": [],
+    "settingsDecisionUseAwakeReads": [],
     "settingsDecisionUseCardReaderChoice": [],
     "settingsDecisionUseCardReaderCost": [],
     "settingsDecisionUseCardReaderName": [],
@@ -51386,6 +57379,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionUseInsideJobShared": [],
     "settingsDecisionUseKindName": [],
     "settingsDecisionUseKindReads": [],
+    "settingsDecisionUseMergeName": [],
+    "settingsDecisionUseMergeReads": [],
     "settingsDecisionUseReplyChecksName": [],
     "settingsDecisionUseReplyChecksReads": [],
     "settingsDecisionUseReviewerName": [],
@@ -51400,6 +57395,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsAnswerActionHardDeny": [],
     "settingsDecisionsAnswerActionSignIn": [],
     "settingsDecisionsAnswerActionSoftDeny": [],
+    "settingsDecisionsAnswerAwakeAnyTime": [],
+    "settingsDecisionsAnswerAwakeKeep": [],
+    "settingsDecisionsAnswerAwakeNamed": [],
+    "settingsDecisionsAnswerAwakeNone": [],
+    "settingsDecisionsAnswerAwakeSleep": [],
+    "settingsDecisionsAnswerAwakeTimed": [],
+    "settingsDecisionsAnswerAwakeUsual": [],
     "settingsDecisionsAnswerComputerKeep": [],
     "settingsDecisionsAnswerComputerNamed": [],
     "settingsDecisionsAnswerComputerOther": [],
@@ -51542,6 +57544,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesAddressSay": ["sshOn"],
     "settingsDevicesAddressTitle": [],
     "settingsDevicesAnotherUserHere": [],
+    "settingsDevicesAwakeBattery": [],
+    "settingsDevicesAwakeCannot": [],
+    "settingsDevicesAwakeKeeps": [],
+    "settingsDevicesAwakeKeepsDirection": ["direction"],
+    "settingsDevicesAwakeSleeps": [],
+    "settingsDevicesAwakeSleepsDirection": ["direction"],
     "settingsDevicesBringingWork": [],
     "settingsDevicesBringingWorkOf": ["projects"],
     "settingsDevicesCancel": [],
@@ -51573,6 +57581,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesCopyCommandFailed": [],
     "settingsDevicesCopyLastSwitch": ["device"],
     "settingsDevicesCopyLinkFailed": [],
+    "settingsDevicesDirectedAvoid": ["direction"],
+    "settingsDevicesDirectedNotNow": ["direction"],
+    "settingsDevicesDirectedUse": ["direction"],
     "settingsDevicesDone": [],
     "settingsDevicesExpiredCommand": [],
     "settingsDevicesExpiredComputerReady": [],
@@ -51650,6 +57661,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesMoveSecretsStayNoConfirm": ["device"],
     "settingsDevicesMoveSecretsStayNoLock": ["device"],
     "settingsDevicesMoveSecretsStayOlder": ["device"],
+    "settingsDevicesMoveStartAtLogin": ["device"],
     "settingsDevicesMoveStartHere": [],
     "settingsDevicesMoveStartHereConfirm": [],
     "settingsDevicesMoveStartHereSure": ["device"],
@@ -51794,9 +57806,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesTailscaleOnPlace": ["place"],
     "settingsDevicesTailscaleOtherTailnet": ["device", "home", "tailnet"],
     "settingsDevicesTailscalePhoneInApp": [],
-    "settingsDevicesTailscalePhoneTurnOn": ["device"],
-    "settingsDevicesTailscalePhoneTurnOnAndroid": ["device"],
+    "settingsDevicesTailscalePhoneTurnOn": ["device", "home"],
+    "settingsDevicesTailscaleSaid": [],
     "settingsDevicesTailscaleSignIn": [],
+    "settingsDevicesTailscaleSignInUnreachable": [],
+    "settingsDevicesTailscaleSignInUnreachablePlace": ["place"],
+    "settingsDevicesTailscaleSignInWaiting": [],
+    "settingsDevicesTailscaleSignInWaitingPlace": ["place"],
     "settingsDevicesTailscaleSignOut": [],
     "settingsDevicesTailscaleStarting": [],
     "settingsDevicesTailscaleSwitchLabel": [],
@@ -51966,6 +57982,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralResetKeep": [],
     "settingsGeneralResetKeeps": [],
     "settingsGeneralResetKeptFiles": ["size"],
+    "settingsGeneralResetOpenLinks": ["count"],
     "settingsGeneralResetOpenTasks": ["count"],
     "settingsGeneralResetQuestion": [],
     "settingsGeneralResetQuestionBoth": ["home"],
@@ -51979,6 +57996,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsGeneralYourPanels": [],
     "settingsGeneralYourPanelsOn": [],
     "settingsGeneralYourPanelsSafeMode": [],
+    "settingsHomeFollowerAfter": ["name"],
+    "settingsHomeFollowerAfterHere": [],
+    "settingsHomeFollowerAsks": [],
+    "settingsHomeFollowerAway": [],
+    "settingsHomeFollowerBehind": ["version"],
+    "settingsHomeFollowerByHand": ["name"],
+    "settingsHomeFollowerByHandHere": [],
+    "settingsHomeFollowerCannot": [],
+    "settingsHomeFollowerFailed": ["version"],
+    "settingsHomeFollowerGetting": ["name", "percent", "version"],
+    "settingsHomeFollowerGettingHere": ["percent", "version"],
+    "settingsHomeFollowerNewer": ["name"],
+    "settingsHomeFollowerNewerHere": [],
+    "settingsHomeFollowerOpenDevices": [],
+    "settingsHomeFollowerOutOfReach": ["name"],
+    "settingsHomeFollowerRestart": ["name"],
+    "settingsHomeFollowerRestarting": ["version"],
+    "settingsHomeFollowerSame": [],
+    "settingsHomeFollowerWaiting": ["version"],
+    "settingsHomeFollowerWaitingHere": ["version"],
+    "settingsHomeUpdateCheckFailed": ["name"],
+    "settingsHomeUpdateChecksLater": ["name"],
+    "settingsHomeUpdateConfirmFollowers": ["count", "names"],
+    "settingsHomeUpdateFirstMate": [],
+    "settingsHomeUpdateFollowers": ["name"],
+    "settingsHomeUpdateFollowersHere": [],
+    "settingsHomeUpdateOutOfReach": ["name"],
+    "settingsHomeUpdateOwnCheck": ["name", "version"],
+    "settingsHomeUpdateSavesThere": [],
+    "settingsHomeUpdateStopsJobCount": ["count"],
+    "settingsHomeUpdateStopsJobs": ["count"],
+    "settingsHomeUpdateStopsJobsLabel": [],
+    "settingsHomeUpdateStopsList": [],
+    "settingsHomeUpdateStopsTasks": ["count", "minutes"],
+    "settingsHomeUpdateStopsTasksLabel": [],
+    "settingsHomeUpdateThisComputer": [],
+    "settingsHomeUpdateWaitingCount": ["count"],
     "settingsHooks": [],
     "settingsHooksAfter": [],
     "settingsHooksBefore": [],
@@ -52063,6 +58117,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsAs": ["account"],
     "settingsIntegrationsAskerLine": ["asker"],
     "settingsIntegrationsCheckNow": [],
+    "settingsIntegrationsCliCrewReach": [],
     "settingsIntegrationsCommandIntro": ["computer"],
     "settingsIntegrationsCommandOff": [],
     "settingsIntegrationsCommandOffKept": [],
@@ -52071,6 +58126,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsConnectionsTitle": [],
     "settingsIntegrationsCopying": [],
     "settingsIntegrationsData": [],
+    "settingsIntegrationsDestructive": [],
+    "settingsIntegrationsDirectionYesCount": ["count"],
+    "settingsIntegrationsDirectionYesEverywhere": [],
+    "settingsIntegrationsDirectionYesOpen": [],
+    "settingsIntegrationsDirectionYesProject": ["project"],
+    "settingsIntegrationsDirectionYeses": [],
+    "settingsIntegrationsDirectionYesesNote": [],
+    "settingsIntegrationsFind": [],
+    "settingsIntegrationsFindNone": [],
+    "settingsIntegrationsFindPlaceholder": [],
+    "settingsIntegrationsGroupAddedLater": ["rule"],
+    "settingsIntegrationsGroupAllDestructive": [],
+    "settingsIntegrationsGroupChanges": [],
+    "settingsIntegrationsGroupDestructive": ["count"],
+    "settingsIntegrationsGroupMixed": ["allowed", "count"],
+    "settingsIntegrationsGroupNoneOn": [],
+    "settingsIntegrationsGroupNote": [],
+    "settingsIntegrationsGroupNoteSends": [],
+    "settingsIntegrationsGroupReads": [],
+    "settingsIntegrationsGroupRuleLabel": ["group", "rule"],
+    "settingsIntegrationsGroupSends": [],
     "settingsIntegrationsHomeLine": ["count", "hosts"],
     "settingsIntegrationsHomeLineNone": [],
     "settingsIntegrationsIntro": [],
@@ -52104,6 +58180,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsThroughCli": [],
     "settingsIntegrationsTitle": [],
     "settingsIntegrationsUnreachable": [],
+    "settingsIntegrationsUseOnUnread": [],
     "settingsKeepHomeFailed": [],
     "settingsKeepHomeHere": [],
     "settingsKeepHomeLabel": [],
@@ -52129,15 +58206,66 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardCardOverlaySystemKept": ["kept", "key", "system"],
     "settingsKeyboardCardOverlayTaken": ["key", "system"],
     "settingsKeyboardChanged": [],
+    "settingsKeyboardClashCantStart": ["command", "keys", "place"],
     "settingsKeyboardClashMovesKeeps": ["clash", "command"],
     "settingsKeyboardClashMovesNoKey": ["clash", "command"],
+    "settingsKeyboardClashPlaceMainMessage": [],
+    "settingsKeyboardClashPlaceMessageField": [],
+    "settingsKeyboardClashPlaceWindow": [],
+    "settingsKeyboardClashSame": ["command", "keys", "place"],
+    "settingsKeyboardClashStarts": ["command", "keys", "place"],
     "settingsKeyboardFree": [],
     "settingsKeyboardHeading": [],
-    "settingsKeyboardJobSwitchesWorkspaces": [],
+    "settingsKeyboardJobChangesInputSource": ["key"],
+    "settingsKeyboardJobCharacterBack": ["key"],
+    "settingsKeyboardJobCharacterForward": ["key"],
+    "settingsKeyboardJobClosesWindow": ["key"],
+    "settingsKeyboardJobCopies": ["key"],
+    "settingsKeyboardJobCuts": ["key"],
+    "settingsKeyboardJobDeletesBefore": ["key"],
+    "settingsKeyboardJobDeletesNext": ["key"],
+    "settingsKeyboardJobFullScreen": ["key"],
+    "settingsKeyboardJobHides": ["key"],
+    "settingsKeyboardJobHidesOthers": ["key"],
+    "settingsKeyboardJobLineDown": ["key"],
+    "settingsKeyboardJobLineEnd": ["key"],
+    "settingsKeyboardJobLineStart": ["key"],
+    "settingsKeyboardJobLocksScreen": ["key"],
+    "settingsKeyboardJobMinimizes": ["key"],
+    "settingsKeyboardJobMovesBetweenWindows": ["key"],
+    "settingsKeyboardJobOpensCharacterViewer": ["key"],
+    "settingsKeyboardJobOpensEmojiPicker": ["key"],
+    "settingsKeyboardJobOpensLine": ["key"],
+    "settingsKeyboardJobOpensSpotlight": ["key"],
+    "settingsKeyboardJobOpensTerminal": ["key"],
+    "settingsKeyboardJobPastes": ["key"],
+    "settingsKeyboardJobQuits": ["key"],
+    "settingsKeyboardJobRedoes": ["key"],
+    "settingsKeyboardJobScreenshot": ["key"],
+    "settingsKeyboardJobSelectsAll": ["key"],
+    "settingsKeyboardJobSwapsCharacters": ["key"],
+    "settingsKeyboardJobSwitchesWorkspaces": ["key"],
+    "settingsKeyboardJobTextConsole": ["key"],
+    "settingsKeyboardJobTypesByCode": ["key"],
+    "settingsKeyboardJobUndoes": ["key"],
+    "settingsKeyboardKeysAnywhereCtrl": [],
+    "settingsKeyboardKeysAnywhereMac": [],
+    "settingsKeyboardKeysCommandMac": [],
     "settingsKeyboardNoKey": [],
     "settingsKeyboardNoMatch": [],
     "settingsKeyboardNotTyping": [],
     "settingsKeyboardOwn": [],
+    "settingsKeyboardOwnJobArrows": [],
+    "settingsKeyboardOwnJobDelete": [],
+    "settingsKeyboardOwnJobEnter": [],
+    "settingsKeyboardOwnJobEscape": [],
+    "settingsKeyboardOwnJobScroll": [],
+    "settingsKeyboardOwnJobSpace": [],
+    "settingsKeyboardOwnJobTab": [],
+    "settingsKeyboardPlaceMainMessage": [],
+    "settingsKeyboardPlaceMessageField": [],
+    "settingsKeyboardPlacePanel": ["panel"],
+    "settingsKeyboardPlaceWindow": [],
     "settingsKeyboardPrefix": [],
     "settingsKeyboardPrefixAlone": ["key"],
     "settingsKeyboardPrefixCancel": [],
@@ -52162,6 +58290,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardRecorderKeysSecond": ["addKey"],
     "settingsKeyboardRecordingLabel": ["command"],
     "settingsKeyboardRecordingWait": [],
+    "settingsKeyboardRefusalAccent": [],
+    "settingsKeyboardRefusalAnywhereHolds": ["keys"],
+    "settingsKeyboardRefusalCantKeep": ["command", "keys"],
+    "settingsKeyboardRefusalClashes": ["command", "keys"],
+    "settingsKeyboardRefusalCommand": ["command", "problem"],
+    "settingsKeyboardRefusalDesktop": ["key"],
+    "settingsKeyboardRefusalNotShortcut": [],
+    "settingsKeyboardRefusalNotTypingWindow": [],
+    "settingsKeyboardRefusalPrefix": ["problem"],
+    "settingsKeyboardRefusalPrefixAnswers": ["key"],
+    "settingsKeyboardRefusalPrefixHolds": ["keys"],
+    "settingsKeyboardRefusalTaken": ["command", "holder", "keys"],
+    "settingsKeyboardRefusalTwice": ["command", "keys"],
+    "settingsKeyboardRefusalTwoKeysStart": ["keys"],
+    "settingsKeyboardRefusalTwoKeysWindow": [],
     "settingsKeyboardReminders": [],
     "settingsKeyboardRemindersDescription": [],
     "settingsKeyboardRemove": [],
@@ -52180,6 +58323,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsKeyboardTypingMarkEnabled": [],
     "settingsKeyboardUnknownCommand": [],
     "settingsKeyboardUnreadable": [],
+    "settingsKeyboardWarningClose": [],
+    "settingsKeyboardWarningOption": ["key"],
+    "settingsKeyboardWarningOptionTypes": ["character", "key"],
     "settingsKeyboardWhereLabel": ["command", "key"],
     "settingsLanguage": [],
     "settingsLanguageDefault": ["language"],
@@ -52239,6 +58385,48 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLevelsTurnOffLabel": ["model"],
     "settingsLevelsUsedAt": ["levels"],
     "settingsLevelsUsedNone": [],
+    "settingsLiveVoiceActions": [],
+    "settingsLiveVoiceAddKey": [],
+    "settingsLiveVoiceCannotCall": [],
+    "settingsLiveVoiceCheckLimited": ["model"],
+    "settingsLiveVoiceCheckNetwork": ["model"],
+    "settingsLiveVoiceCheckNoAccount": ["model"],
+    "settingsLiveVoiceCheckRefused": ["model"],
+    "settingsLiveVoiceCheckSignIn": ["model"],
+    "settingsLiveVoiceCheckTimeout": ["model"],
+    "settingsLiveVoiceChecking": ["model"],
+    "settingsLiveVoiceChoice": [],
+    "settingsLiveVoiceCostBedrock": [],
+    "settingsLiveVoiceCostGemini": [],
+    "settingsLiveVoiceCostGrok": [],
+    "settingsLiveVoiceCostOpenai": [],
+    "settingsLiveVoiceCostOpenrouter": [],
+    "settingsLiveVoiceHeading": [],
+    "settingsLiveVoiceKeyLabel": [],
+    "settingsLiveVoiceKeyNotKept": [],
+    "settingsLiveVoiceKeyNote": [],
+    "settingsLiveVoiceKeyPlaceholder": [],
+    "settingsLiveVoiceKeyRejected": [],
+    "settingsLiveVoiceKeySave": [],
+    "settingsLiveVoiceKeyTitle": [],
+    "settingsLiveVoiceKeysFrom": ["url"],
+    "settingsLiveVoiceLine": ["model", "provider"],
+    "settingsLiveVoiceModels": [],
+    "settingsLiveVoiceNoModels": [],
+    "settingsLiveVoiceOff": [],
+    "settingsLiveVoiceRemoveKey": [],
+    "settingsLiveVoiceReplaceKey": [],
+    "settingsLiveVoiceShared": ["model", "provider"],
+    "settingsLiveVoiceSharedOpenrouter": ["model"],
+    "settingsLiveVoiceSubtitle": [],
+    "settingsLiveVoiceTalkThrough": ["model"],
+    "settingsLiveVoiceTurnOff": [],
+    "settingsLiveVoiceTurnOn": [],
+    "settingsLiveVoiceTurnOnTitle": ["model"],
+    "settingsLiveVoiceUnavailable": ["model"],
+    "settingsLiveVoiceUseModels": [],
+    "settingsLiveVoiceUseResult": [],
+    "settingsLiveVoiceUseToken": [],
     "settingsLocalSeatEndpoint": [],
     "settingsLocalSeatEndpointDescription": ["url"],
     "settingsLocalSeatEndpointLabel": [],
@@ -52265,10 +58453,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsModelsSummaryDecisionsUnanswered": [],
     "settingsModelsSummaryNew": ["count"],
     "settingsModelsSummaryNotInUse": ["count"],
+    "settingsOffPanelFromProject": ["project"],
     "settingsOutsideDataDelete": ["what"],
     "settingsOutsideDataDeleteButton": [],
     "settingsOutsideDataDescription": ["computer", "days", "what"],
     "settingsOutsideDataGoogleContent": [],
+    "settingsOutsideDataXContent": [],
     "settingsPanelsAppOnlyHides": [],
     "settingsPanelsBottom": [],
     "settingsPanelsCollapsed": [],
@@ -52289,6 +58479,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsNothing": [],
     "settingsPanelsOffIn": ["project"],
     "settingsPanelsOffInFilter": [],
+    "settingsPanelsProjectMore": ["commit"],
+    "settingsPanelsProjectPolicy": [],
+    "settingsPanelsProjectWaiting": ["commit"],
     "settingsPanelsProjects": [],
     "settingsPanelsProjectsLegend": ["title"],
     "settingsPanelsProjectsOf": ["title"],
@@ -52306,7 +58499,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsWaitsForRule": [],
     "settingsPersonalResourcesPolicyRefused": [],
     "settingsPhoneAccountsThere": ["home"],
+    "settingsPhoneAutomationActive": ["count"],
     "settingsPhoneAutomationLead": [],
+    "settingsPhoneAutomationPaused": ["active", "count"],
+    "settingsPhoneAutomationUnreadable": ["summary"],
     "settingsPhoneAutomationsThere": ["home"],
     "settingsPhoneByFirstMate": [],
     "settingsPhoneLastRan": [],
@@ -52317,12 +58513,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPhonePauseAllAsk": ["count"],
     "settingsPhoneProjectsThere": ["home"],
     "settingsPhoneRunbooksLead": [],
+    "settingsPhoneRunbooksOff": ["count", "on"],
+    "settingsPhoneRunbooksOn": ["count"],
     "settingsPhoneSave": [],
     "settingsPhoneSignIn": ["action", "where"],
     "settingsPhoneSignInAction": [],
     "settingsPhoneStoppedThere": ["home", "reason"],
     "settingsPhoneTodayPartial": [],
     "settingsPhoneUsageThere": ["home"],
+    "settingsPhoneUseOnThere": ["home"],
     "settingsPlaceMissing": ["setting"],
     "settingsPlacePath": ["section", "setting"],
     "settingsPlaceSection": ["section"],
@@ -52374,10 +58573,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyBrowserHttp": [],
     "settingsPolicyBrowserHttpOff": [],
     "settingsPolicyBrowserOff": [],
+    "settingsPolicyCardSharing": [],
+    "settingsPolicyCardSharingOff": [],
     "settingsPolicyDiagnostics": [],
     "settingsPolicyDiagnosticsOff": [],
     "settingsPolicyFrom": ["sources"],
     "settingsPolicyHeading": [],
+    "settingsPolicyHeld": [],
+    "settingsPolicyHeldDescription": ["when"],
+    "settingsPolicyHeldSince": ["when"],
     "settingsPolicyHooks": [],
     "settingsPolicyHooksRun": [],
     "settingsPolicyInstallSources": [],
@@ -52427,6 +58631,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyRunbooksMissing": ["items"],
     "settingsPolicyRunbooksOff": ["items"],
     "settingsPolicyRunbooksOn": ["items"],
+    "settingsPolicySecretsWithoutAsking": [],
+    "settingsPolicySecretsWithoutAskingOff": [],
     "settingsPolicySourceProfile": [],
     "settingsPolicySourceProfileUser": [],
     "settingsPolicySourceWindowsMachine": [],
@@ -52439,6 +58645,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPolicyUnknownValuesDescription": ["values"],
     "settingsPolicyUnreadable": [],
     "settingsPolicyUnreadableDescription": [],
+    "settingsPolicyUnreadableNoAnswer": [],
+    "settingsPolicyUnreadableNotPolicy": [],
+    "settingsPolicyUnreadableNotPolicyKey": ["key"],
+    "settingsPolicyUnreadableRefused": [],
+    "settingsPolicyUnreadableSince": ["when"],
     "settingsPolicyUpdateChannel": [],
     "settingsPolicyUpdateChannelAlpha": [],
     "settingsPolicyUpdateChannelStable": [],
@@ -52487,6 +58698,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsBatchHeldTitleRule": [],
     "settingsProjectsBatchHeldTitleSetting": [],
     "settingsProjectsBatchHeldTitleStalled": [],
+    "settingsProjectsBatchHeldTitleUnconfirmed": [],
+    "settingsProjectsBatchHeldUnconfirmed": ["since"],
     "settingsProjectsBatchHeldWhoApprove": ["key"],
     "settingsProjectsBatchHeldWhoCard": ["key"],
     "settingsProjectsBatchHeldWhoFixFailed": ["key"],
@@ -52563,6 +58776,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsFolderSave": [],
     "settingsProjectsFolderUseDefault": [],
     "settingsProjectsGroupNameDescription": ["key"],
+    "settingsProjectsIntegrations": [],
+    "settingsProjectsIntegrationsDescription": [],
+    "settingsProjectsIntegrationsNone": [],
     "settingsProjectsIntro": [],
     "settingsProjectsLabel": [],
     "settingsProjectsMoveChoose": [],
@@ -52739,11 +58955,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbooksFolder": [],
     "settingsRunbooksFolderHere": [],
     "settingsRunbooksFolderRemote": ["computer"],
+    "settingsRunbooksFromProjectNamed": ["project"],
+    "settingsRunbooksFromProjects": [],
     "settingsRunbooksMakeYourOwn": [],
     "settingsRunbooksOpenFailed": [],
     "settingsRunbooksOpenFolder": [],
     "settingsRunbooksPanels": ["panels"],
     "settingsRunbooksPersonalPolicy": [],
+    "settingsRunbooksProjectAsking": [],
+    "settingsRunbooksProjectAsksMore": ["commit"],
+    "settingsRunbooksProjectBehind": ["computer"],
+    "settingsRunbooksProjectFileAdded": ["path"],
+    "settingsRunbooksProjectFileChanged": ["path"],
+    "settingsRunbooksProjectFileRemoved": ["path"],
+    "settingsRunbooksProjectFrom": ["commit", "repository"],
+    "settingsRunbooksProjectPanels": ["panels"],
+    "settingsRunbooksProjectPolicy": [],
+    "settingsRunbooksProjectRemoved": ["commit"],
+    "settingsRunbooksProjectReplaces": ["name"],
+    "settingsRunbooksProjectWaiting": ["commit"],
     "settingsRunbooksRemoveAsk": ["name"],
     "settingsRunbooksRemoveConfirm": [],
     "settingsRunbooksRemoveKeep": [],
@@ -52768,10 +58998,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsScreenSections": [],
     "settingsSecretsAdd": [],
     "settingsSecretsAddedWithProgram": [],
+    "settingsSecretsAllowedBySetting": [],
     "settingsSecretsAllowedForItsTask": [],
     "settingsSecretsAllowedForItsTaskOn": ["computer"],
     "settingsSecretsAllowedForTaskRow": ["program", "task"],
     "settingsSecretsAllowedForTaskRowOn": ["computer", "program", "task"],
+    "settingsSecretsAlwaysConfirm": ["name"],
+    "settingsSecretsAlwaysLabel": [],
+    "settingsSecretsAlwaysNote": [],
+    "settingsSecretsAlwaysOffAnswer": [],
+    "settingsSecretsAlwaysOffBody": [],
+    "settingsSecretsAlwaysOffConfirm": ["name"],
+    "settingsSecretsAlwaysOffKeep": [],
+    "settingsSecretsAlwaysOffSaved": ["name"],
+    "settingsSecretsAlwaysOffTitle": ["name"],
+    "settingsSecretsAlwaysOnSaved": ["name"],
+    "settingsSecretsAlwaysOnlyThere": ["mac"],
+    "settingsSecretsAlwaysPolicyOff": [],
+    "settingsSecretsAlwaysStatus": ["status"],
     "settingsSecretsBackupNote": [],
     "settingsSecretsBroughtFrom": ["tool"],
     "settingsSecretsCancel": [],
@@ -52798,9 +59042,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsCountedUses": ["count", "day"],
     "settingsSecretsCrewElsewhere": ["devices"],
     "settingsSecretsCrewOffAppImage": [],
+    "settingsSecretsCrewOffApprover": [],
     "settingsSecretsCrewOffBody": [],
     "settingsSecretsCrewOffNix": [],
     "settingsSecretsCrewOffNoDesktop": [],
+    "settingsSecretsCrewOffNoPassword": [],
     "settingsSecretsCrewOffNote": [],
     "settingsSecretsCrewOffNoteThere": ["mac"],
     "settingsSecretsCrewOffOther": [],
@@ -52816,6 +59062,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsEndAllowance": [],
     "settingsSecretsExportFailed": [],
     "settingsSecretsExportHistory": [],
+    "settingsSecretsFailedMissingBeside": [],
+    "settingsSecretsFailedNamesCopy": [],
+    "settingsSecretsFailedNotStarted": [],
+    "settingsSecretsFailedReadOnlyCopy": [],
+    "settingsSecretsFailedSignal": ["signal"],
+    "settingsSecretsFailedTaskCommand": [],
     "settingsSecretsFinishForm": [],
     "settingsSecretsFinishFormOrChange": [],
     "settingsSecretsForgetRemovesThere": ["mac"],
@@ -52824,6 +59076,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsKeptDecisionModels": [],
     "settingsSecretsKeptForProgram": [],
     "settingsSecretsKeptLeftOver": [],
+    "settingsSecretsKeptLiveVoice": [],
     "settingsSecretsKeptSignIn": [],
     "settingsSecretsKeptUsageReport": [],
     "settingsSecretsKeptWebSearch": [],
@@ -52866,11 +59119,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsRemovalMacBusy": ["mac"],
     "settingsSecretsRemovalOnMac": ["mac"],
     "settingsSecretsRemovalStartsHere": ["mac"],
+    "settingsSecretsRestartToUse": [],
+    "settingsSecretsRestartToUseThere": ["mac"],
     "settingsSecretsRestoreNote": [],
     "settingsSecretsRowOfferSays": ["seconds"],
     "settingsSecretsRowOfferTitle": ["secret"],
+    "settingsSecretsSavedStillAsks": [],
     "settingsSecretsSaving": [],
     "settingsSecretsSignedInSites": [],
+    "settingsSecretsSitesOnly": ["place"],
     "settingsSecretsStorageLocked": [],
     "settingsSecretsStorageNoKeyring": [],
     "settingsSecretsStorageNoStore": [],
@@ -52887,6 +59144,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSharingAskContribute": [],
     "settingsSharingAskNotNow": [],
     "settingsSharingAskTitle": [],
+    "settingsSharingCardLinkUntil": ["date"],
+    "settingsSharingCardLinks": [],
+    "settingsSharingCardLinksDescription": [],
+    "settingsSharingCardLinksNone": [],
     "settingsSharingCatalog": [],
     "settingsSharingCatalogNote": [],
     "settingsSharingContribution": [],
@@ -52898,6 +59159,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSharingDiagnosticsSentTitle": [],
     "settingsSharingDiagnosticsWaiting": [],
     "settingsSharingEventIosSceneLevel": [],
+    "settingsSharingEventOutputReported": [],
     "settingsSharingHeading": [],
     "settingsSharingInstallId": [],
     "settingsSharingInstallIdNote": ["place"],
@@ -52907,6 +59169,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSharingReading": [],
     "settingsSharingRecordsWaiting": [],
     "settingsSharingRecordsWaitingNewest": ["shown", "total"],
+    "settingsSharingReportAppCard": [],
+    "settingsSharingReportNoCard": [],
+    "settingsSharingReportOnlyPhone": [],
     "settingsSharingTerms": [],
     "settingsSharingUpdateCheck": [],
     "settingsSharingWhatWouldLeave": ["place"],
@@ -52951,10 +59216,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSoundStyleWayfinderNightDescription": [],
     "settingsSoundVolume": [],
     "settingsSoundVolumeDescription": [],
+    "settingsSpeedCostCodex": [],
+    "settingsSpeedCostGrok": [],
     "settingsSpeedCrewSpeed": [],
     "settingsSpeedLabel": ["model"],
+    "settingsSpeedLastServed": ["provider", "speed"],
+    "settingsSpeedRepliesUnknown": ["provider"],
     "settingsSpeedSaveFailed": [],
     "settingsSpeedSavedUnavailable": ["speed"],
+    "settingsSpeedScope": [],
     "settingsSpeedShared": [],
     "settingsSpeedUnavailable": ["speed"],
     "settingsSpeedUnknown": [],
@@ -53045,7 +59315,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsMenuUseResets": [],
     "settingsSubscriptionsMenuUseResetsDetail": [],
     "settingsSubscriptionsModelCheckBusy": [],
+    "settingsSubscriptionsModelCheckCannotRun": ["models"],
+    "settingsSubscriptionsModelCheckCatalog": ["date"],
+    "settingsSubscriptionsModelCheckChatGpt": ["models"],
     "settingsSubscriptionsModelCheckDone": [],
+    "settingsSubscriptionsModelCheckDoneAsked": ["version"],
     "settingsSubscriptionsModelCheckFailed": [],
     "settingsSubscriptionsModelCheckMissing": ["provider"],
     "settingsSubscriptionsModelCheckNone": [],
@@ -53133,8 +59407,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsTwoHomes": [],
     "settingsTwoHomesNamed": ["other"],
     "settingsTwoHomesStay": ["name"],
+    "settingsUpdateChannelAbout": [],
     "settingsUpdateChannelCask": ["cask"],
     "settingsUpdateChannelCommand": [],
+    "settingsUpdateChannelFollowsHere": [],
+    "settingsUpdateChannelFollowsHome": ["name"],
+    "settingsUpdateChannelSetThere": ["name"],
     "settingsUsageAttributionRecorded": [],
     "settingsUsageAttributionRequested": [],
     "settingsUsageAttributionServed": [],
@@ -53439,8 +59717,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsWebSearchUseResult": [],
     "settingsWebsiteSignInsAutomaticFailed": ["place"],
     "settingsWebsiteSignInsEmpty": [],
-    "settingsWebsiteSignInsHeading": [],
-    "settingsWebsiteSignInsLead": [],
     "settingsWebsiteSignInsOn": ["computer"],
     "settingsWebsiteSignInsRemove": [],
     "settingsWebsiteSignInsRemoveAll": [],
@@ -53488,10 +59764,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleMergingChange": ["change"],
     "settleMergingChangeAfterTurn": ["change"],
     "settleProjectAddressChanged": [],
+    "shareAddYourName": [],
+    "shareAuthorNote": ["name"],
+    "shareCancel": [],
+    "shareCardView": [],
+    "shareClearAnchor": [],
+    "shareClearAnchorLabel": [],
+    "shareClose": [],
+    "shareCounted": [],
+    "shareCountedAsGuest": ["guest"],
+    "shareCountedAsName": ["name"],
+    "shareDamagedHeading": [],
+    "shareDamagedSaid": [],
+    "shareDecided": ["name"],
+    "shareDecidedSaid": ["name", "said"],
+    "shareDecidesNote": ["name"],
+    "shareDelete": [],
+    "shareEarlierVersion": [],
+    "shareEndedHeading": [],
+    "shareEndedSaid": [],
+    "shareFull": [],
+    "shareGuest": ["guest"],
+    "shareIncompleteHeading": [],
+    "shareIncompleteSaid": [],
+    "shareLinkHeading": [],
+    "shareLinkOwnRefusedSaid": [],
+    "shareLinkRefusedHeading": [],
+    "shareLinkRefusedSaid": [],
+    "shareLinkSaid": ["name"],
+    "shareLiveBusy": [],
+    "shareLiveDay": [],
+    "shareLiveIdle": [],
+    "shareLiveLost": [],
+    "shareLiveRefused": [],
+    "shareLiveTooFast": [],
+    "shareMadeWith": [],
+    "shareNameLabel": [],
+    "shareNamePlaceholder": [],
+    "shareNameUnchecked": ["name"],
+    "shareNotSent": [],
+    "shareNoteLabel": [],
+    "shareNotePlaceholder": [],
+    "shareNotesCollapse": [],
+    "shareNotesCount": ["count"],
+    "shareNotesFull": [],
+    "shareNotesHeading": [],
+    "shareNotesShow": ["notes"],
+    "shareNotesTab": ["count"],
+    "shareOpenLink": [],
+    "sharePausedHeading": [],
+    "sharePausedSaid": [],
+    "sharePicture": [],
+    "sharePlaceIn": ["excerpt"],
+    "sharePointAt": [],
+    "sharePost": [],
+    "shareQuestionsFull": [],
+    "shareReasonCopyright": [],
+    "shareReasonHarmful": [],
+    "shareReasonMalware": [],
+    "shareReasonOther": [],
+    "shareReasonPrivate": [],
+    "shareReasonScam": [],
+    "shareReconnect": [],
+    "shareReply": [],
+    "shareReplyingTo": ["name"],
+    "shareReport": [],
+    "shareReportFailed": [],
+    "shareReportHeading": [],
+    "shareReportQuestion": [],
+    "shareReportSaid": [],
+    "shareReportSend": [],
+    "shareReportTaken": [],
+    "shareSayWhy": [],
+    "shareSharedBy": ["name"],
+    "shareSharedCard": [],
+    "shareTakeItBack": [],
+    "shareTheAuthor": [],
+    "shareTooFast": [],
+    "shareTryAgain": [],
+    "shareUnavailableHeading": [],
+    "shareUnavailableSaid": [],
+    "shareUncontainedAsk": [],
+    "shareUncontainedAskName": ["name"],
+    "shareUncontainedHeading": [],
+    "shareUncontainedSaid": [],
+    "shareUpdated": ["name"],
+    "shareVerifyAgain": [],
+    "shareVerifyFailed": [],
+    "shareVerifyHeading": [],
+    "shareVerifySaid": [],
+    "shareVotesClosed": ["count"],
+    "shareVotesNone": [],
+    "shareVotesSoFar": ["count"],
+    "shareVotingClosed": [],
+    "shareWhatWouldYouDo": [],
     "shellAmbientPlay": [],
     "shellAmbientQuiet": [],
     "shellAmbientStop": [],
     "shellAmbientStyleNamed": ["name"],
+    "shellCallAgain": [],
+    "shellCallBusy": [],
+    "shellCallDropped": [],
+    "shellCallNotStarted": [],
+    "shellCallOpenSettings": [],
+    "shellCallTryAgain": [],
+    "shellCallUnavailable": [],
     "shellCardFoldPanels": [],
     "shellCardMateAnswering": [],
     "shellCardNotesFirst": [],
@@ -53591,12 +59968,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellProjectMoreMenu": [],
     "shellProjectPillWords": ["idle", "name", "waiting", "working"],
     "shellProjectShowAll": [],
+    "shellPromptCheckConnection": [],
+    "shellPromptConnectFirst": [],
+    "shellPromptFirstTask": [],
+    "shellPromptFirstTaskVoice": ["key"],
+    "shellPromptFirstTaskVoiceShort": ["key"],
     "shellPromptMessageFirstMate": [],
+    "shellPromptOnCall": [],
     "shellPromptReturnToMessage": ["key"],
+    "shellPromptReturnToMessageShort": ["key"],
+    "shellPromptReturnToMessageShortest": ["key"],
     "shellPromptTranscribing": [],
     "shellPromptTranscribingShort": [],
+    "shellPromptVoice": ["key"],
+    "shellPromptVoiceShort": ["key"],
+    "shellPromptVoiceShortest": ["key"],
     "shellReducedMotionChangeLinux": [],
     "shellReducedMotionChangeMac": [],
+    "shellReducedMotionChangeMacDisplay": [],
+    "shellReducedMotionChangeMacPreferences": [],
     "shellReducedMotionCrewSubject": [],
     "shellReducedMotionCrewText": [],
     "shellReducedMotionHeadline": [],
@@ -53673,6 +60063,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskBrowserStoppedIdle": [],
     "taskBrowserStoppedQuit": [],
     "taskBrowserStoppedTaskClosed": [],
+    "taskChecksRequiredNotReported": [],
     "taskChecksWaitingForBatch": [],
     "taskFilesListen": [],
     "taskFilesNone": [],
@@ -53715,6 +60106,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskNextMoveReviewStopped": ["ago", "review", "until", "why"],
     "taskNoteReworkHeld": ["title"],
     "taskNoteSameFiles": ["head", "reviewed"],
+    "taskNoteStepPutOff": ["back"],
+    "taskNoteStepPutOffNothing": [],
     "taskOverrideDirectionGone": ["direction", "holds"],
     "taskOverrideDirectionRevised": ["direction", "holds"],
     "taskOverrideDirectionTask": ["direction", "holds", "words"],
@@ -53731,6 +60124,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskPostureReview": ["who"],
     "taskPostureReviewUnnamed": [],
     "taskPostureWaitingFor": ["who"],
+    "taskQueueWaitCouldNotStartAlso": ["reason", "wait"],
+    "taskQueueWaitCouldNotStartRetries": ["reason"],
+    "taskQueueWaitCouldNotStartRetriesAlso": ["reason", "wait"],
     "taskQueueWaitEvent": ["event"],
     "taskQueueWaitFilingUnread": [],
     "taskQueueWaitFilingYours": [],
@@ -53738,11 +60134,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskQueueWaitSince": ["since", "wait"],
     "taskQueueWaitSinceUnrecorded": ["wait"],
     "taskQueueWaitTag": ["tasks"],
+    "taskQueueWaitTagApart": ["apart", "project"],
+    "taskQueueWaitTagApartIn": ["project", "tasks"],
     "taskRecordCrashHeldGuidance": [],
     "taskRecordCrashHeldNote": [],
     "taskRecordCrewRefusedNote": ["provider"],
+    "taskRecordHoldEnded": ["tasks"],
     "taskRecordLeftBacklogHeldFirstmate": [],
     "taskRecordLeftBacklogHeldYou": [],
+    "taskRecordRenewedBoth": [],
+    "taskRecordRenewedInstructions": [],
+    "taskRecordRenewedPersonal": [],
+    "taskRecordRenewedTools": [],
+    "taskRecordRenewedUpdate": [],
+    "taskRecordStartAgainRoom": [],
     "taskStartWaitsTag": ["task"],
     "taskStartWithFirstmate": ["task"],
     "taskStatusComputerCatchingUp": ["computer", "time"],
@@ -53752,6 +60157,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskStatusComputerRestarting": ["computer"],
     "taskStatusComputerUpdating": ["computer"],
     "taskStatusFirstmateOnStart": [],
+    "taskStatusStepBackOnAnyTag": [],
+    "taskStatusStepBackOnEvent": ["event"],
+    "taskStatusStepBackOnTag": ["tag"],
+    "taskStatusStepBackOnWork": ["tasks"],
+    "taskStatusStepPutOff": [],
     "taskStatusStoppedByCrewmate": ["why"],
     "taskStatusStoppedByReview": ["review", "why"],
     "taskStatusSwitchingModel": [],
@@ -53806,9 +60216,47 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "terminalStepNotRun": [],
     "terminalStepPress": [],
     "terminalStepVersion": ["version"],
+    "timelineActorApp": [],
+    "timelineActorCaptain": [],
+    "timelineActorCardScript": [],
+    "timelineActorCrewmate": [],
+    "timelineActorFirstmate": [],
+    "timelineActorUnknown": [],
+    "timelineBriefRevised": [],
+    "timelineCardChoiceRecommended": ["label"],
+    "timelineCardEffectCompleted": [],
+    "timelineCardEffectFailed": [],
+    "timelineCardEffectQueued": [],
+    "timelineCardEffectRefused": [],
+    "timelineCardLine": ["title"],
+    "timelineCardLineUntitled": [],
+    "timelineCardOffer": ["title"],
+    "timelineCardOnStage": ["title"],
+    "timelineCardOnStageUntitled": [],
+    "timelineCardSaid": ["title", "what"],
+    "timelineCardSaidUntitled": ["what"],
+    "timelineCardSeen": ["title"],
+    "timelineCardSeenUntitled": [],
+    "timelineCardWaiting": ["title"],
+    "timelineCardWaitingUntitled": [],
+    "timelineConversationDetails": [],
+    "timelineConversationMoved": [],
+    "timelineConversationRecorded": [],
+    "timelineConversationResumed": [],
+    "timelineConversationStarted": [],
     "trayOpen": [],
     "trayQuit": [],
     "uiButtonPending": [],
+    "uiCallArmed": [],
+    "uiCallConnecting": [],
+    "uiCallControls": [],
+    "uiCallEnd": [],
+    "uiCallMute": [],
+    "uiCallMuted": [],
+    "uiCallMutedKey": ["key"],
+    "uiCallSpoken": [],
+    "uiCallStart": [],
+    "uiCallUnmute": [],
     "uiCardFind": [],
     "uiCardFindClose": [],
     "uiCardFindCount": ["current", "total"],
@@ -53818,6 +60266,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiCardFindPrevious": [],
     "uiCardKindAttention": [],
     "uiCardKindDecision": [],
+    "uiCardKindEnded": [],
     "uiCardKindNote": [],
     "uiCardKindTask": [],
     "uiCardListAside": ["count"],
@@ -53875,6 +60324,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiPictureViewerPicturesFrom": ["title"],
     "uiPictureViewerPlay": [],
     "uiPictureViewerPrevious": [],
+    "uiPictureViewerRemove": [],
     "uiPictureViewerReplay": [],
     "uiPictureViewerSaveFailed": [],
     "uiPictureViewerSaveToDownloads": [],
@@ -53930,6 +60380,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskPriorityNormal": [],
     "uiTaskPriorityUrgent": [],
     "uiTaskResourceRun": [],
+    "uiTaskResourceRunDisk": ["space"],
     "uiTaskResourceRunFree": ["memory", "processors"],
     "uiTaskResourceRunHigh": [],
     "uiTaskResourceRunLow": [],
@@ -53957,6 +60408,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateDownloadUnreachable": [],
     "updateInstallerNoStart": [],
     "updateLinuxInstallerNeeds": ["needs"],
+    "updateMacNotStaged": [],
     "updateNotFollowed": [],
     "updateNotInstalled": [],
     "updateOwnBuild": [],
@@ -54031,10 +60483,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "viewHomeUpdateSaving": ["name"],
     "viewHomeUpdateStarting": ["name"],
     "viewHomeUpdateTryAgain": [],
-    "viewHomeUpdateWaitingFor": ["tasks"],
     "viewLineControlOff": [],
     "viewModelCheckUpdateThere": ["mac"],
     "viewOwnListOutOfReach": ["mac"],
+    "viewOwnUpdatePastHome": ["version"],
     "viewPillControlOff": ["name"],
     "viewPillNewer": ["name"],
     "viewPillNewerHears": ["name"],
@@ -54402,7 +60854,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const cardQuestionsSchema = array(cardQuestionSchema).max(CARD_MAX_ANSWERS);
   const cardQuestionsGapSchema = _enum(["no-fresh-reading", "too-large", "invalid"]);
   const cardPressInputSchema = strictObject({
-    kind: _enum(["pointer", "key", "command-search"]),
+    kind: _enum(["pointer", "key", "command-search", "voice"]),
     pointer: _enum(["mouse", "pen", "touch"]).optional(),
     key: _enum(["Enter", "Space"]).optional(),
     command: string().max(64).optional(),
@@ -54453,6 +60905,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     strictObject({ ok: literal(false), refused: abilityRefusalSchema })
   ]);
   const deviceMakeSchema = _enum(["link", "command", "user-command"]);
+  const placedTaskIdSchema = string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+  string().min(1).max(128);
+  const commitSchema = string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/);
+  object({
+    task: placedTaskIdSchema,
+    headSha: commitSchema,
+    /** The last base assigned to this copy; refuse to replace any other commits. */
+    previousHead: commitSchema.optional()
+  });
+  string().min(1).max(4096);
+  object({ ok: literal(true) });
   const TERMINAL_OUTPUT_CHARS = 16e3;
   const INVISIBLE = new RegExp("^\\p{Default_Ignorable_Code_Point}$", "u");
   function refusedCharacter(code, allowLines) {
@@ -54516,11 +60979,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           message: "a version pins a folder: name the folder it must be at, or leave version out"
           // i18n-exempt: a refusal served to the model stays English
         });
-      if (!/^[0-9a-f]{40}$/.test(terminal.version))
+      if (!commitSchema.safeParse(terminal.version).success)
         ctx.addIssue({
           code: "custom",
           path: ["version"],
-          message: "the version is a full 40-character commit id from git rev-parse"
+          message: "the version is a full commit id from git rev-parse: 40 hex characters, or 64 in a SHA-256 repository"
+          // i18n-exempt: a refusal served to the model stays English
         });
     }
     if (new Set(terminal.on).size !== terminal.on.length)
@@ -54821,6 +61285,117 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     fileId: string().min(1).max(128)
   });
   _enum(["opened", "revealed", "missing", "failed"]);
+  const saidTimeSchema = strictObject({ time: number() });
+  const leafFillSchema = union([string(), number(), saidTimeSchema]);
+  const saidPartSchema = strictObject({
+    m: string(),
+    a: record(string(), leafFillSchema).optional()
+  });
+  const saidSchema = strictObject({
+    m: string(),
+    a: record(string(), union([leafFillSchema, saidPartSchema])).optional()
+  });
+  const SAID_LIST = "[list]";
+  function wordList(fills) {
+    const given = fills ?? {};
+    const items = [];
+    for (let at = 0; at < Object.keys(given).length; at++) {
+      const name = given[String(at)];
+      const item = typeof name === "string" ? wordSaid({ m: name }) : void 0;
+      if (item === void 0) return void 0;
+      items.push(item);
+    }
+    return items.length ? formatList(items) : void 0;
+  }
+  const SAID_WORDS = "[words]";
+  // @__NO_SIDE_EFFECTS__
+  function saidPart(m, ...args) {
+    const [a] = args;
+    return a && Object.keys(a).length ? { m, a } : { m };
+  }
+  function isMessage(name) {
+    return Object.hasOwn(MESSAGES, name);
+  }
+  function fillOf(value) {
+    if (typeof value === "string" || typeof value === "number") return value;
+    if ("time" in value) return formatTime(value.time, { hour: "numeric", minute: "2-digit" });
+    if (value.m === SAID_LIST) return wordList(value.a);
+    return wordSaid(value);
+  }
+  function wordSaid(fact) {
+    if (fact.m === SAID_WORDS) {
+      const words2 = fact.a?.[currentLanguage()] ?? fact.a?.[SOURCE_LANGUAGE];
+      return typeof words2 === "string" ? words2 : void 0;
+    }
+    if (!isMessage(fact.m)) return void 0;
+    const given = fact.a ?? {};
+    const input2 = {};
+    for (const blank of MESSAGE_FILLS[fact.m]) {
+      const value = given[blank];
+      if (value === void 0) return void 0;
+      const filled = fillOf(value);
+      if (filled === void 0) return void 0;
+      input2[blank] = filled;
+    }
+    const word = MESSAGES[fact.m];
+    return word(input2);
+  }
+  function wordedLine(line2) {
+    if (!line2.said) return line2.text;
+    return wordSaid(line2.said) ?? line2.text;
+  }
+  const ESCAPES = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;"
+  };
+  const escapeHtml$1 = (text) => text.replace(/[&<>"]/g, (char) => ESCAPES[char] ?? char);
+  const unescapeHtml = (text) => text.replace(
+    /&(amp|lt|gt|quot|#39);/g,
+    (_, name) => name === "amp" ? "&" : name === "lt" ? "<" : name === "gt" ? ">" : name === "quot" ? '"' : "'"
+  );
+  const SAID_MARK = "data-inf-said";
+  const MARKED = new RegExp(
+    `<([a-zA-Z][a-zA-Z0-9]*)(\\s[^>]*?)?\\s${SAID_MARK}="([^"]*)"([^>]*)>([^<]*)</\\1>`,
+    "g"
+  );
+  function wordSaidBody(saved) {
+    if (!saved.includes(SAID_MARK)) return { body: saved, at: (offset) => offset };
+    const moves = [];
+    let grown = 0;
+    const body = saved.replace(
+      MARKED,
+      (whole, tag, before, raw, after, inner, offset) => {
+        let fact;
+        try {
+          const parsed = saidSchema.safeParse(JSON.parse(unescapeHtml(raw)));
+          if (!parsed.success) return whole;
+          fact = parsed.data;
+        } catch {
+          return whole;
+        }
+        const words2 = wordSaid(fact);
+        if (words2 === void 0) return whole;
+        const worded = escapeHtml$1(words2);
+        const from = offset + whole.length - `</${tag}>`.length - inner.length;
+        grown += worded.length - inner.length;
+        moves.push({ from, to: from + inner.length, grew: grown });
+        return `<${tag}${before ?? ""} ${SAID_MARK}="${raw}"${after}>${worded}</${tag}>`;
+      }
+    );
+    const at = (offset) => {
+      let shift = 0;
+      for (const move of moves) {
+        if (offset < move.from) break;
+        if (offset < move.to) return move.from + shift;
+        shift = move.grew;
+      }
+      return offset + shift;
+    };
+    return { body, at };
+  }
+  array(strictObject({ text: string(), said: saidSchema }));
   function formatDurationShort(ms) {
     const totalMinutes = Math.max(0, Math.round(ms / 6e4));
     const days = Math.floor(totalMinutes / (60 * 24));
@@ -54837,11 +61412,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** The core's operation lets a view predict the same change without classifying the card again. */
     operation: _enum(["aside", "read", "hide"]).optional()
   });
-  cardAnswerDone();
   const noteDoneSchema = object({
     label: string(),
     restWords: string(),
-    closesTask: boolean()
+    closesTask: boolean(),
+    /** Absent from a core before the button was worded from the catalog, an ended card's Close included. */
+    said: object({ label: saidSchema, restWords: saidSchema }).optional()
   });
   cardDecline();
   function answerWaitWords(since, now) {
@@ -54947,8 +61523,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** The author's reason, written for the captain; absent when it gave none. */
     reason: string().optional(),
     at: number(),
-    /** The thread's app line, whole, so every view draws the same words. */
-    line: string()
+    /** The thread's app line, whole, in English for a view that words nothing itself. */
+    line: string(),
+    /**
+     * The fact `line` was worded from, so each view words it in its own
+     * language (`endedLineWords`); absent on a card ended before it was saved.
+     */
+    said: saidSchema.optional()
   });
   const pastCarriedSchema = strictObject({
     notes: cardNotesSchema.optional(),
@@ -55044,20 +61625,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     terminal: requiredActionTerminalSchema.optional(),
     /**
-     * A plan card's step whose card waits for a tag holding the work it waits on, as a part's
-     * start can: start_plan sets it as update_task's moment tag and moment_tag on the filed step
-     * (docs/required-actions.md, "A step's waits").
+     * A step whose card waits for a tag holding the work it waits on - the parts or tasks it
+     * names, or on a merge card that merge - filed as a side-effect task's moment tag and
+     * moment_tag (docs/required-actions.md, "A step's waits").
      */
     moment: literal("tag").optional(),
-    moment_tag: string().trim().min(1).max(200).optional()
+    moment_tag: string().trim().min(1).max(200).optional(),
+    /**
+     * A step whose card goes up once the work it waits on merges, said outright: a step that
+     * waits on work names this, moment tag or waits_for. It is its own field, since a new member
+     * of `moment` would break an older side's card (`src/shared/contract-changes/step-moment.md`).
+     */
+    at_merge: literal(true).optional()
   });
   const requiredActionsSchema = array(requiredActionSchema).max(20);
   const newRequiredActionSchema = requiredActionSchema.extend({ whyOnlyYou });
-  array(
-    newRequiredActionSchema.omit({ when: true, waits_for: true, moment: true, moment_tag: true })
-  ).max(20);
+  array(newRequiredActionSchema.omit({ when: true })).max(20);
+  array(newRequiredActionSchema).max(20);
   const declarationPrerequisites = requiredActionSchema.shape.prerequisites.default([]);
-  array(newRequiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
   array(requiredActionSchema.extend({ prerequisites: declarationPrerequisites })).max(20);
   const requiredActionTextSchema = requiredActionSchema.pick({ title: true, consequence: true, instructions: true, criterion: true }).partial();
   const requiredActionCorrectionSchema = object({
@@ -55101,6 +61686,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     completedAt: number().optional(),
     cancelledReason: string().optional(),
     /**
+     * The key of the task that carries on a cancelled step's work: a drop that named it with
+     * `replaced_by` (docs/required-actions.md). The step stays cancelled, never confirmed.
+     */
+    carriedBy: string().optional(),
+    /**
      * The tag found holding the work a step waited for, kept when its card went up, with the
      * expression and merges it answered for (`TaskGraph.tagInputs`; docs/required-actions.md,
      * "A step's waits").
@@ -55114,10 +61704,30 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     opened: object({ runId: string(), computer: string() }).optional()
   });
+  const stepWayBackSchema = discriminatedUnion("kind", [
+    object({ kind: literal("event"), event: string() }),
+    object({ kind: literal("work"), work: array(string()) }),
+    object({ kind: literal("tag"), tag: string().optional() }),
+    object({ kind: literal("none") })
+  ]);
+  function stepWayBackWords(wayBack) {
+    switch (wayBack.kind) {
+      case "event":
+        return taskStatusStepBackOnEvent({ event: wayBack.event });
+      case "work":
+        return taskStatusStepBackOnWork({ tasks: wayBack.work.join(", ") });
+      case "tag":
+        return wayBack.tag ? taskStatusStepBackOnTag({ tag: wayBack.tag }) : taskStatusStepBackOnAnyTag();
+      case "none":
+        return void 0;
+    }
+  }
   const requiredActionStatusSchema = object({
     cardId: string(),
     state: _enum(["blocked", "ready", "deferred", "confirmed", "checked", "cancelled"]),
-    result: string()
+    result: string(),
+    /** Absent from an older home and on a closed step. */
+    wayBack: stepWayBackSchema.optional()
   });
   const rigorSchema = _enum(["quick", "standard", "reviewed"]);
   const reviewVerdictSchema = _enum(["pass", "findings", "blocked"]);
@@ -55160,6 +61770,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   const THROUGH_THE_COMMAND = "command";
   const throughSchema = literal(THROUGH_THE_COMMAND);
+  const THROUGH_THE_VOICE = "voice";
+  const markedThroughSchema = _enum([THROUGH_THE_COMMAND, THROUGH_THE_VOICE]);
   function isReadyDecision(card) {
     return !card.awaiting && card.actions.length > 0;
   }
@@ -55222,6 +61834,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * it, and a body's script cannot press it.
      */
     critique: literal(true).optional(),
+    /** Only the host binds this send to a draft observation; it carries no merge effect. */
+    sendDraft: string().optional(),
     /** The choice says no to every other one (INF-3108); a decision with none gets `withAppDecline`'s. */
     declines: literal(true).optional(),
     /** A put-off ("Not until…", INF-3846 piece 3): the host keeps the card and raises it again (`./putOff`). */
@@ -55295,7 +61909,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   });
   const MERGE_HELD_MARK = "data-inf-merge-held";
   function takesTaskFacts(card) {
-    if (card.reviewTaskId || card.body?.includes(MERGE_HELD_MARK)) return true;
+    if (card.reviewTaskId || card.body?.includes(MERGE_HELD_MARK) || card.actions.some((a) => a.sendDraft))
+      return true;
     if (card.actions.some((action) => settleEffectOf(action) || mergeEffectOf(action))) return true;
     return card.risk !== void 0 && card.actions.length === 0;
   }
@@ -55612,8 +62227,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * together (`replyWithSettings`).
      */
     answers: cardAnswersSchema.optional(),
-    /** On a captain's line: sent from his own command, `infinitary-axi`, not the window. */
-    through: throughSchema.optional(),
+    /** On a captain's line: sent from his own command, `infinitary-axi`, or by a call's voice, not the window. */
+    through: markedThroughSchema.optional(),
     /** On a captain's line: the pictures it sent, each read with `inf:pictures:sent`. */
     sent: sentPicturesSchema.optional(),
     ...sentLineFields
@@ -55669,7 +62284,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     carried: pastCarriedSchema.optional(),
     messages: array(cardMessageSchema)
   });
-  const turnImageSchema = strictObject({
+  strictObject({
     mimeType: _enum(["image/png", "image/jpeg", "image/gif", "image/webp"]),
     data: string().min(1).max(75e5),
     /** The file's display name, when the picture came from a file; text, never markup. */
@@ -55678,25 +62293,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settleEffectOf(action) {
     return action.effect?.kind === "settle" ? action.effect : void 0;
   }
+  const shellBrowserSchema = object({
+    taskId: string(),
+    session: string(),
+    generation: number().int().positive(),
+    cardId: string(),
+    /**
+     * The card stays up unanswered, docked beside the page, so what the
+     * press carried from its field goes back there (`choice-attachments`).
+     */
+    docked: literal(true).optional()
+  });
   object({
     kind: literal("open"),
     target: _enum(["settings", "subscriptions", "projects", "devices", "browser", "wrapped"]),
-    /**
-     * `browser`: the task's browser view to open, as the card's attachment
-     * named it, with the card it came from (docs/task-browser.md, "Asking
-     * for help").
-     */
-    browser: object({
-      taskId: string(),
-      session: string(),
-      generation: number().int().positive(),
-      cardId: string(),
-      /**
-       * The card stays up unanswered, docked beside the page, so what the
-       * press carried from its field goes back there (`choice-attachments`).
-       */
-      docked: literal(true).optional()
-    }).optional(),
+    /** `browser`: the task's browser view to open. */
+    browser: shellBrowserSchema.optional(),
     restoreAccountId: string().optional(),
     /**
      * Settings -> Intelligence uses one saved Codex reset of this account on
@@ -55883,6 +62495,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     repeat: boolean()
   });
   const TYPING_CONTROL_SELECTOR = 'textarea, select, [role="textbox"], [data-keyboard-typing], [data-keyboard-recorder], input:not([type="checkbox" i], [type="radio" i], [type="range" i], [type="button" i], [type="submit" i], [type="reset" i], [type="image" i], [type="color" i], [type="file" i], [type="hidden" i])';
+  const directionChangeTextSchema = string().min(1).max(4e3);
   const QUERY_MAX = 200;
   const scopeSchema = string().min(1).max(64);
   const entryIdSchema = string().regex(/^[cf]-[a-z0-9]{6}$/);
@@ -56099,7 +62712,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     unavailableSchema$1
   ]);
   const directionChangeIdSchema = string().regex(/^(d:)?[a-z0-9][a-z0-9-]{0,63}$/);
-  const directionChangeTextSchema = string().min(1).max(4e3);
   const directionChangeReasonSchema = string().min(1).max(400);
   const directionChangeRevisionSchema = number().int().positive().optional();
   const directionChangeUntilSchema = strictObject({ task: string().trim().min(1).max(64), key: string().min(1).optional() }).nullable().optional();
@@ -56547,6 +63159,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "list-style-type"
   ];
   const FRAME_DRAFT_MAX = 500;
+  const FRAME_COPY_TEXT_MAX = 1048576;
+  const FRAME_COPY_WORD_ATTRIBUTE = "data-inf-copy-word";
+  const FRAME_COPIED_WORD_ATTRIBUTE = "data-inf-copied-word";
   const PICTURE_STRIP_SHOWN = 6;
   const AS_BUILT_WORDS = "As built";
   const DEFAULT_WORDS = "Default";
@@ -56746,6 +63361,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       type: literal("draft"),
       document: string(),
       text: string().min(1).max(FRAME_DRAFT_MAX).regex(/^[^\r\n]*$/)
+    }),
+    /**
+     * A press on Copy on a `data-inf-copy` block whose copy the frame's own
+     * browser refused: the block's shown text, for the host's own clipboard.
+     */
+    object({
+      fm: fmMarker,
+      type: literal("copy"),
+      document: string(),
+      text: string().max(FRAME_COPY_TEXT_MAX)
     }),
     object({
       fm: fmMarker,
@@ -57004,6 +63629,65 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var annotationStyle = document.createElement('style');
   annotationStyle.textContent = 'body:has([data-inf-target]){padding-block:var(--space-1)}[data-inf-point-lit]{background:var(--accent-dim)!important;border-radius:var(--radius-xs);box-shadow:0 0 0 3px var(--accent-dim),0 0 0 4px var(--line-2)}[data-inf-point-queued]:not(tr),tr[data-inf-point-queued]>:first-child{position:relative}[data-inf-point-queued]:not(tr)::before,tr[data-inf-point-queued]>:first-child::before{content:"";position:absolute;inset-inline-start:calc(-1 * var(--space-1));top:2px;bottom:2px;width:2px;border-radius:2px;background:var(--accent);pointer-events:none}img[data-inf-point-queued]{box-shadow:-4px 0 0 -2px var(--accent)}img[data-inf-point-queued]:dir(rtl){box-shadow:4px 0 0 -2px var(--accent)}::highlight(inf-point),::highlight(inf-point-reveal){background:var(--accent-dim);text-decoration:underline;text-decoration-color:var(--accent)}::highlight(inf-point-queued){text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px}';
   document.head.appendChild(annotationStyle);
+`;
+  const FRAME_COPIED_MS = 1500;
+  const FRAME_COPY_SCRIPT = `  var copying = { text: null, wrote: false };
+  var COPY_BLOCK = "[data-inf-copy]:not(button):not(input):not(select):not(textarea):not(option)";
+  listen.call(window, "copy", function (event) {
+    if (copying.text === null) return;
+    event.clipboardData.setData("text/plain", copying.text);
+    copying.wrote = true;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+  function copyShow(button, copied) {
+    var word = document.documentElement.getAttribute(copied ? ${JSON.stringify(FRAME_COPIED_WORD_ATTRIBUTE)} : ${JSON.stringify(FRAME_COPY_WORD_ATTRIBUTE)}) || "";
+    button.setAttribute("data-inf-word", word);
+    button.setAttribute("aria-label", word);
+    if (copied) button.setAttribute("data-inf-copied", "");
+    else button.removeAttribute("data-inf-copied");
+  }
+  function copyPress(event) {
+    if (!event.isTrusted && event !== press.clicking) return;
+    var button = event.currentTarget;
+    var block = button.parentElement;
+    if (!block || !block.matches(COPY_BLOCK)) return;
+    var text = block.innerText;
+    copying.text = text;
+    copying.wrote = false;
+    var done = false;
+    try { done = document.execCommand("copy") && copying.wrote; } catch (e) { done = false; }
+    copying.text = null;
+    if (!done) {
+      if (text.length > ${FRAME_COPY_TEXT_MAX}) return;
+      post({ type: "copy", text: text });
+    }
+    copyShow(button, true);
+    clearTimeout(button.infCopied);
+    button.infCopied = setTimeout(function () { copyShow(button, false); }, ${FRAME_COPIED_MS});
+  }
+  function decorateCopies() {
+    var blocks = document.querySelectorAll(COPY_BLOCK);
+    for (var i = 0; i < blocks.length; i++) {
+      var block = blocks[i];
+      var first = block.firstElementChild;
+      if (first && first.hasAttribute("data-inf-copy-button")) continue;
+      var button = document.createElement("button");
+      button.type = "button";
+      button.setAttribute("data-inf-copy-button", "");
+      copyShow(button, false);
+      listen.call(button, "click", copyPress);
+      block.insertBefore(button, block.firstChild);
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", decorateCopies, { once: true });
+  else decorateCopies();
+  new MutationObserver(function (records) {
+    for (var i = 0; i < records.length; i++) {
+      var record = records[i];
+      if (record.type === "attributes" || record.addedNodes.length) { decorateCopies(); return; }
+    }
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-inf-copy"] });
 `;
   const FRAME_EXPAND_SCRIPT = `  var expandable = function () { return Array.prototype.slice.call(document.querySelectorAll("[data-inf-expand]")); };
   // inf.expand: false when the host opens none or the state is too large.
@@ -58044,11 +64728,12 @@ ${FRAME_TAG_SCRIPT}
     var field = row && form.fields.get(row);
     if (field && !field.hidden) field.focus();
   }
-  // A locked card answers nothing more, but its demo still plays and its
-  // starters still start the captain's message: a Play button is a viewer
-  // and a starter sends nothing, so neither is an answer.
+  // A locked card answers nothing more, but its demo still plays, its
+  // starters still start the captain's message and its Copy still copies: a
+  // Play button is a viewer, a starter and a copy send nothing, so none is an
+  // answer.
   function lockForm() {
-    document.querySelectorAll("input, select, textarea, button:not([data-inf-demo-play]):not([data-inf-draft]), fieldset").forEach(function (control) {
+    document.querySelectorAll("input, select, textarea, button:not([data-inf-demo-play]):not([data-inf-draft]):not([data-inf-copy-button]), fieldset").forEach(function (control) {
       if (!control.disabled) control.disabled = true;
     });
   }
@@ -59045,7 +65730,7 @@ ${FRAME_TAG_SCRIPT}
     return x >= left && x <= left + width && y >= top && y <= top + height ? STRIP_SHOWN : -1;
   }`;
   const WEBKIT_HIGHLIGHT_DELAY_MS = 120;
-  const FRAME_PRESS_SCRIPT = `  var press = { held: null, released: null, acted: false };
+  const FRAME_PRESS_SCRIPT = `  var press = { held: null, released: null, acted: false, clicking: null };
   var PRESS_OWN = "input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]), textarea, select, option, [contenteditable]:not([contenteditable=false]), video, audio, canvas, [draggable=true]";
   var PRESS_CONTROL = "a[href], button, label, summary, input, [role=button], [data-inf-action], [data-inf-draft], [data-inf-log], [data-inf-demo-play], img, svg";
   function takesOwnTouches(element) {
@@ -59063,10 +65748,12 @@ ${FRAME_TAG_SCRIPT}
     var activation = navigator.userActivation;
     if (activation && !activation.isActive && held.target.closest("[data-inf-picture]")) return;
     press.acted = true;
-    held.target.dispatchEvent(new MouseEvent("click", {
+    var click = new MouseEvent("click", {
       bubbles: true, cancelable: true, composed: true, view: window, detail: 1,
       screenX: at.screenX, screenY: at.screenY, clientX: at.clientX, clientY: at.clientY
-    }));
+    });
+    press.clicking = click;
+    try { held.target.dispatchEvent(click); } finally { press.clicking = null; }
   }
   window.addEventListener("pointerdown", function (event) {
     press.acted = false;
@@ -59934,6 +66621,18 @@ ${FRAME_TAG_SCRIPT}
   visualStyle.textContent = "[data-inf-visual-caret]{position:absolute;width:2px;border-radius:1px;background:var(--accent);pointer-events:none;z-index:2147483647}[data-inf-cursor]{position:absolute;background:var(--accent);color:var(--bg-0);border-radius:2px;pointer-events:none;white-space:pre;text-align:center;overflow:hidden;z-index:2147483647}";
   document.head.appendChild(visualStyle);
 `;
+  const CLASSIC_WEBRTC_GUARD = "delete this.RTCPeerConnection;delete this.webkitRTCPeerConnection;";
+  const MODULE_WEBRTC_GUARD = "if(globalThis.eval!==eval)throw 0;delete globalThis.RTCPeerConnection;delete globalThis.webkitRTCPeerConnection;";
+  function guardPlace(kind, text) {
+    if (kind === "module") return { at: 0, guard: MODULE_WEBRTC_GUARD };
+    const directive = USE_STRICT.exec(text)?.[0];
+    if (!directive) return { at: 0, guard: CLASSIC_WEBRTC_GUARD };
+    return {
+      at: directive.length,
+      guard: `${directive.endsWith(";") ? "" : ";"}${CLASSIC_WEBRTC_GUARD}`
+    };
+  }
+  const USE_STRICT = /^(?:\s|\/\/[^\n\r\u2028\u2029]*|\/\*[\s\S]*?\*\/)*(["'])use strict\1(?:[ \t]*;|(?=[ \t]*(?:\r|\n|\u2028|\u2029)))/;
   function transferReadValue(previous, next2) {
     const reuse = [];
     const compact = (before, after, key) => {
@@ -59979,7 +66678,7 @@ ${FRAME_TAG_SCRIPT}
   });
   return value;
 }`;
-  const FRAME_BRIDGE_SCRIPT = `(function () {
+  const FRAME_BRIDGE_SCRIPT = `${CLASSIC_WEBRTC_GUARD}(function () {
   var VERSION = ${FRAME_BRIDGE_VERSION};
   var LABEL_MAX = ${CARD_QUESTION_LABEL_MAX};
   var QUESTIONS_MAX_BYTES = ${CARD_QUESTIONS_MAX_BYTES};
@@ -60520,7 +67219,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
   ).join(" ")}
 ${FRAME_PICTURE_SCRIPT}
 ${FRAME_PRESS_SCRIPT}
-  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
+${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
   function selectionEnds(selection) {
     return [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
   }
@@ -60774,7 +67473,280 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-z0vyij5KB+8kgy09Hl2asTAvMtSSxUOlAPspNRba844=";
+  const FRAME_BRIDGE_SHA256 = "sha256-wrWk1RaCRv9y9hnvSYxr47Rcb+PQZ9uMGNnsId6ApDI=";
+  const VOTE_QUESTIONS_MAX = 200;
+  const VOTE_OPTIONS_MAX = 64;
+  const VOTE_WORD_MAX = 200;
+  const AUTHOR_REBUILD = `
+    if (data.rebuildAccessibility === true)
+      Array.prototype.forEach.call(document.querySelectorAll('[data-inf-vote-row]'), function (row) {
+        var was = row.getAttribute('aria-hidden');
+        row.setAttribute('aria-hidden', 'false');
+        if (was === null) row.removeAttribute('aria-hidden'); else row.setAttribute('aria-hidden', was);
+      });`;
+  function frameVoteScript(author) {
+    return `(function () {
+  var VERSION = 1, QUESTIONS = ${VOTE_QUESTIONS_MAX}, OPTIONS = ${VOTE_OPTIONS_MAX}, WORD = ${VOTE_WORD_MAX}, AUTHOR = ${author};
+  var state = null;
+  var questions = [];
+  var TYPED = 'input:not([type]),input[type=text],input[type=search],input[type=email],input[type=url],input[type=tel],input[type=number],input[type=password],input[type=date],input[type=time],input[type=datetime-local],input[type=month],input[type=week],textarea,[contenteditable]:not([contenteditable=false])';
+  function post(message) { message.infVotes = VERSION; parent.postMessage(message, '*'); }
+  function words(el) { return (el.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, WORD); }
+  function rowOf(control) { return control.closest('label') || control.parentElement; }
+  // Past the bounds the host checks, the script leaves a question or option out rather than send a message the host
+  // refuses whole, so the rest of the card still votes.
+  function find() {
+    var groups = {}, order = [];
+    Array.prototype.forEach.call(document.querySelectorAll('input[type=radio][name],input[type=checkbox][name]'), function (control) {
+      var name = control.name;
+      if (!name || name.length > WORD || (control.value || 'on').length > WORD) return;
+      var group = groups[name];
+      if (!group) {
+        if (order.length >= QUESTIONS) return;
+        group = groups[name] = { name: name, many: control.type === 'checkbox', options: [], controls: [] }; order.push(group);
+      }
+      if (group.options.length >= OPTIONS) return;
+      group.controls.push(control);
+      group.options.push({ value: control.value || 'on', label: words(rowOf(control)) });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('select[name]'), function (select) {
+      if (!select.name || select.name.length > WORD || groups[select.name] || order.length >= QUESTIONS) return;
+      var group = groups[select.name] = { name: select.name, many: select.multiple, options: [], controls: [], select: select };
+      order.push(group);
+      // The author answers with the select itself: its options are only named, and the line under it says the counts.
+      if (AUTHOR) {
+        Array.prototype.forEach.call(select.options, function (option) {
+          if (!option.value || option.value.length > WORD || group.options.length >= OPTIONS) return;
+          group.options.push({ value: option.value, label: words(option) });
+        });
+        return;
+      }
+      var list = document.createElement('div');
+      list.setAttribute('data-inf-vote-list', '');
+      Array.prototype.forEach.call(select.options, function (option) {
+        if (!option.value || option.value.length > WORD || group.options.length >= OPTIONS) return;
+        var row = document.createElement('button');
+        row.type = 'button';
+        row.setAttribute('data-inf-vote-option', option.value);
+        row.textContent = option.textContent;
+        list.appendChild(row);
+        group.controls.push(row);
+        group.options.push({ value: option.value, label: words(option) });
+      });
+      select.hidden = true;
+      select.after(list);
+    });
+    questions = order;
+  }
+  function lock() {
+    if (AUTHOR) return;
+    Array.prototype.forEach.call(document.querySelectorAll(TYPED), function (field) {
+      if ('readOnly' in field) field.readOnly = true; else field.setAttribute('contenteditable', 'false');
+      field.setAttribute('aria-readonly', 'true');
+      field.setAttribute('data-inf-vote-typed', '');
+    });
+  }
+  function valueOf(control) { return control.getAttribute('data-inf-vote-option') || control.value || 'on'; }
+  function groupOf(control) {
+    for (var i = 0; i < questions.length; i++) if (questions[i].controls.indexOf(control) >= 0) return questions[i];
+    return null;
+  }
+  function controlFrom(target) {
+    if (!target || !target.closest) return null;
+    var row = target.closest('[data-inf-vote-option]');
+    if (row) return row;
+    var input = target.closest('input[type=radio],input[type=checkbox]');
+    if (input) return input;
+    var label = target.closest('label');
+    return label && label.control && /^(radio|checkbox)$/.test(label.control.type) ? label.control : null;
+  }
+  document.addEventListener('click', function (event) {
+    if (AUTHOR) return;
+    if (event.target.closest && event.target.closest('[data-inf-vote-act]')) {
+      var act = event.target.closest('[data-inf-vote-act]');
+      event.preventDefault(); event.stopImmediatePropagation();
+      var message = { type: 'act', act: act.getAttribute('data-inf-vote-act'), name: act.getAttribute('data-inf-vote-name') };
+      // The line sits right after its question; a note saying why points at that part, as a note on it would.
+      var line = act.closest('[data-inf-vote-under]'), asked = line && line.previousElementSibling;
+      if (asked && !asked.hasAttribute('data-inf-target')) asked = null;
+      if (asked) message.part = { start: Number(asked.getAttribute('data-inf-target')), kind: 'question', excerpt: words(asked.querySelector('legend') || asked) };
+      post(message);
+      return;
+    }
+    var control = controlFrom(event.target);
+    var group = control && groupOf(control);
+    if (!group) return;
+    // The control keeps what the votes say, never what the press would set: only the host's state changes it.
+    event.preventDefault(); event.stopImmediatePropagation();
+    if (!state || state.readOnly || state.closed) return;
+    post({ type: 'press', name: group.name, value: valueOf(control) });
+  }, true);
+  // A radio group's arrow keys move the focus along the options and pick nothing; Space or Enter votes.
+  document.addEventListener('keydown', function (event) {
+    if (AUTHOR) return;
+    var control = event.target;
+    if (!control || control.type !== 'radio' || !groupOf(control)) return;
+    var group = groupOf(control), at = group.controls.indexOf(control);
+    var step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+    if (step) {
+      event.preventDefault(); event.stopImmediatePropagation();
+      var next = group.controls[(at + step + group.controls.length) % group.controls.length];
+      next.focus();
+    } else if (event.key === 'Enter') {
+      event.preventDefault(); control.click();
+    }
+  }, true);
+  // A question drawn as a tradeoff chart hides its option rows behind the chart's marks, so its votes are drawn on
+  // the marks: the bridge's chart script forwards a press on a mark to the option's own control.
+  function markOf(control, value) {
+    var scope = control.closest && control.closest('fieldset');
+    if (!scope) return null;
+    return Array.prototype.find.call(scope.querySelectorAll('[data-inf-tradeoff-pick]'), function (mark) {
+      return mark.getAttribute('data-inf-tradeoff-pick') === value;
+    }) || null;
+  }
+  function clear(root) {
+    Array.prototype.forEach.call(root.querySelectorAll('[data-inf-vote-fill],[data-inf-vote-count],[data-inf-vote-under]'), function (el) { el.remove(); });
+  }
+  function drawCount(row, mark, seen, value, most) {
+    var count = seen.counts[value] || 0;
+    var fill = document.createElement('span');
+    fill.setAttribute('data-inf-vote-fill', '');
+    fill.setAttribute('aria-hidden', 'true');
+    fill.style.inlineSize = (most ? Math.round(100 * count / most) : 0) + '%';
+    var number = document.createElement('span');
+    number.setAttribute('data-inf-vote-count', '');
+    number.textContent = seen.countWords[value] || String(count);
+    if (mark) {
+      (mark.querySelector('p') || mark).append(number);
+      return;
+    }
+    row.prepend(fill);
+    row.append(number);
+  }
+  function draw() {
+    clear(document);
+    if (!state) return;
+    questions.forEach(function (group) {
+      var seen = state.questions[group.name];
+      if (!seen) return;
+      var most = 0;
+      group.options.forEach(function (option) { most += seen.counts[option.value] || 0; });
+      group.controls.forEach(function (control, index) {
+        var value = group.options[index].value, mine = seen.mine.indexOf(value) >= 0;
+        var row = control.getAttribute('data-inf-vote-option') ? control : rowOf(control);
+        var mark = markOf(control, value);
+        if (AUTHOR) {
+          if (!seen.shown) return;
+          row.setAttribute('data-inf-vote-row', '');
+          drawCount(row, mark, seen, value, most);
+          return;
+        }
+        if ('checked' in control && control.type) control.checked = mine;
+        row.setAttribute('data-inf-vote-row', '');
+        if (mine) row.setAttribute('data-inf-vote-mine', ''); else row.removeAttribute('data-inf-vote-mine');
+        control.setAttribute('aria-disabled', state.closed || state.readOnly ? 'true' : 'false');
+        if (mark) mark.toggleAttribute('data-inf-tradeoff-picked', mine);
+        if (!seen.shown) return;
+        drawCount(row, mark, seen, value, most);
+      });
+      var under = document.createElement('div');
+      under.setAttribute('data-inf-vote-under', '');
+      var line = document.createElement('span');
+      line.textContent = seen.line;
+      // The author's select keeps its own look, so its options' counts are named on the line under it.
+      if (AUTHOR && group.select && seen.shown) line.textContent += ' · ' + group.options.map(function (option) {
+        return option.label + ' ' + (seen.countWords[option.value] || String(seen.counts[option.value] || 0));
+      }).join(' · ');
+      under.appendChild(line);
+      (seen.acts || []).forEach(function (act) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('data-inf-vote-act', act.act);
+        button.setAttribute('data-inf-vote-name', group.name);
+        button.textContent = act.label;
+        under.appendChild(button);
+      });
+      var last = group.select ? (AUTHOR ? group.select : group.select.nextElementSibling) : group.controls[group.controls.length - 1];
+      var holder = last && (last.closest('fieldset') || (last.getAttribute('data-inf-vote-list') !== null ? last : rowOf(last)));
+      if (holder) holder.after(under);
+    });
+  }
+  addEventListener('message', function (event) {
+    var data = event.data;
+    if (event.source !== parent || !data || data.infVotes !== VERSION || data.type !== 'state') return;
+    state = data;
+    draw();${author ? AUTHOR_REBUILD : ""}
+  });
+  var style = document.createElement('style');
+  style.textContent = '[data-inf-vote-row]{position:relative;isolation:isolate}' +
+    '[data-inf-vote-fill]{position:absolute;inset-block:0;inset-inline-start:0;z-index:-1;background:var(--accent-dim);border-block-end:2px solid var(--accent);border-radius:inherit;pointer-events:none}' +
+    '[data-inf-vote-count]{margin-inline-start:var(--space-2);font-family:var(--font-mono);color:var(--fg-1)}' +
+    '[data-inf-vote-mine]{outline:1px solid var(--accent);outline-offset:2px;border-radius:var(--radius-s)}' +
+    '[data-inf-vote-under]{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-3);margin-block:var(--space-1) var(--space-3);font-size:var(--text-sm);color:var(--fg-3)}' +
+    '[data-inf-vote-under] button{border:0;background:none;padding:0;min-height:24px;color:var(--accent);font:inherit;cursor:pointer}' +
+    '@media (pointer:coarse){[data-inf-vote-under] button{min-height:44px}}' +
+    '[data-inf-vote-under] button:hover{text-decoration:underline}' +
+    '[data-inf-vote-list]{display:grid;gap:var(--space-1)}' +
+    '[data-inf-vote-list] button{display:flex;align-items:center;min-height:44px;text-align:start;padding:var(--space-1) var(--space-3);border:1px solid var(--line-1);border-radius:var(--radius-m);background:var(--bg-1);color:var(--fg-1);font:inherit;cursor:pointer}' +
+    '[data-inf-vote-typed]{opacity:.6;cursor:not-allowed}';
+  document.head.appendChild(style);
+  function start() { find(); lock(); post({ type: 'questions', questions: questions.map(function (group) { return { name: group.name, many: group.many, options: group.options }; }) }); }
+  // The app swaps a revised card's markup into the frame it already has, so the author's drawing finds the questions
+  // again after any change but its own, and the host answers with the counts.
+  function own(node) {
+    return node.nodeType === 1 && (node.hasAttribute('data-inf-vote-fill') || node.hasAttribute('data-inf-vote-count') || node.hasAttribute('data-inf-vote-under'));
+  }
+  function watch() {
+    if (!AUTHOR || typeof MutationObserver !== 'function' || !document.body) return;
+    var again = 0;
+    new MutationObserver(function (records) {
+      var changed = records.some(function (record) {
+        return Array.prototype.some.call(record.addedNodes, function (node) { return !own(node); }) ||
+          Array.prototype.some.call(record.removedNodes, function (node) { return !own(node); });
+      });
+      if (!changed) return;
+      clearTimeout(again);
+      again = setTimeout(function () { start(); draw(); }, 50);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  function begin() { start(); watch(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin); else begin();
+})();`;
+  }
+  const FRAME_VOTE_AUTHOR_SCRIPT = frameVoteScript(true);
+  const FRAME_VOTE_AUTHOR_SHA256 = "sha256-/XOmkuzNg173R+sNH+pKLs0ris7qsUboCVy+1bK3BOg=";
+  const voteWordSchema = string().max(VOTE_WORD_MAX);
+  const frameVoteMessageSchema = discriminatedUnion("type", [
+    strictObject({
+      infVotes: literal(1),
+      type: literal("questions"),
+      questions: array(
+        strictObject({
+          name: voteWordSchema.min(1),
+          many: boolean(),
+          options: array(strictObject({ value: voteWordSchema.min(1), label: voteWordSchema })).max(VOTE_OPTIONS_MAX)
+        })
+      ).max(VOTE_QUESTIONS_MAX)
+    }),
+    strictObject({
+      infVotes: literal(1),
+      type: literal("press"),
+      name: voteWordSchema.min(1),
+      value: voteWordSchema.min(1)
+    }),
+    strictObject({
+      infVotes: literal(1),
+      type: literal("act"),
+      act: _enum(["unvote", "why", "name"]),
+      name: voteWordSchema.min(1),
+      part: strictObject({
+        start: number().int().nonnegative(),
+        kind: literal("question"),
+        excerpt: voteWordSchema
+      }).optional()
+    })
+  ]);
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -61554,6 +68526,36 @@ ${FRAME_KEYBOARD_SCRIPT}
         return searchWords(commandCardsMaximizeWords());
       }
     },
+    // Share in the card's menu (docs/card-links.md, "The Share panel"): opens the shown card's Share panel. INF-15064
+    // gives it ⇧⌘S once Share moved into the ⋯ menu, a key no other command, preset or system key holds.
+    "cards.share": {
+      get label() {
+        return commandCardsShare();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [{ key: "s", meta: true, shift: true }],
+      get searchWords() {
+        return searchWords(commandCardsShareWords());
+      }
+    },
+    // What came in from the link (docs/card-links.md, "What came in from the link"): opens the shown card's From the
+    // link view; chosen by name.
+    "cards.link-input": {
+      get label() {
+        return commandCardsLinkInput();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsLinkInputWords());
+      }
+    },
     // INF-5167's plan: ⌘F finds words in the shown card, as ⌘F finds in a
     // page; ⇧⌘F stays Find a task. ⌘G and ⇧⌘G step through the matches, as
     // on every Mac app.
@@ -62153,6 +69155,38 @@ ${FRAME_KEYBOARD_SCRIPT}
         return searchWords(commandFirstmateReplyWords());
       }
     },
+    // A call with the first mate (docs/live-voice.md): the same key starts
+    // one and ends the one on.
+    "call.toggle": {
+      get label() {
+        return commandCallToggle();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [{ key: "c", meta: true, alt: true }],
+      get searchWords() {
+        return searchWords(commandCallToggleWords());
+      },
+      section: "calls"
+    },
+    // Mute on a call (docs/live-voice.md, "Mute"): the dictation key is its
+    // everyday key, so it has no default key of its own.
+    "call.mute": {
+      get label() {
+        return commandCallMute();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCallMuteWords());
+      },
+      section: "calls"
+    },
     // Taking back the newest message within a minute of sending it
     // (docs/composer.md "The last turn"): chosen by name, with no default key.
     "message.take-back": {
@@ -62248,7 +69282,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       get searchWords() {
         return searchWords(commandSettingsSecretsWords());
       },
-      section: "secrets"
+      section: "secretsTab"
     },
     // INF-4718's plan, piece 2: starts the ask to move secrets from another tool
     // in the message box, for the captain to name the tool; no default key.
@@ -62327,11 +69361,11 @@ ${FRAME_KEYBOARD_SCRIPT}
         return searchWords(commandAmbientStyleWords());
       }
     },
-    // Settings → Appearance's Group crew animation by project switch
-    // (docs/crew-orbits.md, "Grouping by project"), flipped. No default key.
-    "crew-grouping.toggle": {
+    // Settings → Appearance's Group crew animation, one command for each of its
+    // three choices (docs/crew-orbits.md, "Grouping the crew"). No default keys.
+    "crew-grouping.computer": {
       get label() {
-        return commandCrewGroupingToggle();
+        return commandCrewGroupingComputer();
       },
       scope: "window",
       runs: "shell",
@@ -62339,7 +69373,33 @@ ${FRAME_KEYBOARD_SCRIPT}
       risk: "view",
       keys: [],
       get searchWords() {
-        return searchWords(commandCrewGroupingToggleWords());
+        return searchWords(commandCrewGroupingComputerWords());
+      }
+    },
+    "crew-grouping.project": {
+      get label() {
+        return commandCrewGroupingProject();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCrewGroupingProjectWords());
+      }
+    },
+    "crew-grouping.none": {
+      get label() {
+        return commandCrewGroupingNone();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCrewGroupingNoneWords());
       }
     },
     // Tokens or estimated dollars, everywhere in Usage at once; it opens
@@ -62835,6 +69895,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     recovery: ["consent", "Recovery buttons stay on the recovery card"],
     "ask-first-merge": ["consent", "An ask-first project's merge stays on its merge card"],
     "show-card": ["crew-only", "A panel brings a card forward through its own pointing"],
+    "card-aside": [
+      "window",
+      "Putting a card aside stays the captain's minus, their voice and the first mate on their ask"
+    ],
     "show-whats-new": true,
     direction: [
       "consent",
@@ -62846,9 +69910,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     "integration-add": ["credential", "Connecting an integration signs in to it"],
     "integration-add-mcp": ["consent", "Runs a program the captain names on this computer"],
     "integration-remove": ["destructive", "Forgets an integration and its sign-in"],
-    "delete-outside": ["destructive", "Deletes saved Google content"],
+    "delete-outside": ["destructive", "Deletes saved Google or X content"],
     "integration-settings": true,
     "integration-action-rule": ["consent", "An action's allowance is the captain's consent"],
+    "integration-group-rule": ["consent", "A group's allowance is the captain's consent"],
     hooks: ["consent", "Only the captain's click in Settings turns a hook on"],
     "integration-key": ["credential", "An integration's key"],
     "integration-check": true,
@@ -63286,7 +70351,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     message: string()
   });
   const PANEL_FAILING_ANSWER_MAX = 300;
-  const panelReadSchema$1 = discriminatedUnion("kind", [
+  const panelReadSchema = discriminatedUnion("kind", [
     object({ kind: literal("background"), task: string().min(1).max(200) }),
     object({
       kind: literal("call"),
@@ -63301,7 +70366,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     })
   ]);
   const panelFailingReadSchema = object({
-    read: panelReadSchema$1,
+    read: panelReadSchema,
     /** The first failure in the row, ISO wall time. */
     since: string(),
     tries: number().int().min(1),
@@ -63324,6 +70389,18 @@ ${FRAME_KEYBOARD_SCRIPT}
      * served as an added panel and leaves when that runbook is turned off.
      */
     runbook: string().min(1).max(100).optional(),
+    /**
+     * The project whose repository's own folder brings it (docs/project-files.md,
+     * "Panels"): it is served as an added panel, its project's name is `by`,
+     * and it leaves when it is turned off or its repository leaves the app.
+     */
+    project: strictObject({ id: string().max(100), name: string().max(100) }).optional(),
+    /**
+     * A newer version of a project's panel asks for more than the captain
+     * agreed to: the version agreed keeps drawing, and the status mark offers
+     * Allow, which puts up its add card.
+     */
+    asksMore: literal(true).optional(),
     title: string().min(1).max(40),
     sharedData: literal(true).optional(),
     placement: personalPlacementSchema,
@@ -63554,7 +70631,12 @@ ${FRAME_KEYBOARD_SCRIPT}
      * served from a host of its own, `app-frame://card-<id>/`, so the browser
      * gives it a site - and a renderer process - of its own.
      */
-    kind: literal("card")
+    kind: literal("card"),
+    /**
+     * The card is shared as a link: its document also runs the author's vote drawing (`FRAME_VOTE_AUTHOR_SCRIPT`), which
+     * draws counts beside the card's options and picks nothing (docs/card-links.md, "What came in from the link").
+     */
+    votes: literal(true).optional()
   });
   const panelModuleSchema = discriminatedUnion("source", [
     strictObject({
@@ -63658,7 +70740,8 @@ ${FRAME_KEYBOARD_SCRIPT}
   const FRAME_LOCALE_ATTRIBUTE = "data-locale";
   function languageAttributes(language2 = currentLanguage()) {
     const locale = regionalLocale(language2);
-    return `lang="${escapeAttribute(language2)}" dir="${textDirection(language2)}"${locale ? ` ${FRAME_LOCALE_ATTRIBUTE}="${escapeAttribute(locale)}"` : ""}`;
+    const [copy, copied] = inLanguage(language2, () => [cardNoteCopy(), cardNoteCopied()]);
+    return `lang="${escapeAttribute(language2)}" dir="${textDirection(language2)}"${locale ? ` ${FRAME_LOCALE_ATTRIBUTE}="${escapeAttribute(locale)}"` : ""} ${FRAME_COPY_WORD_ATTRIBUTE}="${escapeAttribute(copy)}" ${FRAME_COPIED_WORD_ATTRIBUTE}="${escapeAttribute(copied)}"`;
   }
   function buildFrameDocument(parts) {
     const theme = escapeAttribute(parts.theme);
@@ -63678,25 +70761,6 @@ ${FRAME_KEYBOARD_SCRIPT}
       "</body>",
       "</html>"
     ].join("\n");
-  }
-  const map = /* @__PURE__ */ JSON.parse('{"style":".mz{border:1px solid var(--line-1);border-radius:var(--radius-m);background:var(--bg-1);overflow:hidden;margin:var(--space-3) 0;position:relative;font-size:var(--text-sm);[hidden]{display:none!important}>svg{display:block;width:100%;height:440px;outline:none;touch-action:none;cursor:grab;font-family:var(--font-mono);user-select:none}>svg:focus-visible{box-shadow:var(--focus-ring-inset)}.n>rect{pointer-events:all}.n rect{fill:var(--bg-2);stroke:var(--line-2);stroke-width:1.2}.n .lbl{fill:var(--fg-1);font-size:12px}.sub,.flabel{fill:var(--fg-3);font-size:10.5px}.n.open rect{stroke:var(--fg-3)}.n.k-ext rect{fill:none;stroke-dasharray:4 3}.n.k-ext .lbl{fill:var(--fg-2)}.n.k-mach rect{stroke:var(--fg-2);stroke-dasharray:1 3;stroke-width:1.6;stroke-linecap:round}.n.first rect{stroke:var(--fg-1)}.n.end rect{fill:none}.n.end rect.in{fill:var(--bg-2)}.chev{fill:none;stroke:var(--fg-3);stroke-width:1.4}.frame{fill:none;stroke:var(--line-2);stroke-dasharray:6 4}.e{fill:none;stroke:var(--fg-3);stroke-opacity:.45}.e.back{stroke-dasharray:4 4}.e.thin{display:none}.e.thin.lit{display:inline}.n rect.stack{fill:var(--bg-1);stroke:var(--line-1)}.el rect{fill:var(--bg-1);stroke:var(--line-1)}.el text{fill:var(--fg-2);font-size:10px}.el{display:none}.el.show{display:inline}.dim{opacity:.22}.e.lit{stroke:var(--accent);stroke-opacity:1}.n.sel rect{stroke:var(--accent);stroke-width:2}.s0{color:var(--ok)}.s1{color:var(--danger)}.s2{color:var(--warn)}.n.s0>rect:not(.stack){stroke:var(--ok);fill:var(--ok-dim)}.n.s1>rect{stroke:var(--danger);stroke-dasharray:4 3;fill:none}.n.s1 .lbl{text-decoration:line-through}.n.s2>rect:not(.stack){stroke:var(--warn)}.same{opacity:.35}.e.add{stroke:var(--ok);stroke-opacity:1}.e.rem{stroke:var(--danger);stroke-opacity:1;stroke-dasharray:4 3}.e.chg{stroke:var(--warn);stroke-opacity:1}.el.s2 text{fill:var(--warn)}.el.s0 text{fill:var(--ok)}.el.s1 text{fill:var(--danger)}.mp.s0 rect{stroke:var(--ok)}.mp.s0 circle{fill:var(--ok)}.mp.s1 rect{stroke:var(--danger);stroke-dasharray:4 3}.mp.s1 circle{fill:var(--danger)}.mp.s1 text{text-decoration:line-through}.mp.s2 rect{stroke:var(--warn)}.mp.s2 circle{fill:var(--warn)}.tag rect{fill:var(--bg-1);stroke:currentColor}.tag text{fill:currentColor;font-size:10px}.mp rect{fill:var(--bg-1);stroke:var(--line-2)}.mp circle{fill:var(--fg-3)}.mp text{fill:var(--fg-2);font-size:10px}.mp.go{cursor:pointer}.mp.go:hover rect{stroke:var(--fg-2)}.bar,.st,.step{display:flex;align-items:center}.bar{gap:6px;padding:6px 10px 0;border-block-start:1px solid var(--line-1)}button{font:inherit;line-height:1.5;color:var(--fg-2);background:none;border:1px solid var(--line-2);border-radius:var(--radius-s);padding:1px 8px;cursor:pointer;min-height:0}button:hover{background:var(--bg-3)}button:focus-visible{box-shadow:var(--focus-ring);outline:none}[aria-pressed=true],[aria-expanded=true]{color:var(--fg-1);background:var(--accent-dim);border-color:var(--accent)}button[aria-label]{inline-size:26px;padding:0;flex:none;font-size:15px;line-height:1.3}.crumbs{flex:1;min-width:0;direction:rtl;text-align:end;font:11px var(--font-mono);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crumbs>span{direction:ltr;unicode-bidi:isolate}.crumbs button{border:0;padding:0 2px}.crumbs [aria-current]{color:var(--fg-1)}.cmp{display:flex;gap:4px;min-width:0}.cmp button,.chg button,.live{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmp button{max-width:16em}.zoom{display:flex;gap:2px;flex:none}.st{gap:8px;padding:4px 10px 6px;min-height:30px}.live{flex:1}.step{gap:4px;flex:none}[data-pos]{font:11px var(--font-mono);b{font-weight:500}}.more,.bad{padding:0 10px 8px}.mcmp,.chg p,.chg>div{margin:0 0 6px}.chg p{color:var(--fg-1)}.chg>div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.chg h4{margin:0 0 4px;font-size:1em;font-weight:500}.chg button{display:block;margin:0 0 3px;font:11px var(--font-mono);border-color:currentColor;max-width:100%}.keys{color:var(--fg-3);margin:0}.bad{color:var(--warn)}.bad ul{margin:2px 0 0;padding-inline-start:18px}&.touch:after{content:\\"Tap to open\\";position:absolute;inset-inline-end:8px;inset-block-start:8px;padding:2px 7px;border-radius:var(--radius-s);background:var(--bg-3);color:var(--fg-2);font:var(--text-xs) / 1.4 var(--font-mono);pointer-events:none}}.mz.narrow{.live{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.chg>div{grid-template-columns:1fr}}.mz.touch{>svg{touch-action:auto;cursor:zoom-in}.zoom{display:none}}.mz.full{display:flex;flex-direction:column;>svg{flex:1;min-height:0;height:auto}[data-fs]{display:none}.more{max-height:40vh;overflow:auto}}.mz.full.touch{.zoom{display:flex}&:after{content:none}}","script":"(async()=>{const K=document.getElementById(\\"map\\"),j=t=>K.querySelector(t),O=j(\\"svg\\");O.tabIndex=0;const Gt=j(\\"[data-live]\\"),Jt=j(\\"[data-crumbs]\\"),gt=j(\\"[data-chg]\\"),Bt=j(\\"[data-bad]\\"),It=j(\\"[data-morebox]\\"),xe=j(\\"[data-more]\\"),ve=j(\\"[data-step]\\"),at=j(\\"[data-pos]\\"),Me=j(\\"[data-open]\\"),Oe=j(\\"[data-fs]\\"),tt=matchMedia(\\"(hover: none) and (pointer: coarse)\\").matches;K.classList.toggle(\\"touch\\",tt);const Tt=window.inf?.expanded?.(K)||null,z=!!Tt&&typeof Tt==\\"object\\";K.classList.toggle(\\"full\\",z);const Ee=matchMedia(\\"(prefers-reduced-motion: reduce)\\").matches,Ce=\\"http://www.w3.org/2000/svg\\",C=t=>t.toLocaleString(\\"en-US\\"),lt=[\\"added\\",\\"removed\\",\\"changed\\"],Zt=[],W=t=>Zt.push(t);let it={};try{const t=j(\\"script[data-map]\\"),n=t.getAttribute(\\"src\\");let o=t.textContent;if(n){if(!window.inf?.data)throw new Error(\\"only a card can read its data file\\");o=await window.inf.data(n)}else if(t.hasAttribute(\\"data-packed\\")){const l=Uint8Array.from(atob(o.trim()),i=>i.charCodeAt(0));o=await new Response(new Blob([l]).stream().pipeThrough(new DecompressionStream(\\"deflate-raw\\"))).text()}it=JSON.parse(o)}catch(t){W(`The map data could not be read: ${t.message}`)}const et=it.maps||{},Ae=it.counts||{},X=it.compare||[],ct=[],rt=[],J={},ft={},Se=(t,n)=>!n||t===n||t.startsWith(`${n}/`);function Nt(t,n,o){const l={},i={};for(const r of t.groups)i[r.name]=r;const u=(r,a)=>!r||typeof r.name!=\\"string\\"||!r.name?W(`A ${a} in ${t.where} has no name.`):(l[r.name]&&!o&&W(`${t.where} names ${r.name} twice.`),r.name),e=[];for(const r of n.parts||[]){if(!u(r,\\"part\\"))continue;(typeof r.path!=\\"string\\"||!Se(r.path,t.folder)||r.path===t.folder)&&W(`${r.name} in ${t.where} needs a folder inside ${t.folder||\\"the project\\"}.`);const a={kind:\\"part\\",name:r.name,about:r.about||\\"\\",path:r.path||\\"\\",lvl:t,g:null,sub:null,mach:[],gone:o};r.group&&(a.g=i[r.group]||null,!a.g&&!o&&W(`${r.name} in ${t.where} names a group, ${r.group}, the file does not list.`)),l[a.name]=a,e.push(a)}const m=[];for(const r of n.outside||[]){if(!u(r,\\"outside box\\"))continue;const a={kind:\\"out\\",name:r.name,about:r.about||\\"\\",path:r.path||\\"\\",lvl:t};l[a.name]=a,m.push(a)}const s=[];for(const r of n.links||[]){const a=l[r.from],c=l[r.to];if(!a||!c){o||W(`A link in ${t.where} names ${a?r.to:r.from}, which is not a part or outside box there.`);continue}s.push({a,b:c,why:r.why||\\"\\"})}return{names:l,ps:e,os:m,ls:s}}function zt(t,n,o,l){const i=Array.isArray(t.states)?t.states:[],u={kind:\\"mach\\",name:t.name,about:t.about||\\"\\",states:i,opens:t.opens||{},lvl:n,holder:o[t.in],tr:[]};!l&&(!u.holder||u.holder.kind!==\\"part\\")&&W(`The machine ${t.name} in ${n.where} needs \\"in\\" to name one of its parts.`);for(const e of t.moves||[]){if(!i.includes(e.from)||!i.includes(e.to)){l||W(`A move of ${t.name} goes from ${e.from} to ${e.to}, and both must be its states.`);continue}e.by&&!o[e.by]&&!l&&W(`A move of ${t.name} names ${e.by} as its maker, which is not a part or outside box in ${n.where}.`),u.tr.push([e.from,e.to,e.why||\\"\\",e.by||\\"\\"])}return u}function Pt(t,n,o,l){const i={kind:\\"lvl\\",folder:t,file:n,part:o,name:o?o.name:n.name||\\"Map\\",about:n.about||o?.about||\\"\\",place:n.place||null,where:t?`${t}/.architecture.json`:\\".architecture.json\\"};i.groups=(n.groups||[]).filter(a=>a&&a.name).map(a=>({kind:\\"grp\\",name:a.name,why:a.why||\\"\\",lvl:i}));const{names:u,ps:e,os:m,ls:s}=Nt(i,n,!1),r={};for(const[a,c]of Object.entries(i.place||{}))r[c]&&W(`${i.where} places ${a} and ${r[c]} in one spot.`),r[c]=a;Object.assign(i,{names:u,parts:e,outs:m,links:s,machs:[]});for(const a of n.machines||[]){if(!a||!a.name)continue;const c=zt(a,i,u,!1);ft[c.name]&&W(`Two machines are named ${c.name}.`),ft[c.name]=c,i.machs.push(c),rt.push(c),c.holder&&c.holder.kind===\\"part\\"&&c.holder.mach.push(c)}for(const a of e)ct.push(a),J[a.path]=a,et[a.path]&&!l.has(a.path)&&(a.sub=Pt(a.path,et[a.path],a,new Set([...l,a.path])));return i}const ht=\\"\\"in et?\\"\\":Object.keys(et).sort((t,n)=>t.length-n.length)[0];ht===void 0&&W(\\"No map files were given.\\");const Q=Pt(ht||\\"\\",et[ht]||{name:\\"Map\\",parts:[]},null,new Set([ht]));for(const t of Object.keys(et))t!==ht&&!J[t]&&W(`The map file in ${t} is not a part\'s folder on the map above it.`);for(const t of rt)for(const n of Object.values(t.opens))ft[n]||W(`${t.name} opens ${n}, which is not a machine on the map.`);const Vt=t=>t.sub?t.sub.parts:[];function te(t){const n=Ae[t.path],o=Vt(t).map(te).filter(Boolean);return t.files=n?n.files:o.length?o.reduce((l,i)=>l+i.files,0):void 0,t.lines=n?n.lines:o.length?o.reduce((l,i)=>l+i.lines,0):void 0,t.files===void 0?null:t}for(const t of Q.parts)te(t);const ee=t=>{const n=t.filter(o=>o.files!==void 0);return n.length?{files:n.reduce((o,l)=>o+l.files,0),lines:n.reduce((o,l)=>o+(l.lines||0),0)}:null},bt=t=>y<0||!t.gm?t.mach:[...t.mach,...t.gm],Wt=t=>[...bt(t),...Vt(t).flatMap(Wt)],nt=t=>yt(t.lvl).filter(n=>n.g===t);let y=-1;const je=t=>{let n=null;for(const o of ct)t.startsWith(`${o.path}/`)&&(!n||o.path.length>n.path.length)&&(n=o);return n},Kt=t=>t.lvl.part?[t,...Kt(t.lvl.part)]:[t],ne=(t,n)=>t.names[n]||(t.gp||[]).find(o=>o.name===n)||(t.go||[]).find(o=>o.name===n);function $t(t){y=t;const n=X[t]||{},o=[],l=e=>{o.push(e);for(const m of e.parts)m.sub&&l(m.sub)};l(Q);for(const e of ct)Object.assign(e,{st:\\"\\",ch:[0,0,0],fl:[],gm:[]});for(const e of o){Object.assign(e,{gp:[],go:[],gl:[],gm:[],wk:void 0});for(const m of e.outs)m.st=\\"\\";for(const m of e.links)delete m.st,delete m.old}if(t<0){for(const e of rt)Object.assign(e,{st:\\"\\",known:!1,sst:{},tst:[],goneSt:[],goneTr:[],o:m=>m});return}const i=n.was||{},u=new Set(n.untraced||[]);for(const e of o){const m=e.folder in i?i[e.folder]:e.file;if(e.wk=m,!m)continue;const s=Nt(e,m,!0);for(const a of s.ps)(!e.names[a.name]||e.names[a.name].kind!==\\"part\\")&&(Object.assign(a,{st:\\"-\\",ch:[0,0,0],fl:[],gm:[]}),a.g&&(a.g=e.groups.find(c=>c.name===a.g.name)||null),e.gp.push(a));for(const a of e.parts)s.names[a.name]||(a.st=\\"+\\");for(const a of s.os)(!e.names[a.name]||e.names[a.name].kind!==\\"out\\")&&e.go.push(Object.assign(a,{st:\\"-\\",gone:!0}));for(const a of e.outs)s.names[a.name]||(a.st=\\"+\\");const r=a=>ne(e,a.name);for(const a of e.links){const c=s.ls.find(d=>d.a.name===a.a.name&&d.b.name===a.b.name);a.st=c?c.why!==a.why?\\"~\\":\\"=\\":\\"+\\",a.old=c&&c.why}for(const a of s.ls){if(e.links.some(p=>p.a.name===a.a.name&&p.b.name===a.b.name))continue;const c=r(a.a),d=r(a.b);c&&d&&e.gl.push({a:c,b:d,why:a.why,st:\\"-\\"})}for(const a of m.machines||[]){if(!a||!a.name||u.has(a.name)||e.machs.some(p=>p.name===a.name))continue;const c=zt(a,e,s.names,!0),d=c.holder&&r(c.holder);!d||d.kind!==\\"part\\"||(Object.assign(c,{holder:d,gone:!0,st:\\"-\\",known:!0,opens:{},sst:Object.fromEntries(c.states.map(p=>[p,\\"-\\"])),tst:c.tr.map(()=>[\\"-\\"]),goneSt:[],goneTr:[],o:p=>p,cs:[[0,c.states.length,0],[0,c.tr.length,0]]}),c.ch=[0,c.states.length+c.tr.length,0],d.gm.push(c),e.gm.push(c))}}for(const[e,m,s,r]of n.files||[]){let a=je(e);for(const c of o.flatMap(d=>d.gp))e.startsWith(`${c.path}/`)&&(!a||c.path.length>a.path.length)&&(a=c);if(!(!a||!\\"+-~\\".includes(m))){a.fl.push({kind:\\"file\\",name:e.slice(a.path.length+1),st:m,add:s||0,del:r||0});for(const c of a.gone?[a,...a.lvl.part?Kt(a.lvl.part):[]]:Kt(a))c.ch[\\"+-~\\".indexOf(m)]++}}for(const e of ct)!e.st&&e.ch.some(Boolean)&&(e.st=e.files&&e.ch[0]===e.files?\\"+\\":\\"~\\");for(const e of rt){const m=e.lvl.wk,s=!!m&&!u.has(e.name);if(Object.assign(e,{st:\\"\\",known:s,sst:{},tst:e.tr.map(()=>[\\"\\"]),goneSt:[],goneTr:[],o:f=>f}),!s)continue;const r=(m.machines||[]).find(f=>f&&f.name===e.name),a=r?zt(r,e.lvl,Nt(e.lvl,m,!0).names,!0):{states:[],tr:[]},c=(n.names||{})[e.name]||{};e.o=f=>c[f]||f;const d=e.o;for(const f of e.states)e.sst[f]=a.states.includes(d(f))?d(f)!==f?\\"~\\":\\"\\":\\"+\\";e.goneSt=a.states.filter(f=>!e.states.some(k=>d(k)===f)),e.tst=e.tr.map(([f,k,M])=>{const h=a.tr.find(g=>g[0]===d(f)&&g[1]===d(k));return h?h[2]!==M?[\\"~\\",h[2]]:[\\"\\"]:[\\"+\\"]}),e.goneTr=a.tr.filter(f=>!e.tr.some(([k,M])=>d(k)===f[0]&&d(M)===f[1]));const p=(f,k)=>[0,k,0].map((M,h)=>M+f.filter(g=>g===\\"+-~\\"[h]).length);e.cs=[p(Object.values(e.sst),e.goneSt.length),p(e.tst.map(f=>f[0]),e.goneTr.length)],e.ch=[0,1,2].map(f=>e.cs[0][f]+e.cs[1][f]),r?e.ch.some(Boolean)&&(e.st=\\"~\\"):e.st=\\"+\\"}}$t(-1);const yt=t=>[...t.parts,...y<0?[]:t.gp],se=t=>[...t.links,...y<0?[]:t.gl],oe=t=>{const n=nt(t);return y<0||!n.length?\\"\\":n.every(o=>o.st===\\"+\\")?\\"+\\":n.every(o=>o.st===\\"-\\")?\\"-\\":n.some(o=>o.st)?\\"~\\":\\"\\"},ae=t=>nt(t).reduce((n,o)=>n.map((l,i)=>l+o.ch[i]),[0,0,0]),dt=(t,n)=>y<0||!t.st?n:t.kind===\\"file\\"?t.st===\\"~\\"?`+${C(t.add)} −${C(t.del)} lines`:`${C(t.st===\\"+\\"?t.add:t.del)} lines`:t.kind===\\"mach\\"?t.st===\\"~\\"?le(t.ch):n:le(t.ch)||n,le=t=>(t||[]).map((n,o)=>n&&`${C(n)} ${lt[o]}`).filter(Boolean).join(\\" · \\"),_=(t,n,o,l,i,u)=>Object.assign({ref:t,key:n,label:o,sub:l,kind:i,pull:0},u),Be=t=>t&&t.files!==void 0?`${C(t.files)} files`:\\"\\",ie=(t,n,o,l,i,u)=>{wt(t,n,o,0,u?`moves ${l.name}`:null);const e=t.get(`${n.key}>${o.key}`);u&&(e.label=`moves ${l.name}`),e.mv=e.mv||[],e.mv.push([l,i])},wt=(t,n,o,l,i,u,e)=>{const m=`${n.key}>${o.key}`;let s=t.get(m);s||(s={a:n,b:o,n:0,w:0,why:i,old:e,c:[0,0,0,0],unk:!1},t.set(m,s)),s.n+=l,s.w+=u===\\"-\\"?0:l,u?s.c[\\"+-~=\\".indexOf(u)]++:l&&y>=0&&(s.unk=!0)},Ie=t=>{if(y<0||t.unk||!t.n)return\\"\\";const[n,o,l]=t.c;return n&&!o&&!l&&!t.c[3]?\\"+\\":o&&!n&&!l&&!t.c[3]?\\"-\\":n||o||l?\\"~\\":\\"=\\"},ce=t=>_(t,t.name,t.name,dt(t,Be(t)),\\"part\\",{mach:Wt(t)}),Te=t=>{const n=nt(t);return _(t,`g:${t.name}`,t.name,dt({st:oe(t),ch:ae(t)},n.length===1?\\"1 part\\":`${n.length} parts`),\\"grp\\",{mach:n.flatMap(Wt)})};function Ne(t){const n=new Map,o=new Map,l=e=>n.has(e.key)?n.get(e.key):(n.set(e.key,e),e);let i=null;if(t.kind===\\"lvl\\"||t.kind===\\"grp\\"){const e=t.kind===\\"lvl\\"?t:t.lvl,m=t.kind===\\"lvl\\"&&e.groups.length>0,s=a=>a.kind===\\"part\\"&&(t.kind===\\"lvl\\"||a.g===t);if(t.kind===\\"lvl\\"&&e.part)for(const a of bt(e.part))l(_(a,`#${a.name}`,a.name,dt(a,`${a.states.length} states`),\\"mach\\"));if(m){for(const a of e.groups)nt(a).length&&l(Te(a));for(const a of yt(e))a.g||l(ce(a))}else for(const a of yt(e))s(a)&&l(ce(a));const r=a=>a.kind===\\"out\\"?l(_(a,`o:${a.name}`,a.name,a.about||\\"outside\\",\\"ext\\")):s(a)?n.get(m&&a.g?`g:${a.g.name}`:a.name):a.g?l(_(a.g,`@g:${a.g.name}`,a.g.name,\\"another group\\",\\"ext\\")):l(_(a,`@${a.name}`,a.name,\\"outside this group\\",\\"ext\\"));for(const a of se(e)){if(!s(a.a)&&!s(a.b))continue;const c=r(a.a),d=r(a.b);c&&d&&c!==d&&wt(o,c,d,1,a.why,a.st,a.old)}for(const a of e.machs){if(!a.holder||!s(a.holder))continue;const c={};for(const[d,p]of a.tr.entries())p[3]&&(c[p[3]]=c[p[3]]||[],c[p[3]].push(d));for(const[d,p]of Object.entries(c)){const f=e.names[d];if(!f)continue;const k=r(f),M=r(a.holder);k&&M&&k!==M&&ie(o,k,M,a,p,!0)}}}else if(t.kind===\\"part\\"){i={label:t.path};for(const s of bt(t))l(_(s,`#${s.name}`,s.name,dt(s,`${s.states.length} states`),\\"mach\\"));if(y>=0){const s={\\"+\\":0,\\"~\\":1,\\"-\\":2};for(const a of[...t.fl].sort((c,d)=>s[c.st]-s[d.st]||d.add+d.del-c.add-c.del))l(_(a,`f:${a.name}`,a.name,dt(a,\\"\\"),\\"file\\",{inFrame:!0}));const r=t.files===void 0?0:t.files-t.fl.filter(a=>a.st!==\\"-\\").length;r>0&&l(_(null,\\"=\\",r===1?\\"1 unchanged file\\":`${C(r)} unchanged files`,\\"\\",\\"file\\",{inFrame:!0,same:!0}))}const e=new Map,m=new Map;for(const s of se(t.lvl)){const r=y<0||s.st===void 0||s.st===\\"=\\"?\\"\\":s.st,a=(c,d,p)=>p.has(c.name)||p.set(c.name,[l(_(c,`${d}${c.name}`,c.name,d===\\"<\\"?\\"uses this part\\":\\"used by this part\\",\\"ext\\",{side:d})),r,y>=0&&s.st===\\"=\\"]);s.b===t&&s.a!==t&&a(s.a,\\"<\\",e),s.a===t&&s.b!==t&&a(s.b,\\">\\",m)}Object.assign(i,{ins:[...e.values()],outs:[...m.values()],more:[0,0]})}else if(t.kind===\\"mach\\"){const e=new Set(t.states.filter(r=>!t.tr.some(a=>a[0]===r)));t.states.forEach((r,a)=>{const c=ft[t.opens[r]],d=t.sst[r];l(_(c||null,r,r,d===\\"~\\"?`was ${t.o(r)}`:c?`opens ${c.name}`:a===0?\\"first state\\":e.has(r)?\\"final state\\":\\"\\",\\"state\\",{first:a===0,end:e.has(r),openable:!!c,st:d}))});for(const r of t.goneSt)l(_(null,`-${r}`,r,\\"\\",\\"state\\",{st:\\"-\\"}));t.tr.forEach(([r,a,c],d)=>{const[p,f]=t.tst[d]||[];n.has(r)&&n.has(a)&&wt(o,n.get(r),n.get(a),0,p===\\"~\\"?`${c} · was ${f}`:c,y<0||!t.known?null:p||\\"=\\")});const m=r=>n.get(t.states.find(a=>t.o(a)===r))||n.get(`-${r}`);for(const[r,a,c]of t.goneTr)m(r)&&m(a)&&wt(o,m(r),m(a),0,c,\\"-\\");const s={};for(const[r,a]of t.tr.entries())a[3]&&(s[a[3]]=s[a[3]]||[],s[a[3]].push(r));for(const[r,a]of Object.entries(s)){const c=ne(t.lvl,r);if(!c)continue;const d=l(_(c,`@by:${r}`,r,\\"makes moves\\",\\"ext\\"));for(const p of a)ie(o,d,n.get(t.tr[p][1]),t,[p])}}const u=[...o.values()];for(const e of u)e.st=t.kind===\\"mach\\"?y<0||!t.known||e.mv?\\"\\":e.c[1]?\\"-\\":e.c[0]?\\"+\\":e.c[2]?\\"~\\":\\"\\":e.mv?\\"\\":Ie(e),e.st===\\"=\\"&&(e.st=\\"\\"),e.same=y>=0&&!e.st&&!e.unk&&!e.mv&&(t.kind!==\\"mach\\"||t.known),e.label||(e.label=e.n>1?e.st===\\"~\\"?`${e.c[0]?`+${C(e.c[0])} `:\\"\\"}${e.c[1]?`−${C(e.c[1])} `:\\"\\"}${e.c[2]?`~${C(e.c[2])} `:\\"\\"}links`:`${C(e.n)} links`:e.st===\\"~\\"&&e.old!==void 0&&e.old!==e.why?`${e.why} · was ${e.old}`:e.why||\\"\\");for(const e of u)e.a!==e.b&&(e.b.pull+=e.w||1);return{ref:t,nodes:[...n.values()],edges:u,frame:i}}const ze=7.2,re=t=>t.length*6.2+26;function We(t){const n=Math.max(1,...t.nodes.map(o=>o.pull));for(const o of t.nodes){const l=Math.sqrt(o.pull/n),i=Math.max(o.label.length*1.08,(o.sub||\\"\\").length*.86),u=o.mach||[],e=y<0?0:u.filter(s=>s.st).length;o.mp=u.length>3?[`${u.length} state machines${e?`, ${e} changed`:\\"\\"}`]:u.map(s=>s.name),o.mc=o.mp.length===u.length?u.map(s=>y>=0&&s.st||\\"\\"):[e>0?\\"~\\":\\"\\"],o.mm=o.mp.length===u.length?u:null;const m=Math.max(0,...o.mp.map(re));o.w=Math.round(Math.max(84+56*l,i*ze+26,m+16)),o.hb=Math.round(40+16*l+(o.sub?8:0)),o.h=o.hb+(o.mp.length?o.mp.length*19+4:0)}}function Ke(t,n,o=0){const l=new Map(t.map((h,g)=>[h,g])),i=t.map(()=>[]),u=t.map(()=>[]);for(const h of n)h.a!==h.b&&(i[l.get(h.a)].push(h),u[l.get(h.b)].push(h));const e=new Set(t.keys()),m=[],s=[];t.forEach((h,g)=>{h.first&&(m.push(g),e.delete(g))});const r=(h,g)=>g[h].reduce((x,w)=>x+(e.has(l.get(g===i?w.b:w.a))?1+Math.log1p(w.w):0),0);for(;e.size;){let h=!0;for(;h;){h=!1;for(const w of[...e])r(w,i)?r(w,u)||(m.push(w),e.delete(w),h=!0):(s.unshift(w),e.delete(w),h=!0)}if(!e.size)break;let g=-1,x=-1/0;for(const w of e){const E=r(w,i)-r(w,u)-t[w].pull*1e-6;E>x&&(x=E,g=w)}m.push(g),e.delete(g)}const a=new Map([...m,...s].map((h,g)=>[h,g])),c=t.map(()=>0);for(const h of[...m,...s])for(const g of i[h]){const x=l.get(g.b);g.back=a.get(x)<a.get(h),g.back||(c[x]=Math.max(c[x],c[h]+1))}for(let h=0;h<t.length;h++){const g=i[h].filter(x=>!x.back).map(x=>c[l.get(x.b)]-1);g.length&&!u[h].some(x=>!x.back)&&(c[h]=Math.min(...g))}const d=Math.max(2,Math.min(6,Math.round(Math.sqrt(t.length*1.6)))-o);Math.max(...c)+1>d&&t.map((g,x)=>x).sort((g,x)=>c[g]-c[x]||a.get(g)-a.get(x)).forEach((g,x)=>{c[g]=Math.floor(x*d/t.length)});const p=[];for(const[h,g]of t.entries())p[c[h]]=p[c[h]]||[],p[c[h]].push(g);const f=[];for(const h of p.filter(Boolean))if(h.length>9){const g=Math.ceil(h.length/2);f.push(h.slice(0,g),h.slice(g))}else f.push(h);f.forEach((h,g)=>{for(const x of h)x.c=g});const k=h=>n.filter(g=>(g.a===h||g.b===h)&&g.a!==g.b).map(g=>g.a===h?g.b:g.a);for(let h=0;h<8;h++)for(const g of h%2?[...f].reverse():f){for(const w of g){const E=k(w).filter(T=>T.c!==w.c&&T.y!==void 0);w.bary=E.length?E.reduce((T,R)=>T+R.y,0)/E.length:w.y??0}g.sort((w,E)=>w.bary-E.bary||E.pull-w.pull);let x=0;for(const w of g)w.y=x+w.h/2,x+=w.h+22;for(const w of g)w.y-=x/2}let M=0;f.forEach((h,g)=>{const x=Math.max(...h.map(E=>E.w));for(const E of h)E.x=M+x/2;const w=n.filter(E=>!E.back&&E.a.c===g&&E.b.c===g+1&&E.label).map(E=>E.label.length*6+10);M+=x+Math.max(64,36+Math.max(0,...w))})}function _e(t){const n=t.nodes.filter(h=>h.kind!==\\"ext\\"),o=t.nodes.filter(h=>h.kind===\\"ext\\"),l=new Set(n),i=t.ref,u=i===Q||i.kind===\\"mach\\"?0:new Set(o.map(h=>t.edges.some(g=>g.a===h)?\\"L\\":\\"R\\")).size,e=i.kind===\\"lvl\\"&&i.place;e?Fe(n,t.edges,e):Ke(n,t.edges.filter(h=>l.has(h.a)&&l.has(h.b)),u);let m=1/0,s=1/0,r=-1/0,a=-1/0;for(const h of n)m=Math.min(m,h.x-h.w/2),s=Math.min(s,h.y-h.h/2),r=Math.max(r,h.x+h.w/2),a=Math.max(a,h.y+h.h/2);n.length||([m,s,r,a]=[0,0,160,40]);const c=i.kind===\\"grp\\"?`${Et(i.lvl)} › ${i.name}`:i.kind===\\"mach\\"?`${i.holder?i.holder.path:\\"\\"} › ${i.name}`:Et(i);t.frame={label:c,x:m-22,y:s-44,w:r-m+44,h:a-s+66,ins:[],outs:[],more:[0,0]};const d=t.frame,p=[],f=[];for(const h of o){let g=0,x=0,w=0,E=0;for(const T of t.edges)T.a===h&&l.has(T.b)&&(g+=T.w||1,w+=T.b.y,E++),T.b===h&&l.has(T.a)&&(x+=T.w||1,w+=T.a.y,E++);h.bary=E?w/E:0,(g>=x?p:f).push(h)}const k=(h,g,x)=>{h.sort((R,jt)=>R.bary-jt.bary||jt.pull-R.pull);const w=y<0?16:24,E=h.reduce((R,jt)=>R+jt.h+w,-w);let T=d.y+d.h/2-E/2;for(const R of h)R.x=x?g+R.w/2:g-R.w/2,R.y=T+R.h/2,T+=R.h+w},M=h=>Math.max(48,...t.edges.filter(g=>g.label&&h.includes(g.a)!==h.includes(g.b)&&!(l.has(g.a)&&l.has(g.b))).map(g=>g.label.length*6-8));k(p,d.x-M(p),!1),k(f,d.x+d.w+M(f),!0);for(const h of t.edges)(!l.has(h.a)||!l.has(h.b))&&(h.back=h.a.x>h.b.x)}function Fe(t,n,o){const l=[],i=[];let u=0;const e=f=>Array.isArray(f)&&Number.isInteger(f[0])&&Number.isInteger(f[1])&&f[0]>=0&&f[1]>=0,m=Math.max(0,...Object.values(o).filter(e).map(f=>f[1]+1)),s=new Set;for(const f of t){const k=o[f.label],M=e(k)&&!s.has(`${k}`),[h,g]=M?k:[0,m+u++];s.add(`${[h,g]}`),f.c=h,f.r=g,l[h]=Math.max(l[h]||0,f.w),i[g]=Math.max(i[g]||0,f.h)}const r=[],a=[];let c=0;for(let f=0;f<l.length;f++){r[f]=c+(l[f]||0)/2;const k=n.filter(M=>M.label&&M.a.c===f&&M.b.c===f+1&&M.a.r===M.b.r).map(M=>M.label.length*6+10);c+=(l[f]||0)+Math.max(64,36+Math.max(0,...k))}let d=0;for(let f=0;f<i.length;f++)a[f]=d+(i[f]||0)/2,d+=(i[f]||0)+(i[f]?44:0);for(const f of t)f.x=r[f.c],f.y=a[f.r];const p=new Set(t);for(const f of n){if(!p.has(f.a)||!p.has(f.b))continue;f.back=!1;const k=f.a.c===f.b.c&&t.some(M=>M.c===f.a.c&&(M.r-f.a.r)*(M.r-f.b.r)<0);f.down=!k&&f.a.r!==f.b.r&&(f.a.c===f.b.c||f.b.x<f.a.x)}}function De(t){const n=t.nodes.filter(c=>c.inFrame||c.kind===\\"mach\\"),o=Math.max(120,...n.map(c=>c.w))+14,l=Math.max(40,...n.map(c=>c.h))+20,i=2*(Math.max(0,...[...t.frame.ins,...t.frame.outs].map(([c])=>c.w))+56);let u=1,e=0;for(let c=1;c<=Math.max(1,n.length);c++){const d=Math.min(U()/(c*o+32+i),Z()/(Math.ceil(n.length/c)*l+70));d>e&&(e=d,u=c)}let m=0;for(let c=0;c*u<n.length;c++){const d=n.slice(c*u,c*u+u),p=Math.max(...d.map(f=>f.h));d.forEach((f,k)=>{f.x=k*o+o/2,f.y=m+p/2}),m+=p+20}const s=t.frame;Object.assign(s,{x:-16,y:-44,w:Math.max(1,Math.min(n.length,u))*o+32,h:Math.max(m,40)+46});const r=y<0?10:24,a=(c,d)=>{let p=s.y+s.h/2-c.reduce((f,[k])=>f+k.h+r,-r)/2;for(const[f]of c)f.x=d,f.y=p+f.h/2,p+=f.h+r};a(s.ins,s.x-56-Math.max(0,...s.ins.map(([c])=>c.w/2))),a(s.outs,s.x+s.w+56+Math.max(0,...s.outs.map(([c])=>c.w/2)))}const A=(t,n,o)=>{const l=document.createElementNS(Ce,t);for(const i in n)l.setAttribute(i,n[i]);return o&&o.appendChild(l),l},L=A(\\"g\\",{class:\\"scene\\"},O);let b=null,F=[],$=null;const v={x:0,y:0,k:1},U=()=>O.clientWidth||700,Z=()=>O.clientHeight||440,ut=()=>O.setAttribute(\\"viewBox\\",`${v.x} ${v.y} ${U()/v.k} ${Z()/v.k}`),_t=t=>t.kind===\\"state\\"?t.st:t.ref&&t.ref.kind===\\"grp\\"?oe(t.ref):t.ref&&t.ref.st,He=t=>t.kind===\\"mach\\"?t.ref.known:b.ref.kind===\\"mach\\"?b.ref.known:!(t.ref&&t.ref.kind===\\"out\\"&&!t.ref.lvl.wk),kt=t=>{if(y<0||!He(t))return\\"\\";const n=_t(t);return n?` s${\\"+-~\\".indexOf(n)}`:\\" same\\"},xt=t=>t.kind===\\"part\\"?t.sub||t:t.kind===\\"out\\"?J[t.path]&&xt(J[t.path]):t,Ft=t=>!t.gone&&(t.sub||bt(t).length||y>=0&&t.fl.length);function st(t){if(t.kind===\\"state\\")return!!t.openable;if(t.kind===\\"file\\"||!t.ref)return!1;if(t.kind===\\"grp\\"||t.kind===\\"mach\\")return!0;const n=t.ref;return n.kind===\\"grp\\"?!0:n.kind===\\"out\\"?!!(J[n.path]&&Ft(J[n.path])):n.kind===\\"part\\"&&!!Ft(n)}const mt=t=>Math.abs(t.a.x-t.b.x)<1,vt=(t,n)=>b.nodes.some(o=>o!==t&&Math.abs(o.x-t.x)<(o.w+t.w)/2&&(o.y-t.y)*n>0),Mt=t=>{const{a:n,b:o}=t,l=26+Math.abs(n.x-o.x)/12;return t.up?Math.min(n.y-n.h/2,o.y-o.h/2)-l:Math.max(n.y+n.h/2,o.y+o.h/2)+l};function Re(t){const n=t.a,o=t.b;if(t.down){const e=o.y>n.y?1:-1,m=n.y+e*n.h/2,s=o.y-e*o.h/2;return`M${n.x} ${m}C${n.x} ${(m+s)/2} ${o.x} ${(m+s)/2} ${o.x} ${s}`}if(mt(t)){const e=Math.max(n.x+n.w/2,o.x+o.w/2);return`M${n.x+n.w/2} ${n.y}C${e+46} ${n.y} ${e+46} ${o.y} ${o.x+o.w/2} ${o.y}`}if(t.back){const e=t.up?-1:1,m=Mt(t);return`M${n.x} ${n.y+e*n.h/2}C${n.x} ${m} ${o.x} ${m} ${o.x} ${o.y+e*o.h/2}`}const l=n.x+n.w/2,i=o.x-o.w/2;if(t.lane!==void 0){const e=Math.min(40,(i-l)/4);return`M${l} ${n.y}C${l+e} ${n.y} ${l+e} ${t.lane} ${l+2*e} ${t.lane}L${i-2*e} ${t.lane}C${i-e} ${t.lane} ${i-e} ${o.y} ${i} ${o.y}`}const u=Math.max(30,(i-l)/2);return`M${l} ${n.y}C${l+u} ${n.y} ${i-u} ${o.y} ${i} ${o.y}`}function Le(){for(const t of b.edges){if(delete t.lane,t.back||t.down||t.a===t.b||mt(t))continue;const n=t.a,o=t.b,l=n.x+n.w/2,i=o.x-o.w/2;if(i<=l)continue;const u=Math.max(30,(i-l)/2),e=[];for(let d=1;d<12;d++){const p=d/12,f=1-p;e.push([f*f*f*l+3*f*f*p*(l+u)+3*f*p*p*(i-u)+p*p*p*i,f*f*f*n.y+3*f*f*p*n.y+3*f*p*p*o.y+p*p*p*o.y])}const m=b.nodes.filter(d=>d!==n&&d!==o&&d.x+d.w/2>l&&d.x-d.w/2<i);if(!m.some(d=>e.some(([p,f])=>Math.abs(p-d.x)<d.w/2+4&&Math.abs(f-d.y)<d.h/2+4)))continue;const r=Math.min(...m.map(d=>d.y-d.h/2))-14,a=Math.max(...m.map(d=>d.y+d.h/2))+14,c=(n.y+o.y)/2;t.lane=Math.abs(r-c)<=Math.abs(a-c)?r:a}}const fe=(t,n)=>t?` ${{\\"+\\":\\"add\\",\\"-\\":\\"rem\\",\\"~\\":\\"chg\\"}[t]}`:n?\\" same\\":\\"\\";function Ye(){L.textContent=\\"\\";const t=b.frame;if(t){A(\\"rect\\",{class:\\"frame\\",x:t.x,y:t.y,width:t.w,height:t.h,rx:10},L),A(\\"text\\",{class:\\"flabel\\",x:t.x+12,y:t.y+20},L).textContent=t.label;const s=A(\\"g\\",{class:\\"edges\\"},L),r=(a,c,d,p)=>{const f=p?t.x+t.w:a.x+a.w/2,k=p?a.x-a.w/2:t.x,M=p?t.y+t.h/2:a.y,h=p?a.y:t.y+t.h/2,g=A(\\"path\\",{class:`e${fe(c,d)}`,d:`M${f} ${M}C${(f+k)/2} ${M} ${(f+k)/2} ${h} ${k} ${h}`,\\"stroke-width\\":1.2,\\"marker-end\\":\\"url(#mza)\\"},s);g._n=a};for(const[a,c,d]of t.ins||[])r(a,c,d,!1);for(const[a,c,d]of t.outs||[])r(a,c,d,!0)}const n=b.edges.length>2.5*b.nodes.length,o=new Set;if(n)for(const s of b.nodes){const r=c=>{let d=null;for(const p of b.edges)p[c]===s&&p.a!==p.b&&!p.back&&(!d||p.w>d.w)&&(d=p);return d},a=r(\\"a\\")||r(\\"b\\");a&&o.add(a)}for(const s of b.edges)(s.mv||s.st===\\"+\\"||s.st===\\"-\\")&&o.add(s);for(const s of b.edges)s.thin=n&&!o.has(s);b.busy=n,Le();for(const s of b.edges)s.up=!!s.back&&(vt(s.a,1)||vt(s.b,1))&&!vt(s.a,-1)&&!vt(s.b,-1);const l=A(\\"g\\",{class:\\"edges\\"},L);for(const s of b.edges)s.a!==s.b&&(s.el=A(\\"path\\",{class:`e${s.back?\\" back\\":\\"\\"}${s.thin?\\" thin\\":\\"\\"}${fe(s.st,s.same)}`,d:Re(s),\\"stroke-width\\":1+Math.log10(1+(s.w||1)),\\"marker-end\\":\\"url(#mza)\\",\\"data-from\\":s.a.label,\\"data-to\\":s.b.label},l));const i=A(\\"g\\",{class:\\"elabels\\"},L),u=b.nodes.map(s=>[s.x-s.w/2,s.y-s.h/2-(/ s\\\\d/.test(kt(s))?18:0),s.x+s.w/2,s.y+s.h/2]);t&&u.push([t.x,t.y,t.x+t.label.length*6.4+24,t.y+28]);const e=s=>u.some(r=>s[0]<r[2]+2&&s[2]>r[0]-2&&s[1]<r[3]+2&&s[3]>r[1]-2);for(const s of[...b.edges].sort((r,a)=>!!a.label-!!r.label)){if(s.a===s.b||!s.label)continue;const r=s.label,a=r.length*6+10;let c=s.back?(s.a.x+s.b.x)/2:(s.a.x+s.a.w/2+s.b.x-s.b.w/2)/2,d=s.back?Mt(s)+(s.up?6:-6):(s.a.y+s.b.y)/2;mt(s)&&(c=Math.max(s.a.x+s.a.w/2,s.b.x+s.b.w/2)+36+a/2,d=(s.a.y+s.b.y)/2),s.lane!==void 0&&(d=s.lane),s.down&&(c=(s.a.x+s.b.x)/2,d=(s.a.y+s.b.y)/2);let p=!1;if(!s.thin){for(const k of[0,14,-14,26,-26])if(!e([c-a/2,d+k-8,c+a/2,d+k+8])){d+=k,p=!0;break}p&&u.push([c-a/2,d-8,c+a/2,d+8])}s.lx=[c-a/2,d-8,c+a/2,d+8];const f=A(\\"g\\",{class:`el${p?\\" named\\":\\"\\"}${s.st?` s${\\"+-~\\".indexOf(s.st)}`:\\"\\"}`},i);A(\\"rect\\",{x:c-a/2,y:d-8,width:a,height:16,rx:4},f),A(\\"text\\",{x:c,y:d+4,\\"text-anchor\\":\\"middle\\"},f).textContent=r,s.lab=f}const m=A(\\"g\\",{class:\\"nodes\\"},L);for(const s of b.nodes){const r=A(\\"g\\",{class:`n k-${s.kind}${st(s)?\\" open\\":\\"\\"}${s.end?\\" end\\":\\"\\"}${s.first?\\" first\\":\\"\\"}${kt(s)}`,transform:`translate(${s.x-s.w/2} ${s.y-s.h/2})`,\\"data-box\\":s.label},m);(s.kind===\\"grp\\"||s.kind===\\"part\\"&&s.ref.sub)&&A(\\"rect\\",{class:\\"stack\\",x:4,y:4,width:s.w,height:s.h,rx:7},r),A(\\"rect\\",{width:s.w,height:s.h,rx:s.kind===\\"state\\"?s.h/2:7},r),s.end&&A(\\"rect\\",{class:\\"in\\",x:3,y:3,width:s.w-6,height:s.h-6,rx:(s.h-6)/2},r),A(\\"text\\",{class:\\"lbl\\",x:s.w/2,y:s.sub?s.hb/2-2:s.hb/2+4,\\"text-anchor\\":\\"middle\\"},r).textContent=s.label,s.sub&&(A(\\"text\\",{class:\\"sub\\",x:s.w/2,y:s.hb/2+13,\\"text-anchor\\":\\"middle\\"},r).textContent=s.sub),st(s)&&A(\\"path\\",{class:\\"chev\\",d:`M${s.w-13} ${s.hb/2-4}l4 4l-4 4`},r),s.mp.forEach((c,d)=>{const p=re(c),f=A(\\"g\\",{class:`mp${s.mm?\\" go\\":\\"\\"}${s.mc[d]?` s${\\"+-~\\".indexOf(s.mc[d])}`:\\"\\"}`,transform:`translate(${(s.w-p)/2} ${s.hb-4+d*19})`,\\"data-pill\\":c},r);A(\\"rect\\",{width:p,height:15,rx:7.5},f),A(\\"circle\\",{cx:9,cy:7.5,r:2.5},f),A(\\"text\\",{x:p/2+4,y:11,\\"text-anchor\\":\\"middle\\"},f).textContent=c,s.mm&&(f._m=s.mm[d])});const a=y>=0&&/ s\\\\d/.test(kt(s))&&_t(s);if(a){const c=lt[\\"+-~\\".indexOf(a)],d=A(\\"g\\",{class:\\"tag\\",transform:\\"translate(0 -16)\\"},r);A(\\"rect\\",{width:c.length*6.2+12,height:13,rx:3},d),A(\\"text\\",{x:6,y:10},d).textContent=c}s.el=r,r._n=s}P()}function P(){$&&(S=null);const t=new Set,n=!!$||!!S;if($){t.add($);for(const l of b.edges)(l.a===$||l.b===$)&&t.add(l.a).add(l.b)}S&&t.add(S.a).add(S.b);for(const l of b.nodes)l.el.classList.toggle(\\"dim\\",n&&!t.has(l)&&!($&&b.frame&&l.inFrame&&$.kind===\\"ext\\"));for(const l of b.nodes)l.el.classList.toggle(\\"sel\\",l===$);for(const l of b.edges){if(!l.el)continue;const i=S?l===S:$&&(l.a===$||l.b===$);l.el.classList.toggle(\\"lit\\",!!i),l.el.classList.toggle(\\"dim\\",n&&!i),l.lab&&l.lab.classList.toggle(\\"show\\",!!i||!n&&l.lab.classList.contains(\\"named\\"))}for(const l of L.querySelectorAll(\\".edges path\\"))l._n&&l.classList.toggle(\\"lit\\",l._n===$);const o=S?`${S.a.label} → ${S.b.label}${S.label?`: ${S.label}`:\\"\\"} · ${lt[\\"+-~\\".indexOf(S.st)]}`:Xe($);Gt.textContent=o,Me.hidden=!($&&st($)),$&&(B<0||H[B].n!==$)&&(B=H.findIndex(l=>l.n===$&&!l.e)),n||(B=-1),de(),z&&window.inf?.expand?.(K,we())}const Dt=t=>`${C(t)} file${t===1?\\"\\":\\"s\\"}`,Ot=t=>t&&t.files!==void 0?` · ${Dt(t.files)}${t.lines!==void 0?` · ${C(t.lines)} lines`:\\"\\"}`:\\"\\",he=t=>y>=0&&t&&t[0]+t[1]+t[2]?` · ${Dt(t[0])} added, ${C(t[1])} removed, ${C(t[2])} changed`:\\"\\",Qe=t=>{if(y<0||!t.known||!t.cs)return\\"\\";const n=(l,i,u)=>lt.map((e,m)=>l[m]&&`${C(l[m])} ${l[m]===1?i:u} ${e}`).filter(Boolean),o=[...n(t.cs[0],\\"state\\",\\"states\\"),...n(t.cs[1],\\"move\\",\\"moves\\")];return` · ${o.length?o.join(\\", \\"):\\"unchanged\\"}`};function Xe(t){const n=b.busy?\\" · strongest links shown, click a box for all of them\\":\\"\\";if(!t){const e=b.ref;if(e.kind===\\"mach\\"){const s=[...new Set(e.tr.map(r=>r[3]).filter(Boolean))];return`${e.states.length} states, ${e.tr.length} moves${e.about?` · ${e.about}`:\\"\\"}${s.length?` · moved by ${s.join(\\", \\")}`:\\"\\"}`}if(e.kind===\\"grp\\"){const s=nt(e);return`${e.why?`${e.why} · `:\\"\\"}${s.length===1?\\"1 part\\":`${s.length} parts`}${Ot(ee(s))}${n}`}if(e.kind===\\"part\\")return`${e.path}${e.about?`: ${e.about}`:\\"\\"}${Ot(e)}`;const m=e.parts;return`${m.length===1?\\"1 part\\":`${m.length} parts`}${e.groups.length?` in ${e.groups.length} groups`:\\"\\"}${Ot(e.part||ee(m))}${n}`}const o=b.edges.filter(e=>e.a===t&&e.b!==t),l=b.edges.filter(e=>e.b===t&&e.a!==t),i=t.ref;let u=t.label;t.kind===\\"file\\"&&i?u+=`: ${i.st===\\"~\\"?`${C(i.add)} lines added and ${C(i.del)} removed`:i.st===\\"+\\"?`added, ${C(i.add)} lines`:`removed, ${C(i.del)} lines`}`:t.kind===\\"file\\"?u+=\\": not changed\\":t.kind===\\"state\\"?u+=`: ${o.length===1?\\"1 way out\\":`${o.length} ways out`}, ${l.length===1?\\"1 way in\\":`${l.length} ways in`}`:t.kind===\\"mach\\"?u+=`: ${i.states.join(\\", \\")}${Qe(i)}`:i&&i.kind===\\"grp\\"?u+=`: ${i.why?`${i.why} · `:\\"\\"}${nt(i).map(e=>e.name).join(\\", \\")}${he(ae(i))}`:i&&(i.kind===\\"part\\"||i.kind===\\"out\\")&&(u+=`${i.about?`: ${i.about}`:\\"\\"}${i.kind===\\"part\\"?`${Ot(i)}${i.gone?\\" · removed\\":he(i.ch)}`:i.st===\\"+\\"?\\" · added\\":i.st===\\"-\\"?\\" · removed\\":\\"\\"}`),t.mach&&t.mach.length&&(u+=` · holds ${t.mach.map(e=>e.name).join(\\", \\")}`);for(const e of b.edges)if(e.mv&&(e.a===t||e.b===t))for(const[m,s]of e.mv)u+=` · ${e.a.label} moves ${m.name}: ${s.map(r=>m.tr[r][2]).join(\\", \\")}`;if(t.kind!==\\"state\\"&&t.kind!==\\"file\\"){const e=[...o.map(m=>m.n===1&&m.why&&`uses ${m.b.label} for ${m.why}`),...l.map(m=>m.n===1&&m.why&&`${m.a.label} uses it for ${m.why}`)].filter(Boolean);(o.length||l.length)&&(u+=` · uses ${o.length}, used by ${l.length} here${e.length?` (${e.slice(0,4).join(\\"; \\")})`:\\"\\"}`)}return st(t)&&(u+=\\" · Enter to go in\\"),u}const Et=t=>t.kind===\\"lvl\\"&&t.part?t.part.name:t.name;function Ue(){Jt.textContent=\\"\\";const t=D(\\"span\\",\\"\\",Jt);F.forEach((n,o)=>{o&&t.append(\\" › \\");const l=D(\\"button\\",Et(n),t);o===F.length-1&&l.setAttribute(\\"aria-current\\",\\"true\\"),l.onclick=()=>q(F.slice(0,o+1))})}const D=(t,n,o)=>{const l=document.createElement(t);return n&&(l.textContent=n),o.append(l),l};let H=[],B=-1,S=null;function qe(){if(gt.textContent=\\"\\",gt.hidden=y<0,H=[],B=-1,S=null,y<0)return;const t=[0,0,0];let n=0,o=0;for(const[,s,r,a]of X[y].files||[])\\"+-~\\".includes(s)&&(t[\\"+-~\\".indexOf(s)]++,n+=r||0,o+=a||0);D(\\"p\\",`${X[y].label}: ${Dt(t[0])} added, ${C(t[1])} removed, ${C(t[2])} changed · ${C(n)} lines added, ${C(o)} removed`,gt);const l=D(\\"div\\",\\"\\",gt),i=b.frame,u=i&&b.ref.kind===\\"part\\"?b.ref.name:\\"\\",e=[...b.edges.filter(s=>s.st&&!s.mv),...u?[...i.ins.map(([s,r])=>({a:s,b:{label:u},st:r})),...i.outs.map(([s,r])=>({a:{label:u},b:s,st:r}))]:[]],m=s=>b.ref.kind!==\\"mach\\"||s.kind===\\"state\\";[\\"Added\\",\\"Removed\\",\\"Changed\\"].forEach((s,r)=>{const a=b.nodes.filter(h=>m(h)&&/ s\\\\d/.test(kt(h))&&_t(h)===\\"+-~\\"[r]).map(h=>({label:h.label,n:h,s:r})),c=e.filter(h=>h.st===\\"+-~\\"[r]).map(h=>({label:`${h.a.label} → ${h.b.label}`,n:h.a.x===void 0?h.b:h.a,e:h.el?h:null,s:r})),d=D(\\"div\\",\\"\\",l);d.className=`s${r}`;const[p,f,k,M]=b.ref.kind===\\"mach\\"?[\\"state\\",\\"states\\",\\"move\\",\\"moves\\"]:[\\"box\\",\\"boxes\\",\\"link\\",\\"links\\"];D(\\"h4\\",`${s} here: ${a.length||c.length?[a.length&&`${C(a.length)} ${a.length===1?p:f}`,c.length&&`${C(c.length)} ${c.length===1?k:M}`].filter(Boolean).join(\\", \\"):\\"none\\"}`,d);for(const h of[...a,...c]){const g=H.push(h)-1,x=D(\\"button\\",h.label,d);x.onclick=()=>ot(g)}})}function de(){if(ve.hidden=y<0,y<0)return;if(at.textContent=\\"\\",B>=0||!H.length){at.textContent=H.length?`${B+1} of ${H.length}`:\\"no changes here\\";return}const t=[0,0,0];for(const n of H)t[n.s]++;t.forEach((n,o)=>{n&&(at.childNodes.length&&at.append(\\" · \\"),D(\\"b\\",`${C(n)} ${lt[o]}`,at).className=`s${o}`)})}function ot(t){if(!H.length)return;B=(t+H.length)%H.length;const n=H[B];S=n.e,$=S?null:n.n,P(),Rt(S?S.el:$&&$.el)}function ue(){let t=1/0,n=1/0,o=-1/0,l=-1/0;const i=(e,m,s,r)=>{t=Math.min(t,e),n=Math.min(n,m),o=Math.max(o,s),l=Math.max(l,r)};for(const e of b.nodes)i(e.x-e.w/2,e.y-e.h/2-18,e.x+e.w/2,e.y+e.h/2);b.frame&&i(b.frame.x,b.frame.y,b.frame.x+b.frame.w,b.frame.y+b.frame.h);const u=e=>!(b.busy&&e.el&&e.el.classList.contains(\\"thin\\"));for(const e of b.edges)e.lx&&e.lab&&e.lab.classList.contains(\\"named\\")&&i(...e.lx);for(const e of b.edges)e.lane!==void 0&&u(e)&&i(e.a.x,e.lane-4,e.b.x,e.lane+4);for(const e of b.edges)mt(e)&&!e.down&&u(e)&&i(e.a.x,Math.min(e.a.y,e.b.y),Math.max(e.a.x+e.a.w/2,e.b.x+e.b.w/2)+40,Math.max(e.a.y,e.b.y));for(const e of b.edges)e.back&&!mt(e)&&u(e)&&i(Math.min(e.a.x,e.b.x),Mt(e)-8,Math.max(e.a.x,e.b.x),Mt(e)+8);return[t,n,o,l]}function Ct(){const[t,n,o,l]=ue();if(tt&&!z){const u=Math.min(1.25,(U()-32)/(o-t));O.style.height=`${Math.max(150,Math.min(290,(l-n)*u+64))}px`}const i=Math.min(1.25,(U()-40)/(o-t),(Z()-40)/(l-n));v.k=i,v.x=(t+o)/2-U()/i/2,v.y=(n+l)/2-Z()/i/2,ut()}function pt(t,n,o){const l=Math.max(.15,Math.min(4,v.k*t)),i=v.x+(n??U()/2)/v.k,u=v.y+(o??Z()/2)/v.k;v.k=l,v.x=i-(n??U()/2)/l,v.y=u-(o??Z()/2)/l,ut()}function Ge(t){b=Ne(t),We(b),b.frame?De(b):_e(b),$=null,Ye(),Ct(),Ue(),qe(),de()}function q(t,n){if(F=t,L.style.transition=\\"\\",Ge(t[t.length-1]),n){const o=b.nodes.find(l=>l.ref===n||l.ref&&l.ref.sub===n);o&&($=o,P())}Ee||(L.style.opacity=0,requestAnimationFrame(()=>{L.style.transition=\\"opacity var(--dur-med, 180ms)\\",L.style.opacity=1}))}const me=t=>t.g&&t.lvl.groups.length?[...I(t.lvl),t.g]:I(t.lvl);function I(t){return t.kind===\\"lvl\\"?t.part?[...me(t.part),t]:[t]:t.kind===\\"grp\\"?[...I(t.lvl),t]:t.kind===\\"part\\"?[...me(t),t]:t.kind===\\"mach\\"?t.holder?[...I(t.holder.sub||t.holder),t]:[...I(t.lvl),t]:[Q]}function At(t){if(!t||!st(t))return;const n=t.ref;if(t.kind===\\"ext\\"||t.kind===\\"state\\"){q(I(n.kind===\\"grp\\"?n:xt(n)));return}q([...F,xt(n)])}function pe(){F.length>1&&q(F.slice(0,-1),F[F.length-1])}const ge=t=>{for(let n=t.target;n&&n!==O;n=n.parentNode)if(n._n)return n._n;return null},Je=t=>{for(let n=t.target;n&&n!==O;n=n.parentNode)if(n._m)return n._m;return null};let N=null,Ht=null,St=!1;O.addEventListener(\\"pointerdown\\",t=>{if(t.button)return;if(N?.finger&&t.pointerType===\\"touch\\"){N=null;return}Ht=ge(t);const n=t.pointerType===\\"touch\\";n||O.focus({preventScroll:!0}),N={x:t.clientX,y:t.clientY,cx:v.x,cy:v.y,moved:!1,finger:n,n:Ht,m:Je(t)},n||O.setPointerCapture(t.pointerId)}),O.addEventListener(\\"pointermove\\",t=>{if(!N)return;const n=t.clientX-N.x,o=t.clientY-N.y;Math.abs(n)+Math.abs(o)>(N.finger?8:3)&&(N.moved=!0),!(!N.moved||N.finger&&!z)&&(v.x=N.cx-n/v.k,v.y=N.cy-o/v.k,ut())}),O.addEventListener(\\"pointercancel\\",()=>{N=null}),O.addEventListener(\\"pointerup\\",()=>{const t=N;N=null,!(!t||t.moved)&&(St=t.finger&&!z,!St&&(t.m?q(I(t.m)):t.finger&&t.n&&t.n===$&&st(t.n)?At(t.n):($=t.n,P())))}),O.addEventListener(\\"click\\",t=>{t.preventDefault(),St&&!z&&Lt(),St=!1}),O.addEventListener(\\"dblclick\\",t=>{tt||At(ge(t)||Ht)}),O.addEventListener(\\"wheel\\",t=>{if(!t.ctrlKey&&!t.metaKey&&!z)return;if(t.preventDefault(),!t.ctrlKey&&!t.metaKey)return v.x+=t.deltaX/v.k,v.y+=t.deltaY/v.k,ut();const n=O.getBoundingClientRect();pt(Math.exp(-t.deltaY*(t.ctrlKey?.01:.002)),t.clientX-n.left,t.clientY-n.top)},{passive:!1});function Rt(t){if(!t||tt&&!z)return;const n=t._n,o=n?{x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h}:t.getBBox(),l=()=>U()/v.k,i=()=>Z()/v.k,u=o.x+o.width,e=o.y+o.height;v.k>=.6&&o.x>=v.x&&u<=v.x+l()&&o.y>=v.y&&e<=v.y+i()||(v.k<.6&&(v.k=Math.min(1,(U()-40)/o.width,(Z()-40)/o.height)),v.x=o.x+o.width/2-l()/2,v.y=o.y+o.height/2-i()/2,ut())}const Ze=(t,n)=>{const o=b.nodes;if(!$){$=[...o].sort((u,e)=>u.x-e.x||u.y-e.y)[0]||null;return}let l=null,i=1/0;for(const u of o){if(u===$)continue;const e=u.x-$.x,m=u.y-$.y,s=e*t+m*n;if(s<=1)continue;const r=s+2.5*Math.abs(e*n-m*t);r<i&&(i=r,l=u)}l&&($=l)};function Pe(){const[t,n,o,l]=ue(),i=[O.getAttribute(\\"viewBox\\"),O.getAttribute(\\"aria-label\\")];O.setAttribute(\\"viewBox\\",`${t-24} ${n-24} ${o-t+48} ${l-n+48}`),O.setAttribute(\\"aria-label\\",`${F.map(Et).join(\\" › \\")}${y>=0?`, with ${X[y].label}`:\\"\\"}: ${Gt.textContent}`),window.inf?.picture?.(O),O.setAttribute(\\"viewBox\\",i[0]),O.setAttribute(\\"aria-label\\",i[1])}function Lt(){z||(tt||Oe.focus({preventScroll:!0}),window.inf?.expand?.(K,we())||Pe())}O.addEventListener(\\"keydown\\",t=>{const n=t.key;if(t.metaKey||t.ctrlKey||t.altKey||z&&n===\\"Escape\\")return;const o={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(o[n])Ze(...o[n]),P(),$&&Rt($.el);else if(n===\\"Enter\\")At($);else if(n===\\"Escape\\"||n===\\"Backspace\\"){if(!$&&!S&&F.length<2)return;$||S?($=null,S=null,P()):pe()}else if(n===\\"+\\"||n===\\"=\\")pt(1.25);else if(n===\\"-\\")pt(.8);else if(n===\\"0\\")Ct();else if((n===\\"f\\"||n===\\"F\\")&&!z)Lt();else if(n===\\"]\\"&&y>=0)ot(B+1);else if(n===\\"[\\"&&y>=0)ot(B<0?-1:B-1);else return;t.preventDefault()});const G=(t,n)=>{j(t).onclick=n};G(\\"[data-up]\\",pe),G(\\"[data-fit]\\",Ct),G(\\"[data-zo]\\",()=>pt(.8)),G(\\"[data-zi]\\",()=>pt(1.25)),G(\\"[data-fs]\\",Lt),G(\\"[data-open]\\",()=>At($)),G(\\"[data-next]\\",()=>ot(B+1)),G(\\"[data-prev]\\",()=>ot(B<0?-1:B-1)),G(\\"[data-more]\\",()=>{It.hidden=!It.hidden,xe.setAttribute(\\"aria-expanded\\",String(!It.hidden))}),j(\\"[data-keys]\\").textContent=tt?\\"\\":`Click or arrows choose · Enter goes in · ${z?\\"Backspace up · [ ] step through changes · scroll moves · ⌘-scroll zooms · Esc closes\\":\\"Esc back · [ ] step through changes · ⌘-scroll zooms · F full screen\\"}`;const Yt=()=>{let t=null;const n=i=>{if(!t)t=i;else{let u=0;for(;u<t.length&&t[u]===i[u];)u++;t=t.slice(0,u)}},o=[],l=i=>{o.push(i);for(const u of i.parts)u.sub&&l(u.sub)};l(Q);for(const i of ct)i.fl.length&&n(I(i.sub||i));for(const i of o){for(const u of i.gp)n(u.g?I(u.g):I(i));for(const u of[...i.links.filter(e=>e.st&&e.st!==\\"=\\"),...i.gl])n(u.a.g&&u.a.g===u.b.g?I(u.a.g):I(i));for(const u of i.gm)n(I(u))}for(const i of rt)i.st&&n(I(i));return t&&t.length?t:[Q]},Qt=j(\\"[data-cmps]\\"),Ve=[...X.keys()].map(t=>{const n=X[t].label||`Comparison ${t+1}`,o=D(\\"button\\",n,Qt);return o.setAttribute(\\"aria-pressed\\",\\"false\\"),o.onclick=()=>tn(y===t?-1:t),o}),Xt=()=>{for(const[t,n]of Ve.entries())n.setAttribute(\\"aria-pressed\\",String(t===y))};Qt.hidden=!X.length;function tn(t){if($t(t),Xt(),y>=0)return q(Yt());const n=l=>l.gone||l.kind===\\"part\\"&&!Ft(l);let o=F;for(;o.length>1&&n(o[o.length-1]);)o=o.slice(0,-1);q(o)}let Ut=0,be=0;new ResizeObserver(()=>{if(K.clientWidth===Ut&&(!z||K.clientHeight===be))return;Ut=K.clientWidth,be=K.clientHeight;const t=Ut<560;K.classList.toggle(\\"narrow\\",t),j(t?\\"[data-mcmp]\\":\\".bar\\").insertBefore(Qt,t?null:j(\\".zoom\\")),b&&Ct()}).observe(K);const Y=it.open||{},V=[...Zt];Number.isInteger(Y.changes)&&X[Y.changes]&&($t(Y.changes),Xt());function $e(t){const n=t.gm.find(l=>l.name===Y.at);if(n)return n;const o=t.gp.find(l=>l.path===Y.at);if(o)return o.g||t;for(const l of t.parts){const i=l.sub&&$e(l.sub);if(i)return i}return null}const qt=Y.at===void 0?null:Y.at===\\"\\"?Q:J[Y.at]?xt(J[Y.at]):ft[Y.at]||y>=0&&$e(Q)||null;if(Y.at!==void 0&&!qt&&V.push(`\\"open\\" names ${Y.at}, which is not a part\'s folder or a machine on the map.`),V.length){Bt.hidden=!1,D(\\"p\\",V.length===1?\\"This map has a problem to fix in its map files:\\":`This map has ${V.length} problems to fix in its map files:`,Bt);const t=D(\\"ul\\",\\"\\",Bt);for(const n of V.slice(0,8))D(\\"li\\",n,t);V.length>8&&D(\\"li\\",`and ${V.length-8} more`,t)}function ye(t){return t.kind===\\"lvl\\"?`L:${t.folder}`:t.kind===\\"grp\\"?`G:${t.lvl.folder}/${t.name}`:t.kind===\\"part\\"?`P:${t.path}`:`M:${t.name}`}function en(t){const n=o=>[o,...o.groups,...yt(o),...o.machs,...y<0?[]:o.gm].find(l=>ye(l)===t)||o.parts.reduce((l,i)=>l||i.sub&&n(i.sub),null);return typeof t==\\"string\\"?n(Q):null}function we(){return{place:F.map(ye),changes:y,chosen:$?$.key:null,step:B}}function ke(t){if(!t||typeof t!=\\"object\\")return;const n=Number.isInteger(t.changes)&&X[t.changes]?t.changes:-1;n!==y&&($t(n),Xt());const o=Array.isArray(t.place)?t.place.map(en):[],l=o.filter(Boolean).pop();q(o.length&&o.every(Boolean)?o:l?I(l):y>=0?Yt():[Q]),Number.isInteger(t.step)&&t.step>=0&&H[t.step]?ot(t.step):($=b.nodes.find(i=>i.key===t.chosen)||null,P(),$&&Rt($.el))}if(K.addEventListener(\\"inf-expanded\\",t=>ke(t.detail)),z){ke(Tt);const t=()=>document.activeElement===document.body&&O.focus({preventScroll:!0});t(),window.addEventListener(\\"focus\\",t)}else q(qt?I(qt):y>=0?Yt():[Q])})();"}');
-  const stage = /* @__PURE__ */ JSON.parse('{"style":"[data-inf-stage]{position:relative;pointer-events:none}[data-inf-stage] canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}","script":"(function(){\\"use strict\\";const ye={ring:.8,arcDeg:110,line:1.2,alpha:.6,turnRadPerS:.5},R=Math.PI*2,P=t=>Math.max(0,Math.min(1,t)),X=t=>t*t*(3-2*t),go=t=>1-(1-t)*(1-t);function mt(t,e,n){const s=(t-e)/n;return s<=0||s>=1?0:Math.sin(s*Math.PI)}function It(t,e,n,s,o){return P((t-e)/n)*(1-P((t-s)/o))}function ae(t){return Math.sin(t*1.7)*.5+Math.sin(t*2.9+1.3)*.3+Math.sin(t*4.7+4.1)*.2}class vt{constructor(e=0,n=3,s=.8){this.freq=n,this.zeta=s,this.x=e}freq;zeta;x;v=0;step(e,n){const s=R*this.freq,o=Math.max(1,Math.ceil(n*s/.5)),a=n/o;for(let i=0;i<o;i++)this.v+=(-2*this.zeta*s*this.v-s*s*(this.x-e))*a,this.x+=this.v*a;return this.x}}class mo{next=1.5+Math.random()*3;t=-1;again=!1;update(e,n){if(this.t<0)return n||(this.next-=e,this.next<=0&&(this.t=0,this.again=Math.random()<.22)),0;this.t+=e;const s=.16;return this.t>=s?this.again?(this.again=!1,this.t=0,0):(this.t=-1,this.next=2.4+Math.random()*4.2,0):Math.sin(this.t/s*Math.PI)}}const Ce=2.2;class Mo{sx=new vt(0,Ce,.9);sy=new vt(0,Ce,.9);tx=0;ty=0;next=1+Math.random()*2;hold=null;pull=null;update(e){let n,s;if(this.hold)n=this.hold.x,s=this.hold.y;else{if(this.next-=e,this.next<=0){this.next=1.2+Math.random()*2.6;const o=Math.random()*R,a=Math.random()*.7;this.tx=Math.cos(o)*a,this.ty=Math.sin(o)*a*.6,Math.random()<.3&&(this.tx=0,this.ty=0)}n=this.tx,s=this.ty}return this.pull&&(n+=(this.pull.x-n)*this.pull.w,s+=(this.pull.y-s)*this.pull.w),this.sx.step(n,e),this.sy.step(s,e),{x:this.sx.x,y:this.sy.x}}look(e,n){this.hold={x:e,y:n}}free(){this.hold=null}attract(e,n,s){const o=P(s);this.pull=o>0?{x:e,y:n,w:o}:null}setResponse(e){this.sx.freq=e,this.sy.freq=e}}const Un={reach:1,gain:1.2,yScale:.85,holdSeconds:2.5,releaseSeconds:1.2,captureSeconds:.25,trackHz:3.2};class yo{px=0;py=0;present=!1;sinceMove=Number.POSITIVE_INFINITY;w=0;tx=0;ty=0;opts;constructor(e={}){this.opts={...Un,...e}}configure(e){this.opts={...this.opts,...e}}move(e,n){this.px=e,this.py=n,this.present=!0,this.sinceMove=0}leave(){this.present=!1}update(e){this.sinceMove+=e;const n=this.opts,s=this.present&&this.sinceMove<n.holdSeconds,o=(s?n.captureSeconds:n.releaseSeconds)/3;this.w+=((s?1:0)-this.w)*(1-Math.exp(-e/Math.max(o,.001))),this.w<.001&&(this.w=0);const a=Math.hypot(this.px,this.py);if(a>1e-6){const i=a/Math.max(n.reach,.001),c=i/Math.sqrt(1+i*i)*n.gain;this.tx=this.px/a*c,this.ty=this.py/a*c*n.yScale}else this.tx=0,this.ty=0;return{x:this.tx,y:this.ty,weight:this.w,phase:s?\\"engaged\\":this.present?\\"resting\\":\\"absent\\"}}}const sn={tokenMin:100,tokenMax:5e5,minBoost:.1,maxBoost:1.4,durationMs:2e3,pulses:4,depth:1,glowSpill:.12};function on(t,e=sn){if(!(t>=0))return 0;const n=t/Math.max(1,e.durationMs);if(n>=1)return 0;const s=n<.07?n/.07*(n/.07)*(3-2*n/.07):1,o=(1-n)**1.7,a=1+e.depth*Math.sin(n*e.pulses*Math.PI*2)*(1-n);return s*o*a}function an(t,e){return .62+.34*Math.sin(e/103+t*2.17)+.12*Math.sin(e/41+t*4.91)}function wo(t,e,n,s){return Math.max(n,on(s-t)*e)}const dt={ringPx:40,tiltDeg:40,speedDegS:26,secondRingPastParts:10,partArcPx:30,ringStepPx:26,secondTiltDropDeg:18,firstNodeRad:-.3,secondNodeRad:1.1,collapse:\\"fold\\",crewGapPx:25,gemSpinRadS:.5};function xo(t){return t.filter(e=>e.state===\\"live\\")}function bo(t){if(t.state===\\"done\\")return 1;if(t.share!==void 0)return t.share;const e=t.parts.filter(n=>n.state===\\"done\\").length;return t.parts.length?e/t.parts.length:0}const Xn=Math.PI*2,Qn=Math.PI/180;function So(t,e=dt.crewGapPx){if(t<=0)return[];const n=e/dt.crewGapPx,s=t>dt.secondRingPastParts?[Math.ceil(t/2),Math.floor(t/2)]:[t],o=[];let a=0;for(const[i,c]of s.entries()){const r=Math.max(dt.ringPx,c*dt.partArcPx/Xn,i>0?a+dt.ringStepPx:0);a=r,o.push({radius:r*n,tilt:Math.max(0,dt.tiltDeg-i*dt.secondTiltDropDeg)*Qn,node:i===0?dt.firstNodeRad:dt.secondNodeRad,count:c})}return o}function Zn(t,e){const n=t.radius*Math.cos(e),s=t.radius*Math.sin(e),o=s*Math.cos(t.tilt),a=Math.cos(t.node),i=Math.sin(t.node);return{x:n*a-o*i,y:n*i+o*a,z:s*Math.sin(t.tilt)}}function ko(t,e,n=dt.crewGapPx,s=0){const o=So(t.length,n),a=new Map,i=s*dt.speedDegS*Qn;let c=0;for(const[r,h]of o.entries())for(let l=0;l<h.count;l++){const d=t[c++];if(!d)continue;const u=Xn*l/h.count+(r===0?i:.5-i),m=Zn(h,u);a.set(d.id,{x:e.x+m.x,y:e.y+m.y,z:m.z,ring:r})}return{places:a,rings:o}}const lt={startRadiusPx:150,capRadiusPx:256,orbitStepPx:46,seatsPerOrbit:24,firstTiltDeg:42,tiltStepDeg:23,firstNode:-.42,nodeStepDeg:46,speedDegPerSec:8,innerFasterShare:.75,phaseStep:.53},re=Math.PI/180;function Jn(t){return{radius:lt.capRadiusPx-t*lt.orbitStepPx,capacity:lt.seatsPerOrbit,inclination:8+((lt.firstTiltDeg-8+t*lt.tiltStepDeg)%74+74)%74,node:lt.firstNode+t*lt.nodeStepDeg*re,speedDegPerSec:lt.speedDegPerSec*(t%2===1?-1:1)*(1+lt.innerFasterShare*t),phase:t*lt.phaseStep}}const j=[Jn(0),Jn(1)];function Po(t,e){const n=t.length+e.length,s=[];let o=0,a=0;for(let i=0;i<n;i++)(a<e.length&&i>=Math.floor((a+.5)*n/e.length)||o>=t.length)&&a<e.length?s.push(e[a++]):s.push(t[o++]);return s}function Ut(t,e){const n=j[t];if(!n)throw new Error(\\"Unknown orbital plane\\");let s=0;if(e.forEach((i,c)=>{i>0&&(s=c)}),t<s)return n.radius;const o=e[t]??0;if(o<=1)return lt.startRadiusPx;const a=lt.startRadiusPx+(n.radius-lt.startRadiusPx)*(o-1)/(n.capacity-1);return Math.min(n.radius,a)}function ts(t,e){const n=j[t];if(!n)throw new Error(\\"Unknown orbital plane\\");return-(e/1e3)*re*n.speedDegPerSec}function es(t,e,n,s=0){const o=j[t];if(!o)throw new Error(\\"Unknown orbital plane\\");const a=n??o.radius,i=o.inclination*re*(1-s),c=a*Math.cos(e),r=a*Math.sin(e)*Math.cos(i);return{x:c*Math.cos(o.node)-r*Math.sin(o.node),y:c*Math.sin(o.node)+r*Math.cos(o.node),z:a*Math.sin(e)*Math.sin(i)}}const E={threshold:48,innerRadiusPx:92,outerRadiusPx:272,sweepTurns:.725,armSteps:240,tiltDeg:40,node:lt.firstNode,armStarts:[.4,.4+Math.PI],speedDegPerSec:8,minGlyphShare:.44,roomGlyphs:.9,glideInMs:1500,shimmer:.25,glideOutMs:600,dust:{motes:520,seed:7,spreadRad:.1,spreadPx:9,spreadGrowPx:18,innerCutPx:70}};function rn(t){return t>E.threshold}const ns=(()=>{const t=E.sweepTurns*2*Math.PI,e=E.outerRadiusPx-E.innerRadiusPx,n=[0];for(let o=1;o<=E.armSteps;o++){const a=E.innerRadiusPx+e*(o-.5)/E.armSteps;n.push((n[o-1]??0)+Math.hypot(e/E.armSteps,a*t/E.armSteps))}const s=n[E.armSteps]??0;return{length:s,turnAt(o){const a=Math.max(0,Math.min(1,o))*s;let i=0,c=E.armSteps;for(;c-i>1;){const h=i+c>>1;(n[h]??0)<a?i=h:c=h}const r=(n[c]??0)-(n[i]??0)||1;return(i+(a-(n[i]??0))/r)/E.armSteps}}})();function ss(t){return-(t/1e3)*re*E.speedDegPerSec}function os(t,e,n,s=1,o=0){const a=ns.turnAt(e),i=(E.armStarts[t%2]??0)+a*E.sweepTurns*2*Math.PI+n,c=(E.innerRadiusPx+(E.outerRadiusPx-E.innerRadiusPx)*a)*s;return cn(i,c,o)}function cn(t,e,n=0){const s=E.tiltDeg*re*(1-n),o=e*Math.cos(t),a=e*Math.sin(t)*Math.cos(s);return{x:o*Math.cos(E.node)-a*Math.sin(E.node),y:o*Math.sin(E.node)+a*Math.cos(E.node),z:e*Math.sin(t)*Math.sin(s)}}function Ao(t,e,n,s){if(s<=0)return 1;const o=ns.length/Math.max(1,t)*e*Math.cos(E.tiltDeg*re);return 1+(Math.max(E.minGlyphShare,Math.min(1,o/(n*E.roomGlyphs)))-1)*Math.min(1,s)}const Ro=(()=>{let t=E.dust.seed;const e=()=>(t=t*16807%2147483647,(t-1)/2147483646),n=()=>Math.sqrt(-2*Math.log(e()+1e-9))*Math.cos(2*Math.PI*e());return Array.from({length:E.dust.motes},(s,o)=>{const a=e()*1.16-.08;return{arm:o%2,u:a,turn:n()*E.dust.spreadRad,offsetPx:n()*(E.dust.spreadPx+E.dust.spreadGrowPx*Math.abs(a)),sizePx:.5+e(),alpha:.16+e()*.4,twinkle:e()*2*Math.PI,tint:e()}})})(),we=Math.PI/180,ht={clearOfOrbitPx:50,edgePx:240,rays:1.4,sideRay:.62,rayWidth:1.15,glow:.22,light:.82,twinkle:.5,twinkleLight:.18,twinkleLength:.12,twinkleRate:1.3,lift:.25,depth:.62,placeRate:6,blendRate:4.5},as=[-135,45,-45,135],Io=[.4,.82,.3,.74,.46,.88,.28,.7,.42,.84,.34,.78,.4],vo=[0,1.5,-2,1,-1.5,2,-1,.5,-2,1.5,0,-1,2],Eo=12,To=11,rs=16,ln=41;function Co(t,e,n){const s=j[t];if(!s)return 0;const o=e-s.node,a=n*Math.cos(s.inclination*we);return n*a/Math.hypot(a*Math.cos(o),n*Math.sin(o))}function No(t,e){if(t<=0)return{points:[],joins:[]};const n=u=>e.reduce((m,g)=>Math.max(m,Co(g.plane,u,g.radius)),0)+ht.clearOfOrbitPx,s=u=>ht.edgePx/Math.max(Math.abs(Math.cos(u)),Math.abs(Math.sin(u))),o=u=>s(u*we)-n(u*we),a=(u,m)=>{let g=u;const p=Math.round((g-45)/90)*90+45;let M=g*we,w=n(M),x=s(M);for(let b=0;b<14&&(M=g*we,w=n(M),x=s(M),!(x-w>=10));b++)g+=(p-g)*.25;const k=w+m*Math.max(0,x-w);return{x:Math.cos(M)*k,y:Math.sin(M)*k}},i=(u,m,g)=>{let p=u,M=u;for(;p-2>=m&&o(p-2)>=rs;)p-=2;for(;M+2<=g&&o(M+2)>=rs;)M+=2;return[p,M]},c=[],r=[];let h=t;for(const u of as){const m=c[0],g=u===-45&&m?Math.min(u,Math.max(u-ln,m[1]+14)):u-ln,p=u===-135?-44:u+ln,M=i(u,g,p);c.push(M);const w=Math.min(h,Math.floor((M[1]-M[0])/To)+1);r.push(w),h-=w}for(let u=0;h>0;u++,h--)r[u%2]=(r[u%2]??0)+1;const l=[],d=[];return as.forEach((u,m)=>{const[g,p]=c[m]??[u,u],M=r[m]??0;if(M===0)return;const w=Math.min(Eo,(p-g)/Math.max(1,M-1)),x=[];let k=0,b=0;for(let S=0;S<M;S++){const v=u+(b+1)*w<=p+.01,q=u-(k+1)*w>=g-.01;S===0?x.push(0):S%2===1&&v||!q?x.push(++b):x.push(-++k)}const I=Math.min(Math.max(u,g-Math.min(...x)*w),p-Math.max(...x)*w),A=l.length;for(const S of x){const v=((S<0?S-1:S)%13+13)%13;l.push(a(I+S*w+(vo[v]??0)*Math.min(1,w/8),Io[v]??.5))}const O=x.map((S,v)=>v).sort((S,v)=>(x[S]??0)-(x[v]??0));for(let S=1;S<O.length;S++)d.push([A+(O[S-1]??0),A+(O[S]??0)])}),{points:l,joins:d}}function Fo(t,e,n){return n?0:ht.twinkle*Math.sin(e/1e3*ht.twinkleRate+t*11)}const Pt=1/Math.sqrt(3),_o=[[Pt,Pt,Pt],[Pt,-Pt,-Pt],[-Pt,Pt,-Pt],[-Pt,-Pt,Pt]],zo=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],is=(t,e)=>Math.hypot(t[0]-e[0],t[1]-e[1],t[2]-e[2]),cs=([t,e,n])=>{const s=Math.hypot(t,e,n);return[t/s,e/s,n/s]};function ls(t){let e=Number.POSITIVE_INFINITY;for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)e=Math.min(e,is(t[s],t[o]));const n=[];for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)is(t[s],t[o])<e*1.01&&n.push([s,o]);return n}const hs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],hn=(1+Math.sqrt(5))/2,Ne=[-1,1].flatMap(t=>[-1,1].flatMap(e=>[[0,t,e*hn],[t,e*hn,0],[e*hn,0,t]].map(cs))),un=ls(Ne);(()=>{const t=[...un],e=[],n=(s,o)=>e.some(([a,i])=>a===s&&i===o||a===o&&i===s);for(;t.length>0;){let s=0,o=-1;for(const[a,[i,c]]of t.entries()){let r=0;for(let h=0;h<Ne.length;h++)n(i,h)&&n(c,h)&&(r+=3);e.some(([h,l])=>h===i||l===i||h===c||l===c)&&r++,r>o&&(o=r,s=a)}e.push(...t.splice(s,1))}return e})();function Oo(){const t=[...Ne],e=new Map,n=(c,r)=>{const h=`${Math.min(c,r)}:${Math.max(c,r)}`,l=e.get(h);if(l!==void 0)return l;const d=t[c],u=t[r];return t.push(cs([d[0]+u[0],d[1]+u[1],d[2]+u[2]])),e.set(h,t.length-1),t.length-1},s=new Set(un.map(([c,r])=>`${c}:${r}`)),o=(c,r)=>s.has(`${Math.min(c,r)}:${Math.max(c,r)}`),a=new Map,i=(c,r)=>a.set(`${Math.min(c,r)}:${Math.max(c,r)}`,[c,r]);for(let c=0;c<12;c++)for(let r=c+1;r<12;r++)for(let h=r+1;h<12;h++){if(!o(c,r)||!o(r,h)||!o(c,h))continue;const l=n(c,r),d=n(r,h),u=n(h,c);for(const[m,g]of[[c,l],[l,r],[r,d],[d,h],[h,u],[u,c],[l,d],[d,u],[u,l]])i(m,g)}return{v:t,e:[...a.values()],ink:[.62,.62,.66*.8],nodes:12}}const us={v:_o,e:zo,ink:[1,1,1]},Go={low:us,medium:{v:hs,e:ls(hs),ink:[.92,.95,.9]},high:{v:Ne,e:un,ink:[.8,.82,.66]},premium:Oo()};function Do(t){return t?Go[t]:us}const Yt=[255,244,224],Lo=900,fs=.3;function Ot(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function K(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`}function fn(t,e,n=0,s=0,o=0){const a=Math.max(0,Math.min(1,e)),i=Math.max(0,Math.min(1,n)),c=Math.max(0,Math.min(1,s)),r=Math.max(0,Math.min(1,o)),h=.55+.45*a,l=h+(ie.strength-h)*i;return{color:Ot(t.accent,t.hot,Math.max(a,i*r)),strength:l+(Gt.wire-l)*c}}const ie={strength:.6,ring:.8,arc:1.1,dashes:12,dashShare:.55},Gt={ring:.9,lo:.25,hi:.85,swell:.06,halo:.12,haloReach:1.3,wire:.55,line:1.2};function Bo(t,e,n,s,o){const a=(e.captain??0)*e.alpha*e.unfold;if(a<=.01)return;const i=e.captainBreath??.5,c=e.size*Gt.haloReach,r=Gt.halo*(.4+.6*i)*a;if(r>.005){const l=t.createRadialGradient(n,s,0,n,s,c);l.addColorStop(0,K(o.accent,r)),l.addColorStop(1,K(o.accent,0)),t.fillStyle=l,t.beginPath(),t.arc(n,s,c,0,R),t.fill()}const h=e.size*Gt.ring*(1+Gt.swell*(i-.5));t.globalAlpha=1,t.lineCap=\\"round\\",t.strokeStyle=K(o.accent,(Gt.lo+(Gt.hi-Gt.lo)*i)*a*o.boost),t.lineWidth=Gt.line,t.beginPath(),t.arc(n,s,h,0,R),t.stroke()}function Wo(t,e,n,s,o){const a=(e.wait??0)*e.alpha*e.unfold;if(a<=.01)return;if(e.batch){const r=ye.arcDeg*Math.PI/360,h=e.batchTurn??0;t.globalAlpha=1,t.lineCap=\\"round\\",t.lineWidth=ye.line,t.strokeStyle=K(o.accent,ye.alpha*a*o.boost);for(const l of[0,Math.PI])t.beginPath(),t.arc(n,s,e.size*ye.ring,l-r+h,l+r+h),t.stroke();return}const i=e.size*ie.ring,c=R*i/ie.dashes;t.lineCap=\\"butt\\",t.globalAlpha=1,t.strokeStyle=K(o.accent,(e.waitArc===void 0?.6:.3)*a*o.boost),t.lineWidth=1,t.setLineDash([c*ie.dashShare,c*(1-ie.dashShare)]),t.beginPath(),t.arc(n,s,i,0,R),t.stroke(),t.setLineDash([]),e.waitArc!==void 0&&(t.lineCap=\\"round\\",t.strokeStyle=K(Ot(o.accent,Yt,.2),.9*a),t.lineWidth=1.4,t.beginPath(),t.arc(n,s,i,e.waitArc,e.waitArc+ie.arc),t.stroke())}function jo(t,e){return Ot(fn(e,t.work,t.wait,t.captain,t.job).color,Yt,ht.lift)}function Vo(t,e,n,s,o){const a=(e.star??0)*e.alpha*e.unfold;if(a<=.01)return;const i=e.twinkle??0,c=jo(e,o),r=a*(ht.light+ht.twinkleLight*i)*o.boost,h=e.size,l=ht.rays*h*(1+ht.twinkleLength*i);t.globalAlpha=1;const d=t.createRadialGradient(n,s,0,n,s,h);d.addColorStop(0,K(c,ht.glow*r)),d.addColorStop(1,K(c,0)),t.fillStyle=d,t.beginPath(),t.arc(n,s,h,0,R),t.fill();const u=ht.rayWidth;for(const[m,g,p]of[[0,-1,1],[0,1,1],[-1,0,ht.sideRay],[1,0,ht.sideRay]]){const M=n+m*l*p,w=s+g*l*p,x=t.createLinearGradient(n,s,M,w);x.addColorStop(0,K(c,r)),x.addColorStop(.4,K(c,r*.5)),x.addColorStop(1,K(c,0)),t.fillStyle=x,t.beginPath(),t.moveTo(n-g*u,s+m*u),t.lineTo(M,w),t.lineTo(n+g*u,s-m*u),t.closePath(),t.fill()}}function $o(t){return Ot(t.accent,Yt,.4)}function Ho(t,e,n,s,o,a){const i=Ot(fn(a,n.work,n.wait,n.captain,n.job).color,Yt,.25),c=e.length-1;t.lineCap=\\"round\\";for(let r=0;r<c;r++){const h=e[r],l=e[r+1];if(!h||!l)continue;const d=1-r/c;t.strokeStyle=K(i,.42*d*d*n.alpha*n.unfold*a.boost),t.lineWidth=Math.max(.6,n.size*.2*d),t.beginPath(),t.moveTo(s+h.x,o+h.y),t.lineTo(s+l.x,o+l.y),t.stroke()}}function ds(t,e,n,s,o,a){const i=e.nudge>.001?e.nudge*3:0,c=n+e.x+(i?ae(a/1e3*14+e.seed)*i:0),r=s+e.y+(i?ae(a/1e3*13+e.seed*1.7)*i:0),h=e.size,l=h*.4,d=$o(o);if(e.streak&&e.unfold>.01&&Ho(t,e.streak,e,n,s,o),e.spark>.01){for(let V=0;V<e.trail.length;V++){const B=e.trail[V];B&&(t.fillStyle=K(d,(.55-V*.15)*e.spark*e.alpha),t.beginPath(),t.arc(n+B.x,s+B.y,(2.2-V*.4)*(h/30),0,R),t.fill())}const C=2.8*e.spark*(h/30)+.6,L=t.createRadialGradient(c,r,0,c,r,C*4);L.addColorStop(0,K(o.accent,.35*e.spark*e.alpha)),L.addColorStop(1,K(o.accent,0)),t.fillStyle=L,t.beginPath(),t.arc(c,r,C*4,0,R),t.fill(),t.fillStyle=K(d,.95*e.spark*e.alpha),t.beginPath(),t.arc(c,r,C,0,R),t.fill()}if(e.unfold<=.01)return;Vo(t,e,c,r,o),Bo(t,e,c,r,o),Wo(t,e,c,r,o);const u=e.work,m=e.flicker,g=fn(o,u,e.wait,e.captain,e.job),p=m*sn.glowSpill,M=(.14*u+.5*p)*e.alpha*e.unfold,w=h*(.95+.2*p);if(M>.005){const C=t.createRadialGradient(c,r,0,c,r,w);C.addColorStop(0,K(g.color,M)),C.addColorStop(1,K(g.color,0)),t.fillStyle=C,t.beginPath(),t.arc(c,r,w,0,R),t.fill()}const x=Ot(g.color,Yt,Math.min(1,e.flash*.5+p*.4)),k=Math.cos(e.spin),b=Math.sin(e.spin),I=Math.cos(e.spin*.6),A=Math.sin(e.spin*.6),O=e.unfold,S=Do(e.tier),[v,q,xt]=S.ink,G=S.v.map(([C,L,V])=>{const B=C*k-V*b,f=C*b+V*k,T=L*I-f*A,z=3/(3-(L*A+f*I));return[c+B*z*l*O,r+T*z*l*O,z]}),D=g.strength*e.alpha*o.boost,pt=Math.max(1,Math.min(1.6,1.4*(h/30)))*q;t.lineWidth=pt,t.lineCap=\\"round\\",t.strokeStyle=K(x,1);const gt=Math.floor(e.seed*8);for(let C=0;C<S.e.length;C++){const[L,V]=S.e[C],B=G[L],f=G[V];if(!B||!f)continue;let T=Math.max(.35,Math.min(.9,.4+((B[2]+f[2])/2-.85)*.9))*D*v;if(m>0){const et=m*an(C+gt,a);t.strokeStyle=K(Ot(x,Yt,Math.min(1,et*.7)),1),T*=1+.9*et}t.globalAlpha=Math.min(1,T),t.beginPath(),t.moveTo(B[0],B[1]),t.lineTo(f[0],f[1]),t.stroke()}if(u>.05&&O>.9){const C=a/Lo+e.seed,L=C-Math.floor(C);if(L<fs){const V=Math.sin(L/fs*Math.PI)*u*e.alpha,B=S.e[Math.floor(C)%S.e.length],f=B?G[B[0]]:void 0,T=B?G[B[1]]:void 0;f&&T&&(t.globalAlpha=V,t.strokeStyle=K(Ot(g.color,Yt,.75),1),t.lineWidth=pt*.6,t.beginPath(),t.moveTo(f[0],f[1]),t.lineTo(T[0],T[1]),t.stroke(),t.lineWidth=pt)}}t.fillStyle=K(x,1);const st=S.nodes??G.length;for(let C=0;C<st;C++){const L=G[C];if(!L)continue;let V=1+.5*u*Math.max(0,Math.sin(a/300+C*1.3+e.seed)),B=Math.max(.5,Math.min(1,.5+(L[2]-.85)*.8))*D*v;if(m>0){const f=m*an(C+gt+20,a);t.fillStyle=K(Ot(x,Yt,Math.min(1,f*.6)),1),V+=.15*m,B*=1+.45*f}t.globalAlpha=Math.min(1,B),t.beginPath(),t.arc(L[0],L[1],1.2*(h/28)*V*(.4+.6*O)*xt,0,R),t.fill()}t.globalAlpha=1}const dn={durationMs:6e3,warpSpeed:1},Xt={inAt:.03,inFor:.17,outAt:.8,outFor:.16,jumpAt:.14,exitAt:.78},Yo={tunnel:9,sphere:5,corkscrew:4},qo=t=>It(t,Xt.inAt,Xt.inFor,Xt.outAt,Xt.outFor);function Ko(t){const e=X(P((t-Xt.inAt)/.11))*.16,n=X(P((t-Xt.jumpAt)/.07));return(e+.84*n)*(1-X(P((t-Xt.exitAt)/.09)))}const ps=1.15,Fe=600;(()=>{const t=new Float64Array(Fe+1),e=dn.durationMs/1e3;let n=0;for(let s=1;s<=Fe;s++)n+=Ko((s-.5)/Fe)*ps*dn.warpSpeed*e/Fe,t[s]=n;return t})();const Uo=(t,e)=>1+Yo[t]*ps*dn.warpSpeed*e;function Xo(t,e){const n=qo(t);return e*1.12*X(P(n*1.4))*(1+.22*mt(t,.45,.13))}const Qo=(t,e)=>Math.sqrt((e*1.3)**2+.72*t*t),Zo=.3;function Jo(t,e,n){const o=-(64+Math.min(35,253/Math.max(e,1))*t),a=Qo(o,n.coreR)*.62,i=n.tv*2.2+n.t*.8-t*Math.min(.78,9/Math.max(e,1));return{x:o+Zo*a*Math.sin(i),y:-a*Math.cos(i),z:Math.sin(i)}}const ta=(t,e)=>[ae(t*14+e*3.1),ae(t*13+e*5.7)],_e={radiusPx:64,degPerSec:24,maxCompanions:3};function ea(t,e){const n=j[t];if(!n)throw new Error(\\"Unknown orbital plane\\");const s=n.inclination*Math.PI/180,o=Math.cos(n.node),a=Math.sin(n.node),i=[o*Math.cos(e)-a*Math.cos(s)*Math.sin(e),a*Math.cos(e)+o*Math.cos(s)*Math.sin(e),Math.sin(s)*Math.sin(e)],c=[a*Math.sin(s),-o*Math.sin(s),Math.cos(s)];return{radial:i,normal:c}}function na(t,e,n,s=_e.radiusPx){const{radial:o,normal:a}=ea(t,e);return[s*(o[0]*Math.cos(n)+a[0]*Math.sin(n)),s*(o[1]*Math.cos(n)+a[1]*Math.sin(n)),s*(o[2]*Math.cos(n)+a[2]*Math.sin(n))]}function sa(t,e,n,s){const o=s?0:n/1e3*(Math.PI/180)*_e.degPerSec;return 1.2+t/Math.max(1,e)*Math.PI*2+o}function oa(t,e,n){const s=new Map(t);for(const[a,i]of e){const c=s.get(i);if(c?.blockerId!==a&&!c?.arrows.includes(a))continue;const r=c.arrows.filter(h=>h!==a);c.mode===\\"tether\\"&&r.length>0?s.set(i,{...c,arrows:r}):s.delete(i)}const o=new Map;for(const[a,i]of e){if(s.has(a)||a===i||!n(a)||!n(i))continue;const c=o.get(i)??[];c.push(a),o.set(i,c)}for(const[a,i]of o){i.sort();const c=[...s.values()].filter(d=>d.mode===\\"satellite\\"&&d.blockerId===a).sort((d,u)=>d.index-u.index),r=c.length+i.length,l=!(s.get(a)?.mode===\\"satellite\\")&&r<=_e.maxCompanions;if(l)for(const[d,u]of c.entries())s.set(u.waiterId,{...u,index:d,count:r});i.forEach((d,u)=>{s.set(d,{waiterId:d,mode:l?\\"satellite\\":\\"tether\\",blockerId:a,index:c.length+u,count:l?r:1,arrows:[a]})})}return s}function aa(t,e){for(const[n,s]of t)e.has(n)?s.arrows.length>0?t.set(n,{...s,mode:\\"tether\\",index:0,count:1}):t.delete(n):s.mode===\\"satellite\\"&&e.has(s.blockerId)&&t.set(n,{...s,mode:\\"tether\\",index:0,count:1})}function ra(t){const{cues:e,seats:n,scenes:s,crew:o,now:a,settled:i}=t,c=new Map,r=new Map,h=new Set(n.keys()),l=new Map,d=[];for(const[u,m]of e){if(m.mode!==\\"satellite\\"||t.blending){c.set(u,{x:0,y:0,z:0,arrows:m.arrows});continue}const g=r.get(m.blockerId)??[];g.push(u),r.set(m.blockerId,g)}for(const[u,m]of r){const g=o.get(u),p=g?s.get(u):void 0;if(g?.phase!==\\"orbiting\\"||!p){for(const x of m)c.set(x,{x:0,y:0,z:0,arrows:[u]});continue}const M=m.flatMap(x=>{const k=e.get(x),b=o.get(x);if(!k||!b||b.phase!==\\"orbiting\\")return[];const I=na(g.plane,g.angle.x,sa(k.index,k.count,a,i),_e.radiusPx*(t.circle?.(g.plane)??1));return[{id:x,x:p.x+I[0],y:p.y+I[1],z:I[2]}]}),w=!m.some(x=>t.fallback.has(x))&&M.length===m.length;if(!w)d.push(...m);else for(const x of m)h.add(x),l.set(x,{blocker:u,origin:{x:p.x,y:p.y,z:p.z}});for(const x of m){const k=M.find(I=>I.id===x),b=s.get(x);c.set(x,w&&k&&b?{x:k.x-b.x,y:k.y-b.y,z:k.z-(b.z??0),arrows:[u]}:{x:0,y:0,z:0,arrows:[u]})}}for(const[u,m]of n){const g=s.get(u);g&&c.set(u,{x:m.x-g.x,y:m.y-g.y,z:m.z-g.z,arrows:e.get(u)?.arrows??[]})}return{wanted:c,offMain:h,circleBases:l,failed:d}}function gs(t,e,n){const s=j[e]?.speedDegPerSec??E.speedDegPerSec;return{key:t,offset:n*E.speedDegPerSec/s}}const ms=t=>(t%R+R)%R;class ia{constructor(e){this.glyph=e}glyph;blend=0;shimmer=0;large=!1;from=0;at=Number.NEGATIVE_INFINITY;along=new Map;first=[];cuts=[];seatCounts=[];tick={now:0,settled:!0,dt:0,time:0,counts:[],mix:1};advance(e,n,s){this.tick=s;const o=!this.large&&!s.settled&&rn(e.length)&&!rn(e.reduce((a,i)=>a+ +(i.phase!==\\"spawning\\"),0));this.step(e.length,o,s.now,s.settled),this.large||this.blend>0?this.seat(n(),s.dt,s.settled):this.first.length&&(this.along.clear(),this.first=[],this.cuts=[],this.seatCounts=[])}blendScene(e,n,s,o,a,i){const c=this.blend*i;if(c<=0)return e;const r=Math.max(0,Math.min(j.length-1,Math.floor(n))),h=Math.min(j.length-1,r+1),l=P(n-r),d=Ut(r,this.tick.counts),u=Ut(h,this.tick.counts),m=d+(u-d)*l||1,g=this.scene(n,this.alongOf(o.key),this.tick.time,o.offset,s/m,a);return{x:e.x+(g.x-e.x)*c,y:e.y+(g.y-e.y)*c,z:e.z+(g.z-e.z)*c,depth:e.depth+(g.depth-e.depth)*c}}rimPoint(e,n,s,o,a){const i=this.blend*o;if(i<=0)return e;const c=Ut(0,this.tick.counts)||1,r=cn(n,E.outerRadiusPx*s/c,a);return{x:e.x+(r.x-e.x)*i,y:e.y+(r.y-e.y)*i,z:e.z+(r.z-e.z)*i,depth:e.depth}}glyphShare(e,n){return Ao(this.seats(e),this.glyph.share,this.glyph.px,n)}circleShare(e){return this.glyphShare(e,this.blend*this.tick.mix)}crewFrame(e,n){return n>0?{galaxy:{blend:n,seats:this.seats(e)}}:{}}frame(e,n,s,o){if(e<=0)return{};const a=o({x:0,y:0,depth:.5}),i=o({x:1,y:0,depth:.5}),c=Math.hypot(i.x-a.x,i.y-a.y)||1;return{galaxy:{blend:e,dust:this.dust(e,this.tick.time,n,s,c,o)}}}step(e,n,s,o){const a=rn(e);if(o){this.large=a,this.from=this.blend=a?1:0,this.at=Number.NEGATIVE_INFINITY,this.shimmer=0;return}if(a!==this.large&&(!a||!n)&&(this.large=a,this.from=this.blend,this.at=s),this.large){const i=P((s-this.at)/E.glideInMs);this.blend=this.from+(1-this.from)*X(i),this.shimmer=this.from<1?E.shimmer*Math.sin(Math.PI*i):0}else this.blend=this.from*(1-X(P((s-this.at)/E.glideOutMs))),this.shimmer=0}seat(e,n,s){this.seatCounts=e.map(o=>o.length),e.forEach((o,a)=>{if(o.length===0){this.first[a]=void 0;return}const c=o.find(h=>h.key===this.first[a])?.slot??this.cuts[a]??j[a]?.phase??0,r=[...o].sort((h,l)=>ms(h.slot-c)-ms(l.slot-c));this.first[a]=r[0]?.key,this.cuts[a]=r[0]?.slot??c,r.forEach((h,l)=>{const d=(l+.5)/r.length,u=this.along.get(h.key);u?s?(u.x=d,u.v=0):u.step(d,n):this.along.set(h.key,new vt(d,.8,1))})})}forget(e){return this.along.delete(e)}alongOf(e){return this.along.get(e)?.x??.5}seats(e){return this.seatCounts[e]??0}scene(e,n,s,o,a,i){const c=ss(s)+o,r=Math.max(0,Math.min(j.length-1,Math.floor(e))),h=Math.min(j.length-1,r+1),l=P(e-r),d=os(r,n,c,a,i),u=l===0?d:os(h,n,c,a,i),m=d.z+(u.z-d.z)*l;return{x:d.x+(u.x-d.x)*l,y:d.y+(u.y-d.y)*l,z:m,depth:.5+m/512}}dust(e,n,s,o,a,i){if(e<.01)return[];const c=E.sweepTurns*R,r=E.outerRadiusPx-E.innerRadiusPx,h=ss(n),l=[];for(const d of Ro){const u=E.innerRadiusPx+r*d.u+d.offsetPx;if(u<E.dust.innerCutPx)continue;const m=(E.armStarts[d.arm]??0)+d.u*c+h+d.turn,g=cn(m,u),p=i({x:g.x,y:g.y,depth:.5+g.z/512}),M=o?1:.75+.25*Math.sin(s/1e3*1.3+d.twinkle);l.push({x:p.x,y:p.y,size:d.sizePx*Math.max(.6,a),alpha:d.alpha*e*M,tint:d.tint})}return l}}const Qt={shower:{durationMs:6500,meteors:50,trail:1,wish:!0},storm:{durationMs:6500,meteors:200,trail:1},fireball:{durationMs:7e3,fragments:30,trail:1},stars:90,crewLight:.6,reachPx:276},W={radiant:[.5,-.62],showerFrom:.15,showerFor:.66,brightAt:.5,brightFor:.16,stormDeg:118,stormFrom:.09,stormFor:.72,landAt:.58,landSpread:.22,landFor:.06,from:[-1.05,-.5],to:[1.05,.22],crossAt:.2,crossFor:.44,flares:[[.36,.5],[.58,.7],[.86,1]]},H=Qt.reachPx,ca=280*.27,Ms=H*1.2,la=t=>t-Math.floor(t),xe=(t,e=1e6)=>Math.round(t*e)/e,Zt=t=>Object.fromEntries(Object.entries(t).map(([e,n])=>[e,typeof n==\\"number\\"?xe(n):n])),F=(t,e)=>xe(la(Math.sin(t*127.1+e*311.7)*43758.5453),1e4),ha=t=>Qt[t].durationMs/1e3,pn=(t,e)=>1-X(P((Math.hypot(t,e)/H-.72)/.28)),ze=[xe(Math.cos(W.stormDeg*Math.PI/180)),xe(Math.sin(W.stormDeg*Math.PI/180))],ua=(()=>{const t=[],e=W.radiant[0]*H,n=W.radiant[1]*H;for(let r=0;r<Qt.shower.meteors;r++){const h=H*Math.sqrt(F(r,51))*.96,l=F(r,52)*R,d=Math.cos(l)*h,u=Math.sin(l)*h,m=Math.hypot(d-e,u-n)||1,g=(d-e)/m,p=(u-n)/m,M=18.7+m*(.5+.45*F(r,53)),w=F(r,55)**2.2;t.push({x0:d-g*M/2,y0:u-p*M/2,ux:g,uy:p,L:M,t0:r===0?.085:r===1?.885:W.showerFrom+W.showerFor*((F(r,56)+F(r,57))/2)**.9,life:.45+.5*F(r,54),lifeF:0,mag:.5+.7*w,w:1.6+2*w,flare:w>.45?.5:0,linger:w>.4?.4+.7*w:0,near:!1})}const s=.33*H,o=-.5*H,a=-.66*H,i=.36*H,c=Math.hypot(a-s,i-o);return t.push({x0:s,y0:o,ux:(a-s)/c,uy:(i-o)/c,L:c,t0:W.brightAt,life:1,lifeF:W.brightFor,mag:1.5,w:4.6,flare:.9,linger:1.3,near:!1}),t.map(Zt)})(),Oe=(t,e,n,s)=>t===0?e:t===1?n:s,fa=(()=>{const t=[],e=-ze[0]*H*5,n=-ze[1]*H*5;for(let s=0;s<Qt.storm.meteors;s++){const o=F(s,61),a=o<.58?0:o<.9?1:2,i=F(s,64),c=H*Math.sqrt(F(s,62)),r=F(s,63)*R;let h=Math.cos(r)*c,l=Math.sin(r)*c;const d=Math.hypot(h-e,l-n),u=(h-e)/d,m=(l-n)/d;if(a===2){const p=h*-m+l*u,M=ca*1.25;if(Math.abs(p)<M){const w=(p<0?-M:M)-p;h+=-m*w,l+=u*w}}const g=H*Oe(a,.36+.26*i,.6+.4*i,1+.5*i);t.push({x0:h-u*g/2,y0:l-m*g/2,ux:u,uy:m,L:g,t0:W.stormFrom+W.stormFor*((F(s,65)+F(s,66))/2),life:Oe(a,.6+.3*i,.44+.2*i,.32+.14*i),lifeF:0,mag:Oe(a,.42+.22*i,.62+.3*i,.95+.3*i),w:Oe(a,1.3,2,3),flare:0,linger:a===2?.35:0,near:a===2})}return t.map(Zt)})(),At=(()=>{const t=W.from[0]*H,e=W.from[1]*H,n=Math.hypot(W.to[0]-W.from[0],W.to[1]-W.from[1])*H;return Zt({x0:t,y0:e,len:n,ux:(W.to[0]-W.from[0])*H/n,uy:(W.to[1]-W.from[1])*H/n})})();[[.07,-.42,.5,.5],[.135,.3,.42,.42],[.76,.2,.46,.5]].map(([t,e,n,s])=>({x0:-At.ux*n*H*.5-At.uy*e*H,y0:-At.uy*n*H*.5+At.ux*e*H,ux:At.ux,uy:At.uy,L:n*H,t0:t,life:.55,lifeF:0,mag:s,w:1.3,flare:0,linger:0,near:!1})).map(Zt),Array.from({length:Qt.fireball.fragments},(t,e)=>{const n=F(e,71);return{u:n<.2?.36+.03*F(e,72):n<.4?.58+.03*F(e,72):.14+.7*F(e,72),v:.82+.18*F(e,73),drag:.9+1.6*F(e,74),side:(F(e,75)-.5)*2*(8+20*F(e,76)),life:.8+.9*F(e,77),w:1.4+1.7*F(e,78),a:.65+.35*F(e,79),turn:0}}).map(Zt),Array.from({length:9},(t,e)=>({u:W.flares[2][0],v:.6+.7*F(e,82),drag:2,side:0,life:.6+.6*F(e,83),w:1.4+1.4*F(e,84),a:1,turn:(F(e,81)-.5)*.8})).map(Zt),Array.from({length:Math.floor(At.len/1.5)+1},(t,e)=>[xe(F(e,85)*2-1),F(e,86),F(e,87),F(e,88)]),Array.from({length:Qt.stars},(t,e)=>{const n=H*Math.sqrt(F(e,91))*.98,s=F(e,92)*R;return Zt({x:Math.cos(s)*n,y:Math.sin(s)*n,m:F(e,93)**3})});function da(t,e,n){const s=t.lifeF?t.lifeF*n:t.life,o=(e-t.t0)*n/s;if(o<=0)return null;const a=o<1?t.L*o*(1.12-.12*o):t.L,i=o<1?P(o/.1)*(.8+.2*Math.sin(o*Math.PI))*(1-P((o-.88)/.12))+t.flare*mt(o,.66,.3):0;return{x:t.x0+t.ux*a,y:t.y0+t.uy*a,lum:i,u:o,life:s}}const pa=t=>At.len*t*(1.1-.1*t),ga=t=>W.flares.reduce((e,[n,s])=>e+s*mt(t,n-.035,.09),0),ma=t=>t<=0||t>=1?0:P(t/.07)*(.94+.8*ga(t))*(1-P((t-.9)/.1)),Ma=t=>(t-W.crossAt)/W.crossFor;function ya(t,e){const n=W.landAt+t/15*W.landSpread;return{tl:n,dn:(e-n)/W.landFor}}function wa(t,e,n){const s=[];for(let o=0;o<16;o++){const{dn:a}=ya(e[o]??0,t);if(a<=0||a>=1)continue;const i=(1-a)**1.6;s.push({i:o,x:(n[2*o]??0)-ze[0]*Ms*i,y:(n[2*o+1]??0)-ze[1]*Ms*i,dn:a})}return s}function xa(t,e,n=[]){const s=[],o={x:0,y:0,v:0,r:0},a=(c,r,h,l)=>{h>.05&&s.push({x:c,y:r,v:h,r:l}),h>o.v&&Object.assign(o,{x:c,y:r,v:h,r:l})},i=ha(t);if(t===\\"fireball\\"){const c=Ma(e);if(c>0&&c<1){const r=pa(c),h=At.x0+At.ux*r,l=At.y0+At.uy*r;a(h,l,Math.min(1.6,ma(c))*pn(h,l),230)}return{lights:s,watch:o}}for(const c of t===\\"shower\\"?ua:fa){if(c.mag<=.8)continue;const r=da(c,e,i);if(!r||r.u>=1)continue;const h=pn(r.x,r.y);a(r.x,r.y,Math.min(1.4,c.mag*r.lum*h)*(c.lifeF?1:.5),c.lifeF?150:46)}for(const c of n)a(c.x,c.y,.6*pn(c.x,c.y),60);return{lights:s,watch:o}}function ba(t,e,n){let s=0;for(const o of t)s=Math.max(s,o.v*P(1-Math.hypot(e-o.x,n-o.y)/o.r)**2);return s}const gn=[255,246,230],mn=(t,e)=>`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`,Sa=(t,e)=>t.bg[0]+t.bg[1]+t.bg[2]>380?t.wire:[t.wire[0]+(gn[0]-t.wire[0])*e,t.wire[1]+(gn[1]-t.wire[1])*e,t.wire[2]+(gn[2]-t.wire[2])*e];function ka(t,e,n,s,o,a){if(!(a<.012)){t.lineWidth=1;for(const[i,c]of[[1,0],[0,1]]){const r=t.createLinearGradient(n-i*o,s-c*o,n+i*o,s+c*o);r.addColorStop(0,mn(e.wire,0)),r.addColorStop(.5,mn(Sa(e,.8),a)),r.addColorStop(1,mn(e.wire,0)),t.strokeStyle=r,t.beginPath(),t.moveTo(n-i*o,s-c*o),t.lineTo(n+i*o,s+c*o),t.stroke()}}}function Pa(t,e,n){for(const s of e)ka(t,n,s.x,s.y,9+9*(1-s.q),(1-s.q)**1.5*n.boost)}const Mn=6;function Aa(t,e,n,s){const{k:o,sp:a,et:i}=s;if(o<=.001)return;if(s.variant===\\"tunnel\\"){const[b,I]=ta(s.t*.5,t.seed);t.x+=b*2.9*a,t.y+=I*2.9*a,o>.5&&(t.depth=.5+Math.abs(t.depth-.5));const A=Math.hypot(t.x,t.y)||1;ys(t,t.x/A,t.y/A,21*a);return}if(s.variant===\\"corkscrew\\"){const b=X(P(o*1.7-e/Math.max(n,1)*.7));if(b<=0)return;const I=Jo(e,n,s);t.x+=(I.x-t.x)*b,t.y+=(I.y-t.y)*b,t.depth+=((I.z+1)/2-t.depth)*b,t.size*=1+.25*I.z*b,t.alpha*=1-.4*b*P(-I.z),ys(t,-1,0,19*a*b);return}const c=Math.max(1,n-1),r=.11,h=.17+.22*e/c,l=.56+.2*e/c;if(i<h)return;const d=Math.hypot(t.x,t.y),u=Math.atan2(t.y,t.x),m=Math.max(Xo(i,s.coreR),1),g=i<l,p=P((i-(g?h:l))/r);if(g&&p>=1){t.alpha=0;return}if(!g&&p>=1)return;const M=1.8,w=b=>{const I=d*(g?1-b:b),A=u+M*(g?b:b-1);return{x:Math.cos(A)*I,y:Math.sin(A)*I,r:I}},x=w(X(p)),k=P(1-x.r/m);t.x=x.x,t.y=x.y,t.depth=1,t.size*=1-.8*k,t.alpha*=!g&&p<=0?0:1-k*.85,t.streak=[{x:x.x,y:x.y}];for(let b=1;b<Mn;b++){const I=w(X(P(p-b*.035)));t.streak.push({x:I.x,y:I.y})}}function ys(t,e,n,s){if(!(s<1)){t.streak=[];for(let o=0;o<Mn;o++){const a=o/(Mn-1)*s;t.streak.push({x:t.x+e*a,y:t.y+n*a})}}}function Ra(t){const e=t.variant===\\"storm\\"?wa(t.et,t.rank,t.home):[];return xa(t.variant,t.et,e).lights}function Ia(t,e,n){const s=Math.min(1,ba(n,t.x,t.y)*Qt.crewLight*1.5)*e.release;s>t.flash&&(t.flash=s)}const Jt=t=>t*t,yn=t=>1-(1-t)**3;function wn(t,e,n){const s=e.x-t.x,o=e.y-t.y,a=Math.hypot(s,o)||1,i=s/a,c=o/a,r=-c,h=i,l=n*.8;return{from:t,c1:{x:t.x+(i*Math.cos(l)+r*Math.sin(l))*a*.38,y:t.y+(c*Math.cos(l)+h*Math.sin(l))*a*.38},c2:{x:e.x-i*a*.22+r*n*a*.1,y:e.y-c*a*.22+h*n*a*.1},to:e}}function xn(t,e){const n=1-e,s=n*n*n,o=3*n*n*e,a=3*n*e*e,i=e*e*e;return{x:s*t.from.x+o*t.c1.x+a*t.c2.x+i*t.to.x,y:s*t.from.y+o*t.c1.y+a*t.c2.y+i*t.to.y}}function bn(t){const e=Math.hypot(t.x,t.y);return e>0?{x:t.x/e,y:t.y/e}:{x:1,y:0}}function va(t,e,n){const s=e.x*e.x+n.x*n.x,o=e.y*e.y+n.y*n.y,a=e.x*e.y+n.x*n.y,i=(s+o)/2,c=Math.hypot((s-o)/2,a);return{x:t.x,y:t.y,major:Math.sqrt(i+c),minor:Math.sqrt(Math.max(0,i-c)),angle:Math.atan2(2*a,s-o)/2}}const ws=360;function Ea(t,e,n){const s=o=>o.map(a=>a.id).join();return s(t.parts)===s(e)&&t.share===n?!1:(t.parts=e,t.share=n,!0)}function xs(t,e,n){t.leaving=e,t.leaveAt=n,t.packets=[]}function Ta(t,e){for(const n of t)if(!n.leaving&&n.parts.some(s=>s.id===e))return n}function Ca(t,e,n,s,o,a,i,c=1){const r=n+(Ut(0,o)-n)*s,h=i({x:0,y:0,depth:.5},r),l=i({x:1,y:0,depth:.5},r),d=Math.hypot(l.x-h.x,l.y-h.y)||1;return[...t].map(u=>{const m=u.rootAngle.x+ts(0,e),g={...a(0,m,r,u.id),radius:r},p=e/1e3,{places:M,rings:w}=ko(u.parts,g,dt.crewGapPx/d*c,p);return{program:u,root:g,places:M,rings:w,seconds:p}})}function Na(t){const e=new Map;for(const n of t)if(!n.program.leaving)for(const s of n.program.parts){const o=n.places.get(s.id);s.state===\\"live\\"&&o&&e.set(s.id,{x:o.x,y:o.y,z:n.root.z+o.z})}return e}const bs=48;function Fa(t,e,n,s,o,a,i,c){const r=[],h=new Map(e.filter(u=>u.phase!==\\"leaving\\").map(u=>[u.id,u])),l=new Map(e.map(u=>[u.id,u])),d=[];for(const{program:u,root:m,places:g,rings:p,seconds:M}of t){const w=u.leaving?s?1:(n-u.leaveAt)/(u.leaving===\\"home\\"?o.homeMs+o.packetMs:o.awayMs):0;if(w>=1){d.push(u.id);continue}const x=u.leaving===\\"home\\",k=o.homeMs/(o.homeMs+o.packetMs),b=x&&dt.collapse===\\"fold\\"?X(P(w/k)):0,I=u.leaving?x?1:1-Jt(P(w)):1,A=a(m,m.radius),O=[];for(const G of u.leaving?[]:u.parts){const D=g.has(G.id)?h.get(G.id):void 0;D&&O.push({id:G.id,x:D.x,y:D.y})}const S=x?Jt(P((w-k)/(1-k))):0,v={x:A.x*(1-S),y:A.y*(1-S)},q=[];for(const G of u.packets){const D=[];for(const T of G.route){const et=T===u.id?v:l.get(T);et&&D.push({x:et.x,y:et.y})}G.home&&D.push({x:0,y:0});const pt=Math.max(1,D.length-1),gt=o.packetMs*(.6+.4*pt),st=s?1:P((n-G.at)/gt);if(st>=1||D.length<2){G.home?c():u.litAt=n;continue}q.push(G);const C=X(st)*pt,L=Math.min(pt-1,Math.floor(C)),V=D[L],B=D[L+1],f=C-L;i.push({direction:\\"report\\",x:V.x+(B.x-V.x)*f,y:V.y+(B.y-V.y)*f,t:st,alpha:Math.sin(st*Math.PI)**.5})}u.packets=q;const xt=[];if(b<1)for(const G of p){const D={...G,radius:G.radius*(1-b)},pt=[];for(let gt=0;gt<=bs;gt++){const st=Zn(D,gt/bs*Math.PI*2),C=a({x:m.x+st.x,y:m.y+st.y,depth:m.depth},m.radius);pt.push({x:C.x*(1-S),y:C.y*(1-S),near:st.z>0})}xt.push(pt)}x&&w>0&&S>0&&i.push({direction:\\"report\\",x:v.x,y:v.y,t:S,alpha:1-S}),r.push({id:u.id,x:v.x,y:v.y,depth:A.depth,alpha:I*(1-S),lit:s?0:P(1-(n-u.litAt)/ws),gem:x?1:u.share,spin:M*dt.gemSpinRadS,nodes:b>=1?[]:O,rings:xt})}return{frames:r,ended:d}}function _a(t,e,n,s,o,a,i){{i.fill(0);return}}function za(t,e,n,s,o,a){return{x:n[0],y:n[1],depthMul:1}}const Ge={peak:36,spinShare:.25,streakSeconds:.06,streakMaxRad:1.5},Oa=.02;function Ga(t,e){const n=Math.min(Ge.streakMaxRad,Math.abs(t)*Ge.streakSeconds)*e;return n<Oa?0:n}const Ct={durationMs:6e3,flash:1,sparks:80,crewKickPx:40,reachPx:264,rays:44,shards:32,kickMs:750},De={bounceAt:.22,flashFor:.11,frontFor:.3},Da=t=>t-Math.floor(t),tt=(t,e)=>Da(Math.sin(t*127.1+e*311.7)*43758.5453),Sn=2.399963,La=t=>De.bounceAt+De.frontFor*(1-(1-P(t))**(1/4));function Ba(t){const e=(t-De.bounceAt)/De.flashFor;return e<0||e>=1?0:(1-e)**2*Ct.flash}Array.from({length:Ct.sparks},(t,e)=>{const n=1-2*tt(e,8),s=.5+.5*n,o=tt(e,10)>.7;return{a:e*Sn+tt(e,7)*1.3,f:(.68+.32*Math.sqrt(tt(e,13)))*Math.sqrt(1-n*n),near:s,size:(.65+1.2*tt(e,10))*(.8+.4*s),alpha:(.4+.6*tt(e,9))*(.6+.4*s),big:o,glint:o&&tt(e,12)<.5}}),Array.from({length:Ct.rays+4},(t,e)=>{const n=e<4;return{a:n?e/4*R+.12:e*Sn+tt(e,30)*.6,len:n?e%2?.84:1:.34+.6*tt(e,31),alpha:n?1:.4+.5*tt(e,32),width:n?2:.7+1.1*tt(e,33)}}),Array.from({length:Ct.shards},(t,e)=>({a:e*Sn+tt(e,40)*1.1,r:.2+.42*tt(e,41),spin:(tt(e,42)-.5)*9,turn:tt(e,43)*R,half:.6+.6*tt(e,44),alpha:.5+.4*tt(e,45)})),Array.from({length:16},(t,e)=>({far:.9+.6*tt(e,11),delay:.006*tt(e,1)}));const Wa=.394;function ja(t,e){const n=Ct.reachPx;if(t>=n||Ct.crewKickPx<=0)return 0;const s=(e.et-La(t/n))*Ct.durationMs/Ct.kickMs;if(s<=0||s>=2)return 0;const o=Math.sin(Math.PI*s)*Math.exp(-2.4*s)/Wa;return Ct.crewKickPx*o*(1-.5*t/n)*e.release}function Va(t,e){const n=Math.hypot(t.x,t.y);let s=Ba(e.et)*.7*e.release;const o=ja(n,e);o!==0&&n>0&&(t.x+=t.x/n*o,t.y+=t.y/n*o,s=Math.max(s,o/Ct.crewKickPx)),s>t.flash&&(t.flash=Math.min(1,s))}const kn={radius:190,tilt:.58,glyph:30,ringPeriodMs:64e3,spawnMs:720,swirl:1.1,staggerMs:150,idleOffset:.06,homeMs:620,awayMs:720,packetMs:520},Pn=25,$a=240,Le={homeDistancePx:147,acrossPx:320,acrossMs:1e3};function An(t,e){const n=(Le.acrossMs-kn.spawnMs)*(e-Le.homeDistancePx)/(Le.acrossPx-Le.homeDistancePx);return t+Math.max(0,n)}const Ha=.09,Ss=5,Ya=600,ks=12,Ps=t=>({key:t.id,get slot(){return t.planeSlot},set slot(e){t.planeSlot=e}}),As=t=>({key:`mark:${t.id}`,get slot(){return t.rootSlot},set slot(e){t.rootSlot=e}}),qa=1.6,Ka=3200;function Rs(t,e){const n=Math.max(0,t-Ss);return e.radius*Math.min(1.25,1+n*.035)}function Ua(t){const e=Math.max(0,t-Ss);return Math.max(.6,1-e*.05)}function ce(t,e){t.x=e,t.v=0}function le(t,e,n,s){s?ce(t,e):t.step(e,n)}const Be=[\\"x\\",\\"y\\",\\"z\\"],Rn=t=>Math.hypot(t.companion.x.x,t.companion.y.x,t.companion.z.x);class Xa{constructor(e,n={...kn},s=Math.random,o=\\"ring\\",a){this.tuning=n,this.random=s,this.formation=o,this.projection=a,this.last=e}tuning;random;formation;projection;crew=new Map;reviews=new Map;dependencies=new Map;programs=new Map;offMain=new Set;captainWaits=new Set;pinned=[];stars=new Set;seatsChanged=!1;frameFallback=new Set;nextOrder=0;lastSpawnAt=Number.NEGATIVE_INFINITY;cues=[];last;crowded=!1;planeBlend=new vt(0,.8,1);fleet=new ia({px:Pn,share:1});lead=0;warpFlat=0;warpShrink=1;listeners=new Set;version=0;subscribe=e=>(this.listeners.add(e),()=>{this.listeners.delete(e)});bump(){this.version+=1;for(const e of this.listeners)e()}present(){return this.roster().map(e=>e.id)}removeCrew(e){this.crew.delete(e),this.fleet.forget(e)}has(e){return this.crew.has(e)}statusOf(e){return this.crew.get(e)?.status}waitOf(e){return this.crew.get(e)?.wait}phaseOf(e){return this.crew.get(e)?.phase}discard(e){const n=this.crew.get(e);n&&(this.removeCrew(e),n.phase!==\\"leaving\\"&&(this.fillPlaneVacancies(),this.respacePlanes()),this.bump())}setDependencies(e){const n=new Map(e.map(s=>[s.waiterId,s]));if(n.size===this.dependencies.size){let s=!0;for(const[o,a]of n){const i=this.dependencies.get(o);if(!i||i.mode!==a.mode||i.blockerId!==a.blockerId||i.index!==a.index||i.count!==a.count||i.arrows.join()!==a.arrows.join()){s=!1;break}}if(s)return}this.dependencies=n,this.bump()}setReview(e,n){this.reviews.get(e)===n||!n&&!this.reviews.has(e)||(n?this.reviews.set(e,n):this.reviews.delete(e),this.bump())}setPrograms(e,n){let s=!1,o=!1;const a=new Set;for(const i of e){a.add(i.id);const c=this.programs.get(i.id),r=xo(i.parts),h=bo(i);if(!c){if(i.state!==\\"live\\"||r.length===0)continue;const l=this.openPlaneSlot(0);this.programs.set(i.id,{id:i.id,parts:r,share:h,rootSlot:l,rootAngle:new vt(l,.7,1),leaving:null,leaveAt:0,litAt:Number.NEGATIVE_INFINITY,packets:[]}),s=!0,o=!0;continue}c.leaving||(i.state===\\"live\\"&&Ea(c,r,h)&&(s=!0),i.state!==\\"live\\"&&(xs(c,i.state===\\"done\\"?\\"home\\":\\"away\\",n),s=!0,o=!0))}for(const i of this.programs.values())a.has(i.id)||i.leaving||(xs(i,\\"away\\",n),s=!0,o=!0);o&&this.respacePlanes(),s&&this.bump()}spawn(e,n,s,o=!1,a,i=null){const c=this.crew.get(e);if(c&&c.phase!==\\"leaving\\"){c.leaveAfter&&(delete c.leaveAfter,this.bump());return}c&&this.removeCrew(e);const r=o?s:Math.max(s,this.lastSpawnAt+this.tuning.staggerMs);o||(this.lastSpawnAt=r);const h=this.roster().length+1,l=Rs(h,this.tuning),d=j.map((w,x)=>this.roster().filter(k=>k.plane===x).length),u=d.findIndex((w,x)=>w<(j[x]?.capacity??0)),m=u<0?d.indexOf(Math.min(...d)):u,g=n===\\"working\\"&&i!==null,p=n===\\"working\\"&&!g,M={id:e,status:n,phase:o?\\"orbiting\\":\\"spawning\\",leaveMode:null,spawnAt:r,sendoffCued:o,leaveAt:0,leaveFromR:l,angle:new vt(0,.7,1),radius:new vt(l*(p?1:1+this.tuning.idleOffset),.8,1),work:p?1:0,wait:i,waitBlend:g?1:0,jobBlend:g&&i===\\"job\\"?1:0,captainBlend:this.captainWaits.has(e)?1:0,captainSince:s,seed:this.random()*1e3,spin:this.random()*R,spinVel:p?1.5:.35,nudgeAt:Number.NEGATIVE_INFINITY,flashAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,packets:[],order:this.nextOrder++,plane:m,planePosition:new vt(m,.8,1),planeSlot:this.openPlaneSlot(m),companion:{x:new vt(0,.8,1),y:new vt(0,.8,1),z:new vt(0,.8,1)},star:0,starX:Number.NaN,starY:Number.NaN,...a?{tier:a}:{}};this.crew.set(e,M),this.respacePlanes(),this.layout(),ce(M.angle,this.slotAngle(M,s+this.lead)),this.bump()}setStatus(e,n){const s=this.crew.get(e);!s||s.status===n||(s.status=n,this.bump())}setWait(e,n){const s=this.crew.get(e);!s||s.wait===n||(s.wait=n,this.bump())}setCaptainWaits(e){const n=new Set(e);n.size===this.captainWaits.size&&[...n].every(s=>this.captainWaits.has(s))||(this.captainWaits=n,this.bump())}setPinned(e){const n=[...new Set(e)];if(n.length===this.pinned.length&&n.every((o,a)=>this.pinned[a]===o))return;const s=new Set(n);for(const o of this.roster())!this.stars.has(o.id)||s.has(o.id)||(o.planeSlot=this.openPlaneSlot(o.plane),this.stars.delete(o.id));this.pinned=n,this.stars=s,this.respacePlanes(),this.bump()}setTier(e,n){const s=this.crew.get(e);!s||s.tier===n||(n?s.tier=n:delete s.tier,this.bump())}signal(e,n,s){const o=this.crew.get(e);if(n===\\"report\\"){const a=o&&o.phase!==\\"leaving\\"?Ta(this.programs.values(),e):void 0,i=this.programs.get(e);if(a?a.packets.push({route:[e,a.id],at:s,home:!1}):!o&&i&&!i.leaving&&i.packets.push({route:[e],at:s,home:!0}),a||!o&&i){this.bump();return}}if(!(!o||o.phase===\\"leaving\\")){if(o.packets.push({direction:n,at:s}),n===\\"steer\\"){const a=o.angle.x,i=Rn(o)>.5,c=this.planeBlend.x===0&&!this.projection?{x:Math.cos(a),y:Math.sin(a)}:this.position(o,a,this.projection?o.radius.x:1),r=i&&o.drawn?bn(o.drawn):this.projection?bn(c):c;this.cues.push({kind:\\"sendoff\\",dx:r.x,dy:r.y,strength:.5})}this.bump()}}nudge(e,n){const s=this.crew.get(e);s&&(s.nudgeAt=n,this.bump())}flicker(e,n,s){const o=this.crew.get(e);!o||o.phase===\\"leaving\\"||(o.flickerBoost=wo(o.flickerAt,o.flickerBoost,n,s),o.flickerAt=s)}leave(e,n,s){const o=this.crew.get(e);if(!(!o||o.phase===\\"leaving\\")){if(o.packets.some(a=>a.direction===\\"steer\\")){o.leaveAfter=n,this.bump();return}this.depart(o,n,s)}}depart(e,n,s){if(delete e.leaveAfter,e.phase=\\"leaving\\",e.leaveMode=n,e.leaveAt=s,e.leaveFromR=e.radius.x,e.packets=[],delete e.drawn,delete e.path,delete e.tripMs,this.projection&&n===\\"home\\"){const o=this.position(e,e.angle.x,e.radius.x);e.path=wn({x:o.x,y:o.y},{x:0,y:0},-1),e.tripMs=An(this.tuning.homeMs,Math.hypot(o.x,o.y))}this.fillPlaneVacancies(),this.respacePlanes(),this.bump()}leaveMs(e){return e.tripMs??(e.leaveMode===\\"home\\"?this.tuning.homeMs:this.tuning.awayMs)}takeCues(){const e=this.cues;return this.cues=[],e}roster(){return[...this.crew.values()].filter(e=>e.phase!==\\"leaving\\").sort((e,n)=>e.order-n.order)}ringPhase(e){return-(e/this.tuning.ringPeriodMs)*R}slotRate(e){return this.crowded?-(Math.PI/180)*(j[e.plane]?.speedDegPerSec??0)/1e3:-R/this.tuning.ringPeriodMs}slotAngle(e,n){if(this.crowded){const c=e.planeSlot+ts(e.plane,n);return c+Math.round((e.angle.x-c)/R)*R}const s=this.roster(),o=Math.max(1,s.length),a=Math.max(0,s.indexOf(e)),i=this.ringPhase(n)+a/o*R;return i+Math.round((e.angle.x-i)/R)*R}seatedRoots(){return this.formation!==\\"adaptive\\"?[]:[...this.programs.values()].filter(e=>!e.leaving).sort((e,n)=>e.id.localeCompare(n.id))}planeSeats(e,n){const s=n.filter(o=>o.plane===e&&!this.offMain.has(o.id)&&!this.stars.has(o.id)).map(Ps);return e===0?[...s,...this.seatedRoots().map(As)]:s}fillPlaneVacancies(){const e=this.roster();for(let n=0;n<j.length-1;n++){let s=e.filter(o=>o.plane===n).length;for(;s<(j[n]?.capacity??0);){let o;for(let a=n+1;a<j.length&&!o;a++)o=e.find(i=>i.plane===a);if(!o)break;o.planeSlot=this.openPlaneSlot(n),o.plane=n,s++}}}respacePlanes(){const e=this.roster();for(let n=0;n<j.length;n++){const s=this.planeSeats(n,e).sort((r,h)=>(r.slot%R+R)%R-(h.slot%R+R)%R),o=s.length;if(o===0)continue;let a=0,i=0;s.forEach((r,h)=>{const l=r.slot-h/o*R;a+=Math.sin(l),i+=Math.cos(l)});const c=Math.atan2(a,i);s.forEach((r,h)=>{const l=c+h/o*R;r.slot=l+Math.round((r.slot-l)/R)*R})}}seatVisible(e){for(const n of this.roster())this.offMain.has(n.id)&&!e.has(n.id)&&(n.planeSlot=this.openPlaneSlot(n.plane),this.offMain.delete(n.id));this.offMain=e}openPlaneSlot(e){const n=this.planeSeats(e,this.roster()).map(a=>(a.slot%R+R)%R).sort((a,i)=>a-i);let s=j[e]?.phase??0,o=0;for(let a=0;a<n.length;a++){const i=n[a]??0,c=(n[(a+1)%n.length]??0)+(a===n.length-1?R:0);c-i>o&&(o=c-i,s=(i+c)/2)}return s}scenePoint(e,n,s,o){const a=this.planeBlend.x,i=s*this.warpShrink,c=this.warpFlat,r={x:Math.cos(n)*i,y:Math.sin(n)*i*(this.tuning.tilt+(1-this.tuning.tilt)*c),z:0,depth:.5+.5*Math.sin(n)};if(a===0)return r;const h=Math.max(0,Math.min(j.length-1,Math.floor(e))),l=Math.min(j.length-1,h+1),d=P(e-h),u=es(h,n,i,c),m=d===0?u:es(l,n,i,c),g={x:u.x+(m.x-u.x)*d,y:u.y+(m.y-u.y)*d,z:u.z+(m.z-u.z)*d},p={x:r.x+(g.x-r.x)*a,y:r.y+(g.y-r.y)*a,z:g.z*a,depth:r.depth+(.5+g.z/512-r.depth)*a};return o?this.fleet.blendScene(p,e,i,o,c,a):p}crewScene(e,n,s){const o=gs(e.id,e.plane,n-e.angle.x);return this.scenePoint(e.planePosition.x,n,s,o)}projectScene(e,n){return this.projection?this.projection(e,n):e}position(e,n,s){return this.projectScene(this.crewScene(e,n,s),s)}orbitPaths(e,n,s,o){const a=n*(1+this.tuning.idleOffset);return(s===0?[...e].slice(0,1):[...e]).map(c=>{const r=a+(Ut(c,o)-a)*s,h=this.projectScene({x:0,y:0,depth:.5},r),l=d=>{const u=this.scenePoint(c,d,r),m=this.projectScene(this.fleet.rimPoint(u,d,r,s,this.warpFlat),r);return{x:m.x-h.x,y:m.y-h.y}};return va(h,l(0),l(Math.PI/2))})}planeCounts(e){const n=j.map(()=>0);for(const s of e)n[s.plane]=(n[s.plane]??0)+1;return n}layout(){const e=this.roster(),n=e.length,s=this.formation===\\"adaptive\\"&&(n>0||this.programs.size>0);return s&&!this.crowded&&this.spacePlaneSlots(e),this.crowded=s,{ringR:Rs(n,this.tuning),glyphK:Ua(n),roster:e}}spacePlaneSlots(e){for(let n=0;n<j.length;n++){const s=e.filter(i=>i.plane===n&&!this.offMain.has(i.id)&&!this.stars.has(i.id)).map(Ps),o=n===0?this.seatedRoots().map(As):[],a=Po(s,o);a.forEach((i,c)=>{i.slot=c/a.length*R+(j[n]?.phase??0)})}}settleBootRoster(e){this.layout(),this.crowded&&(this.spacePlaneSlots(this.roster()),this.update(e,!0),this.bump())}update(e,n=!1,s=0,o=null,a=null,i=null){this.frameFallback.clear();const c=new Map(this.roster().map(d=>[d.id,d.planeSlot])),r=new Map([...this.programs].map(([d,u])=>[d,u.rootSlot])),h=new Set(this.offMain);let l;do if(this.seatsChanged=!1,l=this.updateFrame(e,n,s,o,n||this.projection?null:a,n||this.projection?null:i),this.seatsChanged){const d=this.offMain;for(const u of this.roster())u.planeSlot=c.get(u.id)??u.planeSlot;for(const[u,m]of this.programs)m.rootSlot=r.get(u)??m.rootSlot;this.offMain=new Set(h),this.seatVisible(d),this.respacePlanes()}while(this.seatsChanged);return l}updateFrame(e,n,s,o,a,i){const c=Math.min(Math.max(0,e-this.last)/1e3,.05);this.last=e;for(const f of this.crew.values())f.leaveAfter&&(n||!f.packets.some(T=>T.direction===\\"steer\\"))&&this.depart(f,f.leaveAfter,e);const r=this.tuning,{ringR:h,glyphK:l,roster:d}=this.layout(),u=n?0:P(s),m=n||this.projection?null:o;this.warpFlat=m?.variant===\\"tunnel\\"?m.k:0,this.warpShrink=m?1-(m.variant===\\"tunnel\\"?.12:m.variant===\\"sphere\\"?.05:0)*m.k:1;const g=1+(Ge.peak-1)*u+(m?Uo(m.variant,m.sp)-1:0),p=(g-1)*c*1e3;this.lead+=p;const M=this.crowded?1:0;le(this.planeBlend,M,c,n),Math.abs(this.planeBlend.x-M)<1e-5&&ce(this.planeBlend,M);const w=this.planeBlend.x,x=this.planeCounts(d),k=n&&this.crowded?0:e+this.lead;this.fleet.advance(this.formation===\\"adaptive\\"?d:[],()=>j.map((f,T)=>this.planeSeats(T,d)),{now:e,settled:n,dt:c,time:k,counts:x,mix:w});const b=this.fleet.blend*w,I=h*Ha,A=[],O=new Map,S=[],v=new Map,q=[],xt=new Set;let G=0,D=0;for(const f of this.crew.values()){le(f.planePosition,f.plane,c,n),f.phase!==\\"leaving\\"&&(f.status===\\"working\\"?G+=1:D+=1),p>0&&(f.angle.x+=this.slotRate(f)*p);const T=f.status===\\"working\\"&&f.wait!==null,et=f.status===\\"working\\"&&!T?1:0,z=T?1:0,Rt=n?1:Math.min(c*4,1);f.work+=(et-f.work)*Rt,f.waitBlend+=(z-f.waitBlend)*Rt,T&&(f.jobBlend+=((f.wait===\\"job\\"?1:0)-f.jobBlend)*Rt);const Qe=this.captainWaits.has(f.id)?1:0;Qe&&f.captainBlend<.001&&(f.captainSince=e),f.captainBlend+=(Qe-f.captainBlend)*Rt;const Nt=.35+1.15*f.work;f.spinVel+=(Nt-f.spinVel)*Math.min(c*3,1),f.spin+=f.spinVel*c*(1+(g-1)*Ge.spinShare);const qt=1+r.idleOffset*(1-f.work),Bt=h*qt,Mt=Bt+(Ut(f.plane,x)-Bt)*w;let Wt,ut,Ft=1,bt=1,_t=0;const ne=[];let jt=null;if(f.phase===\\"spawning\\"){const Z=this.slotAngle(f,k);if(!f.sendoffCued&&e>=f.spawnAt-$a){f.sendoffCued=!0;const rt=this.position(f,Z,this.projection?Mt:1),Tt=this.projection?bn(rt):rt;this.cues.push({kind:\\"sendoff\\",dx:Tt.x,dy:Tt.y,strength:1})}if(this.projection){const rt=this.position(f,Z,Mt),Tt={x:rt.x,y:rt.y};f.path?f.path=wn(f.path.from,Tt,1):(f.path=wn({x:0,y:0},Tt,1),f.tripMs=An(r.spawnMs,Math.hypot(Tt.x,Tt.y)))}const at=f.tripMs??r.spawnMs,$t=n?1:P((e-f.spawnAt)/at);if(e<f.spawnAt&&!n){f.angle.x=Z,f.radius.x=Mt;continue}$t>=1&&(f.phase=\\"orbiting\\",ce(f.angle,Z),ce(f.radius,Mt),delete f.path,delete f.tripMs),f.angle.x=Z,f.radius.x=Mt;const Me=yn($t);if(Ft=P($t/.15),bt=X(P(($t-.35)/.65)),_t=1-bt,f.path){if(Wt=Z,ut=Mt,jt=xn(f.path,Me),_t>.01)for(let rt=1;rt<=3;rt++)ne.push(xn(f.path,yn(P($t-rt*.035))))}else if(ut=I+(Mt-I)*Me,Wt=Z+r.swirl*(1-Me),_t>.01)for(let rt=1;rt<=3;rt++){const Tt=P($t-rt*.035),tn=yn(Tt),Ie=I+(Mt-I)*tn,eo=Z+r.swirl*(1-tn),ve=this.position(f,eo,Ie);ne.push({x:ve.x,y:ve.y})}}else if(f.phase===\\"leaving\\"){const Z=f.leaveMode??\\"away\\",at=n?1:P((e-f.leaveAt)/this.leaveMs(f));if(f.angle.step(f.angle.x,c),Wt=f.angle.x,Z===\\"home\\"?(ut=f.leaveFromR+(I-f.leaveFromR)*Jt(at),f.path&&(ut=f.leaveFromR,jt=xn(f.path,Jt(at))),bt=1-X(P(at/.66)),Ft=1-Jt(P((at-.75)/.25)),_t=P((at-.4)/.4)*(1-Jt(P((at-.85)/.15)))):(ut=f.leaveFromR+40*go(at),bt=1-X(at),Ft=1-Jt(at)),at>=1){q.push(f.id),Z===\\"home\\"&&this.cues.push({kind:\\"receive\\"});continue}}else{const Z=this.slotAngle(f,k);le(f.angle,Z,c,n),le(f.radius,Mt,c,n),Wt=f.angle.x,ut=f.radius.x}const Kt=this.crewScene(f,Wt,ut);O.set(f.id,{x:Kt.x,y:Kt.y,z:Kt.z,depth:Kt.depth,radius:ut});const Ze=this.projectScene(Kt,ut),ge=jt?{x:jt.x,y:jt.y,depth:Ze.depth}:Ze,se=ge.depth,ot=(1-f.work)*Math.sin(e/1e3*1.1+f.seed)*3*bt*(1-w);let Vt;const Je=this.slotRate(f),oe=f.phase===\\"orbiting\\"?Ga(Je*1e3*g,u):0;if(oe>0){Vt=[];for(let Z=0;Z<=ks;Z++){const at=this.position(f,Wt-Math.sign(Je)*oe*(Z/ks),ut);Vt.push({x:at.x,y:at.y+ot})}}const me=n?0:P(1-(e-f.nudgeAt)/Ya),Ae=n?0:P(1-(e-f.flashAt)/ws),Re=n?0:on(e-f.flickerAt)*f.flickerBoost;f.phase!==\\"leaving\\"&&xt.add(f.plane),A.push({id:f.id,status:f.status,phase:f.phase,leaveMode:f.leaveMode,...this.formation===\\"adaptive\\"?{plane:f.plane}:{},x:ge.x,y:ge.y+ot,depth:se,size:(r.glyph*l+(Pn-r.glyph*l)*w)*(.84+.32*se)*this.fleet.glyphShare(f.plane,b),...this.fleet.crewFrame(f.plane,b),alpha:Ft*(.78+.22*se+(-.1+.1*se)*w),unfold:bt,spark:_t,trail:ne,...Vt?{streak:Vt}:{},work:f.work,...f.waitBlend>.001?{wait:f.waitBlend,...f.jobBlend>.001?{job:f.jobBlend}:{},...f.wait===\\"batch\\"||f.wait===\\"batch-running\\"?{batch:!0,batchTurn:!n&&f.wait===\\"batch-running\\"?e/1e3*ye.turnRadPerS+f.seed:0}:n?{}:{waitArc:e/1e3*qa+f.seed}}:{},...f.captainBlend>.001?{captain:f.captainBlend,...n?{}:{captainBreath:.5-.5*Math.cos(R*(e-f.captainSince)/Ka)}}:{},spin:f.spin,nudge:me*Math.sin(me*Math.PI),flash:Math.max(Ae,this.fleet.shimmer),flicker:Re,...f.tier?{tier:f.tier}:{},seed:f.seed}),v.set(f.id,{c:f,wobble:ot})}for(const f of q)this.removeCrew(f);q.length>0&&this.bump();for(const f of this.programs.values())le(f.rootAngle,f.rootSlot,c,n);const pt=(f,T)=>this.projectScene(f,T),gt=this.formation!==\\"adaptive\\"||w<.999?[]:Ca(this.programs.values(),k,h,w,x,(f,T,et,z)=>this.scenePoint(f,T,et,gs(`mark:${z}`,0,0)),pt,this.fleet.circleShare(0)),st=Na(gt),C=this.applyCompanions(A,O,e,n,c,st),L=this.applyStars(A,x,e,n,c,st),{frames:V,ended:B}=Fa(gt,A,e,n,r,pt,S,()=>this.cues.push({kind:\\"receive\\"}));for(const f of B){const T=this.programs.get(f);this.programs.delete(f),this.fleet.forget(`mark:${f}`),T?.leaving===\\"home\\"&&!n&&this.cues.push({kind:\\"receive\\"})}if(B.length>0&&this.bump(),m||a||i){const f=A.filter(et=>et.phase===\\"orbiting\\"&&!st.has(et.id)&&(et.star??0)<.5),T=i?Ra(i):[];for(const[et,z]of f.entries())m&&Aa(z,et,f.length,m),a&&Va(z,a),i&&Ia(z,i,T)}for(const f of A){const T=v.get(f.id);T&&(T.c.drawn={x:f.x,y:f.y-T.wobble},this.ridePackets(T.c,T.c.drawn,e,n,S))}return{crew:w>0?A.sort((f,T)=>f.depth-T.depth):A,orbits:this.orbitPaths(xt,h,w,x),packets:S,links:C,programs:V,...L.length>0?{starJoins:L}:{},...this.fleet.frame(b,e,n,f=>this.projectScene(f,0)),formation:this.crowded?\\"planes\\":\\"ring\\",planeBlend:w,travel:g,ringRadius:h,ringTilt:r.tilt,count:G+D,working:G,idle:D}}applyStars(e,n,s,o,a,i){if(this.formation!==\\"adaptive\\")return[];const c=this.pinned.filter(g=>{const p=this.crew.get(g);return p!==void 0&&p.phase!==\\"leaving\\"&&!i.has(g)}),r=n.flatMap((g,p)=>g>0?[{plane:p,radius:Ut(p,n)*(1+this.tuning.idleOffset)}]:[]),h=No(c.length,r),l=new Map(c.map((g,p)=>[g,h.points[p]])),d=o?1:Math.min(a*ht.blendRate,1),u=o?1:Math.min(a*ht.placeRate,1),m=new Set;for(const g of e){const p=this.crew.get(g.id);if(!p)continue;const M=l.get(p.id);if(p.phase!==\\"leaving\\"){const A=M&&p.phase===\\"orbiting\\"?1:0;p.star+=(A-p.star)*d,A===0&&p.star<.001&&(p.star=0),M&&(p.star<.02||Number.isNaN(p.starX)?(p.starX=M.x,p.starY=M.y):(p.starX+=(M.x-p.starX)*u,p.starY+=(M.y-p.starY)*u))}if(p.star<=0||Number.isNaN(p.starX))continue;const w=p.phase===\\"leaving\\"&&!o?1-P((s-p.leaveAt)/this.leaveMs(p)):1,k=p.star*p.star*(3-2*p.star)*w,b=this.projectScene({x:p.starX,y:p.starY,depth:ht.depth},0),I=g.depth+(b.depth-g.depth)*k;g.x+=(b.x-g.x)*k,g.y+=(b.y-g.y)*k,g.size*=(.84+.32*I)/(.84+.32*g.depth),g.depth=I,k>.5&&delete g.streak,g.star=k,o||(g.twinkle=Fo(p.seed,s,o)),k>.01&&m.add(p.id)}return h.joins.flatMap(([g,p])=>{const M=c[g],w=c[p];return M&&w&&m.has(M)&&m.has(w)?[{fromId:M,toId:w}]:[]})}ridePackets(e,n,s,o,a){const i=[],c=this.projection?An(this.tuning.packetMs,Math.hypot(n.x,n.y)):this.tuning.packetMs;for(const r of e.packets){const h=o?1:P((s-r.at)/c);if(h>=1){r.direction===\\"report\\"?this.cues.push({kind:\\"receive\\"}):e.flashAt=s;continue}i.push(r);const l=n.x,d=n.y,u=r.direction===\\"report\\"?{x:l,y:d}:{x:0,y:0},m=r.direction===\\"report\\"?{x:0,y:0}:{x:l,y:d},g=m.x-u.x,p=m.y-u.y,M=(u.x+m.x)/2-p*.12,w=(u.y+m.y)/2+g*.12,x=X(h),k=(1-x)*(1-x),b=2*(1-x)*x,I=x*x;a.push({direction:r.direction,x:k*u.x+b*M+I*m.x,y:k*u.y+b*w+I*m.y,t:h,alpha:Math.sin(h*Math.PI)**.5})}e.packets=i}applyCompanions(e,n,s,o,a,i=new Map){const c=[],r=oa(this.dependencies,this.reviews,p=>this.crew.get(p)?.phase===\\"orbiting\\");if(aa(r,i),r.size===0&&i.size===0&&this.offMain.size===0&&![...this.crew.values()].some(p=>Be.some(M=>p.companion[M].x)))return c;const h=new Map(e.map(p=>[p.id,p])),l=new Set(this.frameFallback);for(const[p,M]of r)(this.stars.has(p)||M.mode===\\"satellite\\"&&this.stars.has(M.blockerId))&&l.add(p);const{wanted:d,offMain:u,circleBases:m,failed:g}=ra({circle:p=>this.fleet.circleShare(p),cues:r,seats:i,scenes:n,crew:this.crew,blending:this.planeBlend.x<.999,fallback:l,now:s,settled:o});for(const p of g)this.frameFallback.add(p);(u.size!==this.offMain.size||[...u].some(p=>!this.offMain.has(p)))&&(this.seatVisible(u),this.seatsChanged=!0);for(const p of e){const M=this.crew.get(p.id),w=n.get(p.id);if(!M||!w)continue;const x=M.phase===\\"leaving\\"?{x:0,y:0,z:0,arrows:[]}:d.get(p.id)??{x:0,y:0,z:0,arrows:[]},k=m.get(p.id),b=M.companionBase;if(!o&&k&&b?.blocker===k.blocker&&M.phase===\\"orbiting\\")for(const A of Be)M.companion[A].x+=k.origin[A]-b.origin[A]-(w[A]-b.slot[A]);if(M.companionBase=k?{...k,slot:{x:w.x,y:w.y,z:w.z}}:void 0,M.phase!==\\"spawning\\"){for(const A of Be)le(M.companion[A],x[A],a,o);if(!o&&!x.x&&!x.y&&!x.z&&Rn(M)<.05)for(const A of Be)ce(M.companion[A],0)}if(Rn(M)>.5&&p.phase!==\\"spawning\\"){const A=this.projectScene(w,w.radius),O=this.projectScene({x:w.x+M.companion.x.x,y:w.y+M.companion.y.x,depth:w.depth+M.companion.z.x/512},w.radius),S=M.phase===\\"leaving\\"&&!o?1-P((s-M.leaveAt)/this.leaveMs(M)):1;p.x+=(O.x-A.x)*S,p.y+=(O.y-A.y)*S,p.size*=(.84+.32*O.depth)/(.84+.32*p.depth),p.depth=O.depth,delete p.streak}if(M.phase===\\"orbiting\\")for(const A of x.arrows){if(!h.has(A))continue;const O=this.reviews.get(p.id)===A?\\"review\\":\\"wait\\";c.push({fromId:p.id,toId:A,kind:O})}}return c}}const Is={riseS:1.2,fallS:2.4},Qa=[0,Math.PI/6],Za=.85;function Ja(t,e,n){const s=e-t;return t+Math.max(-n/Is.fallS,Math.min(n/Is.riseS,s))}function tr(){return{ring:0,listenAt:0,wasListening:!1}}function er(t,e,n,s){t.wasListening=e,t.ring=Ja(t.ring,0,n)}function We(t,e){return t.ring*(e===0?1:Za)}function nr(t,e,n,s,o,a,i,c){const r=(h,l)=>`rgba(${Math.round(h[0])},${Math.round(h[1])},${Math.round(h[2])},${l})`;t.save(),t.lineJoin=\\"round\\",n.forEach((h,l)=>{const d=Math.min(1,We(e,l))*o;if(d<.02)return;const u=()=>{t.beginPath(),h.forEach((m,g)=>{const p=s[m];g===0?t.moveTo(p[0],p[1]):t.lineTo(p[0],p[1])}),t.closePath()};for(const[m,g,p]of[[7,a,.2*d],[3.2,a,.34*d],[1.5,i,Math.min(1,.95*d)]])t.lineWidth=m*c,t.strokeStyle=r(g,p),u(),t.stroke()}),t.restore()}const N={tightness:.45,inMs:900,outMs:1100,rhythmS:2.4,release:.7,pump:.1,spinKeep:.55,lid:.45,outerDim:.35,ringFrom:1.5,ringTight:.95,ringGrow:.7,throwShare:.45,moteInMs:110,moteHoldMs:625,moteLifeMs:750,moteLifeSpread:300,arrivalMs:400},sr=t=>1+(1.70158+1)*(t-1)**3+1.70158*(t-1)**2;function vs(t){return .5-.5*Math.cos(R*t/N.rhythmS)}function or(t,e){if(t<0)return null;const n=e===null?Number.POSITIVE_INFINITY:Math.max(e,N.inMs);if(t<N.inMs)return{phase:\\"in\\",k:X(t/N.inMs),t,holdS:0,u:0,vis:P(t/(N.inMs*.3)),lift:0,holdEnd:n};if(t<n){const i=(t-N.inMs)/1e3;return{phase:\\"hold\\",k:1-N.pump*vs(i),t,holdS:i,u:0,vis:1,lift:0,holdEnd:n}}const s=(t-n)/N.outMs;if(s>=1)return null;const o=(n-N.inMs)/1e3;return{phase:\\"out\\",k:(1-N.pump*vs(o))*(1-sr(s)),t,holdS:o,u:s,vis:1-X(s),lift:Math.sin(Math.PI*s)*N.release,holdEnd:n}}function ar(t){return null}class rr{seen;at=Number.NEGATIVE_INFINITY;endedAt=0;constructor(e){this.seen=e}update(e,n,s){const o=this.endedAt===null;(s!==this.seen||n&&!o)&&(this.seen=s,this.at=e,this.endedAt=null),!n&&this.endedAt===null&&(this.endedAt=e-this.at)}frame(e){return or(e-this.at,this.endedAt)}}function In(t){const e=Math.sin(t*12.9898+78.233)*43758.5453;return e-Math.floor(e)}function ir(t){return N.moteLifeMs+N.moteLifeSpread*In(t+.5)}function cr(t){const e=[];let n=0;const s=Math.min(t.t,t.holdEnd),o=(c,r)=>{const h=t.t-r,l=ir(c);h<0||(h<l?e.push({slot:c,u:h/l}):n=Math.max(n,Math.exp(-(h-l)/N.arrivalMs)))},a=N.moteLifeMs+N.moteLifeSpread+N.arrivalMs*3,i=Math.ceil(N.inMs/N.moteInMs);for(let c=0;c<i;c++){const r=c*N.moteInMs;if(r>s)break;t.t-r<a&&o(c,r)}if(s>N.inMs){const c=Math.max(0,Math.floor((t.t-a-N.inMs)/N.moteHoldMs));for(let r=c;;r++){const h=N.inMs+r*N.moteHoldMs;if(h>s)break;o(1e3+r,h)}}return{motes:e,arrival:n}}function vn(t){const e=P(t);return{scale:1-(1-N.tightness)*t,spin:1-(1-N.spinKeep)*e,lid:N.lid*e,outer:1-N.outerDim*e,look:[.12*(1-e),.4-.3*e]}}const En=[255,246,230];function lr(t,e){const{ctx:n,frame:s,c:o,R0:a,colors:i}=t,c=P(t.k),r=t.gate,h=s.vis*r;if(h<=.01&&c<=.01)return;const l=a*vn(t.k).scale;if(n.save(),c>.01){const p=t.still?.6:.35+.65*e,M=o-.04*l,w=n.createRadialGradient(o,M,0,o,M,l*.5);w.addColorStop(0,te(je(i.bright,En,.3),.26*c*p)),w.addColorStop(1,te(i.bright,0)),n.fillStyle=w,n.beginPath(),n.arc(o,M,l*.5,0,R),n.fill()}const d=s.phase===\\"out\\"?X(s.u)*a*N.ringGrow:0,u=a*(N.ringFrom*(1-c)+N.ringTight*N.tightness*c)+d,m=s.phase===\\"in\\"?P(s.t/(N.inMs*N.throwShare))*R:R,g=t.size/280;if(n.lineCap=\\"round\\",n.strokeStyle=te(je(i.dim,i.bright,.6),Math.min(1,.5*h*i.boost)),n.lineWidth=1.3*g,n.beginPath(),n.arc(o,o,u,-Math.PI/2,-Math.PI/2+m),n.stroke(),s.phase===\\"hold\\"&&!t.still){const p=-Math.PI/2+R*s.holdS/N.rhythmS,M=je(i.bright,En,.5);n.strokeStyle=te(M,Math.min(1,.12*i.boost*r)),n.lineWidth=6*g,n.beginPath(),n.arc(o,o,u,p-.35,p+.35),n.stroke(),n.strokeStyle=te(M,Math.min(1,.95*i.boost*r)),n.lineWidth=2*g,n.beginPath(),n.arc(o,o,u,p-.3,p+.3),n.stroke()}n.restore()}function hr(t,e){if(t.still||e.length===0)return;const{ctx:n,c:s,pts:o,colors:a}=t,i=t.gate,c=t.R0*vn(t.k).scale,r=s,h=s-.04*c,l=je(a.bright,En,.3),d=t.size/280;n.save(),n.lineCap=\\"round\\",n.lineWidth=1*d;for(const u of e){const m=ur(o,u.slot),g=m[0]-s,p=m[1]-s,M=Math.hypot(g,p)||1,w=(M+t.R0*.35)*(1+.4*In(u.slot+.25)),x=s+g/M*w,k=s+p/M*w,b=u.u**1.6,I=Math.max(0,u.u-.1)**1.6,A=i*t.frame.vis*(1-b*.6),O=x+(r-x)*b,S=k+(h-k)*b;n.strokeStyle=te(l,.45*A),n.beginPath(),n.moveTo(x+(r-x)*I,k+(h-k)*I),n.lineTo(O,S),n.stroke(),n.fillStyle=te(l,.9*A),n.beginPath(),n.arc(O,S,1.8*d*(1-.5*b),0,R),n.fill()}n.restore()}function ur(t,e){const n=t.filter(o=>o[3]>0),s=n.length>0?n:t;return s[Math.floor(In(e)*s.length)%s.length]}function je(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function te(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,e)})`}const Y=(t,e,n,s={})=>({x:t,y:e,mag:n,...s});Y(-6.8,-7.4,.5),Y(.7,-6.3,1.6),Y(-3.2,1.9,1.8),Y(-2.05,1.2,1.7),Y(-1,.3,2.2),Y(-4.9,9.7,2.1),Y(3.4,8.2,.1,{white:!0}),Y(-1.8,-9.9,3.4),Y(-1.9,5.9,2.8),Y(-1.8,5.4,4,{nebula:!0}),Y(-1.8,4.8,4.6),Y(9.5,-7,3.2),Y(9.2,-5.6,3.7),Y(8.4,-2.4,3.7),Y(9.3,-8.9,4.4),Y(-8.6,-9.6,4.1),Y(11.2,-5.75,1.8),Y(11.5,-.4,2.4),Y(4.2,2.3,2.4),Y(1.2,-1,3.3),Y(-4.2,0,1.8),Y(-8.4,1.1,2.2),Y(-9.1,.3,4),Y(-11.7,6.7,1.9);const Es=900,Ts=600,fr={look:0,glow:0,exhale:0};function dr(t,e=1){if(!(t>=0)||t>=Es)return fr;const n=t/Es,s=P(e);return{look:It(n,0,.12,.55,.3)*s,glow:It(n,.04,.16,.5,.4)*s,exhale:mt(n,.2,.32)*s}}const pr={glow:0};function gr(t){if(!(t>=0)||t>=Ts)return pr;const e=t/Ts,n=.2;return{glow:e<n?e/n:(1-(e-n)/(1-n))**2}}const Q={turn:.45,innerCounter:.6,tilt:.34,apex:1.18,equator:.98,inner:.5,bandPeriod:3,bandWidth:.28,bandGain:1.1,apexGlow:1},Cs=1100,mr=.5,Ns=3.4;function Mr(t){const e=[];for(const n of[t.equator,t.inner])n.forEach((s,o)=>{e.push([s,n[(o+1)%n.length]])});for(const n of t.equator)e.push([n,t.apexes[0]]),e.push([n,t.apexes[1]]);return e}function yr(t,e){const n=new Map,s=e*Q.turn,o=Math.cos(Q.tilt),a=Math.sin(Q.tilt),i=(h,l,d,u)=>{n.set(h,[l,d*o+u*a,-d*a+u*o])},c=t.equator.length;t.equator.forEach((h,l)=>{const d=s+l/c*Math.PI*2;i(h,Math.cos(d)*Q.equator,0,Math.sin(d)*Q.equator)});const r=t.inner.length;t.inner.forEach((h,l)=>{const d=-s*Q.innerCounter+(l+.5)/r*Math.PI*2;i(h,Math.cos(d)*Q.inner,0,Math.sin(d)*Q.inner)}),i(t.apexes[0],0,-1.18,0),i(t.apexes[1],0,Q.apex,0);for(const h of t.sinks)n.set(h,[0,0,0]);return n}function wr(t,e,n){const s=Ns/(Ns-t[2]);return{x:e+t[0]*n*s,y:e+t[1]*n*s,scale:s}}function xr(t,e,n,s,o,a,i){if(t<=.001)return;const c=X(P(t));for(const[r,h]of yr(e,a)){const l=n[r],d=wr(h,s,o);l[0]+=(d.x-l[0])*c,l[1]+=(d.y-l[1])*c,l[2]+=(d.scale-l[2])*c,l[3]+=(h[2]*.6-l[3])*c,i[r]=P(.5+h[2]/(2*Q.apex))}}function br(t){const e=n=>[t[0]+(255-t[0])*n,t[1]+(255-t[1])*n,t[2]+(255-t[2])*n];return{cool:e(.55),coolCore:e(.85)}}function Sr(t,e){return{wire:t*(1-e),core:t*(1-e*(1-mr))}}function kr(t){const e=(t%Q.bandPeriod+Q.bandPeriod)%Q.bandPeriod/Q.bandPeriod,n=Q.bandWidth/(2*Q.apex);return-n*2+e*(1+n*4)}function Pr(t){if(t<0||t>=Cs)return null;const e=Q.bandWidth/(2*Q.apex);return 1+e*2-t/Cs*(1+e*4)}function Fs(t,e){const n=(t-e)*2*Q.apex/Q.bandWidth;return Math.exp(-n*n)}const Tn=8;function Ar(t){const{ctx:e,k:n,pts:s,depth:o,colors:a}=t;if(n<=.01)return;const i=X(P(n)),c=kr(t.ageSec),r=Pr(t.sinceAnswerMs),h=s[t.layout.apexes[0]],l=s[t.layout.apexes[1]],d=l[1]-h[1]||1;e.save(),e.lineCap=\\"round\\";for(const[u,m]of t.edges){const g=s[u],p=s[m],M=((o[u]??.5)+(o[m]??.5))/2,w=(.24+.56*M)*i*a.boost,x=.2+.6*M;e.strokeStyle=Cn(Rr(a.dim,a.cool,x),Math.min(1,w)),e.lineWidth=1.4,e.beginPath(),e.moveTo(g[0],g[1]),e.lineTo(p[0],p[1]),e.stroke();for(let k=0;k<Tn;k++){const b=k/Tn,I=(k+1)/Tn,A=g[1]+(p[1]-g[1])*((b+I)/2),O=P((l[1]-A)/d),v=(r===null?Fs(O,c):Fs(O,r))*Q.bandGain*i*(.55+.45*M);if(v<.02)continue;const q=g[0]+(p[0]-g[0])*b,xt=g[1]+(p[1]-g[1])*b,G=g[0]+(p[0]-g[0])*I,D=g[1]+(p[1]-g[1])*I;e.lineWidth=3,e.strokeStyle=Cn(a.cool,Math.min(1,v*.35)),e.beginPath(),e.moveTo(q,xt),e.lineTo(G,D),e.stroke(),e.lineWidth=1.3,e.strokeStyle=Cn(a.coolCore,Math.min(1,v)),e.beginPath(),e.moveTo(q,xt),e.lineTo(G,D),e.stroke()}}e.restore()}function Rr(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function Cn(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}const Nn=4;function _s(t,e,n){return 14*t*(e/280)*n}function zs(t,e,n){if(t&&t.mask.width===e&&t.mask.height===n)return t;const s=document.createElement(\\"canvas\\");s.width=e,s.height=n;const o=document.createElement(\\"canvas\\");return o.width=e*2,o.height=n,{mask:s,blur:o}}function Ir(t,e,n,s){Os(t,e,{dpr:n,blurPx:s,tint:\\"rgb(255,236,200)\\",alpha:1},o=>{o.globalAlpha=1/Nn,o.beginPath(),o.arc(4,4,2,0,Math.PI*2),o.fill()})}function Os(t,e,n,s){const{mask:o,blur:a}=e,i=o.getContext(\\"2d\\"),c=a.getContext(\\"2d\\");if(!i||!c)return;const r=o.width,h=o.height;i.setTransform(1,0,0,1,0,0),i.globalCompositeOperation=\\"source-over\\",i.globalAlpha=1,i.clearRect(0,0,r,h),i.setTransform(n.dpr,0,0,n.dpr,0,0),i.globalCompositeOperation=\\"lighter\\",i.strokeStyle=n.tint,i.fillStyle=n.tint,s(i),i.globalCompositeOperation=\\"source-over\\",i.globalAlpha=1,c.setTransform(1,0,0,1,0,0),c.globalCompositeOperation=\\"source-over\\",c.globalAlpha=1,c.clearRect(0,0,a.width,a.height),c.shadowColor=n.tint,c.shadowBlur=n.blurPx,c.shadowOffsetX=r,c.drawImage(o,0,0),c.shadowBlur=0,c.shadowOffsetX=0,c.shadowColor=\\"rgba(0,0,0,0)\\",t.setTransform(1,0,0,1,0,0),t.globalAlpha=Math.min(1,n.alpha);for(let l=0;l<Nn;l++)t.drawImage(a,r,0,r,h,0,0,r,h);t.setTransform(n.dpr,0,0,n.dpr,0,0),t.globalAlpha=1}const Gs=1400,vr={strength:0,spread:0};function Er(t){if(!(t>=0)||t>=Gs)return vr;const e=t/Gs,n=.18,s=e<n?e/n:(1-(e-n)/(1-n))**2,o=1-(1-e)**3;return{strength:s,spread:o}}function Tr(){return typeof window>\\"u\\"||typeof window.matchMedia!=\\"function\\"?null:window.matchMedia(\\"(prefers-reduced-motion: reduce)\\")}function he(){return Tr()?.matches??!1}const Cr=[\\"nod\\",\\"salute\\",\\"tick\\",\\"tuck\\",\\"aww\\"],Ds=t=>Cr.includes(t),be={pitch:0,spin:0,rot:0,tx:0,ty:0,sx:1,sy:1,gaze:null,pointer:!0,lid:0,happy:0,suppressBlink:!1,glow:0};function Nr(t){return mt(t,.05,.3)+mt(t,.36,.24)*.6}function Fr(t){const n=P(t)-1;return 1+(1.9+1)*n*n*n+1.9*n*n}function _r(t){return Fr((t-.2)/.24)}function zr(t){return mt(t,0,.26)}const Ls={x:1.12,y:.74},Bs=.44,Or=[{x:-.5,y:-.02},{x:-.14,y:.36},{x:.6,y:-.52}],Fn={from:.17,to:.43};function _n(t){const e=Or[t];return{x:Ls.x+e.x*Bs,y:Ls.y+e.y*Bs}}const Gr=(()=>{const t=_n(0),e=_n(1),n=_n(2),s=Math.hypot(e.x-t.x,e.y-t.y),o=Math.hypot(n.x-e.x,n.y-e.y);return{a:t,b:e,c:n,l1:s,l2:o,total:s+o}})();function Dr(t){return X(P((t-Fn.from)/(Fn.to-Fn.from)))}function Lr(t){const{a:e,b:n,c:s,l1:o,total:a}=Gr,i=t*a;if(i<=o){const r=i/o;return{x:e.x+(n.x-e.x)*r,y:e.y+(n.y-e.y)*r}}const c=(i-o)/(a-o);return{x:n.x+(s.x-n.x)*c,y:n.y+(s.y-n.y)*c}}function Br(t){return null}function Wr(t){return null}function zn(t){return{x:Math.max(-1,Math.min(1,t.x*.85)),y:Math.max(-1,Math.min(1,t.y*.8))}}function jr(t,e){switch(t){case\\"nod\\":{const n=Nr(e);return{...be,pitch:-.5*n,ty:.045*n,sx:1+.02*n,sy:1-.04*n,gaze:{x:0,y:.25+.55*n},happy:It(e,.1,.08,.68,.1),glow:mt(e,.05,.3)*.8}}case\\"salute\\":{const n=zr(e),s=mt(e,.2,.36);return{...be,spin:-.2*n+Math.PI/2*_r(e),pitch:.16*s,ty:.012*n-.03*s,sx:1+.045*n-.02*s,sy:1-.06*n+.05*s,gaze:{x:0,y:.1-.3*s},pointer:!1,lid:.5*It(e,.02,.08,.36,.1),suppressBlink:!0,glow:s}}case\\"tick\\":{const n=Br(),s=Dr(e),o=It(e,.08,.14,.62,.2),a=Lr(.55),i=n!==null?zn(n):s>0?zn(a):{x:0,y:.15};return{...be,rot:.06*o,ty:.018*mt(e,.4,.2),gaze:i,pointer:!1,happy:It(e,.47,.06,.84,.1),glow:mt(e,.41,.2)*.9}}case\\"tuck\\":{const n=Wr(),s=mt(e,.53,.22);return{...be,sx:1-.05*s,sy:1-.05*s,pitch:.18*It(e,.06,.14,.36,.18),gaze:n?{x:zn(n).x,y:Math.max(-1,n.y*1.1)}:{x:0,y:.1},pointer:!1,lid:mt(e,.6,.26),suppressBlink:!0,glow:s}}case\\"aww\\":{const n=It(e,.05,.15,.8,.18),s=Math.sin((e-.12)*R*2.1)*.035*It(e,.12,.12,.74,.16);return{...be,rot:-.07*n+s,ty:.012*n,sx:1-.045*n,sy:1-.045*n,gaze:{x:-.55,y:.55},pointer:!1,happy:It(e,.06,.1,.84,.12),glow:n*.6}}}}function Vr(t){const{ctx:e}=t;e.save(),e.lineCap=\\"round\\",e.lineJoin=\\"round\\",e.restore()}const On={dropSeconds:.11,riseSeconds:.23,settle:.01};class $r{rate=1;target=1;stage=0;lag=0;last=null;advance(e){if(this.last===null)return this.last=e,this.stage=e-this.lag,this.stage;const n=e-this.last;if(n<=0)return this.stage;if(this.last=e,this.rate===1&&this.target===1)return this.stage=e-this.lag,this.stage;const s=(this.target<this.rate?On.dropSeconds:On.riseSeconds)*1e3,o=this.rate-this.target,a=Math.exp(-n/s);return this.stage+=this.target*n+o*s*(1-a),this.rate=this.target+o*a,Math.abs(this.rate-this.target)<On.settle&&(this.rate=this.target),this.lag=e-this.stage,this.stage}settle(){this.rate=1,this.target=1}read(e){return this.last===null||this.rate===1&&this.target===1?e-this.lag:this.stage+Math.max(0,e-this.last)*this.rate}}const Hr=new $r;function Yr(){return Hr.read(performance.now())}const Gn={idle:{sa:.05,sb:.03,pulse:.05,glow:.35,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},listening:{sa:0,sb:0,pulse:0,glow:1,shimmer:0,breath:0,flat:1,scale:1,lidBase:0,eyeScale:1.22,jitter:0},working:{sa:1.15,sb:.78,pulse:.9,glow:1,shimmer:.5,breath:0,flat:0,scale:1,lidBase:.32,eyeScale:.95,jitter:0},greet:{sa:.05,sb:.04,pulse:.1,glow:.8,shimmer:0,breath:0,flat:0,scale:1.06,lidBase:0,eyeScale:1.1,jitter:0},celebrate:{sa:.9,sb:.6,pulse:.8,glow:1,shimmer:0,breath:0,flat:0,scale:1.1,lidBase:0,eyeScale:1.1,jitter:0},ponder:{sa:.05,sb:.16,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:.28,eyeScale:1,jitter:0},confused:{sa:0,sb:0,pulse:.2,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:.1,eyeScale:1,jitter:1},fidget:{sa:.09,sb:.06,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},salute:{sa:.04,sb:.03,pulse:.25,glow:.7,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.14,jitter:0},nod:{sa:.04,sb:.03,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.06,jitter:0},tick:{sa:.05,sb:.04,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.06,jitter:0},tuck:{sa:.05,sb:.04,pulse:.15,glow:.55,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.1,jitter:0},aww:{sa:.03,sb:.02,pulse:.05,glow:.75,shimmer:0,breath:0,flat:0,scale:.98,lidBase:0,eyeScale:1.05,jitter:0}};function qr(t){return{enabled:!1,priority:\\"natural\\",pupilShift:0,options:{}}}function Kr(t,e,n,s){return n===\\"always\\"?!0:s?s.pointer:!0}const Ur={sa:.02,sb:.02,pulse:.15,shimmer:0,lidBase:.12,eyeScale:1.05};function Ws(t,e){const n=t.trim();if(n[0]===\\"#\\"){const s=Number.parseInt(n.slice(1),16);return`rgba(${s>>16&255},${s>>8&255},${s&255},${e})`}return n.indexOf(\\"rgb(\\")===0?n.replace(\\"rgb(\\",\\"rgba(\\").replace(\\")\\",`,${e})`):n}function Ve(t){const e=t.trim();if(e[0]===\\"#\\"){const s=Number.parseInt(e.slice(1),16);return[s>>16&255,s>>8&255,s&255]}const n=e.match(/[\\\\d.]+/g);return n?[Number(n[0]),Number(n[1]),Number(n[2])]:[127,220,255]}function ue(t,e,n){return`rgb(${Math.round(t[0]+(e[0]-t[0])*n)},${Math.round(t[1]+(e[1]-t[1])*n)},${Math.round(t[2]+(e[2]-t[2])*n)})`}function yt(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function Dt(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}function Xr(){const t=[];for(let n=0;n<16;n++)t.push([n&1?1:-1,n&2?1:-1,n&4?1:-1,n&8?1:-1]);const e=[];for(let n=0;n<16;n++)for(let s=n+1;s<16;s++){let o=0;for(let a=0;a<4;a++)t[n]?.[a]!==t[s]?.[a]&&o++;o===1&&e.push([n,s])}return{v:t,e}}const{v:Lt,e:wt}=Xr(),Et=[[0,1,5,4,12,8],[9,11,10,14,15,13],[2,3,7,6]],fe=new Array(16);Et.forEach((t,e)=>{t.forEach((n,s)=>{fe[n]={ri:e,k:s,n:t.length}})});const js=[1,.62],Vs=wt.map(([t,e])=>{const n=fe[t],s=fe[e];return n.ri===s.ri&&n.ri<2&&((n.k+1)%n.n===s.k||(s.k+1)%s.n===n.k)}),Se=new Array(16);Et[2]?.forEach((t,e)=>{Se[t]=e}),Et[1]?.forEach((t,e)=>{Se[t]=4+e}),Et[0]?.forEach((t,e)=>{Se[t]=10+e});const Qr={order:[...Array(16).keys()].sort((t,e)=>(Se[t]??0)-(Se[e]??0))},ke={equator:Et[0],inner:Et[1],apexes:[Et[2]?.[0],Et[2]?.[1]],sinks:Et[2].slice(2)},Zr=Mr(ke),$e=new Uint8Array(wt.length),He=new Float64Array(wt.length),Ye=new Float64Array(wt.length),Dn=new Uint8Array(wt.length),qe=new Float64Array(wt.length),Ln=new Float64Array(Lt.length),$s=new Float64Array(Lt.length),Hs=new Float64Array(Lt.length),Ke=new Uint8Array(Lt.length),ee=new Float64Array(Lt.length),Bn=new Float64Array(16),Jr=new Float64Array(16),de={scale:new Float64Array(16),fade:new Float64Array(16),white:new Float64Array(16)},Ys=new Float64Array(wt.length),qs=new Float64Array(wt.length),Ks=new Float64Array(Lt.length),Us=new Float64Array(Lt.length),Xs=new Float64Array(wt.length),Wn=new Float64Array(Lt.length),Qs=new Float64Array(16);function ti(t,e,n,s){const o=window.devicePixelRatio||1;return e.width=t*o,e.height=t*o,{size:t,accent:\\"\\",dim:\\"\\",hot:\\"\\",bg:\\"\\",accRgb:[127,220,255],dimRgb:[93,104,132],hotRgb:[255,162,87],bgRgb:[5,7,13],boost:1,haloBoost:1,lastRead:0,a:.4,b:.9,last:Yr(),lastReal:performance.now(),cur:{...Gn.idle},heat:0,blink:new mo,gaze:new Mo,lid:0,wink:0,happy:0,eye:{x:0,y:0},pointer:new yo,glow:null,noticeAt:Number.NEGATIVE_INFINITY,sendoffAt:Number.NEGATIVE_INFINITY,sendoffDir:{dx:1,dy:0},sendoffStrength:1,receiveAt:Number.NEGATIVE_INFINITY,crystal:0,crystalRaw:!1,crystalAt:Number.NEGATIVE_INFINITY,answerAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,cinch:new rr(s),cinchGate:0,stormHome:new Float64Array(32),meteorFollow:0,calm:tr()}}function Zs(t,e,n,s){const o=n===null;t.lineWidth=1.4;for(let a=0;a<wt.length;a++){if($e[a])continue;const[i,c]=wt[a],r=e[i],h=e[c],l=Ys[a];n&&(t.strokeStyle=ue(yt(n.dim,n.bright,Ye[a]),n.cool,l));const d=o?qs[a]:1;if(!(d<=.01)&&(t.globalAlpha=He[a]*s*d,t.beginPath(),t.moveTo(r[0],r[1]),t.lineTo(h[0],h[1]),t.stroke(),Dn[a])){const u=o?Xs[a]:1;t.globalAlpha=qe[a]*s*u,n&&(t.strokeStyle=ue(yt(n.bright,[255,244,224],.75),n.coolCore,l)),t.lineWidth=.7,t.beginPath(),t.moveTo(r[0],r[1]),t.lineTo(h[0],h[1]),t.stroke(),t.lineWidth=1.4}}for(let a=0;a<e.length;a++){const i=e[a],c=Hs[a],r=o?Us[a]:1;if(Ln[a]*r<=.01)continue;const h=Ks[a];if(t.globalAlpha=Ln[a]*s*r,n&&(t.fillStyle=ue(yt(n.dim,n.bright,Math.max($s[a],.35)),n.cool,h)),t.beginPath(),t.arc(i[0],i[1],c,0,Math.PI*2),t.fill(),Ke[a]){const l=o?r*Wn[a]:1;t.globalAlpha=ee[a]*s*l,n&&(t.fillStyle=ue(yt(n.bright,[255,248,235],.8),n.coolCore,h)),t.beginPath(),t.arc(i[0],i[1],c*.45,0,Math.PI*2),t.fill()}}}function ei(t,e,n,s,o,a,i,c){const r=e.getContext(\\"2d\\");if(!r)return;const h=window.devicePixelRatio||1,l=t.size;if(t.glow||(t.glow=zs(null,e.width,e.height),Ir(r,t.glow,h,_s(1,l,h))),t.lastRead===0||s-t.lastRead>400){const y=getComputedStyle(e);t.accent=(y.getPropertyValue(\\"--wire-accent\\")||y.getPropertyValue(\\"--accent\\")||t.accent).trim(),t.dim=(y.getPropertyValue(\\"--wire-dim\\")||y.getPropertyValue(\\"--fg-3\\")||t.dim).trim(),t.hot=(y.getPropertyValue(\\"--wire-hot\\")||t.hot).trim(),t.bg=(y.getPropertyValue(\\"--bg-0\\")||t.bg).trim(),t.boost=Number.parseFloat(y.getPropertyValue(\\"--wire-boost\\"))||1,t.haloBoost=Number.parseFloat(y.getPropertyValue(\\"--halo-boost\\"))||1,t.accRgb=Ve(t.accent),t.dimRgb=Ve(t.dim),t.hotRgb=Ve(t.hot),t.bgRgb=Ve(t.bg||\\"#05070d\\"),t.lastRead=s}const d=Math.min((n-t.last)/1e3,.05);t.last=n;const u=Math.min(Math.max(0,s-t.lastReal)/1e3,.05);t.lastReal=s;const m=n/1e3,g=o.state,p=o.emoteT,M=null,w=Ds(g)?jr(g,p):null,x=0,k=0,b=1,I=Gn[g]??Gn.idle,A=he(),O=o.crystalActive&&g===\\"working\\"?1:0;t.crystal=A?O:t.crystal+(O-t.crystal)*Math.min(d*3,1),o.crystalActive!==t.crystalRaw&&(t.crystalRaw=o.crystalActive,o.crystalActive?t.crystalAt=n:t.answerAt=n);const S=t.crystal,v=t.cur;for(const y of Object.keys(v)){const U=I[y]+((Ur[y]??I[y])-I[y])*S;v[y]+=(U-v[y])*Math.min(d*4,1)}t.heat+=(0-t.heat)*Math.min(d*3,1);const q=A?ar():t.cinch.frame(n),xt=0;t.cinchGate=A?xt:t.cinchGate+(xt-t.cinchGate)*Math.min(d*3,1);const G=q?q.k*t.cinchGate:0,D=vn(G),pt=P(G),gt=q?q.lift*t.cinchGate:0,st=q&&!A?cr(q):{motes:[],arrival:0},C=A?0:t.flickerBoost*on(n-t.flickerAt),L=C*sn.glowSpill;er(t.calm,g===\\"listening\\",d);const V=1;t.a+=(v.sa*D.spin*V+0+0)*d,t.b+=(v.sb*D.spin*V+0)*d,t.meteorFollow=0,w?.gaze?t.gaze.look(w.gaze.x,w.gaze.y):t.gaze.free(),t.pointer.configure(c.options);const B=t.pointer.update(u),f=c.enabled&&Kr(g,M,c.priority,w)?B.weight:0,T=dr(n-t.sendoffAt,t.sendoffStrength);T.look>f?t.gaze.attract(t.sendoffDir.dx*.9,t.sendoffDir.dy*.8,T.look):t.gaze.attract(B.x,B.y,f);const et=c.options.trackHz??Un.trackHz;t.gaze.setResponse(Ce+(et-Ce)*Math.max(f,T.look)),t.eye=t.gaze.update(u),t.lid=Math.max(v.lidBase,t.blink.update(u,w?.suppressBlink??!1)),w&&(t.lid=Math.max(t.lid,w.lid)),t.lid=Math.max(t.lid,D.lid),q?.phase===\\"out\\"&&(t.lid=Math.max(t.lid,mt(q.u,.1,.65)*t.cinchGate)),t.wink=0,t.happy=Math.max(w?.happy??0,0);const z=l/2,{accRgb:Rt,dimRgb:Qe,hotRgb:Nt,bgRgb:qt,boost:Bt}=t,Mt=(qt[0]+qt[1]+qt[2])/3>128,Wt=t.heat,{wire:ut,core:Ft}=Sr(Wt,S),{cool:bt,coolCore:_t}=br(Rt),ne=yt(Rt,Nt,ut),jt=yt(Qe,[Nt[0]*.55,Nt[1]*.5,Nt[2]*.45],ut),Kt=ue(yt(Rt,Nt,ut),bt,S),Ze=yt(yt(Rt,Nt,ut),bt,S),ge=(1+v.breath*Math.sin(n/650)+0*v.breath*1.6)*(1+.035*T.exhale),se=l*.27*ge*v.scale*1,ot=se*D.scale,Vt=0,Je=0;let oe=0,me=0,Ae=0,Re=1,Z=1;w&&(oe=w.rot,me=w.tx*l,Ae=w.ty*l,Re=w.sx,Z=w.sy);const at=Math.cos(oe),$t=Math.sin(oe),Me=(y,U)=>{const $=(y-z)*Re,_=(U-z)*Z;return[z+me+$*at-_*$t,z+Ae+$*$t+_*at]};r.setTransform(h,0,0,h,0,0),r.clearRect(0,0,l,l);const rt=Er(n-t.noticeAt),Tt=gr(n-t.receiveAt),tn=b*1*(1-.7*k)*(1+3*x)*(t.haloBoost*v.glow*1*(.1+Wt*.16+v.breath*.6*(.5+.5*Math.sin(n/650)))+rt.strength*.3+T.glow*.22+Tt.glow*.2+(w?.glow??0)*.18+pt*.08*(.4+.6*st.arrival)+gt*.3+L*.5+We(t.calm,0)*.25*v.flat),Ie=r.createRadialGradient(z,z,0,z,z,l/2);Ie.addColorStop(0,Ws(Kt,tn)),Ie.addColorStop(1,Ws(Kt,0)),r.fillStyle=Ie,r.fillRect(0,0,l,l);const ve=Je+0+(w?.spin??0),no=Math.cos(t.a+ve),so=Math.sin(t.a+ve),oo=Math.cos(t.b+(w?.pitch??0)),ao=Math.sin(t.b+(w?.pitch??0)),$n=v.jitter*Math.sin(p*Math.PI)*.09,St=Lt.map(([y=0,U=0,$=0,_=0],ct)=>{const ft=y*no-_*so,zt=y*so+_*no,J=U*oo-$*ao,kt=U*ao+$*oo,nt=2.6/(2.6-zt*.55),Ht=ft*nt,nn=J*nt,Kn=3.4/(3.4-kt*nt*.5);let fo=z+Ht*Kn*ot*.5,po=z+nn*Kn*ot*.5;return $n>.001&&(fo+=ae(m*14+ct*3.1)*$n*ot,po+=ae(m*13+ct*5.7)*$n*ot),[fo,po,(nt+Kn)/2,zt]}),it=v.flat*v.flat*(3-2*v.flat);if(it>.001){const y=l*.4*ge;for(let U=0;U<16;U++){const $=fe[U],_=St[U];if($.ri===2){_[0]+=(z-_[0])*it,_[1]+=(z-_[1])*it;continue}const ct=Qa[$.ri]+$.k/$.n*Math.PI*2-Math.PI/2;_[0]+=(z+Math.cos(ct)*js[$.ri]*y-_[0])*it,_[1]+=(z+Math.sin(ct)*js[$.ri]*y-_[1])*it}}_a(Vt,Qr,St,z,ot,m,Bn),de.scale.fill(1),de.fade.fill(1),de.white.fill(0);const ro=0;Jr.fill(0);const io=[];if(xr(S,ke,St,z,ot,m,Qs),oe!==0||me!==0||Ae!==0||Re!==1||Z!==1)for(const y of St){const[U,$]=Me(y[0],y[1]);y[0]=U,y[1]=$}const Ee=ut,hi=1-P(S*1.6);for(let y=0;y<wt.length;y++){const[U,$]=wt[y],_=St[U],ct=St[$],ft=(_[2]+ct[2])/2-.9,zt=(1-Math.min(Bn[U]??0,Bn[$]??0)*.97)*b;let J=Math.max(.3,Math.min(.9,.35+ft*.5))*Bt;if(v.shimmer>0&&(J*=1-v.shimmer*.3*(.5+.5*Math.sin(n/240+y*2.7))),Vs[y])J+=(Math.min(1,.85*Bt)-J)*it;else if(J*=1-it,J*zt<.02){$e[y]=1;continue}if(J*=hi,_[3]>0&&ct[3]>0&&(J*=D.outer),J*=(1+.5*gt)*(1+.5*ro),J<.02){$e[y]=1;continue}$e[y]=0;const kt=Math.max(Math.max(0,Math.min(1,.5+(_[3]+ct[3])*.35)),it*.9),nt=C>0?C*an(y,n):0;if(Ye[y]=Math.max(kt,Math.min(1,nt*.8),ro,.6*x),He[y]=Math.min(1,J*(.85+.15*kt)*(1+.85*nt))*zt,Dn[y]=(Ee>.02||nt>.08)&&kt>.5?1:0,qe[y]=Math.min(1,J)*Math.max(Ee,nt*1.1)*.85*zt,Vs[y]&&it>.01){const Ht=We(t.calm,fe[U].ri)*it;Ht>.01&&(Ye[y]=Math.min(1,Ye[y]+Ht),He[y]=Math.min(1,He[y]*(1+.6*Ht)),Mt||(Dn[y]=1,qe[y]=Math.max(qe[y],Math.min(1,.75*Ht))))}Ys[y]=S,qs[y]=1/(1+.85*nt),Xs[y]=nt>0?Ee/Math.max(Ee,nt*1.1):1}for(let y=0;y<St.length;y++){const U=St[y],$=fe[y],_=y===ke.apexes[0]||y===ke.apexes[1],ct=!_&&$.ri===2,ft=($.ri===2?1-it:1)*(ct?1-S:1),zt=1+v.pulse*.6*Math.max(0,Math.sin(n/300+y*.8)),J=Math.max(Math.max(0,Math.min(1,.5+U[3]*.6)),it);$s[y]=J,Hs[y]=(2.1+.7*J)*zt*(l/280)*de.scale[y],Ln[y]=Math.min(1,Math.max(.65,Math.min(1,.6+(U[2]-.9)*.5))*Bt)*ft*de.fade[y]*b*(1+.4*gt);const kt=(Ft>.02||C>.2)&&J>.4&&ft>.5,nt=_?S:0;Ke[y]=kt||nt>.02?1:0,ee[y]=Math.max(kt?Math.max(Ft,C*.5)*ft:0,nt*ft);const Ht=ee[y];if(C>0&&Ht>0){const Te=Ft>.02&&J>.4&&ft>.5?Ft*ft:0;Wn[y]=Math.min(1,Math.max(Te,nt*ft)/Ht)}else Wn[y]=1;const nn=de.white[y];if(nn>.02&&(Ke[y]=1,ee[y]=Math.max(ee[y],nn*ft*b)),$.ri<2&&it>.01&&!Mt){const Te=We(t.calm,$.ri)*it;Te>.01&&(Ke[y]=1,ee[y]=Math.max(ee[y],Math.min(1,.85*Te)))}Ks[y]=S,Us[y]=_?1-S+S*Q.apexGlow:1-S}Ar({ctx:r,k:S,layout:ke,edges:Zr,pts:St,depth:Qs,ageSec:A?3:(n-t.crystalAt)/1e3,sinceAnswerMs:o.crystalActive?Number.POSITIVE_INFINITY:n-t.answerAt,colors:{dim:jt,cool:bt,coolCore:_t,boost:Bt}});const en=q?{ctx:r,frame:q,k:G,gate:t.cinchGate,c:z,R0:se,size:l,pts:St,still:A,colors:{dim:jt,bright:ne,boost:Bt}}:null;en&&lr(en,st.arrival);const Hn=Math.min(1.6,(Math.max(Ee,S*.55)+L)*t.haloBoost);Hn>.02&&(t.glow=zs(t.glow,e.width,e.height),Os(r,t.glow,{dpr:h,blurPx:_s(Hn,l,h),tint:ue(yt(Nt,[255,236,200],.3),_t,S*.7),alpha:Math.min(1,.9*Hn)},y=>Zs(y,St,null,1/Nn))),Zs(r,St,{dim:jt,bright:ne,cool:bt,coolCore:_t},1),r.globalAlpha=1,it>.01&&nr(r,t.calm,[Et[0],Et[1]],St,it,Mt?Rt:bt,Mt?Rt:_t,l/280),io.length>0&&Pa(r,io,{wire:ne,bg:qt,boost:Bt}),en&&hr(en,st.motes),rt.strength>.005&&(r.strokeStyle=Dt(Ze,.6*rt.strength),r.lineWidth=1.4*(l/280),r.beginPath(),r.arc(z,z,Math.min(l*.48,ot*(1.1+.65*rt.spread)),0,R),r.stroke());const Yn=yt(yt(Rt,Nt,Ft),bt,.4*S),qn=yt(Yn,[255,246,230],Math.min(.95,.45+L*.3)),co=1,ui=(1-Vt*.18)*v.eyeScale*1*1,lo=t.eye.x*ot*.1,ho=t.eye.y*ot*.08,fi=Math.sin(t.a)*ot*.05*(1-it),di=Math.sin(t.b*.8)*ot*.04*(1-it),uo=[];for(const y of[-1,1]){const U=Me(z+(y*ot*.34+lo+fi)*co,z+(-ot*.1+ho+di)*co);uo.push({side:y,...za(Vt,y,U),alpha:1,z:0})}const pi=y=>{const $=(1-Math.max(t.lid,y.side===1?t.wink:0))*v.eyeScale,_=ot*.085*ui*y.depthMul,ct=y.alpha*b,ft=r.createRadialGradient(y.x,y.y,0,y.x,y.y,_*3.2);if(ft.addColorStop(0,Dt(qt,.75)),ft.addColorStop(1,Dt(qt,0)),r.fillStyle=ft,r.beginPath(),r.arc(y.x,y.y,_*3.2,0,R),r.fill(),r.lineCap=\\"round\\",t.happy>.5)r.strokeStyle=Dt(qn,.95*ct),r.lineWidth=Math.max(1.4,_*.5),r.beginPath(),r.arc(y.x,y.y+_*.7,_*1.15,Math.PI*1.15,Math.PI*1.85),r.stroke();else if($<.12)r.strokeStyle=Dt(qn,.8*ct),r.lineWidth=Math.max(1.2,_*.4),r.beginPath(),r.moveTo(y.x-_,y.y),r.lineTo(y.x+_,y.y),r.stroke();else{const zt=_*1.35*Math.max(.1,$),J=_*(2.1+L*.5),kt=r.createRadialGradient(y.x,y.y,0,y.x,y.y,J);kt.addColorStop(0,Dt(qn,.95*ct)),kt.addColorStop(.45,Dt(Yn,.5*ct)),kt.addColorStop(1,Dt(Yn,0)),r.fillStyle=kt,r.beginPath(),r.arc(y.x,y.y,J,0,R),r.fill();const nt=c.pupilShift*(1-Vt);r.fillStyle=Dt([255,248,235],.95*ct),r.beginPath(),r.ellipse(y.x+lo*nt,y.y+ho*nt,_*.62,zt*.62,0,0,R),r.fill()}};for(const y of uo)pi(y);r.globalAlpha=1,w&&Ds(g)&&Vr({ctx:r})}function Js(t,e){const n=Math.round(e*(window.devicePixelRatio||1));return t.width===n&&t.height===n?!1:(t.width=n,t.height=n,!0)}const pe={sendoffFirstmate:.56,sendoffOrbit:.37,sendoffGlyph:.11,crewmateGlyph:.8,sendoffDelayMs:500,workingSpin:1.5},ni=qr();function si(t){return{state:\\"idle\\",busy:!1,phase:t,emoteT:0,variant:null,clip:\\"none\\",blendT:1,crystalActive:!1,folding:!1}}function jn(t,e){const n=t.trim();if(n[0]===\\"#\\"&&n.length>=7){const o=Number.parseInt(n.slice(1,7),16);return[o>>16&255,o>>8&255,o&255]}const s=n.match(/[\\\\d.]+/g);return s&&s.length>=3?[Number(s[0]),Number(s[1]),Number(s[2])]:e}function Ue(t,e){const n=getComputedStyle(t);return{accent:jn(n.getPropertyValue(\\"--wire-accent\\")||n.getPropertyValue(\\"--accent\\"),e?.accent??[127,220,255]),hot:jn(n.getPropertyValue(\\"--wire-hot\\")||n.getPropertyValue(\\"--hot\\"),e?.hot??[255,162,87]),quiet:jn(n.getPropertyValue(\\"--fg-3\\"),e?.quiet??[148,156,168]),boost:Number.parseFloat(n.getPropertyValue(\\"--wire-boost\\"))||1}}function Pe(t,e){const n=document.createElement(\\"canvas\\");return n.setAttribute(\\"aria-hidden\\",\\"true\\"),n.style.zIndex=String(e),n.style.width=\\"0px\\",n.style.height=\\"0px\\",t.append(n),n}function Xe(t,e){const n=`${e}px`;return t.style.width!==n&&(t.style.width=n,t.style.height=n),Js(t,e)}function Vn(t,e){const n=t.getContext(\\"2d\\");if(!n)return null;const s=window.devicePixelRatio||1;return n.setTransform(s,0,0,s,0,0),n.clearRect(0,0,e,e),n}class to{constructor(e){this.canvas=e}canvas;sim=null;since=performance.now();restyle(){this.sim&&(this.sim.lastRead=0)}sendoff(e,n,s,o){if(!this.sim)return;const a=Math.hypot(n,s)||1;this.sim.sendoffAt=e,this.sim.sendoffDir={dx:n/a,dy:s/a},this.sim.sendoffStrength=o}draw(e,n){const s=Xe(this.canvas,e);if(!this.sim||this.sim.size!==e||s){const o=this.sim;this.sim=ti(e,this.canvas,0,0),Js(this.canvas,e),o&&(this.sim.sendoffAt=o.sendoffAt,this.sim.sendoffDir=o.sendoffDir,this.sim.sendoffStrength=o.sendoffStrength)}ei(this.sim,this.canvas,n,n,si(n-this.since),0,0,ni)}}function oi(t){const e=new to(Pe(t,0));return{host:t,draw:n=>e.draw(t.clientWidth,n),restyle:()=>e.restyle()}}function ai(t){const e=Pe(t,0),n=Math.random()*1e3;let s=Math.random()*Math.PI*2,o=Number.NaN,a=null;return{host:t,draw(i,c){const r=t.clientWidth,h=r*pe.crewmateGlyph,l=Math.ceil(r*2);Xe(e,l);const d=Vn(e,l);d&&(a??=Ue(t),!c&&Number.isFinite(o)&&(s+=pe.workingSpin*Math.min((i-o)/1e3,.05)),o=i,ds(d,ri(0,0,h,s,n),l/2,l/2,a,i))},restyle(){a=Ue(t,a??void 0)}}}function ri(t,e,n,s,o){return{id:\\"crewmate\\",status:\\"working\\",phase:\\"orbiting\\",leaveMode:null,x:t,y:e,depth:1,size:n,alpha:1,unfold:1,spark:0,trail:[],work:1,spin:s,nudge:0,flash:0,flicker:0,seed:o}}function ii(t,e){const n=Pe(t,0),s=new to(Pe(t,1)),o=Pe(t,2),a=performance.now(),i=new Xa(a,{...kn,radius:lt.startRadiusPx},Math.random,\\"adaptive\\");i.spawn(\\"crewmate\\",\\"working\\",e?a:a+pe.sendoffDelayMs,e);let c=null;return{host:t,draw(r,h){const l=t.clientWidth,d=i.update(r,h);for(const M of i.takeCues())M.kind===\\"sendoff\\"&&s.sendoff(r,M.dx,M.dy,M.strength);s.draw(Math.round(l*pe.sendoffFirstmate),r),Xe(n,l),Xe(o,l);const u=Vn(n,l),m=Vn(o,l);if(!u||!m)return;c??=Ue(t);const g=l*pe.sendoffOrbit/lt.startRadiusPx,p=l*pe.sendoffGlyph/Pn;for(const M of d.crew){const w=M.depth>=.5||M.spark>.7?m:u,{streak:x,...k}=M;ds(w,{...k,x:M.x*g,y:M.y*g,size:M.size*p,trail:M.trail.map(b=>({x:b.x*g,y:b.y*g}))},l/2,l/2,c,r)}},restyle(){s.restyle(),c=Ue(t,c??void 0)}}}function ci(t){return t.offsetParent!==null&&getComputedStyle(t).visibility!==\\"hidden\\"}function li(t=document){const e=[...t.querySelectorAll(\\"[data-inf-stage]\\")];if(!e.length)return;for(const l of t.querySelectorAll(\\"[data-inf-stage-still]\\"))l.style.display=\\"none\\";const n=he(),s=[];for(const l of e){l.hidden=!1;const d=l.dataset.infStage;d===\\"firstmate\\"?s.push(oi(l)):d===\\"crewmate\\"?s.push(ai(l)):d===\\"sendoff\\"&&s.push(ii(l,n))}const o=new Set(s.map(l=>l.host));let a=0;const i=()=>{if(a=0,he())return;const l=performance.now();for(const d of s)o.has(d.host)&&ci(d.host)&&d.draw(l,!1);o.size&&(a=requestAnimationFrame(i))},c=()=>{if(he()){cancelAnimationFrame(a),a=0;const l=performance.now();for(const d of s)d.draw(l,!0)}else!a&&o.size&&(a=requestAnimationFrame(i))};if(typeof IntersectionObserver==\\"function\\"){const l=new IntersectionObserver(d=>{for(const u of d){const m=u.target;u.isIntersecting?o.add(m):o.delete(m)}c()});for(const d of s)l.observe(d.host)}typeof ResizeObserver==\\"function\\"&&new ResizeObserver(()=>{he()&&c()}).observe(t.body);const r=()=>{for(const l of s)l.restyle();he()&&c()};window.inf?.onTheme?.(r),window.matchMedia?.(\\"(prefers-reduced-motion: reduce)\\").addEventListener?.(\\"change\\",c),c()}li()})();"}');
-  const sources = {
-    map,
-    stage
-  };
-  const APP_PART_SOURCES = sources;
-  const APP_ONLY_PARTS = ["stage"];
-  Object.keys(APP_PART_SOURCES).filter(
-    (name) => !APP_ONLY_PARTS.includes(name)
-  );
-  const REFERENCE = /<script data-inf-part="([a-z][a-z0-9-]*)"><\/script>/g;
-  function withAppParts(html) {
-    if (!html.includes("data-inf-part")) return html;
-    return html.replace(REFERENCE, (reference, name) => {
-      const part = Object.hasOwn(APP_PART_SOURCES, name) ? APP_PART_SOURCES[name] : void 0;
-      return part ? `<style>${part.style}</style><script>${part.script}<\/script>` : reference;
-    });
   }
   const decodeMap = /* @__PURE__ */ new Map([
     [0, 65533],
@@ -66095,6 +73159,82 @@ ${FRAME_KEYBOARD_SCRIPT}
     new Parser(handler, options).end(data);
     return handler.root;
   }
+  const CLASSIC_TYPES = /* @__PURE__ */ new Set([
+    "application/ecmascript",
+    "application/javascript",
+    "application/x-ecmascript",
+    "application/x-javascript",
+    "text/ecmascript",
+    "text/javascript",
+    "text/javascript1.0",
+    "text/javascript1.1",
+    "text/javascript1.2",
+    "text/javascript1.3",
+    "text/javascript1.4",
+    "text/javascript1.5",
+    "text/jscript",
+    "text/livescript",
+    "text/x-ecmascript",
+    "text/x-javascript"
+  ]);
+  const ASCII_WHITESPACE_ENDS = /^[\t\n\f\r ]+|[\t\n\f\r ]+$/g;
+  function scriptKind(attributes) {
+    const { type, language: language2 } = attributes;
+    if (type === "" || type === void 0 && (language2 === void 0 || language2 === "")) {
+      return "classic";
+    }
+    const named = (type ?? `text/${language2}`).replace(ASCII_WHITESPACE_ENDS, "").toLowerCase();
+    if (CLASSIC_TYPES.has(named)) return "classic";
+    return named === "module" ? "module" : null;
+  }
+  function guardFrameScripts(html) {
+    const pieces2 = [];
+    const scripts = [];
+    let copied = 0;
+    const walk = (nodes) => {
+      for (const node2 of nodes) {
+        if (node2.type === Script) {
+          const kind = "src" in node2.attribs ? null : scriptKind(node2.attribs);
+          const start = node2.children[0]?.startIndex;
+          const end = node2.children.at(-1)?.endIndex;
+          const text = node2.children.map((child) => "data" in child ? child.data : "").join("");
+          if (!kind || typeof start !== "number" || typeof end !== "number" || text.length === 0) {
+            continue;
+          }
+          const place = html.slice(start, end + 1) === text ? guardPlace(kind, text) : { at: 0, guard: guardPlace(kind, "").guard };
+          pieces2.push(html.slice(copied, start + place.at), place.guard);
+          copied = start + place.at;
+          scripts.push(
+            (text.slice(0, place.at) + place.guard + text.slice(place.at)).replace(/\r\n?/g, "\n")
+          );
+          continue;
+        }
+        if ("children" in node2) walk(node2.children);
+      }
+    };
+    walk(parseDocument(html, { withStartIndices: true, withEndIndices: true }).children);
+    pieces2.push(html.slice(copied));
+    return { html: pieces2.join(""), scripts };
+  }
+  const map = /* @__PURE__ */ JSON.parse('{"style":".mz{border:1px solid var(--line-1);border-radius:var(--radius-m);background:var(--bg-1);overflow:hidden;margin:var(--space-3) 0;position:relative;font-size:var(--text-sm);[hidden]{display:none!important}>svg{display:block;width:100%;height:440px;outline:none;touch-action:none;cursor:grab;font-family:var(--font-mono);user-select:none}>svg:focus-visible{box-shadow:var(--focus-ring-inset)}.n>rect{pointer-events:all}.n rect{fill:var(--bg-2);stroke:var(--line-2);stroke-width:1.2}.n .lbl{fill:var(--fg-1);font-size:12px}.sub,.flabel{fill:var(--fg-3);font-size:10.5px}.n.open rect{stroke:var(--fg-3)}.n.k-ext rect{fill:none;stroke-dasharray:4 3}.n.k-ext .lbl{fill:var(--fg-2)}.n.k-mach rect{stroke:var(--fg-2);stroke-dasharray:1 3;stroke-width:1.6;stroke-linecap:round}.n.first rect{stroke:var(--fg-1)}.n.end rect{fill:none}.n.end rect.in{fill:var(--bg-2)}.chev{fill:none;stroke:var(--fg-3);stroke-width:1.4}.frame{fill:none;stroke:var(--line-2);stroke-dasharray:6 4}.e{fill:none;stroke:var(--fg-3);stroke-opacity:.45}.e.back{stroke-dasharray:4 4}.e.thin{display:none}.e.thin.lit{display:inline}.n rect.stack{fill:var(--bg-1);stroke:var(--line-1)}.el rect{fill:var(--bg-1);stroke:var(--line-1)}.el text{fill:var(--fg-2);font-size:10px}.el{display:none}.el.show{display:inline}.dim{opacity:.22}.e.lit{stroke:var(--accent);stroke-opacity:1}.n.sel rect{stroke:var(--accent);stroke-width:2}.s0{color:var(--ok)}.s1{color:var(--danger)}.s2{color:var(--warn)}.n.s0>rect:not(.stack){stroke:var(--ok);fill:var(--ok-dim)}.n.s1>rect{stroke:var(--danger);stroke-dasharray:4 3;fill:none}.n.s1 .lbl{text-decoration:line-through}.n.s2>rect:not(.stack){stroke:var(--warn)}.same{opacity:.35}.e.add{stroke:var(--ok);stroke-opacity:1}.e.rem{stroke:var(--danger);stroke-opacity:1;stroke-dasharray:4 3}.e.chg{stroke:var(--warn);stroke-opacity:1}.el.s2 text{fill:var(--warn)}.el.s0 text{fill:var(--ok)}.el.s1 text{fill:var(--danger)}.mp.s0 rect{stroke:var(--ok)}.mp.s0 circle{fill:var(--ok)}.mp.s1 rect{stroke:var(--danger);stroke-dasharray:4 3}.mp.s1 circle{fill:var(--danger)}.mp.s1 text{text-decoration:line-through}.mp.s2 rect{stroke:var(--warn)}.mp.s2 circle{fill:var(--warn)}.tag rect{fill:var(--bg-1);stroke:currentColor}.tag text{fill:currentColor;font-size:10px}.mp rect{fill:var(--bg-1);stroke:var(--line-2)}.mp circle{fill:var(--fg-3)}.mp text{fill:var(--fg-2);font-size:10px}.mp.go{cursor:pointer}.mp.go:hover rect{stroke:var(--fg-2)}.bar,.st,.step{display:flex;align-items:center}.bar{gap:6px;padding:6px 10px 0;border-block-start:1px solid var(--line-1)}button{font:inherit;line-height:1.5;color:var(--fg-2);background:none;border:1px solid var(--line-2);border-radius:var(--radius-s);padding:1px 8px;cursor:pointer;min-height:0}button:hover{background:var(--bg-3)}button:focus-visible{box-shadow:var(--focus-ring);outline:none}[aria-pressed=true],[aria-expanded=true]{color:var(--fg-1);background:var(--accent-dim);border-color:var(--accent)}button[aria-label]{inline-size:26px;padding:0;flex:none;font-size:15px;line-height:1.3}.crumbs{flex:1;min-width:0;direction:rtl;text-align:end;font:11px var(--font-mono);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crumbs>span{direction:ltr;unicode-bidi:isolate}.crumbs button{border:0;padding:0 2px}.crumbs [aria-current]{color:var(--fg-1)}.cmp{display:flex;gap:4px;min-width:0}.cmp button,.chg button,.live{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmp button{max-width:16em}.zoom{display:flex;gap:2px;flex:none}.st{gap:8px;padding:4px 10px 6px;min-height:30px}.live{flex:1}.step{gap:4px;flex:none}[data-pos]{font:11px var(--font-mono);b{font-weight:500}}.more,.bad{padding:0 10px 8px}.mcmp,.chg p,.chg>div{margin:0 0 6px}.chg p{color:var(--fg-1)}.chg>div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.chg h4{margin:0 0 4px;font-size:1em;font-weight:500}.chg button{display:block;margin:0 0 3px;font:11px var(--font-mono);border-color:currentColor;max-width:100%}.keys{color:var(--fg-3);margin:0}.bad{color:var(--warn)}.bad ul{margin:2px 0 0;padding-inline-start:18px}&.touch:after{content:\\"Tap to open\\";position:absolute;inset-inline-end:8px;inset-block-start:8px;padding:2px 7px;border-radius:var(--radius-s);background:var(--bg-3);color:var(--fg-2);font:var(--text-xs) / 1.4 var(--font-mono);pointer-events:none}}.mz.narrow{.live{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.chg>div{grid-template-columns:1fr}}.mz.touch{>svg{touch-action:auto;cursor:zoom-in}.zoom{display:none}}.mz.full{display:flex;flex-direction:column;>svg{flex:1;min-height:0;height:auto}[data-fs]{display:none}.more{max-height:40vh;overflow:auto}}.mz.full.touch{.zoom{display:flex}&:after{content:none}}","script":"(async()=>{const K=document.getElementById(\\"map\\"),j=t=>K.querySelector(t),O=j(\\"svg\\");O.tabIndex=0;const Gt=j(\\"[data-live]\\"),Jt=j(\\"[data-crumbs]\\"),gt=j(\\"[data-chg]\\"),Bt=j(\\"[data-bad]\\"),It=j(\\"[data-morebox]\\"),xe=j(\\"[data-more]\\"),ve=j(\\"[data-step]\\"),at=j(\\"[data-pos]\\"),Me=j(\\"[data-open]\\"),Oe=j(\\"[data-fs]\\"),tt=matchMedia(\\"(hover: none) and (pointer: coarse)\\").matches;K.classList.toggle(\\"touch\\",tt);const Tt=window.inf?.expanded?.(K)||null,z=!!Tt&&typeof Tt==\\"object\\";K.classList.toggle(\\"full\\",z);const Ee=matchMedia(\\"(prefers-reduced-motion: reduce)\\").matches,Ce=\\"http://www.w3.org/2000/svg\\",C=t=>t.toLocaleString(\\"en-US\\"),lt=[\\"added\\",\\"removed\\",\\"changed\\"],Zt=[],W=t=>Zt.push(t);let it={};try{const t=j(\\"script[data-map]\\"),n=t.getAttribute(\\"src\\");let o=t.textContent;if(n){if(!window.inf?.data)throw new Error(\\"only a card can read its data file\\");o=await window.inf.data(n)}else if(t.hasAttribute(\\"data-packed\\")){const l=Uint8Array.from(atob(o.trim()),i=>i.charCodeAt(0));o=await new Response(new Blob([l]).stream().pipeThrough(new DecompressionStream(\\"deflate-raw\\"))).text()}it=JSON.parse(o)}catch(t){W(`The map data could not be read: ${t.message}`)}const et=it.maps||{},Ae=it.counts||{},X=it.compare||[],ct=[],rt=[],J={},ft={},Se=(t,n)=>!n||t===n||t.startsWith(`${n}/`);function Nt(t,n,o){const l={},i={};for(const r of t.groups)i[r.name]=r;const u=(r,a)=>!r||typeof r.name!=\\"string\\"||!r.name?W(`A ${a} in ${t.where} has no name.`):(l[r.name]&&!o&&W(`${t.where} names ${r.name} twice.`),r.name),e=[];for(const r of n.parts||[]){if(!u(r,\\"part\\"))continue;(typeof r.path!=\\"string\\"||!Se(r.path,t.folder)||r.path===t.folder)&&W(`${r.name} in ${t.where} needs a folder inside ${t.folder||\\"the project\\"}.`);const a={kind:\\"part\\",name:r.name,about:r.about||\\"\\",path:r.path||\\"\\",lvl:t,g:null,sub:null,mach:[],gone:o};r.group&&(a.g=i[r.group]||null,!a.g&&!o&&W(`${r.name} in ${t.where} names a group, ${r.group}, the file does not list.`)),l[a.name]=a,e.push(a)}const m=[];for(const r of n.outside||[]){if(!u(r,\\"outside box\\"))continue;const a={kind:\\"out\\",name:r.name,about:r.about||\\"\\",path:r.path||\\"\\",lvl:t};l[a.name]=a,m.push(a)}const s=[];for(const r of n.links||[]){const a=l[r.from],c=l[r.to];if(!a||!c){o||W(`A link in ${t.where} names ${a?r.to:r.from}, which is not a part or outside box there.`);continue}s.push({a,b:c,why:r.why||\\"\\"})}return{names:l,ps:e,os:m,ls:s}}function zt(t,n,o,l){const i=Array.isArray(t.states)?t.states:[],u={kind:\\"mach\\",name:t.name,about:t.about||\\"\\",states:i,opens:t.opens||{},lvl:n,holder:o[t.in],tr:[]};!l&&(!u.holder||u.holder.kind!==\\"part\\")&&W(`The machine ${t.name} in ${n.where} needs \\"in\\" to name one of its parts.`);for(const e of t.moves||[]){if(!i.includes(e.from)||!i.includes(e.to)){l||W(`A move of ${t.name} goes from ${e.from} to ${e.to}, and both must be its states.`);continue}e.by&&!o[e.by]&&!l&&W(`A move of ${t.name} names ${e.by} as its maker, which is not a part or outside box in ${n.where}.`),u.tr.push([e.from,e.to,e.why||\\"\\",e.by||\\"\\"])}return u}function Pt(t,n,o,l){const i={kind:\\"lvl\\",folder:t,file:n,part:o,name:o?o.name:n.name||\\"Map\\",about:n.about||o?.about||\\"\\",place:n.place||null,where:t?`${t}/.architecture.json`:\\".architecture.json\\"};i.groups=(n.groups||[]).filter(a=>a&&a.name).map(a=>({kind:\\"grp\\",name:a.name,why:a.why||\\"\\",lvl:i}));const{names:u,ps:e,os:m,ls:s}=Nt(i,n,!1),r={};for(const[a,c]of Object.entries(i.place||{}))r[c]&&W(`${i.where} places ${a} and ${r[c]} in one spot.`),r[c]=a;Object.assign(i,{names:u,parts:e,outs:m,links:s,machs:[]});for(const a of n.machines||[]){if(!a||!a.name)continue;const c=zt(a,i,u,!1);ft[c.name]&&W(`Two machines are named ${c.name}.`),ft[c.name]=c,i.machs.push(c),rt.push(c),c.holder&&c.holder.kind===\\"part\\"&&c.holder.mach.push(c)}for(const a of e)ct.push(a),J[a.path]=a,et[a.path]&&!l.has(a.path)&&(a.sub=Pt(a.path,et[a.path],a,new Set([...l,a.path])));return i}const ht=\\"\\"in et?\\"\\":Object.keys(et).sort((t,n)=>t.length-n.length)[0];ht===void 0&&W(\\"No map files were given.\\");const Q=Pt(ht||\\"\\",et[ht]||{name:\\"Map\\",parts:[]},null,new Set([ht]));for(const t of Object.keys(et))t!==ht&&!J[t]&&W(`The map file in ${t} is not a part\'s folder on the map above it.`);for(const t of rt)for(const n of Object.values(t.opens))ft[n]||W(`${t.name} opens ${n}, which is not a machine on the map.`);const Vt=t=>t.sub?t.sub.parts:[];function te(t){const n=Ae[t.path],o=Vt(t).map(te).filter(Boolean);return t.files=n?n.files:o.length?o.reduce((l,i)=>l+i.files,0):void 0,t.lines=n?n.lines:o.length?o.reduce((l,i)=>l+i.lines,0):void 0,t.files===void 0?null:t}for(const t of Q.parts)te(t);const ee=t=>{const n=t.filter(o=>o.files!==void 0);return n.length?{files:n.reduce((o,l)=>o+l.files,0),lines:n.reduce((o,l)=>o+(l.lines||0),0)}:null},bt=t=>y<0||!t.gm?t.mach:[...t.mach,...t.gm],Wt=t=>[...bt(t),...Vt(t).flatMap(Wt)],nt=t=>yt(t.lvl).filter(n=>n.g===t);let y=-1;const je=t=>{let n=null;for(const o of ct)t.startsWith(`${o.path}/`)&&(!n||o.path.length>n.path.length)&&(n=o);return n},Kt=t=>t.lvl.part?[t,...Kt(t.lvl.part)]:[t],ne=(t,n)=>t.names[n]||(t.gp||[]).find(o=>o.name===n)||(t.go||[]).find(o=>o.name===n);function $t(t){y=t;const n=X[t]||{},o=[],l=e=>{o.push(e);for(const m of e.parts)m.sub&&l(m.sub)};l(Q);for(const e of ct)Object.assign(e,{st:\\"\\",ch:[0,0,0],fl:[],gm:[]});for(const e of o){Object.assign(e,{gp:[],go:[],gl:[],gm:[],wk:void 0});for(const m of e.outs)m.st=\\"\\";for(const m of e.links)delete m.st,delete m.old}if(t<0){for(const e of rt)Object.assign(e,{st:\\"\\",known:!1,sst:{},tst:[],goneSt:[],goneTr:[],o:m=>m});return}const i=n.was||{},u=new Set(n.untraced||[]);for(const e of o){const m=e.folder in i?i[e.folder]:e.file;if(e.wk=m,!m)continue;const s=Nt(e,m,!0);for(const a of s.ps)(!e.names[a.name]||e.names[a.name].kind!==\\"part\\")&&(Object.assign(a,{st:\\"-\\",ch:[0,0,0],fl:[],gm:[]}),a.g&&(a.g=e.groups.find(c=>c.name===a.g.name)||null),e.gp.push(a));for(const a of e.parts)s.names[a.name]||(a.st=\\"+\\");for(const a of s.os)(!e.names[a.name]||e.names[a.name].kind!==\\"out\\")&&e.go.push(Object.assign(a,{st:\\"-\\",gone:!0}));for(const a of e.outs)s.names[a.name]||(a.st=\\"+\\");const r=a=>ne(e,a.name);for(const a of e.links){const c=s.ls.find(d=>d.a.name===a.a.name&&d.b.name===a.b.name);a.st=c?c.why!==a.why?\\"~\\":\\"=\\":\\"+\\",a.old=c&&c.why}for(const a of s.ls){if(e.links.some(p=>p.a.name===a.a.name&&p.b.name===a.b.name))continue;const c=r(a.a),d=r(a.b);c&&d&&e.gl.push({a:c,b:d,why:a.why,st:\\"-\\"})}for(const a of m.machines||[]){if(!a||!a.name||u.has(a.name)||e.machs.some(p=>p.name===a.name))continue;const c=zt(a,e,s.names,!0),d=c.holder&&r(c.holder);!d||d.kind!==\\"part\\"||(Object.assign(c,{holder:d,gone:!0,st:\\"-\\",known:!0,opens:{},sst:Object.fromEntries(c.states.map(p=>[p,\\"-\\"])),tst:c.tr.map(()=>[\\"-\\"]),goneSt:[],goneTr:[],o:p=>p,cs:[[0,c.states.length,0],[0,c.tr.length,0]]}),c.ch=[0,c.states.length+c.tr.length,0],d.gm.push(c),e.gm.push(c))}}for(const[e,m,s,r]of n.files||[]){let a=je(e);for(const c of o.flatMap(d=>d.gp))e.startsWith(`${c.path}/`)&&(!a||c.path.length>a.path.length)&&(a=c);if(!(!a||!\\"+-~\\".includes(m))){a.fl.push({kind:\\"file\\",name:e.slice(a.path.length+1),st:m,add:s||0,del:r||0});for(const c of a.gone?[a,...a.lvl.part?Kt(a.lvl.part):[]]:Kt(a))c.ch[\\"+-~\\".indexOf(m)]++}}for(const e of ct)!e.st&&e.ch.some(Boolean)&&(e.st=e.files&&e.ch[0]===e.files?\\"+\\":\\"~\\");for(const e of rt){const m=e.lvl.wk,s=!!m&&!u.has(e.name);if(Object.assign(e,{st:\\"\\",known:s,sst:{},tst:e.tr.map(()=>[\\"\\"]),goneSt:[],goneTr:[],o:f=>f}),!s)continue;const r=(m.machines||[]).find(f=>f&&f.name===e.name),a=r?zt(r,e.lvl,Nt(e.lvl,m,!0).names,!0):{states:[],tr:[]},c=(n.names||{})[e.name]||{};e.o=f=>c[f]||f;const d=e.o;for(const f of e.states)e.sst[f]=a.states.includes(d(f))?d(f)!==f?\\"~\\":\\"\\":\\"+\\";e.goneSt=a.states.filter(f=>!e.states.some(k=>d(k)===f)),e.tst=e.tr.map(([f,k,M])=>{const h=a.tr.find(g=>g[0]===d(f)&&g[1]===d(k));return h?h[2]!==M?[\\"~\\",h[2]]:[\\"\\"]:[\\"+\\"]}),e.goneTr=a.tr.filter(f=>!e.tr.some(([k,M])=>d(k)===f[0]&&d(M)===f[1]));const p=(f,k)=>[0,k,0].map((M,h)=>M+f.filter(g=>g===\\"+-~\\"[h]).length);e.cs=[p(Object.values(e.sst),e.goneSt.length),p(e.tst.map(f=>f[0]),e.goneTr.length)],e.ch=[0,1,2].map(f=>e.cs[0][f]+e.cs[1][f]),r?e.ch.some(Boolean)&&(e.st=\\"~\\"):e.st=\\"+\\"}}$t(-1);const yt=t=>[...t.parts,...y<0?[]:t.gp],se=t=>[...t.links,...y<0?[]:t.gl],oe=t=>{const n=nt(t);return y<0||!n.length?\\"\\":n.every(o=>o.st===\\"+\\")?\\"+\\":n.every(o=>o.st===\\"-\\")?\\"-\\":n.some(o=>o.st)?\\"~\\":\\"\\"},ae=t=>nt(t).reduce((n,o)=>n.map((l,i)=>l+o.ch[i]),[0,0,0]),dt=(t,n)=>y<0||!t.st?n:t.kind===\\"file\\"?t.st===\\"~\\"?`+${C(t.add)} −${C(t.del)} lines`:`${C(t.st===\\"+\\"?t.add:t.del)} lines`:t.kind===\\"mach\\"?t.st===\\"~\\"?le(t.ch):n:le(t.ch)||n,le=t=>(t||[]).map((n,o)=>n&&`${C(n)} ${lt[o]}`).filter(Boolean).join(\\" · \\"),_=(t,n,o,l,i,u)=>Object.assign({ref:t,key:n,label:o,sub:l,kind:i,pull:0},u),Be=t=>t&&t.files!==void 0?`${C(t.files)} files`:\\"\\",ie=(t,n,o,l,i,u)=>{wt(t,n,o,0,u?`moves ${l.name}`:null);const e=t.get(`${n.key}>${o.key}`);u&&(e.label=`moves ${l.name}`),e.mv=e.mv||[],e.mv.push([l,i])},wt=(t,n,o,l,i,u,e)=>{const m=`${n.key}>${o.key}`;let s=t.get(m);s||(s={a:n,b:o,n:0,w:0,why:i,old:e,c:[0,0,0,0],unk:!1},t.set(m,s)),s.n+=l,s.w+=u===\\"-\\"?0:l,u?s.c[\\"+-~=\\".indexOf(u)]++:l&&y>=0&&(s.unk=!0)},Ie=t=>{if(y<0||t.unk||!t.n)return\\"\\";const[n,o,l]=t.c;return n&&!o&&!l&&!t.c[3]?\\"+\\":o&&!n&&!l&&!t.c[3]?\\"-\\":n||o||l?\\"~\\":\\"=\\"},ce=t=>_(t,t.name,t.name,dt(t,Be(t)),\\"part\\",{mach:Wt(t)}),Te=t=>{const n=nt(t);return _(t,`g:${t.name}`,t.name,dt({st:oe(t),ch:ae(t)},n.length===1?\\"1 part\\":`${n.length} parts`),\\"grp\\",{mach:n.flatMap(Wt)})};function Ne(t){const n=new Map,o=new Map,l=e=>n.has(e.key)?n.get(e.key):(n.set(e.key,e),e);let i=null;if(t.kind===\\"lvl\\"||t.kind===\\"grp\\"){const e=t.kind===\\"lvl\\"?t:t.lvl,m=t.kind===\\"lvl\\"&&e.groups.length>0,s=a=>a.kind===\\"part\\"&&(t.kind===\\"lvl\\"||a.g===t);if(t.kind===\\"lvl\\"&&e.part)for(const a of bt(e.part))l(_(a,`#${a.name}`,a.name,dt(a,`${a.states.length} states`),\\"mach\\"));if(m){for(const a of e.groups)nt(a).length&&l(Te(a));for(const a of yt(e))a.g||l(ce(a))}else for(const a of yt(e))s(a)&&l(ce(a));const r=a=>a.kind===\\"out\\"?l(_(a,`o:${a.name}`,a.name,a.about||\\"outside\\",\\"ext\\")):s(a)?n.get(m&&a.g?`g:${a.g.name}`:a.name):a.g?l(_(a.g,`@g:${a.g.name}`,a.g.name,\\"another group\\",\\"ext\\")):l(_(a,`@${a.name}`,a.name,\\"outside this group\\",\\"ext\\"));for(const a of se(e)){if(!s(a.a)&&!s(a.b))continue;const c=r(a.a),d=r(a.b);c&&d&&c!==d&&wt(o,c,d,1,a.why,a.st,a.old)}for(const a of e.machs){if(!a.holder||!s(a.holder))continue;const c={};for(const[d,p]of a.tr.entries())p[3]&&(c[p[3]]=c[p[3]]||[],c[p[3]].push(d));for(const[d,p]of Object.entries(c)){const f=e.names[d];if(!f)continue;const k=r(f),M=r(a.holder);k&&M&&k!==M&&ie(o,k,M,a,p,!0)}}}else if(t.kind===\\"part\\"){i={label:t.path};for(const s of bt(t))l(_(s,`#${s.name}`,s.name,dt(s,`${s.states.length} states`),\\"mach\\"));if(y>=0){const s={\\"+\\":0,\\"~\\":1,\\"-\\":2};for(const a of[...t.fl].sort((c,d)=>s[c.st]-s[d.st]||d.add+d.del-c.add-c.del))l(_(a,`f:${a.name}`,a.name,dt(a,\\"\\"),\\"file\\",{inFrame:!0}));const r=t.files===void 0?0:t.files-t.fl.filter(a=>a.st!==\\"-\\").length;r>0&&l(_(null,\\"=\\",r===1?\\"1 unchanged file\\":`${C(r)} unchanged files`,\\"\\",\\"file\\",{inFrame:!0,same:!0}))}const e=new Map,m=new Map;for(const s of se(t.lvl)){const r=y<0||s.st===void 0||s.st===\\"=\\"?\\"\\":s.st,a=(c,d,p)=>p.has(c.name)||p.set(c.name,[l(_(c,`${d}${c.name}`,c.name,d===\\"<\\"?\\"uses this part\\":\\"used by this part\\",\\"ext\\",{side:d})),r,y>=0&&s.st===\\"=\\"]);s.b===t&&s.a!==t&&a(s.a,\\"<\\",e),s.a===t&&s.b!==t&&a(s.b,\\">\\",m)}Object.assign(i,{ins:[...e.values()],outs:[...m.values()],more:[0,0]})}else if(t.kind===\\"mach\\"){const e=new Set(t.states.filter(r=>!t.tr.some(a=>a[0]===r)));t.states.forEach((r,a)=>{const c=ft[t.opens[r]],d=t.sst[r];l(_(c||null,r,r,d===\\"~\\"?`was ${t.o(r)}`:c?`opens ${c.name}`:a===0?\\"first state\\":e.has(r)?\\"final state\\":\\"\\",\\"state\\",{first:a===0,end:e.has(r),openable:!!c,st:d}))});for(const r of t.goneSt)l(_(null,`-${r}`,r,\\"\\",\\"state\\",{st:\\"-\\"}));t.tr.forEach(([r,a,c],d)=>{const[p,f]=t.tst[d]||[];n.has(r)&&n.has(a)&&wt(o,n.get(r),n.get(a),0,p===\\"~\\"?`${c} · was ${f}`:c,y<0||!t.known?null:p||\\"=\\")});const m=r=>n.get(t.states.find(a=>t.o(a)===r))||n.get(`-${r}`);for(const[r,a,c]of t.goneTr)m(r)&&m(a)&&wt(o,m(r),m(a),0,c,\\"-\\");const s={};for(const[r,a]of t.tr.entries())a[3]&&(s[a[3]]=s[a[3]]||[],s[a[3]].push(r));for(const[r,a]of Object.entries(s)){const c=ne(t.lvl,r);if(!c)continue;const d=l(_(c,`@by:${r}`,r,\\"makes moves\\",\\"ext\\"));for(const p of a)ie(o,d,n.get(t.tr[p][1]),t,[p])}}const u=[...o.values()];for(const e of u)e.st=t.kind===\\"mach\\"?y<0||!t.known||e.mv?\\"\\":e.c[1]?\\"-\\":e.c[0]?\\"+\\":e.c[2]?\\"~\\":\\"\\":e.mv?\\"\\":Ie(e),e.st===\\"=\\"&&(e.st=\\"\\"),e.same=y>=0&&!e.st&&!e.unk&&!e.mv&&(t.kind!==\\"mach\\"||t.known),e.label||(e.label=e.n>1?e.st===\\"~\\"?`${e.c[0]?`+${C(e.c[0])} `:\\"\\"}${e.c[1]?`−${C(e.c[1])} `:\\"\\"}${e.c[2]?`~${C(e.c[2])} `:\\"\\"}links`:`${C(e.n)} links`:e.st===\\"~\\"&&e.old!==void 0&&e.old!==e.why?`${e.why} · was ${e.old}`:e.why||\\"\\");for(const e of u)e.a!==e.b&&(e.b.pull+=e.w||1);return{ref:t,nodes:[...n.values()],edges:u,frame:i}}const ze=7.2,re=t=>t.length*6.2+26;function We(t){const n=Math.max(1,...t.nodes.map(o=>o.pull));for(const o of t.nodes){const l=Math.sqrt(o.pull/n),i=Math.max(o.label.length*1.08,(o.sub||\\"\\").length*.86),u=o.mach||[],e=y<0?0:u.filter(s=>s.st).length;o.mp=u.length>3?[`${u.length} state machines${e?`, ${e} changed`:\\"\\"}`]:u.map(s=>s.name),o.mc=o.mp.length===u.length?u.map(s=>y>=0&&s.st||\\"\\"):[e>0?\\"~\\":\\"\\"],o.mm=o.mp.length===u.length?u:null;const m=Math.max(0,...o.mp.map(re));o.w=Math.round(Math.max(84+56*l,i*ze+26,m+16)),o.hb=Math.round(40+16*l+(o.sub?8:0)),o.h=o.hb+(o.mp.length?o.mp.length*19+4:0)}}function Ke(t,n,o=0){const l=new Map(t.map((h,g)=>[h,g])),i=t.map(()=>[]),u=t.map(()=>[]);for(const h of n)h.a!==h.b&&(i[l.get(h.a)].push(h),u[l.get(h.b)].push(h));const e=new Set(t.keys()),m=[],s=[];t.forEach((h,g)=>{h.first&&(m.push(g),e.delete(g))});const r=(h,g)=>g[h].reduce((x,w)=>x+(e.has(l.get(g===i?w.b:w.a))?1+Math.log1p(w.w):0),0);for(;e.size;){let h=!0;for(;h;){h=!1;for(const w of[...e])r(w,i)?r(w,u)||(m.push(w),e.delete(w),h=!0):(s.unshift(w),e.delete(w),h=!0)}if(!e.size)break;let g=-1,x=-1/0;for(const w of e){const E=r(w,i)-r(w,u)-t[w].pull*1e-6;E>x&&(x=E,g=w)}m.push(g),e.delete(g)}const a=new Map([...m,...s].map((h,g)=>[h,g])),c=t.map(()=>0);for(const h of[...m,...s])for(const g of i[h]){const x=l.get(g.b);g.back=a.get(x)<a.get(h),g.back||(c[x]=Math.max(c[x],c[h]+1))}for(let h=0;h<t.length;h++){const g=i[h].filter(x=>!x.back).map(x=>c[l.get(x.b)]-1);g.length&&!u[h].some(x=>!x.back)&&(c[h]=Math.min(...g))}const d=Math.max(2,Math.min(6,Math.round(Math.sqrt(t.length*1.6)))-o);Math.max(...c)+1>d&&t.map((g,x)=>x).sort((g,x)=>c[g]-c[x]||a.get(g)-a.get(x)).forEach((g,x)=>{c[g]=Math.floor(x*d/t.length)});const p=[];for(const[h,g]of t.entries())p[c[h]]=p[c[h]]||[],p[c[h]].push(g);const f=[];for(const h of p.filter(Boolean))if(h.length>9){const g=Math.ceil(h.length/2);f.push(h.slice(0,g),h.slice(g))}else f.push(h);f.forEach((h,g)=>{for(const x of h)x.c=g});const k=h=>n.filter(g=>(g.a===h||g.b===h)&&g.a!==g.b).map(g=>g.a===h?g.b:g.a);for(let h=0;h<8;h++)for(const g of h%2?[...f].reverse():f){for(const w of g){const E=k(w).filter(T=>T.c!==w.c&&T.y!==void 0);w.bary=E.length?E.reduce((T,R)=>T+R.y,0)/E.length:w.y??0}g.sort((w,E)=>w.bary-E.bary||E.pull-w.pull);let x=0;for(const w of g)w.y=x+w.h/2,x+=w.h+22;for(const w of g)w.y-=x/2}let M=0;f.forEach((h,g)=>{const x=Math.max(...h.map(E=>E.w));for(const E of h)E.x=M+x/2;const w=n.filter(E=>!E.back&&E.a.c===g&&E.b.c===g+1&&E.label).map(E=>E.label.length*6+10);M+=x+Math.max(64,36+Math.max(0,...w))})}function _e(t){const n=t.nodes.filter(h=>h.kind!==\\"ext\\"),o=t.nodes.filter(h=>h.kind===\\"ext\\"),l=new Set(n),i=t.ref,u=i===Q||i.kind===\\"mach\\"?0:new Set(o.map(h=>t.edges.some(g=>g.a===h)?\\"L\\":\\"R\\")).size,e=i.kind===\\"lvl\\"&&i.place;e?Fe(n,t.edges,e):Ke(n,t.edges.filter(h=>l.has(h.a)&&l.has(h.b)),u);let m=1/0,s=1/0,r=-1/0,a=-1/0;for(const h of n)m=Math.min(m,h.x-h.w/2),s=Math.min(s,h.y-h.h/2),r=Math.max(r,h.x+h.w/2),a=Math.max(a,h.y+h.h/2);n.length||([m,s,r,a]=[0,0,160,40]);const c=i.kind===\\"grp\\"?`${Et(i.lvl)} › ${i.name}`:i.kind===\\"mach\\"?`${i.holder?i.holder.path:\\"\\"} › ${i.name}`:Et(i);t.frame={label:c,x:m-22,y:s-44,w:r-m+44,h:a-s+66,ins:[],outs:[],more:[0,0]};const d=t.frame,p=[],f=[];for(const h of o){let g=0,x=0,w=0,E=0;for(const T of t.edges)T.a===h&&l.has(T.b)&&(g+=T.w||1,w+=T.b.y,E++),T.b===h&&l.has(T.a)&&(x+=T.w||1,w+=T.a.y,E++);h.bary=E?w/E:0,(g>=x?p:f).push(h)}const k=(h,g,x)=>{h.sort((R,jt)=>R.bary-jt.bary||jt.pull-R.pull);const w=y<0?16:24,E=h.reduce((R,jt)=>R+jt.h+w,-w);let T=d.y+d.h/2-E/2;for(const R of h)R.x=x?g+R.w/2:g-R.w/2,R.y=T+R.h/2,T+=R.h+w},M=h=>Math.max(48,...t.edges.filter(g=>g.label&&h.includes(g.a)!==h.includes(g.b)&&!(l.has(g.a)&&l.has(g.b))).map(g=>g.label.length*6-8));k(p,d.x-M(p),!1),k(f,d.x+d.w+M(f),!0);for(const h of t.edges)(!l.has(h.a)||!l.has(h.b))&&(h.back=h.a.x>h.b.x)}function Fe(t,n,o){const l=[],i=[];let u=0;const e=f=>Array.isArray(f)&&Number.isInteger(f[0])&&Number.isInteger(f[1])&&f[0]>=0&&f[1]>=0,m=Math.max(0,...Object.values(o).filter(e).map(f=>f[1]+1)),s=new Set;for(const f of t){const k=o[f.label],M=e(k)&&!s.has(`${k}`),[h,g]=M?k:[0,m+u++];s.add(`${[h,g]}`),f.c=h,f.r=g,l[h]=Math.max(l[h]||0,f.w),i[g]=Math.max(i[g]||0,f.h)}const r=[],a=[];let c=0;for(let f=0;f<l.length;f++){r[f]=c+(l[f]||0)/2;const k=n.filter(M=>M.label&&M.a.c===f&&M.b.c===f+1&&M.a.r===M.b.r).map(M=>M.label.length*6+10);c+=(l[f]||0)+Math.max(64,36+Math.max(0,...k))}let d=0;for(let f=0;f<i.length;f++)a[f]=d+(i[f]||0)/2,d+=(i[f]||0)+(i[f]?44:0);for(const f of t)f.x=r[f.c],f.y=a[f.r];const p=new Set(t);for(const f of n){if(!p.has(f.a)||!p.has(f.b))continue;f.back=!1;const k=f.a.c===f.b.c&&t.some(M=>M.c===f.a.c&&(M.r-f.a.r)*(M.r-f.b.r)<0);f.down=!k&&f.a.r!==f.b.r&&(f.a.c===f.b.c||f.b.x<f.a.x)}}function De(t){const n=t.nodes.filter(c=>c.inFrame||c.kind===\\"mach\\"),o=Math.max(120,...n.map(c=>c.w))+14,l=Math.max(40,...n.map(c=>c.h))+20,i=2*(Math.max(0,...[...t.frame.ins,...t.frame.outs].map(([c])=>c.w))+56);let u=1,e=0;for(let c=1;c<=Math.max(1,n.length);c++){const d=Math.min(U()/(c*o+32+i),Z()/(Math.ceil(n.length/c)*l+70));d>e&&(e=d,u=c)}let m=0;for(let c=0;c*u<n.length;c++){const d=n.slice(c*u,c*u+u),p=Math.max(...d.map(f=>f.h));d.forEach((f,k)=>{f.x=k*o+o/2,f.y=m+p/2}),m+=p+20}const s=t.frame;Object.assign(s,{x:-16,y:-44,w:Math.max(1,Math.min(n.length,u))*o+32,h:Math.max(m,40)+46});const r=y<0?10:24,a=(c,d)=>{let p=s.y+s.h/2-c.reduce((f,[k])=>f+k.h+r,-r)/2;for(const[f]of c)f.x=d,f.y=p+f.h/2,p+=f.h+r};a(s.ins,s.x-56-Math.max(0,...s.ins.map(([c])=>c.w/2))),a(s.outs,s.x+s.w+56+Math.max(0,...s.outs.map(([c])=>c.w/2)))}const A=(t,n,o)=>{const l=document.createElementNS(Ce,t);for(const i in n)l.setAttribute(i,n[i]);return o&&o.appendChild(l),l},L=A(\\"g\\",{class:\\"scene\\"},O);let b=null,F=[],$=null;const v={x:0,y:0,k:1},U=()=>O.clientWidth||700,Z=()=>O.clientHeight||440,ut=()=>O.setAttribute(\\"viewBox\\",`${v.x} ${v.y} ${U()/v.k} ${Z()/v.k}`),_t=t=>t.kind===\\"state\\"?t.st:t.ref&&t.ref.kind===\\"grp\\"?oe(t.ref):t.ref&&t.ref.st,He=t=>t.kind===\\"mach\\"?t.ref.known:b.ref.kind===\\"mach\\"?b.ref.known:!(t.ref&&t.ref.kind===\\"out\\"&&!t.ref.lvl.wk),kt=t=>{if(y<0||!He(t))return\\"\\";const n=_t(t);return n?` s${\\"+-~\\".indexOf(n)}`:\\" same\\"},xt=t=>t.kind===\\"part\\"?t.sub||t:t.kind===\\"out\\"?J[t.path]&&xt(J[t.path]):t,Ft=t=>!t.gone&&(t.sub||bt(t).length||y>=0&&t.fl.length);function st(t){if(t.kind===\\"state\\")return!!t.openable;if(t.kind===\\"file\\"||!t.ref)return!1;if(t.kind===\\"grp\\"||t.kind===\\"mach\\")return!0;const n=t.ref;return n.kind===\\"grp\\"?!0:n.kind===\\"out\\"?!!(J[n.path]&&Ft(J[n.path])):n.kind===\\"part\\"&&!!Ft(n)}const mt=t=>Math.abs(t.a.x-t.b.x)<1,vt=(t,n)=>b.nodes.some(o=>o!==t&&Math.abs(o.x-t.x)<(o.w+t.w)/2&&(o.y-t.y)*n>0),Mt=t=>{const{a:n,b:o}=t,l=26+Math.abs(n.x-o.x)/12;return t.up?Math.min(n.y-n.h/2,o.y-o.h/2)-l:Math.max(n.y+n.h/2,o.y+o.h/2)+l};function Re(t){const n=t.a,o=t.b;if(t.down){const e=o.y>n.y?1:-1,m=n.y+e*n.h/2,s=o.y-e*o.h/2;return`M${n.x} ${m}C${n.x} ${(m+s)/2} ${o.x} ${(m+s)/2} ${o.x} ${s}`}if(mt(t)){const e=Math.max(n.x+n.w/2,o.x+o.w/2);return`M${n.x+n.w/2} ${n.y}C${e+46} ${n.y} ${e+46} ${o.y} ${o.x+o.w/2} ${o.y}`}if(t.back){const e=t.up?-1:1,m=Mt(t);return`M${n.x} ${n.y+e*n.h/2}C${n.x} ${m} ${o.x} ${m} ${o.x} ${o.y+e*o.h/2}`}const l=n.x+n.w/2,i=o.x-o.w/2;if(t.lane!==void 0){const e=Math.min(40,(i-l)/4);return`M${l} ${n.y}C${l+e} ${n.y} ${l+e} ${t.lane} ${l+2*e} ${t.lane}L${i-2*e} ${t.lane}C${i-e} ${t.lane} ${i-e} ${o.y} ${i} ${o.y}`}const u=Math.max(30,(i-l)/2);return`M${l} ${n.y}C${l+u} ${n.y} ${i-u} ${o.y} ${i} ${o.y}`}function Le(){for(const t of b.edges){if(delete t.lane,t.back||t.down||t.a===t.b||mt(t))continue;const n=t.a,o=t.b,l=n.x+n.w/2,i=o.x-o.w/2;if(i<=l)continue;const u=Math.max(30,(i-l)/2),e=[];for(let d=1;d<12;d++){const p=d/12,f=1-p;e.push([f*f*f*l+3*f*f*p*(l+u)+3*f*p*p*(i-u)+p*p*p*i,f*f*f*n.y+3*f*f*p*n.y+3*f*p*p*o.y+p*p*p*o.y])}const m=b.nodes.filter(d=>d!==n&&d!==o&&d.x+d.w/2>l&&d.x-d.w/2<i);if(!m.some(d=>e.some(([p,f])=>Math.abs(p-d.x)<d.w/2+4&&Math.abs(f-d.y)<d.h/2+4)))continue;const r=Math.min(...m.map(d=>d.y-d.h/2))-14,a=Math.max(...m.map(d=>d.y+d.h/2))+14,c=(n.y+o.y)/2;t.lane=Math.abs(r-c)<=Math.abs(a-c)?r:a}}const fe=(t,n)=>t?` ${{\\"+\\":\\"add\\",\\"-\\":\\"rem\\",\\"~\\":\\"chg\\"}[t]}`:n?\\" same\\":\\"\\";function Ye(){L.textContent=\\"\\";const t=b.frame;if(t){A(\\"rect\\",{class:\\"frame\\",x:t.x,y:t.y,width:t.w,height:t.h,rx:10},L),A(\\"text\\",{class:\\"flabel\\",x:t.x+12,y:t.y+20},L).textContent=t.label;const s=A(\\"g\\",{class:\\"edges\\"},L),r=(a,c,d,p)=>{const f=p?t.x+t.w:a.x+a.w/2,k=p?a.x-a.w/2:t.x,M=p?t.y+t.h/2:a.y,h=p?a.y:t.y+t.h/2,g=A(\\"path\\",{class:`e${fe(c,d)}`,d:`M${f} ${M}C${(f+k)/2} ${M} ${(f+k)/2} ${h} ${k} ${h}`,\\"stroke-width\\":1.2,\\"marker-end\\":\\"url(#mza)\\"},s);g._n=a};for(const[a,c,d]of t.ins||[])r(a,c,d,!1);for(const[a,c,d]of t.outs||[])r(a,c,d,!0)}const n=b.edges.length>2.5*b.nodes.length,o=new Set;if(n)for(const s of b.nodes){const r=c=>{let d=null;for(const p of b.edges)p[c]===s&&p.a!==p.b&&!p.back&&(!d||p.w>d.w)&&(d=p);return d},a=r(\\"a\\")||r(\\"b\\");a&&o.add(a)}for(const s of b.edges)(s.mv||s.st===\\"+\\"||s.st===\\"-\\")&&o.add(s);for(const s of b.edges)s.thin=n&&!o.has(s);b.busy=n,Le();for(const s of b.edges)s.up=!!s.back&&(vt(s.a,1)||vt(s.b,1))&&!vt(s.a,-1)&&!vt(s.b,-1);const l=A(\\"g\\",{class:\\"edges\\"},L);for(const s of b.edges)s.a!==s.b&&(s.el=A(\\"path\\",{class:`e${s.back?\\" back\\":\\"\\"}${s.thin?\\" thin\\":\\"\\"}${fe(s.st,s.same)}`,d:Re(s),\\"stroke-width\\":1+Math.log10(1+(s.w||1)),\\"marker-end\\":\\"url(#mza)\\",\\"data-from\\":s.a.label,\\"data-to\\":s.b.label},l));const i=A(\\"g\\",{class:\\"elabels\\"},L),u=b.nodes.map(s=>[s.x-s.w/2,s.y-s.h/2-(/ s\\\\d/.test(kt(s))?18:0),s.x+s.w/2,s.y+s.h/2]);t&&u.push([t.x,t.y,t.x+t.label.length*6.4+24,t.y+28]);const e=s=>u.some(r=>s[0]<r[2]+2&&s[2]>r[0]-2&&s[1]<r[3]+2&&s[3]>r[1]-2);for(const s of[...b.edges].sort((r,a)=>!!a.label-!!r.label)){if(s.a===s.b||!s.label)continue;const r=s.label,a=r.length*6+10;let c=s.back?(s.a.x+s.b.x)/2:(s.a.x+s.a.w/2+s.b.x-s.b.w/2)/2,d=s.back?Mt(s)+(s.up?6:-6):(s.a.y+s.b.y)/2;mt(s)&&(c=Math.max(s.a.x+s.a.w/2,s.b.x+s.b.w/2)+36+a/2,d=(s.a.y+s.b.y)/2),s.lane!==void 0&&(d=s.lane),s.down&&(c=(s.a.x+s.b.x)/2,d=(s.a.y+s.b.y)/2);let p=!1;if(!s.thin){for(const k of[0,14,-14,26,-26])if(!e([c-a/2,d+k-8,c+a/2,d+k+8])){d+=k,p=!0;break}p&&u.push([c-a/2,d-8,c+a/2,d+8])}s.lx=[c-a/2,d-8,c+a/2,d+8];const f=A(\\"g\\",{class:`el${p?\\" named\\":\\"\\"}${s.st?` s${\\"+-~\\".indexOf(s.st)}`:\\"\\"}`},i);A(\\"rect\\",{x:c-a/2,y:d-8,width:a,height:16,rx:4},f),A(\\"text\\",{x:c,y:d+4,\\"text-anchor\\":\\"middle\\"},f).textContent=r,s.lab=f}const m=A(\\"g\\",{class:\\"nodes\\"},L);for(const s of b.nodes){const r=A(\\"g\\",{class:`n k-${s.kind}${st(s)?\\" open\\":\\"\\"}${s.end?\\" end\\":\\"\\"}${s.first?\\" first\\":\\"\\"}${kt(s)}`,transform:`translate(${s.x-s.w/2} ${s.y-s.h/2})`,\\"data-box\\":s.label},m);(s.kind===\\"grp\\"||s.kind===\\"part\\"&&s.ref.sub)&&A(\\"rect\\",{class:\\"stack\\",x:4,y:4,width:s.w,height:s.h,rx:7},r),A(\\"rect\\",{width:s.w,height:s.h,rx:s.kind===\\"state\\"?s.h/2:7},r),s.end&&A(\\"rect\\",{class:\\"in\\",x:3,y:3,width:s.w-6,height:s.h-6,rx:(s.h-6)/2},r),A(\\"text\\",{class:\\"lbl\\",x:s.w/2,y:s.sub?s.hb/2-2:s.hb/2+4,\\"text-anchor\\":\\"middle\\"},r).textContent=s.label,s.sub&&(A(\\"text\\",{class:\\"sub\\",x:s.w/2,y:s.hb/2+13,\\"text-anchor\\":\\"middle\\"},r).textContent=s.sub),st(s)&&A(\\"path\\",{class:\\"chev\\",d:`M${s.w-13} ${s.hb/2-4}l4 4l-4 4`},r),s.mp.forEach((c,d)=>{const p=re(c),f=A(\\"g\\",{class:`mp${s.mm?\\" go\\":\\"\\"}${s.mc[d]?` s${\\"+-~\\".indexOf(s.mc[d])}`:\\"\\"}`,transform:`translate(${(s.w-p)/2} ${s.hb-4+d*19})`,\\"data-pill\\":c},r);A(\\"rect\\",{width:p,height:15,rx:7.5},f),A(\\"circle\\",{cx:9,cy:7.5,r:2.5},f),A(\\"text\\",{x:p/2+4,y:11,\\"text-anchor\\":\\"middle\\"},f).textContent=c,s.mm&&(f._m=s.mm[d])});const a=y>=0&&/ s\\\\d/.test(kt(s))&&_t(s);if(a){const c=lt[\\"+-~\\".indexOf(a)],d=A(\\"g\\",{class:\\"tag\\",transform:\\"translate(0 -16)\\"},r);A(\\"rect\\",{width:c.length*6.2+12,height:13,rx:3},d),A(\\"text\\",{x:6,y:10},d).textContent=c}s.el=r,r._n=s}P()}function P(){$&&(S=null);const t=new Set,n=!!$||!!S;if($){t.add($);for(const l of b.edges)(l.a===$||l.b===$)&&t.add(l.a).add(l.b)}S&&t.add(S.a).add(S.b);for(const l of b.nodes)l.el.classList.toggle(\\"dim\\",n&&!t.has(l)&&!($&&b.frame&&l.inFrame&&$.kind===\\"ext\\"));for(const l of b.nodes)l.el.classList.toggle(\\"sel\\",l===$);for(const l of b.edges){if(!l.el)continue;const i=S?l===S:$&&(l.a===$||l.b===$);l.el.classList.toggle(\\"lit\\",!!i),l.el.classList.toggle(\\"dim\\",n&&!i),l.lab&&l.lab.classList.toggle(\\"show\\",!!i||!n&&l.lab.classList.contains(\\"named\\"))}for(const l of L.querySelectorAll(\\".edges path\\"))l._n&&l.classList.toggle(\\"lit\\",l._n===$);const o=S?`${S.a.label} → ${S.b.label}${S.label?`: ${S.label}`:\\"\\"} · ${lt[\\"+-~\\".indexOf(S.st)]}`:Xe($);Gt.textContent=o,Me.hidden=!($&&st($)),$&&(B<0||H[B].n!==$)&&(B=H.findIndex(l=>l.n===$&&!l.e)),n||(B=-1),de(),z&&window.inf?.expand?.(K,we())}const Dt=t=>`${C(t)} file${t===1?\\"\\":\\"s\\"}`,Ot=t=>t&&t.files!==void 0?` · ${Dt(t.files)}${t.lines!==void 0?` · ${C(t.lines)} lines`:\\"\\"}`:\\"\\",he=t=>y>=0&&t&&t[0]+t[1]+t[2]?` · ${Dt(t[0])} added, ${C(t[1])} removed, ${C(t[2])} changed`:\\"\\",Qe=t=>{if(y<0||!t.known||!t.cs)return\\"\\";const n=(l,i,u)=>lt.map((e,m)=>l[m]&&`${C(l[m])} ${l[m]===1?i:u} ${e}`).filter(Boolean),o=[...n(t.cs[0],\\"state\\",\\"states\\"),...n(t.cs[1],\\"move\\",\\"moves\\")];return` · ${o.length?o.join(\\", \\"):\\"unchanged\\"}`};function Xe(t){const n=b.busy?\\" · strongest links shown, click a box for all of them\\":\\"\\";if(!t){const e=b.ref;if(e.kind===\\"mach\\"){const s=[...new Set(e.tr.map(r=>r[3]).filter(Boolean))];return`${e.states.length} states, ${e.tr.length} moves${e.about?` · ${e.about}`:\\"\\"}${s.length?` · moved by ${s.join(\\", \\")}`:\\"\\"}`}if(e.kind===\\"grp\\"){const s=nt(e);return`${e.why?`${e.why} · `:\\"\\"}${s.length===1?\\"1 part\\":`${s.length} parts`}${Ot(ee(s))}${n}`}if(e.kind===\\"part\\")return`${e.path}${e.about?`: ${e.about}`:\\"\\"}${Ot(e)}`;const m=e.parts;return`${m.length===1?\\"1 part\\":`${m.length} parts`}${e.groups.length?` in ${e.groups.length} groups`:\\"\\"}${Ot(e.part||ee(m))}${n}`}const o=b.edges.filter(e=>e.a===t&&e.b!==t),l=b.edges.filter(e=>e.b===t&&e.a!==t),i=t.ref;let u=t.label;t.kind===\\"file\\"&&i?u+=`: ${i.st===\\"~\\"?`${C(i.add)} lines added and ${C(i.del)} removed`:i.st===\\"+\\"?`added, ${C(i.add)} lines`:`removed, ${C(i.del)} lines`}`:t.kind===\\"file\\"?u+=\\": not changed\\":t.kind===\\"state\\"?u+=`: ${o.length===1?\\"1 way out\\":`${o.length} ways out`}, ${l.length===1?\\"1 way in\\":`${l.length} ways in`}`:t.kind===\\"mach\\"?u+=`: ${i.states.join(\\", \\")}${Qe(i)}`:i&&i.kind===\\"grp\\"?u+=`: ${i.why?`${i.why} · `:\\"\\"}${nt(i).map(e=>e.name).join(\\", \\")}${he(ae(i))}`:i&&(i.kind===\\"part\\"||i.kind===\\"out\\")&&(u+=`${i.about?`: ${i.about}`:\\"\\"}${i.kind===\\"part\\"?`${Ot(i)}${i.gone?\\" · removed\\":he(i.ch)}`:i.st===\\"+\\"?\\" · added\\":i.st===\\"-\\"?\\" · removed\\":\\"\\"}`),t.mach&&t.mach.length&&(u+=` · holds ${t.mach.map(e=>e.name).join(\\", \\")}`);for(const e of b.edges)if(e.mv&&(e.a===t||e.b===t))for(const[m,s]of e.mv)u+=` · ${e.a.label} moves ${m.name}: ${s.map(r=>m.tr[r][2]).join(\\", \\")}`;if(t.kind!==\\"state\\"&&t.kind!==\\"file\\"){const e=[...o.map(m=>m.n===1&&m.why&&`uses ${m.b.label} for ${m.why}`),...l.map(m=>m.n===1&&m.why&&`${m.a.label} uses it for ${m.why}`)].filter(Boolean);(o.length||l.length)&&(u+=` · uses ${o.length}, used by ${l.length} here${e.length?` (${e.slice(0,4).join(\\"; \\")})`:\\"\\"}`)}return st(t)&&(u+=\\" · Enter to go in\\"),u}const Et=t=>t.kind===\\"lvl\\"&&t.part?t.part.name:t.name;function Ue(){Jt.textContent=\\"\\";const t=D(\\"span\\",\\"\\",Jt);F.forEach((n,o)=>{o&&t.append(\\" › \\");const l=D(\\"button\\",Et(n),t);o===F.length-1&&l.setAttribute(\\"aria-current\\",\\"true\\"),l.onclick=()=>q(F.slice(0,o+1))})}const D=(t,n,o)=>{const l=document.createElement(t);return n&&(l.textContent=n),o.append(l),l};let H=[],B=-1,S=null;function qe(){if(gt.textContent=\\"\\",gt.hidden=y<0,H=[],B=-1,S=null,y<0)return;const t=[0,0,0];let n=0,o=0;for(const[,s,r,a]of X[y].files||[])\\"+-~\\".includes(s)&&(t[\\"+-~\\".indexOf(s)]++,n+=r||0,o+=a||0);D(\\"p\\",`${X[y].label}: ${Dt(t[0])} added, ${C(t[1])} removed, ${C(t[2])} changed · ${C(n)} lines added, ${C(o)} removed`,gt);const l=D(\\"div\\",\\"\\",gt),i=b.frame,u=i&&b.ref.kind===\\"part\\"?b.ref.name:\\"\\",e=[...b.edges.filter(s=>s.st&&!s.mv),...u?[...i.ins.map(([s,r])=>({a:s,b:{label:u},st:r})),...i.outs.map(([s,r])=>({a:{label:u},b:s,st:r}))]:[]],m=s=>b.ref.kind!==\\"mach\\"||s.kind===\\"state\\";[\\"Added\\",\\"Removed\\",\\"Changed\\"].forEach((s,r)=>{const a=b.nodes.filter(h=>m(h)&&/ s\\\\d/.test(kt(h))&&_t(h)===\\"+-~\\"[r]).map(h=>({label:h.label,n:h,s:r})),c=e.filter(h=>h.st===\\"+-~\\"[r]).map(h=>({label:`${h.a.label} → ${h.b.label}`,n:h.a.x===void 0?h.b:h.a,e:h.el?h:null,s:r})),d=D(\\"div\\",\\"\\",l);d.className=`s${r}`;const[p,f,k,M]=b.ref.kind===\\"mach\\"?[\\"state\\",\\"states\\",\\"move\\",\\"moves\\"]:[\\"box\\",\\"boxes\\",\\"link\\",\\"links\\"];D(\\"h4\\",`${s} here: ${a.length||c.length?[a.length&&`${C(a.length)} ${a.length===1?p:f}`,c.length&&`${C(c.length)} ${c.length===1?k:M}`].filter(Boolean).join(\\", \\"):\\"none\\"}`,d);for(const h of[...a,...c]){const g=H.push(h)-1,x=D(\\"button\\",h.label,d);x.onclick=()=>ot(g)}})}function de(){if(ve.hidden=y<0,y<0)return;if(at.textContent=\\"\\",B>=0||!H.length){at.textContent=H.length?`${B+1} of ${H.length}`:\\"no changes here\\";return}const t=[0,0,0];for(const n of H)t[n.s]++;t.forEach((n,o)=>{n&&(at.childNodes.length&&at.append(\\" · \\"),D(\\"b\\",`${C(n)} ${lt[o]}`,at).className=`s${o}`)})}function ot(t){if(!H.length)return;B=(t+H.length)%H.length;const n=H[B];S=n.e,$=S?null:n.n,P(),Rt(S?S.el:$&&$.el)}function ue(){let t=1/0,n=1/0,o=-1/0,l=-1/0;const i=(e,m,s,r)=>{t=Math.min(t,e),n=Math.min(n,m),o=Math.max(o,s),l=Math.max(l,r)};for(const e of b.nodes)i(e.x-e.w/2,e.y-e.h/2-18,e.x+e.w/2,e.y+e.h/2);b.frame&&i(b.frame.x,b.frame.y,b.frame.x+b.frame.w,b.frame.y+b.frame.h);const u=e=>!(b.busy&&e.el&&e.el.classList.contains(\\"thin\\"));for(const e of b.edges)e.lx&&e.lab&&e.lab.classList.contains(\\"named\\")&&i(...e.lx);for(const e of b.edges)e.lane!==void 0&&u(e)&&i(e.a.x,e.lane-4,e.b.x,e.lane+4);for(const e of b.edges)mt(e)&&!e.down&&u(e)&&i(e.a.x,Math.min(e.a.y,e.b.y),Math.max(e.a.x+e.a.w/2,e.b.x+e.b.w/2)+40,Math.max(e.a.y,e.b.y));for(const e of b.edges)e.back&&!mt(e)&&u(e)&&i(Math.min(e.a.x,e.b.x),Mt(e)-8,Math.max(e.a.x,e.b.x),Mt(e)+8);return[t,n,o,l]}function Ct(){const[t,n,o,l]=ue();if(tt&&!z){const u=Math.min(1.25,(U()-32)/(o-t));O.style.height=`${Math.max(150,Math.min(290,(l-n)*u+64))}px`}const i=Math.min(1.25,(U()-40)/(o-t),(Z()-40)/(l-n));v.k=i,v.x=(t+o)/2-U()/i/2,v.y=(n+l)/2-Z()/i/2,ut()}function pt(t,n,o){const l=Math.max(.15,Math.min(4,v.k*t)),i=v.x+(n??U()/2)/v.k,u=v.y+(o??Z()/2)/v.k;v.k=l,v.x=i-(n??U()/2)/l,v.y=u-(o??Z()/2)/l,ut()}function Ge(t){b=Ne(t),We(b),b.frame?De(b):_e(b),$=null,Ye(),Ct(),Ue(),qe(),de()}function q(t,n){if(F=t,L.style.transition=\\"\\",Ge(t[t.length-1]),n){const o=b.nodes.find(l=>l.ref===n||l.ref&&l.ref.sub===n);o&&($=o,P())}Ee||(L.style.opacity=0,requestAnimationFrame(()=>{L.style.transition=\\"opacity var(--dur-med, 180ms)\\",L.style.opacity=1}))}const me=t=>t.g&&t.lvl.groups.length?[...I(t.lvl),t.g]:I(t.lvl);function I(t){return t.kind===\\"lvl\\"?t.part?[...me(t.part),t]:[t]:t.kind===\\"grp\\"?[...I(t.lvl),t]:t.kind===\\"part\\"?[...me(t),t]:t.kind===\\"mach\\"?t.holder?[...I(t.holder.sub||t.holder),t]:[...I(t.lvl),t]:[Q]}function At(t){if(!t||!st(t))return;const n=t.ref;if(t.kind===\\"ext\\"||t.kind===\\"state\\"){q(I(n.kind===\\"grp\\"?n:xt(n)));return}q([...F,xt(n)])}function pe(){F.length>1&&q(F.slice(0,-1),F[F.length-1])}const ge=t=>{for(let n=t.target;n&&n!==O;n=n.parentNode)if(n._n)return n._n;return null},Je=t=>{for(let n=t.target;n&&n!==O;n=n.parentNode)if(n._m)return n._m;return null};let N=null,Ht=null,St=!1;O.addEventListener(\\"pointerdown\\",t=>{if(t.button)return;if(N?.finger&&t.pointerType===\\"touch\\"){N=null;return}Ht=ge(t);const n=t.pointerType===\\"touch\\";n||O.focus({preventScroll:!0}),N={x:t.clientX,y:t.clientY,cx:v.x,cy:v.y,moved:!1,finger:n,n:Ht,m:Je(t)},n||O.setPointerCapture(t.pointerId)}),O.addEventListener(\\"pointermove\\",t=>{if(!N)return;const n=t.clientX-N.x,o=t.clientY-N.y;Math.abs(n)+Math.abs(o)>(N.finger?8:3)&&(N.moved=!0),!(!N.moved||N.finger&&!z)&&(v.x=N.cx-n/v.k,v.y=N.cy-o/v.k,ut())}),O.addEventListener(\\"pointercancel\\",()=>{N=null}),O.addEventListener(\\"pointerup\\",()=>{const t=N;N=null,!(!t||t.moved)&&(St=t.finger&&!z,!St&&(t.m?q(I(t.m)):t.finger&&t.n&&t.n===$&&st(t.n)?At(t.n):($=t.n,P())))}),O.addEventListener(\\"click\\",t=>{t.preventDefault(),St&&!z&&Lt(),St=!1}),O.addEventListener(\\"dblclick\\",t=>{tt||At(ge(t)||Ht)}),O.addEventListener(\\"wheel\\",t=>{if(!t.ctrlKey&&!t.metaKey&&!z)return;if(t.preventDefault(),!t.ctrlKey&&!t.metaKey)return v.x+=t.deltaX/v.k,v.y+=t.deltaY/v.k,ut();const n=O.getBoundingClientRect();pt(Math.exp(-t.deltaY*(t.ctrlKey?.01:.002)),t.clientX-n.left,t.clientY-n.top)},{passive:!1});function Rt(t){if(!t||tt&&!z)return;const n=t._n,o=n?{x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h}:t.getBBox(),l=()=>U()/v.k,i=()=>Z()/v.k,u=o.x+o.width,e=o.y+o.height;v.k>=.6&&o.x>=v.x&&u<=v.x+l()&&o.y>=v.y&&e<=v.y+i()||(v.k<.6&&(v.k=Math.min(1,(U()-40)/o.width,(Z()-40)/o.height)),v.x=o.x+o.width/2-l()/2,v.y=o.y+o.height/2-i()/2,ut())}const Ze=(t,n)=>{const o=b.nodes;if(!$){$=[...o].sort((u,e)=>u.x-e.x||u.y-e.y)[0]||null;return}let l=null,i=1/0;for(const u of o){if(u===$)continue;const e=u.x-$.x,m=u.y-$.y,s=e*t+m*n;if(s<=1)continue;const r=s+2.5*Math.abs(e*n-m*t);r<i&&(i=r,l=u)}l&&($=l)};function Pe(){const[t,n,o,l]=ue(),i=[O.getAttribute(\\"viewBox\\"),O.getAttribute(\\"aria-label\\")];O.setAttribute(\\"viewBox\\",`${t-24} ${n-24} ${o-t+48} ${l-n+48}`),O.setAttribute(\\"aria-label\\",`${F.map(Et).join(\\" › \\")}${y>=0?`, with ${X[y].label}`:\\"\\"}: ${Gt.textContent}`),window.inf?.picture?.(O),O.setAttribute(\\"viewBox\\",i[0]),O.setAttribute(\\"aria-label\\",i[1])}function Lt(){z||(tt||Oe.focus({preventScroll:!0}),window.inf?.expand?.(K,we())||Pe())}O.addEventListener(\\"keydown\\",t=>{const n=t.key;if(t.metaKey||t.ctrlKey||t.altKey||z&&n===\\"Escape\\")return;const o={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(o[n])Ze(...o[n]),P(),$&&Rt($.el);else if(n===\\"Enter\\")At($);else if(n===\\"Escape\\"||n===\\"Backspace\\"){if(!$&&!S&&F.length<2)return;$||S?($=null,S=null,P()):pe()}else if(n===\\"+\\"||n===\\"=\\")pt(1.25);else if(n===\\"-\\")pt(.8);else if(n===\\"0\\")Ct();else if((n===\\"f\\"||n===\\"F\\")&&!z)Lt();else if(n===\\"]\\"&&y>=0)ot(B+1);else if(n===\\"[\\"&&y>=0)ot(B<0?-1:B-1);else return;t.preventDefault()});const G=(t,n)=>{j(t).onclick=n};G(\\"[data-up]\\",pe),G(\\"[data-fit]\\",Ct),G(\\"[data-zo]\\",()=>pt(.8)),G(\\"[data-zi]\\",()=>pt(1.25)),G(\\"[data-fs]\\",Lt),G(\\"[data-open]\\",()=>At($)),G(\\"[data-next]\\",()=>ot(B+1)),G(\\"[data-prev]\\",()=>ot(B<0?-1:B-1)),G(\\"[data-more]\\",()=>{It.hidden=!It.hidden,xe.setAttribute(\\"aria-expanded\\",String(!It.hidden))}),j(\\"[data-keys]\\").textContent=tt?\\"\\":`Click or arrows choose · Enter goes in · ${z?\\"Backspace up · [ ] step through changes · scroll moves · ⌘-scroll zooms · Esc closes\\":\\"Esc back · [ ] step through changes · ⌘-scroll zooms · F full screen\\"}`;const Yt=()=>{let t=null;const n=i=>{if(!t)t=i;else{let u=0;for(;u<t.length&&t[u]===i[u];)u++;t=t.slice(0,u)}},o=[],l=i=>{o.push(i);for(const u of i.parts)u.sub&&l(u.sub)};l(Q);for(const i of ct)i.fl.length&&n(I(i.sub||i));for(const i of o){for(const u of i.gp)n(u.g?I(u.g):I(i));for(const u of[...i.links.filter(e=>e.st&&e.st!==\\"=\\"),...i.gl])n(u.a.g&&u.a.g===u.b.g?I(u.a.g):I(i));for(const u of i.gm)n(I(u))}for(const i of rt)i.st&&n(I(i));return t&&t.length?t:[Q]},Qt=j(\\"[data-cmps]\\"),Ve=[...X.keys()].map(t=>{const n=X[t].label||`Comparison ${t+1}`,o=D(\\"button\\",n,Qt);return o.setAttribute(\\"aria-pressed\\",\\"false\\"),o.onclick=()=>tn(y===t?-1:t),o}),Xt=()=>{for(const[t,n]of Ve.entries())n.setAttribute(\\"aria-pressed\\",String(t===y))};Qt.hidden=!X.length;function tn(t){if($t(t),Xt(),y>=0)return q(Yt());const n=l=>l.gone||l.kind===\\"part\\"&&!Ft(l);let o=F;for(;o.length>1&&n(o[o.length-1]);)o=o.slice(0,-1);q(o)}let Ut=0,be=0;new ResizeObserver(()=>{if(K.clientWidth===Ut&&(!z||K.clientHeight===be))return;Ut=K.clientWidth,be=K.clientHeight;const t=Ut<560;K.classList.toggle(\\"narrow\\",t),j(t?\\"[data-mcmp]\\":\\".bar\\").insertBefore(Qt,t?null:j(\\".zoom\\")),b&&Ct()}).observe(K);const Y=it.open||{},V=[...Zt];Number.isInteger(Y.changes)&&X[Y.changes]&&($t(Y.changes),Xt());function $e(t){const n=t.gm.find(l=>l.name===Y.at);if(n)return n;const o=t.gp.find(l=>l.path===Y.at);if(o)return o.g||t;for(const l of t.parts){const i=l.sub&&$e(l.sub);if(i)return i}return null}const qt=Y.at===void 0?null:Y.at===\\"\\"?Q:J[Y.at]?xt(J[Y.at]):ft[Y.at]||y>=0&&$e(Q)||null;if(Y.at!==void 0&&!qt&&V.push(`\\"open\\" names ${Y.at}, which is not a part\'s folder or a machine on the map.`),V.length){Bt.hidden=!1,D(\\"p\\",V.length===1?\\"This map has a problem to fix in its map files:\\":`This map has ${V.length} problems to fix in its map files:`,Bt);const t=D(\\"ul\\",\\"\\",Bt);for(const n of V.slice(0,8))D(\\"li\\",n,t);V.length>8&&D(\\"li\\",`and ${V.length-8} more`,t)}function ye(t){return t.kind===\\"lvl\\"?`L:${t.folder}`:t.kind===\\"grp\\"?`G:${t.lvl.folder}/${t.name}`:t.kind===\\"part\\"?`P:${t.path}`:`M:${t.name}`}function en(t){const n=o=>[o,...o.groups,...yt(o),...o.machs,...y<0?[]:o.gm].find(l=>ye(l)===t)||o.parts.reduce((l,i)=>l||i.sub&&n(i.sub),null);return typeof t==\\"string\\"?n(Q):null}function we(){return{place:F.map(ye),changes:y,chosen:$?$.key:null,step:B}}function ke(t){if(!t||typeof t!=\\"object\\")return;const n=Number.isInteger(t.changes)&&X[t.changes]?t.changes:-1;n!==y&&($t(n),Xt());const o=Array.isArray(t.place)?t.place.map(en):[],l=o.filter(Boolean).pop();q(o.length&&o.every(Boolean)?o:l?I(l):y>=0?Yt():[Q]),Number.isInteger(t.step)&&t.step>=0&&H[t.step]?ot(t.step):($=b.nodes.find(i=>i.key===t.chosen)||null,P(),$&&Rt($.el))}if(K.addEventListener(\\"inf-expanded\\",t=>ke(t.detail)),z){ke(Tt);const t=()=>document.activeElement===document.body&&O.focus({preventScroll:!0});t(),window.addEventListener(\\"focus\\",t)}else q(qt?I(qt):y>=0?Yt():[Q])})();"}');
+  const stage = /* @__PURE__ */ JSON.parse('{"style":"[data-inf-stage]{position:relative;pointer-events:none}[data-inf-stage] canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}","script":"(function(){\\"use strict\\";const ye={ring:.8,arcDeg:110,line:1.2,alpha:.6,turnRadPerS:.5},R=Math.PI*2,P=t=>Math.max(0,Math.min(1,t)),X=t=>t*t*(3-2*t),go=t=>1-(1-t)*(1-t);function mt(t,e,n){const s=(t-e)/n;return s<=0||s>=1?0:Math.sin(s*Math.PI)}function It(t,e,n,s,o){return P((t-e)/n)*(1-P((t-s)/o))}function ae(t){return Math.sin(t*1.7)*.5+Math.sin(t*2.9+1.3)*.3+Math.sin(t*4.7+4.1)*.2}class vt{constructor(e=0,n=3,s=.8){this.freq=n,this.zeta=s,this.x=e}freq;zeta;x;v=0;step(e,n){const s=R*this.freq,o=Math.max(1,Math.ceil(n*s/.5)),a=n/o;for(let i=0;i<o;i++)this.v+=(-2*this.zeta*s*this.v-s*s*(this.x-e))*a,this.x+=this.v*a;return this.x}}class mo{next=1.5+Math.random()*3;t=-1;again=!1;update(e,n){if(this.t<0)return n||(this.next-=e,this.next<=0&&(this.t=0,this.again=Math.random()<.22)),0;this.t+=e;const s=.16;return this.t>=s?this.again?(this.again=!1,this.t=0,0):(this.t=-1,this.next=2.4+Math.random()*4.2,0):Math.sin(this.t/s*Math.PI)}}const Ce=2.2;class Mo{sx=new vt(0,Ce,.9);sy=new vt(0,Ce,.9);tx=0;ty=0;next=1+Math.random()*2;hold=null;pull=null;update(e){let n,s;if(this.hold)n=this.hold.x,s=this.hold.y;else{if(this.next-=e,this.next<=0){this.next=1.2+Math.random()*2.6;const o=Math.random()*R,a=Math.random()*.7;this.tx=Math.cos(o)*a,this.ty=Math.sin(o)*a*.6,Math.random()<.3&&(this.tx=0,this.ty=0)}n=this.tx,s=this.ty}return this.pull&&(n+=(this.pull.x-n)*this.pull.w,s+=(this.pull.y-s)*this.pull.w),this.sx.step(n,e),this.sy.step(s,e),{x:this.sx.x,y:this.sy.x}}look(e,n){this.hold={x:e,y:n}}free(){this.hold=null}attract(e,n,s){const o=P(s);this.pull=o>0?{x:e,y:n,w:o}:null}setResponse(e){this.sx.freq=e,this.sy.freq=e}}const Un={reach:1,gain:1.2,yScale:.85,holdSeconds:2.5,releaseSeconds:1.2,captureSeconds:.25,trackHz:3.2};class yo{px=0;py=0;present=!1;sinceMove=Number.POSITIVE_INFINITY;w=0;tx=0;ty=0;opts;constructor(e={}){this.opts={...Un,...e}}configure(e){this.opts={...this.opts,...e}}move(e,n){this.px=e,this.py=n,this.present=!0,this.sinceMove=0}leave(){this.present=!1}update(e){this.sinceMove+=e;const n=this.opts,s=this.present&&this.sinceMove<n.holdSeconds,o=(s?n.captureSeconds:n.releaseSeconds)/3;this.w+=((s?1:0)-this.w)*(1-Math.exp(-e/Math.max(o,.001))),this.w<.001&&(this.w=0);const a=Math.hypot(this.px,this.py);if(a>1e-6){const i=a/Math.max(n.reach,.001),c=i/Math.sqrt(1+i*i)*n.gain;this.tx=this.px/a*c,this.ty=this.py/a*c*n.yScale}else this.tx=0,this.ty=0;return{x:this.tx,y:this.ty,weight:this.w,phase:s?\\"engaged\\":this.present?\\"resting\\":\\"absent\\"}}}const sn={tokenMin:100,tokenMax:5e5,minBoost:.1,maxBoost:1.4,durationMs:2e3,pulses:4,depth:1,glowSpill:.12};function on(t,e=sn){if(!(t>=0))return 0;const n=t/Math.max(1,e.durationMs);if(n>=1)return 0;const s=n<.07?n/.07*(n/.07)*(3-2*n/.07):1,o=(1-n)**1.7,a=1+e.depth*Math.sin(n*e.pulses*Math.PI*2)*(1-n);return s*o*a}function an(t,e){return .62+.34*Math.sin(e/103+t*2.17)+.12*Math.sin(e/41+t*4.91)}function wo(t,e,n,s){return Math.max(n,on(s-t)*e)}const dt={ringPx:40,tiltDeg:40,speedDegS:26,secondRingPastParts:10,partArcPx:30,ringStepPx:26,secondTiltDropDeg:18,firstNodeRad:-.3,secondNodeRad:1.1,collapse:\\"fold\\",crewGapPx:25,gemSpinRadS:.5};function xo(t){return t.filter(e=>e.state===\\"live\\")}function bo(t){if(t.state===\\"done\\")return 1;if(t.share!==void 0)return t.share;const e=t.parts.filter(n=>n.state===\\"done\\").length;return t.parts.length?e/t.parts.length:0}const Xn=Math.PI*2,Qn=Math.PI/180;function So(t,e=dt.crewGapPx){if(t<=0)return[];const n=e/dt.crewGapPx,s=t>dt.secondRingPastParts?[Math.ceil(t/2),Math.floor(t/2)]:[t],o=[];let a=0;for(const[i,c]of s.entries()){const r=Math.max(dt.ringPx,c*dt.partArcPx/Xn,i>0?a+dt.ringStepPx:0);a=r,o.push({radius:r*n,tilt:Math.max(0,dt.tiltDeg-i*dt.secondTiltDropDeg)*Qn,node:i===0?dt.firstNodeRad:dt.secondNodeRad,count:c})}return o}function Zn(t,e){const n=t.radius*Math.cos(e),s=t.radius*Math.sin(e),o=s*Math.cos(t.tilt),a=Math.cos(t.node),i=Math.sin(t.node);return{x:n*a-o*i,y:n*i+o*a,z:s*Math.sin(t.tilt)}}function ko(t,e,n=dt.crewGapPx,s=0){const o=So(t.length,n),a=new Map,i=s*dt.speedDegS*Qn;let c=0;for(const[r,h]of o.entries())for(let l=0;l<h.count;l++){const d=t[c++];if(!d)continue;const u=Xn*l/h.count+(r===0?i:.5-i),m=Zn(h,u);a.set(d.id,{x:e.x+m.x,y:e.y+m.y,z:m.z,ring:r})}return{places:a,rings:o}}const lt={startRadiusPx:150,capRadiusPx:256,orbitStepPx:46,seatsPerOrbit:24,firstTiltDeg:42,tiltStepDeg:23,firstNode:-.42,nodeStepDeg:46,speedDegPerSec:8,innerFasterShare:.75,phaseStep:.53},re=Math.PI/180;function Jn(t){return{radius:lt.capRadiusPx-t*lt.orbitStepPx,capacity:lt.seatsPerOrbit,inclination:8+((lt.firstTiltDeg-8+t*lt.tiltStepDeg)%74+74)%74,node:lt.firstNode+t*lt.nodeStepDeg*re,speedDegPerSec:lt.speedDegPerSec*(t%2===1?-1:1)*(1+lt.innerFasterShare*t),phase:t*lt.phaseStep}}const j=[Jn(0),Jn(1)];function Po(t,e){const n=t.length+e.length,s=[];let o=0,a=0;for(let i=0;i<n;i++)(a<e.length&&i>=Math.floor((a+.5)*n/e.length)||o>=t.length)&&a<e.length?s.push(e[a++]):s.push(t[o++]);return s}function Ut(t,e){const n=j[t];if(!n)throw new Error(\\"Unknown orbital plane\\");let s=0;if(e.forEach((i,c)=>{i>0&&(s=c)}),t<s)return n.radius;const o=e[t]??0;if(o<=1)return lt.startRadiusPx;const a=lt.startRadiusPx+(n.radius-lt.startRadiusPx)*(o-1)/(n.capacity-1);return Math.min(n.radius,a)}function ts(t,e){const n=j[t];if(!n)throw new Error(\\"Unknown orbital plane\\");return-(e/1e3)*re*n.speedDegPerSec}function es(t,e,n,s=0){const o=j[t];if(!o)throw new Error(\\"Unknown orbital plane\\");const a=n??o.radius,i=o.inclination*re*(1-s),c=a*Math.cos(e),r=a*Math.sin(e)*Math.cos(i);return{x:c*Math.cos(o.node)-r*Math.sin(o.node),y:c*Math.sin(o.node)+r*Math.cos(o.node),z:a*Math.sin(e)*Math.sin(i)}}const E={threshold:48,innerRadiusPx:92,outerRadiusPx:272,sweepTurns:.725,armSteps:240,tiltDeg:40,node:lt.firstNode,armStarts:[.4,.4+Math.PI],speedDegPerSec:8,minGlyphShare:.44,roomGlyphs:.9,glideInMs:1500,shimmer:.25,glideOutMs:600,dust:{motes:520,seed:7,spreadRad:.1,spreadPx:9,spreadGrowPx:18,innerCutPx:70}};function rn(t){return t>E.threshold}const ns=(()=>{const t=E.sweepTurns*2*Math.PI,e=E.outerRadiusPx-E.innerRadiusPx,n=[0];for(let o=1;o<=E.armSteps;o++){const a=E.innerRadiusPx+e*(o-.5)/E.armSteps;n.push((n[o-1]??0)+Math.hypot(e/E.armSteps,a*t/E.armSteps))}const s=n[E.armSteps]??0;return{length:s,turnAt(o){const a=Math.max(0,Math.min(1,o))*s;let i=0,c=E.armSteps;for(;c-i>1;){const h=i+c>>1;(n[h]??0)<a?i=h:c=h}const r=(n[c]??0)-(n[i]??0)||1;return(i+(a-(n[i]??0))/r)/E.armSteps}}})();function ss(t){return-(t/1e3)*re*E.speedDegPerSec}function os(t,e,n,s=1,o=0){const a=ns.turnAt(e),i=(E.armStarts[t%2]??0)+a*E.sweepTurns*2*Math.PI+n,c=(E.innerRadiusPx+(E.outerRadiusPx-E.innerRadiusPx)*a)*s;return cn(i,c,o)}function cn(t,e,n=0){const s=E.tiltDeg*re*(1-n),o=e*Math.cos(t),a=e*Math.sin(t)*Math.cos(s);return{x:o*Math.cos(E.node)-a*Math.sin(E.node),y:o*Math.sin(E.node)+a*Math.cos(E.node),z:e*Math.sin(t)*Math.sin(s)}}function Ao(t,e,n,s){if(s<=0)return 1;const o=ns.length/Math.max(1,t)*e*Math.cos(E.tiltDeg*re);return 1+(Math.max(E.minGlyphShare,Math.min(1,o/(n*E.roomGlyphs)))-1)*Math.min(1,s)}const Ro=(()=>{let t=E.dust.seed;const e=()=>(t=t*16807%2147483647,(t-1)/2147483646),n=()=>Math.sqrt(-2*Math.log(e()+1e-9))*Math.cos(2*Math.PI*e());return Array.from({length:E.dust.motes},(s,o)=>{const a=e()*1.16-.08;return{arm:o%2,u:a,turn:n()*E.dust.spreadRad,offsetPx:n()*(E.dust.spreadPx+E.dust.spreadGrowPx*Math.abs(a)),sizePx:.5+e(),alpha:.16+e()*.4,twinkle:e()*2*Math.PI,tint:e()}})})(),we=Math.PI/180,ht={clearOfOrbitPx:50,edgePx:240,rays:1.4,sideRay:.62,rayWidth:1.15,glow:.22,light:.82,twinkle:.5,twinkleLight:.18,twinkleLength:.12,twinkleRate:1.3,lift:.25,depth:.62,placeRate:6,blendRate:4.5},as=[-135,45,-45,135],Io=[.4,.82,.3,.74,.46,.88,.28,.7,.42,.84,.34,.78,.4],vo=[0,1.5,-2,1,-1.5,2,-1,.5,-2,1.5,0,-1,2],Eo=12,To=11,rs=16,ln=41;function Co(t,e,n){const s=j[t];if(!s)return 0;const o=e-s.node,a=n*Math.cos(s.inclination*we);return n*a/Math.hypot(a*Math.cos(o),n*Math.sin(o))}function No(t,e){if(t<=0)return{points:[],joins:[]};const n=u=>e.reduce((m,g)=>Math.max(m,Co(g.plane,u,g.radius)),0)+ht.clearOfOrbitPx,s=u=>ht.edgePx/Math.max(Math.abs(Math.cos(u)),Math.abs(Math.sin(u))),o=u=>s(u*we)-n(u*we),a=(u,m)=>{let g=u;const p=Math.round((g-45)/90)*90+45;let M=g*we,w=n(M),x=s(M);for(let b=0;b<14&&(M=g*we,w=n(M),x=s(M),!(x-w>=10));b++)g+=(p-g)*.25;const k=w+m*Math.max(0,x-w);return{x:Math.cos(M)*k,y:Math.sin(M)*k}},i=(u,m,g)=>{let p=u,M=u;for(;p-2>=m&&o(p-2)>=rs;)p-=2;for(;M+2<=g&&o(M+2)>=rs;)M+=2;return[p,M]},c=[],r=[];let h=t;for(const u of as){const m=c[0],g=u===-45&&m?Math.min(u,Math.max(u-ln,m[1]+14)):u-ln,p=u===-135?-44:u+ln,M=i(u,g,p);c.push(M);const w=Math.min(h,Math.floor((M[1]-M[0])/To)+1);r.push(w),h-=w}for(let u=0;h>0;u++,h--)r[u%2]=(r[u%2]??0)+1;const l=[],d=[];return as.forEach((u,m)=>{const[g,p]=c[m]??[u,u],M=r[m]??0;if(M===0)return;const w=Math.min(Eo,(p-g)/Math.max(1,M-1)),x=[];let k=0,b=0;for(let S=0;S<M;S++){const v=u+(b+1)*w<=p+.01,q=u-(k+1)*w>=g-.01;S===0?x.push(0):S%2===1&&v||!q?x.push(++b):x.push(-++k)}const I=Math.min(Math.max(u,g-Math.min(...x)*w),p-Math.max(...x)*w),A=l.length;for(const S of x){const v=((S<0?S-1:S)%13+13)%13;l.push(a(I+S*w+(vo[v]??0)*Math.min(1,w/8),Io[v]??.5))}const O=x.map((S,v)=>v).sort((S,v)=>(x[S]??0)-(x[v]??0));for(let S=1;S<O.length;S++)d.push([A+(O[S-1]??0),A+(O[S]??0)])}),{points:l,joins:d}}function Fo(t,e,n){return n?0:ht.twinkle*Math.sin(e/1e3*ht.twinkleRate+t*11)}const Pt=1/Math.sqrt(3),_o=[[Pt,Pt,Pt],[Pt,-Pt,-Pt],[-Pt,Pt,-Pt],[-Pt,-Pt,Pt]],zo=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],is=(t,e)=>Math.hypot(t[0]-e[0],t[1]-e[1],t[2]-e[2]),cs=([t,e,n])=>{const s=Math.hypot(t,e,n);return[t/s,e/s,n/s]};function ls(t){let e=Number.POSITIVE_INFINITY;for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)e=Math.min(e,is(t[s],t[o]));const n=[];for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)is(t[s],t[o])<e*1.01&&n.push([s,o]);return n}const hs=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],hn=(1+Math.sqrt(5))/2,Ne=[-1,1].flatMap(t=>[-1,1].flatMap(e=>[[0,t,e*hn],[t,e*hn,0],[e*hn,0,t]].map(cs))),un=ls(Ne);(()=>{const t=[...un],e=[],n=(s,o)=>e.some(([a,i])=>a===s&&i===o||a===o&&i===s);for(;t.length>0;){let s=0,o=-1;for(const[a,[i,c]]of t.entries()){let r=0;for(let h=0;h<Ne.length;h++)n(i,h)&&n(c,h)&&(r+=3);e.some(([h,l])=>h===i||l===i||h===c||l===c)&&r++,r>o&&(o=r,s=a)}e.push(...t.splice(s,1))}return e})();function Oo(){const t=[...Ne],e=new Map,n=(c,r)=>{const h=`${Math.min(c,r)}:${Math.max(c,r)}`,l=e.get(h);if(l!==void 0)return l;const d=t[c],u=t[r];return t.push(cs([d[0]+u[0],d[1]+u[1],d[2]+u[2]])),e.set(h,t.length-1),t.length-1},s=new Set(un.map(([c,r])=>`${c}:${r}`)),o=(c,r)=>s.has(`${Math.min(c,r)}:${Math.max(c,r)}`),a=new Map,i=(c,r)=>a.set(`${Math.min(c,r)}:${Math.max(c,r)}`,[c,r]);for(let c=0;c<12;c++)for(let r=c+1;r<12;r++)for(let h=r+1;h<12;h++){if(!o(c,r)||!o(r,h)||!o(c,h))continue;const l=n(c,r),d=n(r,h),u=n(h,c);for(const[m,g]of[[c,l],[l,r],[r,d],[d,h],[h,u],[u,c],[l,d],[d,u],[u,l]])i(m,g)}return{v:t,e:[...a.values()],ink:[.62,.62,.66*.8],nodes:12}}const us={v:_o,e:zo,ink:[1,1,1]},Go={low:us,medium:{v:hs,e:ls(hs),ink:[.92,.95,.9]},high:{v:Ne,e:un,ink:[.8,.82,.66]},premium:Oo()};function Do(t){return t?Go[t]:us}const Yt=[255,244,224],Lo=900,fs=.3;function Ot(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function K(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`}function fn(t,e,n=0,s=0,o=0){const a=Math.max(0,Math.min(1,e)),i=Math.max(0,Math.min(1,n)),c=Math.max(0,Math.min(1,s)),r=Math.max(0,Math.min(1,o)),h=.55+.45*a,l=h+(ie.strength-h)*i;return{color:Ot(t.accent,t.hot,Math.max(a,i*r)),strength:l+(Gt.wire-l)*c}}const ie={strength:.6,ring:.8,arc:1.1,dashes:12,dashShare:.55},Gt={ring:.9,lo:.25,hi:.85,swell:.06,halo:.12,haloReach:1.3,wire:.55,line:1.2};function Bo(t,e,n,s,o){const a=(e.captain??0)*e.alpha*e.unfold;if(a<=.01)return;const i=e.captainBreath??.5,c=e.size*Gt.haloReach,r=Gt.halo*(.4+.6*i)*a;if(r>.005){const l=t.createRadialGradient(n,s,0,n,s,c);l.addColorStop(0,K(o.accent,r)),l.addColorStop(1,K(o.accent,0)),t.fillStyle=l,t.beginPath(),t.arc(n,s,c,0,R),t.fill()}const h=e.size*Gt.ring*(1+Gt.swell*(i-.5));t.globalAlpha=1,t.lineCap=\\"round\\",t.strokeStyle=K(o.accent,(Gt.lo+(Gt.hi-Gt.lo)*i)*a*o.boost),t.lineWidth=Gt.line,t.beginPath(),t.arc(n,s,h,0,R),t.stroke()}function Wo(t,e,n,s,o){const a=(e.wait??0)*e.alpha*e.unfold;if(a<=.01)return;if(e.batch){const r=ye.arcDeg*Math.PI/360,h=e.batchTurn??0;t.globalAlpha=1,t.lineCap=\\"round\\",t.lineWidth=ye.line,t.strokeStyle=K(o.accent,ye.alpha*a*o.boost);for(const l of[0,Math.PI])t.beginPath(),t.arc(n,s,e.size*ye.ring,l-r+h,l+r+h),t.stroke();return}const i=e.size*ie.ring,c=R*i/ie.dashes;t.lineCap=\\"butt\\",t.globalAlpha=1,t.strokeStyle=K(o.accent,(e.waitArc===void 0?.6:.3)*a*o.boost),t.lineWidth=1,t.setLineDash([c*ie.dashShare,c*(1-ie.dashShare)]),t.beginPath(),t.arc(n,s,i,0,R),t.stroke(),t.setLineDash([]),e.waitArc!==void 0&&(t.lineCap=\\"round\\",t.strokeStyle=K(Ot(o.accent,Yt,.2),.9*a),t.lineWidth=1.4,t.beginPath(),t.arc(n,s,i,e.waitArc,e.waitArc+ie.arc),t.stroke())}function jo(t,e){return Ot(fn(e,t.work,t.wait,t.captain,t.job).color,Yt,ht.lift)}function Vo(t,e,n,s,o){const a=(e.star??0)*e.alpha*e.unfold;if(a<=.01)return;const i=e.twinkle??0,c=jo(e,o),r=a*(ht.light+ht.twinkleLight*i)*o.boost,h=e.size,l=ht.rays*h*(1+ht.twinkleLength*i);t.globalAlpha=1;const d=t.createRadialGradient(n,s,0,n,s,h);d.addColorStop(0,K(c,ht.glow*r)),d.addColorStop(1,K(c,0)),t.fillStyle=d,t.beginPath(),t.arc(n,s,h,0,R),t.fill();const u=ht.rayWidth;for(const[m,g,p]of[[0,-1,1],[0,1,1],[-1,0,ht.sideRay],[1,0,ht.sideRay]]){const M=n+m*l*p,w=s+g*l*p,x=t.createLinearGradient(n,s,M,w);x.addColorStop(0,K(c,r)),x.addColorStop(.4,K(c,r*.5)),x.addColorStop(1,K(c,0)),t.fillStyle=x,t.beginPath(),t.moveTo(n-g*u,s+m*u),t.lineTo(M,w),t.lineTo(n+g*u,s-m*u),t.closePath(),t.fill()}}function $o(t){return Ot(t.accent,Yt,.4)}function Ho(t,e,n,s,o,a){const i=Ot(fn(a,n.work,n.wait,n.captain,n.job).color,Yt,.25),c=e.length-1;t.lineCap=\\"round\\";for(let r=0;r<c;r++){const h=e[r],l=e[r+1];if(!h||!l)continue;const d=1-r/c;t.strokeStyle=K(i,.42*d*d*n.alpha*n.unfold*a.boost),t.lineWidth=Math.max(.6,n.size*.2*d),t.beginPath(),t.moveTo(s+h.x,o+h.y),t.lineTo(s+l.x,o+l.y),t.stroke()}}function ds(t,e,n,s,o,a){const i=e.nudge>.001?e.nudge*3:0,c=n+e.x+(i?ae(a/1e3*14+e.seed)*i:0),r=s+e.y+(i?ae(a/1e3*13+e.seed*1.7)*i:0),h=e.size,l=h*.4,d=$o(o);if(e.streak&&e.unfold>.01&&Ho(t,e.streak,e,n,s,o),e.spark>.01){for(let V=0;V<e.trail.length;V++){const B=e.trail[V];B&&(t.fillStyle=K(d,(.55-V*.15)*e.spark*e.alpha),t.beginPath(),t.arc(n+B.x,s+B.y,(2.2-V*.4)*(h/30),0,R),t.fill())}const C=2.8*e.spark*(h/30)+.6,L=t.createRadialGradient(c,r,0,c,r,C*4);L.addColorStop(0,K(o.accent,.35*e.spark*e.alpha)),L.addColorStop(1,K(o.accent,0)),t.fillStyle=L,t.beginPath(),t.arc(c,r,C*4,0,R),t.fill(),t.fillStyle=K(d,.95*e.spark*e.alpha),t.beginPath(),t.arc(c,r,C,0,R),t.fill()}if(e.unfold<=.01)return;Vo(t,e,c,r,o),Bo(t,e,c,r,o),Wo(t,e,c,r,o);const u=e.work,m=e.flicker,g=fn(o,u,e.wait,e.captain,e.job),p=m*sn.glowSpill,M=(.14*u+.5*p)*e.alpha*e.unfold,w=h*(.95+.2*p);if(M>.005){const C=t.createRadialGradient(c,r,0,c,r,w);C.addColorStop(0,K(g.color,M)),C.addColorStop(1,K(g.color,0)),t.fillStyle=C,t.beginPath(),t.arc(c,r,w,0,R),t.fill()}const x=Ot(g.color,Yt,Math.min(1,e.flash*.5+p*.4)),k=Math.cos(e.spin),b=Math.sin(e.spin),I=Math.cos(e.spin*.6),A=Math.sin(e.spin*.6),O=e.unfold,S=Do(e.tier),[v,q,xt]=S.ink,G=S.v.map(([C,L,V])=>{const B=C*k-V*b,f=C*b+V*k,T=L*I-f*A,z=3/(3-(L*A+f*I));return[c+B*z*l*O,r+T*z*l*O,z]}),D=g.strength*e.alpha*o.boost,pt=Math.max(1,Math.min(1.6,1.4*(h/30)))*q;t.lineWidth=pt,t.lineCap=\\"round\\",t.strokeStyle=K(x,1);const gt=Math.floor(e.seed*8);for(let C=0;C<S.e.length;C++){const[L,V]=S.e[C],B=G[L],f=G[V];if(!B||!f)continue;let T=Math.max(.35,Math.min(.9,.4+((B[2]+f[2])/2-.85)*.9))*D*v;if(m>0){const et=m*an(C+gt,a);t.strokeStyle=K(Ot(x,Yt,Math.min(1,et*.7)),1),T*=1+.9*et}t.globalAlpha=Math.min(1,T),t.beginPath(),t.moveTo(B[0],B[1]),t.lineTo(f[0],f[1]),t.stroke()}if(u>.05&&O>.9){const C=a/Lo+e.seed,L=C-Math.floor(C);if(L<fs){const V=Math.sin(L/fs*Math.PI)*u*e.alpha,B=S.e[Math.floor(C)%S.e.length],f=B?G[B[0]]:void 0,T=B?G[B[1]]:void 0;f&&T&&(t.globalAlpha=V,t.strokeStyle=K(Ot(g.color,Yt,.75),1),t.lineWidth=pt*.6,t.beginPath(),t.moveTo(f[0],f[1]),t.lineTo(T[0],T[1]),t.stroke(),t.lineWidth=pt)}}t.fillStyle=K(x,1);const st=S.nodes??G.length;for(let C=0;C<st;C++){const L=G[C];if(!L)continue;let V=1+.5*u*Math.max(0,Math.sin(a/300+C*1.3+e.seed)),B=Math.max(.5,Math.min(1,.5+(L[2]-.85)*.8))*D*v;if(m>0){const f=m*an(C+gt+20,a);t.fillStyle=K(Ot(x,Yt,Math.min(1,f*.6)),1),V+=.15*m,B*=1+.45*f}t.globalAlpha=Math.min(1,B),t.beginPath(),t.arc(L[0],L[1],1.2*(h/28)*V*(.4+.6*O)*xt,0,R),t.fill()}t.globalAlpha=1}const dn={durationMs:6e3,warpSpeed:1},Xt={inAt:.03,inFor:.17,outAt:.8,outFor:.16,jumpAt:.14,exitAt:.78},Yo={tunnel:9,sphere:5,corkscrew:4},qo=t=>It(t,Xt.inAt,Xt.inFor,Xt.outAt,Xt.outFor);function Ko(t){const e=X(P((t-Xt.inAt)/.11))*.16,n=X(P((t-Xt.jumpAt)/.07));return(e+.84*n)*(1-X(P((t-Xt.exitAt)/.09)))}const ps=1.15,Fe=600;(()=>{const t=new Float64Array(Fe+1),e=dn.durationMs/1e3;let n=0;for(let s=1;s<=Fe;s++)n+=Ko((s-.5)/Fe)*ps*dn.warpSpeed*e/Fe,t[s]=n;return t})();const Uo=(t,e)=>1+Yo[t]*ps*dn.warpSpeed*e;function Xo(t,e){const n=qo(t);return e*1.12*X(P(n*1.4))*(1+.22*mt(t,.45,.13))}const Qo=(t,e)=>Math.sqrt((e*1.3)**2+.72*t*t),Zo=.3;function Jo(t,e,n){const o=-(64+Math.min(35,253/Math.max(e,1))*t),a=Qo(o,n.coreR)*.62,i=n.tv*2.2+n.t*.8-t*Math.min(.78,9/Math.max(e,1));return{x:o+Zo*a*Math.sin(i),y:-a*Math.cos(i),z:Math.sin(i)}}const ta=(t,e)=>[ae(t*14+e*3.1),ae(t*13+e*5.7)],_e={radiusPx:64,degPerSec:24,maxCompanions:3};function ea(t,e){const n=j[t];if(!n)throw new Error(\\"Unknown orbital plane\\");const s=n.inclination*Math.PI/180,o=Math.cos(n.node),a=Math.sin(n.node),i=[o*Math.cos(e)-a*Math.cos(s)*Math.sin(e),a*Math.cos(e)+o*Math.cos(s)*Math.sin(e),Math.sin(s)*Math.sin(e)],c=[a*Math.sin(s),-o*Math.sin(s),Math.cos(s)];return{radial:i,normal:c}}function na(t,e,n,s=_e.radiusPx){const{radial:o,normal:a}=ea(t,e);return[s*(o[0]*Math.cos(n)+a[0]*Math.sin(n)),s*(o[1]*Math.cos(n)+a[1]*Math.sin(n)),s*(o[2]*Math.cos(n)+a[2]*Math.sin(n))]}function sa(t,e,n,s){const o=s?0:n/1e3*(Math.PI/180)*_e.degPerSec;return 1.2+t/Math.max(1,e)*Math.PI*2+o}function oa(t,e,n){const s=new Map(t);for(const[a,i]of e){const c=s.get(i);if(c?.blockerId!==a&&!c?.arrows.includes(a))continue;const r=c.arrows.filter(h=>h!==a);c.mode===\\"tether\\"&&r.length>0?s.set(i,{...c,arrows:r}):s.delete(i)}const o=new Map;for(const[a,i]of e){if(s.has(a)||a===i||!n(a)||!n(i))continue;const c=o.get(i)??[];c.push(a),o.set(i,c)}for(const[a,i]of o){i.sort();const c=[...s.values()].filter(d=>d.mode===\\"satellite\\"&&d.blockerId===a).sort((d,u)=>d.index-u.index),r=c.length+i.length,l=!(s.get(a)?.mode===\\"satellite\\")&&r<=_e.maxCompanions;if(l)for(const[d,u]of c.entries())s.set(u.waiterId,{...u,index:d,count:r});i.forEach((d,u)=>{s.set(d,{waiterId:d,mode:l?\\"satellite\\":\\"tether\\",blockerId:a,index:c.length+u,count:l?r:1,arrows:[a]})})}return s}function aa(t,e){for(const[n,s]of t)e.has(n)?s.arrows.length>0?t.set(n,{...s,mode:\\"tether\\",index:0,count:1}):t.delete(n):s.mode===\\"satellite\\"&&e.has(s.blockerId)&&t.set(n,{...s,mode:\\"tether\\",index:0,count:1})}function ra(t){const{cues:e,seats:n,scenes:s,crew:o,now:a,settled:i}=t,c=new Map,r=new Map,h=new Set(n.keys()),l=new Map,d=[];for(const[u,m]of e){if(m.mode!==\\"satellite\\"||t.blending){c.set(u,{x:0,y:0,z:0,arrows:m.arrows});continue}const g=r.get(m.blockerId)??[];g.push(u),r.set(m.blockerId,g)}for(const[u,m]of r){const g=o.get(u),p=g?s.get(u):void 0;if(g?.phase!==\\"orbiting\\"||!p){for(const x of m)c.set(x,{x:0,y:0,z:0,arrows:[u]});continue}const M=m.flatMap(x=>{const k=e.get(x),b=o.get(x);if(!k||!b||b.phase!==\\"orbiting\\")return[];const I=na(g.plane,g.angle.x,sa(k.index,k.count,a,i),_e.radiusPx*(t.circle?.(g.plane)??1));return[{id:x,x:p.x+I[0],y:p.y+I[1],z:I[2]}]}),w=!m.some(x=>t.fallback.has(x))&&M.length===m.length;if(!w)d.push(...m);else for(const x of m)h.add(x),l.set(x,{blocker:u,origin:{x:p.x,y:p.y,z:p.z}});for(const x of m){const k=M.find(I=>I.id===x),b=s.get(x);c.set(x,w&&k&&b?{x:k.x-b.x,y:k.y-b.y,z:k.z-(b.z??0),arrows:[u]}:{x:0,y:0,z:0,arrows:[u]})}}for(const[u,m]of n){const g=s.get(u);g&&c.set(u,{x:m.x-g.x,y:m.y-g.y,z:m.z-g.z,arrows:e.get(u)?.arrows??[]})}return{wanted:c,offMain:h,circleBases:l,failed:d}}function gs(t,e,n){const s=j[e]?.speedDegPerSec??E.speedDegPerSec;return{key:t,offset:n*E.speedDegPerSec/s}}const ms=t=>(t%R+R)%R;class ia{constructor(e){this.glyph=e}glyph;blend=0;shimmer=0;large=!1;from=0;at=Number.NEGATIVE_INFINITY;along=new Map;first=[];cuts=[];seatCounts=[];tick={now:0,settled:!0,dt:0,time:0,counts:[],mix:1};advance(e,n,s){this.tick=s;const o=!this.large&&!s.settled&&rn(e.length)&&!rn(e.reduce((a,i)=>a+ +(i.phase!==\\"spawning\\"),0));this.step(e.length,o,s.now,s.settled),this.large||this.blend>0?this.seat(n(),s.dt,s.settled):this.first.length&&(this.along.clear(),this.first=[],this.cuts=[],this.seatCounts=[])}blendScene(e,n,s,o,a,i){const c=this.blend*i;if(c<=0)return e;const r=Math.max(0,Math.min(j.length-1,Math.floor(n))),h=Math.min(j.length-1,r+1),l=P(n-r),d=Ut(r,this.tick.counts),u=Ut(h,this.tick.counts),m=d+(u-d)*l||1,g=this.scene(n,this.alongOf(o.key),this.tick.time,o.offset,s/m,a);return{x:e.x+(g.x-e.x)*c,y:e.y+(g.y-e.y)*c,z:e.z+(g.z-e.z)*c,depth:e.depth+(g.depth-e.depth)*c}}rimPoint(e,n,s,o,a){const i=this.blend*o;if(i<=0)return e;const c=Ut(0,this.tick.counts)||1,r=cn(n,E.outerRadiusPx*s/c,a);return{x:e.x+(r.x-e.x)*i,y:e.y+(r.y-e.y)*i,z:e.z+(r.z-e.z)*i,depth:e.depth}}glyphShare(e,n){return Ao(this.seats(e),this.glyph.share,this.glyph.px,n)}circleShare(e){return this.glyphShare(e,this.blend*this.tick.mix)}crewFrame(e,n){return n>0?{galaxy:{blend:n,seats:this.seats(e)}}:{}}frame(e,n,s,o){if(e<=0)return{};const a=o({x:0,y:0,depth:.5}),i=o({x:1,y:0,depth:.5}),c=Math.hypot(i.x-a.x,i.y-a.y)||1;return{galaxy:{blend:e,dust:this.dust(e,this.tick.time,n,s,c,o)}}}step(e,n,s,o){const a=rn(e);if(o){this.large=a,this.from=this.blend=a?1:0,this.at=Number.NEGATIVE_INFINITY,this.shimmer=0;return}if(a!==this.large&&(!a||!n)&&(this.large=a,this.from=this.blend,this.at=s),this.large){const i=P((s-this.at)/E.glideInMs);this.blend=this.from+(1-this.from)*X(i),this.shimmer=this.from<1?E.shimmer*Math.sin(Math.PI*i):0}else this.blend=this.from*(1-X(P((s-this.at)/E.glideOutMs))),this.shimmer=0}seat(e,n,s){this.seatCounts=e.map(o=>o.length),e.forEach((o,a)=>{if(o.length===0){this.first[a]=void 0;return}const c=o.find(h=>h.key===this.first[a])?.slot??this.cuts[a]??j[a]?.phase??0,r=[...o].sort((h,l)=>ms(h.slot-c)-ms(l.slot-c));this.first[a]=r[0]?.key,this.cuts[a]=r[0]?.slot??c,r.forEach((h,l)=>{const d=(l+.5)/r.length,u=this.along.get(h.key);u?s?(u.x=d,u.v=0):u.step(d,n):this.along.set(h.key,new vt(d,.8,1))})})}forget(e){return this.along.delete(e)}alongOf(e){return this.along.get(e)?.x??.5}seats(e){return this.seatCounts[e]??0}scene(e,n,s,o,a,i){const c=ss(s)+o,r=Math.max(0,Math.min(j.length-1,Math.floor(e))),h=Math.min(j.length-1,r+1),l=P(e-r),d=os(r,n,c,a,i),u=l===0?d:os(h,n,c,a,i),m=d.z+(u.z-d.z)*l;return{x:d.x+(u.x-d.x)*l,y:d.y+(u.y-d.y)*l,z:m,depth:.5+m/512}}dust(e,n,s,o,a,i){if(e<.01)return[];const c=E.sweepTurns*R,r=E.outerRadiusPx-E.innerRadiusPx,h=ss(n),l=[];for(const d of Ro){const u=E.innerRadiusPx+r*d.u+d.offsetPx;if(u<E.dust.innerCutPx)continue;const m=(E.armStarts[d.arm]??0)+d.u*c+h+d.turn,g=cn(m,u),p=i({x:g.x,y:g.y,depth:.5+g.z/512}),M=o?1:.75+.25*Math.sin(s/1e3*1.3+d.twinkle);l.push({x:p.x,y:p.y,size:d.sizePx*Math.max(.6,a),alpha:d.alpha*e*M,tint:d.tint})}return l}}const Qt={shower:{durationMs:6500,meteors:50,trail:1,wish:!0},storm:{durationMs:6500,meteors:200,trail:1},fireball:{durationMs:7e3,fragments:30,trail:1},stars:90,crewLight:.6,reachPx:276},W={radiant:[.5,-.62],showerFrom:.15,showerFor:.66,brightAt:.5,brightFor:.16,stormDeg:118,stormFrom:.09,stormFor:.72,landAt:.58,landSpread:.22,landFor:.06,from:[-1.05,-.5],to:[1.05,.22],crossAt:.2,crossFor:.44,flares:[[.36,.5],[.58,.7],[.86,1]]},H=Qt.reachPx,ca=280*.27,Ms=H*1.2,la=t=>t-Math.floor(t),xe=(t,e=1e6)=>Math.round(t*e)/e,Zt=t=>Object.fromEntries(Object.entries(t).map(([e,n])=>[e,typeof n==\\"number\\"?xe(n):n])),F=(t,e)=>xe(la(Math.sin(t*127.1+e*311.7)*43758.5453),1e4),ha=t=>Qt[t].durationMs/1e3,pn=(t,e)=>1-X(P((Math.hypot(t,e)/H-.72)/.28)),ze=[xe(Math.cos(W.stormDeg*Math.PI/180)),xe(Math.sin(W.stormDeg*Math.PI/180))],ua=(()=>{const t=[],e=W.radiant[0]*H,n=W.radiant[1]*H;for(let r=0;r<Qt.shower.meteors;r++){const h=H*Math.sqrt(F(r,51))*.96,l=F(r,52)*R,d=Math.cos(l)*h,u=Math.sin(l)*h,m=Math.hypot(d-e,u-n)||1,g=(d-e)/m,p=(u-n)/m,M=18.7+m*(.5+.45*F(r,53)),w=F(r,55)**2.2;t.push({x0:d-g*M/2,y0:u-p*M/2,ux:g,uy:p,L:M,t0:r===0?.085:r===1?.885:W.showerFrom+W.showerFor*((F(r,56)+F(r,57))/2)**.9,life:.45+.5*F(r,54),lifeF:0,mag:.5+.7*w,w:1.6+2*w,flare:w>.45?.5:0,linger:w>.4?.4+.7*w:0,near:!1})}const s=.33*H,o=-.5*H,a=-.66*H,i=.36*H,c=Math.hypot(a-s,i-o);return t.push({x0:s,y0:o,ux:(a-s)/c,uy:(i-o)/c,L:c,t0:W.brightAt,life:1,lifeF:W.brightFor,mag:1.5,w:4.6,flare:.9,linger:1.3,near:!1}),t.map(Zt)})(),Oe=(t,e,n,s)=>t===0?e:t===1?n:s,fa=(()=>{const t=[],e=-ze[0]*H*5,n=-ze[1]*H*5;for(let s=0;s<Qt.storm.meteors;s++){const o=F(s,61),a=o<.58?0:o<.9?1:2,i=F(s,64),c=H*Math.sqrt(F(s,62)),r=F(s,63)*R;let h=Math.cos(r)*c,l=Math.sin(r)*c;const d=Math.hypot(h-e,l-n),u=(h-e)/d,m=(l-n)/d;if(a===2){const p=h*-m+l*u,M=ca*1.25;if(Math.abs(p)<M){const w=(p<0?-M:M)-p;h+=-m*w,l+=u*w}}const g=H*Oe(a,.36+.26*i,.6+.4*i,1+.5*i);t.push({x0:h-u*g/2,y0:l-m*g/2,ux:u,uy:m,L:g,t0:W.stormFrom+W.stormFor*((F(s,65)+F(s,66))/2),life:Oe(a,.6+.3*i,.44+.2*i,.32+.14*i),lifeF:0,mag:Oe(a,.42+.22*i,.62+.3*i,.95+.3*i),w:Oe(a,1.3,2,3),flare:0,linger:a===2?.35:0,near:a===2})}return t.map(Zt)})(),At=(()=>{const t=W.from[0]*H,e=W.from[1]*H,n=Math.hypot(W.to[0]-W.from[0],W.to[1]-W.from[1])*H;return Zt({x0:t,y0:e,len:n,ux:(W.to[0]-W.from[0])*H/n,uy:(W.to[1]-W.from[1])*H/n})})();[[.07,-.42,.5,.5],[.135,.3,.42,.42],[.76,.2,.46,.5]].map(([t,e,n,s])=>({x0:-At.ux*n*H*.5-At.uy*e*H,y0:-At.uy*n*H*.5+At.ux*e*H,ux:At.ux,uy:At.uy,L:n*H,t0:t,life:.55,lifeF:0,mag:s,w:1.3,flare:0,linger:0,near:!1})).map(Zt),Array.from({length:Qt.fireball.fragments},(t,e)=>{const n=F(e,71);return{u:n<.2?.36+.03*F(e,72):n<.4?.58+.03*F(e,72):.14+.7*F(e,72),v:.82+.18*F(e,73),drag:.9+1.6*F(e,74),side:(F(e,75)-.5)*2*(8+20*F(e,76)),life:.8+.9*F(e,77),w:1.4+1.7*F(e,78),a:.65+.35*F(e,79),turn:0}}).map(Zt),Array.from({length:9},(t,e)=>({u:W.flares[2][0],v:.6+.7*F(e,82),drag:2,side:0,life:.6+.6*F(e,83),w:1.4+1.4*F(e,84),a:1,turn:(F(e,81)-.5)*.8})).map(Zt),Array.from({length:Math.floor(At.len/1.5)+1},(t,e)=>[xe(F(e,85)*2-1),F(e,86),F(e,87),F(e,88)]),Array.from({length:Qt.stars},(t,e)=>{const n=H*Math.sqrt(F(e,91))*.98,s=F(e,92)*R;return Zt({x:Math.cos(s)*n,y:Math.sin(s)*n,m:F(e,93)**3})});function da(t,e,n){const s=t.lifeF?t.lifeF*n:t.life,o=(e-t.t0)*n/s;if(o<=0)return null;const a=o<1?t.L*o*(1.12-.12*o):t.L,i=o<1?P(o/.1)*(.8+.2*Math.sin(o*Math.PI))*(1-P((o-.88)/.12))+t.flare*mt(o,.66,.3):0;return{x:t.x0+t.ux*a,y:t.y0+t.uy*a,lum:i,u:o,life:s}}const pa=t=>At.len*t*(1.1-.1*t),ga=t=>W.flares.reduce((e,[n,s])=>e+s*mt(t,n-.035,.09),0),ma=t=>t<=0||t>=1?0:P(t/.07)*(.94+.8*ga(t))*(1-P((t-.9)/.1)),Ma=t=>(t-W.crossAt)/W.crossFor;function ya(t,e){const n=W.landAt+t/15*W.landSpread;return{tl:n,dn:(e-n)/W.landFor}}function wa(t,e,n){const s=[];for(let o=0;o<16;o++){const{dn:a}=ya(e[o]??0,t);if(a<=0||a>=1)continue;const i=(1-a)**1.6;s.push({i:o,x:(n[2*o]??0)-ze[0]*Ms*i,y:(n[2*o+1]??0)-ze[1]*Ms*i,dn:a})}return s}function xa(t,e,n=[]){const s=[],o={x:0,y:0,v:0,r:0},a=(c,r,h,l)=>{h>.05&&s.push({x:c,y:r,v:h,r:l}),h>o.v&&Object.assign(o,{x:c,y:r,v:h,r:l})},i=ha(t);if(t===\\"fireball\\"){const c=Ma(e);if(c>0&&c<1){const r=pa(c),h=At.x0+At.ux*r,l=At.y0+At.uy*r;a(h,l,Math.min(1.6,ma(c))*pn(h,l),230)}return{lights:s,watch:o}}for(const c of t===\\"shower\\"?ua:fa){if(c.mag<=.8)continue;const r=da(c,e,i);if(!r||r.u>=1)continue;const h=pn(r.x,r.y);a(r.x,r.y,Math.min(1.4,c.mag*r.lum*h)*(c.lifeF?1:.5),c.lifeF?150:46)}for(const c of n)a(c.x,c.y,.6*pn(c.x,c.y),60);return{lights:s,watch:o}}function ba(t,e,n){let s=0;for(const o of t)s=Math.max(s,o.v*P(1-Math.hypot(e-o.x,n-o.y)/o.r)**2);return s}const gn=[255,246,230],mn=(t,e)=>`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`,Sa=(t,e)=>t.bg[0]+t.bg[1]+t.bg[2]>380?t.wire:[t.wire[0]+(gn[0]-t.wire[0])*e,t.wire[1]+(gn[1]-t.wire[1])*e,t.wire[2]+(gn[2]-t.wire[2])*e];function ka(t,e,n,s,o,a){if(!(a<.012)){t.lineWidth=1;for(const[i,c]of[[1,0],[0,1]]){const r=t.createLinearGradient(n-i*o,s-c*o,n+i*o,s+c*o);r.addColorStop(0,mn(e.wire,0)),r.addColorStop(.5,mn(Sa(e,.8),a)),r.addColorStop(1,mn(e.wire,0)),t.strokeStyle=r,t.beginPath(),t.moveTo(n-i*o,s-c*o),t.lineTo(n+i*o,s+c*o),t.stroke()}}}function Pa(t,e,n){for(const s of e)ka(t,n,s.x,s.y,9+9*(1-s.q),(1-s.q)**1.5*n.boost)}const Mn=6;function Aa(t,e,n,s){const{k:o,sp:a,et:i}=s;if(o<=.001)return;if(s.variant===\\"tunnel\\"){const[b,I]=ta(s.t*.5,t.seed);t.x+=b*2.9*a,t.y+=I*2.9*a,o>.5&&(t.depth=.5+Math.abs(t.depth-.5));const A=Math.hypot(t.x,t.y)||1;ys(t,t.x/A,t.y/A,21*a);return}if(s.variant===\\"corkscrew\\"){const b=X(P(o*1.7-e/Math.max(n,1)*.7));if(b<=0)return;const I=Jo(e,n,s);t.x+=(I.x-t.x)*b,t.y+=(I.y-t.y)*b,t.depth+=((I.z+1)/2-t.depth)*b,t.size*=1+.25*I.z*b,t.alpha*=1-.4*b*P(-I.z),ys(t,-1,0,19*a*b);return}const c=Math.max(1,n-1),r=.11,h=.17+.22*e/c,l=.56+.2*e/c;if(i<h)return;const d=Math.hypot(t.x,t.y),u=Math.atan2(t.y,t.x),m=Math.max(Xo(i,s.coreR),1),g=i<l,p=P((i-(g?h:l))/r);if(g&&p>=1){t.alpha=0;return}if(!g&&p>=1)return;const M=1.8,w=b=>{const I=d*(g?1-b:b),A=u+M*(g?b:b-1);return{x:Math.cos(A)*I,y:Math.sin(A)*I,r:I}},x=w(X(p)),k=P(1-x.r/m);t.x=x.x,t.y=x.y,t.depth=1,t.size*=1-.8*k,t.alpha*=!g&&p<=0?0:1-k*.85,t.streak=[{x:x.x,y:x.y}];for(let b=1;b<Mn;b++){const I=w(X(P(p-b*.035)));t.streak.push({x:I.x,y:I.y})}}function ys(t,e,n,s){if(!(s<1)){t.streak=[];for(let o=0;o<Mn;o++){const a=o/(Mn-1)*s;t.streak.push({x:t.x+e*a,y:t.y+n*a})}}}function Ra(t){const e=t.variant===\\"storm\\"?wa(t.et,t.rank,t.home):[];return xa(t.variant,t.et,e).lights}function Ia(t,e,n){const s=Math.min(1,ba(n,t.x,t.y)*Qt.crewLight*1.5)*e.release;s>t.flash&&(t.flash=s)}const Jt=t=>t*t,yn=t=>1-(1-t)**3;function wn(t,e,n){const s=e.x-t.x,o=e.y-t.y,a=Math.hypot(s,o)||1,i=s/a,c=o/a,r=-c,h=i,l=n*.8;return{from:t,c1:{x:t.x+(i*Math.cos(l)+r*Math.sin(l))*a*.38,y:t.y+(c*Math.cos(l)+h*Math.sin(l))*a*.38},c2:{x:e.x-i*a*.22+r*n*a*.1,y:e.y-c*a*.22+h*n*a*.1},to:e}}function xn(t,e){const n=1-e,s=n*n*n,o=3*n*n*e,a=3*n*e*e,i=e*e*e;return{x:s*t.from.x+o*t.c1.x+a*t.c2.x+i*t.to.x,y:s*t.from.y+o*t.c1.y+a*t.c2.y+i*t.to.y}}function bn(t){const e=Math.hypot(t.x,t.y);return e>0?{x:t.x/e,y:t.y/e}:{x:1,y:0}}function va(t,e,n){const s=e.x*e.x+n.x*n.x,o=e.y*e.y+n.y*n.y,a=e.x*e.y+n.x*n.y,i=(s+o)/2,c=Math.hypot((s-o)/2,a);return{x:t.x,y:t.y,major:Math.sqrt(i+c),minor:Math.sqrt(Math.max(0,i-c)),angle:Math.atan2(2*a,s-o)/2}}const ws=360;function Ea(t,e,n){const s=o=>o.map(a=>a.id).join();return s(t.parts)===s(e)&&t.share===n?!1:(t.parts=e,t.share=n,!0)}function xs(t,e,n){t.leaving=e,t.leaveAt=n,t.packets=[]}function Ta(t,e){for(const n of t)if(!n.leaving&&n.parts.some(s=>s.id===e))return n}function Ca(t,e,n,s,o,a,i,c=1){const r=n+(Ut(0,o)-n)*s,h=i({x:0,y:0,depth:.5},r),l=i({x:1,y:0,depth:.5},r),d=Math.hypot(l.x-h.x,l.y-h.y)||1;return[...t].map(u=>{const m=u.rootAngle.x+ts(0,e),g={...a(0,m,r,u.id),radius:r},p=e/1e3,{places:M,rings:w}=ko(u.parts,g,dt.crewGapPx/d*c,p);return{program:u,root:g,places:M,rings:w,seconds:p}})}function Na(t){const e=new Map;for(const n of t)if(!n.program.leaving)for(const s of n.program.parts){const o=n.places.get(s.id);s.state===\\"live\\"&&o&&e.set(s.id,{x:o.x,y:o.y,z:n.root.z+o.z})}return e}const bs=48;function Fa(t,e,n,s,o,a,i,c){const r=[],h=new Map(e.filter(u=>u.phase!==\\"leaving\\").map(u=>[u.id,u])),l=new Map(e.map(u=>[u.id,u])),d=[];for(const{program:u,root:m,places:g,rings:p,seconds:M}of t){const w=u.leaving?s?1:(n-u.leaveAt)/(u.leaving===\\"home\\"?o.homeMs+o.packetMs:o.awayMs):0;if(w>=1){d.push(u.id);continue}const x=u.leaving===\\"home\\",k=o.homeMs/(o.homeMs+o.packetMs),b=x&&dt.collapse===\\"fold\\"?X(P(w/k)):0,I=u.leaving?x?1:1-Jt(P(w)):1,A=a(m,m.radius),O=[];for(const G of u.leaving?[]:u.parts){const D=g.has(G.id)?h.get(G.id):void 0;D&&O.push({id:G.id,x:D.x,y:D.y})}const S=x?Jt(P((w-k)/(1-k))):0,v={x:A.x*(1-S),y:A.y*(1-S)},q=[];for(const G of u.packets){const D=[];for(const T of G.route){const et=T===u.id?v:l.get(T);et&&D.push({x:et.x,y:et.y})}G.home&&D.push({x:0,y:0});const pt=Math.max(1,D.length-1),gt=o.packetMs*(.6+.4*pt),st=s?1:P((n-G.at)/gt);if(st>=1||D.length<2){G.home?c():u.litAt=n;continue}q.push(G);const C=X(st)*pt,L=Math.min(pt-1,Math.floor(C)),V=D[L],B=D[L+1],f=C-L;i.push({direction:\\"report\\",x:V.x+(B.x-V.x)*f,y:V.y+(B.y-V.y)*f,t:st,alpha:Math.sin(st*Math.PI)**.5})}u.packets=q;const xt=[];if(b<1)for(const G of p){const D={...G,radius:G.radius*(1-b)},pt=[];for(let gt=0;gt<=bs;gt++){const st=Zn(D,gt/bs*Math.PI*2),C=a({x:m.x+st.x,y:m.y+st.y,depth:m.depth},m.radius);pt.push({x:C.x*(1-S),y:C.y*(1-S),near:st.z>0})}xt.push(pt)}x&&w>0&&S>0&&i.push({direction:\\"report\\",x:v.x,y:v.y,t:S,alpha:1-S}),r.push({id:u.id,x:v.x,y:v.y,depth:A.depth,alpha:I*(1-S),lit:s?0:P(1-(n-u.litAt)/ws),gem:x?1:u.share,spin:M*dt.gemSpinRadS,nodes:b>=1?[]:O,rings:xt})}return{frames:r,ended:d}}function _a(t,e,n,s,o,a,i){{i.fill(0);return}}function za(t,e,n,s,o,a){return{x:n[0],y:n[1],depthMul:1}}const Ge={peak:36,spinShare:.25,streakSeconds:.06,streakMaxRad:1.5},Oa=.02;function Ga(t,e){const n=Math.min(Ge.streakMaxRad,Math.abs(t)*Ge.streakSeconds)*e;return n<Oa?0:n}const Ct={durationMs:6e3,flash:1,sparks:80,crewKickPx:40,reachPx:264,rays:44,shards:32,kickMs:750},De={bounceAt:.22,flashFor:.11,frontFor:.3},Da=t=>t-Math.floor(t),tt=(t,e)=>Da(Math.sin(t*127.1+e*311.7)*43758.5453),Sn=2.399963,La=t=>De.bounceAt+De.frontFor*(1-(1-P(t))**(1/4));function Ba(t){const e=(t-De.bounceAt)/De.flashFor;return e<0||e>=1?0:(1-e)**2*Ct.flash}Array.from({length:Ct.sparks},(t,e)=>{const n=1-2*tt(e,8),s=.5+.5*n,o=tt(e,10)>.7;return{a:e*Sn+tt(e,7)*1.3,f:(.68+.32*Math.sqrt(tt(e,13)))*Math.sqrt(1-n*n),near:s,size:(.65+1.2*tt(e,10))*(.8+.4*s),alpha:(.4+.6*tt(e,9))*(.6+.4*s),big:o,glint:o&&tt(e,12)<.5}}),Array.from({length:Ct.rays+4},(t,e)=>{const n=e<4;return{a:n?e/4*R+.12:e*Sn+tt(e,30)*.6,len:n?e%2?.84:1:.34+.6*tt(e,31),alpha:n?1:.4+.5*tt(e,32),width:n?2:.7+1.1*tt(e,33)}}),Array.from({length:Ct.shards},(t,e)=>({a:e*Sn+tt(e,40)*1.1,r:.2+.42*tt(e,41),spin:(tt(e,42)-.5)*9,turn:tt(e,43)*R,half:.6+.6*tt(e,44),alpha:.5+.4*tt(e,45)})),Array.from({length:16},(t,e)=>({far:.9+.6*tt(e,11),delay:.006*tt(e,1)}));const Wa=.394;function ja(t,e){const n=Ct.reachPx;if(t>=n||Ct.crewKickPx<=0)return 0;const s=(e.et-La(t/n))*Ct.durationMs/Ct.kickMs;if(s<=0||s>=2)return 0;const o=Math.sin(Math.PI*s)*Math.exp(-2.4*s)/Wa;return Ct.crewKickPx*o*(1-.5*t/n)*e.release}function Va(t,e){const n=Math.hypot(t.x,t.y);let s=Ba(e.et)*.7*e.release;const o=ja(n,e);o!==0&&n>0&&(t.x+=t.x/n*o,t.y+=t.y/n*o,s=Math.max(s,o/Ct.crewKickPx)),s>t.flash&&(t.flash=Math.min(1,s))}const kn={radius:190,tilt:.58,glyph:30,ringPeriodMs:64e3,spawnMs:720,swirl:1.1,staggerMs:150,idleOffset:.06,homeMs:620,awayMs:720,packetMs:520},Pn=25,$a=240,Le={homeDistancePx:147,acrossPx:320,acrossMs:1e3};function An(t,e){const n=(Le.acrossMs-kn.spawnMs)*(e-Le.homeDistancePx)/(Le.acrossPx-Le.homeDistancePx);return t+Math.max(0,n)}const Ha=.09,Ss=5,Ya=600,ks=12,Ps=t=>({key:t.id,get slot(){return t.planeSlot},set slot(e){t.planeSlot=e}}),As=t=>({key:`mark:${t.id}`,get slot(){return t.rootSlot},set slot(e){t.rootSlot=e}}),qa=1.6,Ka=3200;function Rs(t,e){const n=Math.max(0,t-Ss);return e.radius*Math.min(1.25,1+n*.035)}function Ua(t){const e=Math.max(0,t-Ss);return Math.max(.6,1-e*.05)}function ce(t,e){t.x=e,t.v=0}function le(t,e,n,s){s?ce(t,e):t.step(e,n)}const Be=[\\"x\\",\\"y\\",\\"z\\"],Rn=t=>Math.hypot(t.companion.x.x,t.companion.y.x,t.companion.z.x);class Xa{constructor(e,n={...kn},s=Math.random,o=\\"ring\\",a){this.tuning=n,this.random=s,this.formation=o,this.projection=a,this.last=e}tuning;random;formation;projection;crew=new Map;reviews=new Map;dependencies=new Map;programs=new Map;offMain=new Set;captainWaits=new Set;pinned=[];stars=new Set;seatsChanged=!1;frameFallback=new Set;nextOrder=0;lastSpawnAt=Number.NEGATIVE_INFINITY;cues=[];last;crowded=!1;planeBlend=new vt(0,.8,1);fleet=new ia({px:Pn,share:1});lead=0;warpFlat=0;warpShrink=1;listeners=new Set;version=0;subscribe=e=>(this.listeners.add(e),()=>{this.listeners.delete(e)});bump(){this.version+=1;for(const e of this.listeners)e()}present(){return this.roster().map(e=>e.id)}removeCrew(e){this.crew.delete(e),this.fleet.forget(e)}has(e){return this.crew.has(e)}statusOf(e){return this.crew.get(e)?.status}waitOf(e){return this.crew.get(e)?.wait}phaseOf(e){return this.crew.get(e)?.phase}discard(e){const n=this.crew.get(e);n&&(this.removeCrew(e),n.phase!==\\"leaving\\"&&(this.fillPlaneVacancies(),this.respacePlanes()),this.bump())}setDependencies(e){const n=new Map(e.map(s=>[s.waiterId,s]));if(n.size===this.dependencies.size){let s=!0;for(const[o,a]of n){const i=this.dependencies.get(o);if(!i||i.mode!==a.mode||i.blockerId!==a.blockerId||i.index!==a.index||i.count!==a.count||i.arrows.join()!==a.arrows.join()){s=!1;break}}if(s)return}this.dependencies=n,this.bump()}setReview(e,n){this.reviews.get(e)===n||!n&&!this.reviews.has(e)||(n?this.reviews.set(e,n):this.reviews.delete(e),this.bump())}setPrograms(e,n){let s=!1,o=!1;const a=new Set;for(const i of e){a.add(i.id);const c=this.programs.get(i.id),r=xo(i.parts),h=bo(i);if(!c){if(i.state!==\\"live\\"||r.length===0)continue;const l=this.openPlaneSlot(0);this.programs.set(i.id,{id:i.id,parts:r,share:h,rootSlot:l,rootAngle:new vt(l,.7,1),leaving:null,leaveAt:0,litAt:Number.NEGATIVE_INFINITY,packets:[]}),s=!0,o=!0;continue}c.leaving||(i.state===\\"live\\"&&Ea(c,r,h)&&(s=!0),i.state!==\\"live\\"&&(xs(c,i.state===\\"done\\"?\\"home\\":\\"away\\",n),s=!0,o=!0))}for(const i of this.programs.values())a.has(i.id)||i.leaving||(xs(i,\\"away\\",n),s=!0,o=!0);o&&this.respacePlanes(),s&&this.bump()}spawn(e,n,s,o=!1,a,i=null){const c=this.crew.get(e);if(c&&c.phase!==\\"leaving\\"){c.leaveAfter&&(delete c.leaveAfter,this.bump());return}c&&this.removeCrew(e);const r=o?s:Math.max(s,this.lastSpawnAt+this.tuning.staggerMs);o||(this.lastSpawnAt=r);const h=this.roster().length+1,l=Rs(h,this.tuning),d=j.map((w,x)=>this.roster().filter(k=>k.plane===x).length),u=d.findIndex((w,x)=>w<(j[x]?.capacity??0)),m=u<0?d.indexOf(Math.min(...d)):u,g=n===\\"working\\"&&i!==null,p=n===\\"working\\"&&!g,M={id:e,status:n,phase:o?\\"orbiting\\":\\"spawning\\",leaveMode:null,spawnAt:r,sendoffCued:o,leaveAt:0,leaveFromR:l,angle:new vt(0,.7,1),radius:new vt(l*(p?1:1+this.tuning.idleOffset),.8,1),work:p?1:0,wait:i,waitBlend:g?1:0,jobBlend:g&&i===\\"job\\"?1:0,captainBlend:this.captainWaits.has(e)?1:0,captainSince:s,seed:this.random()*1e3,spin:this.random()*R,spinVel:p?1.5:.35,nudgeAt:Number.NEGATIVE_INFINITY,flashAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,packets:[],order:this.nextOrder++,plane:m,planePosition:new vt(m,.8,1),planeSlot:this.openPlaneSlot(m),companion:{x:new vt(0,.8,1),y:new vt(0,.8,1),z:new vt(0,.8,1)},star:0,starX:Number.NaN,starY:Number.NaN,...a?{tier:a}:{}};this.crew.set(e,M),this.respacePlanes(),this.layout(),ce(M.angle,this.slotAngle(M,s+this.lead)),this.bump()}setStatus(e,n){const s=this.crew.get(e);!s||s.status===n||(s.status=n,this.bump())}setWait(e,n){const s=this.crew.get(e);!s||s.wait===n||(s.wait=n,this.bump())}setCaptainWaits(e){const n=new Set(e);n.size===this.captainWaits.size&&[...n].every(s=>this.captainWaits.has(s))||(this.captainWaits=n,this.bump())}setPinned(e){const n=[...new Set(e)];if(n.length===this.pinned.length&&n.every((o,a)=>this.pinned[a]===o))return;const s=new Set(n);for(const o of this.roster())!this.stars.has(o.id)||s.has(o.id)||(o.planeSlot=this.openPlaneSlot(o.plane),this.stars.delete(o.id));this.pinned=n,this.stars=s,this.respacePlanes(),this.bump()}setTier(e,n){const s=this.crew.get(e);!s||s.tier===n||(n?s.tier=n:delete s.tier,this.bump())}signal(e,n,s){const o=this.crew.get(e);if(n===\\"report\\"){const a=o&&o.phase!==\\"leaving\\"?Ta(this.programs.values(),e):void 0,i=this.programs.get(e);if(a?a.packets.push({route:[e,a.id],at:s,home:!1}):!o&&i&&!i.leaving&&i.packets.push({route:[e],at:s,home:!0}),a||!o&&i){this.bump();return}}if(!(!o||o.phase===\\"leaving\\")){if(o.packets.push({direction:n,at:s}),n===\\"steer\\"){const a=o.angle.x,i=Rn(o)>.5,c=this.planeBlend.x===0&&!this.projection?{x:Math.cos(a),y:Math.sin(a)}:this.position(o,a,this.projection?o.radius.x:1),r=i&&o.drawn?bn(o.drawn):this.projection?bn(c):c;this.cues.push({kind:\\"sendoff\\",dx:r.x,dy:r.y,strength:.5})}this.bump()}}nudge(e,n){const s=this.crew.get(e);s&&(s.nudgeAt=n,this.bump())}flicker(e,n,s){const o=this.crew.get(e);!o||o.phase===\\"leaving\\"||(o.flickerBoost=wo(o.flickerAt,o.flickerBoost,n,s),o.flickerAt=s)}leave(e,n,s){const o=this.crew.get(e);if(!(!o||o.phase===\\"leaving\\")){if(o.packets.some(a=>a.direction===\\"steer\\")){o.leaveAfter=n,this.bump();return}this.depart(o,n,s)}}depart(e,n,s){if(delete e.leaveAfter,e.phase=\\"leaving\\",e.leaveMode=n,e.leaveAt=s,e.leaveFromR=e.radius.x,e.packets=[],delete e.drawn,delete e.path,delete e.tripMs,this.projection&&n===\\"home\\"){const o=this.position(e,e.angle.x,e.radius.x);e.path=wn({x:o.x,y:o.y},{x:0,y:0},-1),e.tripMs=An(this.tuning.homeMs,Math.hypot(o.x,o.y))}this.fillPlaneVacancies(),this.respacePlanes(),this.bump()}leaveMs(e){return e.tripMs??(e.leaveMode===\\"home\\"?this.tuning.homeMs:this.tuning.awayMs)}takeCues(){const e=this.cues;return this.cues=[],e}roster(){return[...this.crew.values()].filter(e=>e.phase!==\\"leaving\\").sort((e,n)=>e.order-n.order)}ringPhase(e){return-(e/this.tuning.ringPeriodMs)*R}slotRate(e){return this.crowded?-(Math.PI/180)*(j[e.plane]?.speedDegPerSec??0)/1e3:-R/this.tuning.ringPeriodMs}slotAngle(e,n){if(this.crowded){const c=e.planeSlot+ts(e.plane,n);return c+Math.round((e.angle.x-c)/R)*R}const s=this.roster(),o=Math.max(1,s.length),a=Math.max(0,s.indexOf(e)),i=this.ringPhase(n)+a/o*R;return i+Math.round((e.angle.x-i)/R)*R}seatedRoots(){return this.formation!==\\"adaptive\\"?[]:[...this.programs.values()].filter(e=>!e.leaving).sort((e,n)=>e.id.localeCompare(n.id))}planeSeats(e,n){const s=n.filter(o=>o.plane===e&&!this.offMain.has(o.id)&&!this.stars.has(o.id)).map(Ps);return e===0?[...s,...this.seatedRoots().map(As)]:s}fillPlaneVacancies(){const e=this.roster();for(let n=0;n<j.length-1;n++){let s=e.filter(o=>o.plane===n).length;for(;s<(j[n]?.capacity??0);){let o;for(let a=n+1;a<j.length&&!o;a++)o=e.find(i=>i.plane===a);if(!o)break;o.planeSlot=this.openPlaneSlot(n),o.plane=n,s++}}}respacePlanes(){const e=this.roster();for(let n=0;n<j.length;n++){const s=this.planeSeats(n,e).sort((r,h)=>(r.slot%R+R)%R-(h.slot%R+R)%R),o=s.length;if(o===0)continue;let a=0,i=0;s.forEach((r,h)=>{const l=r.slot-h/o*R;a+=Math.sin(l),i+=Math.cos(l)});const c=Math.atan2(a,i);s.forEach((r,h)=>{const l=c+h/o*R;r.slot=l+Math.round((r.slot-l)/R)*R})}}seatVisible(e){for(const n of this.roster())this.offMain.has(n.id)&&!e.has(n.id)&&(n.planeSlot=this.openPlaneSlot(n.plane),this.offMain.delete(n.id));this.offMain=e}openPlaneSlot(e){const n=this.planeSeats(e,this.roster()).map(a=>(a.slot%R+R)%R).sort((a,i)=>a-i);let s=j[e]?.phase??0,o=0;for(let a=0;a<n.length;a++){const i=n[a]??0,c=(n[(a+1)%n.length]??0)+(a===n.length-1?R:0);c-i>o&&(o=c-i,s=(i+c)/2)}return s}scenePoint(e,n,s,o){const a=this.planeBlend.x,i=s*this.warpShrink,c=this.warpFlat,r={x:Math.cos(n)*i,y:Math.sin(n)*i*(this.tuning.tilt+(1-this.tuning.tilt)*c),z:0,depth:.5+.5*Math.sin(n)};if(a===0)return r;const h=Math.max(0,Math.min(j.length-1,Math.floor(e))),l=Math.min(j.length-1,h+1),d=P(e-h),u=es(h,n,i,c),m=d===0?u:es(l,n,i,c),g={x:u.x+(m.x-u.x)*d,y:u.y+(m.y-u.y)*d,z:u.z+(m.z-u.z)*d},p={x:r.x+(g.x-r.x)*a,y:r.y+(g.y-r.y)*a,z:g.z*a,depth:r.depth+(.5+g.z/512-r.depth)*a};return o?this.fleet.blendScene(p,e,i,o,c,a):p}crewScene(e,n,s){const o=gs(e.id,e.plane,n-e.angle.x);return this.scenePoint(e.planePosition.x,n,s,o)}projectScene(e,n){return this.projection?this.projection(e,n):e}position(e,n,s){return this.projectScene(this.crewScene(e,n,s),s)}orbitPaths(e,n,s,o){const a=n*(1+this.tuning.idleOffset);return(s===0?[...e].slice(0,1):[...e]).map(c=>{const r=a+(Ut(c,o)-a)*s,h=this.projectScene({x:0,y:0,depth:.5},r),l=d=>{const u=this.scenePoint(c,d,r),m=this.projectScene(this.fleet.rimPoint(u,d,r,s,this.warpFlat),r);return{x:m.x-h.x,y:m.y-h.y}};return va(h,l(0),l(Math.PI/2))})}planeCounts(e){const n=j.map(()=>0);for(const s of e)n[s.plane]=(n[s.plane]??0)+1;return n}layout(){const e=this.roster(),n=e.length,s=this.formation===\\"adaptive\\"&&(n>0||this.programs.size>0);return s&&!this.crowded&&this.spacePlaneSlots(e),this.crowded=s,{ringR:Rs(n,this.tuning),glyphK:Ua(n),roster:e}}spacePlaneSlots(e){for(let n=0;n<j.length;n++){const s=e.filter(i=>i.plane===n&&!this.offMain.has(i.id)&&!this.stars.has(i.id)).map(Ps),o=n===0?this.seatedRoots().map(As):[],a=Po(s,o);a.forEach((i,c)=>{i.slot=c/a.length*R+(j[n]?.phase??0)})}}settleBootRoster(e){this.layout(),this.crowded&&(this.spacePlaneSlots(this.roster()),this.update(e,!0),this.bump())}update(e,n=!1,s=0,o=null,a=null,i=null){this.frameFallback.clear();const c=new Map(this.roster().map(d=>[d.id,d.planeSlot])),r=new Map([...this.programs].map(([d,u])=>[d,u.rootSlot])),h=new Set(this.offMain);let l;do if(this.seatsChanged=!1,l=this.updateFrame(e,n,s,o,n||this.projection?null:a,n||this.projection?null:i),this.seatsChanged){const d=this.offMain;for(const u of this.roster())u.planeSlot=c.get(u.id)??u.planeSlot;for(const[u,m]of this.programs)m.rootSlot=r.get(u)??m.rootSlot;this.offMain=new Set(h),this.seatVisible(d),this.respacePlanes()}while(this.seatsChanged);return l}updateFrame(e,n,s,o,a,i){const c=Math.min(Math.max(0,e-this.last)/1e3,.05);this.last=e;for(const f of this.crew.values())f.leaveAfter&&(n||!f.packets.some(T=>T.direction===\\"steer\\"))&&this.depart(f,f.leaveAfter,e);const r=this.tuning,{ringR:h,glyphK:l,roster:d}=this.layout(),u=n?0:P(s),m=n||this.projection?null:o;this.warpFlat=m?.variant===\\"tunnel\\"?m.k:0,this.warpShrink=m?1-(m.variant===\\"tunnel\\"?.12:m.variant===\\"sphere\\"?.05:0)*m.k:1;const g=1+(Ge.peak-1)*u+(m?Uo(m.variant,m.sp)-1:0),p=(g-1)*c*1e3;this.lead+=p;const M=this.crowded?1:0;le(this.planeBlend,M,c,n),Math.abs(this.planeBlend.x-M)<1e-5&&ce(this.planeBlend,M);const w=this.planeBlend.x,x=this.planeCounts(d),k=n&&this.crowded?0:e+this.lead;this.fleet.advance(this.formation===\\"adaptive\\"?d:[],()=>j.map((f,T)=>this.planeSeats(T,d)),{now:e,settled:n,dt:c,time:k,counts:x,mix:w});const b=this.fleet.blend*w,I=h*Ha,A=[],O=new Map,S=[],v=new Map,q=[],xt=new Set;let G=0,D=0;for(const f of this.crew.values()){le(f.planePosition,f.plane,c,n),f.phase!==\\"leaving\\"&&(f.status===\\"working\\"?G+=1:D+=1),p>0&&(f.angle.x+=this.slotRate(f)*p);const T=f.status===\\"working\\"&&f.wait!==null,et=f.status===\\"working\\"&&!T?1:0,z=T?1:0,Rt=n?1:Math.min(c*4,1);f.work+=(et-f.work)*Rt,f.waitBlend+=(z-f.waitBlend)*Rt,T&&(f.jobBlend+=((f.wait===\\"job\\"?1:0)-f.jobBlend)*Rt);const Qe=this.captainWaits.has(f.id)?1:0;Qe&&f.captainBlend<.001&&(f.captainSince=e),f.captainBlend+=(Qe-f.captainBlend)*Rt;const Nt=.35+1.15*f.work;f.spinVel+=(Nt-f.spinVel)*Math.min(c*3,1),f.spin+=f.spinVel*c*(1+(g-1)*Ge.spinShare);const qt=1+r.idleOffset*(1-f.work),Bt=h*qt,Mt=Bt+(Ut(f.plane,x)-Bt)*w;let Wt,ut,Ft=1,bt=1,_t=0;const ne=[];let jt=null;if(f.phase===\\"spawning\\"){const Z=this.slotAngle(f,k);if(!f.sendoffCued&&e>=f.spawnAt-$a){f.sendoffCued=!0;const rt=this.position(f,Z,this.projection?Mt:1),Tt=this.projection?bn(rt):rt;this.cues.push({kind:\\"sendoff\\",dx:Tt.x,dy:Tt.y,strength:1})}if(this.projection){const rt=this.position(f,Z,Mt),Tt={x:rt.x,y:rt.y};f.path?f.path=wn(f.path.from,Tt,1):(f.path=wn({x:0,y:0},Tt,1),f.tripMs=An(r.spawnMs,Math.hypot(Tt.x,Tt.y)))}const at=f.tripMs??r.spawnMs,$t=n?1:P((e-f.spawnAt)/at);if(e<f.spawnAt&&!n){f.angle.x=Z,f.radius.x=Mt;continue}$t>=1&&(f.phase=\\"orbiting\\",ce(f.angle,Z),ce(f.radius,Mt),delete f.path,delete f.tripMs),f.angle.x=Z,f.radius.x=Mt;const Me=yn($t);if(Ft=P($t/.15),bt=X(P(($t-.35)/.65)),_t=1-bt,f.path){if(Wt=Z,ut=Mt,jt=xn(f.path,Me),_t>.01)for(let rt=1;rt<=3;rt++)ne.push(xn(f.path,yn(P($t-rt*.035))))}else if(ut=I+(Mt-I)*Me,Wt=Z+r.swirl*(1-Me),_t>.01)for(let rt=1;rt<=3;rt++){const Tt=P($t-rt*.035),tn=yn(Tt),Ie=I+(Mt-I)*tn,eo=Z+r.swirl*(1-tn),ve=this.position(f,eo,Ie);ne.push({x:ve.x,y:ve.y})}}else if(f.phase===\\"leaving\\"){const Z=f.leaveMode??\\"away\\",at=n?1:P((e-f.leaveAt)/this.leaveMs(f));if(f.angle.step(f.angle.x,c),Wt=f.angle.x,Z===\\"home\\"?(ut=f.leaveFromR+(I-f.leaveFromR)*Jt(at),f.path&&(ut=f.leaveFromR,jt=xn(f.path,Jt(at))),bt=1-X(P(at/.66)),Ft=1-Jt(P((at-.75)/.25)),_t=P((at-.4)/.4)*(1-Jt(P((at-.85)/.15)))):(ut=f.leaveFromR+40*go(at),bt=1-X(at),Ft=1-Jt(at)),at>=1){q.push(f.id),Z===\\"home\\"&&this.cues.push({kind:\\"receive\\"});continue}}else{const Z=this.slotAngle(f,k);le(f.angle,Z,c,n),le(f.radius,Mt,c,n),Wt=f.angle.x,ut=f.radius.x}const Kt=this.crewScene(f,Wt,ut);O.set(f.id,{x:Kt.x,y:Kt.y,z:Kt.z,depth:Kt.depth,radius:ut});const Ze=this.projectScene(Kt,ut),ge=jt?{x:jt.x,y:jt.y,depth:Ze.depth}:Ze,se=ge.depth,ot=(1-f.work)*Math.sin(e/1e3*1.1+f.seed)*3*bt*(1-w);let Vt;const Je=this.slotRate(f),oe=f.phase===\\"orbiting\\"?Ga(Je*1e3*g,u):0;if(oe>0){Vt=[];for(let Z=0;Z<=ks;Z++){const at=this.position(f,Wt-Math.sign(Je)*oe*(Z/ks),ut);Vt.push({x:at.x,y:at.y+ot})}}const me=n?0:P(1-(e-f.nudgeAt)/Ya),Ae=n?0:P(1-(e-f.flashAt)/ws),Re=n?0:on(e-f.flickerAt)*f.flickerBoost;f.phase!==\\"leaving\\"&&xt.add(f.plane),A.push({id:f.id,status:f.status,phase:f.phase,leaveMode:f.leaveMode,...this.formation===\\"adaptive\\"?{plane:f.plane}:{},x:ge.x,y:ge.y+ot,depth:se,size:(r.glyph*l+(Pn-r.glyph*l)*w)*(.84+.32*se)*this.fleet.glyphShare(f.plane,b),...this.fleet.crewFrame(f.plane,b),alpha:Ft*(.78+.22*se+(-.1+.1*se)*w),unfold:bt,spark:_t,trail:ne,...Vt?{streak:Vt}:{},work:f.work,...f.waitBlend>.001?{wait:f.waitBlend,...f.jobBlend>.001?{job:f.jobBlend}:{},...f.wait===\\"batch\\"||f.wait===\\"batch-running\\"?{batch:!0,batchTurn:!n&&f.wait===\\"batch-running\\"?e/1e3*ye.turnRadPerS+f.seed:0}:n?{}:{waitArc:e/1e3*qa+f.seed}}:{},...f.captainBlend>.001?{captain:f.captainBlend,...n?{}:{captainBreath:.5-.5*Math.cos(R*(e-f.captainSince)/Ka)}}:{},spin:f.spin,nudge:me*Math.sin(me*Math.PI),flash:Math.max(Ae,this.fleet.shimmer),flicker:Re,...f.tier?{tier:f.tier}:{},seed:f.seed}),v.set(f.id,{c:f,wobble:ot})}for(const f of q)this.removeCrew(f);q.length>0&&this.bump();for(const f of this.programs.values())le(f.rootAngle,f.rootSlot,c,n);const pt=(f,T)=>this.projectScene(f,T),gt=this.formation!==\\"adaptive\\"||w<.999?[]:Ca(this.programs.values(),k,h,w,x,(f,T,et,z)=>this.scenePoint(f,T,et,gs(`mark:${z}`,0,0)),pt,this.fleet.circleShare(0)),st=Na(gt),C=this.applyCompanions(A,O,e,n,c,st),L=this.applyStars(A,x,e,n,c,st),{frames:V,ended:B}=Fa(gt,A,e,n,r,pt,S,()=>this.cues.push({kind:\\"receive\\"}));for(const f of B){const T=this.programs.get(f);this.programs.delete(f),this.fleet.forget(`mark:${f}`),T?.leaving===\\"home\\"&&!n&&this.cues.push({kind:\\"receive\\"})}if(B.length>0&&this.bump(),m||a||i){const f=A.filter(et=>et.phase===\\"orbiting\\"&&!st.has(et.id)&&(et.star??0)<.5),T=i?Ra(i):[];for(const[et,z]of f.entries())m&&Aa(z,et,f.length,m),a&&Va(z,a),i&&Ia(z,i,T)}for(const f of A){const T=v.get(f.id);T&&(T.c.drawn={x:f.x,y:f.y-T.wobble},this.ridePackets(T.c,T.c.drawn,e,n,S))}return{crew:w>0?A.sort((f,T)=>f.depth-T.depth):A,orbits:this.orbitPaths(xt,h,w,x),packets:S,links:C,programs:V,...L.length>0?{starJoins:L}:{},...this.fleet.frame(b,e,n,f=>this.projectScene(f,0)),formation:this.crowded?\\"planes\\":\\"ring\\",planeBlend:w,travel:g,ringRadius:h,ringTilt:r.tilt,count:G+D,working:G,idle:D}}applyStars(e,n,s,o,a,i){if(this.formation!==\\"adaptive\\")return[];const c=this.pinned.filter(g=>{const p=this.crew.get(g);return p!==void 0&&p.phase!==\\"leaving\\"&&!i.has(g)}),r=n.flatMap((g,p)=>g>0?[{plane:p,radius:Ut(p,n)*(1+this.tuning.idleOffset)}]:[]),h=No(c.length,r),l=new Map(c.map((g,p)=>[g,h.points[p]])),d=o?1:Math.min(a*ht.blendRate,1),u=o?1:Math.min(a*ht.placeRate,1),m=new Set;for(const g of e){const p=this.crew.get(g.id);if(!p)continue;const M=l.get(p.id);if(p.phase!==\\"leaving\\"){const A=M&&p.phase===\\"orbiting\\"?1:0;p.star+=(A-p.star)*d,A===0&&p.star<.001&&(p.star=0),M&&(p.star<.02||Number.isNaN(p.starX)?(p.starX=M.x,p.starY=M.y):(p.starX+=(M.x-p.starX)*u,p.starY+=(M.y-p.starY)*u))}if(p.star<=0||Number.isNaN(p.starX))continue;const w=p.phase===\\"leaving\\"&&!o?1-P((s-p.leaveAt)/this.leaveMs(p)):1,k=p.star*p.star*(3-2*p.star)*w,b=this.projectScene({x:p.starX,y:p.starY,depth:ht.depth},0),I=g.depth+(b.depth-g.depth)*k;g.x+=(b.x-g.x)*k,g.y+=(b.y-g.y)*k,g.size*=(.84+.32*I)/(.84+.32*g.depth),g.depth=I,k>.5&&delete g.streak,g.star=k,o||(g.twinkle=Fo(p.seed,s,o)),k>.01&&m.add(p.id)}return h.joins.flatMap(([g,p])=>{const M=c[g],w=c[p];return M&&w&&m.has(M)&&m.has(w)?[{fromId:M,toId:w}]:[]})}ridePackets(e,n,s,o,a){const i=[],c=this.projection?An(this.tuning.packetMs,Math.hypot(n.x,n.y)):this.tuning.packetMs;for(const r of e.packets){const h=o?1:P((s-r.at)/c);if(h>=1){r.direction===\\"report\\"?this.cues.push({kind:\\"receive\\"}):e.flashAt=s;continue}i.push(r);const l=n.x,d=n.y,u=r.direction===\\"report\\"?{x:l,y:d}:{x:0,y:0},m=r.direction===\\"report\\"?{x:0,y:0}:{x:l,y:d},g=m.x-u.x,p=m.y-u.y,M=(u.x+m.x)/2-p*.12,w=(u.y+m.y)/2+g*.12,x=X(h),k=(1-x)*(1-x),b=2*(1-x)*x,I=x*x;a.push({direction:r.direction,x:k*u.x+b*M+I*m.x,y:k*u.y+b*w+I*m.y,t:h,alpha:Math.sin(h*Math.PI)**.5})}e.packets=i}applyCompanions(e,n,s,o,a,i=new Map){const c=[],r=oa(this.dependencies,this.reviews,p=>this.crew.get(p)?.phase===\\"orbiting\\");if(aa(r,i),r.size===0&&i.size===0&&this.offMain.size===0&&![...this.crew.values()].some(p=>Be.some(M=>p.companion[M].x)))return c;const h=new Map(e.map(p=>[p.id,p])),l=new Set(this.frameFallback);for(const[p,M]of r)(this.stars.has(p)||M.mode===\\"satellite\\"&&this.stars.has(M.blockerId))&&l.add(p);const{wanted:d,offMain:u,circleBases:m,failed:g}=ra({circle:p=>this.fleet.circleShare(p),cues:r,seats:i,scenes:n,crew:this.crew,blending:this.planeBlend.x<.999,fallback:l,now:s,settled:o});for(const p of g)this.frameFallback.add(p);(u.size!==this.offMain.size||[...u].some(p=>!this.offMain.has(p)))&&(this.seatVisible(u),this.seatsChanged=!0);for(const p of e){const M=this.crew.get(p.id),w=n.get(p.id);if(!M||!w)continue;const x=M.phase===\\"leaving\\"?{x:0,y:0,z:0,arrows:[]}:d.get(p.id)??{x:0,y:0,z:0,arrows:[]},k=m.get(p.id),b=M.companionBase;if(!o&&k&&b?.blocker===k.blocker&&M.phase===\\"orbiting\\")for(const A of Be)M.companion[A].x+=k.origin[A]-b.origin[A]-(w[A]-b.slot[A]);if(M.companionBase=k?{...k,slot:{x:w.x,y:w.y,z:w.z}}:void 0,M.phase!==\\"spawning\\"){for(const A of Be)le(M.companion[A],x[A],a,o);if(!o&&!x.x&&!x.y&&!x.z&&Rn(M)<.05)for(const A of Be)ce(M.companion[A],0)}if(Rn(M)>.5&&p.phase!==\\"spawning\\"){const A=this.projectScene(w,w.radius),O=this.projectScene({x:w.x+M.companion.x.x,y:w.y+M.companion.y.x,depth:w.depth+M.companion.z.x/512},w.radius),S=M.phase===\\"leaving\\"&&!o?1-P((s-M.leaveAt)/this.leaveMs(M)):1;p.x+=(O.x-A.x)*S,p.y+=(O.y-A.y)*S,p.size*=(.84+.32*O.depth)/(.84+.32*p.depth),p.depth=O.depth,delete p.streak}if(M.phase===\\"orbiting\\")for(const A of x.arrows){if(!h.has(A))continue;const O=this.reviews.get(p.id)===A?\\"review\\":\\"wait\\";c.push({fromId:p.id,toId:A,kind:O})}}return c}}const Is={riseS:1.2,fallS:2.4},Qa=[0,Math.PI/6],Za=.85;function Ja(t,e,n){const s=e-t;return t+Math.max(-n/Is.fallS,Math.min(n/Is.riseS,s))}function tr(){return{ring:0,listenAt:0,wasListening:!1}}function er(t,e,n,s){t.wasListening=e,t.ring=Ja(t.ring,0,n)}function We(t,e){return t.ring*(e===0?1:Za)}function nr(t,e,n,s,o,a,i,c){const r=(h,l)=>`rgba(${Math.round(h[0])},${Math.round(h[1])},${Math.round(h[2])},${l})`;t.save(),t.lineJoin=\\"round\\",n.forEach((h,l)=>{const d=Math.min(1,We(e,l))*o;if(d<.02)return;const u=()=>{t.beginPath(),h.forEach((m,g)=>{const p=s[m];g===0?t.moveTo(p[0],p[1]):t.lineTo(p[0],p[1])}),t.closePath()};for(const[m,g,p]of[[7,a,.2*d],[3.2,a,.34*d],[1.5,i,Math.min(1,.95*d)]])t.lineWidth=m*c,t.strokeStyle=r(g,p),u(),t.stroke()}),t.restore()}const N={tightness:.45,inMs:900,outMs:1100,rhythmS:2.4,release:.7,pump:.1,spinKeep:.55,lid:.45,outerDim:.35,ringFrom:1.5,ringTight:.95,ringGrow:.7,throwShare:.45,moteInMs:110,moteHoldMs:625,moteLifeMs:750,moteLifeSpread:300,arrivalMs:400},sr=t=>1+(1.70158+1)*(t-1)**3+1.70158*(t-1)**2;function vs(t){return .5-.5*Math.cos(R*t/N.rhythmS)}function or(t,e){if(t<0)return null;const n=e===null?Number.POSITIVE_INFINITY:Math.max(e,N.inMs);if(t<N.inMs)return{phase:\\"in\\",k:X(t/N.inMs),t,holdS:0,u:0,vis:P(t/(N.inMs*.3)),lift:0,holdEnd:n};if(t<n){const i=(t-N.inMs)/1e3;return{phase:\\"hold\\",k:1-N.pump*vs(i),t,holdS:i,u:0,vis:1,lift:0,holdEnd:n}}const s=(t-n)/N.outMs;if(s>=1)return null;const o=(n-N.inMs)/1e3;return{phase:\\"out\\",k:(1-N.pump*vs(o))*(1-sr(s)),t,holdS:o,u:s,vis:1-X(s),lift:Math.sin(Math.PI*s)*N.release,holdEnd:n}}function ar(t){return null}class rr{seen;at=Number.NEGATIVE_INFINITY;endedAt=0;constructor(e){this.seen=e}update(e,n,s){const o=this.endedAt===null;(s!==this.seen||n&&!o)&&(this.seen=s,this.at=e,this.endedAt=null),!n&&this.endedAt===null&&(this.endedAt=e-this.at)}frame(e){return or(e-this.at,this.endedAt)}}function In(t){const e=Math.sin(t*12.9898+78.233)*43758.5453;return e-Math.floor(e)}function ir(t){return N.moteLifeMs+N.moteLifeSpread*In(t+.5)}function cr(t){const e=[];let n=0;const s=Math.min(t.t,t.holdEnd),o=(c,r)=>{const h=t.t-r,l=ir(c);h<0||(h<l?e.push({slot:c,u:h/l}):n=Math.max(n,Math.exp(-(h-l)/N.arrivalMs)))},a=N.moteLifeMs+N.moteLifeSpread+N.arrivalMs*3,i=Math.ceil(N.inMs/N.moteInMs);for(let c=0;c<i;c++){const r=c*N.moteInMs;if(r>s)break;t.t-r<a&&o(c,r)}if(s>N.inMs){const c=Math.max(0,Math.floor((t.t-a-N.inMs)/N.moteHoldMs));for(let r=c;;r++){const h=N.inMs+r*N.moteHoldMs;if(h>s)break;o(1e3+r,h)}}return{motes:e,arrival:n}}function vn(t){const e=P(t);return{scale:1-(1-N.tightness)*t,spin:1-(1-N.spinKeep)*e,lid:N.lid*e,outer:1-N.outerDim*e,look:[.12*(1-e),.4-.3*e]}}const En=[255,246,230];function lr(t,e){const{ctx:n,frame:s,c:o,R0:a,colors:i}=t,c=P(t.k),r=t.gate,h=s.vis*r;if(h<=.01&&c<=.01)return;const l=a*vn(t.k).scale;if(n.save(),c>.01){const p=t.still?.6:.35+.65*e,M=o-.04*l,w=n.createRadialGradient(o,M,0,o,M,l*.5);w.addColorStop(0,te(je(i.bright,En,.3),.26*c*p)),w.addColorStop(1,te(i.bright,0)),n.fillStyle=w,n.beginPath(),n.arc(o,M,l*.5,0,R),n.fill()}const d=s.phase===\\"out\\"?X(s.u)*a*N.ringGrow:0,u=a*(N.ringFrom*(1-c)+N.ringTight*N.tightness*c)+d,m=s.phase===\\"in\\"?P(s.t/(N.inMs*N.throwShare))*R:R,g=t.size/280;if(n.lineCap=\\"round\\",n.strokeStyle=te(je(i.dim,i.bright,.6),Math.min(1,.5*h*i.boost)),n.lineWidth=1.3*g,n.beginPath(),n.arc(o,o,u,-Math.PI/2,-Math.PI/2+m),n.stroke(),s.phase===\\"hold\\"&&!t.still){const p=-Math.PI/2+R*s.holdS/N.rhythmS,M=je(i.bright,En,.5);n.strokeStyle=te(M,Math.min(1,.12*i.boost*r)),n.lineWidth=6*g,n.beginPath(),n.arc(o,o,u,p-.35,p+.35),n.stroke(),n.strokeStyle=te(M,Math.min(1,.95*i.boost*r)),n.lineWidth=2*g,n.beginPath(),n.arc(o,o,u,p-.3,p+.3),n.stroke()}n.restore()}function hr(t,e){if(t.still||e.length===0)return;const{ctx:n,c:s,pts:o,colors:a}=t,i=t.gate,c=t.R0*vn(t.k).scale,r=s,h=s-.04*c,l=je(a.bright,En,.3),d=t.size/280;n.save(),n.lineCap=\\"round\\",n.lineWidth=1*d;for(const u of e){const m=ur(o,u.slot),g=m[0]-s,p=m[1]-s,M=Math.hypot(g,p)||1,w=(M+t.R0*.35)*(1+.4*In(u.slot+.25)),x=s+g/M*w,k=s+p/M*w,b=u.u**1.6,I=Math.max(0,u.u-.1)**1.6,A=i*t.frame.vis*(1-b*.6),O=x+(r-x)*b,S=k+(h-k)*b;n.strokeStyle=te(l,.45*A),n.beginPath(),n.moveTo(x+(r-x)*I,k+(h-k)*I),n.lineTo(O,S),n.stroke(),n.fillStyle=te(l,.9*A),n.beginPath(),n.arc(O,S,1.8*d*(1-.5*b),0,R),n.fill()}n.restore()}function ur(t,e){const n=t.filter(o=>o[3]>0),s=n.length>0?n:t;return s[Math.floor(In(e)*s.length)%s.length]}function je(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function te(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,e)})`}const Y=(t,e,n,s={})=>({x:t,y:e,mag:n,...s});Y(-6.8,-7.4,.5),Y(.7,-6.3,1.6),Y(-3.2,1.9,1.8),Y(-2.05,1.2,1.7),Y(-1,.3,2.2),Y(-4.9,9.7,2.1),Y(3.4,8.2,.1,{white:!0}),Y(-1.8,-9.9,3.4),Y(-1.9,5.9,2.8),Y(-1.8,5.4,4,{nebula:!0}),Y(-1.8,4.8,4.6),Y(9.5,-7,3.2),Y(9.2,-5.6,3.7),Y(8.4,-2.4,3.7),Y(9.3,-8.9,4.4),Y(-8.6,-9.6,4.1),Y(11.2,-5.75,1.8),Y(11.5,-.4,2.4),Y(4.2,2.3,2.4),Y(1.2,-1,3.3),Y(-4.2,0,1.8),Y(-8.4,1.1,2.2),Y(-9.1,.3,4),Y(-11.7,6.7,1.9);const Es=900,Ts=600,fr={look:0,glow:0,exhale:0};function dr(t,e=1){if(!(t>=0)||t>=Es)return fr;const n=t/Es,s=P(e);return{look:It(n,0,.12,.55,.3)*s,glow:It(n,.04,.16,.5,.4)*s,exhale:mt(n,.2,.32)*s}}const pr={glow:0};function gr(t){if(!(t>=0)||t>=Ts)return pr;const e=t/Ts,n=.2;return{glow:e<n?e/n:(1-(e-n)/(1-n))**2}}const Q={turn:.45,innerCounter:.6,tilt:.34,apex:1.18,equator:.98,inner:.5,bandPeriod:3,bandWidth:.28,bandGain:1.1,apexGlow:1},Cs=1100,mr=.5,Ns=3.4;function Mr(t){const e=[];for(const n of[t.equator,t.inner])n.forEach((s,o)=>{e.push([s,n[(o+1)%n.length]])});for(const n of t.equator)e.push([n,t.apexes[0]]),e.push([n,t.apexes[1]]);return e}function yr(t,e){const n=new Map,s=e*Q.turn,o=Math.cos(Q.tilt),a=Math.sin(Q.tilt),i=(h,l,d,u)=>{n.set(h,[l,d*o+u*a,-d*a+u*o])},c=t.equator.length;t.equator.forEach((h,l)=>{const d=s+l/c*Math.PI*2;i(h,Math.cos(d)*Q.equator,0,Math.sin(d)*Q.equator)});const r=t.inner.length;t.inner.forEach((h,l)=>{const d=-s*Q.innerCounter+(l+.5)/r*Math.PI*2;i(h,Math.cos(d)*Q.inner,0,Math.sin(d)*Q.inner)}),i(t.apexes[0],0,-1.18,0),i(t.apexes[1],0,Q.apex,0);for(const h of t.sinks)n.set(h,[0,0,0]);return n}function wr(t,e,n){const s=Ns/(Ns-t[2]);return{x:e+t[0]*n*s,y:e+t[1]*n*s,scale:s}}function xr(t,e,n,s,o,a,i){if(t<=.001)return;const c=X(P(t));for(const[r,h]of yr(e,a)){const l=n[r],d=wr(h,s,o);l[0]+=(d.x-l[0])*c,l[1]+=(d.y-l[1])*c,l[2]+=(d.scale-l[2])*c,l[3]+=(h[2]*.6-l[3])*c,i[r]=P(.5+h[2]/(2*Q.apex))}}function br(t){const e=n=>[t[0]+(255-t[0])*n,t[1]+(255-t[1])*n,t[2]+(255-t[2])*n];return{cool:e(.55),coolCore:e(.85)}}function Sr(t,e){return{wire:t*(1-e),core:t*(1-e*(1-mr))}}function kr(t){const e=(t%Q.bandPeriod+Q.bandPeriod)%Q.bandPeriod/Q.bandPeriod,n=Q.bandWidth/(2*Q.apex);return-n*2+e*(1+n*4)}function Pr(t){if(t<0||t>=Cs)return null;const e=Q.bandWidth/(2*Q.apex);return 1+e*2-t/Cs*(1+e*4)}function Fs(t,e){const n=(t-e)*2*Q.apex/Q.bandWidth;return Math.exp(-n*n)}const Tn=8;function Ar(t){const{ctx:e,k:n,pts:s,depth:o,colors:a}=t;if(n<=.01)return;const i=X(P(n)),c=kr(t.ageSec),r=Pr(t.sinceAnswerMs),h=s[t.layout.apexes[0]],l=s[t.layout.apexes[1]],d=l[1]-h[1]||1;e.save(),e.lineCap=\\"round\\";for(const[u,m]of t.edges){const g=s[u],p=s[m],M=((o[u]??.5)+(o[m]??.5))/2,w=(.24+.56*M)*i*a.boost,x=.2+.6*M;e.strokeStyle=Cn(Rr(a.dim,a.cool,x),Math.min(1,w)),e.lineWidth=1.4,e.beginPath(),e.moveTo(g[0],g[1]),e.lineTo(p[0],p[1]),e.stroke();for(let k=0;k<Tn;k++){const b=k/Tn,I=(k+1)/Tn,A=g[1]+(p[1]-g[1])*((b+I)/2),O=P((l[1]-A)/d),v=(r===null?Fs(O,c):Fs(O,r))*Q.bandGain*i*(.55+.45*M);if(v<.02)continue;const q=g[0]+(p[0]-g[0])*b,xt=g[1]+(p[1]-g[1])*b,G=g[0]+(p[0]-g[0])*I,D=g[1]+(p[1]-g[1])*I;e.lineWidth=3,e.strokeStyle=Cn(a.cool,Math.min(1,v*.35)),e.beginPath(),e.moveTo(q,xt),e.lineTo(G,D),e.stroke(),e.lineWidth=1.3,e.strokeStyle=Cn(a.coolCore,Math.min(1,v)),e.beginPath(),e.moveTo(q,xt),e.lineTo(G,D),e.stroke()}}e.restore()}function Rr(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function Cn(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}const Nn=4;function _s(t,e,n){return 14*t*(e/280)*n}function zs(t,e,n){if(t&&t.mask.width===e&&t.mask.height===n)return t;const s=document.createElement(\\"canvas\\");s.width=e,s.height=n;const o=document.createElement(\\"canvas\\");return o.width=e*2,o.height=n,{mask:s,blur:o}}function Ir(t,e,n,s){Os(t,e,{dpr:n,blurPx:s,tint:\\"rgb(255,236,200)\\",alpha:1},o=>{o.globalAlpha=1/Nn,o.beginPath(),o.arc(4,4,2,0,Math.PI*2),o.fill()})}function Os(t,e,n,s){const{mask:o,blur:a}=e,i=o.getContext(\\"2d\\"),c=a.getContext(\\"2d\\");if(!i||!c)return;const r=o.width,h=o.height;i.setTransform(1,0,0,1,0,0),i.globalCompositeOperation=\\"source-over\\",i.globalAlpha=1,i.clearRect(0,0,r,h),i.setTransform(n.dpr,0,0,n.dpr,0,0),i.globalCompositeOperation=\\"lighter\\",i.strokeStyle=n.tint,i.fillStyle=n.tint,s(i),i.globalCompositeOperation=\\"source-over\\",i.globalAlpha=1,c.setTransform(1,0,0,1,0,0),c.globalCompositeOperation=\\"source-over\\",c.globalAlpha=1,c.clearRect(0,0,a.width,a.height),c.shadowColor=n.tint,c.shadowBlur=n.blurPx,c.shadowOffsetX=r,c.drawImage(o,0,0),c.shadowBlur=0,c.shadowOffsetX=0,c.shadowColor=\\"rgba(0,0,0,0)\\",t.setTransform(1,0,0,1,0,0),t.globalAlpha=Math.min(1,n.alpha);for(let l=0;l<Nn;l++)t.drawImage(a,r,0,r,h,0,0,r,h);t.setTransform(n.dpr,0,0,n.dpr,0,0),t.globalAlpha=1}const Gs=1400,vr={strength:0,spread:0};function Er(t){if(!(t>=0)||t>=Gs)return vr;const e=t/Gs,n=.18,s=e<n?e/n:(1-(e-n)/(1-n))**2,o=1-(1-e)**3;return{strength:s,spread:o}}function Tr(){return typeof window>\\"u\\"||typeof window.matchMedia!=\\"function\\"?null:window.matchMedia(\\"(prefers-reduced-motion: reduce)\\")}function he(){return Tr()?.matches??!1}const Cr=[\\"nod\\",\\"salute\\",\\"tick\\",\\"tuck\\",\\"aww\\"],Ds=t=>Cr.includes(t),be={pitch:0,spin:0,rot:0,tx:0,ty:0,sx:1,sy:1,gaze:null,pointer:!0,lid:0,happy:0,suppressBlink:!1,glow:0};function Nr(t){return mt(t,.05,.3)+mt(t,.36,.24)*.6}function Fr(t){const n=P(t)-1;return 1+(1.9+1)*n*n*n+1.9*n*n}function _r(t){return Fr((t-.2)/.24)}function zr(t){return mt(t,0,.26)}const Ls={x:1.12,y:.74},Bs=.44,Or=[{x:-.5,y:-.02},{x:-.14,y:.36},{x:.6,y:-.52}],Fn={from:.17,to:.43};function _n(t){const e=Or[t];return{x:Ls.x+e.x*Bs,y:Ls.y+e.y*Bs}}const Gr=(()=>{const t=_n(0),e=_n(1),n=_n(2),s=Math.hypot(e.x-t.x,e.y-t.y),o=Math.hypot(n.x-e.x,n.y-e.y);return{a:t,b:e,c:n,l1:s,l2:o,total:s+o}})();function Dr(t){return X(P((t-Fn.from)/(Fn.to-Fn.from)))}function Lr(t){const{a:e,b:n,c:s,l1:o,total:a}=Gr,i=t*a;if(i<=o){const r=i/o;return{x:e.x+(n.x-e.x)*r,y:e.y+(n.y-e.y)*r}}const c=(i-o)/(a-o);return{x:n.x+(s.x-n.x)*c,y:n.y+(s.y-n.y)*c}}function Br(t){return null}function Wr(t){return null}function zn(t){return{x:Math.max(-1,Math.min(1,t.x*.85)),y:Math.max(-1,Math.min(1,t.y*.8))}}function jr(t,e){switch(t){case\\"nod\\":{const n=Nr(e);return{...be,pitch:-.5*n,ty:.045*n,sx:1+.02*n,sy:1-.04*n,gaze:{x:0,y:.25+.55*n},happy:It(e,.1,.08,.68,.1),glow:mt(e,.05,.3)*.8}}case\\"salute\\":{const n=zr(e),s=mt(e,.2,.36);return{...be,spin:-.2*n+Math.PI/2*_r(e),pitch:.16*s,ty:.012*n-.03*s,sx:1+.045*n-.02*s,sy:1-.06*n+.05*s,gaze:{x:0,y:.1-.3*s},pointer:!1,lid:.5*It(e,.02,.08,.36,.1),suppressBlink:!0,glow:s}}case\\"tick\\":{const n=Br(),s=Dr(e),o=It(e,.08,.14,.62,.2),a=Lr(.55),i=n!==null?zn(n):s>0?zn(a):{x:0,y:.15};return{...be,rot:.06*o,ty:.018*mt(e,.4,.2),gaze:i,pointer:!1,happy:It(e,.47,.06,.84,.1),glow:mt(e,.41,.2)*.9}}case\\"tuck\\":{const n=Wr(),s=mt(e,.53,.22);return{...be,sx:1-.05*s,sy:1-.05*s,pitch:.18*It(e,.06,.14,.36,.18),gaze:n?{x:zn(n).x,y:Math.max(-1,n.y*1.1)}:{x:0,y:.1},pointer:!1,lid:mt(e,.6,.26),suppressBlink:!0,glow:s}}case\\"aww\\":{const n=It(e,.05,.15,.8,.18),s=Math.sin((e-.12)*R*2.1)*.035*It(e,.12,.12,.74,.16);return{...be,rot:-.07*n+s,ty:.012*n,sx:1-.045*n,sy:1-.045*n,gaze:{x:-.55,y:.55},pointer:!1,happy:It(e,.06,.1,.84,.12),glow:n*.6}}}}function Vr(t){const{ctx:e}=t;e.save(),e.lineCap=\\"round\\",e.lineJoin=\\"round\\",e.restore()}const On={dropSeconds:.11,riseSeconds:.23,settle:.01};class $r{rate=1;target=1;stage=0;lag=0;last=null;advance(e){if(this.last===null)return this.last=e,this.stage=e-this.lag,this.stage;const n=e-this.last;if(n<=0)return this.stage;if(this.last=e,this.rate===1&&this.target===1)return this.stage=e-this.lag,this.stage;const s=(this.target<this.rate?On.dropSeconds:On.riseSeconds)*1e3,o=this.rate-this.target,a=Math.exp(-n/s);return this.stage+=this.target*n+o*s*(1-a),this.rate=this.target+o*a,Math.abs(this.rate-this.target)<On.settle&&(this.rate=this.target),this.lag=e-this.stage,this.stage}settle(){this.rate=1,this.target=1}read(e){return this.last===null||this.rate===1&&this.target===1?e-this.lag:this.stage+Math.max(0,e-this.last)*this.rate}}const Hr=new $r;function Yr(){return Hr.read(performance.now())}const Gn={idle:{sa:.05,sb:.03,pulse:.05,glow:.35,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},listening:{sa:0,sb:0,pulse:0,glow:1,shimmer:0,breath:0,flat:1,scale:1,lidBase:0,eyeScale:1.22,jitter:0},working:{sa:1.15,sb:.78,pulse:.9,glow:1,shimmer:.5,breath:0,flat:0,scale:1,lidBase:.32,eyeScale:.95,jitter:0},greet:{sa:.05,sb:.04,pulse:.1,glow:.8,shimmer:0,breath:0,flat:0,scale:1.06,lidBase:0,eyeScale:1.1,jitter:0},celebrate:{sa:.9,sb:.6,pulse:.8,glow:1,shimmer:0,breath:0,flat:0,scale:1.1,lidBase:0,eyeScale:1.1,jitter:0},ponder:{sa:.05,sb:.16,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:.28,eyeScale:1,jitter:0},confused:{sa:0,sb:0,pulse:.2,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:.1,eyeScale:1,jitter:1},fidget:{sa:.09,sb:.06,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},salute:{sa:.04,sb:.03,pulse:.25,glow:.7,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.14,jitter:0},nod:{sa:.04,sb:.03,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.06,jitter:0},tick:{sa:.05,sb:.04,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.06,jitter:0},tuck:{sa:.05,sb:.04,pulse:.15,glow:.55,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.1,jitter:0},aww:{sa:.03,sb:.02,pulse:.05,glow:.75,shimmer:0,breath:0,flat:0,scale:.98,lidBase:0,eyeScale:1.05,jitter:0}};function qr(t){return{enabled:!1,priority:\\"natural\\",pupilShift:0,options:{}}}function Kr(t,e,n,s){return n===\\"always\\"?!0:s?s.pointer:!0}const Ur={sa:.02,sb:.02,pulse:.15,shimmer:0,lidBase:.12,eyeScale:1.05};function Ws(t,e){const n=t.trim();if(n[0]===\\"#\\"){const s=Number.parseInt(n.slice(1),16);return`rgba(${s>>16&255},${s>>8&255},${s&255},${e})`}return n.indexOf(\\"rgb(\\")===0?n.replace(\\"rgb(\\",\\"rgba(\\").replace(\\")\\",`,${e})`):n}function Ve(t){const e=t.trim();if(e[0]===\\"#\\"){const s=Number.parseInt(e.slice(1),16);return[s>>16&255,s>>8&255,s&255]}const n=e.match(/[\\\\d.]+/g);return n?[Number(n[0]),Number(n[1]),Number(n[2])]:[127,220,255]}function ue(t,e,n){return`rgb(${Math.round(t[0]+(e[0]-t[0])*n)},${Math.round(t[1]+(e[1]-t[1])*n)},${Math.round(t[2]+(e[2]-t[2])*n)})`}function yt(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function Dt(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}function Xr(){const t=[];for(let n=0;n<16;n++)t.push([n&1?1:-1,n&2?1:-1,n&4?1:-1,n&8?1:-1]);const e=[];for(let n=0;n<16;n++)for(let s=n+1;s<16;s++){let o=0;for(let a=0;a<4;a++)t[n]?.[a]!==t[s]?.[a]&&o++;o===1&&e.push([n,s])}return{v:t,e}}const{v:Lt,e:wt}=Xr(),Et=[[0,1,5,4,12,8],[9,11,10,14,15,13],[2,3,7,6]],fe=new Array(16);Et.forEach((t,e)=>{t.forEach((n,s)=>{fe[n]={ri:e,k:s,n:t.length}})});const js=[1,.62],Vs=wt.map(([t,e])=>{const n=fe[t],s=fe[e];return n.ri===s.ri&&n.ri<2&&((n.k+1)%n.n===s.k||(s.k+1)%s.n===n.k)}),Se=new Array(16);Et[2]?.forEach((t,e)=>{Se[t]=e}),Et[1]?.forEach((t,e)=>{Se[t]=4+e}),Et[0]?.forEach((t,e)=>{Se[t]=10+e});const Qr={order:[...Array(16).keys()].sort((t,e)=>(Se[t]??0)-(Se[e]??0))},ke={equator:Et[0],inner:Et[1],apexes:[Et[2]?.[0],Et[2]?.[1]],sinks:Et[2].slice(2)},Zr=Mr(ke),$e=new Uint8Array(wt.length),He=new Float64Array(wt.length),Ye=new Float64Array(wt.length),Dn=new Uint8Array(wt.length),qe=new Float64Array(wt.length),Ln=new Float64Array(Lt.length),$s=new Float64Array(Lt.length),Hs=new Float64Array(Lt.length),Ke=new Uint8Array(Lt.length),ee=new Float64Array(Lt.length),Bn=new Float64Array(16),Jr=new Float64Array(16),de={scale:new Float64Array(16),fade:new Float64Array(16),white:new Float64Array(16)},Ys=new Float64Array(wt.length),qs=new Float64Array(wt.length),Ks=new Float64Array(Lt.length),Us=new Float64Array(Lt.length),Xs=new Float64Array(wt.length),Wn=new Float64Array(Lt.length),Qs=new Float64Array(16);function ti(t,e,n,s){const o=window.devicePixelRatio||1;return e.width=t*o,e.height=t*o,{size:t,accent:\\"\\",dim:\\"\\",hot:\\"\\",bg:\\"\\",accRgb:[127,220,255],dimRgb:[93,104,132],hotRgb:[255,162,87],bgRgb:[5,7,13],boost:1,haloBoost:1,lastRead:0,a:.4,b:.9,last:Yr(),lastReal:performance.now(),cur:{...Gn.idle},heat:0,blink:new mo,gaze:new Mo,lid:0,wink:0,happy:0,eye:{x:0,y:0},pointer:new yo,glow:null,noticeAt:Number.NEGATIVE_INFINITY,sendoffAt:Number.NEGATIVE_INFINITY,sendoffDir:{dx:1,dy:0},sendoffStrength:1,receiveAt:Number.NEGATIVE_INFINITY,crystal:0,crystalRaw:!1,crystalAt:Number.NEGATIVE_INFINITY,answerAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,cinch:new rr(s),cinchGate:0,stormHome:new Float64Array(32),meteorFollow:0,calm:tr()}}function Zs(t,e,n,s){const o=n===null;t.lineWidth=1.4;for(let a=0;a<wt.length;a++){if($e[a])continue;const[i,c]=wt[a],r=e[i],h=e[c],l=Ys[a];n&&(t.strokeStyle=ue(yt(n.dim,n.bright,Ye[a]),n.cool,l));const d=o?qs[a]:1;if(!(d<=.01)&&(t.globalAlpha=He[a]*s*d,t.beginPath(),t.moveTo(r[0],r[1]),t.lineTo(h[0],h[1]),t.stroke(),Dn[a])){const u=o?Xs[a]:1;t.globalAlpha=qe[a]*s*u,n&&(t.strokeStyle=ue(yt(n.bright,[255,244,224],.75),n.coolCore,l)),t.lineWidth=.7,t.beginPath(),t.moveTo(r[0],r[1]),t.lineTo(h[0],h[1]),t.stroke(),t.lineWidth=1.4}}for(let a=0;a<e.length;a++){const i=e[a],c=Hs[a],r=o?Us[a]:1;if(Ln[a]*r<=.01)continue;const h=Ks[a];if(t.globalAlpha=Ln[a]*s*r,n&&(t.fillStyle=ue(yt(n.dim,n.bright,Math.max($s[a],.35)),n.cool,h)),t.beginPath(),t.arc(i[0],i[1],c,0,Math.PI*2),t.fill(),Ke[a]){const l=o?r*Wn[a]:1;t.globalAlpha=ee[a]*s*l,n&&(t.fillStyle=ue(yt(n.bright,[255,248,235],.8),n.coolCore,h)),t.beginPath(),t.arc(i[0],i[1],c*.45,0,Math.PI*2),t.fill()}}}function ei(t,e,n,s,o,a,i,c){const r=e.getContext(\\"2d\\");if(!r)return;const h=window.devicePixelRatio||1,l=t.size;if(t.glow||(t.glow=zs(null,e.width,e.height),Ir(r,t.glow,h,_s(1,l,h))),t.lastRead===0||s-t.lastRead>400){const y=getComputedStyle(e);t.accent=(y.getPropertyValue(\\"--wire-accent\\")||y.getPropertyValue(\\"--accent\\")||t.accent).trim(),t.dim=(y.getPropertyValue(\\"--wire-dim\\")||y.getPropertyValue(\\"--fg-3\\")||t.dim).trim(),t.hot=(y.getPropertyValue(\\"--wire-hot\\")||t.hot).trim(),t.bg=(y.getPropertyValue(\\"--bg-0\\")||t.bg).trim(),t.boost=Number.parseFloat(y.getPropertyValue(\\"--wire-boost\\"))||1,t.haloBoost=Number.parseFloat(y.getPropertyValue(\\"--halo-boost\\"))||1,t.accRgb=Ve(t.accent),t.dimRgb=Ve(t.dim),t.hotRgb=Ve(t.hot),t.bgRgb=Ve(t.bg||\\"#05070d\\"),t.lastRead=s}const d=Math.min((n-t.last)/1e3,.05);t.last=n;const u=Math.min(Math.max(0,s-t.lastReal)/1e3,.05);t.lastReal=s;const m=n/1e3,g=o.state,p=o.emoteT,M=null,w=Ds(g)?jr(g,p):null,x=0,k=0,b=1,I=Gn[g]??Gn.idle,A=he(),O=o.crystalActive&&g===\\"working\\"?1:0;t.crystal=A?O:t.crystal+(O-t.crystal)*Math.min(d*3,1),o.crystalActive!==t.crystalRaw&&(t.crystalRaw=o.crystalActive,o.crystalActive?t.crystalAt=n:t.answerAt=n);const S=t.crystal,v=t.cur;for(const y of Object.keys(v)){const U=I[y]+((Ur[y]??I[y])-I[y])*S;v[y]+=(U-v[y])*Math.min(d*4,1)}t.heat+=(0-t.heat)*Math.min(d*3,1);const q=A?ar():t.cinch.frame(n),xt=0;t.cinchGate=A?xt:t.cinchGate+(xt-t.cinchGate)*Math.min(d*3,1);const G=q?q.k*t.cinchGate:0,D=vn(G),pt=P(G),gt=q?q.lift*t.cinchGate:0,st=q&&!A?cr(q):{motes:[],arrival:0},C=A?0:t.flickerBoost*on(n-t.flickerAt),L=C*sn.glowSpill;er(t.calm,g===\\"listening\\",d);const V=1;t.a+=(v.sa*D.spin*V+0+0)*d,t.b+=(v.sb*D.spin*V+0)*d,t.meteorFollow=0,w?.gaze?t.gaze.look(w.gaze.x,w.gaze.y):t.gaze.free(),t.pointer.configure(c.options);const B=t.pointer.update(u),f=c.enabled&&Kr(g,M,c.priority,w)?B.weight:0,T=dr(n-t.sendoffAt,t.sendoffStrength);T.look>f?t.gaze.attract(t.sendoffDir.dx*.9,t.sendoffDir.dy*.8,T.look):t.gaze.attract(B.x,B.y,f);const et=c.options.trackHz??Un.trackHz;t.gaze.setResponse(Ce+(et-Ce)*Math.max(f,T.look)),t.eye=t.gaze.update(u),t.lid=Math.max(v.lidBase,t.blink.update(u,w?.suppressBlink??!1)),w&&(t.lid=Math.max(t.lid,w.lid)),t.lid=Math.max(t.lid,D.lid),q?.phase===\\"out\\"&&(t.lid=Math.max(t.lid,mt(q.u,.1,.65)*t.cinchGate)),t.wink=0,t.happy=Math.max(w?.happy??0,0);const z=l/2,{accRgb:Rt,dimRgb:Qe,hotRgb:Nt,bgRgb:qt,boost:Bt}=t,Mt=(qt[0]+qt[1]+qt[2])/3>128,Wt=t.heat,{wire:ut,core:Ft}=Sr(Wt,S),{cool:bt,coolCore:_t}=br(Rt),ne=yt(Rt,Nt,ut),jt=yt(Qe,[Nt[0]*.55,Nt[1]*.5,Nt[2]*.45],ut),Kt=ue(yt(Rt,Nt,ut),bt,S),Ze=yt(yt(Rt,Nt,ut),bt,S),ge=(1+v.breath*Math.sin(n/650)+0*v.breath*1.6)*(1+.035*T.exhale),se=l*.27*ge*v.scale*1,ot=se*D.scale,Vt=0,Je=0;let oe=0,me=0,Ae=0,Re=1,Z=1;w&&(oe=w.rot,me=w.tx*l,Ae=w.ty*l,Re=w.sx,Z=w.sy);const at=Math.cos(oe),$t=Math.sin(oe),Me=(y,U)=>{const $=(y-z)*Re,_=(U-z)*Z;return[z+me+$*at-_*$t,z+Ae+$*$t+_*at]};r.setTransform(h,0,0,h,0,0),r.clearRect(0,0,l,l);const rt=Er(n-t.noticeAt),Tt=gr(n-t.receiveAt),tn=b*1*(1-.7*k)*(1+3*x)*(t.haloBoost*v.glow*1*(.1+Wt*.16+v.breath*.6*(.5+.5*Math.sin(n/650)))+rt.strength*.3+T.glow*.22+Tt.glow*.2+(w?.glow??0)*.18+pt*.08*(.4+.6*st.arrival)+gt*.3+L*.5+We(t.calm,0)*.25*v.flat),Ie=r.createRadialGradient(z,z,0,z,z,l/2);Ie.addColorStop(0,Ws(Kt,tn)),Ie.addColorStop(1,Ws(Kt,0)),r.fillStyle=Ie,r.fillRect(0,0,l,l);const ve=Je+0+(w?.spin??0),no=Math.cos(t.a+ve),so=Math.sin(t.a+ve),oo=Math.cos(t.b+(w?.pitch??0)),ao=Math.sin(t.b+(w?.pitch??0)),$n=v.jitter*Math.sin(p*Math.PI)*.09,St=Lt.map(([y=0,U=0,$=0,_=0],ct)=>{const ft=y*no-_*so,zt=y*so+_*no,J=U*oo-$*ao,kt=U*ao+$*oo,nt=2.6/(2.6-zt*.55),Ht=ft*nt,nn=J*nt,Kn=3.4/(3.4-kt*nt*.5);let fo=z+Ht*Kn*ot*.5,po=z+nn*Kn*ot*.5;return $n>.001&&(fo+=ae(m*14+ct*3.1)*$n*ot,po+=ae(m*13+ct*5.7)*$n*ot),[fo,po,(nt+Kn)/2,zt]}),it=v.flat*v.flat*(3-2*v.flat);if(it>.001){const y=l*.4*ge;for(let U=0;U<16;U++){const $=fe[U],_=St[U];if($.ri===2){_[0]+=(z-_[0])*it,_[1]+=(z-_[1])*it;continue}const ct=Qa[$.ri]+$.k/$.n*Math.PI*2-Math.PI/2;_[0]+=(z+Math.cos(ct)*js[$.ri]*y-_[0])*it,_[1]+=(z+Math.sin(ct)*js[$.ri]*y-_[1])*it}}_a(Vt,Qr,St,z,ot,m,Bn),de.scale.fill(1),de.fade.fill(1),de.white.fill(0);const ro=0;Jr.fill(0);const io=[];if(xr(S,ke,St,z,ot,m,Qs),oe!==0||me!==0||Ae!==0||Re!==1||Z!==1)for(const y of St){const[U,$]=Me(y[0],y[1]);y[0]=U,y[1]=$}const Ee=ut,hi=1-P(S*1.6);for(let y=0;y<wt.length;y++){const[U,$]=wt[y],_=St[U],ct=St[$],ft=(_[2]+ct[2])/2-.9,zt=(1-Math.min(Bn[U]??0,Bn[$]??0)*.97)*b;let J=Math.max(.3,Math.min(.9,.35+ft*.5))*Bt;if(v.shimmer>0&&(J*=1-v.shimmer*.3*(.5+.5*Math.sin(n/240+y*2.7))),Vs[y])J+=(Math.min(1,.85*Bt)-J)*it;else if(J*=1-it,J*zt<.02){$e[y]=1;continue}if(J*=hi,_[3]>0&&ct[3]>0&&(J*=D.outer),J*=(1+.5*gt)*(1+.5*ro),J<.02){$e[y]=1;continue}$e[y]=0;const kt=Math.max(Math.max(0,Math.min(1,.5+(_[3]+ct[3])*.35)),it*.9),nt=C>0?C*an(y,n):0;if(Ye[y]=Math.max(kt,Math.min(1,nt*.8),ro,.6*x),He[y]=Math.min(1,J*(.85+.15*kt)*(1+.85*nt))*zt,Dn[y]=(Ee>.02||nt>.08)&&kt>.5?1:0,qe[y]=Math.min(1,J)*Math.max(Ee,nt*1.1)*.85*zt,Vs[y]&&it>.01){const Ht=We(t.calm,fe[U].ri)*it;Ht>.01&&(Ye[y]=Math.min(1,Ye[y]+Ht),He[y]=Math.min(1,He[y]*(1+.6*Ht)),Mt||(Dn[y]=1,qe[y]=Math.max(qe[y],Math.min(1,.75*Ht))))}Ys[y]=S,qs[y]=1/(1+.85*nt),Xs[y]=nt>0?Ee/Math.max(Ee,nt*1.1):1}for(let y=0;y<St.length;y++){const U=St[y],$=fe[y],_=y===ke.apexes[0]||y===ke.apexes[1],ct=!_&&$.ri===2,ft=($.ri===2?1-it:1)*(ct?1-S:1),zt=1+v.pulse*.6*Math.max(0,Math.sin(n/300+y*.8)),J=Math.max(Math.max(0,Math.min(1,.5+U[3]*.6)),it);$s[y]=J,Hs[y]=(2.1+.7*J)*zt*(l/280)*de.scale[y],Ln[y]=Math.min(1,Math.max(.65,Math.min(1,.6+(U[2]-.9)*.5))*Bt)*ft*de.fade[y]*b*(1+.4*gt);const kt=(Ft>.02||C>.2)&&J>.4&&ft>.5,nt=_?S:0;Ke[y]=kt||nt>.02?1:0,ee[y]=Math.max(kt?Math.max(Ft,C*.5)*ft:0,nt*ft);const Ht=ee[y];if(C>0&&Ht>0){const Te=Ft>.02&&J>.4&&ft>.5?Ft*ft:0;Wn[y]=Math.min(1,Math.max(Te,nt*ft)/Ht)}else Wn[y]=1;const nn=de.white[y];if(nn>.02&&(Ke[y]=1,ee[y]=Math.max(ee[y],nn*ft*b)),$.ri<2&&it>.01&&!Mt){const Te=We(t.calm,$.ri)*it;Te>.01&&(Ke[y]=1,ee[y]=Math.max(ee[y],Math.min(1,.85*Te)))}Ks[y]=S,Us[y]=_?1-S+S*Q.apexGlow:1-S}Ar({ctx:r,k:S,layout:ke,edges:Zr,pts:St,depth:Qs,ageSec:A?3:(n-t.crystalAt)/1e3,sinceAnswerMs:o.crystalActive?Number.POSITIVE_INFINITY:n-t.answerAt,colors:{dim:jt,cool:bt,coolCore:_t,boost:Bt}});const en=q?{ctx:r,frame:q,k:G,gate:t.cinchGate,c:z,R0:se,size:l,pts:St,still:A,colors:{dim:jt,bright:ne,boost:Bt}}:null;en&&lr(en,st.arrival);const Hn=Math.min(1.6,(Math.max(Ee,S*.55)+L)*t.haloBoost);Hn>.02&&(t.glow=zs(t.glow,e.width,e.height),Os(r,t.glow,{dpr:h,blurPx:_s(Hn,l,h),tint:ue(yt(Nt,[255,236,200],.3),_t,S*.7),alpha:Math.min(1,.9*Hn)},y=>Zs(y,St,null,1/Nn))),Zs(r,St,{dim:jt,bright:ne,cool:bt,coolCore:_t},1),r.globalAlpha=1,it>.01&&nr(r,t.calm,[Et[0],Et[1]],St,it,Mt?Rt:bt,Mt?Rt:_t,l/280),io.length>0&&Pa(r,io,{wire:ne,bg:qt,boost:Bt}),en&&hr(en,st.motes),rt.strength>.005&&(r.strokeStyle=Dt(Ze,.6*rt.strength),r.lineWidth=1.4*(l/280),r.beginPath(),r.arc(z,z,Math.min(l*.48,ot*(1.1+.65*rt.spread)),0,R),r.stroke());const Yn=yt(yt(Rt,Nt,Ft),bt,.4*S),qn=yt(Yn,[255,246,230],Math.min(.95,.45+L*.3)),co=1,ui=(1-Vt*.18)*v.eyeScale*1*1,lo=t.eye.x*ot*.1,ho=t.eye.y*ot*.08,fi=Math.sin(t.a)*ot*.05*(1-it),di=Math.sin(t.b*.8)*ot*.04*(1-it),uo=[];for(const y of[-1,1]){const U=Me(z+(y*ot*.34+lo+fi)*co,z+(-ot*.1+ho+di)*co);uo.push({side:y,...za(Vt,y,U),alpha:1,z:0})}const pi=y=>{const $=(1-Math.max(t.lid,y.side===1?t.wink:0))*v.eyeScale,_=ot*.085*ui*y.depthMul,ct=y.alpha*b,ft=r.createRadialGradient(y.x,y.y,0,y.x,y.y,_*3.2);if(ft.addColorStop(0,Dt(qt,.75)),ft.addColorStop(1,Dt(qt,0)),r.fillStyle=ft,r.beginPath(),r.arc(y.x,y.y,_*3.2,0,R),r.fill(),r.lineCap=\\"round\\",t.happy>.5)r.strokeStyle=Dt(qn,.95*ct),r.lineWidth=Math.max(1.4,_*.5),r.beginPath(),r.arc(y.x,y.y+_*.7,_*1.15,Math.PI*1.15,Math.PI*1.85),r.stroke();else if($<.12)r.strokeStyle=Dt(qn,.8*ct),r.lineWidth=Math.max(1.2,_*.4),r.beginPath(),r.moveTo(y.x-_,y.y),r.lineTo(y.x+_,y.y),r.stroke();else{const zt=_*1.35*Math.max(.1,$),J=_*(2.1+L*.5),kt=r.createRadialGradient(y.x,y.y,0,y.x,y.y,J);kt.addColorStop(0,Dt(qn,.95*ct)),kt.addColorStop(.45,Dt(Yn,.5*ct)),kt.addColorStop(1,Dt(Yn,0)),r.fillStyle=kt,r.beginPath(),r.arc(y.x,y.y,J,0,R),r.fill();const nt=c.pupilShift*(1-Vt);r.fillStyle=Dt([255,248,235],.95*ct),r.beginPath(),r.ellipse(y.x+lo*nt,y.y+ho*nt,_*.62,zt*.62,0,0,R),r.fill()}};for(const y of uo)pi(y);r.globalAlpha=1,w&&Ds(g)&&Vr({ctx:r})}function Js(t,e){const n=Math.round(e*(window.devicePixelRatio||1));return t.width===n&&t.height===n?!1:(t.width=n,t.height=n,!0)}const pe={sendoffFirstmate:.56,sendoffOrbit:.37,sendoffGlyph:.11,crewmateGlyph:.8,sendoffDelayMs:500,workingSpin:1.5},ni=qr();function si(t){return{state:\\"idle\\",busy:!1,phase:t,emoteT:0,variant:null,clip:\\"none\\",blendT:1,crystalActive:!1,folding:!1}}function jn(t,e){const n=t.trim();if(n[0]===\\"#\\"&&n.length>=7){const o=Number.parseInt(n.slice(1,7),16);return[o>>16&255,o>>8&255,o&255]}const s=n.match(/[\\\\d.]+/g);return s&&s.length>=3?[Number(s[0]),Number(s[1]),Number(s[2])]:e}function Ue(t,e){const n=getComputedStyle(t);return{accent:jn(n.getPropertyValue(\\"--wire-accent\\")||n.getPropertyValue(\\"--accent\\"),e?.accent??[127,220,255]),hot:jn(n.getPropertyValue(\\"--wire-hot\\")||n.getPropertyValue(\\"--hot\\"),e?.hot??[255,162,87]),quiet:jn(n.getPropertyValue(\\"--fg-3\\"),e?.quiet??[148,156,168]),boost:Number.parseFloat(n.getPropertyValue(\\"--wire-boost\\"))||1}}function Pe(t,e){const n=document.createElement(\\"canvas\\");return n.setAttribute(\\"aria-hidden\\",\\"true\\"),n.style.zIndex=String(e),n.style.width=\\"0px\\",n.style.height=\\"0px\\",t.append(n),n}function Xe(t,e){const n=`${e}px`;return t.style.width!==n&&(t.style.width=n,t.style.height=n),Js(t,e)}function Vn(t,e){const n=t.getContext(\\"2d\\");if(!n)return null;const s=window.devicePixelRatio||1;return n.setTransform(s,0,0,s,0,0),n.clearRect(0,0,e,e),n}class to{constructor(e){this.canvas=e}canvas;sim=null;since=performance.now();restyle(){this.sim&&(this.sim.lastRead=0)}sendoff(e,n,s,o){if(!this.sim)return;const a=Math.hypot(n,s)||1;this.sim.sendoffAt=e,this.sim.sendoffDir={dx:n/a,dy:s/a},this.sim.sendoffStrength=o}draw(e,n){const s=Xe(this.canvas,e);if(!this.sim||this.sim.size!==e||s){const o=this.sim;this.sim=ti(e,this.canvas,0,0),Js(this.canvas,e),o&&(this.sim.sendoffAt=o.sendoffAt,this.sim.sendoffDir=o.sendoffDir,this.sim.sendoffStrength=o.sendoffStrength)}ei(this.sim,this.canvas,n,n,si(n-this.since),0,0,ni)}}function oi(t){const e=new to(Pe(t,0));return{host:t,draw:n=>e.draw(t.clientWidth,n),restyle:()=>e.restyle()}}function ai(t){const e=Pe(t,0),n=Math.random()*1e3;let s=Math.random()*Math.PI*2,o=Number.NaN,a=null;return{host:t,draw(i,c){const r=t.clientWidth,h=r*pe.crewmateGlyph,l=Math.ceil(r*2);Xe(e,l);const d=Vn(e,l);d&&(a??=Ue(t),!c&&Number.isFinite(o)&&(s+=pe.workingSpin*Math.min((i-o)/1e3,.05)),o=i,ds(d,ri(0,0,h,s,n),l/2,l/2,a,i))},restyle(){a=Ue(t,a??void 0)}}}function ri(t,e,n,s,o){return{id:\\"crewmate\\",status:\\"working\\",phase:\\"orbiting\\",leaveMode:null,x:t,y:e,depth:1,size:n,alpha:1,unfold:1,spark:0,trail:[],work:1,spin:s,nudge:0,flash:0,flicker:0,seed:o}}function ii(t,e){const n=Pe(t,0),s=new to(Pe(t,1)),o=Pe(t,2),a=performance.now(),i=new Xa(a,{...kn,radius:lt.startRadiusPx},Math.random,\\"adaptive\\");i.spawn(\\"crewmate\\",\\"working\\",e?a:a+pe.sendoffDelayMs,e);let c=null;return{host:t,draw(r,h){const l=t.clientWidth,d=i.update(r,h);for(const M of i.takeCues())M.kind===\\"sendoff\\"&&s.sendoff(r,M.dx,M.dy,M.strength);s.draw(Math.round(l*pe.sendoffFirstmate),r),Xe(n,l),Xe(o,l);const u=Vn(n,l),m=Vn(o,l);if(!u||!m)return;c??=Ue(t);const g=l*pe.sendoffOrbit/lt.startRadiusPx,p=l*pe.sendoffGlyph/Pn;for(const M of d.crew){const w=M.depth>=.5||M.spark>.7?m:u,{streak:x,...k}=M;ds(w,{...k,x:M.x*g,y:M.y*g,size:M.size*p,trail:M.trail.map(b=>({x:b.x*g,y:b.y*g}))},l/2,l/2,c,r)}},restyle(){s.restyle(),c=Ue(t,c??void 0)}}}function ci(t){return t.offsetParent!==null&&getComputedStyle(t).visibility!==\\"hidden\\"}function li(t=document){const e=[...t.querySelectorAll(\\"[data-inf-stage]\\")];if(!e.length)return;for(const l of t.querySelectorAll(\\"[data-inf-stage-still]\\"))l.style.display=\\"none\\";const n=he(),s=[];for(const l of e){l.hidden=!1;const d=l.dataset.infStage;d===\\"firstmate\\"?s.push(oi(l)):d===\\"crewmate\\"?s.push(ai(l)):d===\\"sendoff\\"&&s.push(ii(l,n))}const o=new Set(s.map(l=>l.host));let a=0;const i=()=>{if(a=0,he())return;const l=performance.now();for(const d of s)o.has(d.host)&&ci(d.host)&&d.draw(l,!1);o.size&&(a=requestAnimationFrame(i))},c=()=>{if(he()){cancelAnimationFrame(a),a=0;const l=performance.now();for(const d of s)d.draw(l,!0)}else!a&&o.size&&(a=requestAnimationFrame(i))};if(typeof IntersectionObserver==\\"function\\"){const l=new IntersectionObserver(d=>{for(const u of d){const m=u.target;u.isIntersecting?o.add(m):o.delete(m)}c()});for(const d of s)l.observe(d.host)}typeof ResizeObserver==\\"function\\"&&new ResizeObserver(()=>{he()&&c()}).observe(t.body);const r=()=>{for(const l of s)l.restyle();he()&&c()};window.inf?.onTheme?.(r),window.matchMedia?.(\\"(prefers-reduced-motion: reduce)\\").addEventListener?.(\\"change\\",c),c()}li()})();"}');
+  const sources = {
+    map,
+    stage
+  };
+  const APP_PART_SOURCES = sources;
+  const APP_ONLY_PARTS = ["stage"];
+  Object.keys(APP_PART_SOURCES).filter(
+    (name) => !APP_ONLY_PARTS.includes(name)
+  );
+  const REFERENCE = /<script data-inf-part="([a-z][a-z0-9-]*)"><\/script>/g;
+  function withAppParts(html) {
+    if (!html.includes("data-inf-part")) return html;
+    return html.replace(REFERENCE, (reference, name) => {
+      const part = Object.hasOwn(APP_PART_SOURCES, name) ? APP_PART_SOURCES[name] : void 0;
+      return part ? `<style>${part.style}</style><script>${part.script}<\/script>` : reference;
+    });
+  }
   const NON_COPY = /* @__PURE__ */ new Set(["script", "style", "template"]);
   const ELEMENT_TYPES = /* @__PURE__ */ new Set([
     Tag,
@@ -66215,7 +73355,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   function tagOf$1(node2) {
     return node2.name?.toLowerCase() ?? "";
   }
-  function words$3(node2) {
+  function words$4(node2) {
     const collect = (each) => {
       if (each.type === Text$1) return each.data ?? "";
       if (!isElement(each) || NON_COPY.has(tagOf$1(each))) return "";
@@ -66273,7 +73413,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   }
   function readTable(table, root2, html) {
     const [header, ...body] = rowsOf(table);
-    const headings = header ? cellsOf(header).slice(1).map(words$3) : [];
+    const headings = header ? cellsOf(header).slice(1).map(words$4) : [];
     if (headings.length < 2) {
       return {
         // i18n-exempt: a card check refusal served to the author model, never shown
@@ -66297,7 +73437,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     for (const row of body) {
       const cells = cellsOf(row);
       const option = hookValue(row.attribs, "option");
-      const shown = words$3(cells[0] ?? row);
+      const shown = words$4(cells[0] ?? row);
       const name = shown || "a row";
       if (!option) {
         return {
@@ -66417,10 +73557,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     return TRADEOFF_LEVELS.indexOf(level) + 1;
   }
   function pickAttributes(row) {
-    return ` data-inf-tradeoff-pick="${escapeHtml$1(row.option)}"${row.current ? " data-inf-tradeoff-current" : ""}${row.recommended ? " data-inf-tradeoff-recommended" : ""}`;
+    return ` data-inf-tradeoff-pick="${escapeHtml(row.option)}"${row.current ? " data-inf-tradeoff-current" : ""}${row.recommended ? " data-inf-tradeoff-recommended" : ""}`;
   }
   function optionWords(row, own2) {
-    const shown = own2 && row.placed ? row.placed.words : escapeHtml$1(row.words);
+    const shown = own2 && row.placed ? row.placed.words : escapeHtml(row.words);
     return `<i data-inf-tradeoff-ring${row.multiple ? '="box"' : ""}></i><span data-inf-tradeoff-words>${shown}</span>`;
   }
   const RADAR_RADIUS = 46;
@@ -66450,7 +73590,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       maxX = Math.max(maxX, left + width2);
       minY = Math.min(minY, baseline - 10);
       maxY = Math.max(maxY, baseline + 3);
-      return `<text x="${round$1(x)}" y="${round$1(baseline)}" text-anchor="${anchor2}">${escapeHtml$1(heading)}</text>`;
+      return `<text x="${round$1(x)}" y="${round$1(baseline)}" text-anchor="${anchor2}">${escapeHtml(heading)}</text>`;
     });
     const rings = [1, 2, 3].map(
       (k) => `<polygon data-inf-tradeoff-grid points="${polygon(() => RADAR_RADIUS * k / 3)}"/>`
@@ -66488,7 +73628,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         );
       }
     }
-    return `<div data-inf-tradeoff-chart="scatter" aria-hidden="true"><div data-inf-tradeoff-axis="up">${escapeHtml$1(up)}</div><div data-inf-tradeoff-plane>${cells.join("")}</div><div data-inf-tradeoff-axis="across">${escapeHtml$1(across)}</div></div>`;
+    return `<div data-inf-tradeoff-chart="scatter" aria-hidden="true"><div data-inf-tradeoff-axis="up">${escapeHtml(up)}</div><div data-inf-tradeoff-plane>${cells.join("")}</div><div data-inf-tradeoff-axis="across">${escapeHtml(across)}</div></div>`;
   }
   const CHARTED = " data-inf-tradeoff-charted";
   function withTradeoffCharts(html) {
@@ -66499,7 +73639,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       const own2 = table.rows.every((row) => row.placed);
       const chart = table.headings.length === 2 ? scatterChart(table, own2) : radarChart(table, own2);
       const written = html.slice(table.start, table.end);
-      const fold = `<details data-inf-tradeoff-table><summary>${escapeHtml$1(cardTradeoffTable())}</summary>${written}</details>`;
+      const fold = `<details data-inf-tradeoff-table><summary>${escapeHtml(cardTradeoffTable())}</summary>${written}</details>`;
       if (!own2) {
         edits.push({ at: table.start, end: table.end, put: `${chart}${fold}` });
         continue;
@@ -66617,9 +73757,9 @@ ${FRAME_KEYBOARD_SCRIPT}
   }
   function sideHtml(parts, tag) {
     return parts.map((part) => {
-      if (!part.changed) return escapeHtml$1(part.text);
+      if (!part.changed) return escapeHtml(part.text);
       const [, lead = "", core = "", tail = ""] = /^(\s*)([\s\S]*?)(\s*)$/u.exec(part.text) ?? [];
-      return core ? `${escapeHtml$1(lead)}<${tag}>${escapeHtml$1(core)}</${tag}>${escapeHtml$1(tail)}` : escapeHtml$1(part.text);
+      return core ? `${escapeHtml(lead)}<${tag}>${escapeHtml(core)}</${tag}>${escapeHtml(tail)}` : escapeHtml(part.text);
     }).join("");
   }
   const tagOf = (node2) => node2.name?.toLowerCase() ?? "";
@@ -66677,7 +73817,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         edits.push({
           at: start,
           end,
-          put: `<div data-inf-wording-side="${key}"><p class="inf-quote-k">${escapeHtml$1(label)}</p>${open2}${marked}</blockquote></div>`
+          put: `<div data-inf-wording-side="${key}"><p class="inf-quote-k">${escapeHtml(label)}</p>${open2}${marked}</blockquote></div>`
         });
       };
       drawn("before", sides2.before, cardWordingBefore(), marks.before);
@@ -66691,12 +73831,12 @@ ${FRAME_KEYBOARD_SCRIPT}
   function cardBodyHtml(body) {
     return /<[a-z][\s\S]*>/i.test(body) ? body : plainTextBody(body);
   }
-  function escapeHtml$1(text) {
+  function escapeHtml(text) {
     return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
   }
   function plainTextBody(text) {
     const linked2 = splitCardBodyUrls(text, FRAME_LINK_HREF_MAX).map((part) => {
-      const escaped = escapeHtml$1(part.value);
+      const escaped = escapeHtml(part.value);
       return part.type === "url" ? `<a href="${escaped}">${escaped}</a>` : escaped;
     }).join("");
     return linked2.split(/\n{2,}/).map((paragraph) => `<p>${paragraph.replaceAll("\n", "<br>")}</p>`).join("");
@@ -66786,6 +73926,7 @@ details[open]::details-content {
   /* accent — ice cyan, the Firstmate's light */
   --accent: #7fdcff;
   --accent-strong: #38aae6;
+  --accent-hover: #38aae6; /* an accent-filled control under the pointer; --on-accent reads at least 4.5:1 on it */
   --accent-dim: rgba(127, 220, 255, 0.14);
   --accent-glow: rgba(127, 220, 255, 0.35);
   --on-accent: #05070d; /* words and marks on an accent-filled control */
@@ -66834,6 +73975,7 @@ details[open]::details-content {
   --fg-3: #6c7891;
   --accent: #0e8fd0;
   --accent-strong: #0a72a8;
+  --accent-hover: #0c80bc; /* halfway to --accent-strong: --accent-strong itself leaves --on-accent at 3.8:1 */
   --accent-dim: rgba(14, 143, 208, 0.1);
   --accent-glow: rgba(14, 143, 208, 0.25);
   --on-accent: #05070d;
@@ -67125,6 +74267,33 @@ a:hover {
     border-style: solid; border-width: 5px 0 5px 8px;
     border-color: transparent transparent transparent currentColor;
   }
+  /* Text to take out of the app as written (docs/card-authoring.md "Text to
+     take out"): a block marked data-inf-copy sits in a box, and the bridge
+     floats one Copy into its top-right corner, ahead of its text, so the text
+     wraps beside it and never under it. The word is the button's ::before,
+     never its text, so the block's own text holds no Copy. */
+  [data-inf-copy]:not(button) {
+    display: flow-root; margin: var(--space-2) 0; padding: var(--space-2) var(--space-3);
+    background: var(--bg-1); border: 1px solid var(--line-1); border-radius: var(--radius-m);
+  }
+  /* Authors also write a marked block as raw lines with no paragraphs or
+     breaks (a <div> holding an email as typed); its line breaks are the text's
+     own, so it keeps them as a <pre> does, and Copy, which copies what shows,
+     keeps them too. A block built from paragraphs, <br> or other blocks keeps
+     normal whitespace, or the newlines between its tags would show as extra
+     lines. */
+  [data-inf-copy]:not(button, pre):not(:has(> :is(p, div, pre, br, ul, ol, dl, table, blockquote, figure, details, h1, h2, h3, h4, h5, h6, hr, section))) {
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  [data-inf-copy]:not(button) > :first-child + * { margin-top: 0; }
+  [data-inf-copy]:not(button) > :last-child { margin-bottom: 0; }
+  [data-inf-copy-button] {
+    float: inline-end; margin-block: 0 var(--space-1); margin-inline: var(--space-2) calc(-1 * var(--space-1));
+    padding: 1px var(--space-2); font-size: var(--text-xs); color: var(--fg-2); background: var(--bg-2);
+    border-color: var(--line-1); user-select: none; -webkit-user-select: none;
+  }
+  [data-inf-copy-button]::before { content: attr(data-inf-word); }
+  [data-inf-copy-button][data-inf-copied] { color: var(--ok); }
   /* Something new (card pictures, contract v4.69): a figure marked
      data-inf-new carries a mono New tag over its first corner, so a picture
      with no before reads as new, never as an omission. */
@@ -67591,6 +74760,7 @@ a:hover {
     return cached;
   }
   const CARD_SIZES = { full: 1040 };
+  frameCsp([FRAME_VOTE_AUTHOR_SHA256], SRCDOC_FONT_SOURCE);
   const CHANGE_GUTTER_PX = 8;
   const CARD_MEASURE_STYLE = `
   /* HtmlCardBody owns the vertical inset outside this auto-sized viewport.
@@ -67601,6 +74771,16 @@ a:hover {
      narrower box would let it rise beside the thumbnails, so the line keeps
      the group's width and its text keeps the measure. */
   .inf-pictures > figcaption { max-width: none; padding-inline-end: max(0px, calc(100% - 66ch)); }
+`;
+  const TABLE_FLOW_BOX = ":is(section, article, aside, div, details, ul, ol, li, dl, dd, figure, blockquote, fieldset, form):not([class]:not(.inf-panel, .inf-muted, .inf-mono), [style])";
+  const TABLE_BODY = "body:is(:not(:has(style)), :has(> [data-inf-bars]))";
+  const FLOW_TABLE = `:is(${Array.from(
+    { length: 6 },
+    (_, depth) => [TABLE_BODY, ...Array(depth).fill(TABLE_FLOW_BOX)].join(" > ")
+  ).join(", ")}) > table:not([hidden], [style])`;
+  const CARD_TABLE_STYLE = `
+  :where(${FLOW_TABLE}) { display: block; overflow-x: auto; container-type: inline-size; }
+  :where(${FLOW_TABLE})::before { content: ""; display: table-caption; inline-size: 100cqi; }
 `;
   const MAXIMIZED_WIDEST_PX = 2400;
   const MAXIMIZED_PICTURE_HEIGHT_PX = 720;
@@ -67628,6 +74808,10 @@ a:hover {
   ${FLOW} > table { min-width: min(${CARD_SIZES.full}px, var(--inf-breakout)); }
   ${FLOW} > table:is([style*="table-layout:fixed"], [style*="table-layout: fixed"]) {
     width: var(--inf-breakout);
+  }
+  ${FLOW} > table:not([hidden], [style]) { container-type: normal; }
+  ${FLOW} > table:not([hidden], [style])::before {
+    inline-size: min(${CARD_SIZES.full}px, var(--inf-breakout));
   }
   ${FLOW} > .inf-pictures { width: var(--inf-breakout); justify-content: center; ${BREAKOUT} }
   ${READING} .inf-pictures > figcaption { max-width: 66ch; margin-inline: auto; padding-inline-end: 0; }
@@ -67684,6 +74868,7 @@ a:hover {
   function cardStylesheet() {
     cardStyle ??= `${frameStylesheet()}
 ${CARD_MEASURE_STYLE}
+${CARD_TABLE_STYLE}
 ${CARD_CHANGES_STYLE}
 ${CARD_INSET_STYLE}
 ${AFTER_MERGE_STYLE}
@@ -67701,7 +74886,7 @@ ${CARD_MAXIMIZED_STYLE}`;
     } catch {
       opened = null;
     }
-    return `<i hidden data-inf-expanded="${escapeHtml$1(JSON.stringify({ index, state: opened }))}"></i>`;
+    return `<i hidden data-inf-expanded="${escapeHtml(JSON.stringify({ index, state: opened }))}"></i>`;
   }
   function notePartIn(parts, note, originalToRendered = (start) => start) {
     if (note.endKey && !parts.some((part) => part.key === note.endKey)) return void 0;
@@ -67754,117 +74939,6 @@ ${CARD_MAXIMIZED_STYLE}`;
     );
     return existing ?? note;
   }
-  const saidTimeSchema = strictObject({ time: number() });
-  const leafFillSchema = union([string(), number(), saidTimeSchema]);
-  const saidPartSchema = strictObject({
-    m: string(),
-    a: record(string(), leafFillSchema).optional()
-  });
-  const saidSchema = strictObject({
-    m: string(),
-    a: record(string(), union([leafFillSchema, saidPartSchema])).optional()
-  });
-  const SAID_LIST = "[list]";
-  function wordList(fills) {
-    const given = fills ?? {};
-    const items = [];
-    for (let at = 0; at < Object.keys(given).length; at++) {
-      const name = given[String(at)];
-      const item = typeof name === "string" ? wordSaid({ m: name }) : void 0;
-      if (item === void 0) return void 0;
-      items.push(item);
-    }
-    return items.length ? formatList(items) : void 0;
-  }
-  const SAID_WORDS = "[words]";
-  // @__NO_SIDE_EFFECTS__
-  function saidPart(m, ...args) {
-    const [a] = args;
-    return a && Object.keys(a).length ? { m, a } : { m };
-  }
-  function isMessage(name) {
-    return Object.hasOwn(MESSAGES, name);
-  }
-  function fillOf(value) {
-    if (typeof value === "string" || typeof value === "number") return value;
-    if ("time" in value) return formatTime(value.time, { hour: "numeric", minute: "2-digit" });
-    if (value.m === SAID_LIST) return wordList(value.a);
-    return wordSaid(value);
-  }
-  function wordSaid(fact) {
-    if (fact.m === SAID_WORDS) {
-      const words2 = fact.a?.[currentLanguage()] ?? fact.a?.[SOURCE_LANGUAGE];
-      return typeof words2 === "string" ? words2 : void 0;
-    }
-    if (!isMessage(fact.m)) return void 0;
-    const given = fact.a ?? {};
-    const input2 = {};
-    for (const blank of MESSAGE_FILLS[fact.m]) {
-      const value = given[blank];
-      if (value === void 0) return void 0;
-      const filled = fillOf(value);
-      if (filled === void 0) return void 0;
-      input2[blank] = filled;
-    }
-    const word = MESSAGES[fact.m];
-    return word(input2);
-  }
-  function wordedLine(line2) {
-    if (!line2.said) return line2.text;
-    return wordSaid(line2.said) ?? line2.text;
-  }
-  const ESCAPES = {
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;"
-  };
-  const escapeHtml = (text) => text.replace(/[&<>"]/g, (char) => ESCAPES[char] ?? char);
-  const unescapeHtml = (text) => text.replace(
-    /&(amp|lt|gt|quot|#39);/g,
-    (_, name) => name === "amp" ? "&" : name === "lt" ? "<" : name === "gt" ? ">" : name === "quot" ? '"' : "'"
-  );
-  const SAID_MARK = "data-inf-said";
-  const MARKED = new RegExp(
-    `<([a-zA-Z][a-zA-Z0-9]*)(\\s[^>]*?)?\\s${SAID_MARK}="([^"]*)"([^>]*)>([^<]*)</\\1>`,
-    "g"
-  );
-  function wordSaidBody(saved) {
-    if (!saved.includes(SAID_MARK)) return { body: saved, at: (offset) => offset };
-    const moves = [];
-    let grown = 0;
-    const body = saved.replace(
-      MARKED,
-      (whole, tag, before, raw, after, inner, offset) => {
-        let fact;
-        try {
-          const parsed = saidSchema.safeParse(JSON.parse(unescapeHtml(raw)));
-          if (!parsed.success) return whole;
-          fact = parsed.data;
-        } catch {
-          return whole;
-        }
-        const words2 = wordSaid(fact);
-        if (words2 === void 0) return whole;
-        const worded = escapeHtml(words2);
-        const from = offset + whole.length - `</${tag}>`.length - inner.length;
-        grown += worded.length - inner.length;
-        moves.push({ from, to: from + inner.length, grew: grown });
-        return `<${tag}${before ?? ""} ${SAID_MARK}="${raw}"${after}>${worded}</${tag}>`;
-      }
-    );
-    const at = (offset) => {
-      let shift = 0;
-      for (const move of moves) {
-        if (offset < move.from) break;
-        if (offset < move.to) return move.from + shift;
-        shift = move.grew;
-      }
-      return offset + shift;
-    };
-    return { body, at };
-  }
-  array(strictObject({ text: string(), said: saidSchema }));
   const english = (word) => inLanguage(SOURCE_LANGUAGE, word);
   english(() => welcomeTitle());
   function chapterWords() {
@@ -67955,7 +75029,7 @@ ${CARD_MAXIMIZED_STYLE}`;
       eye(1)
     ].join("");
   }
-  const words$2 = (x, y, width, height, text, extra = "") => `<foreignObject x="${x}" y="${y}" width="${width}" height="${height}"><div style="font-size:var(--text-sm);line-height:1.45;color:var(--fg-2)${extra}">${text}</div></foreignObject>`;
+  const words$3 = (x, y, width, height, text, extra = "") => `<foreignObject x="${x}" y="${y}" width="${width}" height="${height}"><div style="font-size:var(--text-sm);line-height:1.45;color:var(--fg-2)${extra}">${text}</div></foreignObject>`;
   const PICTURE = { width: 520, height: 212 };
   const FIRSTMATE = { x: 263, y: 88, size: 176 };
   const CREWMATE = { x: 374, y: 20, size: 30 };
@@ -67969,15 +75043,15 @@ ${CARD_MAXIMIZED_STYLE}`;
 <rect x="0.5" y="0.5" width="519" height="211" rx="8" style="fill:none;stroke:var(--line-1)"/>
 <g data-part="firstmate" data-inf-stage-still style="visibility:hidden">${firstmateStill(FIRSTMATE.x, FIRSTMATE.y, 50)}</g>
 <g transform="translate(0 22)"><g data-part="box"><rect data-look="box" x="190" y="122" width="140" height="18" rx="9" style="fill:none;stroke:var(--accent)"/><text data-look="box-label" x="260" y="135" text-anchor="middle" style="fill:var(--fg-1)">${named.box}</text>
-${words$2(140, 146, 240, 42, said.box, ";text-align:center").replace("<div ", `<div data-part="words" data-last="${said.end}" `)}</g>
-<g data-part="card"><rect data-look="card" x="160" y="40" width="200" height="62" rx="6" style="fill:var(--bg-2);stroke:var(--line-2)"/>${words$2(171, 48, 180, 50, said.card, ";color:var(--fg-1)")}</g></g>
+${words$3(140, 146, 240, 42, said.box, ";text-align:center").replace("<div ", `<div data-part="words" data-last="${said.end}" `)}</g>
+<g data-part="card"><rect data-look="card" x="160" y="40" width="200" height="62" rx="6" style="fill:var(--bg-2);stroke:var(--line-2)"/>${words$3(171, 48, 180, 50, said.card, ";color:var(--fg-1)")}</g></g>
 <g data-part="activity"><line x1="130" y1="1" x2="130" y2="211" style="stroke:var(--line-1)"/><text x="14" y="24" style="fill:var(--fg-1)">${named.activity}</text>
 <g style="fill:var(--line-2)"><circle cx="18" cy="42" r="2.5"/><rect x="26" y="40.5" width="88" height="3" rx="1.5"/><circle cx="18" cy="58" r="2.5"/><rect x="26" y="56.5" width="70" height="3" rx="1.5"/><circle cx="18" cy="74" r="2.5"/><rect x="26" y="72.5" width="94" height="3" rx="1.5"/></g>
-${words$2(12, 88, 112, 98, said.activity)}
+${words$3(12, 88, 112, 98, said.activity)}
 <path data-look="crew" data-inf-stage-still d="M374 12l9 16h-18zM374 12v16" style="fill:none;stroke:var(--line-2);stroke-linejoin:round"/><path d="M364 24C300 18 200 26 132 40" style="fill:none;stroke:var(--line-2);stroke-dasharray:3 3"/></g>
 <g data-part="tasks"><line x1="390" y1="1" x2="390" y2="211" style="stroke:var(--line-1)"/><text x="404" y="24" style="fill:var(--fg-1)">${named.tasks}</text>
 <g style="fill:var(--line-2)"><rect data-look="task" x="404" y="40.5" width="96" height="3" rx="1.5"/><rect x="404" y="56.5" width="72" height="3" rx="1.5"/><rect x="404" y="72.5" width="84" height="3" rx="1.5"/></g>
-${words$2(402, 88, 112, 98, said.tasks)}</g>
+${words$3(402, 88, 112, 98, said.tasks)}</g>
 </svg>
 <div data-part="firstmate" data-inf-stage="firstmate" aria-hidden="true" style="position:absolute;z-index:0;visibility:hidden;${over(FIRSTMATE)}"></div>
 <div data-part="crewmate" data-inf-stage="crewmate" aria-hidden="true" style="position:absolute;z-index:2;${over(CREWMATE)}"></div>
@@ -68120,12 +75194,12 @@ ${startersHtml()}`;
     ref: string(),
     mimeType: string()
   });
-  const crewResultTextSchema = object({
+  object({
     text: string(),
     /** How many characters past the cut were left out. */
     cut: number().int().nonnegative()
   });
-  const crewPictureSchema = object({
+  object({
     mimeType: string(),
     data: string()
   });
@@ -68270,257 +75344,57 @@ ${startersHtml()}`;
     object({ ok: literal(true) }),
     object({ ok: literal(false), text: string() })
   ]);
-  const USE_ON_MAX = 200;
-  const useOnSchema = array(string().min(1).max(128)).min(1).max(USE_ON_MAX);
-  const savedUseOnSchema = array(string().min(1).max(128));
   const HERE = {
     this: "this computer"
   };
-  const unavailableSchema = object({
-    note: string(),
-    detail: string(),
-    link: object({ label: string(), url: string() }).optional(),
-    appFound: boolean().optional(),
-    /**
-     * The provider is off for now (`isComingSoonProvider`), not missing a
-     * program: the window says the computer's own words, never an install
-     * sentence of its own. A computer built before it
-     * (`unavailable-coming-soon.md`) sends none.
-     */
-    comingSoon: literal(true).optional()
-  });
-  const providerViewSchema = object({
-    id: string(),
-    name: string(),
-    /**
-     * Catalog placement. `key` is an API-key sign-in. `escape_hatch` remains
-     * so an older view still parses; nothing in the catalog uses it, and the
-     * chip labels both as "API key".
-     */
-    tier: _enum(["subscription", "key", "escape_hatch"]),
-    /** Auth methods Pi offers for this provider. */
-    authTypes: array(_enum(["oauth", "api_key"])),
-    /**
-     * Why there is no way in right now, when the provider's backend has a
-     * sentence for it and `authTypes` is empty: `note` is the short line on the
-     * chip, `detail` the sentence behind it. A Claude account runs the Claude
-     * Code the person installed (F14), so a Mac without it says so here.
-     * `link` is where the person installs what is missing, drawn beside the
-     * chip; `appFound` says the provider's own desktop app is there without
-     * the program Infinitary runs (Antigravity's app or IDE without `agy`), so
-     * the home can say so in its own words for another computer. A computer
-     * built before either (`unavailable-install-link.md`) sends neither.
-     */
-    unavailable: unavailableSchema.optional(),
-    connected: boolean(),
-    activeAuthType: _enum(["oauth", "api_key"]).optional(),
-    billedPerToken: boolean(),
-    /**
-     * The provider keeps one account on this computer, on the sign-in its own
-     * program keeps (Antigravity while `antigravityMultiAccount` is off): once
-     * a row is there the chip adds no other, and rows offer no Make active and
-     * no sign-in with another account. A computer built before it
-     * (`provider-one-account.md`) sends none.
-     */
-    oneAccount: literal(true).optional()
-  });
-  const authPromptSchema = object({
-    promptId: string(),
-    providerId: string(),
-    /** Which account row this prompt belongs to, when a login is account-scoped. */
-    accountId: string().optional(),
-    kind: _enum(["text", "secret", "select", "manual_code"]),
-    message: string(),
-    placeholder: string().optional(),
-    /**
-     * What a text prompt's field starts with, such as a value read from the
-     * person's own settings. Absent, the field starts empty.
-     */
-    value: string().optional(),
-    options: array(object({ id: string(), label: string(), description: string().optional() })).optional()
-  });
-  const authNoticeSchema = object({
-    providerId: string(),
-    /** Which account row this notice belongs to, when a login is account-scoped. */
-    accountId: string().optional(),
-    kind: _enum(["info", "auth_url", "device_code", "progress"]),
-    message: string(),
-    url: string().optional(),
-    userCode: string().optional(),
-    /**
-     * When a device code stops working, in epoch milliseconds, from the
-     * provider's own answer (`expires_in`): the code step says the code
-     * expired once a sign-in ends past it.
-     */
-    expiresAt: number().optional(),
-    /** Set when the system opener could not launch a browser for this address. */
-    openFailed: boolean().optional(),
-    /** Set when this sign-in flow offered Pi's headless device_code method. */
-    deviceCodeOption: boolean().optional()
-  });
-  _enum(["pi", "claude", "antigravity"]);
-  const STATUS_PATTERNS = [
-    // formatProviderError "<status>: <body>"; SDK messages leading with the status.
-    /^\s*40[13]\b/,
-    // formatProviderError "<prefix> (<status>): <body>".
-    /\(40[13]\)/,
-    // "status code 401", "Error Code 403", '"status": 401'.
-    /\b(?:status(?:\s+code)?|code)["']?\s*[:=]?\s*["']?40[13]\b/i,
-    // "401 Unauthorized" / "403 Forbidden" reason-phrase pairs anywhere.
-    /\b40[13]\s+(?:unauthorized|forbidden)\b/i
-  ];
-  const REASON_PHRASE_PATTERN = /\b(?:unauthorized|forbidden)\b/i;
-  const AUTH_CODE_PATTERN = /\b(?:invalid_api_key|authentication_error|unauthenticated|permission_denied|permission_error|invalid_grant|invalid_token|token_expired|access_denied)\b/i;
-  const PI_PREFLIGHT_PATTERNS = [
-    /^No API key (?:found )?for /m,
-    /^Authentication failed for "/m
-  ];
-  function isAuthFailureMessage(message) {
-    return STATUS_PATTERNS.some((pattern) => pattern.test(message)) || REASON_PHRASE_PATTERN.test(message) || AUTH_CODE_PATTERN.test(message) || PI_PREFLIGHT_PATTERNS.some((pattern) => pattern.test(message));
-  }
-  const CUT_OFF_CLASSES = ["signed_out", "no_headroom", "refused"];
-  const SPEND_PERIODS = ["day", "week", "month"];
-  const accountBudgetSchema = object({
-    usd: number().finite().positive(),
-    period: _enum(SPEND_PERIODS)
-  });
-  const quotaBudgetSchema = accountBudgetSchema.extend({
-    spent: number().nonnegative(),
-    partial: boolean()
-  });
-  const CLAUDE_ACCESS_SOURCES = ["organization", "claude-settings"];
-  const ACCOUNT_LABEL_MAX = 64;
-  const credentialKindSchema = _enum(["subscription_oauth", "api_key"]);
-  const accountViewSchema = object({
-    id: string(),
-    providerId: string(),
-    kind: credentialKindSchema,
-    /** User-facing name: Claude follows its current identity; other providers can be renamed. */
-    label: string(),
-    /** Disabled accounts keep their credentials but leave the selection pool. */
-    enabled: boolean(),
-    /** Whether the store currently holds a usable credential. */
-    connected: boolean(),
-    /**
-     * Local proof this account needs a sign-in (a lapsed refresh token).
-     * Distinct from a missing first-run login and from a retryable miss.
-     */
-    needsReauth: boolean().optional(),
-    /** The provider-level account pin (the one that always wins selection). */
-    pinned: boolean(),
-    /**
-     * Keep going on credits (docs/quota.md): once its allowance is spent, the
-     * account keeps serving on the credits set up with its provider. Absent is off.
-     */
-    keepGoingOnCredits: boolean().optional(),
-    /**
-     * The allowance reader the person saved for this account (docs/quota.md,
-     * "An allowance reader"), so Settings can show and edit it. Absent is
-     * none, and on an older side.
-     */
-    allowanceReader: string().optional(),
-    /**
-     * The spending budget the person set for an account billed by use
-     * (docs/quota.md, "A spending budget"). Absent is none, and on an older side.
-     */
-    budget: accountBudgetSchema.optional(),
-    /**
-     * Use saved resets on their own (docs/quota.md "Saved resets on their
-     * own"): with work waiting on its spent Codex allowance, Infinitary may
-     * use one of its saved resets without a click. Absent is off.
-     */
-    useSavedResets: boolean().optional(),
-    /**
-     * Use on (`src/shared/accountUseOn.ts`): the projects this account may
-     * serve, by id. Absent is All projects.
-     */
-    useOn: savedUseOnSchema.optional(),
-    createdAt: number(),
-    lastConnectedAt: number().optional(),
-    /**
-     * Who the provider says signed in - an email or org - where the provider
-     * reports one at all: Claude's email, or the GitHub username a Copilot
-     * account signed in as. Never a credential, and never the internal
-     * account id.
-     */
-    identity: string().optional(),
-    /** The plan the provider reports ("Max", "Pro"), when it reports one. */
-    plan: string().optional(),
-    /**
-     * The organization a Claude subscription's own client last said its login
-     * signs in under, which the card asking it to sign in once more names
-     * (docs/claude-client.md). Absent while it has not said, and for other accounts.
-     */
-    organization: string().optional(),
-    /**
-     * Which login a Claude subscription on this computer uses: its own Claude
-     * Code folder, signed in for Infinitary only, or the Terminal's login an
-     * account connected before each kept its own folder still uses
-     * (docs/claude-client.md). Absent for other accounts.
-     */
-    claudeLogin: _enum(["own-folder", "terminal"]).optional(),
-    /**
-     * Which login an Antigravity account on this computer uses: its own folder
-     * in the vault, signed in for Infinitary only, or the Terminal's Keychain
-     * sign-in an account connected before each kept its own folder still uses
-     * (docs/antigravity-client.md). Absent for other accounts.
-     */
-    antigravityLogin: _enum(["own-folder", "terminal"]).optional(),
-    /**
-     * Retired (`account-use-on`): a Claude subscription's plan kind, which a
-     * side built before Use on may still send. Nothing reads it, and nothing
-     * sends it any more.
-     */
-    planSide: _enum(["work", "personal"]).optional(),
-    /**
-     * Where a Claude account's access comes from when it is not a
-     * subscription sign-in: a token command set up for Claude Code by an
-     * organization, or in the person's own Claude Code settings
-     * (`src/shared/claudeAccess.ts`). Absent for a subscription.
-     */
-    access: _enum(CLAUDE_ACCESS_SOURCES).optional(),
-    /**
-     * Who set the address a Claude subscription's requests go to, when Claude
-     * Code's settings name an address and no token command. Absent otherwise.
-     */
-    gateway: _enum(CLAUDE_ACCESS_SOURCES).optional(),
-    /**
-     * The host an Amazon Bedrock account's requests are sent through, when its
-     * sign-in saved an organization address. Absent when they go to AWS.
-     */
-    sentThrough: string().optional(),
-    /**
-     * Why this account cannot serve right now although its credential is
-     * fine, in the backend's own sentence: a Claude account whose machine has
-     * no Claude Code, or one too old (`src/shared/claudeClient.ts`). Rendered
-     * verbatim; absent when the account can serve.
-     */
-    detail: string().optional(),
-    /**
-     * A typed cut-off standing on this account (docs/quota.md, "Typed
-     * cut-offs"): its class, when it was seen, and a spent allowance's reset
-     * (epoch ms). A computer that runs work tells its home this with its
-     * sign-ins, so a task there waits as one on the home's own accounts does
-     * (docs/helper.md, "Its own sign-ins"). Absent when none stands.
-     * `credits` marks a refusal for want of usage credits (`CutOff.credits`).
-     */
-    cutOff: object({
-      class: _enum(CUT_OFF_CLASSES),
-      since: number(),
-      resetsAt: number().optional(),
-      credits: literal(true).optional()
-    }).optional(),
-    /**
-     * The models of this account held on a spent usage-credits allowance
-     * while it serves its others (docs/quota.md, "A hold on one model"):
-     * each model id, when the hold began and when it resets (epoch ms). A
-     * computer that runs work tells its home this with its sign-ins, so a
-     * task there on that model waits as one on the home's own accounts does.
-     * Absent when none stands.
-     */
-    modelHolds: array(object({ model: string(), since: number(), resetsAt: number() })).optional()
-  });
-  const machineLoginOutcomeSchema = _enum(["signed-out", "kept", "not-signed-out"]);
+  const HERE_IN = {
+    en: [HERE.this],
+    de: ["diesem Computer", "dieser Computer", "diesen Computer", ["dieses Computers", "von {name}"]],
+    es: ["esta computadora", "este ordenador", "este equipo"],
+    fr: ["cet ordinateur"],
+    ja: ["このコンピューター", "このコンピュータ"],
+    ko: ["이 컴퓨터"],
+    "pt-BR": [
+      "este computador",
+      "esse computador",
+      ["neste computador", "em {name}"],
+      ["nesse computador", "em {name}"],
+      ["deste computador", "de {name}"],
+      ["desse computador", "de {name}"]
+    ],
+    ru: [
+      "этот компьютер",
+      "этом компьютере",
+      "этого компьютера",
+      "этому компьютеру",
+      "этим компьютером"
+    ],
+    vi: ["máy tính này"],
+    "zh-Hans": ["这台电脑", "此电脑"],
+    "zh-Hant": ["這台電腦", "此電腦"],
+    ar: ["هذا الحاسوب", "هذا الكمبيوتر"],
+    pl: [
+      ["ten komputer", "komputer {name}"],
+      ["tego komputera", "komputera {name}"],
+      ["temu komputerowi", "komputerowi {name}"],
+      ["tym komputerze", "komputerze {name}"],
+      ["tym komputerem", "komputerem {name}"]
+    ]
+  };
+  const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+  const HERE_FORMS = new Map(
+    Object.values(HERE_IN).flat().flatMap((form) => {
+      const [said, around] = typeof form === "string" ? [form, "{name}"] : form;
+      return [
+        [said, around],
+        [capitalized(said), capitalized(around)]
+      ];
+    }).sort(([a], [b]) => b.length - a.length)
+  );
+  new RegExp(
+    [...HERE_FORMS.keys()].map((form) => form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+    "g"
+  );
   const appFollowStepSchema = _enum(["getting", "waiting", "restarting", "cannot", "failed"]);
   const appFollowReasonSchema = _enum([
     "package-manager",
@@ -68544,6 +75418,32 @@ ${startersHtml()}`;
     pressed: literal(true).optional()
   });
   strictObject({ deviceId: string().min(1).max(64) });
+  const AWAKE_SAYS = ["keep", "sleep", "usual"];
+  const awakeSaySchema = _enum(AWAKE_SAYS);
+  const awakePowerSchema = _enum(["plugged", "battery"]);
+  const AWAKE_DIRECTION_MAX = 500;
+  const awakeRuleSchema = strictObject({
+    plugged: awakeSaySchema,
+    battery: awakeSaySchema,
+    /** The standing direction that decided, whole or cut to its first words. */
+    direction: string().min(1).max(AWAKE_DIRECTION_MAX).optional()
+  });
+  const awakeLineSchema = strictObject({
+    keeps: boolean(),
+    power: awakePowerSchema,
+    can: boolean(),
+    direction: string().min(1).max(AWAKE_DIRECTION_MAX).optional()
+  });
+  strictObject({
+    power: awakePowerSchema,
+    can: boolean()
+  });
+  const AWAKE_ORDER = "inf:computer:awake";
+  ({
+    [AWAKE_ORDER]: {
+      request: tuple([awakeRuleSchema])
+    }
+  });
   const buildIdentitySchema = object({
     /** The commit the build was made from: a release's source index's, or a source run's. */
     commit: string().regex(/^[a-f0-9]{40,64}$/).optional(),
@@ -68588,6 +75488,12 @@ ${startersHtml()}`;
     magicDnsEnabled: boolean().optional(),
     httpsEnabled: boolean().optional(),
     certDomains: array(string().max(255)).max(8).optional(),
+    /**
+     * Why it is not running: the helper's own failure while `state` is `error`, or,
+     * while `state` is `needs-login` with no `authUrl`, Tailscale's last
+     * sign-in error, such as its sign-in service refusing the connection.
+     * Carried in this field a computer on an older version already reads.
+     */
     error: string().max(500).optional()
   });
   strictObject({
@@ -68950,6 +75856,13 @@ ${startersHtml()}`;
        */
       homeUpdates: literal(true).optional(),
       /**
+       * The first mate there also checks for updates and changes its update
+       * channel when this Mac asks (`inf:home-update:check` and `:channel`,
+       * the `home-update-check` contract change), so its update row offers
+       * Check for updates and the Update channel row sets that computer's channel.
+       */
+      homeUpdateChecks: literal(true).optional(),
+      /**
        * The first mate's computer resets itself when this Mac's Reset
        * Infinitary row asks (`inf:home-reset:start`, the `home-reset` contract
        * change), so Settings → General offers that row (docs/reset.md).
@@ -68994,6 +75907,12 @@ ${startersHtml()}`;
        * Integrations offers its fields (docs/integrations.md, "An app of your own").
        */
       mcpOwnApps: literal(true).optional(),
+      /**
+       * The first mate's computer knows X's row (the `x-integration` contract
+       * change), so Settings → Integrations offers X's setup and a kept app
+       * (docs/integrations.md, "X").
+       */
+      xIntegration: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
       /**
        * What this Mac's cards ask of the first mate there, read from its latest
@@ -69454,7 +76373,13 @@ ${startersHtml()}`;
      * finished setting up"). Absent otherwise, and for a Mac whose window has
      * not said.
      */
-    workSetup: deviceWorkSetupSchema.optional()
+    workSetup: deviceWorkSetupSchema.optional(),
+    /**
+     * Whether it stays awake while it works, from the last time the home told
+     * it (`computer-awake.md`); absent before then, and on a computer without
+     * the change.
+     */
+    awake: awakeLineSchema.optional()
   });
   strictObject({
     moving: number().int().nonnegative(),
@@ -69531,8 +76456,275 @@ ${startersHtml()}`;
   });
   strictObject({
     name: string().min(1).max(256),
-    chosen: deviceNameSchema.optional()
+    chosen: deviceNameSchema.optional(),
+    /** Whether this computer stays awake while its crew works (`computer-awake.md`). */
+    awake: awakeLineSchema.optional()
   });
+  const USE_ON_MAX = 200;
+  const useOnSchema = array(string().min(1).max(128)).min(1).max(USE_ON_MAX);
+  const savedUseOnSchema = array(string().min(1).max(128));
+  const crewSpeedSchema = _enum(["standard", "fast", "ultrafast"]);
+  object({
+    requested: crewSpeedSchema,
+    sent: crewSpeedSchema,
+    /** Only a provider reply can confirm service. */
+    confirmed: string().optional(),
+    reason: string().optional()
+  });
+  const unavailableSchema = object({
+    note: string(),
+    detail: string(),
+    link: object({ label: string(), url: string() }).optional(),
+    appFound: boolean().optional(),
+    /**
+     * The provider is off for now (`isComingSoonProvider`), not missing a
+     * program: the window says the computer's own words, never an install
+     * sentence of its own. A computer built before it
+     * (`unavailable-coming-soon.md`) sends none.
+     */
+    comingSoon: literal(true).optional()
+  });
+  const providerViewSchema = object({
+    id: string(),
+    name: string(),
+    /**
+     * Catalog placement. `key` is an API-key sign-in. `escape_hatch` remains
+     * so an older view still parses; nothing in the catalog uses it, and the
+     * chip labels both as "API key".
+     */
+    tier: _enum(["subscription", "key", "escape_hatch"]),
+    /** Auth methods Pi offers for this provider. */
+    authTypes: array(_enum(["oauth", "api_key"])),
+    /**
+     * Why there is no way in right now, when the provider's backend has a
+     * sentence for it and `authTypes` is empty: `note` is the short line on the
+     * chip, `detail` the sentence behind it. A Claude account runs the Claude
+     * Code the person installed (F14), so a Mac without it says so here.
+     * `link` is where the person installs what is missing, drawn beside the
+     * chip; `appFound` says the provider's own desktop app is there without
+     * the program Infinitary runs (Antigravity's app or IDE without `agy`), so
+     * the home can say so in its own words for another computer. A computer
+     * built before either (`unavailable-install-link.md`) sends neither.
+     */
+    unavailable: unavailableSchema.optional(),
+    connected: boolean(),
+    activeAuthType: _enum(["oauth", "api_key"]).optional(),
+    billedPerToken: boolean(),
+    /**
+     * The provider keeps one account on this computer, on the sign-in its own
+     * program keeps (Antigravity while `antigravityMultiAccount` is off): once
+     * a row is there the chip adds no other, and rows offer no Make active and
+     * no sign-in with another account. A computer built before it
+     * (`provider-one-account.md`) sends none.
+     */
+    oneAccount: literal(true).optional()
+  });
+  const authPromptSchema = object({
+    promptId: string(),
+    providerId: string(),
+    /** Which account row this prompt belongs to, when a login is account-scoped. */
+    accountId: string().optional(),
+    kind: _enum(["text", "secret", "select", "manual_code"]),
+    message: string(),
+    placeholder: string().optional(),
+    /**
+     * What a text prompt's field starts with, such as a value read from the
+     * person's own settings. Absent, the field starts empty.
+     */
+    value: string().optional(),
+    options: array(object({ id: string(), label: string(), description: string().optional() })).optional()
+  });
+  const authNoticeSchema = object({
+    providerId: string(),
+    /** Which account row this notice belongs to, when a login is account-scoped. */
+    accountId: string().optional(),
+    kind: _enum(["info", "auth_url", "device_code", "progress"]),
+    message: string(),
+    url: string().optional(),
+    userCode: string().optional(),
+    /**
+     * When a device code stops working, in epoch milliseconds, from the
+     * provider's own answer (`expires_in`): the code step says the code
+     * expired once a sign-in ends past it.
+     */
+    expiresAt: number().optional(),
+    /** Set when the system opener could not launch a browser for this address. */
+    openFailed: boolean().optional(),
+    /** Set when this sign-in flow offered Pi's headless device_code method. */
+    deviceCodeOption: boolean().optional()
+  });
+  _enum(["pi", "claude", "antigravity"]);
+  const STATUS_PATTERNS = [
+    // formatProviderError "<status>: <body>"; SDK messages leading with the status.
+    /^\s*40[13]\b/,
+    // formatProviderError "<prefix> (<status>): <body>".
+    /\(40[13]\)/,
+    // "status code 401", "Error Code 403", '"status": 401'.
+    /\b(?:status(?:\s+code)?|code)["']?\s*[:=]?\s*["']?40[13]\b/i,
+    // "401 Unauthorized" / "403 Forbidden" reason-phrase pairs anywhere.
+    /\b40[13]\s+(?:unauthorized|forbidden)\b/i
+  ];
+  const REASON_PHRASE_PATTERN = /\b(?:unauthorized|forbidden)\b/i;
+  const AUTH_CODE_PATTERN = /\b(?:invalid_api_key|authentication_error|unauthenticated|permission_denied|permission_error|invalid_grant|invalid_token|token_expired|access_denied)\b/i;
+  const PI_PREFLIGHT_PATTERNS = [
+    /^No API key (?:found )?for /m,
+    /^Authentication failed for "/m
+  ];
+  function isAuthFailureMessage(message) {
+    return STATUS_PATTERNS.some((pattern) => pattern.test(message)) || REASON_PHRASE_PATTERN.test(message) || AUTH_CODE_PATTERN.test(message) || PI_PREFLIGHT_PATTERNS.some((pattern) => pattern.test(message));
+  }
+  const CUT_OFF_CLASSES = ["signed_out", "no_headroom", "refused"];
+  const SPEND_PERIODS = ["day", "week", "month"];
+  const accountBudgetSchema = object({
+    usd: number().finite().positive(),
+    period: _enum(SPEND_PERIODS)
+  });
+  const quotaBudgetSchema = accountBudgetSchema.extend({
+    spent: number().nonnegative(),
+    partial: boolean()
+  });
+  const CLAUDE_ACCESS_SOURCES = ["organization", "claude-settings"];
+  const ACCOUNT_LABEL_MAX = 64;
+  const credentialKindSchema = _enum(["subscription_oauth", "api_key"]);
+  const accountViewSchema = object({
+    id: string(),
+    providerId: string(),
+    kind: credentialKindSchema,
+    /** User-facing name: Claude follows its current identity; other providers can be renamed. */
+    label: string(),
+    /** Disabled accounts keep their credentials but leave the selection pool. */
+    enabled: boolean(),
+    /** Whether the store currently holds a usable credential. */
+    connected: boolean(),
+    /**
+     * Local proof this account needs a sign-in (a lapsed refresh token).
+     * Distinct from a missing first-run login and from a retryable miss.
+     */
+    needsReauth: boolean().optional(),
+    /** The provider-level account pin (the one that always wins selection). */
+    pinned: boolean(),
+    /**
+     * Keep going on credits (docs/quota.md): once its allowance is spent, the
+     * account keeps serving on the credits set up with its provider. Absent is off.
+     */
+    keepGoingOnCredits: boolean().optional(),
+    /**
+     * The allowance reader the person saved for this account (docs/quota.md,
+     * "An allowance reader"), so Settings can show and edit it. Absent is
+     * none, and on an older side.
+     */
+    allowanceReader: string().optional(),
+    /**
+     * The spending budget the person set for an account billed by use
+     * (docs/quota.md, "A spending budget"). Absent is none, and on an older side.
+     */
+    budget: accountBudgetSchema.optional(),
+    /**
+     * Use saved resets on their own (docs/quota.md "Saved resets on their
+     * own"): with work waiting on its spent Codex allowance, Infinitary may
+     * use one of its saved resets without a click. Absent is off.
+     */
+    useSavedResets: boolean().optional(),
+    /**
+     * Use on (`src/shared/accountUseOn.ts`): the projects this account may
+     * serve, by id. Absent is All projects.
+     */
+    useOn: savedUseOnSchema.optional(),
+    createdAt: number(),
+    lastConnectedAt: number().optional(),
+    /**
+     * Who the provider says signed in - an email or org - where the provider
+     * reports one at all: Claude's email, or the GitHub username a Copilot
+     * account signed in as. Never a credential, and never the internal
+     * account id.
+     */
+    identity: string().optional(),
+    /** The plan the provider reports ("Max", "Pro"), when it reports one. */
+    plan: string().optional(),
+    /**
+     * The organization a Claude subscription's own client last said its login
+     * signs in under, which the card asking it to sign in once more names
+     * (docs/claude-client.md). Absent while it has not said, and for other accounts.
+     */
+    organization: string().optional(),
+    /**
+     * Which login a Claude subscription on this computer uses: its own Claude
+     * Code folder, signed in for Infinitary only, or the Terminal's login an
+     * account connected before each kept its own folder still uses
+     * (docs/claude-client.md). Absent for other accounts.
+     */
+    claudeLogin: _enum(["own-folder", "terminal"]).optional(),
+    /**
+     * Which login an Antigravity account on this computer uses: its own folder
+     * in the vault, signed in for Infinitary only, or the Terminal's Keychain
+     * sign-in an account connected before each kept its own folder still uses
+     * (docs/antigravity-client.md). Absent for other accounts.
+     */
+    antigravityLogin: _enum(["own-folder", "terminal"]).optional(),
+    /**
+     * Retired (`account-use-on`): a Claude subscription's plan kind, which a
+     * side built before Use on may still send. Nothing reads it, and nothing
+     * sends it any more.
+     */
+    planSide: _enum(["work", "personal"]).optional(),
+    /**
+     * Where a Claude account's access comes from when it is not a
+     * subscription sign-in: a token command set up for Claude Code by an
+     * organization, or in the person's own Claude Code settings
+     * (`src/shared/claudeAccess.ts`). Absent for a subscription.
+     */
+    access: _enum(CLAUDE_ACCESS_SOURCES).optional(),
+    /**
+     * Who set the address a Claude subscription's requests go to, when Claude
+     * Code's settings name an address and no token command. Absent otherwise.
+     */
+    gateway: _enum(CLAUDE_ACCESS_SOURCES).optional(),
+    /**
+     * The host an Amazon Bedrock account's requests are sent through, when its
+     * sign-in saved an organization address. Absent when they go to AWS.
+     */
+    sentThrough: string().optional(),
+    /**
+     * Why this account cannot serve right now although its credential is
+     * fine, in the backend's own sentence: a Claude account whose machine has
+     * no Claude Code, or one too old (`src/shared/claudeClient.ts`). Rendered
+     * verbatim; absent when the account can serve.
+     */
+    detail: string().optional(),
+    /**
+     * A typed cut-off standing on this account (docs/quota.md, "Typed
+     * cut-offs"): its class, when it was seen, and a spent allowance's reset
+     * (epoch ms). A computer that runs work tells its home this with its
+     * sign-ins, so a task there waits as one on the home's own accounts does
+     * (docs/helper.md, "Its own sign-ins"). Absent when none stands.
+     * `credits` marks a refusal for want of usage credits (`CutOff.credits`).
+     */
+    cutOff: object({
+      class: _enum(CUT_OFF_CLASSES),
+      since: number(),
+      resetsAt: number().optional(),
+      credits: literal(true).optional()
+    }).optional(),
+    /**
+     * The models of this account held on a spent usage-credits allowance
+     * while it serves its others (docs/quota.md, "A hold on one model"):
+     * each model id, when the hold began and when it resets (epoch ms). A
+     * computer that runs work tells its home this with its sign-ins, so a
+     * task there on that model waits as one on the home's own accounts does.
+     * Absent when none stands. `limit` names the model group whose own spent
+     * limit holds the model, as the provider names it, when that and not
+     * usage credits is what is spent (`model-hold-limits.md`).
+     */
+    modelHolds: array(
+      object({
+        model: string(),
+        since: number(),
+        resetsAt: number(),
+        limit: string().optional()
+      })
+    ).optional()
+  });
+  const machineLoginOutcomeSchema = _enum(["signed-out", "kept", "not-signed-out"]);
   const REPLY_EMOTES = ["nod", "salute", "tick", "tuck", "aww"];
   const FIRSTMATE_EMOTES = [
     "greet",
@@ -69588,6 +76780,8 @@ ${startersHtml()}`;
     reply: lastTurnReplySchema.nullable(),
     /** The message came from the captain's own command, `infinitary-axi`, not the window. */
     through: throughSchema.optional(),
+    /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
+    spoken: literal(true).optional(),
     /** The message's id, which a take back names; absent from an older core. */
     askId: string().optional(),
     /**
@@ -69600,14 +76794,6 @@ ${startersHtml()}`;
   });
   lastRoundSchema.extend({
     previous: lastRoundSchema.nullable().optional()
-  });
-  const crewSpeedSchema = _enum(["standard", "fast", "ultrafast"]);
-  object({
-    requested: crewSpeedSchema,
-    sent: crewSpeedSchema,
-    /** Only a provider reply can confirm service. */
-    confirmed: string().optional(),
-    reason: string().optional()
   });
   const slotSchema = _enum(["premium", "high", "medium", "low"]);
   const slotMembershipSchema = union([slotSchema, array(slotSchema)]).transform((value) => Array.isArray(value) ? value : [value]);
@@ -69638,13 +76824,16 @@ ${startersHtml()}`;
     arrived: record(string(), number()).optional()
   });
   record(string(), array(string()));
+  const CODEX_CLIENT_VERSION_PATTERN = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
   const servedStartersSchema = object({
     schema: literal(1),
-    starters: record(string(), record(string(), array(slotSchema)))
+    starters: record(string(), record(string(), array(slotSchema))),
+    codexClientVersion: string().regex(CODEX_CLIENT_VERSION_PATTERN).optional().catch(void 0)
   });
   object({
     starters: servedStartersSchema.shape.starters.nullable(),
-    checkedAt: number()
+    checkedAt: number(),
+    codexClientVersion: string().regex(CODEX_CLIENT_VERSION_PATTERN).optional()
   });
   const slotModelViewSchema = object({
     /** Pi provider id serving this model (never the quota id). */
@@ -69658,6 +76847,12 @@ ${startersHtml()}`;
     speed: crewSpeedSchema.optional(),
     /** Union of fresh account capabilities, not a promise about a routed account. */
     speeds: array(crewSpeedSchema).optional(),
+    /**
+     * The speed this model's newest reply to a faster crew request served, on
+     * any account, within the last 24 hours, for a provider whose replies are
+     * its speed availability (Grok). Absent: no such reply is fresh.
+     */
+    servedSpeed: crewSpeedSchema.optional(),
     reasoning: partialRecord(
       slotSchema,
       object({
@@ -69896,6 +77091,12 @@ ${startersHtml()}`;
     body: string(),
     /** When it was approved (epoch ms): the line's order. */
     at: number(),
+    /**
+     * When this version last joined the line (epoch ms), which can be long after `at`: a version
+     * repaired under a kept approval joins only once its checks pass. Absent on entries saved
+     * before it was kept, whose time is unknown.
+     */
+    admitted: number().optional(),
     /** Its own pull request, where it has one; closed with a link once the batch merges. */
     number: number().int().positive().optional(),
     /**
@@ -69981,6 +77182,13 @@ ${startersHtml()}`;
     checks: array(string()),
     /** The host's own words for a merge it refused. */
     detail: string().optional(),
+    /**
+     * The host never said how the merge sent at `head` ended, and its pull request is still
+     * open there (`BATCH_WORDS.unconfirmed`): neither merged nor refused, so the Batches panel
+     * and Settings say the merge was not confirmed. Absent on every other hold, and on one
+     * kept before it was recorded, which reads as refused.
+     */
+    unconfirmed: literal(true).optional(),
     /**
      * The checks of the held version that were cancelled, skipped or still
      * unfinished when last read: none of them ran to an end on its changes.
@@ -70133,7 +77341,20 @@ ${startersHtml()}`;
      * "Words to a change's crewmate"): nothing is sent while one stands, and one still standing
      * `WORDS_WAIT_MS` later leaves the batch. A combine starts without it.
      */
-    waits: array(object({ taskId: string(), since: number() })).optional()
+    waits: array(object({ taskId: string(), since: number() })).optional(),
+    /**
+     * Its checks passed at `head` with nothing holding it, since `since` (docs/forge.md, "A batch
+     * whose checks passed"): the panel says merging, not checking. `tries` counts the merges the
+     * host failed with a passing error since then, each tried again at the next pass, and `said`
+     * is the host's words for the last. A reading that is pending or failed again, or a fresh
+     * hold, ends it; a mark at another version is stale (`mergingAt`).
+     */
+    merging: object({
+      head: string(),
+      since: number(),
+      tries: number().int().positive().optional(),
+      said: string().optional()
+    }).optional()
   });
   const batchReceiptSchema = object({
     taskId: string(),
@@ -70441,7 +77662,9 @@ ${startersHtml()}`;
             reason: _enum(["checks", "merge-way", "rules"]),
             at: number(),
             checks: array(string()),
-            detail: string().nullable()
+            detail: string().nullable(),
+            /** The host did not confirm its merge (`BatchHold.unconfirmed`); absent otherwise, and from an older home. */
+            unconfirmed: literal(true).optional()
           }).nullable(),
           /** In the host's own merge queue at its version. */
           queued: boolean(),
@@ -70454,6 +77677,16 @@ ${startersHtml()}`;
            * captain's newer words (`OpenBatch.waits`); absent with none, and from an older home.
            */
           waits: array(batchTaskSchema.extend({ since: number() })).optional(),
+          /**
+           * Its checks passed at its version with nothing holding it (`mergingAt`): since when,
+           * how many merges the host failed since, and the host's words for the last. Absent
+           * while its checks run or it is held, and from an older home.
+           */
+          merging: object({
+            since: number(),
+            tries: number().int().nonnegative(),
+            said: string().nullable()
+          }).optional(),
           /** Its checks as last read at its version; null before the first reading. */
           checks: batchChecksReadingSchema.nullable(),
           /**
@@ -70560,6 +77793,175 @@ ${startersHtml()}`;
     unpriced: number().int().nonnegative(),
     limit: costLimitSchema,
     source: _enum(["task", "project", "app"])
+  });
+  const crewCapShareSchema = union([literal(25), literal(50), literal(75)]);
+  const crewCapSettingSchema = strictObject({
+    on: boolean(),
+    share: crewCapShareSchema
+  });
+  strictObject({
+    deviceId: string().min(1).max(64).nullable(),
+    on: boolean(),
+    share: crewCapShareSchema
+  });
+  const loadDemandSchema = object({
+    cpu: number().finite().positive(),
+    memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
+  });
+  const loadPrioritySchema = number().int().min(0).max(3);
+  const loadRunSchema = object({
+    id: string().uuid(),
+    taskId: string().min(1),
+    demand: loadDemandSchema,
+    state: _enum(["waiting", "running"]),
+    ahead: number().int().nonnegative(),
+    /** Its task's priority when it is not normal (2); absent from an older computer. */
+    priority: loadPrioritySchema.optional(),
+    reason: _enum(["line", "capacity", "pressure", "unavailable"]).optional(),
+    /** First in line and waiting for room: what the line had to give when it last compared. */
+    free: object({
+      cpu: number().finite().nonnegative(),
+      memoryBytes: number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
+    }).optional(),
+    /**
+     * A waiting run its line holds because the disk holding its task's work reads
+     * under the disk floor: that disk's free bytes. It starts once the disk reads
+     * above the floor. Absent otherwise, and from an older computer (`load-disk-hold.md`).
+     */
+    diskFreeBytes: number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
+    /**
+     * Milliseconds since the run joined the line, read on the computer that owns
+     * the line from its own saved join time, so no two computers' clocks are compared.
+     */
+    ageMs: number().int().nonnegative().optional(),
+    /** Time since admission, absent when a running hold has no recorded admission time. */
+    runningMs: number().int().nonnegative().optional(),
+    /**
+     * A running run's quiet stretch: milliseconds over which its processes used
+     * almost no processor (`QUIET_CPU`), read on the computer that owns the line;
+     * absent until its processes have been seen working, when their processor time
+     * could not be read, and from an older computer.
+     */
+    quietMs: number().int().nonnegative().optional(),
+    /**
+     * A running run whose program has ended while processes it left live on in its
+     * group, keeping it in the line: how many the newest process table listed. Its
+     * reservation is then only what they use, and its task's cancel stops them.
+     * Absent while its program runs, and from an older computer (`load-processes-left.md`).
+     */
+    processesLeft: number().int().positive().optional()
+  });
+  const crewBytesSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const crewMemoryEventSchema = object({
+    /** Unique to this event on the computer that saw it, across its restarts. */
+    id: string().min(1).max(64),
+    taskId: string().min(1),
+    kind: _enum(["held", "stopped"]),
+    /**
+     * A held event where Windows refused a program's allocation past the
+     * ceiling instead of slowing it. Absent elsewhere and from an older computer.
+     */
+    refused: literal(true).optional(),
+    /** The command or program the app started for the task, capped; absent when none could be named. */
+    program: string().max(200).optional(),
+    /** The stopped program's last measured memory, or the held task's programs' memory together. */
+    memoryBytes: crewBytesSchema,
+    ceilingBytes: crewBytesSchema,
+    /** Milliseconds since that computer saw it, on its own clock. */
+    agoMs: crewBytesSchema
+  });
+  const loadSnapshotSchema = object({
+    runs: array(loadRunSchema),
+    /**
+     * Where the computer holds task programs under the crew's memory ceiling:
+     * the ceiling and what its kernel did there in the last ten minutes. Absent
+     * elsewhere and from an older computer.
+     */
+    crew: object({ ceilingBytes: crewBytesSchema, events: array(crewMemoryEventSchema).max(200) }).optional()
+  });
+  const computerLoadReadingSchema = loadSnapshotSchema.extend({
+    status: _enum(["fresh", "unknown"])
+  });
+  const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
+  const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const loadEndedRunSchema = object({
+    id: string().uuid(),
+    taskId: string().min(1),
+    how: _enum(LOAD_ENDINGS),
+    demand: loadDemandSchema,
+    /** The highest summed resident memory its readings measured while it ran; absent when none did. */
+    peakBytes: wholeSchema.optional(),
+    /** How many readings measured it running; 0 when none did. */
+    readings: number().int().nonnegative(),
+    /**
+     * The app on that computer restarted while it ran, so its peak and readings
+     * count only the readings since the restart (`load-ended-restart.md`).
+     * Absent for a run read from its start, and from an older computer.
+     */
+    countedSinceRestart: literal(true).optional(),
+    /** Milliseconds since it left the line. */
+    endedAgoMs: wholeSchema,
+    /** From joining the line to its admission or, when its wrapper was never told to start it, to its end; absent when its join time was never saved. */
+    waitedMs: wholeSchema.optional(),
+    /** From its admission to its end; absent when its wrapper was never told to start it or its admission time was never saved. */
+    ranMs: wholeSchema.optional(),
+    /**
+     * It left waiting because its task moves, and keeps its place until the move
+     * ends (`load-moved-places.md`): how much of its passing window it had used
+     * when it left, absent when it was never first in line. Absent for every
+     * other run, and from an older computer.
+     */
+    place: object({ windowUsedMs: wholeSchema.optional() }).optional()
+  });
+  const loadPlaceSchema = object({
+    /** The run that left, by the id its first line gave it. */
+    id: string().uuid(),
+    taskId: string().min(1),
+    demand: loadDemandSchema,
+    /** From its first join to now: a claim taking the place keeps this wait. */
+    waitedMs: wholeSchema,
+    /** How much of its passing window it had used, absent when it was never first in line. */
+    windowUsedMs: wholeSchema.optional()
+  });
+  const LOAD_ORDER = "inf:computer:load";
+  loadSnapshotSchema.extend({
+    /**
+     * Runs that left this computer's line and that no order has named kept
+     * yet; an older home reads past them, and an older computer sends none.
+     */
+    ended: array(loadEndedRunSchema).optional(),
+    /** Processors its crew's programs use, from a computer that can hold a followed share. */
+    crewUsed: number().finite().nonnegative().optional(),
+    /**
+     * The ids of the order's `places` this line holds or already gave to a
+     * claim, so the home stops sending them; absent to an order without `places`.
+     */
+    placed: array(string().uuid()).optional()
+  });
+  ({
+    [LOAD_ORDER]: {
+      request: tuple([
+        object({
+          overrides: array(string().min(1)),
+          moving: array(string().min(1)).optional(),
+          priorities: record(string().min(1), loadPrioritySchema).optional(),
+          /**
+           * The ended runs the home kept from that computer's earlier answers
+           * (`load-ended-runs.md`), which it then stops answering.
+           */
+          endedKept: array(string().uuid()).optional(),
+          cap: crewCapSettingSchema.optional(),
+          /** Percent of all processors while the home's person uses the PC; null while they do not. */
+          follow: object({ share: number().positive().max(100).nullable() }).optional(),
+          /**
+           * The places of runs that left a line for their task's move, whose move
+           * ended with the task on this computer (`load-moved-places.md`); sent,
+           * empty or not, only to a computer that lists the change.
+           */
+          places: array(loadPlaceSchema).optional()
+        })
+      ])
+    }
   });
   const bytes$1 = number().int().nonnegative();
   const growth = number().int().positive();
@@ -70678,108 +78080,6 @@ ${startersHtml()}`;
       tasks: number().int().nonnegative()
     })
   );
-  const crewCapShareSchema = union([literal(25), literal(50), literal(75)]);
-  const crewCapSettingSchema = strictObject({
-    on: boolean(),
-    share: crewCapShareSchema
-  });
-  strictObject({
-    deviceId: string().min(1).max(64).nullable(),
-    on: boolean(),
-    share: crewCapShareSchema
-  });
-  const loadDemandSchema = object({
-    cpu: number().finite().positive(),
-    memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
-  });
-  const loadPrioritySchema = number().int().min(0).max(3);
-  const loadRunSchema = object({
-    id: string().uuid(),
-    taskId: string().min(1),
-    demand: loadDemandSchema,
-    state: _enum(["waiting", "running"]),
-    ahead: number().int().nonnegative(),
-    /** Its task's priority when it is not normal (2); absent from an older computer. */
-    priority: loadPrioritySchema.optional(),
-    reason: _enum(["line", "capacity", "pressure", "unavailable"]).optional(),
-    /** First in line and waiting for room: what the line had to give when it last compared. */
-    free: object({
-      cpu: number().finite().nonnegative(),
-      memoryBytes: number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
-    }).optional(),
-    /**
-     * Milliseconds since the run joined the line, read on the computer that owns
-     * the line from its own saved join time, so no two computers' clocks are compared.
-     */
-    ageMs: number().int().nonnegative().optional(),
-    /** Time since admission, absent when a running hold has no recorded admission time. */
-    runningMs: number().int().nonnegative().optional(),
-    /**
-     * A running run's quiet stretch: milliseconds over which its processes used
-     * almost no processor (`QUIET_CPU`), read on the computer that owns the line;
-     * absent until its processes have been seen working, when their processor time
-     * could not be read, and from an older computer.
-     */
-    quietMs: number().int().nonnegative().optional(),
-    /**
-     * A running run whose program has ended while processes it left live on in its
-     * group, keeping it in the line: how many the newest process table listed. Its
-     * reservation is then only what they use, and its task's cancel stops them.
-     * Absent while its program runs, and from an older computer (`load-processes-left.md`).
-     */
-    processesLeft: number().int().positive().optional()
-  });
-  const loadSnapshotSchema = object({ runs: array(loadRunSchema) });
-  const computerLoadReadingSchema = loadSnapshotSchema.extend({
-    status: _enum(["fresh", "unknown"])
-  });
-  const LOAD_ENDINGS = ["released", "cancelled", "left", "lapsed", "refused"];
-  const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
-  const loadEndedRunSchema = object({
-    id: string().uuid(),
-    taskId: string().min(1),
-    how: _enum(LOAD_ENDINGS),
-    demand: loadDemandSchema,
-    /** The highest summed resident memory its readings measured while it ran; absent when none did. */
-    peakBytes: wholeSchema.optional(),
-    /** How many readings measured it running; 0 when none did. */
-    readings: number().int().nonnegative(),
-    /** Milliseconds since it left the line. */
-    endedAgoMs: wholeSchema,
-    /** From joining the line to its admission or, when its wrapper was never told to start it, to its end; absent when its join time was never saved. */
-    waitedMs: wholeSchema.optional(),
-    /** From its admission to its end; absent when its wrapper was never told to start it or its admission time was never saved. */
-    ranMs: wholeSchema.optional()
-  });
-  const LOAD_ORDER = "inf:computer:load";
-  loadSnapshotSchema.extend({
-    /**
-     * Runs that left this computer's line and that no order has named kept
-     * yet; an older home reads past them, and an older computer sends none.
-     */
-    ended: array(loadEndedRunSchema).optional(),
-    /** Processors its crew's programs use, from a computer that can hold a followed share. */
-    crewUsed: number().finite().nonnegative().optional()
-  });
-  ({
-    [LOAD_ORDER]: {
-      request: tuple([
-        object({
-          overrides: array(string().min(1)),
-          moving: array(string().min(1)).optional(),
-          priorities: record(string().min(1), loadPrioritySchema).optional(),
-          /**
-           * The ended runs the home kept from that computer's earlier answers
-           * (`load-ended-runs.md`), which it then stops answering.
-           */
-          endedKept: array(string().uuid()).optional(),
-          cap: crewCapSettingSchema.optional(),
-          /** Percent of all processors while the home's person uses the PC; null while they do not. */
-          follow: object({ share: number().positive().max(100).nullable() }).optional()
-        })
-      ])
-    }
-  });
   const stopLabelSchema = string().trim().min(1).max(120);
   const stopCommandSchema = string().trim().min(1).max(4e3);
   const taskStopSchema = object({
@@ -71032,12 +78332,23 @@ ${startersHtml()}`;
     /** Processor equivalents from cumulative process-time deltas; omitted for new/unreadable processes. */
     cpuCores: number().nonnegative().optional()
   });
+  const machineShareSchema = object({
+    /** Its runtime, such as `ios-simulator`, `android-avd` or `lima`; `machine` when no runtime's folder names it. */
+    kind: string().min(1).max(64),
+    /** Its name in its runtime's folder, such as a simulator's device identifier or an emulator's AVD name. */
+    name: string().min(1).max(256).optional(),
+    taskIds: array(string().min(1)).min(1).max(64),
+    processCount: number().int().nonnegative(),
+    residentBytes: bytes
+  });
   const processResourcesSchema = discriminatedUnion("status", [
     object({
       status: literal("sampled"),
       processCount: number().int().nonnegative(),
       tasks: array(processShareSchema.extend({ taskId: string().min(1) })),
-      other: processShareSchema
+      other: processShareSchema,
+      /** Absent from a computer that predates `memory-warning-machines`, or with no tied machine. */
+      machines: array(machineShareSchema).max(256).optional()
     }),
     object({ status: literal("unknown") })
   ]);
@@ -71060,7 +78371,14 @@ ${startersHtml()}`;
     processes: processResourcesSchema.optional(),
     disk: diskResourcesSchema.optional(),
     /** macOS system daemon only; absent elsewhere or when its reading is unavailable. */
-    fseventsd: fseventsdReadingSchema.optional()
+    fseventsd: fseventsdReadingSchema.optional(),
+    /**
+     * Whether someone is using this computer now: its screen lit and unlocked,
+     * no screen saver, and touched within the last five minutes. Only a Mac or
+     * a Windows PC says it; absent on Linux, an isolated run and an older
+     * computer, where nobody can tell (`computer-directions-hours.md`).
+     */
+    someoneUsing: boolean().optional()
   });
   discriminatedUnion("status", [
     sampledResourceObservationSchema,
@@ -71169,7 +78487,7 @@ ${startersHtml()}`;
     signIn: string().min(1),
     name: string().min(1)
   });
-  const panelReadSchema = object({ panel: literal(true) });
+  object({ panel: literal(true) });
   const quotaWindowViewSchema = object({
     id: string(),
     label: string(),
@@ -72054,6 +79372,13 @@ ${startersHtml()}`;
   const computerServedModelSchema = object({
     speeds: array(crewSpeedSchema).optional(),
     speedsUntil: number().int().nonnegative().optional(),
+    /**
+     * The speed a reply to a faster crew request last served on this account
+     * and model, and when, for a provider whose replies are its speed
+     * availability (Grok, `grok-crew-speed.md`). An older computer sends none.
+     */
+    servedSpeed: crewSpeedSchema.optional(),
+    servedSpeedAt: number().int().nonnegative().optional(),
     reasoningCapabilities: reasoningCapabilitiesSchema.optional(),
     provider: string().min(1).max(256),
     id: string().min(1).max(256),
@@ -72613,6 +79938,11 @@ ${startersHtml()}`;
     memoryBytes: number().int().nonnegative()
   });
   const modelSchema = object({ provider: string().max(256), id: string().max(256) });
+  strictObject({
+    computerId: string().nullable(),
+    says: _enum(["use", "avoid", "not-now"]),
+    direction: directionChangeTextSchema
+  });
   const placementSnapshotSchema = object({
     version: literal(1),
     at: number(),
@@ -72632,7 +79962,11 @@ ${startersHtml()}`;
      * person's standing directions (`src/core/placed/computerChoice.ts`), with
      * the model that answered. Absent when the ordinary rules chose.
      */
-    picked: object({ source: string().max(256).optional() }).optional(),
+    picked: object({
+      source: string().max(256).optional(),
+      /** The standing direction that decided, on one line (`directionQuote`). */
+      direction: directionChangeTextSchema.optional()
+    }).optional(),
     demand: demandSchema,
     model: modelSchema,
     acceptedFallback: boolean(),
@@ -72704,12 +80038,36 @@ ${startersHtml()}`;
     unconfirmed: literal(true).optional(),
     listed: literal(true).optional(),
     card: string().min(1).optional(),
-    joined: literal(true).optional()
+    joined: literal(true).optional(),
+    hours: object({ direction: directionChangeTextSchema.optional() }).optional()
+  });
+  const hoursWatchSchema = object({
+    watched: literal(true).optional(),
+    moved: number().optional(),
+    paused: object({
+      on: string().min(1).nullable(),
+      direction: directionChangeTextSchema.optional(),
+      at: number()
+    }).optional()
+  });
+  const lineKeepSchema = object({
+    on: string().min(1).nullable(),
+    from: string().min(1),
+    at: number()
   });
   const moveCancelSchema = object({
     from: string().min(1),
     to: string().min(1),
     at: number()
+  });
+  const linePlaceSchema = object({
+    id: string().uuid(),
+    demand: loadDemandSchema,
+    joined: number().optional(),
+    windowUsedMs: number().int().nonnegative().optional(),
+    /** When the home heard it left, on the home's clock: a move's end names the runs that left since it was asked. */
+    left: number(),
+    due: string().min(1).optional()
   });
   const homeCopySchema = object({ sha: string().min(1), at: number() });
   const awayCopySchema = object({
@@ -72724,6 +80082,349 @@ ${startersHtml()}`;
       removed: number().optional()
     }).optional(),
     told: literal(true).optional()
+  });
+  const CARD_SECTION_PLACES = [
+    "why",
+    "what-changed",
+    "before-after",
+    "checked",
+    "how-it-was-checked",
+    "heading"
+  ];
+  const CARD_SECTION_RECORDS = ["live-validation", "checked", "verification"];
+  function isCardSectionRecord(id2) {
+    return CARD_SECTION_RECORDS.includes(id2);
+  }
+  const sectionId = string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(64);
+  const sectionTitle = string().trim().min(1).max(100);
+  const order = number().int().min(0).max(1e3);
+  const SECTION_DATA_MAX = 2e4;
+  const sectionData = json().refine((data) => JSON.stringify(data).length <= SECTION_DATA_MAX, {
+    // i18n-exempt: served to the crewmate as a tool answer
+    message: "A section's data is at most 20,000 characters of JSON."
+  });
+  const cardSectionDeclarationSchema = strictObject({
+    id: sectionId,
+    title: sectionTitle,
+    place: _enum(CARD_SECTION_PLACES),
+    order: order.optional(),
+    /** The host record the data comes from, in place of the crewmate (`CARD_SECTION_RECORDS`). */
+    from: _enum(CARD_SECTION_RECORDS).optional(),
+    /** A JSON Schema file the data must match: the crewmate's, or the host's for a section drawn from a record. */
+    schema: string().min(1),
+    /** The card template, filled with each value escaped as HTML text. */
+    card: string().min(1),
+    /** The pull request template, filled with each value escaped as Markdown text. */
+    pullRequest: string().min(1),
+    /** Shared files the templates draw with `{{>name}}`, by name. */
+    partials: record(string().regex(/^[A-Za-z0-9_-]+$/), string().min(1)).optional(),
+    /**
+     * A state on the merge card's foot counting a list in the data
+     * (docs/card-authoring.md, "The fact strip"): `label` and `value` name
+     * words in the runbook's `messages/<language>.json`, `value` filled with
+     * `{count}`, and `count` names the list. `rest` is a template whose plain
+     * text the state shows on rest.
+     */
+    foot: strictObject({
+      label: string().min(1),
+      value: string().min(1),
+      count: string().min(1),
+      rest: string().min(1).optional()
+    }).optional()
+  }).superRefine((section, context) => {
+    if (section.from !== void 0 && section.from !== section.id)
+      context.addIssue({
+        code: "custom",
+        path: ["id"],
+        // i18n-exempt: a runbook author's manifest problem, shown with the runbook
+        message: `A section drawn from the ${section.from} record has the id ${section.from}.`
+      });
+    else if (section.from === void 0 && isCardSectionRecord(section.id))
+      context.addIssue({
+        code: "custom",
+        path: ["from"],
+        // i18n-exempt: a runbook author's manifest problem, shown with the runbook
+        message: `The id ${section.id} belongs to the host's ${section.id} record: declare "from": "${section.id}" to redraw it, or choose another id.`
+      });
+  });
+  const cardSectionAskSchema = union([sectionId, array(sectionId).min(1).max(8)]);
+  const declaredSectionSchema = strictObject({ id: sectionId, data: sectionData });
+  const pullRequestLines = array(string().trim().min(1).max(1e3)).min(1).max(20);
+  const DECLARED_FIELDS = ["id", "data"];
+  const FREE_FIELDS = ["title", "place", "body", "text"];
+  strictObject({
+    id: sectionId.optional(),
+    data: record(string(), unknown()).optional(),
+    title: sectionTitle.optional(),
+    place: _enum(CARD_SECTION_PLACES).optional(),
+    order: order.optional(),
+    body: string().min(1).max(4096).optional(),
+    text: pullRequestLines.optional()
+  }).superRefine((section, context) => {
+    const given = (fields) => fields.filter((field) => section[field] !== void 0);
+    const declared2 = given(DECLARED_FIELDS);
+    const free = given([...FREE_FIELDS, "order"]);
+    if (declared2.length && free.length)
+      context.addIssue({
+        code: "custom",
+        // i18n-exempt: served to the crewmate as a tool answer
+        message: `A section is {id, data} or your own {title, place, order?, body, text}, never both; this one gives ${[...declared2, ...free].join(", ")}.`
+      });
+    else if (declared2.length && declared2.length !== DECLARED_FIELDS.length)
+      context.addIssue({
+        code: "custom",
+        // i18n-exempt: served to the crewmate as a tool answer
+        message: "A declared section gives both id and data."
+      });
+    else if (!declared2.length && given(FREE_FIELDS).length !== FREE_FIELDS.length)
+      context.addIssue({
+        code: "custom",
+        // i18n-exempt: served to the crewmate as a tool answer
+        message: "Your own section gives title, place, body and text."
+      });
+    else if (section.data !== void 0 && JSON.stringify(section.data).length > SECTION_DATA_MAX)
+      context.addIssue({
+        code: "custom",
+        path: ["data"],
+        // i18n-exempt: served to the crewmate as a tool answer
+        message: "A section's data is at most 20,000 characters of JSON."
+      });
+  });
+  const cardMarkup = string().max(6e4);
+  const stagedFreeSectionSchema = strictObject({
+    title: sectionTitle,
+    place: _enum(CARD_SECTION_PLACES),
+    order: order.optional(),
+    card: cardMarkup.min(1),
+    text: pullRequestLines
+  });
+  union([declaredSectionSchema, stagedFreeSectionSchema]);
+  const languageWords = record(string().max(16), string().max(200)).refine((words2) => typeof words2.en === "string", { message: "English words are required." });
+  strictObject({
+    /** The declared section's id; absent for the crewmate's own. */
+    id: sectionId.optional(),
+    title: sectionTitle,
+    place: _enum(CARD_SECTION_PLACES),
+    order: order.optional(),
+    data: json().optional(),
+    card: cardMarkup,
+    markdown: cardMarkup,
+    foot: strictObject({
+      label: languageWords,
+      value: languageWords,
+      rest: string().max(2e3).optional()
+    }).optional()
+  });
+  const HEARTBEAT_WAKE = "heartbeat";
+  const PULL_REQUEST_COMMENTS_WAKE = "pull-request-comments";
+  const RUNBOOK_WAKES = [PULL_REQUEST_COMMENTS_WAKE, HEARTBEAT_WAKE];
+  const offerId = string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  const messageKey = string().regex(/^[A-Za-z][A-Za-z0-9]*$/);
+  const readerOfferChoiceSchema = strictObject({
+    id: offerId,
+    label: messageKey,
+    help: messageKey,
+    effect: string(),
+    /** The captain's From now on may keep this choice as an automation's standing answer. */
+    stands: literal(true).optional(),
+    /** The choice a row comes picked with; exactly one per offer. */
+    picked: literal(true).optional()
+  });
+  const readerOfferDeclarationSchema = strictObject({
+    id: offerId,
+    /** How the row names how its task starts, such as Reproduce first. */
+    label: messageKey,
+    /** The row's choices' legend, such as When to start it. */
+    legend: messageKey,
+    /** The From now on tick's words, filling `{rule}`; absent, no choice can stand. */
+    always: messageKey.optional(),
+    kind: string(),
+    internalStep: literal(true).optional(),
+    /** A JSON Schema file the task's typed result answers. */
+    result: string().optional(),
+    /** The filed task's brief, a template of the runbook's that fills `goal` and `why`. */
+    brief: string(),
+    choices: array(readerOfferChoiceSchema).min(2).max(5)
+  });
+  const BATCHED_PULL_REQUESTS_OFFER = "batched-pull-requests";
+  const CLEANUP_LOOK_OFFER = "cleanup-look";
+  const FSEVENTSD_WATCH_OFFER = "fseventsd-watch";
+  const RUNBOOK_OFFERS = [
+    BATCHED_PULL_REQUESTS_OFFER,
+    CLEANUP_LOOK_OFFER,
+    FSEVENTSD_WATCH_OFFER
+  ];
+  const runbookMatchSchema = strictObject({
+    kind: array(string()).optional(),
+    place: array(_enum(["project", "personal"])).optional(),
+    delivery: array(string()).optional(),
+    care: array(string()).optional(),
+    backend: array(string()).optional(),
+    project: array(string()).optional(),
+    /** Whether the task is a side-effect task (`shape.side_effect`, docs/task-graph.md). */
+    sideEffect: array(boolean()).optional(),
+    /** Whether the task is an unsafe data reader (`shape.unsafe_data_reader`, docs/agents-reach.md). */
+    reader: array(boolean()).optional()
+  });
+  const runbookSectionSchema = strictObject({
+    file: string(),
+    when: runbookMatchSchema.optional(),
+    /**
+     * The card sections every story of a crewmate served this section gives
+     * (docs/runbooks.md, "Card sections"): once a conversation was served it,
+     * the host refuses a story without one, so the ask is kept as a fact and
+     * never parsed from the section's words.
+     */
+    asks: array(cardSectionAskSchema).max(8).optional()
+  });
+  const runbookIdSchema = string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  function projectRunbookIdSchema() {
+    return string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*@[A-Za-z0-9_-]{1,64}$/);
+  }
+  strictObject({
+    id: runbookIdSchema,
+    name: string().min(1),
+    description: string(),
+    author: string().min(1).optional(),
+    version: string().min(1).optional(),
+    panels: array(string()).optional(),
+    firstmate: string().optional(),
+    /**
+     * The moment the first mate reads its first-mate guide, as the one line
+     * the guide index serves in its place (docs/runbooks.md, "Serving and
+     * switches"); absent, the description stands in.
+     */
+    firstmateWhen: string().min(1).optional(),
+    crew: union([runbookSectionSchema, array(runbookSectionSchema)]).optional(),
+    skills: string().optional(),
+    parts: string().optional(),
+    projects: array(string()).optional(),
+    replaces: string().optional(),
+    /** Kept when reading or copying older manifests, never interpreted by the host. */
+    naming: object({
+      pattern: string(),
+      message: string(),
+      compose: string().optional(),
+      footer: string().optional()
+    }).optional(),
+    /** Off until its switch is turned on, for a runbook that ships as an experiment. */
+    startsOff: literal(true).optional(),
+    /**
+     * The host's wakes this runbook asks for while it is on, such as new
+     * comments on a pull request (`RUNBOOK_WAKES`, docs/runbooks.md "Built-ins").
+     */
+    wakes: array(_enum(RUNBOOK_WAKES)).optional(),
+    /** The choices this runbook offers while it is on (`RUNBOOK_OFFERS`). */
+    offers: array(_enum(RUNBOOK_OFFERS)).optional(),
+    /** The merge card sections this runbook declares in its own files (docs/runbooks.md, "Card sections"). */
+    cardSections: array(cardSectionDeclarationSchema).max(8).optional(),
+    /**
+     * The kinds of task an unsafe data reader may propose from an open issue,
+     * with the choices its row gives the captain (docs/runbooks.md, "Reader offers").
+     */
+    readerOffers: array(readerOfferDeclarationSchema).max(8).optional()
+  });
+  const PROJECT_RUNBOOK_CHANGED_FILES = 50;
+  const PROJECT_RUNBOOK_CHANGE_TEXT = 16 * 1024;
+  function projectRunbookViewSchema() {
+    return strictObject({
+      /** The project it serves, by its id and name. */
+      id: string(),
+      name: string(),
+      repository: strictObject({ id: string(), name: string() }),
+      /** Its folder's name under `.infinitary/runbooks/`. */
+      folder: string(),
+      /** The commit it serves, once added, or the one its folder was last read at. */
+      commit: string().optional(),
+      /** Its add card is up, waiting for the captain's Add it. */
+      asking: literal(true).optional(),
+      /**
+       * An administrator's `disableRepositorySkills` keeps it from serving
+       * (docs/managed-policy.md): its row says why, with no switch.
+       */
+      policyOff: literal(true).optional(),
+      /** The built-in runbook it turns off for this project's tasks while it is on. */
+      replaces: string().optional(),
+      /** The panel folders its manifest lists, each shown while it is on (docs/project-files.md, "Panels"). */
+      panels: array(string()).optional(),
+      /**
+       * A change to its folder the captain did not merge, or one that asks a
+       * panel for more, waiting while the version added keeps serving.
+       */
+      waiting: projectFolderWaitingSchema().optional()
+    });
+  }
+  function projectFolderWaitingSchema() {
+    return strictObject({
+      commit: string(),
+      removed: literal(true).optional(),
+      more: literal(true).optional(),
+      files: array(
+        strictObject({
+          path: string(),
+          change: _enum(["add", "edit", "remove"]),
+          before: string().max(PROJECT_RUNBOOK_CHANGE_TEXT).optional(),
+          after: string().max(PROJECT_RUNBOOK_CHANGE_TEXT).optional()
+        })
+      ).max(PROJECT_RUNBOOK_CHANGED_FILES)
+    });
+  }
+  strictObject({
+    id: string(),
+    name: string(),
+    description: string(),
+    enabled: boolean(),
+    path: string().optional(),
+    source: _enum(["builtin", "installed", "personal"]).optional(),
+    error: string().optional(),
+    /**
+     * The organization's policy keeps the person's own runbooks from being
+     * served (`disablePersonalResources`, docs/managed-policy.md): a personal
+     * one shows why, quietly, with no switch.
+     */
+    policyOff: literal(true).optional(),
+    /**
+     * The organization's policy no longer allows the place this added runbook
+     * came from (`allowedInstallSources`, docs/managed-policy.md): it is not
+     * served, and its row says so with Remove in place of its switch.
+     */
+    policyBlocked: literal(true).optional(),
+    /**
+     * The organization's policy locks this runbook on or off (`runbooks`,
+     * docs/managed-policy.md): it shows its state and who set it, with no switch.
+     */
+    policyLocked: literal(true).optional(),
+    /**
+     * The name of the runbook the policy keeps on in this built-in's place
+     * (`runbooks`, docs/managed-policy.md): the built-in is kept off, and its
+     * row says which runbook replaces it, with no switch.
+     */
+    policyReplacedBy: string().optional(),
+    /**
+     * The panels it shows on the rail while it is on (docs/runbooks.md,
+     * "Panels"), each by its panel id and title; absent when it lists none.
+     */
+    panels: array(strictObject({ id: string(), title: string() })).optional(),
+    /**
+     * A runbook from a repository's own `.infinitary/runbooks/` folder
+     * (docs/project-files.md, "Runbooks"), which carries no `source`, so a
+     * side from before lists it with yours: the project it serves, the
+     * repository and commit it comes from, and what waits on the captain.
+     */
+    project: projectRunbookViewSchema().optional()
+  });
+  record(string(), boolean());
+  strictObject({
+    name: string().regex(/^[a-zA-Z0-9_-]+$/),
+    files: record(string(), string())
+  });
+  strictObject({
+    id: union([runbookIdSchema, projectRunbookIdSchema()]),
+    /**
+     * `project` is sent only to a computer that lists `project-runbooks`; an
+     * older one gets no turn on a task served one (docs/project-files.md, "Runbooks").
+     */
+    source: _enum(["builtin", "installed", "personal", "project"])
   });
   function isWorkingBranchName(name) {
     if (name.length < 1 || name.length > 250) return false;
@@ -72791,7 +80492,7 @@ ${startersHtml()}`;
     workingBranch: string().optional()
   });
   strictObject({
-    commit: string().regex(/^[0-9a-f]{40}$/),
+    commit: commitSchema,
     at: number(),
     settings: projectFileSettingsSchema
   });
@@ -73259,7 +80960,9 @@ ${startersHtml()}`;
     class: _enum(CUT_OFF_CLASSES),
     resetsAt: number().optional(),
     /** The model a refusal for usage credits held, where the plan's allowance did not (`docs/quota.md`, "A hold on one model"). */
-    model: string().min(1).optional()
+    model: string().min(1).optional(),
+    /** The model group whose own spent limit holds `model`, as the provider names it (`model-hold-limits.md`). */
+    limit: string().min(1).optional()
   });
   const taskStatusSchema$1 = _enum(["completed", "cancelled", "failed"]);
   const feedRunSchema = object({ id: string(), withdrawn: boolean().optional() });
@@ -73728,6 +81431,8 @@ ${startersHtml()}`;
       text: string(),
       /** Sent from the captain's own command, `infinitary-axi`, not the window. */
       through: throughSchema.optional(),
+      /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
+      spoken: literal(true).optional(),
       /** The message's id, which a take back names (src/shared/lastTurn.ts). Absent from an older core. */
       askId: string().optional(),
       /** When the core accepted the message, in ms since the epoch. Absent from an older core. */
@@ -74127,9 +81832,24 @@ ${startersHtml()}`;
       line: /* @__PURE__ */ saidPart("settleBranchOpenElsewhere")
     }
   ];
+  const REVIEW_COPY_RULES = [
+    {
+      test: (error2) => /The working copy has edits; nothing was replaced\./.test(error2),
+      line: /* @__PURE__ */ saidPart("feedReviewCopyHasEdits")
+    },
+    {
+      test: (error2) => /The working copy has other commits; nothing was replaced\./.test(error2),
+      line: /* @__PURE__ */ saidPart("feedReviewCopyHasCommits")
+    },
+    {
+      test: (error2) => /The task's branch holds another commit; nothing was replaced\./.test(error2),
+      line: /* @__PURE__ */ saidPart("feedReviewBranchHasCommit")
+    }
+  ];
   const CONVERSATION_FULL_LINE = "the conversation grew too long for the model - try again";
   const RULES = [
     ...GIT_RULES,
+    ...REVIEW_COPY_RULES,
     {
       test: (error2) => isAuthFailureMessage(error2) || error2.includes("No signed-in model"),
       line: SIGN_IN_LINE,
@@ -74197,6 +81917,7 @@ ${startersHtml()}`;
     name: string(),
     state: checkStateSchema,
     manual: boolean().optional(),
+    expected: boolean().optional(),
     failureAllowed: boolean().optional()
   });
   const checkSnapshotSchema = object({
@@ -74218,10 +81939,12 @@ ${startersHtml()}`;
     at: number(),
     items: array(object({ name: string(), state: checkStateSchema }))
   });
+  const CREW_STOP_OWNERS = ["task", "firstmate", "outside", "captain"];
   const recordDeliveryFactSchema = object({
     basis: _enum(["checked", "stated", "unread"]),
     text: string().min(1)
   });
+  const WRITE_SLOT = "{write}";
   const HOLDS = {
     "asks-first": {
       level: "soft",
@@ -74305,7 +82028,14 @@ ${startersHtml()}`;
       level: "soft",
       restsOn: "consent",
       name: "the kept write",
-      way: "the captain clicks the button that sends it, or github_write names as its allowance a yes that still stands and covers it: a direction the task's crew is served, heard from the captain, by its d: id, a card on the task's Already allowed list, or standing for the captain's standing override"
+      way: `the captain clicks the button that sends it, or ${WRITE_SLOT} names as its allowance a yes that still stands and covers it: a direction the task's crew is served, heard from the captain, by its d: id, a card on the task's Already allowed list, or standing for the captain's standing override`
+    },
+    // i18n-exempt: the merge refusal is served to agents in English
+    "draft-review-only": {
+      level: "soft",
+      restsOn: "consent",
+      name: "the review-only merge hold",
+      way: "the captain chooses Send for review only if this pull request is still a draft, then clicks Merge on its current merge card; neither words nor an override pass it"
     },
     "host-rules": {
       level: "fixed",
@@ -74337,7 +82067,7 @@ ${startersHtml()}`;
   HOLD_KINDS.filter(
     (kind) => HOLDS[kind].level === "soft" && !("way" in HOLDS[kind])
   );
-  const words$1 = string().trim().min(1).max(4e3);
+  const words$2 = string().trim().min(1).max(4e3);
   const ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
   const id = string().regex(ID_RE);
   const head = string().regex(/^[a-f0-9]{40,64}$/);
@@ -74345,40 +82075,40 @@ ${startersHtml()}`;
   const validationVerdictSchema = _enum(["go", "no-go", "inconclusive", "no-surface"]);
   const validationScenarioSchema = object({
     id,
-    source: words$1,
+    source: words$2,
     importance: _enum(["required", "supplementary"]),
-    action: words$1,
-    expected: words$1,
-    adverse: words$1,
-    environment: words$1,
-    signal: words$1,
+    action: words$2,
+    expected: words$2,
+    adverse: words$2,
+    environment: words$2,
+    signal: words$2,
     /** The actual product, service or device the claim requires. */
-    boundary: words$1,
+    boundary: words$2,
     /**
      * INF-1824: what a run uses or reaches that needs the captain's consent, in
      * the check's own words. Declared, a run of this check needs its approval.
      */
-    resources: words$1.optional(),
+    resources: words$2.optional(),
     /** What one run of this check costs; an approval covers runs that fit it. */
-    cost: words$1.optional(),
+    cost: words$2.optional(),
     /**
      * The test, journey or manual step that observes this scenario, named at
      * plan time. Absent when no check the task can run reaches it: its gap
      * goes to the captain with the plan, before code (a planned gap).
      */
-    observedBy: words$1.optional()
+    observedBy: words$2.optional()
   });
   const validationObservationSchema = object({
     scenario: id,
     result: _enum(["pass", "fail", "untested"]),
     live: boolean(),
-    actual: words$1,
+    actual: words$2,
     evidence: array(id).max(32),
-    standIns: array(words$1).max(20),
-    unproven: array(words$1).max(20),
-    attempted: array(words$1).max(20),
-    missingCapability: words$1.optional(),
-    reason: words$1.optional()
+    standIns: array(words$2).max(20),
+    unproven: array(words$2).max(20),
+    attempted: array(words$2).max(20),
+    missingCapability: words$2.optional(),
+    reason: words$2.optional()
   });
   const carriedObservationSchema = object({ scenario: id, carriedFrom: revision.min(1) }).strict();
   const keptObservationSchema = validationObservationSchema.extend({
@@ -74386,14 +82116,14 @@ ${startersHtml()}`;
   });
   const validationEvidenceSourceSchema = object({
     id,
-    path: words$1,
-    description: words$1,
+    path: words$2,
+    description: words$2,
     /** A recording's still frame, checked by the existing card-media owner. */
-    poster: words$1.optional()
+    poster: words$2.optional()
   });
   const validationEvidenceSchema = object({
     id,
-    description: words$1,
+    description: words$2,
     digest: string().regex(/^[a-f0-9]{64}$/),
     bytes: number().int().positive().max(16 * 1024 * 1024),
     file: string().regex(/^[a-zA-Z0-9_-]+\.(png|jpg|webp|mp4|gif|txt|json|log)$/),
@@ -74412,7 +82142,7 @@ ${startersHtml()}`;
     scenarioRevision: revision,
     completion: _enum(["complete", "interrupted", "unknown"]),
     verdict: validationVerdictSchema,
-    reason: words$1,
+    reason: words$2,
     observations: array(union([validationObservationSchema, carriedObservationSchema])).max(100)
   };
   const validationRunInputSchema = object({
@@ -74426,7 +82156,11 @@ ${startersHtml()}`;
     revision,
     deviceId: string().nullable(),
     at: number(),
-    /** Check request ids that actually authorized this run, kept for the private audit. */
+    /**
+     * The check approvals, or the approved effect whose one run it observed
+     * (INF-15072), that authorized this run's live observations, kept for the
+     * private audit.
+     */
     checkApprovals: array(id).optional()
   });
   const validationReviewSchema = object({
@@ -74437,13 +82171,13 @@ ${startersHtml()}`;
     /** The findings the code judgment rests on (INF-1875): the verdict is this record, never a line of the report. */
     findings: array(reviewFindingSchema).max(100).optional(),
     /** The reviewer's risk of merging the change as it stands, recorded beside the checks and never a hold. */
-    risk: object({ level: reviewRiskSchema, why: words$1 }).optional(),
+    risk: object({ level: reviewRiskSchema, why: words$2 }).optional(),
     coverage: _enum(["complete", "missing"]),
-    coverageReason: words$1,
+    coverageReason: words$2,
     effects: array(id).max(100),
-    omitted: array(words$1).max(100),
+    omitted: array(words$2).max(100),
     verdict: validationVerdictSchema,
-    reason: words$1
+    reason: words$2
   });
   const validationForgeWriteSchema = object({
     host: string().min(1).max(255),
@@ -74457,20 +82191,20 @@ ${startersHtml()}`;
     id,
     head,
     scenario: id,
-    action: words$1,
-    destination: words$1,
-    audience: words$1,
+    action: words$2,
+    destination: words$2,
+    audience: words$2,
     visibility: _enum(["captain-only", "others", "uncertain"]),
     persistent: boolean(),
-    purpose: words$1,
-    lastingEffects: words$1,
-    cleanup: words$1,
-    access: words$1,
+    purpose: words$2,
+    lastingEffects: words$2,
+    cleanup: words$2,
+    access: words$2,
     /** A reproduction before the first edit has no changed code to clear. */
     preChange: boolean(),
     /** Only a task's own PR needed to obtain proof; never permits merge or marks proof accepted. */
     prerequisitePublication: boolean(),
-    publication: object({ repoId: id, branch: words$1 }).optional(),
+    publication: object({ repoId: id, branch: words$2 }).optional(),
     /** A declared forge write is bound to the exact call sent, not merely a permission id. */
     forgeWrite: validationForgeWriteSchema.optional(),
     /** Current consent to use after exact independent review: direction id, standing, or a kept yes card. */
@@ -74488,10 +82222,10 @@ ${startersHtml()}`;
     id,
     head,
     scenario: id,
-    missingCapability: words$1,
-    reason: words$1,
-    alternatives: array(object({ attempted: words$1, result: words$1 })).min(1).max(20),
-    remedies: array(words$1).min(1).max(20),
+    missingCapability: words$2,
+    reason: words$2,
+    alternatives: array(object({ attempted: words$2, result: words$2 })).min(1).max(20),
+    remedies: array(words$2).min(1).max(20),
     /**
      * INF-11899 part F: asked with the plan, before any run, for a required
      * scenario that names no `observedBy`. Not bound to a run or a version.
@@ -74520,7 +82254,7 @@ ${startersHtml()}`;
     kind: literal("plan"),
     /** Compare-and-set, including zero for a task's first scenario set. */
     previousRevision: revision,
-    reason: words$1,
+    reason: words$2,
     scenarios: array(validationScenarioSchema).max(100)
   });
   const validationDecisionSchema = object({
@@ -74534,7 +82268,7 @@ ${startersHtml()}`;
     kind: literal("effect-state"),
     request: id,
     state: _enum(["started", "succeeded", "failed", "unknown"]),
-    evidence: words$1
+    evidence: words$2
   });
   discriminatedUnion("kind", [
     validationPlanSchema,
@@ -74572,7 +82306,7 @@ ${startersHtml()}`;
       lifecycle: string().optional()
     }).optional(),
     answer: object({ at: number(), action: string(), label: string() }).optional(),
-    outcome: words$1.optional(),
+    outcome: words$2.optional(),
     /** Source of the approval, once granted: a kept card, standing override, or a direction the task's crew is served. */
     yes: string().min(1).max(200).optional(),
     /** The named source as of the request, never rebound to later words under the same id. */
@@ -74586,7 +82320,7 @@ ${startersHtml()}`;
     plans: array(
       object({
         revision,
-        reason: words$1,
+        reason: words$2,
         scenarios: array(validationScenarioSchema),
         at: number()
       })
@@ -74720,6 +82454,15 @@ ${startersHtml()}`;
     "unreadable"
   ]);
   const folderNoticedSchema = _enum(["merge", "start", "branch-home", "land", "app-start"]);
+  const fetchFailureKindSchema = _enum(["timeout", "ref-update", "transport", "other"]);
+  const fetchFailureSchema = object({
+    kind: fetchFailureKindSchema,
+    /** Git's own line, with any sign-in in an address and any token taken out (`fetchFailure`). */
+    said: string().optional()
+  });
+  const statusFailureSchema = object({
+    said: string().optional()
+  });
   const modelSwitchSchema = object({
     at: number(),
     by: _enum(["captain", "firstmate"]),
@@ -74771,9 +82514,16 @@ ${startersHtml()}`;
     }),
     object({ ok: literal(false), text: string().min(1) })
   ]);
+  const startDirectionSchema = object({
+    id: string(),
+    revision: number().int().nonnegative(),
+    item: string().optional()
+  });
   const taskPolicyEditsSchema = object({
     delivery: repoDeliverySchema.nullable().optional(),
     autonomy: boolean().nullable().optional(),
+    /** With `autonomy` true: the direction that set it at start; absent for the captain's own words. */
+    autonomyDirection: startDirectionSchema.nullable().optional(),
     rigor: rigorSchema.nullable().optional(),
     /**
      * The task's own Decision cards (docs/fleet.md, "Decision cards"), on the
@@ -74788,7 +82538,11 @@ ${startersHtml()}`;
   const sourceSchema = _enum(["task", "project"]);
   const effectiveTaskPoliciesSchema = object({
     delivery: object({ value: repoDeliverySchema, source: sourceSchema }),
-    autonomy: object({ value: boolean(), source: sourceSchema }),
+    autonomy: object({
+      value: boolean(),
+      source: sourceSchema,
+      direction: startDirectionSchema.optional()
+    }),
     rigor: object({ value: rigorSchema, source: sourceSchema, requested: rigorSchema }),
     revision: number().int().nonnegative()
   });
@@ -74894,6 +82648,12 @@ ${startersHtml()}`;
      */
     autonomy_ask: boolean().optional(),
     /**
+     * The captain's heard standing direction, with its item, that the first
+     * mate cited for `autonomy_ask` true at the start (`startDirectionSchema`);
+     * the host sets it only after checking the direction, never from the ask.
+     */
+    autonomy_direction: startDirectionSchema.optional(),
+    /**
      * The captain said in words where this task runs (docs/helper.md, "A
      * task's own Runs on"): a computer that runs work by its device id, or
      * `this-mac` (`RUNS_ON_THIS_MAC`). The Firstmate passes it only then, at
@@ -74919,12 +82679,18 @@ ${startersHtml()}`;
     }).optional(),
     /** A started task's move to another computer, written only by the host (`computerMoveSchema`). */
     computer_move: computerMoveSchema.optional(),
+    /** The captain's keep of the task in its computer's heavy-run line, written only by the host (`lineKeepSchema`). */
+    line_kept: lineKeepSchema.optional(),
+    /** The end of a direction's hours watched for a started Automatic task, written only by the host (`hoursWatchSchema`). */
+    hours_watch: hoursWatchSchema.optional(),
     /** A switch to another model waiting for its crewmate's turn to end, written only by the host (`modelSwitchSchema`). */
     model_switch: modelSwitchSchema.optional(),
     /** A cancelled move the computer it waited on has not confirmed yet, written only by the host (`moveCancelSchema`). */
     move_cancel: moveCancelSchema.optional(),
     /** The commit this Mac last brought home of its branch on a computer that runs work, written only by the host (`homeCopySchema`). */
     home_copy: homeCopySchema.optional(),
+    /** Places of its heavy runs that left a line for its move, written only by the host (`linePlaceSchema`). */
+    line_places: array(linePlaceSchema).max(64).optional(),
     /** What it left on computers it moved off while they were out of reach, written only by the host (`awayCopySchema`). */
     away_copies: array(awayCopySchema).max(16).optional(),
     /**
@@ -75138,6 +82904,10 @@ ${startersHtml()}`;
         reach: string().optional(),
         remote: string().optional(),
         cause: folderRefreshCauseSchema,
+        /** How the fetch failed, on `fetch-failed` (INF-14571); absent on a repair filed before it. */
+        fetch: fetchFailureSchema.optional(),
+        /** How git status failed, on `unreadable` (INF-14995); absent on a repair filed before it. */
+        status: statusFailureSchema.optional(),
         /** The merged task whose refresh was refused, by key, or the task that found the folder. */
         after: string().optional(),
         /** What found the folder so (INF-572); absent on a repair a merge filed before it. */
@@ -75180,6 +82950,7 @@ ${startersHtml()}`;
     rigor_ask: true,
     delivery_ask: true,
     autonomy_ask: true,
+    autonomy_direction: true,
     runs_on_ask: true,
     placement_requirements: true,
     internal_step: true,
@@ -75857,7 +83628,7 @@ ${startersHtml()}`;
   ]);
   const TASK_BROWSER_PAGE_MIN = { width: 320, height: 240 };
   const TASK_BROWSER_PAGE_MAX = { width: 3840, height: 2400 };
-  const taskBrowserSizeSchema = object({
+  object({
     width: number().int().min(TASK_BROWSER_PAGE_MIN.width).max(TASK_BROWSER_PAGE_MAX.width),
     height: number().int().min(TASK_BROWSER_PAGE_MIN.height).max(TASK_BROWSER_PAGE_MAX.height)
   });
@@ -75902,13 +83673,21 @@ ${startersHtml()}`;
     /** A passkey the captain let run with Use passkey: Chrome's own prompt answers it now. */
     allowed: literal(true).optional()
   });
+  const TASK_BROWSER_DIALOG_KINDS = ["alert", "confirm", "prompt"];
+  const TASK_BROWSER_DIALOG_TEXT_MAX = 4e3;
+  const taskBrowserDialogSchema = object({
+    id: number().int().positive(),
+    kind: _enum(TASK_BROWSER_DIALOG_KINDS),
+    site: string(),
+    message: string().max(TASK_BROWSER_DIALOG_TEXT_MAX),
+    text: string().max(TASK_BROWSER_DIALOG_TEXT_MAX).optional()
+  });
   const taskBrowserToldSchema = object({
     kind: literal("passkey"),
     site: string(),
     where: _enum(["engine", "away"])
   });
   const taskBrowserToldAppSchema = object({ site: string() });
-  const TASK_BROWSER_ASK_ANSWERS = ["allow", "not-now", "show"];
   const TASK_BROWSER_BLOCKS = ["local", "private", "insecure"];
   const taskBrowserFactSchema = discriminatedUnion("state", [
     object({
@@ -75978,6 +83757,8 @@ ${startersHtml()}`;
       offer: offeredSignInSchema.optional(),
       /** While the captain holds it, what its page asks the captain now (docs/task-browser.md, "A site's asks"). */
       ask: taskBrowserAskSchema.optional(),
+      /** While the captain holds it, the dialog its page waits on the captain to answer (docs/task-browser.md, "A page's dialog"). */
+      dialog: taskBrowserDialogSchema.optional(),
       /** While the captain holds it, the passkey request it last told the site no to. */
       told: taskBrowserToldSchema.optional(),
       /** While the captain holds it, a move to another app it last refused, when no passkey was told since. */
@@ -76010,6 +83791,14 @@ ${startersHtml()}`;
        * read the fact (`browser-policy-rules.md`).
        */
       policyBlocked: literal(true).optional(),
+      /**
+       * The page is Google's refusal of a sign-in in a browser built into an
+       * app, and the browser runs the built-in engine (docs/task-browser.md,
+       * "Google's sign-in"): the view says why and that Google Chrome on the
+       * browser's computer lets task browsers sign in. Read off the page's
+       * address as it is now, so it goes once the page moves on.
+       */
+      googleRefused: literal(true).optional(),
       /**
        * The organization turned Open over http off on the browser's computer
        * (`disableBrowserHttpOverride`): the view never offers it.
@@ -76045,7 +83834,7 @@ ${startersHtml()}`;
     y: number().min(0).max(TASK_BROWSER_PAGE_MAX.height)
   };
   const modifiers = number().int().min(0).max(15);
-  const taskBrowserInputSchema = discriminatedUnion("kind", [
+  discriminatedUnion("kind", [
     object({
       kind: literal("pointer"),
       type: _enum(["move", "down", "up"]),
@@ -76093,9 +83882,20 @@ ${startersHtml()}`;
      * computer reads it again and allows its origin over http until Return
      * control or a stop.
      */
-    object({ kind: literal("http"), url: string().min(1).max(TASK_BROWSER_PASTE_MAX) })
+    object({ kind: literal("http"), url: string().min(1).max(TASK_BROWSER_PASTE_MAX) }),
+    /**
+     * The captain's OK (`accept`) or Cancel on the page's dialog numbered `id`
+     * (docs/task-browser.md, "A page's dialog"); with OK on a prompt, `text` is
+     * the answer the page gets.
+     */
+    object({
+      kind: literal("dialog"),
+      id: number().int().positive(),
+      accept: boolean(),
+      text: string().max(TASK_BROWSER_DIALOG_TEXT_MAX).optional()
+    })
   ]);
-  const taskBrowserHandleSchema = object({
+  object({
     session: string().min(1).max(64),
     generation: number().int().positive()
   });
@@ -76136,7 +83936,7 @@ ${startersHtml()}`;
     }),
     object({ ok: literal(false) })
   ]);
-  const taskBrowserReturnSchema = object({
+  object({
     remember: boolean().optional(),
     site: string().optional(),
     savedId: string().optional(),
@@ -76251,7 +84051,7 @@ ${startersHtml()}`;
     lanes: array(taskTimeLaneSchema)
   });
   const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
-  const words = {
+  const words$1 = {
     backlog: "Backlog",
     queued: "Queued",
     starting: "Starting",
@@ -76265,8 +84065,8 @@ ${startersHtml()}`;
   function taskStatusOf(task, now = Date.now()) {
     const reading = (mark, reason2) => ({
       mark,
-      word: words[mark],
-      reason: reason2 === words[mark] ? "" : reason2
+      word: words$1[mark],
+      reason: reason2 === words$1[mark] ? "" : reason2
     });
     const connecting = task.place?.reach === "connecting";
     const updating = task.place?.reach !== void 0 && task.place.updating === true;
@@ -76292,11 +84092,7 @@ ${startersHtml()}`;
         task.requiredAction?.result ?? (task.closedReason === "failed" ? "Failed" : "")
       );
     }
-    if (task.requiredAction)
-      return reading(
-        "waiting",
-        task.requiredAction.state === "blocked" ? "Waiting for prerequisites" : ""
-      );
+    if (task.requiredAction) return reading("waiting", stepStatusWords(task.requiredAction));
     if (task.answerNoteId)
       return {
         ...reading(
@@ -76372,6 +84168,12 @@ ${startersHtml()}`;
     const time2 = formatTime(date2, { hour: "numeric", minute: "2-digit" });
     if (date2.toDateString() === new Date(now).toDateString()) return time2;
     return `${formatDate(date2, { month: "short", day: "numeric" })}, ${time2}`;
+  }
+  function stepStatusWords({ state, wayBack }) {
+    const back = wayBack ? stepWayBackWords(wayBack) : void 0;
+    if (state === "deferred") return back ?? (wayBack ? taskStatusStepPutOff() : "");
+    if (state === "blocked") return back ?? "Waiting for prerequisites";
+    return "";
   }
   const taskWaitSchema = object({
     id: string(),
@@ -76497,10 +84299,38 @@ ${startersHtml()}`;
   });
   const timelineReadingSchema = object({
     entry: timelineEntrySchema,
+    /**
+     * The fact the entry's summary was worded from (docs/i18n.md, "Saved
+     * facts"), such as a card's offer or how it ended, which a window words in
+     * its own language and cuts to one line as the summary is. Its English
+     * fills a card's title or label with the fact its body saved those words
+     * from, where it saved one. The entry, as agents read it, keeps the
+     * English. Absent where the summary is a record's own words, and from an
+     * older home.
+     */
+    summarySaid: saidSchema.optional(),
+    /** Who recorded it, in English; a window words it again from `entry.actor`. */
     actorLabel: string(),
     /** A folded Activity parent, for presentation only, never a claimed cause. */
     activityRowId: number().int().optional(),
     text: string().nullable(),
+    /**
+     * The fact the plain reading opens with (docs/i18n.md, "Saved facts"): its
+     * English is `text`'s opening, such as a card's ending before its author's
+     * note, which a window words in its own language, the rest kept as written.
+     * Absent where the reading opens with no words of the app's own, and from
+     * an older home.
+     */
+    textSaid: saidSchema.optional(),
+    /**
+     * The facts of an offer's choices, which `text` lists last, one line each
+     * (docs/i18n.md, "Saved facts"): a line's fact is the app's own words in
+     * it, such as the recommended mark or the app's Decline, and its English
+     * is the whole line; null on a line of the card's author's words alone. A
+     * window words each line in its own language. Absent where no line holds
+     * the app's words, and from an older home.
+     */
+    choicesSaid: array(saidSchema.nullable()).optional(),
     /** Exact retained raw text, disclosed beneath the plain reading when present. */
     details: string().optional()
   });
@@ -76677,7 +84507,13 @@ ${startersHtml()}`;
     since: number()
   });
   const startNoticeSchema = object({
-    reason: string()
+    reason: string(),
+    /**
+     * The start failed for want of room where the task runs, so the app starts
+     * it again by itself once a subscription there has room
+     * (docs/task-graph.md, "A start that found no room").
+     */
+    retries: literal(true).optional()
   });
   const taskMoveAllowanceSchema = discriminatedUnion("ok", [
     object({ ok: literal(true) }),
@@ -76757,12 +84593,16 @@ ${startersHtml()}`;
     }),
     object({ ok: literal(false), text: string().min(1) })
   ]);
-  const crewStopSchema = strictObject({
+  const crewStopViewSchema = strictObject({
     by: _enum(["crewmate", "review"]),
     /** The review's key, when the review stopped the change it reads. */
     review: string().optional(),
     why: string(),
     until: string()
+  });
+  crewStopViewSchema.extend({
+    /** A stop saved before owners were typed has none. */
+    owner: _enum(CREW_STOP_OWNERS).optional()
   });
   const taskViewShape = {
     id: string(),
@@ -76814,6 +84654,13 @@ ${startersHtml()}`;
      * written, and on an older home: a reader uses `taskShortTitle`.
      */
     shortTitle: string().optional(),
+    /**
+     * The task's goal text. A home with `board-rows-slim` sends null on every
+     * row it sends as a Tasks row (the board, its pushes, search and key
+     * lookups, a record's parts), which keeps the published row shape, and the
+     * whole text on the record's own read (`inf:tasks:detail`); an older home
+     * sends it on every row.
+     */
     goal: string().nullable(),
     /** 0 urgent .. 3 low. */
     priority: number(),
@@ -76852,11 +84699,16 @@ ${startersHtml()}`;
     /**
      * Its parts: how many, how many closed, and the closed ones' ids in the
      * order they closed, oldest first. `closedIds` is absent on an older home.
+     * `tree` counts every task under it at any depth the same way, on a board
+     * row one of whose parts has parts of its own (the Tasks panel's count and
+     * bar, INF-13436's plan, the captain's choice "Count and bar read the
+     * whole tree"); absent on every other row, and from an older home.
      */
     children: object({
       total: number(),
       closed: number(),
-      closedIds: array(string()).optional()
+      closedIds: array(string()).optional(),
+      tree: object({ total: number(), closed: number(), closedIds: array(string()) }).optional()
     }),
     /**
      * The most pressing status among its open parts, on a backlog parent that
@@ -76885,6 +84737,11 @@ ${startersHtml()}`;
        */
       into: string().optional()
     }).nullable(),
+    /**
+     * On a Tasks row from a home with `board-rows-slim`, only the summary its
+     * rows draw (`BOARD_DELIVERY_FIELDS`): the change, its checks and its
+     * review. The record's own read carries the whole delivery.
+     */
     delivery: taskDeliveryViewSchema.nullable(),
     /**
      * The latest report's one-line headline: the summary its crewmate gave,
@@ -76958,7 +84815,7 @@ ${startersHtml()}`;
      * until, as they wrote them. Absent when the captain or the first mate
      * moved it, and on an older home.
      */
-    backlogStop: crewStopSchema.optional(),
+    backlogStop: crewStopViewSchema.optional(),
     /**
      * When the captain pinned it to the top of Tasks (INF-3127): it lists in
      * Pinned whatever its state. Absent while it is not pinned, and on an older home.
@@ -76974,6 +84831,7 @@ ${startersHtml()}`;
     startedAt: number().nullable(),
     closedAt: number().nullable()
   };
+  const TASK_KEYS_PER_READ = 500;
   const taskViewSchema = object(taskViewShape);
   function isUnstartedWork(task) {
     return task.kind === "work" && task.status === "open" && task.startedAt == null && task.activity == null;
@@ -77052,7 +84910,8 @@ ${startersHtml()}`;
      */
     closedLeftOut: object({ done: record(string(), array(string())) }).optional()
   });
-  const taskBoardReadSchema = object({ closed: boolean() });
+  object({ closed: boolean() });
+  strictObject({ board: literal(true).optional() });
   const taskEventViewSchema = object({
     id: number(),
     at: number(),
@@ -77144,8 +85003,14 @@ ${startersHtml()}`;
     state: _enum(["open", "closed"]),
     /** Open but taken off the Mac stack by the captain. */
     minimized: literal(true).optional(),
-    /** How a closed card ended (`pastCardEndingWords`); absent while it is open. */
+    /** How a closed card ended, in English (`endingSaid`'s); absent while it is open. */
     ending: string().optional(),
+    /**
+     * The fact `ending` was worded from (`pastCardEndingSaid`), which a window
+     * and the phone word in their own language; absent while it is open, and
+     * from an older home.
+     */
+    endingSaid: saidSchema.optional(),
     /** When it ended, or when an open card was raised. */
     at: number(),
     /**
@@ -77162,6 +85027,14 @@ ${startersHtml()}`;
      * older home.
      */
     parts: array(taskViewSchema).optional(),
+    /**
+     * The open work under its finished parts, each as its Tasks row reads it:
+     * down each line from a finished part, the nearest open task. Its parts
+     * sentence counts these beside its open parts, as its status word reads
+     * them (INF-13436's plan). Absent when there is none, and from an older
+     * home.
+     */
+    partsUnderFinished: array(taskViewSchema).optional(),
     liveValidation: liveValidationSummarySchema.optional(),
     /** Current policies, separate from dispatch and published delivery history. */
     policies: effectiveTaskPoliciesSchema.nullable().optional(),
@@ -77348,6 +85221,38 @@ ${startersHtml()}`;
     }
     return next2;
   }
+  function boardDeltaMovesRecord(delta, id2, held) {
+    if (!held || delta.removed.length > 0) return true;
+    const named = /* @__PURE__ */ new Set([id2, ...held.blockedBy, ...held.blocks]);
+    const under = /* @__PURE__ */ new Set([id2]);
+    for (const part of [...held.parts ?? [], ...held.partsUnderFinished ?? []]) {
+      named.add(part.id);
+      under.add(part.id);
+    }
+    for (const other of [
+      held.parentId,
+      held.replacedBy,
+      held.reviewOf,
+      held.waitChain?.on,
+      held.waitChain?.end,
+      held.basis?.ref
+    ])
+      if (other) named.add(other);
+    for (const row of held.activityLog) {
+      for (const line2 of [row, ...row.folded ?? []]) if (line2.from) named.add(line2.from.id);
+    }
+    return delta.upserts.some(
+      (row) => named.has(row.id) || named.has(row.key) || row.parentId !== null && under.has(row.parentId)
+    ) || [...delta.links.added, ...delta.links.removed].some(
+      (link) => link.fromId === id2 || link.toId === id2
+    );
+  }
+  function responseMovesRecord(taskId2, id2, held) {
+    if (!held || taskId2 === id2) return true;
+    const parts = held.parts ?? [];
+    const underFinished = held.partsUnderFinished ?? [];
+    return underFinished.length > 0 || parts.some((part) => part.id === taskId2 || part.status === "open" || part.status === "active");
+  }
   object({
     // The kind supplies the activity line's semantic dot color and accessible label.
     kind: _enum(["info", "ok", "warn", "danger", "you"]),
@@ -77419,250 +85324,6 @@ ${startersHtml()}`;
   function changesFeed(event) {
     return isFeedEvent(event) && writesFeedLine(event) || feedRunOf(event)?.withdrawn === true;
   }
-  const privateSiteSchema = string().min(1).max(253);
-  object({
-    available: boolean(),
-    sites: array(privateSiteSchema)
-  });
-  discriminatedUnion("ok", [
-    object({ ok: literal(true), sites: array(privateSiteSchema) }),
-    object({ ok: literal(false), text: string() })
-  ]);
-  const MESSAGE_PICTURES_MAX_BYTES = 25 * 1024 * 1024;
-  const MESSAGE_FILES_MAX_BYTES = 25 * 1024 * 1024;
-  const turnKeptFileSchema = object({
-    name: string().min(1).max(120),
-    /** Base64 without the data: prefix; at most 25 MB binary (~33.4 MB base64). */
-    data: string().max(36e6)
-  });
-  const turnReferencedFileSchema = object({
-    kind: literal("reference"),
-    name: string().min(1).max(120),
-    path: string().min(1).max(4096).refine((value) => !hasControlChars(value), {
-      // i18n-exempt: schema refusal, never shown directly to a person
-      message: "A referenced file path cannot contain control characters."
-    }),
-    bytes: number().int().positive().max(REFERENCED_FILE_MAX_BYTES),
-    sha256: string().regex(/^[0-9a-f]{64}$/)
-  });
-  const turnFileSchema = union([turnReferencedFileSchema, turnKeptFileSchema]);
-  function messageFilesBytes(files) {
-    return files.reduce((sum, file) => {
-      if (file.reference || file.kind === "reference" || !file.data) return sum;
-      return sum + base64Bytes(file.data);
-    }, 0);
-  }
-  function messageFilesFit(files) {
-    return messageFilesBytes(files) <= MESSAGE_FILES_MAX_BYTES;
-  }
-  const MESSAGE_FILES_REFUSAL = `A message takes attached files up to ${MESSAGE_FILES_MAX_BYTES / (1024 * 1024)} MB together.`;
-  array(turnFileSchema).refine(messageFilesFit, { message: MESSAGE_FILES_REFUSAL });
-  function base64Bytes(data) {
-    const padding = data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0;
-    return Math.max(0, Math.floor(data.length * 3 / 4) - padding);
-  }
-  function picturesBytes(images) {
-    return images.reduce((sum, image) => sum + base64Bytes(image.data), 0);
-  }
-  function picturesFit(images) {
-    return picturesBytes(images) <= MESSAGE_PICTURES_MAX_BYTES;
-  }
-  const PICTURE_SET_REFUSAL = `A message takes pictures up to ${MESSAGE_PICTURES_MAX_BYTES / (1024 * 1024)} MB together.`;
-  array(turnImageSchema).refine(picturesFit, { message: PICTURE_SET_REFUSAL });
-  const PASTE_FILE_MAX_BYTES = 5 * 1024 * 1024;
-  const PASTE_FILES_MAX = 4;
-  array(
-    object({
-      /** The file's display name when the text came from a dropped or chosen file. */
-      name: string().max(120).optional(),
-      text: string().refine((text) => new TextEncoder().encode(text).length <= PASTE_FILE_MAX_BYTES)
-    })
-  ).max(PASTE_FILES_MAX);
-  object({ ok: literal(true) });
-  const TASK_KEYS_PER_READ = 500;
-  ({
-    // `{ panel: true }` reads it as a panel or a card is handed it, each
-    // Claude sign-in email written as its account's name (`panel-read-names.md`).
-    "inf:feed:recent": {
-      request: tuple([panelReadSchema.optional()])
-    },
-    "inf:crew:counts": {
-      request: tuple([])
-    },
-    // The task protocol (task-system P3, design section 9): the board a
-    // late-attaching client resyncs from (live pushes ride inf:tasks), one
-    // record in full, and the project index. Reads, plus opening a filing,
-    // which clears its new mark. The record's lifecycle toggles ride
-    // `inf:task:run`; every other write to a task happens by talking to the
-    // Firstmate.
-    // `{ closed: false }` reads it without the closed rows, the first read a
-    // view makes when it comes back (`boardWithoutClosed`).
-    "inf:tasks:board": {
-      request: tuple([taskBoardReadSchema.optional()])
-    },
-    // The first mate's show-task (primitives/app-actions.md): the captain's
-    // window opens the task's record, as a panel's point.openTask does, and
-    // nothing is stored. It answers the task it named.
-    "inf:tasks:show": {
-      request: tuple([string().trim().min(1).max(64)]),
-      response: object({ id: string(), key: string(), title: string() })
-    },
-    // `{ panel: true }` reads the record as a panel or a card is handed it, as
-    // `inf:feed:recent` does.
-    "inf:tasks:detail": {
-      request: tuple([string().min(1).max(64), panelReadSchema.optional()])
-    },
-    // The task card's Crewmate tab (docs/task-card-tabs.md, "The Crewmate
-    // tab"): the crewmate's sessions read as a transcript, its running turn's
-    // words that its session does not hold yet, and one call's whole result
-    // or one picture it holds, read when the tab opens or shows it.
-    // The second argument is the revision the reader holds, as long as its
-    // sessions make it; when the transcript has not moved since, the answer
-    // carries no lines (`crewmate-transcript-held.md`).
-    "inf:tasks:crewmate": {
-      request: tuple([string().min(1).max(64), string().optional()])
-    },
-    "inf:tasks:crewmate:live": {
-      request: tuple([string().min(1).max(64)])
-    },
-    "inf:tasks:crewmate:result": {
-      request: tuple([string().min(1).max(64), string().min(1).max(512)]),
-      response: crewResultTextSchema.nullable()
-    },
-    "inf:tasks:crewmate:picture": {
-      request: tuple([string().min(1).max(64), string().min(1).max(512)]),
-      response: crewPictureSchema.nullable()
-    },
-    // Closed work the board no longer lists, found by typed text (FI3-579
-    // piece 3): the Tasks filter's "earlier" group. Empty text finds nothing.
-    "inf:tasks:search": {
-      request: tuple([string().max(200)])
-    },
-    // The recorded tasks with exactly these keys, live or closed at any age
-    // (INF-3896): the window looks up every task key it draws that the board
-    // does not list in one request. A key that names no task is left out.
-    "inf:tasks:keys": {
-      request: tuple([array(string().min(1).max(64)).min(1).max(TASK_KEYS_PER_READ)])
-    },
-    // Opening a filing clears its new mark (quiet ledger). Not a verdict.
-    "inf:tasks:opened": {
-      request: tuple([string().min(1).max(64)]),
-      response: object({ opened: boolean() })
-    },
-    // The captain's view watches a task's browser (docs/task-browser.md, "The
-    // view"): pictures of its page go to whoever asked - a window, or a
-    // computer that controls the first mate over the connection - on
-    // `inf:browser:frame`, until it unwatches, its window reloads or closes, or
-    // its connection goes. False when there is no browser to watch.
-    "inf:browser:watch": {
-      request: tuple([string().min(1).max(64)]),
-      response: object({ watching: boolean() })
-    },
-    "inf:browser:unwatch": {
-      request: tuple([string().min(1).max(64)])
-    },
-    // The room the asker's maximized view gives the task's page, or none once
-    // it is restored (docs/task-browser.md, "The view"): the page lays out at
-    // it while that asker watches. Asked of a watch the asker holds.
-    "inf:browser:size": {
-      request: tuple([string().min(1).max(64), taskBrowserSizeSchema.nullable()])
-    },
-    // A window in a program of its own says when it comes to the front and
-    // when it leaves it (docs/phone-push.md, "When the computer sends"): the
-    // window opened beside a first mate a command started, or a view on
-    // another Mac. The first mate keeps each connection's latest word until
-    // that connection drops, and pushes no card to a phone while one says it
-    // is in front.
-    "inf:window:front": {
-      request: tuple([boolean()])
-    },
-    // A window in a program of its own says whether someone is at its
-    // computer (docs/phone-push.md, "When the computer sends"), from its own
-    // program's reading of the lock, the display, the screen saver, the
-    // keyboard and mouse, and the captain acting on a phone. The first mate
-    // keeps each connection's latest word until that connection drops, and
-    // holds a card's push to a phone while one says someone is there.
-    "inf:window:someone-here": {
-      request: tuple([boolean()])
-    },
-    // The captain's own input to a task's page while he has control
-    // (docs/task-browser.md, "Taking control"): the pointer and keys of the
-    // window he sits at, on whichever computer; the core refuses it unless he
-    // holds the browser, and nothing records it.
-    "inf:browser:input": {
-      request: tuple([string().min(1).max(64), taskBrowserInputSchema])
-    },
-    // What the outline of a task's page names on screen now, each by role, name and
-    // box (docs/task-browser.md, "Pointing at a page"; `card-note-places.md`): read once
-    // when the captain's Point at holds the page's picture, from any view. Names only.
-    "inf:browser:places": {
-      request: tuple([string().min(1).max(64)])
-    },
-    // A task's own browser, from the captain's view of it (docs/task-browser.md,
-    // "The view"): Stop browser, and Open again on a stopped one, from any
-    // view; refused in words when it cannot.
-    "inf:browser:stop": {
-      request: tuple([string().min(1).max(64)])
-    },
-    "inf:browser:reopen": {
-      request: tuple([string().min(1).max(64)])
-    },
-    // The captain's Take control and Return control (docs/task-browser.md,
-    // "Taking control"), naming the browser his view shows, from any view.
-    "inf:browser:take": {
-      request: tuple([string().min(1).max(64), taskBrowserHandleSchema])
-    },
-    // The captain's answer to what a task's page asks (docs/task-browser.md,
-    // "A site's asks"), naming the browser and the ask the captain's view shows.
-    "inf:browser:ask": {
-      request: tuple([
-        string().min(1).max(64),
-        taskBrowserHandleSchema,
-        number().int().positive(),
-        _enum(TASK_BROWSER_ASK_ANSWERS)
-      ])
-    },
-    "inf:browser:return": {
-      request: tuple([
-        string().min(1).max(64),
-        taskBrowserHandleSchema,
-        taskBrowserReturnSchema.optional()
-      ])
-    },
-    // The website sign-ins saved on this Mac for task browsers, and the
-    // captain's Remove in Settings (docs/task-browser.md, "Signed-in sites").
-    // They are this Mac's own, so no paired device asks.
-    "inf:browser:sign-ins": {
-      request: tuple([])
-    },
-    "inf:browser:sign-ins:automatic": {
-      // With a computer that runs work, that computer's own entry (`kept-sign-ins.md`).
-      request: tuple([
-        string().min(1).max(260),
-        string().min(1),
-        boolean(),
-        string().min(1).max(64).optional()
-      ])
-    },
-    "inf:browser:sign-ins:remove": {
-      request: tuple([string().min(1).max(260), string().min(1).max(64).optional()])
-    },
-    "inf:browser:sign-ins:remove-all": {
-      request: tuple([string().min(1).max(64).optional()])
-    },
-    // The captain's private sites list for task browsers on every computer
-    // (docs/task-browser.md, "Private sites"): kept at the home, so a
-    // computer that only runs work never holds it.
-    "inf:browser:private-sites": {
-      request: tuple([])
-    },
-    "inf:browser:private-sites:add": {
-      request: tuple([string().min(1).max(2048)])
-    },
-    "inf:browser:private-sites:remove": {
-      request: tuple([privateSiteSchema])
-    }
-  });
   const PANEL_SETTING_NAMES = [
     "theme",
     "font",
@@ -78205,14 +85866,26 @@ ${startersHtml()}`;
       channel: "inf:tasks:detail",
       args: taskArgs,
       toRequest: (args, grant) => grant.panel ? [args.id, { panel: true }] : [args.id],
+      // A shown record has two readers, the record card and its body's frame.
+      shared: true,
       invalidate: {
         presentation: true,
         // A card closing or leaving changes the record's Cards row too.
-        pushes: ["inf:tasks", "inf:tasks:delta", "inf:cards"],
+        pushes: ["inf:tasks", "inf:cards"],
+        // Most board changes are other tasks'; a record re-reads on those
+        // that touch a row it names (`boardDeltaMovesRecord`).
+        pushesWhen: [
+          {
+            channel: "inf:tasks:delta",
+            moves: (delta, args, held) => boardDeltaMovesRecord(delta, args.id, held)
+          }
+        ],
         // Its own browser's fact moves on every command the crewmate runs,
         // and so does its Now line, which a card's thread shows while the
-        // crewmate works on the captain's reply (INF-990 friction 3).
-        events: (event, args) => event.type === "personalized" || event.type === "repo_configured" || event.type === "turn_end" || event.type === "tool_end" && event.usage !== void 0 || (event.type === "task_changed" || event.type === "task_event" || event.type === "task_browser" || event.type === "tool_start" || event.type === "tool_end") && event.taskId === args.id
+        // crewmate works on the captain's reply (INF-990 friction 3). Its
+        // family spend moves on a model response of a task under it, and
+        // every crewmate's model request ends a turn (`responseMovesRecord`).
+        events: (event, args, held) => event.type === "personalized" || event.type === "repo_configured" || (event.type === "turn_end" || event.type === "tool_end" && event.usage !== void 0) && responseMovesRecord(event.taskId, args.id, held) || (event.type === "task_changed" || event.type === "task_event" || event.type === "task_browser" || event.type === "tool_start" || event.type === "tool_end") && event.taskId === args.id
       },
       description: "One task in full: goal, the captain's words, graph, report, timeline, delivery."
     }),
@@ -78461,7 +86134,7 @@ ${startersHtml()}`;
       const { narrows } = entry2;
       const asksLess = narrows?.asksLess(args) ?? false;
       const whole = asksLess ? entry2.args.parse({}) : args;
-      const key = invalidate.valueFromPush || invalidate.deltaFromPush ? `${name}\0${JSON.stringify(entry2.toRequest(whole, grant))}` : void 0;
+      const key = invalidate.valueFromPush || invalidate.deltaFromPush || entry2.shared ? `${name}\0${JSON.stringify(entry2.toRequest(whole, grant))}` : void 0;
       let source = key === void 0 ? void 0 : this.shared.get(key);
       if (!source) {
         source = this.open(readName, entry2, whole, grant, () => {
@@ -78492,6 +86165,8 @@ ${startersHtml()}`;
       let inFlight = false;
       let inFlightLesser = false;
       let dirty = false;
+      let failed = false;
+      let retry = false;
       let timer;
       let epoch = 0;
       let current;
@@ -78501,6 +86176,7 @@ ${startersHtml()}`;
         epoch += 1;
         current = value;
         hasValue = true;
+        failed = false;
         const shown = this.api.present?.(readName, value, grant) ?? value;
         each((listener) => listener.onValue(shown));
       };
@@ -78513,6 +86189,7 @@ ${startersHtml()}`;
           return;
         }
         inFlight = true;
+        retry = false;
         inFlightLesser = narrows !== void 0 && wholeReaders.size === 0;
         const started = epoch;
         const held = entry2.held && hasValue && !heldUnfit ? entry2.held.of(current) : void 0;
@@ -78520,23 +86197,25 @@ ${startersHtml()}`;
         this.api.read(readName, readArgs(), grant, ...held === void 0 ? [] : [held]).then((value) => {
           if (disposed) return;
           if (started !== epoch) {
-            if (wantsWhole()) dirty = true;
+            if (failed || wantsWhole()) dirty = true;
             return;
           }
           let next2 = value;
           if (held !== void 0 && entry2.held) {
             next2 = entry2.held.after(current, value);
-            if (next2 === current) return;
+            if (next2 === current && !failed) return;
             if (next2 === null) {
               heldUnfit = true;
               dirty = true;
               return;
             }
           }
-          if (hasValue && sameValue?.(current, next2)) return;
+          if (hasValue && !failed && sameValue?.(current, next2)) return;
           deliver(next2);
         }).catch((caught) => {
           if (!disposed) {
+            failed = true;
+            if (retry) dirty = true;
             const error2 = {
               code: "read_failed",
               message: caught instanceof Error ? caught.message : String(caught)
@@ -78572,12 +86251,19 @@ ${startersHtml()}`;
         const accepts = invalidate.events;
         detach.push(
           this.api.onEvent((event) => {
-            if (accepts(event, args)) schedule();
+            if (accepts(event, args, hasValue ? current : void 0)) schedule();
           })
         );
       }
       for (const channel of invalidate.pushes ?? []) {
         detach.push(this.api.onPush(channel, schedule));
+      }
+      for (const { channel, moves } of invalidate.pushesWhen ?? []) {
+        detach.push(
+          this.api.onPush(channel, (payload) => {
+            if (moves(payload, args, hasValue ? current : void 0)) schedule();
+          })
+        );
       }
       if (invalidate.valueFromPush) {
         detach.push(
@@ -78606,6 +86292,14 @@ ${startersHtml()}`;
         detach.push(() => clearInterval(poll));
       }
       if (this.api.onResync) detach.push(this.api.onResync(schedule));
+      if (this.api.onRetryFailed) {
+        detach.push(
+          this.api.onRetryFailed(() => {
+            if (inFlight) retry = true;
+            else if (failed) schedule();
+          })
+        );
+      }
       const stop = () => {
         if (disposed) return;
         disposed = true;
@@ -78660,6 +86354,8 @@ ${startersHtml()}`;
     live = /* @__PURE__ */ new Map();
     /** The read each live subscription names, so a declaration that drops it ends it. */
     named = /* @__PURE__ */ new Map();
+    /** Each live subscription as asked, with its last delivered value. */
+    asked = /* @__PURE__ */ new Map();
     /** Subscriptions the host ended because their read is no longer declared. */
     revoked = /* @__PURE__ */ new Set();
     get size() {
@@ -78685,6 +86381,8 @@ ${startersHtml()}`;
         };
       }
       const sub = request.sub;
+      const grant = isAppPlugin(declaration2.pluginId) ? declaration2.grant ?? {} : { ...declaration2.grant, panel: true };
+      const asked = { read: request.read, args: request.args, grant, last: void 0 };
       let previous;
       let stop;
       try {
@@ -78696,6 +86394,7 @@ ${startersHtml()}`;
               if (!this.live.has(sub)) return;
               const transfer = this.reuseReads() ? transferReadValue(previous, value) : { value };
               previous = value;
+              asked.last = value;
               this.post({ fm: FRAME_BRIDGE_VERSION, type: "data", sub, ...transfer });
               this.delivered();
             },
@@ -78704,7 +86403,7 @@ ${startersHtml()}`;
                 this.post({ fm: FRAME_BRIDGE_VERSION, type: "data", sub, error: error2 });
             }
           },
-          isAppPlugin(declaration2.pluginId) ? declaration2.grant : { ...declaration2.grant, panel: true }
+          grant
         );
       } catch (caught) {
         if (caught instanceof ReadSubscriptionError)
@@ -78716,7 +86415,12 @@ ${startersHtml()}`;
       }
       this.live.set(sub, stop);
       this.named.set(sub, request.read);
+      this.asked.set(sub, asked);
       return void 0;
+    }
+    /** Every read held live now, as asked, with the value each last delivered. */
+    liveReads() {
+      return [...this.asked.values()].map((read) => ({ ...read }));
     }
     /** Ends one subscription the frame asked to stop, or says why not. */
     unsubscribe(sub) {
@@ -78725,6 +86429,7 @@ ${startersHtml()}`;
       if (!stop) return { code: "subscription_unknown", message: `no subscription ${sub}` };
       this.live.delete(sub);
       this.named.delete(sub);
+      this.asked.delete(sub);
       stop();
       return void 0;
     }
@@ -78741,6 +86446,7 @@ ${startersHtml()}`;
         this.live.get(sub)?.();
         this.live.delete(sub);
         this.named.delete(sub);
+        this.asked.delete(sub);
         this.revoked.add(sub);
         this.post({
           fm: FRAME_BRIDGE_VERSION,
@@ -78759,11 +86465,151 @@ ${startersHtml()}`;
       for (const stop of this.live.values()) stop();
       this.live.clear();
       this.named.clear();
+      this.asked.clear();
       this.revoked.clear();
     }
   }
   function viewsOf(grant) {
     return (grant?.sql ?? []).join(",");
+  }
+  new TextEncoder();
+  new TextDecoder("utf-8", { fatal: true });
+  const SHARED_CARD_MAX_BYTES = 25 * 1024 * 1024;
+  const SHARED_NOTE_MAX = 2e3;
+  const SHARED_NAME_MAX = 60;
+  strictObject({
+    format: literal("infinitary-shared-card"),
+    version: literal(1),
+    title: string().min(1).max(300),
+    /** The name the author typed for themselves, if any; never checked by anyone. */
+    author: string().min(1).max(SHARED_NAME_MAX).optional(),
+    /** The language the card's own words were written in, for its frame's `lang` and `dir`. */
+    language: string().min(2).max(35),
+    /** The card's width in the app (`CARD_SIZES`). */
+    width: _enum(["regular", "wide", "full"]),
+    /** The body's markup as the frame draws it (`cardBodyMarkup`), pictures carried inside it as `data:` addresses. */
+    html: string().max(SHARED_CARD_MAX_BYTES),
+    /** The card stylesheet when it was shared (`cardStylesheet`). */
+    style: string().max(4 * 1024 * 1024).refine((style) => !/<\/style/i.test(style)),
+    /** The card's buttons, which the page offers as "What would you do?"; never anything that acts. */
+    buttons: array(strictObject({ id: string().min(1).max(64), label: string().min(1).max(120) })).max(VOTE_QUESTIONS_MAX)
+  });
+  const sharedPlaceSchema = strictObject({
+    picture: number().int().positive().max(1024).optional(),
+    box: strictObject({
+      x: number().nonnegative().max(1e6),
+      y: number().nonnegative().max(1e6),
+      width: number().positive().max(1e6),
+      height: number().positive().max(1e6)
+    })
+  });
+  strictObject({
+    text: string().min(1).max(SHARED_NOTE_MAX),
+    name: string().min(1).max(SHARED_NAME_MAX).optional(),
+    at: frameAnnotationTargetSchema.optional(),
+    place: sharedPlaceSchema.optional(),
+    version: number().int().positive()
+  });
+  strictObject({ said: string().min(1).max(500) });
+  const words = (max) => string().max(max);
+  const linkVoterSchema = strictObject({
+    /** Unique across the card's links: a link's guest number alone repeats when a card is shared again. */
+    key: string().min(1).max(96),
+    guest: number().int().nonnegative(),
+    name: words(SHARED_NAME_MAX).optional()
+  });
+  const countedSchema = strictObject({
+    count: number().int().nonnegative(),
+    voters: array(linkVoterSchema).max(200)
+  });
+  const linkOptionSchema = countedSchema.extend({
+    value: words(200),
+    label: words(200)
+  });
+  const linkQuestionSchema = strictObject({
+    name: words(200),
+    many: boolean(),
+    options: array(linkOptionSchema).max(64)
+  });
+  const linkButtonSchema = countedSchema.extend({
+    id: words(64),
+    label: words(120)
+  });
+  const linkEarlierVoteSchema = countedSchema.extend({
+    label: words(200)
+  });
+  const linkNotePlaceSchema = strictObject({
+    excerpt: words(240).optional(),
+    kind: words(32).optional(),
+    picture: boolean().optional()
+  });
+  const linkNoteFields = {
+    id: string().min(1).max(64),
+    voter: linkVoterSchema,
+    text: words(SHARED_NOTE_MAX),
+    place: linkNotePlaceSchema.optional(),
+    /** When the service took it, in milliseconds since 1970. */
+    at: number().nonnegative(),
+    /** The link is still open, so Remove deletes it on the page too. */
+    live: boolean()
+  };
+  const linkNoteSchema = strictObject({
+    ...linkNoteFields,
+    replies: array(strictObject(linkNoteFields)).max(500)
+  });
+  const cardLinkInputSchema = strictObject({
+    cardId: string().min(1).max(128),
+    votes: number().int().nonnegative(),
+    notes: number().int().nonnegative(),
+    questions: array(linkQuestionSchema).max(200),
+    buttons: array(linkButtonSchema).max(200),
+    earlierVotes: array(linkEarlierVoteSchema).max(400),
+    now: array(linkNoteSchema).max(500),
+    earlier: array(linkNoteSchema).max(500)
+  });
+  strictObject({
+    cards: array(
+      strictObject({
+        cardId: string().min(1).max(128),
+        votes: number().int().nonnegative(),
+        notes: number().int().nonnegative(),
+        /** Grows with every change to the card's input, so a window reads it again. */
+        revision: number().int().nonnegative()
+      })
+    ).max(1e4)
+  });
+  union([
+    strictObject({ ok: literal(true) }),
+    strictObject({ ok: literal(false), refusal: _enum(["unreachable", "unavailable"]) })
+  ]);
+  function authorVoteState(input2) {
+    const questions = {};
+    for (const question of input2.questions) {
+      const counts = {};
+      const countWords = {};
+      let total = 0;
+      for (const option of question.options) {
+        counts[option.value] = option.count;
+        countWords[option.value] = formatNumber(option.count);
+        total += option.count;
+      }
+      questions[question.name] = {
+        shown: total > 0,
+        counts,
+        countWords,
+        mine: [],
+        line: total > 0 ? cardLinkVotesFromLink({ count: total }) : shareVotesNone(),
+        acts: []
+      };
+    }
+    return { infVotes: 1, type: "state", readOnly: true, closed: false, questions };
+  }
+  const PREVIEW_PAGE_PART = Number.MAX_SAFE_INTEGER;
+  function escapeText(text) {
+    return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  }
+  function sharePreviewPage(preview) {
+    return `<div data-share-preview-page data-inf-target="${PREVIEW_PAGE_PART}" style="padding:var(--space-3);display:flow-root"><h1 data-share-preview-title style="font-size:var(--text-md);font-weight:500;margin:0 0 var(--space-3)">${escapeText(preview.title)}</h1>${preview.html}</div>`;
   }
   function recordBarOf(task) {
     if (task.status === "done") return null;
@@ -79077,6 +86923,7 @@ svg { ${pinned} }
     { name: "--fg-3", dark: "#7a86a0", light: "#6c7891" },
     { name: "--accent", dark: "#7fdcff", light: "#0e8fd0" },
     { name: "--accent-strong", dark: "#38aae6", light: "#0a72a8" },
+    { name: "--accent-hover", dark: "#38aae6", light: "#0c80bc" },
     { name: "--accent-dim", dark: "rgba(127, 220, 255, 0.14)", light: "rgba(14, 143, 208, 0.1)" },
     { name: "--accent-glow", dark: "rgba(127, 220, 255, 0.35)", light: "rgba(14, 143, 208, 0.25)" },
     { name: "--on-accent", dark: "#05070d", light: "#05070d" },
@@ -79414,6 +87261,12 @@ svg { ${pinned} }
     const onAccent = dark && contrast(bg0, accent) >= contrast("#ffffff", accent) ? bg0 : contrast("#ffffff", accent) >= contrast(SHIPPED_ON_ACCENT, accent) ? "#ffffff" : SHIPPED_ON_ACCENT;
     if (contrast(onAccent, accent) < FLOORS.onAccent)
       moved.push(`button words on accent reach only ${contrast(onAccent, accent).toFixed(1)}:1`);
+    const accentHover = lift(
+      accentStrong,
+      onAccent,
+      FLOORS.onAccent,
+      luminance(onAccent) < luminance(accentStrong)
+    ).color;
     const line2 = fromLch(dark ? { L: 0.777, C: 0.113, H: hue } : { L: 0.323, C: 0.076, H: hue });
     const idle = fromLch({ L: dark ? 0.519 : 0.672, C: 0.04, H: hue });
     const slotLow = fromLch({ L: dark ? 0.663 : 0.672, C: 0.034, H: hue });
@@ -79448,6 +87301,7 @@ svg { ${pinned} }
       "--fg-3": fg3,
       "--accent": accent,
       "--accent-strong": accentStrong,
+      "--accent-hover": accentHover,
       "--accent-dim": rgba(accent, dim),
       "--accent-glow": rgba(accent, dark ? 0.35 : 0.25),
       "--ok": accent,
@@ -79513,6 +87367,13 @@ svg { ${pinned} }
   let frame;
   let documentID;
   let input;
+  let previewing = false;
+  let voteInput;
+  const sendVotes = () => {
+    if (!voteInput || !input?.votes) return;
+    const state = authorVoteState(voteInput);
+    frame?.contentWindow?.postMessage(input.rebuildsAccessibility ? { ...state, rebuildAccessibility: true } : state, "*");
+  };
   let handedBack;
   let bodyDrawn = false;
   let linked = [];
@@ -79544,9 +87405,18 @@ svg { ${pinned} }
   }
   window.addEventListener("message", (event) => {
     if (!frame || event.source !== frame.contentWindow) return;
+    const vote = frameVoteMessageSchema.safeParse(event.data);
+    if (vote.success) {
+      if (vote.data.type === "questions") sendVotes();
+      return;
+    }
     const parsed = frameMessageSchema.safeParse(event.data);
     if (!parsed.success) return;
     const message = parsed.data;
+    if (previewing) {
+      previewHeard(message);
+      return;
+    }
     if (message.type === "ready") {
       if (documentID || !message.document) return;
       documentID = message.document;
@@ -79684,6 +87554,11 @@ svg { ${pinned} }
         if (pressed()) void native({ type: "draft", text: message.text }).catch(() => {
         });
         break;
+      // A block's Copy whose copy the web view refused: the device's clipboard takes its text on the captain's own press.
+      case "copy":
+        if (pressed()) void native({ type: "copy", text: message.text }).catch(() => {
+        });
+        break;
       case "task":
         if (message.gesture === "open" && linked.includes(message.key)) void native({ type: "task", key: message.key }).catch(() => {
         });
@@ -79731,6 +87606,29 @@ svg { ${pinned} }
       }
     }
   });
+  function previewHeard(message) {
+    if (message.type === "ready") {
+      if (documentID || !message.document) return;
+      documentID = message.document;
+      send({ type: "initialize", document: documentID, latePictures: true });
+      send({ type: "annotation", document: documentID, mode: false, queued: [] });
+      return;
+    }
+    if (!documentID || "document" in message && message.document && message.document !== documentID) return;
+    if (message.type === "resize") {
+      if (message.width === 0 || !frame) return;
+      frame.style.height = `${Math.max(48, Math.min(1e6, message.height))}px`;
+      if (message.initialized) void native({ type: "drawn", height: message.height }).catch(() => {
+      });
+    } else if (message.type === "annotate" && message.target.span) {
+      void native({ type: "preview-selection", text: message.target.excerpt.trim() }).catch(() => {
+      });
+      send({ type: "annotation", document: documentID, mode: false, queued: [] });
+    } else if (message.type === "selection-cleared") {
+      void native({ type: "preview-selection", text: "" }).catch(() => {
+      });
+    }
+  }
   window.phoneCard = {
     async mount(given) {
       setCurrentLanguage(given.language ?? "en");
@@ -79738,6 +87636,8 @@ svg { ${pinned} }
       const worded = app === void 0 ? wordSaidBody(given.body) : { body: app, at: () => 0 };
       const value = worded.body === given.body ? given : { ...given, body: worded.body, ...given.marks ? { marks: given.marks.map(worded.at) } : {} };
       input = value;
+      previewing = false;
+      if (!value.votes) voteInput = void 0;
       scale = textScale(value.textScale);
       subscriptions.drop();
       declaration = declared(value);
@@ -79753,15 +87653,14 @@ svg { ${pinned} }
       notes = { parts: cardNavigationParts(drawn), source: cardBodyHtml(value.body), toRendered, queued: [] };
       pointing = false;
       selectionAsked = false;
-      const body = cardBodyMarkup(drawn, cardBodyHtml(shown) === shown && !cover ? marks : []).html;
-      const parsed = new DOMParser().parseFromString(body, "text/html");
-      const scripts = Array.from(parsed.querySelectorAll("script:not([src])"), (script) => script.textContent ?? "");
-      const hashes = await native({ type: "hash", scripts });
+      const body = guardFrameScripts(cardBodyMarkup(drawn, cardBodyHtml(shown) === shown && !cover ? marks : []).html);
+      const hashes = await native({ type: "hash", scripts: body.scripts });
       const document2 = buildFrameDocument({
-        csp: `${frameCsp(hashes)}; base-uri 'none'; form-action 'none'`,
+        csp: `${frameCsp(value.votes ? [...hashes, FRAME_VOTE_AUTHOR_SHA256] : hashes)}; base-uri 'none'; form-action 'none'`,
         theme: value.theme,
         style: `${cardStylesheet()}${phoneTextRule(scale)}${phonePressRule()}${phoneThemeRule(value.theme, value.colorTheme)}`,
-        html: body
+        html: body.html,
+        ...value.votes ? { script: FRAME_VOTE_AUTHOR_SCRIPT } : {}
       });
       frame = window.document.createElement("iframe");
       frame.title = "Card body";
@@ -79878,6 +87777,38 @@ svg { ${pinned} }
     },
     resync() {
       reads.resync();
+    },
+    // The shared card's counts changed, or first came: the frame draws them beside its options.
+    votes(value) {
+      const parsed = cardLinkInputSchema.safeParse(value);
+      if (!parsed.success) return;
+      voteInput = parsed.data;
+      sendVotes();
+    },
+    // The look the computer builds a Share preview with: the card stylesheet the Mac's panel sends, from the same source.
+    stylesheet() {
+      return cardStylesheet();
+    },
+    async preview(value) {
+      setCurrentLanguage(value.language ?? "en");
+      previewing = true;
+      documentID = void 0;
+      voteInput = void 0;
+      input = { body: "", theme: value.theme, fill: [], readOnly: true, actions: [], width: "regular" };
+      scale = textScale(value.textScale);
+      const document2 = buildFrameDocument({
+        csp: `${frameCsp([])}; base-uri 'none'; form-action 'none'`,
+        theme: value.theme,
+        style: `${cardStylesheet()}${phoneTextRule(scale)}${phoneThemeRule(value.theme, value.colorTheme)}`,
+        html: sharePreviewPage(value)
+      });
+      frame = window.document.createElement("iframe");
+      frame.title = "Share preview";
+      frame.setAttribute("sandbox", FRAME_SANDBOX);
+      frame.setAttribute("scrolling", "no");
+      frame.style.cssText = "display:block;width:100%;height:48px;border:0";
+      frame.srcdoc = document2;
+      window.document.body.replaceChildren(frame);
     },
     expanded(index, state) {
       if (input.expanded || typeof state !== "string") return;

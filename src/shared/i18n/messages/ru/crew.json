@@ -3,6 +3,7 @@
   "crewActivePage": "Активные · {page} / {pages}",
   "crewBacklogPage": "Очередь · {page} / {pages}",
   "crewFirstmateLabel": "Старпом — {state}",
+  "crewLabelReview": "Ревью: {name}",
   "crewLabels": "Подписи экипажа",
   "crewNextComputers": "Следующие компьютеры",
   "crewNextProjects": "Следующие проекты",

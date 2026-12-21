@@ -3,6 +3,7 @@
   "crewActivePage": "進行中 · {page} / {pages}",
   "crewBacklogPage": "待辦清單 · {page} / {pages}",
   "crewFirstmateLabel": "大副 - {state}",
+  "crewLabelReview": "審查：{name}",
   "crewLabels": "船員標籤",
   "crewNextComputers": "下一組電腦",
   "crewNextProjects": "下一組專案",

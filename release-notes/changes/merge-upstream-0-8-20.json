@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "merge-upstream-0-8-20",
+      "reason": "Merge of upstream 0.8.20 into the fork; the changes a person notices carry their own notes from upstream, and the fork's own features keep theirs."
+    }
+  ]
+}

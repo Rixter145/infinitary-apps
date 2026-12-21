@@ -1,0 +1,49 @@
+{
+  "crewAPart": "Część",
+  "crewActivePage": "Aktywne · {page} / {pages}",
+  "crewBacklogPage": "Zaległe · {page} / {pages}",
+  "crewFirstmateLabel": "Pierwszy oficer – {state}",
+  "crewLabelReview": "Recenzja: {name}",
+  "crewLabels": "Podpisy załogi",
+  "crewNextComputers": "Następne komputery",
+  "crewNextProjects": "Następne projekty",
+  "crewOrbitLabel": "Załoga – pracujący: {working}, bezczynni: {idle}",
+  "crewOutOfReach": "Poza zasięgiem",
+  "crewPartsCount": "ukończone: {finished}, działające: {running}, oczekujące: {waiting}",
+  "crewPreviousComputers": "Poprzednie komputery",
+  "crewPreviousProjects": "Poprzednie projekty",
+  "crewProgramsAndParts": "Programy i ich części",
+  "crewProjectGroups": "Grupy projektów",
+  "crewQuietBacklog": {
+    "plural": "count",
+    "one": "{count} zaległe",
+    "few": "{count} zaległe",
+    "many": "{count} zaległych",
+    "other": "{count} zaległych"
+  },
+  "crewQuietQueued": {
+    "plural": "count",
+    "one": "{count} w kolejce",
+    "few": "{count} w kolejce",
+    "many": "{count} w kolejce",
+    "other": "{count} w kolejce"
+  },
+  "crewQuietWaiting": {
+    "plural": "count",
+    "one": "{count} czeka na Ciebie",
+    "few": "{count} czekają na Ciebie",
+    "many": "{count} czeka na Ciebie",
+    "other": "{count} czeka na Ciebie"
+  },
+  "crewStateIdle": "Bezczynny",
+  "crewStateWorking": "Pracuje",
+  "crewSummaryAnotherTask": "inne zadanie",
+  "crewSummaryBlockedBy": "Blokowane przez",
+  "crewSummaryFirstmate": "Pierwszy oficer",
+  "crewSummaryPartOf": "Część zadania",
+  "crewSummaryParts": "Części",
+  "crewSummaryReviewing": "Recenzuje",
+  "crewSummaryRunning": "Działają",
+  "crewUnavailableComputer": "Niedostępny komputer",
+  "crewWorkComputers": "Komputery do pracy"
+}

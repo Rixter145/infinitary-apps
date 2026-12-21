@@ -3,6 +3,7 @@
   "crewActivePage": "Actifs · {page} / {pages}",
   "crewBacklogPage": "Réserve · {page} / {pages}",
   "crewFirstmateLabel": "Second – {state}",
+  "crewLabelReview": "Revue : {name}",
   "crewLabels": "Étiquettes de l’équipage",
   "crewNextComputers": "Ordinateurs suivants",
   "crewNextProjects": "Projets suivants",

@@ -13,6 +13,7 @@ import {
   DEFAULT_AMBIENT_STYLE,
   DEFAULT_AMBIENT_VOLUME,
   DEFAULT_APPEARANCE,
+  DEFAULT_CREW_LABELS,
   type DefaultCardSize,
   type PanelCardWidths,
   type Theme,
@@ -69,7 +70,7 @@ export type AppearanceSlice = {
   washStrength: number;
   /** What each crewmate's label shows (docs/crew-orbits.md, "Crew labels"). */
   crewLabels: CrewLabels;
-  /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping by project"). */
+  /** How the crew animation groups the crew (docs/crew-orbits.md, "Grouping the crew"). */
   crewGrouping: CrewGrouping;
   /** Whether the main stage shows the stack or the list of its cards (docs/renderer.md, "The list view"). */
   cardView: CardView;
@@ -285,7 +286,7 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     cardsMaximized: false,
     size: 100,
     washStrength: DEFAULT_APPEARANCE.washStrength ?? 0,
-    crewLabels: crewLabelsOf(DEFAULT_APPEARANCE),
+    crewLabels: DEFAULT_CREW_LABELS,
     crewGrouping: "computer",
     cardView: "stack",
     sideBySideViews: true,

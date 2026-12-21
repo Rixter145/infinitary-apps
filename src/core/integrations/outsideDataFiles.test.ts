@@ -4,7 +4,7 @@ import { fencedAnswer } from "@shared/outsideData";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
+import { encodeClaudeProjectDir, locateClaudeTranscript } from "../claude/claudeTranscript";
 import { ClaudeFiles, rewrite } from "./outsideDataFiles";
 
 const SESSION = "b0cd136b-1ae0-4fc3-b4e1-3c8a17807411";
@@ -33,17 +33,58 @@ describe("the Claude client's files of a session", () => {
       join(dir, `${SESSION}.jsonl`),
       join(dir, SESSION, "tool-results", "toolu_01.txt"),
     ]);
-    return { cwd, folders, expected };
+    return { folders, expected };
   }
 
-  it("finds the transcript and its outputs in every account's folder, for one conversation", () => {
-    const { cwd, folders, expected } = world();
-    expect(new ClaudeFiles(folders, false).filesOf(SESSION, cwd).sort()).toEqual(expected.sort());
+  it("finds the transcript and its outputs in every account's folder, for one conversation", async () => {
+    const { folders, expected } = world();
+    expect((await ClaudeFiles.list(folders)).filesOf(SESSION).sort()).toEqual(expected.sort());
   });
 
-  it("finds the same copies on a full pass that lists the folders once", () => {
-    const { cwd, folders, expected } = world();
-    expect(new ClaudeFiles(folders, true).filesOf(SESSION, cwd).sort()).toEqual(expected.sort());
+  // INF-14728: a pass lists each login folder once rather than searching it
+  // for each session, and it removes saved words on time, so the listing
+  // must find every copy the search for one session finds. Every layout of
+  // two sessions over two login folders' two project folders (the
+  // conversation's own and another task's), each copy there or not, beside a
+  // login folder with no projects at all.
+  it("finds every copy the search for one session finds, in every layout of two login folders", async () => {
+    const sessions = [SESSION, "4f6e2a10-93c1-4d7b-a0de-5b3f0c9e1a22"];
+    const root = scratchDir("fm-claude-layouts-");
+    for (let layout = 0; layout < 2 ** 8; layout += 1) {
+      const home = join(root, String(layout));
+      const cwd = join(home, "worktrees", "task-1");
+      const projectsOf = (login: number) => join(home, `.claude-infinitary-${login}`, "projects");
+      const projectDirs = [
+        encodeClaudeProjectDir(cwd),
+        encodeClaudeProjectDir(join(home, "worktrees", "task-2")),
+      ];
+      const placed = new Map<string, string[]>(sessions.map((id) => [id, []]));
+      for (let slot = 0; slot < 8; slot += 1) {
+        if (!(layout & (1 << slot))) continue;
+        const id = sessions[slot % 2] ?? "";
+        const dir = join(projectsOf(slot >> 2), projectDirs[(slot >> 1) % 2] ?? "");
+        mkdirSync(join(dir, id, "subagents"), { recursive: true });
+        writeFileSync(join(dir, `${id}.jsonl`), "{}\n");
+        writeFileSync(join(dir, id, "subagents", "agent-a1.jsonl"), "{}\n");
+        placed
+          .get(id)
+          ?.push(join(dir, `${id}.jsonl`), join(dir, id, "subagents", "agent-a1.jsonl"));
+      }
+      const folders = [
+        join(home, ".claude"),
+        join(home, ".claude-infinitary-0"),
+        join(home, ".claude-infinitary-1"),
+      ];
+      const listed = await ClaudeFiles.list(folders);
+      for (const id of sessions) {
+        const found = listed.filesOf(id);
+        expect(found.sort(), `layout ${layout}, ${id}`).toEqual(placed.get(id)?.sort());
+        for (const configDir of folders) {
+          const searched = locateClaudeTranscript({ configDir, cwd, sessionId: id });
+          if (searched) expect(found, `layout ${layout}, ${id}`).toContain(searched);
+        }
+      }
+    }
   });
 });
 
@@ -101,25 +142,22 @@ describe("ClaudeFiles across the folders accounts carry", () => {
     return file;
   }
 
-  it.each([true, false])(
-    "finds a session kept in an account's own folder (full pass %s)",
-    (full) => {
-      const defaultFolder = scratchDir("infinitary-claude-default-");
-      const own = scratchDir("infinitary-claude-own-");
-      const cwd = scratchDir("infinitary-claude-cwd-");
-      const kept = transcriptIn(own, cwd);
-      expect(new ClaudeFiles([defaultFolder, own], full).filesOf(SESSION, cwd)).toEqual([kept]);
-      expect(new ClaudeFiles([defaultFolder], full).filesOf(SESSION, cwd)).toEqual([]);
-    },
-  );
+  it("finds a session kept in an account's own folder", async () => {
+    const defaultFolder = scratchDir("infinitary-claude-default-");
+    const own = scratchDir("infinitary-claude-own-");
+    const cwd = scratchDir("infinitary-claude-cwd-");
+    const kept = transcriptIn(own, cwd);
+    expect((await ClaudeFiles.list([defaultFolder, own])).filesOf(SESSION)).toEqual([kept]);
+    expect((await ClaudeFiles.list([defaultFolder])).filesOf(SESSION)).toEqual([]);
+  });
 
-  it("lists the default login's copy first when a session is in both", () => {
+  it("lists the default login's copy first when a session is in both", async () => {
     const defaultFolder = scratchDir("infinitary-claude-default-");
     const own = scratchDir("infinitary-claude-own-");
     const cwd = scratchDir("infinitary-claude-cwd-");
     const first = transcriptIn(defaultFolder, cwd);
     const second = transcriptIn(own, cwd);
-    expect(new ClaudeFiles([defaultFolder, own], true).filesOf(SESSION, cwd)).toEqual([
+    expect((await ClaudeFiles.list([defaultFolder, own])).filesOf(SESSION)).toEqual([
       first,
       second,
     ]);
