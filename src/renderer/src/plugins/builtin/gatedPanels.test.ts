@@ -42,6 +42,7 @@ function windowApi() {
     cards: { list: refused },
     tasks: { board: refused },
     app: { firstRun: refused },
+    voice: { callShown: refused },
     conversation: { lastTurn: refused },
     knowledge: { enabled: answer({ enabled: true, held: true }) },
     settings: {
