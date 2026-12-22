@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fork-upstream-watch",
+      "reason": "Only the fork's own project files change: a daily rule that files a merge task for each newer upstream stable release. Nothing a person using Infinitary sees changes."
+    }
+  ]
+}

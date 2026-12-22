@@ -1,0 +1,9 @@
+Check the upstream repository infinitary-labs/infinitary-apps for stable releases this fork has not merged yet.
+
+1. Find the newest release there whose tag is vX.Y.Z with no alpha, beta, rc or other prerelease part. Ignore every alpha and prerelease; they start no fork update.
+2. Find the upstream version this fork already contains: the newest "merge upstream X.Y.Z into the fork" commit on main. If the newest stable release is that version or older, do nothing and end this run with one history line saying no newer stable release exists.
+3. Before filing, search this project's task record for any task, open or closed, whose title names that same upstream version. If one exists, do nothing more for it.
+4. Otherwise file one merge task in this project (infinitary-own), titled "Merge upstream X.Y.Z into the fork". Its work is the same as earlier upstream merges: merge the upstream tag into the fork's main, keep the fork's own changes (its Windows update feed, its Usage panel headings that show each account's email, and its project files), and resolve conflicts that need no judgment. A conflict that needs the captain's judgment asks on one card, not by guessing.
+5. The task's plan ends with the fork release, as its own part after the merge lands on main: run scripts/fork-release.ts from a clean checkout of main on a Windows PC with Windows Sandbox turned on, then publish the release files it writes as the fork's next release (tag vX.Y.Z-own.N), as docs/fork-checks.md "A fork release" describes.
+6. The fork release is not handed to the captain until its installer has been installed over the current version in the test setup, launched, and shown to start and keep its data, as the install test checks.
+7. Do no other work in this project. Do not start, edit or file anything unrelated to the upstream update, and file nothing beyond the one merge task for this release.
