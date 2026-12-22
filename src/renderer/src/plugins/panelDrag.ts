@@ -370,7 +370,7 @@ function railShown(rail: HTMLElement): boolean {
  */
 function railColumn(rail: HTMLElement, side: RailSide): { left: number; right: number } {
   const box = rail.getBoundingClientRect();
-  const width = tokenPx(rail, "var(--rail-width)");
+  const width = tokenPx(rail, "var(--rail-own-width)");
   const inset = tokenPx(rail, "var(--space-3)");
   const left = side === "left" ? box.left : box.right - width;
   return { left: left + inset, right: left + width - inset };

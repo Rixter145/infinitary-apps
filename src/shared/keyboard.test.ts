@@ -80,6 +80,8 @@ describe("the command catalog", () => {
       "computers.previous",
       "computers.next",
       "project-focus.clear",
+      "rails.resize-left",
+      "rails.resize-right",
       "cards.done",
       "cards.share-version", // The approved plan: a finished change's Share new version, chosen by name.
       "cards.decline",
@@ -207,6 +209,8 @@ describe("the command catalog", () => {
       "project-focus.open",
       "project-focus.clear",
       // The approved plan for several first mates on a desktop: the top line's switcher.
+      "rails.resize-left",
+      "rails.resize-right",
       "first-mates.open",
       "cards.previous",
       "cards.next",
