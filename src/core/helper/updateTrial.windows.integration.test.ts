@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -173,5 +173,16 @@ describe.runIf(process.platform === "win32")("a Windows PC's own copy under Wind
     const said = () => (existsSync(log) ? readFileSync(log, "utf8").trim() : "");
     await expect.poll(said, { timeout: 30_000 }).not.toBe("");
     expect(JSON.parse(said())).toEqual([home, "work", "run", "--background"]);
+    // Windows holds a running program's file and folder, and the scratch clean-up passes over what it holds.
+    const gone = (folder: string) => {
+      try {
+        rmSync(folder, { recursive: true, force: true });
+      } catch {
+        return false;
+      }
+      return !existsSync(folder);
+    };
+    await expect.poll(() => gone(dirname(home)), { timeout: 20_000 }).toBe(true);
+    await expect.poll(() => gone(dataDir), { timeout: 20_000 }).toBe(true);
   }, 60_000);
 });
