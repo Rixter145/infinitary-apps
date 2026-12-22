@@ -149,8 +149,8 @@ describe.runIf(process.platform === "win32")("a Windows PC's own copy under Wind
       `Set-Content -LiteralPath '${mark}' -Value outside`,
     );
     expect(started).toBe(true);
-    await expect.poll(() => existsSync(mark), { timeout: 30_000 }).toBe(true);
-    expect(readFileSync(mark, "utf8").trim()).toBe("outside");
+    // The file is there, and held, before PowerShell has written it.
+    await expect.poll(() => readFileSync(mark, "utf8").trim(), { timeout: 30_000 }).toBe("outside");
   }, 60_000);
 
   // infinitary-labs/infinitary-apps#2404: the start for a task Task Scheduler only queues.
