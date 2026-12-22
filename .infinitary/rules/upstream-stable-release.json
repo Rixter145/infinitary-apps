@@ -1,0 +1,5 @@
+{
+  "$schema": "https://docs.getinfinitary.com/schemas/project-rule.schema.json",
+  "name": "Watch upstream stable releases",
+  "when": { "kind": "daily", "times": ["09:00"], "timeZone": "America/Los_Angeles" }
+}
