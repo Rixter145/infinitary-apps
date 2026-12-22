@@ -406,10 +406,12 @@ export function readTaskAction(
   }
   const read = (name: string) =>
     fromXml(new RegExp(`<${name}>([^<]*)</${name}>`).exec(xml)?.[1] ?? "");
+  // i18n-exempt: an element name in the XML of a Task Scheduler task
   const program = read("Command");
   if (!program) return null;
   return {
     program,
+    // i18n-exempt: an element name in the XML of a Task Scheduler task
     args: read("Arguments"),
     folder: read("WorkingDirectory") || win32.dirname(program),
   };
