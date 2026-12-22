@@ -592,10 +592,9 @@ export function extractAuthUrl(text: string): string | undefined {
  * a link claude.ai cannot expand ("missing client_id").
  */
 export function pasteCodeLink(output: string): string | undefined {
-  const spaced = Array.from(output, (ch) =>
-    ch.charCodeAt(0) < 0x20 || ch.charCodeAt(0) === 0x7f ? " " : ch,
-  ).join("");
-  const whole = [...spaced.matchAll(/https:\/\/[^\s"'<>]+(?=\s)/g)].map((match) => match[0]);
+  const whole = [...output.matchAll(/https:\/\/[^\s\p{Cc}"'<>]+(?=[\s\p{Cc}])/gu)].map(
+    (match) => match[0],
+  );
   return whole.find((link) => {
     try {
       new URL(link);
