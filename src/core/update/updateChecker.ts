@@ -37,6 +37,7 @@ import {
   readLinuxInstallation,
 } from "./linuxInstall";
 import { createMacUpdateChecker, type MacUpdateDriver } from "./macUpdates";
+import { type OwnReleaseSource, readOwnOffer } from "./ownReleases";
 import {
   BUILDS_URL,
   type BuildDownload,
@@ -278,6 +279,8 @@ export type CreateUpdateCheckerOptions = {
    * with what stopped it, then starts the app again on what it installed.
    */
   upgradeCask?: (command: string) => Promise<void>;
+  /** The fork a build of its own takes its releases from; absent, the one packaged. */
+  ownSource?: OwnReleaseSource;
 };
 
 type Offer = { version: string; url: string | null; download?: BuildDownload | null };
@@ -494,11 +497,22 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
       : null;
   }
 
-  // A build of its own reads no release: every published one would replace its own changes.
+  // A build of its own reads no published release, since every one would
+  // replace its own changes; a Windows copy reads its fork's own releases
+  // instead, whichever channel it follows (docs/alpha.md, "Builds of its own").
   const ownBuild = isOwnVersion(options.currentVersion);
 
   async function readOffer(channel: UpdateChannel, tap: TapNames): Promise<Offer | null> {
-    if (ownBuild) return null;
+    if (ownBuild) {
+      if (!windows) return null;
+      const offer = await readOwnOffer(
+        fetchImpl,
+        { system: "windows", chip: windows.chip, kind: WINDOWS_INSTALLER },
+        REQUEST_HEADERS,
+        options.ownSource,
+      );
+      return offer?.download ? offer : null;
+    }
     if (linux)
       return readBuildsOffer(channel, {
         system: "linux",
@@ -531,7 +545,8 @@ export function createUpdateChecker(options: CreateUpdateCheckerOptions): Update
   }
 
   const noticeFor = (offer: Offer | null, channel: UpdateChannel): Pick<UpdateStatus, "notice"> => {
-    if (ownBuild) return { notice: UPDATE_NOTICES.own };
+    if (ownBuild && !(offer && isNewerVersion(offer.version, options.currentVersion)))
+      return { notice: UPDATE_NOTICES.own };
     if (offer && isNewerVersion(offer.version, options.currentVersion)) return {};
     return {
       notice: !offer

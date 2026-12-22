@@ -191,11 +191,17 @@ A copy of this project that carries a published release and changes of its own b
   A by-hand `windows.yml` run in any project but the one `packaging/release-source.json` names fetches the history back to that tag and builds at that version; a run naming a version, a batch's check and the update check keep theirs (`docs/windows.md`, "What is built").
 - **No published update.**
   SemVer puts `X.Y.Z-own.N` below `X.Y.Z`, so every published release would read as newer and replace the copy's changes.
-  The update reader therefore reads no feed for it, offers nothing, and its Version row says it is a build of its own, which takes no published update (`src/core/update/updateChecker.ts`).
-  A newer build of its own is installed by hand.
+  The update reader therefore reads no published feed for it, and its Version row says it is a build of its own, which takes no published update (`src/core/update/updateChecker.ts`).
+- **Its fork's own releases.**
+  On Windows it reads its fork's releases instead, whichever channel it follows (`src/core/update/ownReleases.ts`).
+  `packaging/own-release-source.json` names the fork on GitHub; each fork release is tagged `v<version>` and carries the installer and `own-builds.json`, which names the version, its release page and the installer's address and SHA-256.
+  The reader takes that file from the release GitHub marks latest, with no API read, and refuses one whose version is not a build of its own or whose installer lies outside that version's release.
+  A newer version, either a higher `N` or a newer `X.Y.Z`, is offered through Update and restart, which installs it as a published update installs ("Updates on Windows" above); a fork with no release offers nothing.
+  `scripts/fork-release.ts` prepares each release (`docs/fork-checks.md`, "A fork release").
+  A Mac or Linux build of its own still offers nothing, and is installed by hand.
 - **Toward other computers.**
   A computer on a published build reads this computer as `X.Y.Z` (`releaseVersionOf`): Devices compares its version with `X.Y.Z`, the update nudge and Remote Login bring it to `X.Y.Z`, a computer of another system gets `X.Y.Z`'s published copy ("Infinitary for another system" in `docs/devices.md`), and a window or phone paired with it reads `X.Y.Z` as this computer's version, which a window on another computer follows (`src/core/update/homeUpdate.ts`).
-  A computer on a build of its own compares with this computer's whole version instead (`compareWithHome`, `sameAsHome`): the same build matches, and a lower `N` is older and is installed there by hand.
+  A computer on a build of its own compares with this computer's whole version instead (`compareWithHome`, `sameAsHome`): the same build matches, and a lower `N` is older, and is installed there by hand or, on Windows, through that computer's own Update and restart once the fork publishes it.
   A window on a build of its own follows no published `X.Y.Z` its own build already carries (`src/core/update/appFollowsHome.ts`), so it never swaps its own changes for the published copy.
 
 ## Saving work before an update
