@@ -23,6 +23,8 @@ import {
   layoutSchema,
   type PanelProjects,
   panelProjectsSchema,
+  type RailWidths,
+  railWidthsSchema,
   splitSize,
   themeSchema,
 } from "@shared/preferences";
@@ -144,6 +146,12 @@ const OWN_THEMES_FILE = "own-color-themes.json";
 const ownThemesFileSchema = z.strictObject({
   version: z.literal(1),
   themes: ownColorThemesSchema,
+});
+/** The dragged side rail widths, beside the look for the same reason. */
+const RAIL_WIDTHS_FILE = "rail-widths.json";
+const railWidthsFileSchema = z.strictObject({
+  version: z.literal(1),
+  widths: railWidthsSchema,
 });
 /**
  * Says this computer's own styles and themes joined the one list its home
@@ -523,6 +531,7 @@ export class JoinedHome {
       rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
       rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
       rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
+      rmSync(join(this.dir, RAIL_WIDTHS_FILE), { force: true });
       rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
       rmSync(join(this.dir, CREW_LABELS_MOVED_FILE), { force: true });
       rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
@@ -643,7 +652,12 @@ export class JoinedHome {
       const read = lookSchema.parse(JSON.parse(readFileSync(path, "utf8")));
       const { keyboard } = read;
       const panelProjects = this.panelProjects();
-      const layout = panelProjects ? { ...read.layout, panelProjects } : read.layout;
+      const railWidths = this.railWidths();
+      const layout = {
+        ...read.layout,
+        ...(panelProjects ? { panelProjects } : {}),
+        ...(railWidths ? { railWidths } : {}),
+      };
       const saved = this.washMoved(read);
       const colorTheme = this.colorTheme(saved.theme);
       const ownColorThemes = this.ownThemes();
@@ -702,7 +716,7 @@ export class JoinedHome {
         this.write(LOOK_FILE, { ...older, appearance: { ...older.appearance, washStrength: 40 } });
       this.write(WASH_MOVED_FILE, { version: 1 });
     }
-    const { panelProjects, ...layout } = look.layout;
+    const { panelProjects, railWidths, ...layout } = look.layout;
     this.write(LOOK_FILE, { version: 1, ...look, appearance, layout });
     this.markWashMoved();
     this.markLabelsMoved();
@@ -711,6 +725,11 @@ export class JoinedHome {
       if (Object.keys(panelProjects).length === 0)
         rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
       else this.write(PANEL_PROJECTS_FILE, { version: 1, panels: panelProjects });
+    }
+    if (railWidths !== undefined) {
+      if (Object.values(railWidths).some((share) => share !== undefined))
+        this.write(RAIL_WIDTHS_FILE, { version: 1, widths: railWidths });
+      else rmSync(join(this.dir, RAIL_WIDTHS_FILE), { force: true });
     }
     if (colorTheme === undefined) rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
     else this.write(COLOR_THEME_FILE, { version: 1, theme: colorTheme, base: appearance.theme });
@@ -761,6 +780,17 @@ export class JoinedHome {
     try {
       this.write(WASH_MOVED_FILE, { version: 1 });
     } catch {}
+  }
+
+  /** The saved rail widths; a file that cannot be read is none. */
+  private railWidths(): RailWidths | null {
+    const path = join(this.dir, RAIL_WIDTHS_FILE);
+    if (!existsSync(path)) return null;
+    try {
+      return railWidthsFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).widths;
+    } catch {
+      return null;
+    }
   }
 
   /**

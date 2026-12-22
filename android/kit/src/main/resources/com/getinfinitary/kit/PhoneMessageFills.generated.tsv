@@ -410,9 +410,13 @@ accountsSavedResetUsedChecking	account
 accountsSignInNoAnswer	name	
 accountsStopCommand		
 accountsUseSavedResetsSignInFirst	account	
+activityLeftRailWidthReset		
+activityLeftRailWidthSet	percent	
 activityMadeAPicture		
 activityMadePicture	path	
 activityPanelLinesLabel		
+activityRightRailWidthReset		
+activityRightRailWidthSet	percent	
 activitySearchedWebWith	query,source	
 attachCancelled	name	
 automationDaysEveryDay		
@@ -1594,6 +1598,9 @@ commandProjectFocusOpen
 commandProjectFocusOpenWords		
 commandProjectsMoveFromFirstmate		
 commandProjectsMoveFromFirstmateWords		
+commandRailsResizeLeft		
+commandRailsResizeRight		
+commandRailsResizeWords		
 commandRegionsDown		
 commandRegionsDownWords		
 commandRegionsLeft		
@@ -3558,6 +3565,7 @@ panelChangeProjectName
 panelChangeProjectRunsOn		
 panelChangeProjectSettings		
 panelChangeProjectsFolder		
+panelChangeRailWidth		
 panelChangeRefreshUsage		
 panelChangeReleasePage		
 panelChangeRunbook		
@@ -5542,6 +5550,7 @@ refuseShowAStartedTaskThatCanSwitchModel
 refuseShowAStartedTasksRecordFirst		
 refuseShowATaggableTasksRecordFirst		
 refuseTabIsOnComputer	computer,tab	
+refuseThatRailIsNotShown		
 refuseThatTabIsAlreadyShown		
 refuseThereIsNoOtherTabToGo		
 refuseThereIsOnlyOneProject		
