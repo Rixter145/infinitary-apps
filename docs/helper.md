@@ -322,6 +322,13 @@ It runs `<app> work run --background` as that user in their signed-in session (`
 It needs no administrator.").
 It starts at their sign-in, and the join runs it at once (`schtasks /Run`).
 Task Scheduler's own restart on failure does not start a program that ended again, so the task also repeats every minute with no end (`WORK_TASK_AGAIN`), and Task Scheduler starts nothing while its run still goes (`IgnoreNew`): a run that crashed, or ended with 75 for an update, starts again within a minute, and only while that user is signed in, since its session is the task's only one.
+The task starts the program in the program's own folder (`WorkingDirectory`).
+Task Scheduler can answer `/Run` with success and only queue the start, and each later minute's start is then queued too, so nothing runs.
+So wherever the app starts the task - a join, the window's check of its work, and the end of a pause - it gives a run five seconds to hold the folder and then asks Task Scheduler for the task's own state (`startWorkTask`, `src/core/helper/background.ts`; `powerShellTaskQueued`).
+A start that is Queued is ended (`schtasks /End`) and asked for once more, and one that is Queued again is replaced by starting the program the task's file names directly, hidden and outside the app that asked (`startTaskDirectly`, `src/core/helper/windowsCopy.ts`), with what it says kept beside the file in `work-task.log` and `work-task-error.log`, the last such start's only.
+A task in any other state is left alone: a slow start, one a pause turned off, one taken away.
+While a directly started run holds the folder, a start Task Scheduler makes later finds the folder held and ends.
+Nothing watches between those starts, so a run that ends while Task Scheduler queues starts stays down until the window next checks its work or the home's Fix it asks it to.
 Nothing on Windows signals the run, so a stop is asked by writing `run-stop.json` in the data folder, which the run reads as soon as the system tells it of the file and every ten seconds besides, since a Mac can drop a change without a word, or once a second where it cannot (`requestRunStop`, `watchRunStop`): taking the task away deletes it (`schtasks /Delete`) and then asks the run to stop, and a pause turns the task off before it asks, so its next minute starts nothing.
 Whether it runs is whether Task Scheduler still holds the task (`schtasks /Query`).
 The repeat starts the run whatever the folder holds, where launchd starts it only while `home.json` is there and systemd only while its condition holds, so a run that finds no home joined and no removal to finish takes the task away itself (`stopUnjoinedTask`), as after a removal whose `schtasks /Delete` failed.
