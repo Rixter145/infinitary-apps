@@ -368,14 +368,16 @@ export class AccountVault {
         ...(login ? { login } : {}),
       };
       const kept = findSignedOutClaude(this.paths.accountsDir, login, this.registry.accounts);
-      if (kept)
-        return reviveSignedOutClaude(this.paths.accountsDir, record, kept, {
+      const revived =
+        kept &&
+        reviveSignedOutClaude(this.paths.accountsDir, record, kept, {
           registry: this.registry,
           seen: [this.lastHealth, this.lastStatus, this.healthReadAt, this.statusReadAt],
           backend,
           moveStore: (from, to) => this.moveStoreDir(providerId, from, to),
           save: () => this.saveRegistry(),
         });
+      if (revived) return revived;
       const isFirstOfProvider = !this.registry.accounts.some(
         (entry) => entry.providerId === providerId,
       );

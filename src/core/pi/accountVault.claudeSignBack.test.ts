@@ -1,7 +1,7 @@
-import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type AccountBackend, type AccountRef, statusFromHealth } from "../accounts/accountBackend";
 import type { CredentialHealth } from "../accounts/credentialHealth";
@@ -156,6 +156,52 @@ describe("signing a removed Claude account in again", () => {
     await expect(w.connect("cancel")).rejects.toThrow("cancelled");
 
     expect((await w.connect(WORK)).id).toBe(work.id);
+  });
+
+  // The bug: a kept file that could not be written stopped the account change halfway.
+  it("connects, pins and disconnects while the kept file cannot be written", async () => {
+    const w = world();
+    const spare = await w.connect(SPARE);
+    const work = await w.connect(WORK);
+    w.vault.setPin(CLAUDE_PROVIDER_ID, work.id);
+    await w.vault.remove(work.id);
+    const kept = join(w.paths.accountsDir, "claude-signed-out.json");
+    chmodSync(kept, 0o400);
+    try {
+      expect(() => writeFileSync(kept, "")).toThrow();
+
+      w.vault.setPin(CLAUDE_PROVIDER_ID, spare.id);
+      expect((await w.connect(WORK)).id).toBe(work.id);
+      await w.vault.remove(work.id);
+
+      expect(
+        w
+          .open()
+          .list(CLAUDE_PROVIDER_ID)
+          .map((row) => row.id),
+      ).toEqual([spare.id]);
+    } finally {
+      chmodSync(kept, 0o600);
+    }
+  });
+
+  // The bug: a store that could not be moved rejected a sign-in that had worked.
+  it("connects as a new account when the store cannot be moved", async () => {
+    const w = world();
+    const work = await w.connect(WORK);
+    await w.vault.remove(work.id);
+    vi.spyOn(w.vault as unknown as { moveStoreDir: () => void }, "moveStoreDir").mockImplementation(
+      () => {
+        throw new Error("EPERM: operation not permitted, rename");
+      },
+    );
+
+    const fresh = await w.connect(WORK);
+
+    expect(fresh.id).not.toBe(work.id);
+    const again = w.open();
+    expect(again.list(CLAUDE_PROVIDER_ID).map((row) => row.id)).toEqual([fresh.id]);
+    expect(await again.status(fresh.id)).toMatchObject({ connected: true });
   });
 
   it.each([

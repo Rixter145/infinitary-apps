@@ -39,11 +39,19 @@ function readSignedOutClaude(accountsDir: string): SignedOutClaudeAccount[] {
   }
 }
 
+/**
+ * Never throws: every write rides on an account change that is already under
+ * way or saved, and a memory that cannot be kept must not stop it halfway.
+ */
 function writeSignedOutClaude(accountsDir: string, accounts: SignedOutClaudeAccount[]): void {
   const path = join(accountsDir, SIGNED_OUT_FILE);
-  writeFileSync(path, `${JSON.stringify({ version: 1, accounts }, null, 2)}\n`, { mode: 0o600 });
-  // The mode above applies only to a file it creates.
-  chmodSync(path, 0o600);
+  try {
+    writeFileSync(path, `${JSON.stringify({ version: 1, accounts }, null, 2)}\n`, { mode: 0o600 });
+    // The mode above applies only to a file it creates.
+    chmodSync(path, 0o600);
+  } catch (error) {
+    console.warn(`[claude] could not save the disconnected accounts: ${String(error)}`);
+  }
 }
 
 /** The removed account this login brings back, unless its id is connected. */
@@ -98,7 +106,9 @@ function dropSignedOutClaude(accountsDir: string, login: string): void {
 /**
  * Saves a fresh sign-in as the removed account it is. Its vault folder takes
  * the kept id; the Claude folder holding the login stays where it is, since
- * the record in the vault folder names it by its full path.
+ * the record in the vault folder names it by its full path. Undefined, with
+ * nothing changed, when the vault folder cannot be moved: the sign-in is then
+ * an ordinary new account.
  */
 export function reviveSignedOutClaude(
   accountsDir: string,
@@ -112,10 +122,15 @@ export function reviveSignedOutClaude(
     moveStore: (fromId: string, toId: string) => void;
     save: () => void;
   },
-): AccountRecord & { wasFirstMate?: boolean } {
+): (AccountRecord & { wasFirstMate?: boolean }) | undefined {
   const record: AccountRecord = { ...fresh, ...kept.settings };
   vault.backend.forget?.(fresh.id);
-  vault.moveStore(fresh.id, record.id);
+  try {
+    vault.moveStore(fresh.id, record.id);
+  } catch (error) {
+    console.warn(`[claude] could not bring a disconnected account back: ${String(error)}`);
+    return undefined;
+  }
   for (const map of vault.seen) moveKey(map, fresh.id, record.id);
   vault.registry.accounts.push(record);
   if (kept.pinned) vault.registry.pins[record.providerId] ??= record.id;

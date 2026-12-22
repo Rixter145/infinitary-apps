@@ -81,6 +81,7 @@ A disconnected account's id and settings are kept in `claude-signed-out.json` in
 The next Connect that signs in the same login (the `claudeCredentialStamp` above, or the same access set up for Claude Code) takes them back, so everything that names the account by id still finds it.
 Another organization under the same email is another login, and starts as a new account.
 A choice the person made since, of the account to prefer or of the first mate's account, stays.
+When that file cannot be written, or the returning account's folder cannot be moved, the app logs it and finishes the connect or disconnect without it.
 
 Every session, the allowance meter and each health read of an account use its folder (`configDirOf`, `claudeStoreDirOf`).
 The meter asks Anthropic's usage endpoint with the account's own login.
