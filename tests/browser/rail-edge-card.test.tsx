@@ -53,8 +53,9 @@ test("a card reaching over a rail keeps the presses where that rail's edge stand
     expect(card.left < x && x < card.right).toBe(true);
     const at = (y: number) => document.elementFromPoint(x, y);
     expect(at(card.y + card.height / 2)?.closest("[data-card-layer]")).not.toBeNull();
-    // Under the card the edge is still there to press.
-    expect(at(card.bottom + 24)).toBe(edge());
+    // Below the card and its pager the edge is still there to press.
+    const pager = (one("[data-card-pager-lane]") as HTMLElement).getBoundingClientRect();
+    expect(at(pager.bottom + 8)).toBe(edge());
   }
 
   // With a card up the rails take a new width at once, and the right edge with them.
