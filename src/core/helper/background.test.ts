@@ -333,6 +333,10 @@ describe("running in the background on Windows", () => {
     const xml = readFileSync(file).subarray(2).toString("utf16le");
     expect(xml).toContain(`<Command>${PC_LAUNCHER.executable}</Command>`);
     expect(xml).toContain("<Arguments>work run --background</Arguments>");
+    // infinitary-labs/infinitary-apps#2404: with none named, Windows starts it in System32.
+    expect(xml).toContain(
+      "<WorkingDirectory>C:\\Users\\Ada Lovelace\\AppData\\Local\\Programs\\Infinitary</WorkingDirectory>",
+    );
     // Only this account, only in its signed-in session, with no administrator.
     expect(xml).toContain("<UserId>DESKTOP-7Q2\\ada</UserId>");
     expect(xml).toContain("<LogonType>InteractiveToken</LogonType>");
@@ -357,8 +361,12 @@ describe("running in the background on Windows", () => {
   });
 
   // infinitary-labs/infinitary-apps#2404: Task Scheduler took the start, held it Queued and never
-  // made it. `queued` is what it answers at each reading; `runsAt` the ask a run comes of.
-  async function startWhile(queued: boolean[], runsAt?: number) {
+  // made it. `queued` is what it answers at each reading; `runsAt` the ask a run comes of;
+  // `refused` the start Windows does not take.
+  async function startWhile(
+    queued: boolean[],
+    { runsAt, refused }: { runsAt?: number; refused?: "second ask" | "direct start" } = {},
+  ) {
     vi.useFakeTimers();
     let release = () => {};
     try {
@@ -371,6 +379,7 @@ describe("running in the background on Windows", () => {
           if (args[0] === "/Run") {
             runs += 1;
             if (runs === runsAt) release = lockFolder(ctx.dataDir);
+            if (runs === 2 && refused === "second ask") return { ok: false, output: "ERROR" };
           }
           return { ok: true, output: "SUCCESS" };
         },
@@ -378,7 +387,7 @@ describe("running in the background on Windows", () => {
           queued: async () => queued.shift() ?? false,
           startDirectly: async (file: string) => {
             did.push(file);
-            return true;
+            return refused !== "direct start";
           },
         },
       );
@@ -387,8 +396,7 @@ describe("running in the background on Windows", () => {
         { launcher: PC_LAUNCHER, env: {}, app: null },
       );
       await vi.runAllTimersAsync();
-      await started;
-      return { did, file: join(ctx.dataDir, `${serviceLabel("dev")}.xml`) };
+      return { did, state: await started, file: join(ctx.dataDir, `${serviceLabel("dev")}.xml`) };
     } finally {
       release();
       vi.useRealTimers();
@@ -396,18 +404,25 @@ describe("running in the background on Windows", () => {
   }
 
   it("ends a start Task Scheduler only queued and asks once more, then starts the program itself", async () => {
-    const { did, file } = await startWhile([true, true]);
+    const { did, state, file } = await startWhile([true, true]);
     expect(did).toEqual(["/Create", "/Run", "/End", "/Run", file]);
+    expect(state).toBe("running");
   });
 
   it("starts nothing itself once the second ask brings a run that holds the folder", async () => {
-    const { did } = await startWhile([true, true], 2);
+    const { did } = await startWhile([true, true], { runsAt: 2 });
     expect(did).toEqual(["/Create", "/Run", "/End", "/Run"]);
   });
 
   it("leaves alone a slow start that Task Scheduler does not hold queued", async () => {
     const { did } = await startWhile([false, true]);
     expect(did).toEqual(["/Create", "/Run"]);
+  });
+
+  // The Devices row offers Fix it only for a start that answers failed.
+  it("answers failed when Windows refuses the second ask or the direct start", async () => {
+    expect((await startWhile([true, false], { refused: "second ask" })).state).toBe("failed");
+    expect((await startWhile([true, true], { refused: "direct start" })).state).toBe("failed");
   });
 });
 

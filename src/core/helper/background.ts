@@ -434,7 +434,10 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
     resume: async (context, service) => {
       const { schtasks } = schedulerOf(context);
       await schtasks(["/Change", "/TN", service.label, "/ENABLE"]);
-      await startWorkTask(context, service);
+      if (!(await startWorkTask(context, service)))
+        console.warn(
+          `[background] ${service.label} was not started again: Windows refused the start`,
+        );
     },
     // The run is asked to stop itself; the task's repeat starts it again within a minute.
     restart: async (context, service) => {
@@ -461,16 +464,17 @@ const TASK_START_LOOK_MS = 250;
  * once more, and one queued again is replaced by starting the task's program
  * directly. Only Task Scheduler's own Queued counts, so a slow start, a task a
  * pause turned off and one taken away are left alone; a queued start made
- * later finds the folder held and ends. False where it refused the start.
+ * later finds the folder held and ends. False where Task Scheduler or Windows
+ * refused the last start asked for.
  */
 async function startWorkTask(context: BackgroundContext, service: Service): Promise<boolean> {
   const { schtasks } = schedulerOf(context);
   if (!(await startRunTask(schtasks, service.label))) return false;
   if (!(await leftQueued(context, schtasks, service))) return true;
   await endRunTask(schtasks, service.label);
-  await startRunTask(schtasks, service.label);
-  if (await leftQueued(context, schtasks, service)) await schtasks.startDirectly?.(service.file);
-  return true;
+  const again = await startRunTask(schtasks, service.label);
+  if (!(await leftQueued(context, schtasks, service))) return again;
+  return (await schtasks.startDirectly?.(service.file)) ?? false;
 }
 
 /** Whether no run came of the start Task Scheduler took, and it still holds that start Queued. */
