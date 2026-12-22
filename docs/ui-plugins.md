@@ -1018,5 +1018,6 @@ The `morePick` panel keeps a remaining header ahead of earlier pins, so choosing
 
 ## History
 
-- **2026-12-21, rail width.** Until this date both rails read one `--rail-width` token and could not be resized.
+- **2026-12-21, rail width.**
+  Until this date both rails read one `--rail-width` token and could not be resized.
   Issues #495 and #913 asked for rails a person can widen, so each rail keeps its own width, set from its inner edge.
