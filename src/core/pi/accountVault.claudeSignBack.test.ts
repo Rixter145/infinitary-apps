@@ -1,0 +1,177 @@
+import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { describe, expect, it } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { type AccountBackend, type AccountRef, statusFromHealth } from "../accounts/accountBackend";
+import type { CredentialHealth } from "../accounts/credentialHealth";
+import { appPathsFor } from "../paths";
+import { AccountVault } from "./accountVault";
+import type { AuthInteractionBridge } from "./piAuth";
+
+const bridge: AuthInteractionBridge = {
+  prompt: async () => "answer",
+  notify: () => {},
+  openExternal: async () => {},
+};
+
+/** Who a sign-in lands on: `login` stands for the account and organization digest. */
+type Person = { email?: string; login: string; access?: "organization" };
+
+const WORK: Person = { email: "sam@example.com", login: "sam-at-work" };
+const PERSONAL: Person = { email: "sam@example.com", login: "sam-personal" };
+const SPARE: Person = { email: "spare@example.com", login: "spare" };
+const ACCESS: Person = { login: "access:token-command", access: "organization" };
+
+function world() {
+  const paths = appPathsFor(scratchDir("infinitary-claude-sign-back-"));
+  let next: Person | "cancel" = WORK;
+  // Beside the account's own files, as the real record of its Claude folder is.
+  const loginFile = (ref: AccountRef) => join(ref.dir, "signed-in.json");
+  const health = async (ref: AccountRef): Promise<CredentialHealth> => {
+    let person: Person;
+    try {
+      person = JSON.parse(readFileSync(loginFile(ref), "utf8")) as Person;
+    } catch {
+      return { state: "unsigned" };
+    }
+    return {
+      state: "healthy",
+      authType: "oauth",
+      ...(person.access ? { access: person.access } : {}),
+      ...(person.email ? { identity: { label: person.email, plan: "Max" } } : {}),
+      stamp: { login: person.login },
+    };
+  };
+  const backend: AccountBackend = {
+    id: "claude",
+    authTypes: () => ["oauth"],
+    login: async (request) => {
+      if (next === "cancel") throw new Error("The sign-in was cancelled.");
+      writeFileSync(loginFile(request), JSON.stringify(next));
+    },
+    logout: async (ref) => {
+      rmSync(loginFile(ref), { force: true });
+      return { login: "kept" };
+    },
+    health,
+    renew: async () => ({ outcome: "unsupported" }),
+    status: async (ref) => statusFromHealth(await health(ref)),
+    binding: (ref) => ({ via: "own-folder", configDir: ref.dir }),
+  };
+  /** A vault over the same saved accounts, as the next start of the app opens it. */
+  const open = () => AccountVault.create(paths, { backends: [backend] });
+  const vault = open();
+  return {
+    paths,
+    vault,
+    open,
+    connect: (who: Person | "cancel", on = vault) => {
+      next = who;
+      return on.add(CLAUDE_PROVIDER_ID, "oauth", bridge);
+    },
+    loseLogin: (accountId: string) =>
+      rmSync(join(paths.accountsDir, CLAUDE_PROVIDER_ID, accountId, "signed-in.json")),
+  };
+}
+
+// The ask: signing a Claude account out and in again must not change its id,
+// since a project's account rule and the account's own settings go by that id.
+describe("signing a removed Claude account in again", () => {
+  it("keeps the id and every setting across a restart", async () => {
+    const w = world();
+    const work = await w.connect(WORK);
+    await w.connect(SPARE);
+    w.vault.setUseOn(work.id, ["project-one"]);
+    w.vault.setPin(CLAUDE_PROVIDER_ID, work.id);
+    w.vault.setKeepGoingOnCredits(work.id, true);
+    w.vault.setAllowanceReader(work.id, "read-allowance");
+    w.vault.setEnabled(work.id, false);
+    await w.vault.remove(work.id);
+    expect(w.vault.list(CLAUDE_PROVIDER_ID)).toHaveLength(1);
+
+    const back = await w.connect(WORK, w.open());
+
+    expect(back.id).toBe(work.id);
+    const again = w.open();
+    expect(again.list(CLAUDE_PROVIDER_ID).find((row) => row.id === work.id)).toMatchObject({
+      createdAt: work.createdAt,
+      enabled: false,
+      useOn: ["project-one"],
+      keepGoingOnCredits: true,
+      allowanceReader: "read-allowance",
+    });
+    expect(again.pinnedAccount(CLAUDE_PROVIDER_ID)).toBe(work.id);
+    expect(await again.status(work.id)).toMatchObject({ connected: true });
+  });
+
+  it("keeps the id each time, and leaves no store behind", async () => {
+    const w = world();
+    const work = await w.connect(WORK);
+    for (let round = 0; round < 2; round += 1) {
+      await w.vault.remove(work.id);
+      expect((await w.connect(WORK)).id).toBe(work.id);
+    }
+    expect(readdirSync(join(w.paths.accountsDir, CLAUDE_PROVIDER_ID))).toEqual([work.id]);
+  });
+
+  it("knows the account when its login was already gone at removal", async () => {
+    const w = world();
+    const work = await w.connect(WORK);
+    w.loseLogin(work.id);
+    await w.vault.remove(work.id);
+
+    expect((await w.connect(WORK)).id).toBe(work.id);
+  });
+
+  it("gives another organization under the same email a new id, and keeps the removed one", async () => {
+    const w = world();
+    const work = await w.connect(WORK);
+    w.vault.setUseOn(work.id, ["project-one"]);
+    await w.vault.remove(work.id);
+
+    const personal = await w.connect(PERSONAL);
+    expect(personal.id).not.toBe(work.id);
+    expect(personal.useOn).toBeUndefined();
+
+    expect(await w.connect(WORK)).toMatchObject({ id: work.id, useOn: ["project-one"] });
+  });
+
+  it("keeps access set up for Claude Code apart from a person's login", async () => {
+    const w = world();
+    const access = await w.connect(ACCESS);
+    await w.vault.remove(access.id);
+
+    const person = await w.connect(WORK);
+    expect(person.id).not.toBe(access.id);
+    await w.vault.remove(person.id);
+
+    expect((await w.connect(ACCESS)).id).toBe(access.id);
+  });
+
+  it("still knows the account after a sign-in that was cancelled", async () => {
+    const w = world();
+    const work = await w.connect(WORK);
+    await w.vault.remove(work.id);
+    await expect(w.connect("cancel")).rejects.toThrow("cancelled");
+
+    expect((await w.connect(WORK)).id).toBe(work.id);
+  });
+
+  it.each([
+    ["another account", true],
+    ["no account", false],
+  ])("leaves the crew pin on %s when that was chosen since", async (_name, another) => {
+    const w = world();
+    const work = await w.connect(WORK);
+    const spare = await w.connect(SPARE);
+    w.vault.setPin(CLAUDE_PROVIDER_ID, work.id);
+    await w.vault.remove(work.id);
+    const chosen = another ? spare.id : null;
+    w.vault.setPin(CLAUDE_PROVIDER_ID, chosen);
+
+    await w.connect(WORK);
+
+    expect(w.vault.pinnedAccount(CLAUDE_PROVIDER_ID)).toBe(chosen ?? undefined);
+  });
+});

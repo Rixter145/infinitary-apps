@@ -4,6 +4,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  renameSync,
   rmdirSync,
   rmSync,
   writeFileSync,
@@ -60,6 +61,12 @@ import type { AppPaths } from "../paths";
 import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
 import { AccountVaultCustom } from "./accountVaultCustom";
 import type { AccountVaultOptions } from "./accountVaultOptions";
+import {
+  findSignedOutClaude,
+  forgetSignedOutChoice,
+  keepSignedOutClaude,
+  reviveSignedOutClaude,
+} from "./claudeSignedOut";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { OPENAI_VOICE_MISSES, type OpenAiVoiceMiss } from "./customApiAccounts";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
@@ -306,14 +313,16 @@ export class AccountVault {
   /**
    * Add an account: create its isolated store, then run the provider's own
    * harness login into it - the harness mints and stores the credential; we
-   * never see it. A failed or cancelled login leaves nothing behind.
+   * never see it. A failed or cancelled login leaves nothing behind. A Claude
+   * login that was removed here before comes back as that account, with its
+   * id and settings; `wasFirstMate` says it was the first mate's.
    */
   async add(
     providerId: string,
     type: "oauth" | "api_key",
     bridge: AuthInteractionBridge,
     options: { enterpriseHost?: string } = {},
-  ): Promise<AccountRecord> {
+  ): Promise<AccountRecord & { wasFirstMate?: boolean }> {
     if (!isOfferedProvider(providerId)) {
       throw new Error("This provider is not available to connect.");
     }
@@ -343,15 +352,30 @@ export class AccountVault {
         ...(enterpriseHost ? { enterpriseHost } : {}),
         ...claudeLoginContext(providerId, id, this.liveAccounts(), (a) => this.refFor(a)),
       });
+      const label = await this.suggestedLabel(providerId, backend, ref);
+      // Kept from the start, so a login lost before the next read still names
+      // the account when it is removed.
+      const login =
+        providerId === CLAUDE_PROVIDER_ID ? this.lastHealth.get(id)?.stamp?.login : undefined;
       const record: AccountRecord = {
         id,
         providerId,
         kind: type === "oauth" ? "subscription_oauth" : "api_key",
-        label: await this.suggestedLabel(providerId, backend, ref),
+        label,
         enabled: true,
         createdAt: Date.now(),
         lastConnectedAt: Date.now(),
+        ...(login ? { login } : {}),
       };
+      const kept = findSignedOutClaude(this.paths.accountsDir, login, this.registry.accounts);
+      if (kept)
+        return reviveSignedOutClaude(this.paths.accountsDir, record, kept, {
+          registry: this.registry,
+          seen: [this.lastHealth, this.lastStatus, this.healthReadAt, this.statusReadAt],
+          backend,
+          moveStore: (from, to) => this.moveStoreDir(providerId, from, to),
+          save: () => this.saveRegistry(),
+        });
       const isFirstOfProvider = !this.registry.accounts.some(
         (entry) => entry.providerId === providerId,
       );
@@ -556,14 +580,25 @@ export class AccountVault {
    * then delete the store directory. Sibling accounts are untouchable by
    * construction - each lives in its own directory. Resolves with what the
    * logout did to a login the vendor's client keeps for the whole macOS user,
-   * when the backend says.
+   * when the backend says. A Claude account's id and settings are kept for the
+   * same login to take back (`add`); `firstMate` says it is the first mate's.
    */
-  async remove(accountId: string): Promise<LogoutOutcome | undefined> {
+  async remove(
+    accountId: string,
+    held: { firstMate?: boolean } = {},
+  ): Promise<LogoutOutcome | undefined> {
     const account = this.requireAccount(accountId);
     const backend = this.requireBackend(account.providerId);
     const release = await this.options.holdSeat?.(accountId);
     let outcome: LogoutOutcome | undefined;
+    let login: string | undefined;
     try {
+      // Read before the logout takes the name away; a login already gone
+      // leaves the one the account was last seen on.
+      if (account.providerId === CLAUDE_PROVIDER_ID)
+        login =
+          (await backend.health(this.refFor(account)).catch(() => undefined))?.stamp?.login ??
+          this.loginSync(accountId);
       outcome = await backend.logout(this.refFor(account));
     } catch {
       // Logout is best-effort; deletion is the guarantee.
@@ -579,8 +614,16 @@ export class AccountVault {
     this.lastHealth.delete(accountId);
     this.healthReadAt.delete(accountId);
     this.removeStoreDir(account.providerId, accountId);
+    const pinned = this.registry.pins[account.providerId] === accountId;
+    // The row as it stands now: a setting changed while the logout ran is kept.
+    const row = this.registry.accounts.find((entry) => entry.id === accountId);
+    if (login && row)
+      keepSignedOutClaude(this.paths.accountsDir, login, row, {
+        pinned,
+        firstMate: held.firstMate,
+      });
     this.registry.accounts = this.registry.accounts.filter((entry) => entry.id !== accountId);
-    if (this.registry.pins[account.providerId] === accountId) {
+    if (pinned) {
       delete this.registry.pins[account.providerId];
     }
     this.saveRegistry();
@@ -1466,6 +1509,12 @@ export class AccountVault {
       this.registry.pins[providerId] = accountId;
     }
     this.saveRegistry();
+    if (providerId === CLAUDE_PROVIDER_ID) forgetSignedOutChoice(this.paths.accountsDir, "pinned");
+  }
+
+  /** The person chose the first mate's account: no removed one takes that back. */
+  forgetSignedOutFirstMate(): void {
+    forgetSignedOutChoice(this.paths.accountsDir, "firstMate");
   }
 
   /** Selection bookkeeping: the round-robin cursor among unknown quota. */
@@ -1625,6 +1674,13 @@ export class AccountVault {
 
   private storeDir(providerId: string, accountId: string): string {
     return join(this.paths.accountsDir, providerId, accountId);
+  }
+
+  /** Renames one account's store to another id's, over any leftover of that id's removal. */
+  private moveStoreDir(providerId: string, from: string, to: string): void {
+    const target = this.storeDir(providerId, to);
+    rmSync(target, { recursive: true, force: true });
+    renameSync(this.storeDir(providerId, from), target);
   }
 
   private removeStoreDir(providerId: string, accountId: string): void {

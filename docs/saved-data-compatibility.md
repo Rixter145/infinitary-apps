@@ -7,6 +7,7 @@ The local dev bundle and isolated runs from source remain on `infinitary-dev`; n
 Each moves the Firstmate 3000 folder of its flavor, `firstmate-3000` or `firstmate-3000-dev`, into itself once ("The one-time move").
 An older app may open saved work only when it supports the persisted formats.
 Release names alone are not compatibility evidence.
+A disconnected Claude account's id and settings are saved in `claude-signed-out.json` in the accounts folder, which an older build ignores (`docs/claude-client.md`, "Each Claude account's own folder").
 
 ## Contribution routes
 
