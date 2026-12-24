@@ -393,9 +393,7 @@ export const quotaSnapshotViewSchema = z.object({
    * no row in `providers`. Laid on by the home (`panelComputerAccounts`).
    * Absent from an older home and from a computer's own snapshot.
    */
-  panelComputerAccounts: z
-    .array(z.object({ accountId: z.string(), label: z.string() }))
-    .optional(),
+  panelComputerAccounts: z.array(z.object({ accountId: z.string(), label: z.string() })).optional(),
 });
 export type QuotaSnapshotView = z.infer<typeof quotaSnapshotViewSchema>;
 

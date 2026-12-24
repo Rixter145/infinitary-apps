@@ -6,7 +6,8 @@
       "area": "subscriptions",
       "title": "Panels name the account used on your other computers",
       "body": "A panel that shows your crew's tokens by account now names the account of work done on your other computers too. Before, it had no account name for that work. Names appear after the next allowance reading.",
-      "noPicture": "The names appear inside panels you build or add, and no screen of the app's own changed."
+      "noPicture": "The names appear inside panels you build or add, and no screen of the app's own changed.",
+      "provenance": { "origin": "change" }
     }
   ],
   "exclusions": []

@@ -328,7 +328,9 @@ it("names usage booked on another computer's account in v_usage_v1, also after t
     onAccess: false,
     spent: false,
   });
-  const xps = (accounts: ReturnType<typeof account>[] | null): Pick<Computer, "place" | "signIns"> => ({
+  const xps = (
+    accounts: ReturnType<typeof account>[] | null,
+  ): Pick<Computer, "place" | "signIns"> => ({
     place: devicePlace([{ id: "xps", name: "rix-bot-XPS" }], "xps"),
     signIns: {
       now: () => (accounts === null ? null : { accounts, allowance: null }),
@@ -352,8 +354,7 @@ it("names usage booked on another computer's account in v_usage_v1, also after t
   booked("on-codex", "acct_7c1e93b0");
   booked("no-account");
   booked("never-named", "acct_5f0b22aa");
-  const names = () =>
-    db.prepare("SELECT task_id, account_label FROM v_usage_v1 ORDER BY id").all();
+  const names = () => db.prepare("SELECT task_id, account_label FROM v_usage_v1 ORDER BY id").all();
   const expected = [
     { task_id: "on-claude", account_label: "alex@example.net" },
     { task_id: "on-codex", account_label: "Codex Personal" },

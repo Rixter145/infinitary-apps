@@ -73787,7 +73787,14 @@ ${FRAME_KEYBOARD_SCRIPT}
      * itself, so no line is rewritten to "Account N". Absent from an older home
      * and from a computer's own snapshot.
      */
-    panelSignInNames: array(panelSignInNameSchema).optional()
+    panelSignInNames: array(panelSignInNameSchema).optional(),
+    /**
+     * The name the published views give each account of a computer that runs
+     * work, by the id that computer's usage is booked on: such an account has
+     * no row in `providers`. Laid on by the home (`panelComputerAccounts`).
+     * Absent from an older home and from a computer's own snapshot.
+     */
+    panelComputerAccounts: array(object({ accountId: string(), label: string() })).optional()
   });
   function panelQuotaSnapshot(view) {
     if (!view) return null;
