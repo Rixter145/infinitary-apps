@@ -39,6 +39,27 @@ function placeName(place: number): string {
   return m.accountsPanelPlace({ number: String(place + 1) });
 }
 
+type PanelComputerAccount = NonNullable<QuotaSnapshotView["panelComputerAccounts"]>[number];
+
+/**
+ * The names of the accounts of the computers that run work
+ * (`QuotaSnapshotView.panelComputerAccounts`), each by its label there, which
+ * for a Claude account is its sign-in email. Those `earlier` kept stay
+ * listed, so usage already booked keeps its name while its computer is out
+ * of reach or once the account is removed. An id of `homeAccountIds` is left
+ * to this computer's own row.
+ */
+export function panelComputerAccounts(
+  there: readonly { id: string; label: string }[],
+  homeAccountIds: readonly string[],
+  earlier: readonly PanelComputerAccount[] = [],
+): PanelComputerAccount[] {
+  const named = new Map(earlier.map((account) => [account.accountId, account.label]));
+  for (const account of there) named.set(account.id, account.label);
+  for (const id of homeAccountIds) named.delete(id);
+  return [...named].map(([accountId, label]) => ({ accountId, label }));
+}
+
 /** A Claude account as a vault lists it: its label, and the email its client last reported. */
 type ClaudeSignIn = { label: string; identity?: string | undefined };
 

@@ -28666,6 +28666,24 @@
                                   "name"
                                 ]
                               }
+                            },
+                            "panelComputerAccounts": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "accountId": {
+                                    "type": "string"
+                                  },
+                                  "label": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "accountId",
+                                  "label"
+                                ]
+                              }
                             }
                           },
                           "required": [
@@ -72863,6 +72881,24 @@
                     "name"
                   ]
                 }
+              },
+              "panelComputerAccounts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "label"
+                  ]
+                }
               }
             },
             "required": [
@@ -73143,6 +73179,24 @@
                     "name"
                   ]
                 }
+              },
+              "panelComputerAccounts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "label"
+                  ]
+                }
               }
             },
             "required": [
@@ -73421,6 +73475,24 @@
                   "required": [
                     "signIn",
                     "name"
+                  ]
+                }
+              },
+              "panelComputerAccounts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "accountId": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "accountId",
+                    "label"
                   ]
                 }
               }
@@ -171478,6 +171550,24 @@
                             "name"
                           ]
                         }
+                      },
+                      "panelComputerAccounts": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "accountId": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "accountId",
+                            "label"
+                          ]
+                        }
                       }
                     },
                     "required": [
@@ -178825,6 +178915,24 @@
               "required": [
                 "signIn",
                 "name"
+              ]
+            }
+          },
+          "panelComputerAccounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "accountId": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "accountId",
+                "label"
               ]
             }
           }
@@ -193374,6 +193482,24 @@
                                   "name"
                                 ]
                               }
+                            },
+                            "panelComputerAccounts": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "accountId": {
+                                    "type": "string"
+                                  },
+                                  "label": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "accountId",
+                                  "label"
+                                ]
+                              }
                             }
                           },
                           "required": [
@@ -196147,6 +196273,24 @@
                                 "required": [
                                   "signIn",
                                   "name"
+                                ]
+                              }
+                            },
+                            "panelComputerAccounts": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "accountId": {
+                                    "type": "string"
+                                  },
+                                  "label": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "accountId",
+                                  "label"
                                 ]
                               }
                             }
@@ -202014,6 +202158,24 @@
                         "required": [
                           "signIn",
                           "name"
+                        ]
+                      }
+                    },
+                    "panelComputerAccounts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "accountId": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "accountId",
+                          "label"
                         ]
                       }
                     }

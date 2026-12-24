@@ -387,6 +387,15 @@ export const quotaSnapshotViewSchema = z.object({
    * and from a computer's own snapshot.
    */
   panelSignInNames: z.array(panelSignInNameSchema).optional(),
+  /**
+   * The name the published views give each account of a computer that runs
+   * work, by the id that computer's usage is booked on: such an account has
+   * no row in `providers`. Laid on by the home (`panelComputerAccounts`).
+   * Absent from an older home and from a computer's own snapshot.
+   */
+  panelComputerAccounts: z
+    .array(z.object({ accountId: z.string(), label: z.string() }))
+    .optional(),
 });
 export type QuotaSnapshotView = z.infer<typeof quotaSnapshotViewSchema>;
 

@@ -48,7 +48,11 @@ import {
 import { stampSnapshot } from "./creditsSwitch";
 import { createFixtureRefresh } from "./fixture";
 import { createQuotaHttp } from "./http";
-import { panelSignInNames, stampPanelAccountLabels } from "./panelAccountLabels";
+import {
+  panelComputerAccounts,
+  panelSignInNames,
+  stampPanelAccountLabels,
+} from "./panelAccountLabels";
 import { PushedQuotaStore, pushedProviderViews } from "./pushedQuota";
 import { type QuotaRefresh, QuotaService } from "./quotaService";
 import { type CustomTokenConnection, customTokenConnectionsWithoutReader } from "./readerless";
@@ -181,6 +185,7 @@ export function startHomeQuota(options: {
   const pushedQuota = new PushedQuotaStore(db);
   const usage = new UsageStore(db);
   let signInNames: PanelSignInName[] = [];
+  let computerAccounts: QuotaSnapshotView["panelComputerAccounts"] = [];
   // The row carries the switch only while the provider has not refused the
   // account, so a refusal moves work to another account.
   const keepsGoing = (accountId: string) => vault.servesOnCredits(accountId);
@@ -431,15 +436,21 @@ export function startHomeQuota(options: {
     // so each pay-per-use row reads its month from this ledger alone.
     stamp: (snapshot) => {
       const claude = vault.list(CLAUDE_PROVIDER_ID);
+      const there = (options.computers?.() ?? []).flatMap(
+        (computer) => computer.signIns.now()?.accounts ?? [],
+      );
       // A fresh reading carries no names, so the last stamp's are the earlier ones.
+      computerAccounts = panelComputerAccounts(
+        there,
+        vault.list().map((account) => account.id),
+        snapshot.panelComputerAccounts ?? computerAccounts,
+      );
       signInNames = panelSignInNames(
         claude.map((account) => ({
           label: account.label,
           identity: vault.identitySync(account.id),
         })),
-        (options.computers?.() ?? [])
-          .flatMap((computer) => computer.signIns.now()?.accounts ?? [])
-          .filter((account) => account.providerId === CLAUDE_PROVIDER_ID),
+        there.filter((account) => account.providerId === CLAUDE_PROVIDER_ID),
         snapshot.panelSignInNames ?? signInNames,
       );
       return {
@@ -449,6 +460,7 @@ export function startHomeQuota(options: {
         ),
         spend: usage.monthlySpend(Date.now()),
         panelSignInNames: signInNames,
+        panelComputerAccounts: computerAccounts,
       };
     },
     broadcast: options.broadcast,
