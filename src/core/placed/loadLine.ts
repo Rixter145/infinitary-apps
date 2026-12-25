@@ -32,7 +32,7 @@ import {
   programExited,
   stopLoadGroup,
 } from "./loadGroup";
-import { appendJournal, JOURNAL_FILE } from "./loadJournal";
+import { appendJournal, JOURNAL_FILE, type LoadJournalEntry } from "./loadJournal";
 import { addReading, compareInLine, type InLine, round, shown, taskHoldings } from "./loadOrder";
 import { RESTART_PLACES_FILE, RestartPlaces, rejoinBehind } from "./loadRestartPlaces";
 import {
@@ -46,6 +46,7 @@ import {
   LoadRunCalls,
   PEAK_WAIT_MS,
 } from "./loadRunCalls";
+import type { LoadLarge } from "./loadWords";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses } from "./processResources";
 import { processRoots } from "./processRoots";
@@ -54,7 +55,7 @@ import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./reso
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
 import { windowsJobs } from "./windowsProcesses";
 
-export { JOURNAL_FILE, JOURNAL_MAX_BYTES } from "./loadJournal";
+export { JOURNAL_FILE, JOURNAL_MAX_BYTES, type LoadJournalEntry } from "./loadJournal";
 
 /** The operating system's first process adopts a wrapper whose caller ended. */
 const ADOPTER_PID = 1;
@@ -70,9 +71,10 @@ export const MOVING_REFUSAL = `This task is moving to another computer, so this 
 const MIB = 1024 ** 2;
 /**
  * How long a run that fits may start ahead of a bigger run first in line,
- * counted from when that run became first (INF-9271, the captain's 5 minutes).
- * After it nothing passes. Only a run of the first run's own priority whose
- * task holds no more passes it (INF-10591, the captain's "only runs of its own
+ * counted from when that run became first (INF-9271, the captain's 5 minutes),
+ * on the measured room alone. After it a run passes only beside the first run's
+ * whole booking (`admit`). Inside it only a run of the first run's own priority whose
+ * task holds no more passes this way (INF-10591, the captain's "only runs of its own
  * priority pass it"; INF-11418); a first run that a run ranking before it put
  * back, more urgent or of a task holding less, keeps the window time it used.
  * In memory only: a restart never restarts a window.
@@ -118,38 +120,6 @@ export const UNCOLLECTED_MS = 2 * 60_000;
  */
 export const ENDED_KEPT_MS = 2 * 60_000;
 
-/** One journal line: what the line did, to which run, and what it compared against. */
-export type LoadJournalEntry = {
-  at: string;
-  event: "wait" | "admit" | "blocked" | "exited" | "lapse" | "release" | "refuse" | "unread";
-  taskId: string;
-  hold?: string;
-  demand?: LoadDemand;
-  /** What the line had left to give when it compared, or null without a fresh normal reading. */
-  capacity?: LoadDemand | null;
-  /** installed: judged against installed memory with nothing running; override: a recorded override passed it. */
-  basis?: "capacity" | "installed" | "override";
-  /** Blocked front's passing rule: window while smaller runs may pass (PASSING_WINDOW_MS), closed after it. */
-  passing?: "window" | "closed";
-  pressure?: string;
-  /** A run held because its task's disk read this many free bytes, under the floor. */
-  diskFreeBytes?: number;
-  running?: number;
-  ahead?: number;
-  /** The run's task priority when it is not normal (2): 0 urgent, 1 high, 3 low. */
-  priority?: number;
-  /** A passing admission: the hold first in line that it started ahead of. */
-  passed?: string;
-  residentBytes?: number;
-  /** A running hold's highest summed resident memory over the readings that measured it. */
-  peakBytes?: number;
-  /** How many readings measured the running hold; 0 when the run ended before the first. */
-  readings?: number;
-  /** The app restarted while the hold ran, so its peak and readings count only readings since. */
-  countedSinceRestart?: true;
-  why?: string;
-};
-
 /**
  * `caller` is the wrapper's own caller where the system cannot say who
  * started the leader: on Windows the leader's parent reads as none, so the
@@ -164,14 +134,6 @@ export type LoadClaim = { pid: number; demand: LoadDemand; parent?: string; call
 export type LoadClaimAnswer =
   | (LoadRun & { large?: LoadLarge })
   | { id?: undefined; state: "waiting"; ahead: number; reason: "unavailable" };
-/**
- * A waiting run whose ask is more than half of what this computer gives one
- * run with nothing else running (INF-10863): that room, for each amount the
- * ask takes over half of. Such a run starts only when the line is nearly
- * empty, and once its passing window ends nothing starts behind it, so its
- * wrapper warns the caller, who alone knows whether the run can use less.
- */
-export type LoadLarge = { cpu?: number; memoryBytes?: number };
 /**
  * What lets the line keep a repeated claim until its run changes: `signal`
  * ends the wait early, answering what the claim first found, and
@@ -291,6 +253,11 @@ export class LoadLine {
    * this lifetime's readings, and a Windows one's program was born after its admission.
    */
   private readonly restoredRunning = new Set<string>();
+  /**
+   * The first run in line each admitted run started behind. In memory only: a
+   * restored running hold counts as having passed every first run.
+   */
+  private readonly passed = new Map<string, string>();
   /** When this host lifetime admitted each running hold that is not yet granted. */
   private readonly admittedAt = new Map<string, number>();
   /**
@@ -1344,6 +1311,14 @@ export class LoadLine {
     const order = this.ordered(priorities, holdings);
     let frontPriority = NORMAL_PRIORITY;
     let frontTask = "";
+    // Runs that pass the front, with the front's whole booking, stay within this.
+    const total = remaining && {
+      cpu: this.empty()?.cpu ?? 0,
+      memoryBytes: remaining.memoryBytes + reserved,
+    };
+    // What the running runs that passed the front hold, then those this pass starts past it.
+    const beside: LoadDemand = { cpu: 0, memoryBytes: 0 };
+    let frontDemand: LoadDemand = { cpu: 0, memoryBytes: 0 };
     const compared = (): LoadDemand | null =>
       remaining === null
         ? null
@@ -1371,14 +1346,21 @@ export class LoadLine {
         held.demand.cpu <= remaining.cpu &&
         held.demand.memoryBytes <= remaining.memoryBytes;
       // Behind a blocked front only measured room counts: the lone-run rule is the front's.
-      // Only a run of the front's own priority, whose task holds no more, passes it.
+      // Inside the window, a run of the front's own priority, whose task holds no more, passes it.
+      const inWindow =
+        frontPassing &&
+        priority === frontPriority &&
+        (holdings.get(held.taskId) ?? 0) <= (holdings.get(frontTask) ?? 0);
+      // Any run passes where the front's whole booking still fits beside every run that passed it,
+      // so this way adds nothing the front has to wait for.
+      const fitsBeside =
+        total !== null &&
+        beside.cpu + held.demand.cpu + frontDemand.cpu <= total.cpu &&
+        beside.memoryBytes + held.demand.memoryBytes + frontDemand.memoryBytes <= total.memoryBytes;
       const fits =
         remaining !== null &&
         (front !== undefined
-          ? frontPassing &&
-            measured &&
-            priority === frontPriority &&
-            (holdings.get(held.taskId) ?? 0) <= (holdings.get(frontTask) ?? 0)
+          ? measured && (inWindow || fitsBeside)
           : running === 0
             ? held.demand.memoryBytes <= installed
             : measured);
@@ -1396,6 +1378,17 @@ export class LoadLine {
           front = held.id;
           frontPriority = priority;
           frontTask = held.taskId;
+          frontDemand = held.demand;
+          for (const other of this.held) {
+            if (other.state !== "running" || this.exited.has(other.id)) continue;
+            if (!this.restoredRunning.has(other.id) && this.passed.get(other.id) !== front)
+              continue;
+            beside.cpu += other.demand.cpu;
+            beside.memoryBytes += Math.max(
+              other.demand.memoryBytes,
+              this.measuredMemory.get(other.id) ?? 0,
+            );
+          }
           // A run that becomes first in this pass, because the first started, has the
           // window time it used before a more urgent run put it back, or none.
           frontPassing =
@@ -1428,7 +1421,13 @@ export class LoadLine {
         event: "admit",
         basis: !fits ? "override" : running === 0 ? "installed" : "capacity",
         ...(fits && front !== undefined ? { passed: front } : {}),
+        ...(fits && front !== undefined && !inWindow ? { passing: "beside" as const } : {}),
       });
+      if (front !== undefined) {
+        this.passed.set(held.id, front);
+        beside.cpu += held.demand.cpu;
+        beside.memoryBytes += held.demand.memoryBytes;
+      } else this.passed.delete(held.id);
       if (remaining) {
         remaining.cpu -= held.demand.cpu;
         remaining.memoryBytes -= held.demand.memoryBytes;
@@ -1623,6 +1622,7 @@ export class LoadLine {
       this.exited.delete(held.id);
       this.journaledExits.delete(held.id);
       this.baselines.delete(held.id);
+      this.passed.delete(held.id);
       this.unclaimed.delete(held.id);
       const waiter = held.state === "waiting" && !restarted.includes(held);
       if (keep && waiter && !this.cancelling.has(held.id)) {
