@@ -144,10 +144,16 @@ So a run of a more urgent task that joins later waits ahead of runs that joined 
 Priority orders only waiting runs: a running run is never stopped, paused or put back in line, whatever the priorities of the runs behind it.
 The saved holds keep their shape and their arrival order; the order by priority and holding is worked out on each pass and never saved.
 The first in line is the most urgent waiting run whose task holds the least, and of those the one that joined first, and it alone has the no-admitted-run exception below.
-Runs pass it with one bounded exception (INF-9271, the captain's 5 minutes).
-While the run first in line does not fit, a later run of the same priority that fits the measured room beside the running runs may start ahead of it, during the first `PASSING_WINDOW_MS` (5 minutes) after that run became first in line.
-A less urgent run never passes it (INF-10591, the captain's "only runs of its own priority pass it, for 5 minutes as now"), and neither does a run whose task holds more than the first in line's task, counting the runs that pass starts (INF-11418).
-After the window nothing passes until the first in line starts; a run that ranks before it, more urgent or of a task holding less, can still join ahead of it and become first.
+While the run first in line does not fit, a later run that fits the measured room beside the running runs may start ahead of it in two ways.
+The first is the passing window (INF-9271, the captain's 5 minutes): during the first `PASSING_WINDOW_MS` (5 minutes) after that run became first in line, a run of the same priority passes it on the measured room alone.
+A less urgent run does not pass this way (INF-10591, the captain's "only runs of its own priority pass it, for 5 minutes as now"), and neither does a run whose task holds more than the first in line's task, counting the runs that pass starts (INF-11418).
+The second has no time limit and no rule on priority or holding: the run passes where the first in line's whole declaration still fits beside it and every running run that passed (planning issue 48).
+Those runs, the candidate and the first in line's declaration stay together within the total room, which is the measured room plus what the running runs hold, each the larger of its declaration and its use.
+Their declared processors, with the candidate's and the first in line's, stay within 80 percent of all processors.
+A running run passed the first in line when it started while that run was first and waiting.
+This is kept in memory, so after a restart every running run counts as one that passed.
+So the first in line waits for no run that starts the second way: it starts once enough of the runs that were going by the end of its window have ended, unless programs outside the line take the room.
+A run that ranks before it, more urgent or of a task holding less, can still join ahead of it and become first.
 A passing run never starts through the no-admitted-run exception, which belongs to the first in line.
 A first in line that a run ranking before it puts back, by joining, by its task's priority rising or by holdings changing, keeps the window time it used, and its window goes on from there once it is first again.
 The window lives in memory: after a restart every run that could have been first in line counts as past its window, so a restart never lengthens its wait.
@@ -505,7 +511,7 @@ With the limit off on the first mate's computer, the other user's crew is held t
 
 Beside its saved holds the line appends one JSON line per event to `load/journal.jsonl`, with the wall-clock time, task id, hold and declaration.
 Each line about a run whose task priority is not normal names it (`priority`).
-It records a run joining the line and how many runs wait ahead of it, each admission with the capacity it compared against and its basis (measured capacity, installed memory for a lone run, or a recorded override) and, for a run that passed the first in line, that run's hold, a blocked front with that capacity and which passing rule applied (`window` while smaller runs may pass, `closed` after `PASSING_WINDOW_MS`) or a null capacity and the pressure level, an admission that lapsed uncollected, a program that exited with its leftovers' resident memory and its peak so far, each release and why, a running run's release with its peak (`peakBytes` and `readings`, or `readings: 0` when no reading measured it), and each refused claim and its words.
+It records a run joining the line and how many runs wait ahead of it, each admission with the capacity it compared against and its basis (measured capacity, installed memory for a lone run, or a recorded override) and, for a run that passed the first in line, that run's hold, with `passing: beside` when it passed because it fits beside that run's whole declaration and not by the window, a blocked front with that capacity and its passing window (`window` while it runs, `closed` after `PASSING_WINDOW_MS`) or a null capacity and the pressure level, an admission that lapsed uncollected, a program that exited with its leftovers' resident memory and its peak so far, each release and why, a running run's release with its peak (`peakBytes` and `readings`, or `readings: 0` when no reading measured it), and each refused claim and its words.
 A running run's exit and release entries add `countedSinceRestart: true` when the app restarted while it ran: its peak and readings then count only the readings since, so `readings: 0` there means the restart came after its last reading, not that nothing ever measured it.
 A blocked front is written when the front, its reason or its passing rule changes, not on every two-second pass.
 A run the disk holds is written once when its hold begins, with its disk's free bytes (`diskFreeBytes`).
@@ -545,7 +551,7 @@ The join time is placed on the first mate's own clock from the owner's age and h
 A waiting run its disk holds says it waits for disk space and how many GB that disk has free, in place of its other reason ("The line holds new runs on a low disk").
 The run first in line, when it waits for room, says how many processors and how much memory are free, from the room the line last compared it with (`free` on the run); the waiting wrapper prints the same room to the crewmate.
 A waiting run whose ask is more than half of what this computer gives one run with nothing else running (80 percent of its processors, or installed memory less the margin) gets a warning in its claim answer, which the waiting wrapper prints to the crewmate (`large` on the claim answer, worded by `loadLargeWords` in `src/core/placed/loadWords.ts`, INF-10863).
-Such a run starts only when the line is nearly empty, and once its passing window ends nothing starts behind it, so the warning names its ask against that room and tells the crewmate it may cancel the run and ask again for less, at the end of the line.
+Such a run starts only when the line is nearly empty, and once its passing window ends a run behind it starts only where its whole declaration still fits beside that run, so the warning names its ask against that room and tells the crewmate it may cancel the run and ask again for less, at the end of the line.
 It is a warning, not a cap: only the crewmate knows whether its program can use fewer workers, and the line admits the run as before.
 Running shows the same declaration with its admitted state; it never calls that declaration measured use.
 A running run whose program ended while processes it left live on says so and how many are left (`processesLeft`) in place of Running.
@@ -565,7 +571,7 @@ The iPhone and iPad app retains its existing surface and ignores these optional 
 ## Checks
 
 `src/core/placed/loadLine.integration.test.ts` runs real native wrappers through the task channel with a recorded ordinary-use Mac reading and explicitly supplied pressure states.
-It exercises queue order, a fitting run passing a blocked first in line only during its window, the room the first in line prints, the minutes a waiting wrapper prints, the warning a waiting wrapper with a large ask prints, a run too big for its computer refused at once, unchanged streams and exit status, pressure admission, unknown and stale readings, interrupted claim commands retaining their identity and hold, revoked waiters, surviving descendants, restart restoration, failed state writes, nested demands, an outer hold kept through a process-table reading older than its admission so its nested run rides it, recorded overrides, and an urgent run that joined later starting first with its wrapper naming its priority while no less urgent run passes it.
+It exercises queue order, a fitting run passing a blocked first in line during its window, the room the first in line prints, the minutes a waiting wrapper prints, the warning a waiting wrapper with a large ask prints, a run too big for its computer refused at once, unchanged streams and exit status, pressure admission, unknown and stale readings, interrupted claim commands retaining their identity and hold, revoked waiters, surviving descendants, restart restoration, failed state writes, nested demands, an outer hold kept through a process-table reading older than its admission so its nested run rides it, recorded overrides, and an urgent run that joined later starting first with its wrapper naming its priority while no less urgent run passes it.
 `src/core/axi/channel.test.ts` checks the launcher's transport-timeout classification and that an interrupted non-load action remains terminal rather than gaining retry permission.
 `src/core/placed/loadEnded.test.ts` covers a run that ended: what the line keeps of each way it leaves, the lengths it answers on its own clock, the home placing them on its own, the file's bound, and a restart that cut a running run's count marked in its release entry, its record and the home's copy.
 `src/core/tasks/keptLoadRuns.bounded.test.ts` checks on the real line, home receiver and task writer that every run that ends is kept on its task exactly once, in every order of answers, lost answers, lost orders and restarts up to its bound.
@@ -592,3 +598,8 @@ It exercises queue order, a fitting run passing a blocked first in line only dur
 `src/core/placed/crewCap.test.ts` covers when the computer counts as in use, the cap going on and off with it, and the room it leaves the line; `src/core/placed/loadLine.test.ts` covers the line admitting against that room.
 `src/core/placed/windowsCrewJob.integration.test.ts` runs only on Windows: it holds busy programs under a real job's cap, lets them rise once it clears, and reads the below-normal priority of a program whose own job nests inside.
 This project's own local phone gate and journey runs declare their runs through this command (`docs/testing.md`, "A local heavy run's place").
+
+## History
+
+December 2026: until then, only the passing window let a run pass a first in line that did not fit, and after it nothing passed until that run started.
+Booked memory then sat unused while runs that fit beside the first one waited, so the second way of passing was added (planning issue 48).

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "heavy-runs-pass-beside-the-first",
+      "kind": "improvement",
+      "area": "computers",
+      "title": "Heavy runs that fit no longer wait behind a bigger one",
+      "body": "A small heavy run now starts while a bigger one waits its turn, as long as the bigger run's whole request still fits beside it. Before, nothing passed it after five minutes.",
+      "noPicture": "Only which run starts first changes, and no screen of the app's own looks different.",
+      "noDocsSite": "No docs site page says when a waiting heavy run may be passed.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

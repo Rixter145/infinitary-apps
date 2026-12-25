@@ -21,7 +21,7 @@ export function loadLargeWords(hold: string, demand: LoadDemand, large: LoadLarg
         ]),
   ].join(" and ");
   // i18n-exempt: a command answer served to a model in English
-  return `This run asks for ${asks} this computer gives one run with nothing else running. That is more than half, so it starts only when the line is nearly empty, and once it has been first in line for ${PASSING_WINDOW_MS / 60_000} minutes no run behind it starts. If the program can do its work with less, cancel it with infinitary-load-axi cancel ${hold} and run it again asking for less; it joins the end of the line.`;
+  return `This run asks for ${asks} this computer gives one run with nothing else running. That is more than half, so it starts only when the line is nearly empty, and once it has been first in line for ${PASSING_WINDOW_MS / 60_000} minutes a run behind it starts only where this run's whole ask still fits beside it. If the program can do its work with less, cancel it with infinitary-load-axi cancel ${hold} and run it again asking for less; it joins the end of the line.`;
 }
 
 /** What a waiting wrapper prints for a run its line holds while its disk reads under the floor. */

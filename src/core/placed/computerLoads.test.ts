@@ -526,9 +526,10 @@ describe("a computer's line ranked by the home's priorities", () => {
     const f = computer();
     f.priorities.set("L", 3);
     await f.home.refresh("mini");
-    // A takes 6 of 7.6 processors; B waits first for 6; L's 1.5 fits but is low.
+    // A takes 6 of 7.6 processors; B waits first for 10; L's 1.5 fits but is low, and
+    // with B's 10 it passes the 11.2 there are.
     expect((await f.claim("A", 4302, 6)).state).toBe("running");
-    await f.claim("B", 4403, 6);
+    await f.claim("B", 4403, 10);
     expect(await f.claim("L", 4503, 1.5)).toMatchObject({
       state: "waiting",
       ahead: 1,
