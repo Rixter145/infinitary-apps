@@ -24,6 +24,7 @@ import {
   cleanCaches,
   cleanDocker,
   dockerClient,
+  engineIsDown,
 } from "./disk-cleanup/tools.mjs";
 
 const HOLDS = ["task-temp", "task-copies", "hermes-copies", "other"];
@@ -37,9 +38,16 @@ export function readSettings(file) {
     }
     return resolve(path);
   };
-  const known = ["reportDir", "records", "folders", "keep", "caches", "docker"];
-  const unknown = Object.keys(settings).filter((name) => !known.includes(name));
-  if (unknown.length > 0) throw new Error(`the settings name ${unknown.join(", ")}, unknown here`);
+  const only = (value, known) => {
+    const unknown = Object.keys(value ?? {}).filter((name) => !known.includes(name));
+    if (unknown.length > 0) throw new Error(`the settings name ${unknown.join(", ")}, unknown here`);
+  };
+  only(settings, ["reportDir", "records", "folders", "keep", "caches", "docker"]);
+  only(settings.records, ["infinitary", "hermes"]);
+  for (const folder of settings.folders ?? []) only(folder, ["path", "holds"]);
+  for (const cache of settings.caches ?? []) only(cache, ["tool", "command"]);
+  only(settings.docker, ["command", "testStacks", "volumes"]);
+  for (const volume of settings.docker?.volumes ?? []) only(volume, ["name", "task"]);
   const records = settings.records ?? {};
   return {
     reportDir: absolute(settings.reportDir, "reportDir"),
@@ -99,26 +107,27 @@ function sweep(settings, { apply, approved, result }) {
     result.problems.push("no approval is recorded for these settings on this computer");
   }
   const docker = settings.docker && dockerClient(settings.docker.command);
-  let dockerAnswers = Boolean(docker);
+  // "none" holds no folder: no engine, or one that is not running, runs no container.
+  let engine = docker ? "up" : "none";
   if (docker) {
     try {
       docker.call("version", "--format", "{{.Server.Version}}");
     } catch (error) {
-      // With no engine running, no container can be holding a folder.
-      dockerAnswers = false;
+      engine = engineIsDown(error) ? "none" : "unknown";
       result.problems.push(`Docker did not answer, so it was left alone: ${error.message}`);
     }
   }
   const taskFolders = settings.folders
     .filter((folder) => folder.holds === "task-temp" || folder.holds === "task-copies")
     .map((folder) => folder.path);
-  if (dockerAnswers) {
+  if (docker && engine === "up") {
     try {
-      result.docker = cleanDocker(settings.docker, {
+      cleanDocker(settings.docker, {
         deleting,
         records,
         taskFolders,
         now: Date.now(),
+        results: result.docker,
       });
     } catch (error) {
       result.problems.push(`Docker cleanup stopped: ${error.message}`);
@@ -138,7 +147,10 @@ function sweep(settings, { apply, approved, result }) {
       seen ??= runningProcesses();
       return seen;
     },
-    bound: () => (dockerAnswers ? boundFolders(docker) : []),
+    bound: () => {
+      if (engine === "unknown") throw new Error("Docker could not say what containers mount");
+      return engine === "up" ? boundFolders(docker) : [];
+    },
   });
   const listing = context(false, records);
   for (const folder of settings.folders) {
@@ -156,6 +168,9 @@ function sweep(settings, { apply, approved, result }) {
         // Right before the delete, every rule again: the record, Git and the running programs.
         const current = readRecords(settings.records);
         const now = context(true, current);
+        for (const problem of current.problems) {
+          if (!result.problems.includes(problem)) result.problems.push(problem);
+        }
         item =
           current.problems.length > 0
             ? { ...item, kept: true, reason: current.problems[0] }
@@ -163,6 +178,7 @@ function sweep(settings, { apply, approved, result }) {
         if (!item.kept) {
           const done = remove(candidate, now);
           if (!done.removed) item = { ...item, kept: true, reason: done.reason };
+          if (done.failed) result.problems.push(`${candidate.path} ${done.reason}`);
         }
       }
       const { kept, ...row } = item;
@@ -171,6 +187,9 @@ function sweep(settings, { apply, approved, result }) {
     }
   }
   result.caches = cleanCaches(settings.caches, { deleting, processes: runningProcesses });
+  for (const { what, outcome, detail } of [...result.docker, ...result.caches]) {
+    if (outcome === "failed") result.problems.push(`${what} failed: ${detail}`);
+  }
 }
 
 /** One run, whose dated result list is written whether or not it finishes. */

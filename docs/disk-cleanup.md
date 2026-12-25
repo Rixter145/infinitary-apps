@@ -28,7 +28,7 @@ Any change to the settings ends the approval.
 ## Settings
 
 The settings are one JSON file per computer, kept outside any repository.
-Every path is a full path, and an unknown name refuses the whole file.
+Every path is a full path, and an unknown name anywhere in it refuses the whole file.
 
 ```json
 {
@@ -79,16 +79,26 @@ All of these hold, checked when the run lists it and again right before it is de
 6. Each repository in it has no uncommitted or untracked file, no stash, no unfinished rebase, merge or bisect, and no other working copy that depends on it.
 7. A remote, asked at that moment, holds each of its commits.
    A remote inside a folder the settings list does not count.
-8. No running program uses it: its program file or a loaded library lies inside, its command line names it, its working folder or an open file is inside, or a running container mounts it.
+8. No running program is seen using it: its program file or a loaded library lies inside, its command line names it, its working folder or an open file is inside, or a running container mounts it.
 
-Anything that cannot be checked keeps the folder.
+A rule the run finds it cannot check keeps the folder.
 A task record that cannot be read stops all deleting.
+The checks stop short in three places:
+
+- Another user's processes may not be readable, on Linux their open files and working folders and on Windows their command lines; what cannot be read counts as unused.
+- Containers are asked about only when the settings have a `docker` entry.
+- A copy that goes takes its ignored files with it, unlisted; only those named like a secret keep it.
+
+A Hermes task that worked in a folder above a copy does not own it, and holds it only while unfinished.
 
 A link or junction is never followed.
 Removing a folder removes a link inside it and leaves what the link names.
 
 Windows lists no open files without administrator rights.
 There, an open file or a working folder is found when the delete renames the folder first, which Windows refuses, so a listing can name a folder that the delete then keeps.
+
+A delete renames its folder, to a name ending in `.disk-cleanup-claimed-` and then `.disk-cleanup-deleting-` with a random ending.
+A run that stops partway leaves that name: a later run judges a claimed folder again, and finishes a deleting one once its task, the settings and the use checks still allow it.
 
 A linked working copy's entry in its repository goes with the copy.
 Its branch stays.
@@ -104,6 +114,9 @@ A `testStacks` pattern matches a Compose project name and captures the process i
 The stack goes, with its volumes and networks, once that process has ended and the task whose folder started it finished at least 7 days ago.
 A `volumes` entry goes once its task, named by key, finished at least 7 days ago and no container uses it.
 When Docker does not answer, a run leaves it alone and reports it.
+Unless the answer shows that no engine is running, it also keeps every folder it would have removed, since a container may mount one.
+
+A cache, stack, volume or folder that fails to go is one of the run's problems.
 
 ## The daily run
 
@@ -113,5 +126,6 @@ It records the Node and script paths it was started with, so run it again after 
 
 - **Windows**: a Task Scheduler task that starts as soon as the computer is back after a missed time.
   It reads the time on the computer's own clock, and runs while that user is signed in.
+  It opens no window, and the task's last result reads 0 whatever the run found: read the result list.
 - **Linux**: a systemd user timer with `Persistent=true`, on Pacific time.
   It runs while the user is signed out only with lingering on (`loginctl enable-linger`).

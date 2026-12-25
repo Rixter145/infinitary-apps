@@ -77,6 +77,18 @@ function computer() {
   git(project, "commit", "--quiet", "-m", "start");
   git(project, "push", "--quiet", "origin", "HEAD:main");
 
+  // More commits on the remote than one command line can name.
+  const branches = Array.from({ length: 1100 }, (_, at) =>
+    [
+      `commit refs/heads/other-${at}`,
+      "committer Test <test@example.invalid> 0 +0000",
+      `data ${String(at).length}`,
+      `${at}`,
+      "",
+    ].join("\n"),
+  );
+  execFileSync("git", ["-C", remote, "fast-import", "--quiet"], { input: branches.join("\n") });
+
   const clone = (dir: string) => {
     execFileSync("git", ["clone", "--quiet", remote, dir], { stdio: "ignore" });
     return dir;
@@ -99,14 +111,19 @@ function computer() {
   kanban.exec(
     "CREATE TABLE tasks (id TEXT PRIMARY KEY, title TEXT NOT NULL, status TEXT NOT NULL, created_at INTEGER NOT NULL, completed_at INTEGER, workspace_kind TEXT NOT NULL DEFAULT 'scratch', workspace_path TEXT)",
   );
-  const hermesTask = (id: string, status: string, completedDaysAgo: number | null) => {
+  const hermesTask = (
+    id: string,
+    status: string,
+    completedDaysAgo: number | null,
+    workspace: string | null = null,
+  ) => {
     const completed =
       completedDaysAgo === null ? null : Math.floor((Date.now() - completedDaysAgo * DAY) / 1000);
     kanban
       .prepare(
-        "INSERT INTO tasks (id, title, status, created_at, completed_at) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO tasks (id, title, status, created_at, completed_at, workspace_path) VALUES (?, ?, ?, ?, ?, ?)",
       )
-      .run(id, id, status, 1, completed);
+      .run(id, id, status, 1, completed, workspace);
   };
 
   const settingsFile = join(root, "settings.json");
@@ -301,7 +318,36 @@ describe.skipIf(process.platform === "darwin")(
       write(join(hermes, "t_aaaaaaaa", "scrap.txt"));
       protect(join(hermes, "t_aaaaaaaa"), /t_aaaaaaaa is blocked/);
 
+      // A finished task that worked in the folder above owns no copy below it.
+      hermesTask("t_cccccccc", "done", 8, root);
+      clone(join(hermes, "unrecorded"));
+      protect(join(hermes, "unrecorded"), /no task record says whose/);
+
+      const busy = join(root, "busy-project");
+      const busyCopy = join(busy, ".worktrees", "t_dddddddd");
+      machine.settings.folders.push({ path: dirname(busyCopy), holds: "hermes-copies" });
+      hermesTask("t_dddddddd", "done", 8);
+      hermesTask("t_eeeeeeee", "blocked", null, busy);
+      mkdirSync(dirname(busyCopy), { recursive: true });
+      clone(busyCopy);
+      protect(busyCopy, /t_eeeeeeee is blocked/);
+
+      // A claim left before its delete began is a whole folder, judged again.
+      task("claimed", "cancelled");
+      const claimed = clone(join(worktrees, "claimed.disk-cleanup-claimed-00000000"));
+      write(join(claimed, "new.txt"));
+      protect(claimed, /uncommitted or untracked/);
+
       // What must go.
+      // A delete cut off partway leaves a copy Git can no longer read.
+      task("cut-off", "cancelled");
+      const cutOff = join(worktrees, "cut-off.disk-cleanup-deleting-00000000");
+      write(join(cutOff, "package.json"), "{}");
+      eligible.push(cutOff);
+      task("cut-off-temp", "cancelled");
+      const cutOffTemp = join(tasks, "cut-off-temp", "temp.disk-cleanup-deleting-00000000");
+      write(join(cutOffTemp, "scrap.txt"));
+      eligible.push(cutOffTemp);
       const scrap = temp("closed");
       // A junction inside a folder that goes: the link goes, what it names stays.
       symlinkSync(outside, join(scrap, "link-out"), "junction");
@@ -420,6 +466,22 @@ describe.skipIf(process.platform === "darwin")("a run that may only list", () =>
     listsOnly(machine.run("--apply"), /could not be read/);
   });
 
+  it("keeps a folder while Docker cannot say whether a container mounts it", () => {
+    const refused = "process.stderr.write('permission denied'); process.exit(1)";
+    machine.save({ docker: { command: [process.execPath, "-e", refused, "--"] } });
+    expect(machine.cli("approve").status).toBe(0);
+    const result = machine.run("--apply");
+    expect(row(result.kept, folder)?.reason).toMatch(/Docker could not say/);
+    expect(result.problems.join("\n")).toMatch(/permission denied/);
+    expect(existsSync(folder)).toBe(true);
+  });
+
+  it("refuses settings with a name it does not know, however deep", () => {
+    machine.save({ docker: { testStack: [] } });
+    const done = machine.cli("run");
+    expect([done.status, done.stderr]).toEqual([1, expect.stringContaining("testStack, unknown")]);
+  });
+
   it("only lists task folders on a computer without the app's record", () => {
     machine.save({ records: {} });
     expect(machine.cli("approve").status).toBe(0);
@@ -447,7 +509,7 @@ else if (first === "ps") {
   out([JSON.stringify(data.containers.filter((c) => args.includes(c.id)).map((c) => ({
     Id: c.id,
     State: { Running: true },
-    Mounts: [],
+    Mounts: c.mount ? [{ Type: "bind", Source: c.mount }] : [],
     Config: { Labels: { "com.docker.compose.project": c.project, "com.docker.compose.project.working_dir": c.from } },
   })))]);
 } else if (first === "rm") {
@@ -458,6 +520,10 @@ else if (first === "ps") {
   const project = filter?.split("=")[2];
   out(kind.filter((entry) => !project || label(project)(entry)).map((entry) => entry.name));
 } else if (second === "rm") {
+  if (args.includes("stuck")) {
+    process.stderr.write("volume is stuck");
+    process.exit(1);
+  }
   data[first + "s"] = data[first + "s"].filter((entry) => !args.includes(entry.name));
   save();
 }
@@ -465,6 +531,9 @@ else if (first === "ps") {
 
 describe.skipIf(process.platform === "darwin")("Docker cleanup", () => {
   let machine: ReturnType<typeof computer>;
+  let mounted: string;
+  let unmounted: string;
+  let result: Result;
   let after: {
     containers: { id: string }[];
     volumes: { name: string }[];
@@ -485,6 +554,19 @@ describe.skipIf(process.platform === "darwin")("Docker cleanup", () => {
     const alive = stack("alive", process.pid, "closed");
     const ofOpenTask = { ...stack("open-task", gone, "open"), project: `t-e2e-open-${gone}` };
     const unowned = { id: "unowned", project: `t-e2e-unowned-${gone}`, from: machine.root };
+    const temp = (id: string) => {
+      machine.task(id, "cancelled");
+      const folder = join(machine.tasks, id, "temp");
+      write(join(folder, "scrap.txt"));
+      return folder;
+    };
+    mounted = temp("mounted");
+    unmounted = temp("unmounted");
+    // Docker Desktop reports a Windows folder in the form it was given.
+    const source =
+      process.platform === "win32"
+        ? `/run/desktop/mnt/host/${mounted[0]?.toLowerCase()}${mounted.slice(2).replaceAll("\\", "/")}`
+        : mounted;
     const state = join(machine.root, "docker.json");
     const stub = join(machine.root, "docker.cjs");
     writeFileSync(stub, DOCKER_STAND_IN);
@@ -496,7 +578,7 @@ describe.skipIf(process.platform === "darwin")("Docker cleanup", () => {
           alive,
           ofOpenTask,
           unowned,
-          { id: "plain", project: "app", volume: "used" },
+          { id: "plain", project: "app", volume: "used", mount: source },
         ],
         volumes: [
           { name: `${ended.project}_db`, project: ended.project },
@@ -504,6 +586,7 @@ describe.skipIf(process.platform === "darwin")("Docker cleanup", () => {
           { name: "of-open" },
           { name: "used" },
           { name: "unmapped" },
+          { name: "stuck" },
         ],
         networks: [{ name: `${ended.project}_default`, project: ended.project }],
       }),
@@ -516,11 +599,12 @@ describe.skipIf(process.platform === "darwin")("Docker cleanup", () => {
           { name: "of-closed", task: closed },
           { name: "of-open", task: open },
           { name: "used", task: closed },
+          { name: "stuck", task: closed },
         ],
       },
     });
     expect(machine.cli("approve").status).toBe(0);
-    machine.run("--apply");
+    result = machine.run("--apply");
     after = JSON.parse(readFileSync(state, "utf8"));
   });
 
@@ -535,7 +619,22 @@ describe.skipIf(process.platform === "darwin")("Docker cleanup", () => {
   });
 
   it("removes only the volume of a finished task that no container uses", () => {
-    expect(after.volumes.map((volume) => volume.name)).toEqual(["of-open", "used", "unmapped"]);
+    expect(after.volumes.map((volume) => volume.name)).toEqual([
+      "of-open",
+      "used",
+      "unmapped",
+      "stuck",
+    ]);
+  });
+
+  it("reports a volume that would not go as one of the run's problems", () => {
+    expect(result.problems.join("\n")).toMatch(/volume stuck failed: .*volume is stuck/);
+  });
+
+  it("keeps the folder a running container mounts, and removes one none does", () => {
+    expect(row(result.kept, mounted)?.reason).toMatch(/container mounts it/);
+    expect(existsSync(mounted)).toBe(true);
+    expect(existsSync(unmounted)).toBe(false);
   });
 });
 

@@ -9,13 +9,16 @@ const quoted = (text) => `'${text.replaceAll("'", "''")}'`;
  * Windows Task Scheduler reads the time on the computer's own clock.
  * `StartWhenAvailable` is what runs a missed start once, when the computer
  * is back. No administrator rights: it runs while this user is signed in.
+ * In that session node.exe would open a console window that, closed, ends the
+ * run mid-delete, so a headless console hosts it. That host answers 0 whatever
+ * node answered; the result list carries the run's problems.
  */
 function windowsScript({ name, at, command }) {
-  const [node, ...args] = command;
+  const host = join(process.env.SystemRoot ?? "C:\\Windows", "System32", "conhost.exe");
   return [
     "$ErrorActionPreference = 'Stop'",
-    `$action = New-ScheduledTaskAction -Execute ${quoted(node)} -Argument ${quoted(
-      args.map((arg) => `"${arg}"`).join(" "),
+    `$action = New-ScheduledTaskAction -Execute ${quoted(host)} -Argument ${quoted(
+      ["--headless", ...command.map((arg) => `"${arg}"`)].join(" "),
     )}`,
     `$trigger = New-ScheduledTaskTrigger -Daily -At ${quoted(at)}`,
     "$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries",

@@ -10,7 +10,7 @@ import { isWithin, samePath } from "./paths.mjs";
  * unattended run, and no hook or file monitor the folder's own config could
  * start.
  */
-function git(dir, args) {
+function git(dir, args, input) {
   const env = { ...process.env, GIT_TERMINAL_PROMPT: "0", GCM_INTERACTIVE: "never" };
   for (const name of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"]) {
     delete env[name];
@@ -27,7 +27,7 @@ function git(dir, args) {
       dir,
       ...args,
     ],
-    { encoding: "utf8", env, timeout: 120_000, maxBuffer: 64 * 1024 * 1024 },
+    { encoding: "utf8", env, input, timeout: 120_000, maxBuffer: 64 * 1024 * 1024 },
   );
   return { ok: run.status === 0, out: (run.stdout ?? "").replace(/\n$/, "") };
 }
@@ -70,7 +70,10 @@ function remoteTips(dir, { temporary, fetch }) {
     for (const line of lines(listed.out)) tips.add(line.split("\t")[0]);
   }
   if (!answered) return { reason: "no remote could be asked what it holds" };
-  return { tips: [...tips].filter((oid) => git(dir, ["cat-file", "-e", `${oid}^{commit}`]).ok) };
+  const asked = [...tips].map((oid) => `${oid}^{commit}\n`).join("");
+  const held = git(dir, ["cat-file", "--batch-check"], asked);
+  if (!held.ok) return { reason: "Git cannot read the commits the remote holds" };
+  return { tips: lines(held.out).flatMap((line) => /^(\w+) commit /.exec(line)?.[1] ?? []) };
 }
 
 const UNFINISHED = [
@@ -134,7 +137,8 @@ export function unsavedReason(dir, { candidate, temporary, fetch }) {
   const refs = linked
     ? ["HEAD"]
     : ["--exclude=refs/remotes/*", "--exclude=refs/stash", "--all", "HEAD"];
-  const unpushed = git(dir, ["rev-list", "--count", ...refs, "--not", ...remote.tips]);
+  const held = remote.tips.map((oid) => `^${oid}\n`).join("");
+  const unpushed = git(dir, ["rev-list", "--count", "--stdin", ...refs], held);
   if (!unpushed.ok) return "Git cannot compare its commits with the remote";
   if (unpushed.out !== "0") return `has ${unpushed.out} commits that are on no remote`;
   return null;
@@ -145,7 +149,7 @@ export function unsavedReason(dir, { candidate, temporary, fetch }) {
  * copy goes, and removed after it, so only this copy's entry is dropped:
  * `git worktree prune` would also drop copies on a drive that is not mounted.
  */
-export function worktreeEntry(dir) {
+export function worktreeEntry(dir, original = dir) {
   let pointer;
   try {
     pointer = readFileSync(join(dir, ".git"), "utf8");
@@ -158,7 +162,8 @@ export function worktreeEntry(dir) {
   if (!/[\\/]worktrees$/.test(dirname(entry))) return null;
   try {
     const back = readFileSync(join(entry, "gitdir"), "utf8").trim();
-    return samePath(dirname(resolve(entry, back)), dir) ? entry : null;
+    const named = dirname(resolve(entry, back));
+    return samePath(named, dir) || samePath(named, original) ? entry : null;
   } catch {
     return null;
   }

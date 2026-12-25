@@ -44,21 +44,55 @@ export function cleanCaches(caches, { deleting, processes }) {
 
 const PROJECT = "com.docker.compose.project";
 
+/**
+ * Whether a failed call shows there is no engine to run containers. Any other
+ * failure, such as a timeout or a refused socket, leaves that unknown.
+ */
+export const engineIsDown = (error) =>
+  error.code === "ENOENT" ||
+  (!/permission denied|access is denied/i.test(error.message) &&
+    /daemon running|cannot find the file specified|no such file or directory|refused/i.test(
+      error.message,
+    ));
+
 export function dockerClient(command = ["docker"]) {
   const [file, ...first] = command;
   const call = (...args) => {
     const done = spawnSync(file, [...first, ...args], { encoding: "utf8", timeout: 120_000 });
     if (done.status !== 0) {
-      throw new Error((done.stderr || done.error?.message || `exit ${done.status}`).trim());
+      const failure = new Error(
+        (done.stderr || done.error?.message || `exit ${done.status}`).trim(),
+      );
+      throw Object.assign(failure, { code: done.error?.code });
     }
     return done.stdout.split("\n").filter(Boolean);
   };
-  const containers = () => {
-    const ids = call("ps", "--all", "--quiet", "--no-trunc");
-    return ids.length === 0 ? [] : JSON.parse(call("inspect", ...ids).join("\n"));
+  // A few at a time: every id on one command line can pass what Windows holds.
+  const callEach = (args, items) => {
+    const answers = [];
+    for (let at = 0; at < items.length; at += 100) {
+      answers.push(call(...args, ...items.slice(at, at + 100)));
+    }
+    return answers;
   };
-  return { call, containers };
+  const containers = () =>
+    callEach(["inspect"], call("ps", "--all", "--quiet", "--no-trunc")).flatMap((answer) =>
+      JSON.parse(answer.join("\n")),
+    );
+  return { call, callEach, containers };
 }
+
+/**
+ * A Windows folder as Docker may report it mounted: it answers with whichever
+ * form it was given, such as `/run/desktop/mnt/host/c/x` or `//c/x` for `C:\x`.
+ */
+const hostPath = (source) =>
+  process.platform === "win32"
+    ? source.replace(
+        /^\/+(?:(?:run\/desktop\/mnt\/host|host_mnt|mnt\/host|mnt)\/)?([a-z])(?=\/|$)/i,
+        "$1:",
+      )
+    : source;
 
 /** The folders running containers mount from this computer: in use while they run. */
 export const boundFolders = (docker) =>
@@ -67,7 +101,7 @@ export const boundFolders = (docker) =>
     .filter((container) => container.State?.Running)
     .flatMap((container) => container.Mounts ?? [])
     .filter((mount) => mount.Type === "bind")
-    .map((mount) => mount.Source);
+    .map((mount) => hostPath(mount.Source));
 
 export const boundReason = (dir, bound) =>
   bound.some((source) => overlaps(dir, source)) ? "a running container mounts it" : null;
@@ -90,8 +124,7 @@ function stackOwner(members, taskFolders, tasks) {
  * Test stacks whose run has ended and whose task finished, and the volumes
  * the settings name for a finished task. Everything else is listed or left.
  */
-export function cleanDocker(settings, { deleting, records, taskFolders, now }) {
-  const results = [];
+export function cleanDocker(settings, { deleting, records, taskFolders, now, results }) {
   const docker = dockerClient(settings.command);
   const tasks = records.infinitary;
   const note = (what, outcome, detail) => results.push({ what, outcome, detail });
@@ -115,11 +148,12 @@ export function cleanDocker(settings, { deleting, records, taskFolders, now }) {
       else if (!deleting) note(what, "would remove");
       else {
         try {
-          docker.call("rm", "--force", "--volumes", ...members.map((member) => member.Id));
+          const ids = members.map((member) => member.Id);
+          docker.callEach(["rm", "--force", "--volumes"], ids);
           const labelled = ["--quiet", "--filter", `label=${PROJECT}=${project}`];
           for (const kind of ["volume", "network"]) {
             const names = docker.call(kind, "ls", ...labelled);
-            if (names.length > 0) docker.call(kind, "rm", ...names);
+            docker.callEach([kind, "rm"], names);
           }
           note(what, "removed");
         } catch (error) {
@@ -151,5 +185,4 @@ export function cleanDocker(settings, { deleting, records, taskFolders, now }) {
       }
     }
   }
-  return results;
 }
