@@ -119,6 +119,7 @@ The stack goes, with its volumes and networks, once that process has ended and t
 A `volumes` entry goes once its task, named by key, finished at least 7 days ago and no container uses it.
 When Docker does not answer, a run leaves it alone and reports it.
 Unless the answer shows that no engine is running, it also keeps every folder it would have removed, since a container may mount one.
+A `docker` program that cannot be found does not show that.
 
 A cache, stack, volume or folder that fails to go is one of the run's problems.
 

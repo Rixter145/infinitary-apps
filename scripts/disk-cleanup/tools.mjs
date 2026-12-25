@@ -45,25 +45,22 @@ export function cleanCaches(caches, { deleting, processes }) {
 const PROJECT = "com.docker.compose.project";
 
 /**
- * Whether a failed call shows there is no engine to run containers. Any other
- * failure, such as a timeout or a refused socket, leaves that unknown.
+ * Whether a failed call shows there is no engine to run containers: the client
+ * ran and found nothing listening. Any other failure, such as a timeout, a
+ * denied socket or a missing program, leaves that unknown.
  */
 export const engineIsDown = (error) =>
-  error.code === "ENOENT" ||
-  (!/permission denied|access is denied/i.test(error.message) &&
-    /daemon running|cannot find the file specified|no such file or directory|refused/i.test(
-      error.message,
-    ));
+  !/permission denied|access is denied/i.test(error.message) &&
+  /docker (daemon|api)\b.*(daemon running\?|cannot find the file specified|no such file or directory|refused)|error during connect:.*refused/i.test(
+    error.message,
+  );
 
 export function dockerClient(command = ["docker"]) {
   const [file, ...first] = command;
   const call = (...args) => {
     const done = spawnSync(file, [...first, ...args], { encoding: "utf8", timeout: 120_000 });
     if (done.status !== 0) {
-      const failure = new Error(
-        (done.stderr || done.error?.message || `exit ${done.status}`).trim(),
-      );
-      throw Object.assign(failure, { code: done.error?.code });
+      throw new Error((done.stderr || done.error?.message || `exit ${done.status}`).trim());
     }
     return done.stdout.split("\n").filter(Boolean);
   };

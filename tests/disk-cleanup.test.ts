@@ -506,6 +506,44 @@ describe.skipIf(process.platform === "darwin")("a run that may only list", () =>
   });
 });
 
+describe.skipIf(process.platform === "darwin")("a Docker engine that does not answer", () => {
+  let machine: ReturnType<typeof computer>;
+
+  beforeAll(() => {
+    machine = computer();
+  });
+
+  afterAll(() => {
+    machine.db.close();
+    machine.kanban.close();
+  });
+
+  /** A closed task's folder that goes unless a container may mount it. */
+  const runAgainstDocker = (id: string, command: string[]) => {
+    machine.task(id, "cancelled");
+    const idle = join(machine.tasks, id, "temp");
+    write(join(idle, "scrap.txt"));
+    machine.save({ docker: { command } });
+    expect(machine.cli("approve").status).toBe(0);
+    return { idle, result: machine.run("--apply") };
+  };
+
+  it("keeps a folder when the docker program cannot be found", () => {
+    const { idle, result } = runAgainstDocker("no-program", [join(machine.root, "no-docker")]);
+    expect(row(result.kept, idle)?.reason).toMatch(/Docker could not say/);
+    expect(existsSync(idle)).toBe(true);
+  });
+
+  it("removes a folder when the docker program says no engine is running", () => {
+    // What Docker's client printed on Windows with nothing listening on its pipe.
+    const message =
+      "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine; check if the path is correct and if the daemon is running: open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.";
+    const down = `process.stderr.write(${JSON.stringify(message)}); process.exit(1)`;
+    const { idle } = runAgainstDocker("engine-down", [process.execPath, "-e", down, "--"]);
+    expect(existsSync(idle)).toBe(false);
+  });
+});
+
 /** A stand-in engine over a JSON file, answering the calls the script makes. */
 const DOCKER_STAND_IN = `
 const { readFileSync, writeFileSync } = require("node:fs");
