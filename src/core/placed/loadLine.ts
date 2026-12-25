@@ -32,7 +32,7 @@ import {
   programExited,
   stopLoadGroup,
 } from "./loadGroup";
-import { appendJournal, JOURNAL_FILE } from "./loadJournal";
+import { appendJournal, JOURNAL_FILE, type LoadJournalEntry } from "./loadJournal";
 import { addReading, compareInLine, type InLine, round, shown, taskHoldings } from "./loadOrder";
 import { RESTART_PLACES_FILE, RestartPlaces, rejoinBehind } from "./loadRestartPlaces";
 import {
@@ -46,6 +46,7 @@ import {
   LoadRunCalls,
   PEAK_WAIT_MS,
 } from "./loadRunCalls";
+import type { LoadLarge } from "./loadWords";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";
 import { type ProcessReading, readProcesses } from "./processResources";
 import { processRoots } from "./processRoots";
@@ -54,7 +55,7 @@ import { emptyCapacity, pressureBlocksAdmission, resourceCapacity } from "./reso
 import type { CpuWindow, ProcessWindow } from "./resourceSampler";
 import { windowsJobs } from "./windowsProcesses";
 
-export { JOURNAL_FILE, JOURNAL_MAX_BYTES } from "./loadJournal";
+export { JOURNAL_FILE, JOURNAL_MAX_BYTES, type LoadJournalEntry } from "./loadJournal";
 
 /** The operating system's first process adopts a wrapper whose caller ended. */
 const ADOPTER_PID = 1;
@@ -119,42 +120,6 @@ export const UNCOLLECTED_MS = 2 * 60_000;
  */
 export const ENDED_KEPT_MS = 2 * 60_000;
 
-/** One journal line: what the line did, to which run, and what it compared against. */
-export type LoadJournalEntry = {
-  at: string;
-  event: "wait" | "admit" | "blocked" | "exited" | "lapse" | "release" | "refuse" | "unread";
-  taskId: string;
-  hold?: string;
-  demand?: LoadDemand;
-  /** What the line had left to give when it compared, or null without a fresh normal reading. */
-  capacity?: LoadDemand | null;
-  /** installed: judged against installed memory with nothing running; override: a recorded override passed it. */
-  basis?: "capacity" | "installed" | "override";
-  /**
-   * On a blocked front, its passing window (PASSING_WINDOW_MS): window while it
-   * runs, closed after it. On an admission, beside: the run passed the first in
-   * line because it fits beside that run's whole booking, not by the window.
-   */
-  passing?: "window" | "closed" | "beside";
-  pressure?: string;
-  /** A run held because its task's disk read this many free bytes, under the floor. */
-  diskFreeBytes?: number;
-  running?: number;
-  ahead?: number;
-  /** The run's task priority when it is not normal (2): 0 urgent, 1 high, 3 low. */
-  priority?: number;
-  /** A passing admission: the hold first in line that it started ahead of. */
-  passed?: string;
-  residentBytes?: number;
-  /** A running hold's highest summed resident memory over the readings that measured it. */
-  peakBytes?: number;
-  /** How many readings measured the running hold; 0 when the run ended before the first. */
-  readings?: number;
-  /** The app restarted while the hold ran, so its peak and readings count only readings since. */
-  countedSinceRestart?: true;
-  why?: string;
-};
-
 /**
  * `caller` is the wrapper's own caller where the system cannot say who
  * started the leader: on Windows the leader's parent reads as none, so the
@@ -169,14 +134,6 @@ export type LoadClaim = { pid: number; demand: LoadDemand; parent?: string; call
 export type LoadClaimAnswer =
   | (LoadRun & { large?: LoadLarge })
   | { id?: undefined; state: "waiting"; ahead: number; reason: "unavailable" };
-/**
- * A waiting run whose ask is more than half of what this computer gives one
- * run with nothing else running (INF-10863): that room, for each amount the
- * ask takes over half of. Such a run starts only when the line is nearly
- * empty, so its wrapper warns the caller, who alone knows whether the run can
- * use less.
- */
-export type LoadLarge = { cpu?: number; memoryBytes?: number };
 /**
  * What lets the line keep a repeated claim until its run changes: `signal`
  * ends the wait early, answering what the claim first found, and
