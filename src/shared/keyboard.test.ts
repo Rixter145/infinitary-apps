@@ -195,9 +195,9 @@ describe("the command catalog", () => {
       "computers.next",
       "project-focus.open",
       "project-focus.clear",
-      // The approved plan for several first mates on a desktop: the top line's switcher.
       "rails.resize-left",
       "rails.resize-right",
+      // The approved plan for several first mates on a desktop: the top line's switcher.
       "first-mates.open",
       "cards.previous",
       "cards.next",
