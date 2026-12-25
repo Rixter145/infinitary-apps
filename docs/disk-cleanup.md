@@ -19,6 +19,10 @@ It names each folder removed, each that would go, and each kept with the reason.
 A kept row marked `doubtful` is one no rule will ever clear, so a person judges it.
 The command ends with status 1 when the run has a problem to report.
 
+A run stops starting on folders after 120 minutes, or `--limit-minutes <n>`.
+It keeps and lists the folders it had not reached, leaves the caches, and reports this as a problem.
+Each program it runs has its own time limit too, so a run that nobody watches ends.
+
 ## Approval
 
 A run deletes only when an approval is recorded for this computer and for the settings as they read now.

@@ -36,6 +36,8 @@ vi.setConfig({ testTimeout: 180_000, hookTimeout: 180_000 });
 
 const SCRIPT = join(import.meta.dirname, "..", "scripts", "disk-cleanup.mjs");
 const DAY = 24 * 60 * 60 * 1000;
+// A synchronous child blocks the event loop, so Vitest's own timeouts cannot end it.
+const BOUNDED = { timeout: 150_000, killSignal: "SIGKILL" } as const;
 
 type Row = { path: string; reason?: string; doubtful?: boolean };
 type Result = {
@@ -56,7 +58,7 @@ const git = (dir: string, ...args: string[]) =>
   execFileSync(
     "git",
     ["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-C", dir, ...args],
-    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+    { ...BOUNDED, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
   ).trim();
 
 /** A made-up computer: every folder, record and settings file lives under `root`. */
@@ -70,8 +72,8 @@ function computer() {
 
   const remote = join(root, "remote.git");
   const project = join(root, "project");
-  execFileSync("git", ["init", "--quiet", "--bare", "--initial-branch=main", remote]);
-  execFileSync("git", ["clone", "--quiet", remote, project], { stdio: "ignore" });
+  execFileSync("git", ["init", "--quiet", "--bare", "--initial-branch=main", remote], BOUNDED);
+  execFileSync("git", ["clone", "--quiet", remote, project], { ...BOUNDED, stdio: "ignore" });
   write(join(project, ".gitignore"), "ignored/\n");
   git(project, "add", ".");
   git(project, "commit", "--quiet", "-m", "start");
@@ -87,10 +89,13 @@ function computer() {
       "",
     ].join("\n"),
   );
-  execFileSync("git", ["-C", remote, "fast-import", "--quiet"], { input: branches.join("\n") });
+  execFileSync("git", ["-C", remote, "fast-import", "--quiet"], {
+    ...BOUNDED,
+    input: branches.join("\n"),
+  });
 
   const clone = (dir: string) => {
-    execFileSync("git", ["clone", "--quiet", remote, dir], { stdio: "ignore" });
+    execFileSync("git", ["clone", "--quiet", remote, dir], { ...BOUNDED, stdio: "ignore" });
     return dir;
   };
 
@@ -143,6 +148,7 @@ function computer() {
 
   const cli = (...args: string[]) =>
     spawnSync(process.execPath, [SCRIPT, ...args, "--settings", settingsFile], {
+      ...BOUNDED,
       encoding: "utf8",
       cwd: root,
     });
@@ -482,6 +488,15 @@ describe.skipIf(process.platform === "darwin")("a run that may only list", () =>
     expect([done.status, done.stderr]).toEqual([1, expect.stringContaining("testStack, unknown")]);
   });
 
+  it("stops at its time limit, keeping and listing what it had not reached", () => {
+    machine.save();
+    expect(machine.cli("approve").status).toBe(0);
+    const result = machine.run("--apply", "--limit-minutes", "0");
+    expect(row(result.kept, folder)?.reason).toMatch(/0-minute limit/);
+    expect(result.problems.join("\n")).toMatch(/1 folders and the caches wait/);
+    expect(existsSync(folder)).toBe(true);
+  });
+
   it("only lists task folders on a computer without the app's record", () => {
     machine.save({ records: {} });
     expect(machine.cli("approve").status).toBe(0);
@@ -544,7 +559,7 @@ describe.skipIf(process.platform === "darwin")("Docker cleanup", () => {
     machine = computer();
     const closed = machine.task("closed", "cancelled");
     const open = machine.task("open", "running");
-    const gone = spawnSync(process.execPath, ["-e", ""]).pid;
+    const gone = spawnSync(process.execPath, ["-e", ""], BOUNDED).pid;
     const stack = (id: string, pid: number, task: string) => ({
       id,
       project: `t-e2e-${pid}`,

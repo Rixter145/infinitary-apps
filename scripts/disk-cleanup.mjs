@@ -5,6 +5,7 @@
  *
  *   node disk-cleanup.mjs run --settings <file>            lists, changes nothing
  *   node disk-cleanup.mjs run --settings <file> --apply    deletes, once approved
+ *                              (--limit-minutes <n>: stop starting on folders, 120)
  *   node disk-cleanup.mjs approve --settings <file>        records the approval
  *   node disk-cleanup.mjs schedule --settings <file>       registers the daily run
  */
@@ -98,7 +99,12 @@ function takeLock(dir) {
   return () => rmSync(file, { force: true });
 }
 
-function sweep(settings, { apply, approved, result }) {
+function sweep(settings, { apply, approved, minutes, result }) {
+  // Every program the run starts has its own time limit; this bounds how many it starts.
+  const deadline = Date.now() + minutes * 60_000;
+  const late = () => Date.now() >= deadline;
+  const limit = `the run reached its ${minutes}-minute limit`;
+  let unreached = 0;
   const records = readRecords(settings.records);
   result.problems.push(...records.problems);
   const deleting = apply && approved && records.problems.length === 0;
@@ -163,6 +169,11 @@ function sweep(settings, { apply, approved, result }) {
     }
     if (listed.missing) result.problems.push(`${folder.path} is not there`);
     for (const candidate of listed.found) {
+      if (late()) {
+        unreached += 1;
+        result.kept.push({ path: candidate.path, reason: limit });
+        continue;
+      }
       let item = judge(folder, candidate, listing);
       if (!item.kept && deleting) {
         // Right before the delete, every rule again: the record, Git and the running programs.
@@ -186,14 +197,18 @@ function sweep(settings, { apply, approved, result }) {
       else result[deleting ? "removed" : "wouldRemove"].push(row);
     }
   }
-  result.caches = cleanCaches(settings.caches, { deleting, processes: runningProcesses });
+  if (late() && (unreached > 0 || settings.caches.length > 0)) {
+    result.problems.push(`${limit}; ${unreached} folders and the caches wait for the next run`);
+  } else {
+    result.caches = cleanCaches(settings.caches, { deleting, processes: runningProcesses });
+  }
   for (const { what, outcome, detail } of [...result.docker, ...result.caches]) {
     if (outcome === "failed") result.problems.push(`${what} failed: ${detail}`);
   }
 }
 
 /** One run, whose dated result list is written whether or not it finishes. */
-export function run(settingsFile, { apply }) {
+export function run(settingsFile, { apply, minutes }) {
   const settings = readSettings(settingsFile);
   mkdirSync(settings.reportDir, { recursive: true });
   const release = takeLock(settings.reportDir);
@@ -211,7 +226,8 @@ export function run(settingsFile, { apply }) {
   };
   const file = join(settings.reportDir, `cleanup-${result.startedAt.replaceAll(":", "-")}.json`);
   try {
-    sweep(settings, { apply, approved: isApproved(settingsFile, settings), result });
+    const approved = isApproved(settingsFile, settings);
+    sweep(settings, { apply, approved, minutes, result });
     result.finishedAt = new Date().toISOString();
   } catch (error) {
     result.problems.push(`the run failed: ${error.message}`);
@@ -246,6 +262,7 @@ function main(argv) {
       name: { type: "string", default: "disk-cleanup" },
       at: { type: "string", default: "03:30" },
       print: { type: "boolean", default: false },
+      "limit-minutes": { type: "string", default: "120" },
     },
   });
   const [verb] = positionals;
@@ -278,7 +295,9 @@ function main(argv) {
     console.log(schedule({ name: values.name, at: values.at, command, print: values.print }));
     return 0;
   }
-  const done = run(settingsFile, { apply: values.apply });
+  const minutes = Number(values["limit-minutes"]);
+  if (!(minutes >= 0)) throw new Error("--limit-minutes must be a number");
+  const done = run(settingsFile, { apply: values.apply, minutes });
   console.log(summary(done));
   return done.result.problems.length > 0 ? 1 : 0;
 }
