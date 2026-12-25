@@ -14,6 +14,7 @@ import { absentKeychain } from "../host";
 import { servedStartersFile } from "../models/servedStarters";
 import { ActivityStore } from "../storage/activityStore";
 import { openInMemoryDatabase } from "../storage/db";
+import { UsageStore } from "../storage/usageStore";
 import { limitingResetOf } from "./catalog";
 import { CLAUDE_ASK_INTERVAL_MS } from "./fetchQuota";
 import { quotaContextLine, startHomeQuota } from "./homeQuota";
@@ -78,6 +79,7 @@ async function heldHome(
   };
   const reads: string[] = [];
   let pushes = 0;
+  const db = openInMemoryDatabase();
   let onSettled = () => {};
   const store = createOwnAccounts({
     paths: { accountsDir: join(dir, "accounts") },
@@ -133,7 +135,7 @@ async function heldHome(
         ];
   const home = startHomeQuota({
     standIns: {},
-    db: openInMemoryDatabase(),
+    db,
     own: store,
     auth: { catalogModels: () => [] } as never,
     broadcast: () => {
@@ -145,7 +147,7 @@ async function heldHome(
   onSettled = () => {
     if (pushes < 100) home.quota.recatalog();
   };
-  return { store, home, reads, pushes: () => pushes, releases, ids, login, dir };
+  return { store, home, reads, pushes: () => pushes, releases, ids, login, dir, db };
 }
 
 /** Lets every promise the reads chained settle; a loop on microtasks alone never stops. */
@@ -312,6 +314,65 @@ describe("the names a Claude sign-in goes by in the published views", () => {
       { text: "Your first mate is answering again on sam@example.com." },
     ]);
   });
+});
+
+// The captain, on the plan for the computer load view: "Name them too, with a
+// later low-priority app change" - the account of a task on another computer.
+it("names usage booked on another computer's account in v_usage_v1, also after that computer is away and the home restarted", async () => {
+  const account = (id: string, providerId: string, label: string) => ({
+    id,
+    providerId,
+    label,
+    enabled: true,
+    onTerminalLogin: false,
+    onAccess: false,
+    spent: false,
+  });
+  const xps = (
+    accounts: ReturnType<typeof account>[] | null,
+  ): Pick<Computer, "place" | "signIns"> => ({
+    place: devicePlace([{ id: "xps", name: "rix-bot-XPS" }], "xps"),
+    signIns: {
+      now: () => (accounts === null ? null : { accounts, allowance: null }),
+    } as unknown as Computer["signIns"],
+  });
+  const said = xps([
+    account("acct_ad52d261", CLAUDE_PROVIDER_ID, "alex@example.net"),
+    account("acct_7c1e93b0", "openai-codex", "Codex Personal"),
+  ]);
+  const { store, home, db } = await heldHome({ held: false, computers: () => [said] });
+  await home.quota.refresh("startup");
+  const usage = new UsageStore(db);
+  const booked = (taskId: string, accountId?: string) =>
+    usage.record({
+      taskId,
+      ...(accountId ? { accountId } : {}),
+      usage: { input: 1200, output: 80 },
+      at: Date.parse("2026-12-24T21:13:00Z"),
+    });
+  booked("on-claude", "acct_ad52d261");
+  booked("on-codex", "acct_7c1e93b0");
+  booked("no-account");
+  booked("never-named", "acct_5f0b22aa");
+  const names = () => db.prepare("SELECT task_id, account_label FROM v_usage_v1 ORDER BY id").all();
+  const expected = [
+    { task_id: "on-claude", account_label: "alex@example.net" },
+    { task_id: "on-codex", account_label: "Codex Personal" },
+    { task_id: "no-account", account_label: null },
+    { task_id: "never-named", account_label: null },
+  ];
+  expect(names()).toEqual(expected);
+
+  const restarted = startHomeQuota({
+    standIns: {},
+    db,
+    own: store,
+    auth: { catalogModels: () => [] } as never,
+    broadcast: () => {},
+    computers: () => [xps(null)],
+  });
+  await restarted.quota.refresh("startup");
+  expect(names()).toEqual(expected);
 });
 
 const READ_AT = Date.parse("2026-12-08T07:59:00Z");

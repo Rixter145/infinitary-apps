@@ -233,6 +233,9 @@ WHERE e.kind <> 'decided'`,
     // quota read names it (`panelAccountLabel`), from the latest quota
     // reading: never by its internal id, and never by `accountLabel`, which
     // for a Claude account is its sign-in email.
+    // Usage from a computer that runs work is booked on that computer's own
+    // account id, which has no quota row here, so the reading names those
+    // accounts beside its rows (`panelComputerAccounts`).
     name: "v_usage_v1",
     columns: [
       "id",
@@ -252,11 +255,18 @@ WHERE e.kind <> 'decided'`,
       "cost",
     ],
     select: `WITH labels AS MATERIALIZED (
-  SELECT json_extract(p.value, '$.accountId') AS account_id,
-         MAX(json_extract(p.value, '$.panelAccountLabel')) AS label
-  FROM quota_snapshots q, json_each(q.json, '$.providers') p
-  WHERE q.id = ${LATEST_SNAPSHOT} AND json_extract(p.value, '$.accountId') IS NOT NULL
-  GROUP BY json_extract(p.value, '$.accountId')
+  SELECT account_id, MAX(label) AS label FROM (
+    SELECT json_extract(p.value, '$.accountId') AS account_id,
+           json_extract(p.value, '$.panelAccountLabel') AS label
+    FROM quota_snapshots q, json_each(q.json, '$.providers') p
+    WHERE q.id = ${LATEST_SNAPSHOT}
+    UNION ALL
+    SELECT json_extract(c.value, '$.accountId'), json_extract(c.value, '$.label')
+    FROM quota_snapshots q, json_each(q.json, '$.panelComputerAccounts') c
+    WHERE q.id = ${LATEST_SNAPSHOT}
+  )
+  WHERE account_id IS NOT NULL
+  GROUP BY account_id
 )
 SELECT
   u.id AS id,
