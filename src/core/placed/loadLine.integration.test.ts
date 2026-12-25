@@ -662,7 +662,8 @@ describe("the declared heavy-run line through its native command", () => {
     let now = 0;
     const line = new LoadLine({ stateFile: join(dir, "load.json"), now: () => now });
     lines.push(line);
-    // The recorded reading gives 6.16 processors: A takes 4, so B's 4 waits.
+    // The recorded reading gives 6.16 processors: A takes 4, so B's 6.1 waits. An empty
+    // computer gives 8, so after C's 1 no other 1-processor run fits beside B's 6.1.
     line.observe(reading, null);
     const channel = await AxiChannel.open({
       spawner: forkChildProcess(entry),
@@ -695,7 +696,7 @@ describe("the declared heavy-run line through its native command", () => {
       const a = start("A", "4");
       started.push(a);
       await expect.poll(a.output).toContain("started");
-      const b = start("B", "4");
+      const b = start("B", "6.1");
       started.push(b);
       await expect.poll(states).toEqual([
         ["A", "running", 0],
@@ -728,7 +729,7 @@ describe("the declared heavy-run line through its native command", () => {
       // 5.6 processors available minus A (4) and C (1) leaves 0.6 for B.
       expect(line.snapshot().runs[1]?.free?.cpu).toBe(0.6);
       // The recorded reading again: 1.16 processors beside A and C, so D fits and
-      // only the closed 5-minute window holds it.
+      // only the closed 5-minute window holds it, since beside B's 6.1 and C it passes 8.
       now = 5 * 60_000;
       line.observe(reading, null);
       const d = start("D", "1");
@@ -741,12 +742,13 @@ describe("the declared heavy-run line through its native command", () => {
       ]);
       // The line holds D before its wrapper has printed the answer it was given.
       await expect.poll(d.errors).toContain("reason: line");
-      // A and C finish: B starts alone, and D fits beside it.
+      // A and C finish: B starts alone, and D once B finishes.
       a.child.stdin.end();
       c.child.stdin.end();
       expect(await a.ended).toBe(0);
       expect(await c.ended).toBe(0);
       await expect.poll(b.output).toContain("started");
+      b.child.stdin.end();
       await expect.poll(d.output).toContain("started");
       // B's room changed while it waited; its crewmate was shown the wait once.
       expect(b.errors().match(/state: waiting/g)).toHaveLength(1);
@@ -771,7 +773,7 @@ describe("the declared heavy-run line through its native command", () => {
       priority: (taskId) => priorities.get(taskId),
     });
     lines.push(line);
-    // The recorded reading gives 6.16 processors: A takes 4, so neither B's nor C's 4 fits.
+    // The recorded reading gives 6.16 processors: A takes 4, so neither B's 4 nor C's 6.1 fits.
     line.observe(reading, null);
     const channel = await AxiChannel.open({
       spawner: forkChildProcess(entry),
@@ -804,7 +806,7 @@ describe("the declared heavy-run line through its native command", () => {
         ["B", "waiting", 0],
       ]);
       // C is urgent and joins later: it waits first in line, and its crewmate is told its priority.
-      const c = start("C", "4");
+      const c = start("C", "6.1");
       started.push(c);
       await expect.poll(states).toEqual([
         ["A", "running", 0],
@@ -812,8 +814,9 @@ describe("the declared heavy-run line through its native command", () => {
         ["C", "waiting", 0],
       ]);
       await expect.poll(c.errors).toContain("priority: 0");
-      // D is low and fits the 2.16 processors beside A, but never passes C.
-      const d = start("D", "1");
+      // D is low and fits the 2.16 processors beside A, but with C's 6.1 it passes the 8 an
+      // empty computer gives, so it waits behind C.
+      const d = start("D", "2");
       started.push(d);
       await expect.poll(states).toEqual([
         ["A", "running", 0],
