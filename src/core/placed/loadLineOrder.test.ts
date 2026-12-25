@@ -268,7 +268,9 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
       (taskId) => (taskId === "lab" && clock.now > 0 ? 3 : undefined),
     );
     f.line.observe(busy, rows);
-    await f.line.forTask("lab").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: 9.8 * gib } });
+    await f.line
+      .forTask("lab")
+      .claim({ pid: 4302, demand: { cpu: 2, memoryBytes: Math.round(9.8 * gib) } });
     const front = await held(
       f.line.forTask("B").claim({ pid: 4403, demand: { cpu: 2, memoryBytes: 6 * gib } }),
     );
@@ -297,7 +299,9 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
       () => clock.now,
     );
     f.line.observe(busy, rows);
-    await f.line.forTask("A").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: 9.8 * gib } });
+    await f.line
+      .forTask("A")
+      .claim({ pid: 4302, demand: { cpu: 2, memoryBytes: Math.round(9.8 * gib) } });
     await f.line.forTask("B").claim({ pid: 4403, demand: { cpu: 2, memoryBytes: 11 * gib } });
     const since = new Map<number, number>();
     let started: number | undefined;
@@ -364,7 +368,9 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
       );
     const before = open();
     before.line.observe(busy, rows);
-    await before.line.forTask("A").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: 9.8 * gib } });
+    await before.line
+      .forTask("A")
+      .claim({ pid: 4302, demand: { cpu: 2, memoryBytes: Math.round(9.8 * gib) } });
     await before.line.forTask("B").claim({ pid: 4403, demand: { cpu: 2, memoryBytes: 6 * gib } });
     before.line.dispose();
 
@@ -409,7 +415,9 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     expect(b).toMatchObject({ state: "waiting", ahead: 0, reason: "capacity" });
     expect(b.priority).toBeUndefined();
     const c = await held(
-      f.line.forTask("C").claim({ pid: 4503, demand: { cpu: 6, memoryBytes: 12.7 * gib } }),
+      f.line
+        .forTask("C")
+        .claim({ pid: 4503, demand: { cpu: 6, memoryBytes: Math.round(12.7 * gib) } }),
     );
     expect(c).toMatchObject({ state: "waiting", ahead: 0, reason: "capacity", priority: 0 });
     // The record's Run row says so first; a normal run's line says nothing of priority.
@@ -638,7 +646,7 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     f.line.observe(busy, rows);
     await f.line.forTask("A").claim({ pid: 4302, demand: { cpu: 4, memoryBytes: gib } });
     const b = await held(
-      f.line.forTask("B").claim({ pid: 4403, demand: { cpu: 6, memoryBytes: gib } }),
+      f.line.forTask("B").claim({ pid: 4403, demand: { cpu: 10, memoryBytes: gib } }),
     );
     // B is first for 3 minutes, then C, more urgent, joins ahead of it.
     clock.now = 3 * minute;
@@ -667,7 +675,8 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
     expect(
       f.journal().find((entry) => entry.event === "admit" && entry.taskId === "F"),
     ).toMatchObject({ passed: b.id });
-    // At 6 minutes B's window is used up, 3 minutes then 2, so G fits the 0.6 left and waits.
+    // At 6 minutes B's window is used up, 3 minutes then 2, so G fits the 0.6 left and waits:
+    // beside F's 1 and B's 10 its 0.5 passes the 11.2 there are.
     clock.now = 6 * minute;
     f.line.observe(busy, rows);
     expect(

@@ -678,11 +678,11 @@ describe("a computer's line ranked by the home's priorities", () => {
       line.forTask(taskId).claim({ pid, demand: { cpu, memoryBytes: gib } });
     const order = () =>
       line.snapshot().runs.map((run) => [run.taskId, run.state, run.ahead, run.priority]);
-    // The repair starts low. The app's run takes 6 of 7.6 processors; the suite needs 6 and
-    // waits first; the repair needs 1.5, which fits, but a low run may not pass a normal one.
+    // The repair starts low. The app's run takes 6 of 7.6 processors; the suite needs 10 and
+    // waits first; the repair's 1.5 fits, but it is low and with the suite's 10 passes 11.2.
     tasks.updateFields(third, { priority: 3 }, "host");
     expect((await claim(first, 4302, 6)).state).toBe("running");
-    await claim(second, 4403, 6);
+    await claim(second, 4403, 10);
     await claim(third, 4503, 1.5);
     expect(order()).toEqual([
       [first, "running", 0, undefined],
