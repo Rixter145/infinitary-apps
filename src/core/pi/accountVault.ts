@@ -4,11 +4,11 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
-  renameSync,
   rmdirSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import type { AccountView } from "@shared/accounts";
@@ -61,12 +61,7 @@ import type { AppPaths } from "../paths";
 import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
 import { AccountVaultCustom } from "./accountVaultCustom";
 import type { AccountVaultOptions } from "./accountVaultOptions";
-import {
-  findSignedOutClaude,
-  forgetSignedOutChoice,
-  keepSignedOutClaude,
-  reviveSignedOutClaude,
-} from "./claudeSignedOut";
+import { SignedOutClaudeAccounts } from "./claudeSignedOut";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { OPENAI_VOICE_MISSES, type OpenAiVoiceMiss } from "./customApiAccounts";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
@@ -174,12 +169,14 @@ export class AccountVault {
   /** The registry file is there but could not be read (`mayHoldAccounts`). */
   private registryUnread = false;
   private readonly customConnections: AccountVaultCustom;
+  private readonly signedOut: SignedOutClaudeAccounts;
 
   private constructor(
     private readonly paths: Pick<AppPaths, "accountsDir">,
     private readonly options: AccountVaultOptions,
   ) {
     this.registry = this.loadRegistry();
+    this.signedOut = new SignedOutClaudeAccounts(paths.accountsDir);
     if (!this.registryUnread && migrateOneActivePins(this.registry)) this.saveRegistry();
     this.now = options.now ?? Date.now;
     this.pi = options.pi ?? new PiAccountBackend();
@@ -367,16 +364,15 @@ export class AccountVault {
         lastConnectedAt: Date.now(),
         ...(login ? { login } : {}),
       };
-      const kept = findSignedOutClaude(this.paths.accountsDir, login, this.registry.accounts);
       const revived =
-        kept &&
-        reviveSignedOutClaude(this.paths.accountsDir, record, kept, {
+        login &&
+        (await this.signedOut.revive(login, record, {
           registry: this.registry,
           seen: [this.lastHealth, this.lastStatus, this.healthReadAt, this.statusReadAt],
           backend,
           moveStore: (from, to) => this.moveStoreDir(providerId, from, to),
           save: () => this.saveRegistry(),
-        });
+        }));
       if (revived) return revived;
       const isFirstOfProvider = !this.registry.accounts.some(
         (entry) => entry.providerId === providerId,
@@ -411,11 +407,13 @@ export class AccountVault {
   }
 
   /**
-   * Resolves once every failed sign-in's store is gone for good: whoever
+   * Resolves once every failed sign-in's store is gone for good and no change
+   * to the disconnected Claude accounts is still being saved: whoever
    * stops the vault's owner, and then removes its folder, waits here first.
    */
   async swept(): Promise<void> {
     while (this.sweeping.size > 0) await Promise.allSettled([...this.sweeping]);
+    await this.signedOut.settled();
   }
 
   /** Custom credentials are submitted once to their Pi-bound owner, never returned. */
@@ -610,25 +608,26 @@ export class AccountVault {
     const codexHome = this.codexHomeDir(account.providerId, accountId);
     if (this.options.signOutCodex && existsSync(codexHome))
       await this.options.signOutCodex(codexHome).catch(() => undefined);
-    backend.forget?.(accountId);
-    this.lastStatus.delete(accountId);
-    this.statusReadAt.delete(accountId);
-    this.lastHealth.delete(accountId);
-    this.healthReadAt.delete(accountId);
-    this.removeStoreDir(account.providerId, accountId);
-    const pinned = this.registry.pins[account.providerId] === accountId;
-    // The row as it stands now: a setting changed while the logout ran is kept.
-    const row = this.registry.accounts.find((entry) => entry.id === accountId);
-    if (login && row)
-      keepSignedOutClaude(this.paths.accountsDir, login, row, {
-        pinned,
+    const isPinned = () => this.registry.pins[account.providerId] === accountId;
+    const forget = () => {
+      backend.forget?.(accountId);
+      this.lastStatus.delete(accountId);
+      this.statusReadAt.delete(accountId);
+      this.lastHealth.delete(accountId);
+      this.healthReadAt.delete(accountId);
+      this.removeStoreDir(account.providerId, accountId);
+      this.registry.accounts = this.registry.accounts.filter((entry) => entry.id !== accountId);
+      if (isPinned()) delete this.registry.pins[account.providerId];
+      this.saveRegistry();
+    };
+    if (login) {
+      const current = () => ({
+        row: this.registry.accounts.find((entry) => entry.id === accountId),
+        pinned: isPinned(),
         firstMate: held.firstMate,
       });
-    this.registry.accounts = this.registry.accounts.filter((entry) => entry.id !== accountId);
-    if (pinned) {
-      delete this.registry.pins[account.providerId];
-    }
-    this.saveRegistry();
+      await this.signedOut.keep(login, current, forget);
+    } else forget();
     return outcome;
   }
 
@@ -1511,12 +1510,12 @@ export class AccountVault {
       this.registry.pins[providerId] = accountId;
     }
     this.saveRegistry();
-    if (providerId === CLAUDE_PROVIDER_ID) forgetSignedOutChoice(this.paths.accountsDir, "pinned");
+    if (providerId === CLAUDE_PROVIDER_ID) this.signedOut.forgetChoice("pinned");
   }
 
   /** The person chose the first mate's account: no removed one takes that back. */
   forgetSignedOutFirstMate(): void {
-    forgetSignedOutChoice(this.paths.accountsDir, "firstMate");
+    this.signedOut.forgetChoice("firstMate");
   }
 
   /** Selection bookkeeping: the round-robin cursor among unknown quota. */
@@ -1679,10 +1678,10 @@ export class AccountVault {
   }
 
   /** Renames one account's store to another id's, over any leftover of that id's removal. */
-  private moveStoreDir(providerId: string, from: string, to: string): void {
+  private async moveStoreDir(providerId: string, from: string, to: string): Promise<void> {
     const target = this.storeDir(providerId, to);
-    rmSync(target, { recursive: true, force: true });
-    renameSync(this.storeDir(providerId, from), target);
+    await rm(target, { recursive: true, force: true });
+    await rename(this.storeDir(providerId, from), target);
   }
 
   private removeStoreDir(providerId: string, accountId: string): void {

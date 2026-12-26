@@ -204,6 +204,35 @@ describe("signing a removed Claude account in again", () => {
     expect(await again.status(fresh.id)).toMatchObject({ connected: true });
   });
 
+  // The rule: account changes under way at once each keep what the others saved.
+  it("remembers both accounts when two are disconnected at once", async () => {
+    const w = world();
+    const work = await w.connect(WORK);
+    const spare = await w.connect(SPARE);
+    await Promise.all([w.vault.remove(work.id), w.vault.remove(spare.id)]);
+
+    expect((await w.connect(WORK)).id).toBe(work.id);
+    expect((await w.connect(SPARE)).id).toBe(spare.id);
+  });
+
+  it("leaves the crew pin off when it was cleared while the account was coming back", async () => {
+    const w = world();
+    const work = await w.connect(WORK);
+    w.vault.setPin(CLAUDE_PROVIDER_ID, work.id);
+    await w.vault.remove(work.id);
+    const inner = w.vault as unknown as {
+      moveStoreDir: (providerId: string, from: string, to: string) => Promise<void>;
+    };
+    const move = inner.moveStoreDir.bind(w.vault);
+    vi.spyOn(inner, "moveStoreDir").mockImplementation(async (...args) => {
+      await move(...args);
+      w.vault.setPin(CLAUDE_PROVIDER_ID, null);
+    });
+
+    expect((await w.connect(WORK)).id).toBe(work.id);
+    expect(w.vault.pinnedAccount(CLAUDE_PROVIDER_ID)).toBeUndefined();
+  });
+
   it.each([
     ["another account", true],
     ["no account", false],
