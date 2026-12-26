@@ -14,11 +14,6 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 const gitRm = (process.env.PATH ?? "")
   .split(delimiter)
   .find((dir) => dir !== "" && existsSync(join(dir, "rm.exe")));
-const routes = [
-  { name: "the delete inside Electron", path: "" },
-  ...(gitRm ? [{ name: "Git's rm", path: gitRm }] : []),
-];
-
 describe.runIf(process.platform === "win32")("the trash delete on Windows", () => {
   let inElectron: Awaited<ReturnType<typeof bundleForElectron>>;
 
@@ -26,27 +21,42 @@ describe.runIf(process.platform === "win32")("the trash delete on Windows", () =
     inElectron = await bundleForElectron("tests/helpers/deleteTreeProcess.ts");
   });
 
-  it.each(routes)(
-    "$name removes an app's archive and leaves what a junction points at",
-    ({ path }) => {
-      const root = scratchDir("infinitary-delete-tree-");
-      const trashed = join(root, "trashed");
-      const resources = join(trashed, "old-version", "resources");
-      mkdirSync(resources, { recursive: true });
-      copyFileSync(
-        join(dirname(electronBinary()), "resources", "default_app.asar"),
-        join(resources, "default_app.asar"),
-      );
-      const outside = join(root, "outside");
-      mkdirSync(outside);
-      writeFileSync(join(outside, "kept.txt"), "another task's\n");
-      symlinkSync(outside, join(trashed, "link"), "junction");
+  /** A closed task's folder holding an app's archive and a junction out of it. */
+  function trashedCopy() {
+    const root = scratchDir("infinitary-delete-tree-");
+    const trashed = join(root, "trashed");
+    const resources = join(trashed, "old-version", "resources");
+    mkdirSync(resources, { recursive: true });
+    copyFileSync(
+      join(dirname(electronBinary()), "resources", "default_app.asar"),
+      join(resources, "default_app.asar"),
+    );
+    const outside = join(root, "outside");
+    mkdirSync(outside);
+    writeFileSync(join(outside, "kept.txt"), "another task's\n");
+    symlinkSync(outside, join(trashed, "link"), "junction");
+    return { trashed, outside };
+  }
 
-      const deleted = inElectron(trashed, path);
+  /** The folder went whole, and what its junction pointed at stayed. */
+  function deleteLeavesTarget(...route: string[]): void {
+    const { trashed, outside } = trashedCopy();
 
-      expect(deleted.status, deleted.stderr).toBe(0);
-      expect(existsSync(trashed)).toBe(false);
-      expect(existsSync(join(outside, "kept.txt"))).toBe(true);
+    const deleted = inElectron(trashed, ...route);
+
+    expect(deleted.status, deleted.stderr).toBe(0);
+    expect(existsSync(trashed)).toBe(false);
+    expect(existsSync(join(outside, "kept.txt"))).toBe(true);
+  }
+
+  it("the delete inside Electron removes an app's archive and leaves what a junction points at", () => {
+    deleteLeavesTarget("");
+  });
+
+  it.skipIf(!gitRm)(
+    "Git's rm removes an app's archive and leaves what a junction points at",
+    () => {
+      deleteLeavesTarget(gitRm as string, "rm-only");
     },
   );
 });

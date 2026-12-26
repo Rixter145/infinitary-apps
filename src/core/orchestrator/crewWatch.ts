@@ -206,7 +206,8 @@ export class CrewWatch {
         (await this.core.settling.closing.retireWorkspace(record.id, { noteKept: false })) ===
         "kept"
       )
-        kept.push({ title: record.title, dir });
+        // A work computer's folder is never inspected at the home (./taskClose.ts).
+        kept.push({ title: record.title, dir: record.deviceId ? "" : dir });
     }
     const orphansKept = await this.retireOrphanWorktrees();
     // A copy a program runs from is kept for that reason, whatever its save did.
