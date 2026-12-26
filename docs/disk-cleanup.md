@@ -12,6 +12,7 @@ node disk-cleanup.mjs run --settings <file>            # lists, changes nothing
 node disk-cleanup.mjs approve --settings <file>        # records this computer's approval
 node disk-cleanup.mjs run --settings <file> --apply    # deletes by the rules
 node disk-cleanup.mjs schedule --settings <file>       # registers the daily run
+node disk-cleanup.mjs check --settings <file>          # Windows: did its last start succeed
 ```
 
 Every run writes a dated list, `cleanup-<time>.json`, in the settings' `reportDir`.
@@ -19,7 +20,7 @@ It names each folder removed, each that would go, and each kept with the reason.
 A kept row marked `doubtful` is one no rule will ever clear, so a person judges it.
 The command ends with status 1 when the run has a problem to report.
 
-A run stops starting on folders after 120 minutes, or `--limit-minutes <n>`.
+A run stops starting on folders after 120 minutes, or `--limit-minutes <n>`, which `schedule` also takes for the daily run.
 It keeps and lists the folders it had not reached, leaves the caches, and reports this as a problem.
 Each program it runs has its own time limit too, so a run that nobody watches ends.
 
@@ -73,7 +74,7 @@ Both records are opened read-only.
 
 ## What lets a folder go
 
-All of these hold, checked when the run lists it and again right before it is deleted:
+All of these hold, checked once per run; a deleting run checks a folder right before it deletes it:
 
 1. Every task it belongs to finished (done or dropped, or done or archived in Hermes) at least 7 days ago.
 2. It is not a link or junction and is not reached through one.
@@ -83,6 +84,7 @@ All of these hold, checked when the run lists it and again right before it is de
 6. Each repository in it has no uncommitted or untracked file, no stash, no unfinished rebase, merge or bisect, and no other working copy that depends on it.
 7. A remote, asked at that moment, holds each of its commits.
    A remote inside a folder the settings list does not count.
+   A deleting run fetches first; a listing run writes nothing, so it can name such a copy as unsaved when its remote has moved on.
 8. No running program is seen using it: its program file or a loaded library lies inside, its command line names it, its working folder or an open file is inside, or a running container mounts it.
 
 A rule the run finds it cannot check keeps the folder.
@@ -111,7 +113,8 @@ Its branch stays.
 
 Each cache is pruned by its own tool: `uv cache prune`, `pnpm store prune` or `npm cache verify`.
 A run skips them while a package install is running.
-The installer itself counts, not a shell or a queue still waiting to start one.
+The installer itself counts, also when Corepack starts it, not a shell or a queue still waiting to start one.
+`yarn` with no command is an install.
 `npx`, `uvx`, `exec`, `dlx` and `create` count only until they have started the program they fetch.
 A cache entry can name another `command` to start the tool with.
 
@@ -133,6 +136,8 @@ It records the Node and script paths it was started with, so run it again after 
 
 - **Windows**: a Task Scheduler task that starts as soon as the computer is back after a missed time.
   It reads the time on the computer's own clock, and runs while that user is signed in.
-  It opens no window, and the task's last result reads 0 whatever the run found: read the result list.
+  It opens no window, and the task's last result reads 0 even when the run failed or never got going, so never read it as success.
+  `check` compares the task's last start with the result lists instead, for the same `--name`.
+  It ends with status 1 and says why when that start left no list, did not finish, is still going or had a problem.
 - **Linux**: a systemd user timer with `Persistent=true`, on Pacific time.
   It runs while the user is signed out only with lingering on (`loginctl enable-linger`).

@@ -118,13 +118,37 @@ export function loadedReason(images) {
 
 const PACKAGE_PROGRAM = /^(pip3?|uvx?|npm|npx|pnpm|pnpx|yarn|bunx?)(\.exe|\.cmd|\.c?js|\.mjs|-cli\.js)?$/i;
 const INTERPRETER = /^(node|python[\d.]*)(\.exe)?$/i;
-const INSTALLS = new Set(["install", "i", "ci", "add", "sync", "update", "upgrade", "lock"]);
+const INSTALLS = new Set([
+  "install",
+  "i",
+  "ci",
+  "clean-install",
+  "install-clean",
+  "ic",
+  "add",
+  "sync",
+  "update",
+  "upgrade",
+  "lock",
+]);
 // These fetch a program and then stay for as long as it runs.
 const LAUNCHERS = new Set(["npx", "uvx", "pnpx", "bunx"]);
 const LAUNCHING = new Set(["exec", "x", "dlx", "create", "uvx"]);
 const RUNNING = new Set(["run", "run-script", "test", "start"]);
+// Runs the package manager named next inside its own process.
+const COREPACK = /^corepack(\.exe|\.cmd|\.c?js)?$/i;
+const YARN_VALUED =
+  /^--(cwd|cache-folder|global-folder|link-folder|modules-folder|mutex|network-concurrency|network-timeout|registry)$/;
+const YARN_ANSWERS = /^(-v|--version|-h|--help)$/;
 
 const programName = (word = "") => word.split(/[\\/]/).pop();
+
+/** Yarn installs when it is given no command, whatever flags it has. */
+const isBareYarn = (args) =>
+  args.every(
+    (word, at) =>
+      !YARN_ANSWERS.test(word) && (word.startsWith("-") || YARN_VALUED.test(args[at - 1] ?? "")),
+  );
 
 /**
  * "install", "launch" or null, judged by the program itself: a shell, queue or
@@ -140,6 +164,10 @@ function installKind(command) {
     const script = words.findIndex((word, at) => at > 0 && !word.startsWith("-"));
     words = script < 0 ? [] : words.slice(script);
   }
+  if (COREPACK.test(programName(words[0]))) {
+    // Corepack takes the version to use in the name, as in `pnpm@9.1.0`.
+    words = words.slice(1).map((word, at) => (at === 0 ? word.replace(/@.*$/, "") : word));
+  }
   const program = PACKAGE_PROGRAM.exec(programName(words[0]))?.[1].toLowerCase();
   if (!program) return null;
   if (LAUNCHERS.has(program)) return "launch";
@@ -149,7 +177,7 @@ function installKind(command) {
     if (LAUNCHING.has(word) || (word === "run" && words[at - 1] === "tool")) return "launch";
     if (RUNNING.has(word)) return null;
   }
-  return null;
+  return program === "yarn" && isBareYarn(words.slice(1)) ? "install" : null;
 }
 
 /** A launcher is still installing until it has started the program it fetched. */

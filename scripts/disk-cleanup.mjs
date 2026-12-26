@@ -8,6 +8,7 @@
  *                              (--limit-minutes <n>: stop starting on folders, 120)
  *   node disk-cleanup.mjs approve --settings <file>        records the approval
  *   node disk-cleanup.mjs schedule --settings <file>       registers the daily run
+ *   node disk-cleanup.mjs check --settings <file>          Windows: did its last start succeed
  */
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -17,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { isAlive, runningProcesses } from "./disk-cleanup/processes.mjs";
 import { readRecords } from "./disk-cleanup/records.mjs";
-import { schedule } from "./disk-cleanup/schedule.mjs";
+import { lastWindowsStart, schedule, startProblems } from "./disk-cleanup/schedule.mjs";
 import { judge, listFolder, remove } from "./disk-cleanup/sweep.mjs";
 import {
   boundFolders,
@@ -140,16 +141,17 @@ function sweep(settings, { apply, approved, minutes, result }) {
     }
   }
 
-  // A listing run reads the running programs once; each delete reads them afresh.
+  // A listing run reads the records and running programs once. A deleting run
+  // reads them afresh for each folder, whose one judgment comes right before its delete.
   let seen;
-  const context = (fresh, current) => ({
-    records: current,
+  const context = () => ({
+    records: deleting ? readRecords(settings.records) : records,
     keep: settings.keep,
     temporary: settings.folders.map((folder) => folder.path),
-    fetch: fresh,
+    fetch: deleting,
     now: Date.now(),
     processes: () => {
-      if (fresh) return runningProcesses();
+      if (deleting) return runningProcesses();
       seen ??= runningProcesses();
       return seen;
     },
@@ -158,7 +160,7 @@ function sweep(settings, { apply, approved, minutes, result }) {
       return engine === "up" ? boundFolders(docker) : [];
     },
   });
-  const listing = context(false, records);
+  const listing = context();
   for (const folder of settings.folders) {
     let listed;
     try {
@@ -174,23 +176,19 @@ function sweep(settings, { apply, approved, minutes, result }) {
         result.kept.push({ path: candidate.path, reason: limit });
         continue;
       }
-      let item = judge(folder, candidate, listing);
-      if (!item.kept && deleting) {
-        // Right before the delete, every rule again: the record, Git and the running programs.
-        const current = readRecords(settings.records);
-        const now = context(true, current);
-        for (const problem of current.problems) {
+      const now = deleting ? context() : listing;
+      if (deleting && now.records.problems.length > 0) {
+        for (const problem of now.records.problems) {
           if (!result.problems.includes(problem)) result.problems.push(problem);
         }
-        item =
-          current.problems.length > 0
-            ? { ...item, kept: true, reason: current.problems[0] }
-            : judge(folder, candidate, now);
-        if (!item.kept) {
-          const done = remove(candidate, now);
-          if (!done.removed) item = { ...item, kept: true, reason: done.reason };
-          if (done.failed) result.problems.push(`${candidate.path} ${done.reason}`);
-        }
+        result.kept.push({ path: candidate.path, reason: now.records.problems[0] });
+        continue;
+      }
+      let item = judge(folder, candidate, now);
+      if (!item.kept && deleting) {
+        const done = remove(candidate, now);
+        if (!done.removed) item = { ...item, kept: true, reason: done.reason };
+        if (done.failed) result.problems.push(`${candidate.path} ${done.reason}`);
       }
       const { kept, ...row } = item;
       if (kept) result.kept.push(row);
@@ -266,8 +264,8 @@ function main(argv) {
     },
   });
   const [verb] = positionals;
-  if (!values.settings || !["run", "approve", "schedule"].includes(verb)) {
-    console.error("usage: disk-cleanup.mjs run|approve|schedule --settings <file> [--apply]");
+  if (!values.settings || !["run", "approve", "schedule", "check"].includes(verb)) {
+    console.error("usage: disk-cleanup.mjs run|approve|schedule|check --settings <file> [--apply]");
     return 2;
   }
   const settingsFile = resolve(values.settings);
@@ -282,6 +280,13 @@ function main(argv) {
     console.log("Recorded. A later change to the settings needs a new approval.");
     return 0;
   }
+  if (verb === "check") {
+    const problems = startProblems(lastWindowsStart(values.name), settings.reportDir);
+    console.log(problems.join("\n") || "The daily run's last start finished with no problem.");
+    return problems.length > 0 ? 1 : 0;
+  }
+  const minutes = Number(values["limit-minutes"]);
+  if (!(minutes >= 0)) throw new Error("--limit-minutes must be a number");
   if (verb === "schedule") {
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(values.at)) throw new Error("--at must read HH:MM");
     const command = [
@@ -291,12 +296,12 @@ function main(argv) {
       "--settings",
       settingsFile,
       "--apply",
+      "--limit-minutes",
+      String(minutes),
     ];
     console.log(schedule({ name: values.name, at: values.at, command, print: values.print }));
     return 0;
   }
-  const minutes = Number(values["limit-minutes"]);
-  if (!(minutes >= 0)) throw new Error("--limit-minutes must be a number");
   const done = run(settingsFile, { apply: values.apply, minutes });
   console.log(summary(done));
   return done.result.problems.length > 0 ? 1 : 0;
