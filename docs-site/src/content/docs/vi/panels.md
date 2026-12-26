@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "36cb9da5d82b7fde"
-  "#the-apps-own-panels":
-    "34f3e368de2569f9"
-  "#arrange-your-panels":
-    "4bda5ea6d9ff8bf1"
-  "#make-a-rail-wider-or-narrower":
-    "00f9fadcfd6efebd"
-  "#show-a-panel-only-in-some-projects":
-    "64037fac2732e70e"
-  "#remove-a-panel":
-    "2ff4bf3ec6a9225b"
-  "#use-the-keyboard":
-    "8f105bc859d03d84"
-  "#panels-your-first-mate-builds-for-you":
-    "ff78e25c6348225f"
-  "#files-a-panel-shows":
-    "6168c3b263e83377"
-  "#panels-from-your-projects":
-    "ea85538008423599"
-  "#turn-your-panels-off":
-    "8fe81eec21e4708d"
 title: Bảng
 description: Các bảng nằm ở hai bên trái và phải của cửa sổ và hiển thị các tác vụ của bạn, hoạt động của thủy thủ đoàn và bất cứ thứ gì khác bạn nhờ thuyền phó xây dựng.
 ---
@@ -65,6 +42,7 @@ Bạn có thể chuyển bất kỳ bảng nào sang một chỗ khác trên m�
   Danh sách hiển thị nhóm trên và nhóm dưới của mỗi thanh bên theo thứ tự.
   Kéo một hàng để di chuyển bảng của hàng đó, hoặc dùng công tắc của hàng để ẩn hoặc hiện bảng.
   **Đặt lại mặc định** đưa mọi bảng về chỗ ban đầu.
+  Nó cũng đưa cả hai thanh bên về độ rộng thường lệ.
 - **Bằng cách nhờ.**
   Nói với thuyền phó nơi bạn muốn đặt một bảng, chẳng hạn “chuyển Tác vụ sang thanh bên trái”.
 
@@ -73,18 +51,18 @@ Khi một thanh bên hết chỗ, các bảng gần giữa thanh nhất sẽ đ�
 Nếu ngay cả phần đầu của chúng cũng không vừa, một hàng như **Thêm 2** liệt kê các bảng còn lại.
 Chọn một bảng ở đó để đưa nó trở lại thanh bên.
 
-## Làm thanh bên rộng hơn hoặc hẹp hơn {#make-a-rail-wider-or-narrower}
+## Làm một thanh bên rộng hơn hoặc hẹp hơn {#make-a-rail-wider-or-narrower}
 
-Kéo mép trong của thanh bên, phía đối diện với cuộc trò chuyện của bạn, để làm thanh đó rộng hơn hoặc hẹp hơn.
-Mỗi thanh bên giữ chiều rộng riêng của nó.
-Thanh bên bắt đầu bằng một phần năm cửa sổ và không bao giờ nhỏ hơn 300 pixel.
-Nó ngừng mở rộng khi giữa hai thanh bên rộng vẫn còn chỗ cho một thẻ, nên trong cửa sổ nhỏ các thanh bên gần như không di chuyển.
-Chiều rộng được lưu trên mỗi máy tính dưới dạng tỷ lệ của cửa sổ, nên nó lớn lên và nhỏ đi theo cửa sổ.
-Nhấp đúp vào mép để quay lại chiều rộng thông thường.
+Kéo cạnh trong của một thanh bên, cạnh quay về phía cuộc trò chuyện của bạn, để làm thanh bên đó rộng hơn hoặc hẹp hơn.
+Mỗi thanh bên giữ độ rộng riêng của nó.
+Một thanh bên bắt đầu ở một phần năm cửa sổ và không bao giờ hẹp hơn 300 pixel.
+Nó ngừng rộng ra khi vẫn còn chỗ cho một thẻ giữa hai thanh bên rộng, nên trong một cửa sổ nhỏ, các thanh bên hầu như không di chuyển.
+Độ rộng được lưu trên từng máy tính dưới dạng một phần của cửa sổ, nên nó rộng ra và thu lại cùng cửa sổ.
+Nhấp đúp vào cạnh để quay về độ rộng thường lệ.
 
-Từ bàn phím, dùng Tab để đến mép, hoặc chọn **Đổi kích thước thanh bên trái** hoặc **Đổi kích thước thanh bên phải** trong tìm kiếm lệnh.
-Các phím mũi tên trái và phải di chuyển mép, Home và End đưa về chiều rộng hẹp nhất và rộng nhất, còn Enter quay lại chiều rộng thông thường.
-Bạn cũng có thể nhờ thuyền phó, ví dụ như "làm thanh bên phải rộng hơn".
+Từ bàn phím, hãy đến cạnh bằng phím Tab, hoặc chọn **Đổi kích thước thanh bên trái** hoặc **Đổi kích thước thanh bên phải** trong tìm kiếm lệnh.
+Phím mũi tên trái và phải di chuyển cạnh, Home và End nhảy đến độ hẹp nhất và rộng nhất, còn Enter quay về độ rộng thường lệ.
+Bạn cũng có thể nhờ thuyền phó, chẳng hạn “làm thanh bên phải rộng hơn”.
 
 ## Chỉ hiện một bảng trong vài dự án {#show-a-panel-only-in-some-projects}
 
@@ -135,6 +113,9 @@ Bạn có thể yêu cầu một bảng của riêng mình.
 Hãy nói với thuyền phó bảng đó nên hiển thị gì, chẳng hạn “Hãy làm cho tôi một bảng hiển thị thời tiết ở Tokyo”.
 Một thủy thủ xây dựng nó từ chính các thành phần của ứng dụng, nên nó trông giống phần còn lại của Infinitary.
 
+Có thể ai đó đã làm sẵn: hãy nhờ thuyền phó tìm trong các bảng mà mọi người chia sẻ.
+Thẻ của một bảng như vậy nêu tài khoản GitHub của tác giả và những gì bảng đọc, và không có gì được thêm cho đến khi bạn nhấn **Thêm**.
+
 Sau khi thủy thủ đoàn của bạn đã hoàn thành ba tác vụ, một ô trống **Tạo bảng của riêng bạn** xuất hiện ở đầu thanh bên trái.
 Nhấp vào đó để bắt đầu lời yêu cầu trong ô tin nhắn.
 Nhấp vào **Ẩn** của nó để cất nó đi vĩnh viễn.
@@ -158,6 +139,13 @@ Lật trang và phóng to một tệp PDF bằng các phím mũi tên và + ho�
 Bảng giữ bản sao riêng của từng tệp, tối đa 2 GB, và bỏ những bản cũ nhất trước.
 Các bản sao của nó biến mất khi bạn gỡ bỏ bảng.
 Trên iPhone hoặc iPad, tệp mở trong trình xem của điện thoại, giống như [tệp của thẻ](/vi/iphone-and-ipad/#open-a-cards-files).
+
+## Những gì một bảng có thể đọc {#what-a-panel-can-read}
+
+Một bảng chỉ đọc những gì thẻ của nó đã nêu khi bạn thêm nó, chẳng hạn các nhiệm vụ của bạn hoặc số token mỗi nhiệm vụ đã dùng.
+Một bảng cũng có thể đọc các thẻ của bạn và lựa chọn của bạn trên đó, câu trả lời của bạn trên thẻ, chuỗi trao đổi dưới các thẻ của bạn và tin nhắn của bạn gửi thuyền phó.
+Thẻ của nó nêu từng mục này trước khi bạn chọn **Thêm**, và một phiên bản mới hơn muốn một mục trong số đó sẽ hỏi lại.
+Một bảng không bao giờ đọc toàn bộ nội dung của một thẻ hay cài đặt của bạn.
 
 ## Bảng từ các dự án của bạn {#panels-from-your-projects}
 

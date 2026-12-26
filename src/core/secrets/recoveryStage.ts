@@ -115,10 +115,10 @@ export async function stageRecovery(
         })),
       },
     );
-    if ((contents?.values.length ?? 0) > 0) await syncDirectory(join(dir, "values"));
-    await syncDirectory(dir);
-    await syncDirectory(parent);
-    await syncDirectory(base);
+    if ((contents?.values.length ?? 0) > 0) await syncDirectory(join(dir, "values"), "required");
+    await syncDirectory(dir, "required");
+    await syncDirectory(parent, "required");
+    await syncDirectory(base, "required");
     return {
       commit: async (native, expected) => {
         if (spent) return "invalid";

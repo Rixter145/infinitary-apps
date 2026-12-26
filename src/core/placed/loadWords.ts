@@ -1,18 +1,9 @@
 import { softHoldWords } from "@shared/holds";
 import type { LoadDemand } from "@shared/load";
 import { DISK_BRAKE_FLOOR_BYTES } from "./diskBrakeWindow";
-import { PASSING_WINDOW_MS } from "./loadLine";
+import { type LoadLarge, PASSING_WINDOW_MS } from "./loadLine";
 
 const MIB = 1024 ** 2;
-
-/**
- * A waiting run whose ask is more than half of what this computer gives one
- * run with nothing else running (INF-10863): that room, for each amount the
- * ask takes over half of. Such a run starts only when the line is nearly
- * empty, so its wrapper warns the caller, who alone knows whether the run can
- * use less.
- */
-export type LoadLarge = { cpu?: number; memoryBytes?: number };
 
 export function loadWaitWords(): string {
   return softHoldWords("load-line", "crewmate");

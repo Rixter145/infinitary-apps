@@ -76,6 +76,7 @@ export type PanelReadName =
   | "tasks.board"
   | "tasks.detail"
   | "tasks.search"
+  | "tasks.asks"
   | "feed.recent"
   | "forge.changes"
   | "automation.list"
@@ -92,7 +93,7 @@ export type PanelReadName =
 
 /**
  * Physical-system observations, not task limits or available scheduling capacity.
- * A panel sees installed memory, the one memory-used figure and Mac pressure.
+ * A panel sees installed memory, the one memory-used figure, Mac pressure and known disks.
  * It does not see the raw counts, so it cannot compute its own RAM used.
  * Unknown never means zero usage. A missing figure is unknown, never zero.
  * Ages come from the home's receiver, not a computer's wall clock.
@@ -104,6 +105,8 @@ export type PanelComputerResourceReading =
       ageMs: number;
       /** Bytes of installed memory counted as used. Absent means unknown, never zero. */
       memoryUsedBytes?: number;
+      /** The localized startup disk name and working-copy disk names with their byte counts. A missing list or disk means unknown, never zero. */
+      disks?: { name: string; freeBytes: number; totalBytes: number }[];
       observation: {
         status: "sampled";
         epoch: string;
@@ -555,6 +558,13 @@ export type PanelBatchChecks = {
   failed: number;
   /** Queued or running. */
   running: number;
+  /**
+   * Of `running`, the checks their CI has not started, waiting in its own
+   * queue, and since when the first waited (epoch ms). Absent with none,
+   * and from an older home.
+   */
+  queued?: number;
+  queuedSince?: number;
   failedNames: string[];
 };
 
@@ -575,10 +585,16 @@ export type PanelBatchRepo = {
   nextBatchAt: number | null;
   /** When the captain paused new batches, or null while they form; absent from a home before batch controls. */
   paused?: number | null;
+  /** Since when a Start now waits for its batch to open; absent with none, or from an older home. */
+  starting?: number;
+  /** The last Start now, when it started no batch, and why in the captain's language. */
+  startFailed?: { at: number; reason: string };
   /** Waiting-line practice ran against a verified snapshot of the currently held batch. */
   practiceOnHeld?: boolean;
   /** Waiting-line practice ran against the early run's commit of the stale held batch ahead. */
   practiceOnTrial?: boolean;
+  /** When the check the line reads from finished, while no newer check has replaced that saved result. */
+  practiceAt?: number;
   /** The approved changes waiting, in approval order. */
   line: (PanelBatchTask & {
     at: number;
@@ -592,6 +608,10 @@ export type PanelBatchRepo = {
     practiceClashes?: boolean;
     /** No reading: the open batch ahead is stale with no early run to count on. */
     practiceWaitsBatch?: boolean;
+    /** The branch work goes into, which this outside pull request clashes with. */
+    practiceClashesWith?: string;
+    /** Its pushed branch is no longer at the approved version. */
+    practiceMoved?: boolean;
   })[];
   open: {
     number: number | null;
@@ -693,6 +713,44 @@ export type PanelBatches = { repos: PanelBatchRepo[] };
  */
 export type PanelTaskSearch = PanelTaskRow[];
 
+/**
+ * Where a merged or landed task stands in a release. `build`: the project's history holds the
+ * commit the first mate's computer runs, so `holds` says whether that build holds the merge,
+ * `version` is its version and `lacking` names each connected computer whose build lacks it.
+ * `tag`: the earliest tag holding the merge, or null while none does.
+ */
+export type PanelReleaseFact =
+  | { kind: "build"; holds: boolean; version: string; lacking: string[] }
+  | { kind: "tag"; tag: string | null };
+
+/** One of your messages that started work: when you sent it, its words and its own work's tasks. */
+export type PanelTaskAsk = {
+  id: string;
+  at: number;
+  /** Its words, cut at 280 characters. */
+  words: string;
+  /** Present when `words` was cut. */
+  cut?: true;
+  /** Its own work's task ids: the board's rows, or `PanelTaskAsks.tasks`' for kept work the board no longer lists. */
+  taskIds: string[];
+};
+
+/**
+ * `tasks.asks` (`reads.subscribe("tasks.asks", listener)`): each followed message of yours whose
+ * own work holds a task the board lists, newest first, at most 200, with each merged task's
+ * release fact. A message stays until seven days after its work is closed and in effect.
+ */
+export type PanelTaskAsks = {
+  /** Moves each time the answer says something new; a lower one is stale. */
+  seq: number;
+  at: number;
+  asks: PanelTaskAsk[];
+  /** Rows of kept merged work the board no longer lists. */
+  tasks: PanelTaskRow[];
+  /** Each merged or landed task's release fact, by id; none while its tags are unread. */
+  releases: Record<string, PanelReleaseFact>;
+};
+
 // The knowledge reads' types live in their own file, which the generator
 // renders here, in this order (scripts/generate-personal-env.ts).
 export type * from "./knowledgeContracts";
@@ -742,31 +800,33 @@ export type PanelReadValue<N extends PanelReadName> = N extends "computers.resou
         ? PanelTaskDetail
         : N extends "tasks.search"
           ? PanelTaskSearch
-          : N extends "forge.changes"
-            ? PanelForgeChanges
-            : N extends "automation.list"
-              ? PanelAutomationRules
-              : N extends "automation.kept"
-                ? PanelKeptJobs
-                : N extends "batches.list"
-                  ? PanelBatches
-                  : N extends "knowledge.collections"
-                    ? PanelKnowledgeCollections
-                    : N extends "knowledge.graph"
-                      ? PanelKnowledgeGraph
-                      : N extends "knowledge.concepts"
-                        ? PanelKnowledgeConcepts
-                        : N extends "knowledge.findings"
-                          ? PanelKnowledgeFindings
-                          : N extends "knowledge.entry"
-                            ? PanelKnowledgeEntryRead
-                            : N extends "knowledge.directions"
-                              ? PanelKnowledgeDirections
-                              : N extends "knowledge.direction"
-                                ? PanelKnowledgeDirectionRead
-                                : N extends "settings.current"
-                                  ? PanelSettings
-                                  : PanelFeedLine[];
+          : N extends "tasks.asks"
+            ? PanelTaskAsks
+            : N extends "forge.changes"
+              ? PanelForgeChanges
+              : N extends "automation.list"
+                ? PanelAutomationRules
+                : N extends "automation.kept"
+                  ? PanelKeptJobs
+                  : N extends "batches.list"
+                    ? PanelBatches
+                    : N extends "knowledge.collections"
+                      ? PanelKnowledgeCollections
+                      : N extends "knowledge.graph"
+                        ? PanelKnowledgeGraph
+                        : N extends "knowledge.concepts"
+                          ? PanelKnowledgeConcepts
+                          : N extends "knowledge.findings"
+                            ? PanelKnowledgeFindings
+                            : N extends "knowledge.entry"
+                              ? PanelKnowledgeEntryRead
+                              : N extends "knowledge.directions"
+                                ? PanelKnowledgeDirections
+                                : N extends "knowledge.direction"
+                                  ? PanelKnowledgeDirectionRead
+                                  : N extends "settings.current"
+                                    ? PanelSettings
+                                    : PanelFeedLine[];
 
 // --- the app's own record, through SQL -------------------------------------
 
@@ -788,7 +848,13 @@ export type SqlViewName =
   | "v_placements_v1"
   | "v_projects_v1"
   | "v_repos_v1"
-  | "v_task_time_v1";
+  | "v_task_time_v1"
+  | "v_task_links_v1"
+  | "v_task_tags_v1"
+  | "v_cards_v1"
+  | "v_card_answers_v1"
+  | "v_card_threads_v1"
+  | "v_captain_messages_v1";
 
 /** A value bound to a `?` in the query, in order. */
 export type SqlParam = string | number | null;
@@ -1209,6 +1275,7 @@ export type PanelChangeSetting =
   | "automation-pause-all"
   | "automation-state"
   | "card-size"
+  | "card-view"
   | "copy-stop"
   | "cost-limit"
   | "crew-grouping"
@@ -1222,6 +1289,7 @@ export type PanelChangeSetting =
   | "decision-model"
   | "decision-use-off"
   | "device-fix-work"
+  | "device-hours"
   | "device-keep"
   | "device-rename"
   | "device-try-again"
@@ -1423,315 +1491,4 @@ export type PanelIntegrations = {
 
 // --- files a panel shows -------------------------------------------------------
 
-/**
- * The kinds of file the app's own viewer shows, as a file's own first bytes
- * say: a PDF, a video (MP4, MOV, M4V, WebM), a picture (PNG, JPEG, WebP,
- * GIF) or a sound (MP3, M4A, WAV).
- */
-export type PanelKeptFileKind = "pdf" | "video" | "picture" | "sound";
-
-/** One file a panel's `server.ts` kept (`context.files.keep`), for its pages to show. */
-export type PanelKeptFile = {
-  /** What `props.files.show` takes: 32 hex, the same for the same bytes. */
-  id: string;
-  /** The name the viewer shows and Save to Downloads gives it. */
-  name: string;
-  /** Its size in bytes. */
-  size: number;
-  kind: PanelKeptFileKind;
-};
-
-/**
- * Keeping a file for the panel's pages to show (docs/personal-panels.md,
- * "Files a panel shows"). `keep` copies the file at an absolute path on
- * this computer into the panel's own kept files and answers what to show
- * it by. It rejects with words saying why for a link, a folder, the app's
- * own sign-ins or keys, an empty file, a file over 1 GB, a PDF over 256 MB
- * or a kind the viewer does not show, judged by the file's own bytes,
- * never its name. A panel keeps at most 2 GB: a keep past that lets its
- * oldest files go first. Keeping the same bytes again names them anew and
- * makes them the newest. The copies go when the panel is removed.
- */
-export type ServerFiles = {
-  keep: (path: string, options?: { name?: string }) => Promise<PanelKeptFile>;
-};
-
-/**
- * Showing a kept file (`PanelProps.files`): `show` opens it in the app's own
- * viewer over the window, only while this page holds the window's focus
- * after the captain's own click or key in it, and answers whether it opened.
- * Call it from that click's or key's own handler: once the captain has
- * moved elsewhere it opens nothing and answers false, and so does an id
- * this panel's server does not keep. It rejects in a panel with no
- * `server.ts` and for a value that is not a kept file's id.
- */
-export type PanelShownFiles = {
-  show: (id: string) => Promise<boolean>;
-};
-
-/** What the host hands a panel component on every render. */
-export type PanelProps = {
-  /** The extension's id: its directory name in the personal workspace. */
-  id: string;
-  /** The extension's slice of the shared store, already bound to `id`. */
-  store: PanelStore;
-  /**
-   * Runs one of the extension's `server.ts` actions in the core and returns
-   * what it returned. Rejects with the action's error message.
-   */
-  invoke: <T = unknown>(action: string, input?: unknown) => Promise<T>;
-  /** The app's own reads the manifest declared (`reads`), read-only. */
-  reads: PanelReads;
-  /** The integrations the manifest names (`integrations`), under each action's own rule. */
-  integrations: PanelIntegrations;
-  /** Showing a file its `server.ts` kept in the app's own viewer, on the captain's press. */
-  files: PanelShownFiles;
-  /** The shell's theme; the design tokens already follow it. */
-  theme: PanelTheme;
-  /** The cards this panel puts up on the main card stack (emitCard). */
-  cards: PanelCards;
-  /** Presses of its header buttons that ask the panel itself. */
-  asks: PanelAsks;
-  /** Pointing at the app's own tasks and cards; a panel that reads `tasks.board` may. */
-  point: PanelPoint;
-  /** What the captain has open, for a panel that reads `tasks.board`. */
-  view: PanelView;
-  /** The keys its own commands have now, by command id, for the controls that do the same. */
-  keys: PanelKeys;
-  /** Set only for a panel whose manifest asks for `moves`, and one from elsewhere the captain agreed to. */
-  tasks?: PanelTasks;
-  /** Set only for a panel whose manifest names `actions`, and one from elsewhere the captain agreed to. */
-  settings?: PanelSettingChanges;
-  /** Set only in the panel itself, never in a card view: the panel on its rail. */
-  rail?: PanelRail;
-  /**
-   * Set only in a card view (`cards/<view>.tsx`): the card it draws. The
-   * view gets every other prop its panel gets, so a card can put up cards
-   * of its own.
-   */
-  card?: PanelCard;
-};
-
-/**
- * `panel.tsx` default-exports a React function component taking
- * `PanelProps`; nothing else is read from the module, and each card view
- * (`cards/<view>.tsx`) has the same shape. Typed structurally so the
- * contract needs no React types on disk.
- */
-export type PanelComponent = (props: PanelProps) => unknown;
-
-export type PanelModule = {
-  default: PanelComponent;
-};
-
-// --- the server -----------------------------------------------------------------
-
-export type ServerContext = {
-  /** The extension's id. */
-  id: string;
-  /** The extension's slice of the shared store, bound to `id`. */
-  db: ServerStore;
-  /**
-   * A line for the panel log, `logs/panels.log` in the app's data folder, where
-   * what the code prints goes too; never a user surface.
-   */
-  log: (message: string) => void;
-  /**
-   * The same read-only query a panel runs, over the views `manifest.json`
-   * `sql` names, answered once (no subscription).
-   */
-  sql: (sql: string, params?: SqlParam[]) => Promise<SqlAnswer>;
-  /** The integrations `manifest.json` `integrations` names, the same verbs the drawing gets. */
-  integrations: PanelIntegrations;
-  /** Keeping a file for the panel's pages to show in the app's own viewer. */
-  files: ServerFiles;
-};
-
-export type ServerAction = (input: unknown, context: ServerContext) => unknown;
-
-/**
- * A task the host runs on its own timer. `everyMs` under the floor
- * (`MIN_BACKGROUND_INTERVAL_MS`, 60 s) is clamped up to it; a task still
- * running when its next tick arrives is skipped, never overlapped; a throw
- * is logged and the timer keeps going.
- */
-export type BackgroundTask = {
-  everyMs: number;
-  /** Run once as soon as the module loads (default true). */
-  runOnStart?: boolean;
-  run: (context: ServerContext) => unknown;
-};
-
-/** `server.ts` exports these two records by name; anything else is ignored. */
-export type ServerModule = {
-  actions?: Record<string, ServerAction>;
-  background?: Record<string, BackgroundTask>;
-};
-
-// --- the manifest -----------------------------------------------------------------
-
-/**
- * When the panel is on the rail. `always` (the default when `manifest.json` says nothing) shows it
- * whenever it compiles; `store` shows it only while the named key of the extension's store slice is
- * non-empty (a value other than `null`, `""`, `[]` or `{}`), so an empty list docks nothing; `code`
- * lets its own code decide (`rail.show`): its page runs out of sight until it says to show.
- */
-export type PersonalPresence =
-  | { always: true }
-  | { store: string; when: "nonEmpty" }
-  | { code: true };
-
-/**
- * A card the manifest names (`cards`), for a header button or a command to
- * put up: the view it draws, its title and width, and the data it starts
- * with. Its name is the card's id, so a second press brings the same card
- * forward rather than a copy.
- */
-export type PanelCardDeclaration = {
-  view: string;
-  title: string;
-  width?: PanelCardWidth;
-  height?: PanelCardHeight;
-  data?: StoreValue;
-};
-
-/**
- * The icons a header button may wear, drawn by the app: `open` (a card
- * opened large), `search`, `add`, `list`, `note`, `filter`, `clock`, `chart`.
- */
-export type PanelHeaderIcon =
-  | "open"
-  | "search"
-  | "add"
-  | "list"
-  | "note"
-  | "filter"
-  | "clock"
-  | "chart";
-
-/**
- * A button the app draws in the panel's header, collapsed or not, with
- * the key of the command that does the same. One that `emits` puts up that
- * named card itself, even while the panel is collapsed, with `data` in
- * place of the card's own; one that emits nothing is pushed into the panel
- * as an ask (`PanelAsks`).
- */
-export type PanelHeaderButton = {
-  /** kebab-case, unique among the panel's buttons. */
-  id: string;
-  icon: PanelHeaderIcon;
-  /** What a person reads on rest, sentence case, at most 40 characters. */
-  label: string;
-  emits?: string;
-  data?: StoreValue;
-};
-
-/**
- * A command in command search, listed under the panel's title: it puts up
- * one of the named cards (`emits`, with `data` in place of the card's own)
- * or presses one of the header buttons (`presses`) - exactly one of them.
- */
-export type PanelCommandDeclaration = {
-  /** kebab-case, unique among the panel's commands; how a key of your own is kept. */
-  id: string;
-  /** What it does, sentence case, at most 60 characters. */
-  label: string;
-  emits?: string;
-  presses?: string;
-  /**
-   * Instead of `emits` or `presses`: a name of the panel's own, with no
-   * button, that the command asks the panel by, heard as a header button's
-   * press (`asks.subscribe`); it opens the panel first.
-   */
-  asks?: string;
-  data?: StoreValue;
-  /**
-   * A key it suggests, as a Mac writes it: `⌘B`, `⇧⌘F`, `⌃⌥N`, `F7`. The
-   * app gives it only where no other command already uses it, and Keyboard
-   * settings can give the command another.
-   */
-  key?: string;
-  /** Other words command search finds it by, beside its label and the panel's title. */
-  words?: string[];
-};
-
-/**
- * `manifest.json`, every field optional: the ONE plugin manifest, whether
- * the panel is the captain's own (their personal workspace) or one they added
- * (npm, a git address, a folder). Where it came from is the host's to
- * stamp and never a field here. `reads`, `sql`, `moves`, `integrations`
- * and `storage` are its capabilities: what it is served, and - for one they
- * added - what they are asked to agree to. Undeclared is unserved.
- */
-export type PersonalManifest = {
-  /**
-   * The version of the panel API this folder is written for. This app
-   * serves 1, the default, and 2; a folder naming another mounts nothing.
-   * A `server.ts` runs only under 2, where `context.db` answers
-   * asynchronously from the panel's own process; a panel without one is
-   * the same under either.
-   */
-  api?: 1 | 2;
-  /**
-   * Who a plugin is by, at most 40 characters: the name on the header of a
-   * panel the captain added (their own always read "yours"). Required to add one.
-   */
-  name?: string;
-  /** Semver (`1.2.0`). Required to add a plugin; an update is a new version. */
-  version?: string;
-  /** Host-rendered panel title, sentence case, at most 40 characters; defaults to the id. */
-  title?: string;
-  /** A preference the host honours in v1; defaults to the left rail, top. */
-  placement?: { x: "left" | "right"; y: "top" | "bottom" };
-  /** Lower sorts first within a rail stack; defaults to 100. */
-  order?: number;
-  /** `content` hugs what it shows; `fill` takes the rail height its siblings leave. */
-  size?: "content" | "fill";
-  /** Reads newest last: when the app gives the panel less room than its page asks, it shows the page's end. */
-  newestLast?: boolean;
-  presence?: PersonalPresence;
-  /** Cards its header buttons and commands put up, by name; each names a `cards/<view>.tsx`. */
-  cards?: Record<string, PanelCardDeclaration>;
-  /** Buttons the app draws in its header, at most three. */
-  header?: PanelHeaderButton[];
-  /** Commands it adds to command search, at most sixteen. */
-  commands?: PanelCommandDeclaration[];
-  /**
-   * The app's own reads this panel is served through `PanelProps.reads`
-   * (`quota.snapshot`, `tasks.board`, `tasks.detail`, `feed.recent`,
-   * `forge.changes`). Undeclared is unserved.
-   */
-  reads?: PanelReadName[];
-  /**
-   * It moves the captain's tasks (`PanelProps.tasks`), each move only on their
-   * click or key in it. A panel from elsewhere asks them once, when they add it.
-   */
-  moves?: true;
-  /**
-   * The app settings it changes (`PanelProps.settings`), each only on their
-   * click or key in it, as a move is. A panel from elsewhere
-   * asks them once, when they add it, and its approval card names each one.
-   */
-  actions?: PanelChangeSetting[];
-  /**
-   * The views of the app's own record this extension may query, by their
-   * exact versioned names (`v_usage_v1`), through `PanelProps.reads`
-   * (`"sql"`) and `ServerContext.sql`. Undeclared is unreachable.
-   */
-  sql?: SqlViewName[];
-  /**
-   * The integrations it uses (Settings -> Integrations), each by the connection's name or id, with
-   * the actions it calls, the events it hears and one line of why. A call or event it does not name
-   * is refused. Each call follows that action's own rule in Settings, the same rule the first mate
-   * and every crewmate follow. A panel brings no host, key or sign-in of its own: a service outside
-   * your projects is reached only through an integration.
-   */
-  integrations?: PanelIntegrationUse[];
-  /**
-   * How much of its own store it may keep, in bytes of JSON, at most
-   * 1,048,576 (the default and the cap).
-   */
-  storage?: { kv: { maxBytes: number } };
-  /** The task that built this extension; while it is active the panel's header shows a running dot. */
-  origin?: { taskId?: string };
-};
+export * from "./panelShownFiles";

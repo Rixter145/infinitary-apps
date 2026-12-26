@@ -1,8 +1,30 @@
+/** Keep the worker source independent of helpers injected by the main bundle's minifier. */
+export const DISK_NAME_FOR_MOUNT = String.raw`(platform, systemDrive, mount) => {
+  const startup = { kind: "startup" };
+  if (platform === "win32") {
+    return systemDrive && mount.toUpperCase() === systemDrive.toUpperCase() + "\\"
+      ? startup
+      : undefined;
+  }
+  if (mount === "/") return startup;
+  // The Mac's writable data volume can stop the walk at a system firmlink.
+  if (platform === "darwin" && ["/Users", "/private", "/System/Volumes/Data"].includes(mount))
+    return startup;
+  const name =
+    platform === "darwin"
+      ? /^\/Volumes\/([^/]+)$/.exec(mount)?.[1]
+      : platform === "linux"
+        ? /^\/(?:run\/)?media\/[^/]+\/([^/]+)$/.exec(mount)?.[1]
+        : undefined;
+  return name ? { kind: "named", name } : undefined;
+}`;
+
 export const READ_VOLUME = `
   const { parentPort, workerData: path } = require("node:worker_threads");
   const { realpathSync, statSync, statfsSync } = require("node:fs");
   const { dirname } = require("node:path");
   const { createHash } = require("node:crypto");
+  const diskName = ${DISK_NAME_FOR_MOUNT};
   try {
     let target = path;
     let meta;
@@ -32,6 +54,7 @@ export const READ_VOLUME = `
     parentPort.postMessage(stable && Number.isSafeInteger(freeBytes) && Number.isSafeInteger(totalBytes) &&
       freeBytes >= 0 && totalBytes > 0 && freeBytes <= totalBytes ? {
         device: meta.dev, freeBytes, totalBytes, throughParent: target !== path,
+        diskName: diskName(process.platform, process.env.SystemDrive ?? process.env.SYSTEMDRIVE, mountPath),
         mountIdentity: createHash("sha256").update(JSON.stringify([mountPath, root(mount), fs.type.toString()])).digest("hex"),
         volumeIdentity: createHash("sha256").update(root(current)).digest("hex"),
       } : undefined);

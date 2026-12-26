@@ -1,10 +1,11 @@
 import { clearTimeout, setTimeout } from "node:timers";
 import { Worker } from "node:worker_threads";
-import type { DiskLocation } from "@shared/diskResources";
+import type { DiskLocation, DiskResources } from "@shared/diskResources";
 import { hostEnv } from "../hostEnv";
 import { READ_VOLUME } from "./diskVolumeProbe";
 
 export type VolumeSpace = {
+  diskName?: DiskResources["volumes"][number]["panelDisk"];
   device: bigint;
   mountIdentity: string;
   volumeIdentity: string;
@@ -41,10 +42,14 @@ const VOLUME_STRANDED_LIMIT = 32;
 export function readPath(path: string): Promise<PathReading> {
   return new Promise((resolve) => {
     const worker = new Worker(READ_VOLUME, { eval: true, workerData: path, env: hostEnv() });
-    worker.unref();
     worker.once("message", resolve);
     worker.once("error", () => resolve(undefined));
     worker.once("exit", () => resolve(undefined));
+    // The caller's budget timer holds the process while it waits; the thread holds none, so a
+    // read on a slow mount ends with the process once its call under way returns, which Node's
+    // exit waits for. After the listener: adding a worker's first "message" listener refs it
+    // again in Node.
+    worker.unref();
   });
 }
 

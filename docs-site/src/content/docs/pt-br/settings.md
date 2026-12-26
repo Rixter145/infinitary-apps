@@ -1,25 +1,6 @@
 ---
-source:
-  start:
-    "64e9fa406893708e"
-  "#the-sections":
-    "45afff75a2f3ec0c"
-  "#general":
-    "0b527c3fb40bd1dd"
-  "#appearance":
-    "367e82c76b1c368e"
-  "#fonts":
-    "1aabbfb466bd221d"
-  "#language":
-    "37425fed18206a47"
-  "#sound":
-    "ce8c318fad843683"
-  "#devices":
-    "335b43c23c6e100e"
-  "#runbooks":
-    "c087bb55ce4698c1"
 title: Ajustes
-description: O que cada seção dos Ajustes contém, com Geral, Aparência e o limite de processadores em Dispositivos explicados aqui e um link para as demais.
+description: O que cada seção dos Ajustes contém, com Geral, Aparência e o limite de processador em Dispositivos explicados aqui e um link para as demais.
 ---
 
 Abra os Ajustes com ⌘, (Ctrl+, no Linux e no Windows), com o botão **Ajustes** no topo da janela ou com **Abrir Ajustes** na busca de comandos.
@@ -37,8 +18,8 @@ Palavras como caixa de entrada, tema ou gastos encontram o ajuste mesmo quando o
 <img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="A busca de comandos depois de digitar inbox: um grupo Ajustes mostra Comando do Infinitary, com a seção dele, Integrações, na linha de baixo. Acima aparece um comando da janela cujas palavras incluem inbox." width="600" height="300" />
 <img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="A busca de comandos depois de digitar inbox: um grupo Ajustes mostra Comando do Infinitary, com a seção dele, Integrações, na linha de baixo. Acima aparece um comando da janela cujas palavras incluem inbox." width="600" height="300" />
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Ajustes abertos em Geral: as seções à esquerda, de Geral a Dispositivos com Observar abaixo, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Manter os arquivos de trabalho de uma tarefa fechada, Excluir dados das tarefas e Redefinir o Infinitary. O campo Encontrar um ajuste fica acima das seções, e a linha das ações da tripulação fica abaixo da linha de avisos." width="1280" height="866" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Ajustes abertos em Geral: as seções à esquerda, de Geral a Dispositivos com Observar abaixo, e as linhas Abrir ao fazer login, Mostrar no Dock, avisos, Ditado, Seus painéis, Manter os arquivos de trabalho de uma tarefa fechada, Excluir dados das tarefas e Redefinir o Infinitary. O campo Encontrar um ajuste fica acima das seções, e a linha das ações da tripulação fica abaixo da linha de avisos." width="1280" height="866" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Ajustes abertos em Geral: as seções à esquerda em três grupos, de Geral a Observar, com o campo Encontrar um ajuste acima delas, e ao lado os ajustes de Geral em linhas curtas." width="1280" height="920" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Ajustes abertos em Geral: as seções à esquerda em três grupos, de Geral a Observar, com o campo Encontrar um ajuste acima delas, e ao lado os ajustes de Geral em linhas curtas." width="1280" height="920" />
 
 ## As seções {#the-sections}
 
@@ -55,17 +36,24 @@ Palavras como caixa de entrada, tema ou gastos encontram o ajuste mesmo quando o
 | **Automação** | Pedidos que rodam em um horário marcado ou quando algo acontece, e serviços mantidos em execução | [Automação](/pt-br/automation/) |
 | **Integrações** | Seus logins do GitHub, do GitLab e do Bitbucket, serviços que você conecta, como o Google, e o que cada um pode fazer sem perguntar a você | [Integrações](/pt-br/integrations/) |
 | **Segredos** | Valores que sua tripulação usa mas nunca vê, e os sites em que você fez login no navegador de uma tarefa | [Segredos](/pt-br/secrets/) |
-| **Dispositivos** | Seus outros computadores e celulares, como eles encontram o computador onde seu imediato mora e o limite de processadores para o trabalho da tripulação em um PC com Windows | [Abaixo](#devices), [Seus outros computadores](/pt-br/your-other-computers/), [iPhone e iPad](/pt-br/iphone-and-ipad/) |
+| **Dispositivos** | Seus outros computadores e celulares, como eles encontram o computador onde seu imediato mora, e o limite de processador de um PC com Windows para o trabalho da tripulação | [Abaixo](#devices), [Seus outros computadores](/pt-br/your-other-computers/), [iPhone e iPad](/pt-br/iphone-and-ipad/) |
+| **Comunidade** | O projeto no GitHub, no Discord e no X | [Abaixo](#community) |
 
 Em um computador que controla seu imediato de outro lugar, Aparência, Teclado e Painéis pertencem a esse computador, e as outras seções ao computador em que seu imediato vive.
 Veja [Seus outros computadores](/pt-br/your-other-computers/).
 
 ## Geral {#general}
 
-- **Abrir ao fazer login** abre o Infinitary quando você faz login no seu computador.
+- **Abrir ao fazer login** inicia seu imediato quando você faz login no computador onde ele mora.
 - **Mostrar no Dock**, no Mac, esconde o ícone do Dock quando está desligado, e a janela continua.
 - **Avisar quando meu imediato precisar de mim** manda um aviso discreto para decisões e relatórios enquanto a janela está em segundo plano.
   Vale só para seus computadores: celulares e tablets seguem os próprios ajustes de notificação.
+  As notas do próprio Infinitary, como as novidades depois de uma atualização, nunca mandam aviso em nenhum aparelho quando chegam; a resposta ao que você escrever embaixo de uma delas manda.
+- **Mostrar dados pessoais** fica desligado desde o início, então e-mails, endereços de rede e chaves aparecem como barras cinza, e você pode compartilhar, gravar ou transmitir a tela sem mostrá-los.
+  Aponte para uma barra para ver o que ela oculta e clique nela, ou pressione Return sobre ela, para mostrá-la; Esc a oculta de novo.
+  ⌥⌘S (Ctrl+Alt+S no Linux e no Windows) liga ou desliga a chave.
+  As imagens ficam como foram desenhadas, e nada do que seu imediato e sua tripulação leem muda.
+  As notificações e os pedidos de Touch ID, senha ou Windows Hello dizem [e-mail oculto] e afins no lugar deles.
 - **Hooks** executa seus próprios hooks do Claude Code antes e depois de cada chamada de um tripulante, da mesma forma em modelos Claude, Pi e Antigravity.
   Ele começa desativado; ativado, lista cada hook das suas configurações de usuário do Claude Code, das configurações `.claude` dos seus projetos e os que você adiciona ali, com o comando exato e os arquivos que ele executa.
   Nenhum é executado até você pressionar o **Ativar** dele, e um hook pode parar uma chamada ou marcar o resultado dela como falha.
@@ -112,22 +100,23 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
 
 - **Tamanho** deixa o texto e tudo em volta maiores ou menores, em 80, 90, 100, 110, 125 ou 150%.
 - **Tamanho padrão dos cartões** escolhe como os cartões se abrem: **Normal**, **Largo**, **Completo** ou **Maximizado**.
-  Arraste uma das bordas de um cartão para redimensioná-lo: a partir daí todos os cartões abrem nessa largura, e **Personalizado** aparece aqui, escolhido.
-  A largura é uma parte do espaço entre os painéis laterais, então cresce e encolhe com a janela, e um cartão com uma tabela larga ou uma imagem grande continua abrindo largo o bastante.
+  Arraste qualquer uma das bordas de um cartão para redimensioná-lo: a partir daí todo cartão se abre com essa largura, e **Personalizado** aparece aqui, escolhido.
+  A largura é uma parte do espaço entre os painéis laterais, então ela aumenta e diminui com a janela, e um cartão com uma tabela larga ou uma imagem grande ainda se abre largo o bastante.
   Clique duas vezes em uma borda, ou pressione Enter nela, para voltar ao tamanho que você tinha escolhido antes.
-  Com **Maximizado**, arrastar redimensiona só aquele cartão.
-  O cartão de um painel, como o quadro de tarefas, é a exceção: ele mantém uma largura própria, até todo o espaço entre os painéis laterais, e um clique duplo ou Enter na borda dele volta à largura que o painel pede.
+  Em **Maximizado**, arrastar redimensiona só aquele cartão.
+  O cartão de um painel, como o quadro de tarefas, é a exceção: ele mantém uma largura própria, até todo o espaço entre os painéis laterais, e clicar duas vezes ou pressionar Enter na borda dele volta à largura que o painel pede.
 - **Manter os cartões maximizados** mantém todos os cartões maximizados depois que você maximiza um, até você restaurar um.
 - **Mostrar as visualizações lado a lado em janelas largas** vem ativado e mostra a lista de cartões, o cartão e a conversa como colunas em uma janela larga.
 - **Rótulos da tripulação** escolhe o que o rótulo de cada tripulante mostra na animação da tripulação: **Modelo**, **Chave da tarefa**, **Título curto** (o padrão), poucas palavras que nomeiam a tarefa, ou **Desativado**.
   Os rótulos aparecem enquanto uma órbita tem 12 tripulantes ou menos, e apontar para um tripulante ainda abre o resumo dele.
 - **Agrupar a animação da tripulação** posiciona a tripulação na animação **Por computador**, o padrão, **Por projeto**, os tripulantes de cada projeto juntos seja qual for o computador que os executa, ou **Sem agrupar**, todos os tripulantes ao redor do seu imediato.
-  Os projetos com um tripulante trabalhando agora, ou que parou nos últimos cinco minutos, preenchem a primeira página, marcada como **Ativos**; os demais começam a seguinte, marcada como **Backlog**, onde um projeto sem tripulantes mostra o nome e uma contagem das tarefas.
+  Projetos com um tripulante trabalhando agora, ou com um que parou nos últimos cinco minutos, ocupam a primeira página, marcada como **Ativos**; os outros começam a seguinte, marcada como **Backlog**, onde um projeto sem tripulante mostra o nome e a contagem de tarefas dele.
   Vale só neste computador, então seus outros computadores e celulares mantêm a própria escolha.
   Aparece quando você tem dois projetos ou mais ou um segundo computador que executa trabalho, e a busca de comandos e o seu imediato também podem alterá-lo.
 - **Véu da janela**, no Mac, define quanto da cor do tema cobre o fundo desfocado.
   40% é o padrão, o que mantém o texto legível sobre uma área de trabalho clara.
 - **Tema** é **Escuro**, **Claro** ou um de treze temas com o nome que o autor deu, como **Dracula**, **Catppuccin Mocha** ou **Rosé Pine Dawn**.
+  A linha mostra alguns deles; pressione **Mostrar todos os 15 temas** para ver os demais.
   A escolha muda na hora as cores da janela, dos cartões e dos painéis, e as setas do teclado passam de uma opção para outra.
   Para ter um tema seu, descreva-o ao seu imediato, como "um terminal verde antigo": ele salva o tema em **Seus** e o aplica na hora, e o Infinitary mantém todas as cores fáceis de ler.
   **Descrever o seu** começa essa mensagem, e **Remover** apaga o tema seu que está em uso.
@@ -148,7 +137,7 @@ Cada uma oferece a fonte própria do Infinitary, **Fonte deste computador** ou u
 
 **Idioma** define as palavras que o Infinitary mostra e o idioma em que seu imediato e sua tripulação escrevem para você.
 Inglês é o padrão.
-Os outros são chinês simplificado, chinês tradicional, japonês, coreano, espanhol, francês, alemão, português do Brasil, vietnamita, árabe, russo e polonês, cada um com o nome no próprio idioma.
+Os outros são chinês simplificado, chinês tradicional, japonês, coreano, espanhol, francês, alemão, português do Brasil, vietnamita, árabe, russo, polonês e tcheco, cada um com o nome no próprio idioma.
 Algumas partes do Infinitary ainda aparecem em inglês.
 
 ### Som {#sound}
@@ -174,13 +163,13 @@ A busca de comandos também tem **Tocar ou parar a música ambiente** e **Escolh
 
 ## Dispositivos {#devices}
 
-A linha de um PC com Windows tem **Limitar o trabalho da tripulação enquanto este PC está em uso**, que mantém os programas da sua tripulação em uma parte dos processadores dele enquanto você o usa: 25, 50 ou 75 por cento.
-Essa chave começa ligada, em 50 por cento, e cada PC com Windows tem a sua.
-Usar o PC significa uma tecla ou um movimento do mouse nos últimos 2 minutos, com o PC desbloqueado e a tela ligada.
-Bloqueie-o, deixe a tela desligar ou fique 2 minutos sem tocar nele, e o limite sai; ele volta assim que você pressiona uma tecla ou move o mouse.
-Outro usuário deste computador também acompanha o seu uso: enquanto você o usa, as tripulações dos dois usuários ficam juntas dentro da parte indicada na linha deste computador.
-Os programas da sua tripulação rodam ali com prioridade abaixo do normal, com o limite ligado ou desligado.
-A busca de comandos tem **Limitar o trabalho da tripulação enquanto um PC está em uso**, que leva você até a chave, e você pode pedir ao seu imediato que a ajuste.
+A linha de um PC com Windows tem **Limitar o trabalho da tripulação enquanto este PC está em uso**, que mantém os programas da sua tripulação nele dentro de uma parte dos processadores enquanto você o usa: 25, 50 ou 75%.
+Ele fica ativado desde o início, em 50%, e cada PC com Windows mantém o próprio.
+Usar o PC significa apertar uma tecla ou mover o mouse nos últimos 2 min, com o PC desbloqueado e a tela ligada.
+Bloqueie o PC, deixe a tela desligar ou fique 2 min sem usá-lo e o limite é suspenso; ele volta assim que você aperta uma tecla ou move o mouse.
+Outro usuário neste computador também segue o seu uso dele: enquanto você o usa, as tripulações dos dois usuários juntas ficam dentro da parte definida na linha deste computador.
+Os programas da sua tripulação rodam nele abaixo da prioridade normal, com o limite ativado ou não.
+A busca de comandos tem **Limitar o trabalho da tripulação enquanto um PC está em uso**, que leva você ao botão, e você pode pedir ao seu imediato para defini-lo.
 
 ## Manuais {#runbooks}
 
@@ -194,3 +183,14 @@ Um manual é uma orientação escrita que seu imediato e sua tripulação seguem
 
 [O que você pode pedir](/pt-br/what-you-can-ask-for/) mostra alguns dos trabalhos que os manuais incluídos orientam, como aulas e projetos pequenos por diversão.
 Veja [Manuais](/pt-br/runbooks/).
+
+## Comunidade {#community}
+
+Comunidade reúne os lugares onde se encontra quem usa o Infinitary.
+Cada botão abre uma página no seu navegador.
+
+- **Infinitary no GitHub** abre a página do projeto, onde você mesmo pode dar a estrela.
+  O Infinitary nunca dá estrelas por você.
+  Se você entrou no GitHub pelo Infinitary, ele pergunta ao GitHub, no máximo uma vez por dia, se você deu uma estrela ao projeto, e avisa aqui quando for o caso.
+- **Discord** abre um convite para o Discord do projeto, para perguntas e o que as pessoas criam.
+- **X** abre a conta do projeto no X, para novidades e novas versões.
