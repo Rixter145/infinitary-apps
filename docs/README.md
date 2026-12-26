@@ -53,6 +53,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `leftover-programs.md`: programs a task leaves running, registered stops and ending them at a task's close.
 - `fseventsd.md`: Mac file change service readings, consent to restart, the opt-in automatic restart and session recovery.
 - `heavy-runs.md`: declared heavy runs and the load line on the computer that runs them.
+- `disk-cleanup.md`: the script that removes finished agent leftovers and unused cache entries from one computer, and what keeps a folder.
 - `macos-privacy.md`: macOS's question about other apps' data and the privacy watch.
 
 ## Tasks and cards
