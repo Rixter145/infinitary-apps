@@ -24,6 +24,7 @@ import { createRequire } from "node:module";
 import { basename, dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { installRunning } from "../scripts/disk-cleanup/processes.mjs";
 import { cleanCaches } from "../scripts/disk-cleanup/tools.mjs";
 import { openDatabase } from "../src/core/storage/db";
 import { seedTask } from "../src/core/tasks/seedTask";
@@ -701,13 +702,47 @@ describe("cache cleanup", () => {
       `require("node:fs").writeFileSync(${JSON.stringify(file)}, process.argv.slice(1).join(" "))`,
     ],
   });
-  const installing = [{ pid: 1, command: "npm install left-pad", paths: [] }];
+  const installing = [{ pid: 1, parent: 0, command: "npm install left-pad", paths: [] }];
 
   it("asks the cache's own tool to prune it", () => {
     const file = marker();
     cleanCaches([tool(file)], { deleting: true, processes: () => [] });
     expect(readFileSync(file, "utf8")).toBe("cache prune");
   });
+
+  const row = (command: string, pid = 10, parent = 1) => ({ pid, parent, command, paths: [] });
+  const node = '"C:\\Program Files\\nodejs\\node.exe"';
+  const npx = `${node} "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npx-cli.js" some-server`;
+
+  // The captain's rule: caches are pruned only when no install is running.
+  it.each([
+    `${node} "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js" ci`,
+    "C:\\Program Files\\nodejs\\node.exe C:\\tools\\pnpm\\bin\\pnpm.mjs install --frozen-lockfile",
+    "node /usr/local/bin/pnpm --filter app add zod",
+    "uv.exe pip install torch",
+    "python3 -m pip install requests",
+    "uv.exe tool uvx some-server",
+    npx,
+  ])("counts a running install: %s", (command) => {
+    expect(installRunning([row(command)])).toBe(true);
+  });
+
+  it.each([
+    '"C:\\Program Files\\Git\\usr\\bin\\bash.exe" /c/app/load-run run -- pnpm install',
+    'bash -c "sleep 60; npm install --silent"',
+    'claude.exe --allowedTools "Bash(pnpm install *)"',
+    "node /usr/local/bin/pnpm run build add",
+  ])("does not count a program that only names an install: %s", (command) => {
+    expect(installRunning([row(command)])).toBe(false);
+  });
+
+  it.each([npx, "npm exec some-server", "uvx.exe some-server"])(
+    "stops counting a launcher once it has started its program: %s",
+    (command) => {
+      const server = row("some-server --stdio", 11, 10);
+      expect(installRunning([row(command), server])).toBe(false);
+    },
+  );
 
   it("leaves a cache alone while an install runs, and when only listing", () => {
     const file = marker();

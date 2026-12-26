@@ -111,6 +111,8 @@ Its branch stays.
 
 Each cache is pruned by its own tool: `uv cache prune`, `pnpm store prune` or `npm cache verify`.
 A run skips them while a package install is running.
+The installer itself counts, not a shell or a queue still waiting to start one.
+`npx`, `uvx`, `exec`, `dlx` and `create` count only until they have started the program they fetch.
 A cache entry can name another `command` to start the tool with.
 
 Docker cleanup covers only what the settings name.

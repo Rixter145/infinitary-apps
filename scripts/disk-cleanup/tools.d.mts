@@ -3,6 +3,6 @@ export function cleanCaches(
   caches: { tool: string; command?: string[] }[],
   context: {
     deleting: boolean;
-    processes: () => { pid: number; command: string; paths: string[] }[];
+    processes: () => { pid: number; parent: number; command: string; paths: string[] }[];
   },
 ): { what: string; outcome: string; detail?: string }[];

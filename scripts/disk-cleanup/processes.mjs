@@ -14,7 +14,7 @@ const WINDOWS_QUERY = [
   "$ErrorActionPreference = 'Stop'",
   "[Console]::OutputEncoding = [Text.Encoding]::UTF8",
   "ConvertTo-Json -Compress -InputObject @(Get-CimInstance Win32_Process |",
-  "  Select-Object ProcessId, CommandLine, ExecutablePath)",
+  "  Select-Object ProcessId, ParentProcessId, CommandLine, ExecutablePath)",
 ].join("\n");
 
 function windowsProcesses() {
@@ -26,6 +26,7 @@ function windowsProcesses() {
   if (run.status !== 0) throw new Error("Windows would not list the running programs");
   return JSON.parse(run.stdout).map((row) => ({
     pid: row.ProcessId,
+    parent: row.ParentProcessId,
     command: row.CommandLine ?? "",
     paths: [row.ExecutablePath].filter(Boolean),
   }));
@@ -54,8 +55,11 @@ function linuxProcesses() {
       if (at >= 0) paths.push(line.slice(at));
     }
     const command = read(() => readFileSync(`${base}/cmdline`, "utf8")) ?? "";
+    // The program's own name may hold spaces and brackets; the fields start after the last one.
+    const stat = read(() => readFileSync(`${base}/stat`, "utf8")) ?? "";
     rows.push({
       pid: Number(name),
+      parent: Number(stat.slice(stat.lastIndexOf(")") + 2).split(" ")[1]),
       command: command.replaceAll("\0", " "),
       paths: paths.filter(Boolean).map((path) => path.replace(/ \(deleted\)$/, "")),
     });
@@ -112,10 +116,53 @@ export function loadedReason(images) {
   return null;
 }
 
-const INSTALLER =
-  /(^|[\\/\s"'])((pip3?|uv|npm|npm-cli\.js|pnpm(\.c?js)?|yarn|bun)(\.exe|\.cmd)?["']?\s+([^\n]*?\s)?(install|i|ci|add|sync|update|upgrade|dlx|create|lock)(\s|$)|(npx|uvx)(\.exe|\.cmd|-cli\.js)?["']?\s)/;
+const PACKAGE_PROGRAM = /^(pip3?|uvx?|npm|npx|pnpm|pnpx|yarn|bunx?)(\.exe|\.cmd|\.c?js|\.mjs|-cli\.js)?$/i;
+const INTERPRETER = /^(node|python[\d.]*)(\.exe)?$/i;
+const INSTALLS = new Set(["install", "i", "ci", "add", "sync", "update", "upgrade", "lock"]);
+// These fetch a program and then stay for as long as it runs.
+const LAUNCHERS = new Set(["npx", "uvx", "pnpx", "bunx"]);
+const LAUNCHING = new Set(["exec", "x", "dlx", "create", "uvx"]);
+const RUNNING = new Set(["run", "run-script", "test", "start"]);
 
-export const installRunning = (processes) => processes.some((row) => INSTALLER.test(row.command));
+const programName = (word = "") => word.split(/[\\/]/).pop();
+
+/**
+ * "install", "launch" or null, judged by the program itself: a shell, queue or
+ * agent whose command line only names an install is not one.
+ */
+function installKind(command) {
+  // Windows may leave the program's own path unquoted although it holds spaces.
+  const bare = /^[a-z]:\\[^"]*?\.exe(?=\s|$)/i.exec(command)?.[0];
+  const rest = command.slice(bare?.length ?? 0);
+  let words = [...rest.matchAll(/"([^"]*)"|(\S+)/g)].map((match) => match[1] ?? match[2]);
+  if (bare) words.unshift(bare);
+  if (INTERPRETER.test(programName(words[0]))) {
+    const script = words.findIndex((word, at) => at > 0 && !word.startsWith("-"));
+    words = script < 0 ? [] : words.slice(script);
+  }
+  const program = PACKAGE_PROGRAM.exec(programName(words[0]))?.[1].toLowerCase();
+  if (!program) return null;
+  if (LAUNCHERS.has(program)) return "launch";
+  for (const [at, word] of words.entries()) {
+    if (at === 0) continue;
+    if (INSTALLS.has(word)) return "install";
+    if (LAUNCHING.has(word) || (word === "run" && words[at - 1] === "tool")) return "launch";
+    if (RUNNING.has(word)) return null;
+  }
+  return null;
+}
+
+/** A launcher is still installing until it has started the program it fetched. */
+export function installRunning(processes) {
+  // Windows gives a program with no console of its own a console host as a child.
+  const started = new Set(
+    processes.filter((row) => !/conhost\.exe/i.test(row.command)).map((row) => row.parent),
+  );
+  return processes.some((row) => {
+    const kind = installKind(row.command);
+    return kind === "install" || (kind === "launch" && !started.has(row.pid));
+  });
+}
 
 export function isAlive(pid) {
   try {
