@@ -527,6 +527,8 @@ describe.skipIf(process.platform === "darwin")("a deleting run's one judgment of
     git(machine.project, "checkout", "--quiet", "--detach", "FETCH_HEAD");
     git(machine.project, "commit", "--quiet", "--allow-empty", "-m", "more");
     git(machine.project, "push", "--quiet", "origin", "HEAD:shared");
+    machine.task("ready", "cancelled");
+    machine.clone(join(machine.worktrees, "ready"));
     machine.save();
     expect(machine.cli("approve").status).toBe(0);
     const trace = join(machine.root, "git-trace.txt");
@@ -541,8 +543,8 @@ describe.skipIf(process.platform === "darwin")("a deleting run's one judgment of
     machine.kanban.close();
   });
 
-  it("asks Git for the copy's changes once", () => {
-    expect(gitCalls.match(/git status --porcelain/g)).toHaveLength(1);
+  it("asks Git for each of the two copies' changes once", () => {
+    expect(gitCalls.match(/git status --porcelain/g)).toHaveLength(2);
   });
 
   it("removes a copy whose saved commits sit below a newer commit on the remote", () => {
