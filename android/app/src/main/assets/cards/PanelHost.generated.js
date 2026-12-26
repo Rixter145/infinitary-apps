@@ -22134,6 +22134,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `عاد الشريط الأيسر إلى عرضه الافتراضي`;
+      case "cs":
+        return `levá lišta má znovu výchozí šířku`;
       case "de":
         return `Linke Leiste wieder in Standardbreite`;
       case "es":
@@ -22168,6 +22170,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `ضُبط عرض الشريط الأيسر على ${percent}% من النافذة`;
+      case "cs":
+        return `šířka levé lišty nastavena na ${percent} % okna`;
       case "de":
         return `Linke Leiste auf ${percent} % des Fensters gesetzt`;
       case "es":
@@ -22272,6 +22276,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `عاد الشريط الأيمن إلى عرضه الافتراضي`;
+      case "cs":
+        return `pravá lišta má znovu výchozí šířku`;
       case "de":
         return `Rechte Leiste wieder in Standardbreite`;
       case "es":
@@ -22306,6 +22312,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `ضُبط عرض الشريط الأيمن على ${percent}% من النافذة`;
+      case "cs":
+        return `šířka pravé lišty nastavena na ${percent} % okna`;
       case "de":
         return `Rechte Leiste auf ${percent} % des Fensters gesetzt`;
       case "es":
@@ -62809,6 +62817,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `تغيير عرض الشريط الأيسر`;
+      case "cs":
+        return `Změnit šířku levé lišty`;
       case "de":
         return `Breite der linken Leiste ändern`;
       case "es":
@@ -62842,6 +62852,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `تغيير عرض الشريط الأيمن`;
+      case "cs":
+        return `Změnit šířku pravé lišty`;
       case "de":
         return `Breite der rechten Leiste ändern`;
       case "es":
@@ -62875,6 +62887,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `لوحة، عرض، أوسع، أضيق، سحب`;
+      case "cs":
+        return `panel, šířka, širší, užší, přetáhnout`;
       case "de":
         return `Panel, Breite, breiter, schmaler, ziehen`;
       case "es":
@@ -121610,6 +121624,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `عرض شريط جانبي`;
+      case "cs":
+        return `Šířka postranní lišty`;
       case "de":
         return `Breite einer Leiste`;
       case "es":
@@ -168299,6 +168315,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `هذا الشريط ليس على الشاشة`;
+      case "cs":
+        return `Tato lišta není na obrazovce`;
       case "de":
         return `Diese Leiste ist nicht zu sehen`;
       case "es":
