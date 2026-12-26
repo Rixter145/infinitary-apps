@@ -60,13 +60,13 @@ function random(seed: number) {
   };
 }
 
-/** Every file under a folder, by its path inside it. */
+/** Every file under a folder, by its path inside it, with "/" on every system: the checks split on it. */
 function walk(dir: string): string[] {
   if (!existsSync(dir)) return [];
   const out: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) out.push(...walk(path).map((inner) => join(entry.name, inner)));
+    if (entry.isDirectory()) out.push(...walk(path).map((inner) => `${entry.name}/${inner}`));
     else out.push(entry.name);
   }
   return out;
