@@ -1,6 +1,7 @@
-import { resolve as resolvePath } from "node:path";
+import { join, resolve as resolvePath } from "node:path";
 import type { FmEvent } from "@shared/events";
 import { reportSummary } from "@shared/feed";
+import * as m from "@shared/i18n/messages.generated";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { cutText } from "@shared/textCut";
 import { interruptedJobNote } from "../bootRecovery";
@@ -10,6 +11,7 @@ import { crewmateJobEndWake, type JobExit } from "../jobs/jobManager";
 import { capWithOverflow } from "../overflow";
 import { errorText } from "../personal/errorText";
 import { NotOpenThere } from "../placed/crewMachines";
+import { foldersPrograms } from "../placed/folderHolders";
 import { ownInterval, type Repeat } from "../restClock";
 import type { Told } from "../session/conversationRules";
 import type { AnsweredRead } from "../session/openReads";
@@ -206,16 +208,31 @@ export class CrewWatch {
         kept.push(record);
     }
     const orphansKept = await this.retireOrphanWorktrees();
+    // A copy a program runs from is kept for that reason, whatever its save did.
+    const dirOf = (name: string) => join(this.core.options.paths.worktreesDir, name);
+    const running = await foldersPrograms([
+      ...kept.map((record) => record.worktreeDir),
+      ...orphansKept.map(dirOf),
+    ]);
+    const waiting = [
+      ...kept.filter((record) => running.has(record.worktreeDir)).map((r) => `"${r.title}"`),
+      ...orphansKept.filter((name) => running.has(dirOf(name))),
+    ];
+    const unsaved = kept.filter((record) => !running.has(record.worktreeDir));
+    const unsavedOrphans = orphansKept.filter((name) => !running.has(dirOf(name)));
     const branchesKept = await retireLeftoverBranches(this.core);
     const parts: string[] = [];
-    if (kept.length > 0) {
+    if (waiting.length > 0) {
+      parts.push(m.crewRunningCopiesKept({ count: waiting.length, names: listSome(waiting) }));
+    }
+    if (unsaved.length > 0) {
       parts.push(
-        `${kept.length} closed ${kept.length === 1 ? "task keeps its working copy because its work could not be saved first" : "tasks keep their working copies because their work could not be saved first"}: ${listSome(kept.map((record) => `"${record.title}"`))}`,
+        `${unsaved.length} closed ${unsaved.length === 1 ? "task keeps its working copy because its work could not be saved first" : "tasks keep their working copies because their work could not be saved first"}: ${listSome(unsaved.map((record) => `"${record.title}"`))}`,
       );
     }
-    if (orphansKept.length > 0) {
+    if (unsavedOrphans.length > 0) {
       parts.push(
-        `${orphansKept.length} ${orphansKept.length === 1 ? "working copy with no task is kept because its work" : "working copies with no task are kept because their work"} could not be saved first: ${listSome(orphansKept)}`,
+        `${unsavedOrphans.length} ${unsavedOrphans.length === 1 ? "working copy with no task is kept because its work" : "working copies with no task are kept because their work"} could not be saved first: ${listSome(unsavedOrphans)}`,
       );
     }
     if (branchesKept.length > 0) {

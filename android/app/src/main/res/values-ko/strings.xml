@@ -1772,6 +1772,9 @@
     <plurals name="crewQuietWaiting">
         <item quantity="other">선장님을 기다림 %1$s개</item>
     </plurals>
+    <plurals name="crewRunningCopiesKept">
+        <item quantity="other">프로그램이 실행 중인 작업 복사본 %1$s개는 보관되며 다음 시작 때 다시 시도합니다: %2$s</item>
+    </plurals>
     <string name="crewStateIdle">대기</string>
     <string name="crewStateWorking">작업 중</string>
     <string name="crewSummaryAnotherTask">다른 작업</string>
@@ -8658,6 +8661,7 @@
     <string name="taskTagsRemovedByFirstMate">일등항해사가 이 작업에서 %1$s 태그를 뗐어요.</string>
     <string name="taskTagsRemovedByYou">이 작업에서 %1$s 태그를 뗐어요.</string>
     <string name="taskTagsTagRemoved">%1$s 태그가 이 프로젝트에서 제거되어 이 작업에는 더 이상 붙어 있지 않아요.</string>
+    <string name="taskTempProgramRunning">여기에서 프로그램이 실행 중입니다</string>
     <string name="taskTimeDaysHours">%1$s일 %2$s시간</string>
     <string name="taskTimeHoursMinutes">%1$s시간 %2$s분</string>
     <string name="taskTimeLaneChecks">검사</string>

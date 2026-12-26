@@ -2,6 +2,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import { afterEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { removePurgedFolders } from "../orchestrator/purgedFolders";
@@ -64,7 +65,7 @@ describe.runIf(process.platform === "win32")(
       expect(await remove()).toEqual({
         status: "pending",
         bytes: 0,
-        reason: "safe removal is uncertain",
+        reason: m.taskTempProgramRunning(),
       });
       await expect(
         removeTaskLeftovers(at.task, trash, "task", new Set(), () => {}),

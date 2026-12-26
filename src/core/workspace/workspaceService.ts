@@ -16,7 +16,7 @@ import { retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
 import { hostEnv } from "../hostEnv";
 import type { AppPaths } from "../paths";
-import { programRunsFrom } from "../placed/folderHolders";
+import { foldersPrograms, programRunsFrom } from "../placed/folderHolders";
 import { rm } from "../plainFs";
 import { projectFolderChanges } from "../projectFiles/readFolder";
 import { atUtilityQos } from "../utilityQos";
@@ -27,7 +27,7 @@ import {
   resolveCommit,
   reviewDiffBase,
 } from "./changeReading";
-import { deleteTree } from "./deleteTree";
+import { deleteTree, removeTree } from "./deleteTree";
 import { forgeAuthRequired } from "./forgeAuth";
 import {
   APP_GIT_EMAIL,
@@ -825,7 +825,10 @@ export class WorkspaceService {
       if (!leftover && (at || (await isGitRepo(cwd)))) {
         throw new Error(`Worktree path ${cwd} exists but is not on ${branch}; refuse to reuse it.`);
       }
-      if (!leftover) await rm(cwd, { recursive: true, force: true });
+      if (!leftover) {
+        await refuseRunningCopy(cwd);
+        await rm(cwd, { recursive: true, force: true });
+      }
     }
     const existing = await branchExists(repo, branch);
     if (existing && !mayExist)
@@ -1482,8 +1485,7 @@ export class WorkspaceService {
     // that folder with everything in it (INF-585).
     if (!workspace.cwd || holds(workspace.cwd, workspace.repoDir)) return;
     // Before anything is undone, so a later removal finds the copy as it was.
-    if (await programRunsFrom([workspace.cwd]))
-      throw new Error("A program is running from this working copy.");
+    await refuseRunningCopy(workspace.cwd);
     // Optional metadata cleanup must not prevent retirement when the project moved or vanished.
     await releaseTaskRemote(workspace.repoDir, workspace.branch).catch((error: unknown) => {
       console.warn("[workspace] task remote cleanup was unavailable:", gitFailure(error));
@@ -1576,11 +1578,24 @@ export class WorkspaceService {
     } catch {
       return;
     }
-    for (const entry of entries) this.deleteInBackground(join(this.paths.worktreeTrashDir, entry));
+    const dirs = entries.map((entry) => join(this.paths.worktreeTrashDir, entry));
+    // Asked once for the whole trash; a folder a program runs from waits for the next start.
+    const sweep: Promise<void> = foldersPrograms(dirs)
+      .then((running) => {
+        for (const dir of dirs)
+          if (!running.has(dir))
+            this.deleteInBackground(dir, this.options.deleteTree ?? removeTree);
+      })
+      .catch(() => {})
+      .finally(() => {
+        this.deletions.delete(sweep);
+      });
+    this.deletions.add(sweep);
   }
 
   async deletionsSettled(): Promise<void> {
-    await Promise.all([...this.deletions]);
+    // A sweep starts its deletions once it has asked, so wait until none is added.
+    while (this.deletions.size > 0) await Promise.all([...this.deletions]);
   }
 
   private async moveToTrash(cwd: string): Promise<string | null> {
@@ -1604,6 +1619,7 @@ export class WorkspaceService {
   /** Out of its path in one rename, deleted in the background; in place when the rename fails. */
   private async discardDir(dir: string): Promise<void> {
     if (!existsSync(dir)) return;
+    await refuseRunningCopy(dir);
     const target = join(
       this.paths.worktreeTrashDir,
       `${basename(dir)}-${randomUUID().slice(0, 8)}`,
@@ -1622,8 +1638,8 @@ export class WorkspaceService {
    * quit leaves behind is swept at the next boot. A closed task's leftover
    * files take this way too (`../tasks/closedTaskFiles.ts`).
    */
-  deleteInBackground(dir: string): void {
-    const deletion: Promise<void> = (this.options.deleteTree ?? deleteTree)(dir)
+  deleteInBackground(dir: string, remove = this.options.deleteTree ?? deleteTree): void {
+    const deletion: Promise<void> = remove(dir)
       // A tree left behind is swept at the next boot.
       .catch(() => {})
       .finally(() => {
@@ -1631,6 +1647,11 @@ export class WorkspaceService {
       });
     this.deletions.add(deletion);
   }
+}
+
+/** Before a working copy is moved or deleted (`programRunsFrom`). */
+async function refuseRunningCopy(dir: string): Promise<void> {
+  if (await programRunsFrom([dir])) throw new Error("A program is running from this working copy.");
 }
 
 async function isMatchingWorktree(cwd: string, branch: string): Promise<boolean> {

@@ -1851,6 +1851,10 @@
         <item quantity="one">%1$s waiting on you</item>
         <item quantity="other">%1$s waiting on you</item>
     </plurals>
+    <plurals name="crewRunningCopiesKept">
+        <item quantity="one">%1$s working copy is kept while a program runs from it, and is tried again at the next start: %2$s</item>
+        <item quantity="other">%1$s working copies are kept while programs run from them, and are tried again at the next start: %2$s</item>
+    </plurals>
     <string name="crewStateIdle">Idle</string>
     <string name="crewStateWorking">Working</string>
     <string name="crewSummaryAnotherTask">another task</string>
@@ -8938,6 +8942,7 @@
     <string name="taskTagsRemovedByFirstMate">Your first mate took %1$s off this task.</string>
     <string name="taskTagsRemovedByYou">You took %1$s off this task.</string>
     <string name="taskTagsTagRemoved">The tag %1$s was removed from this project, so this task no longer carries it.</string>
+    <string name="taskTempProgramRunning">a program is running from it</string>
     <string name="taskTimeDaysHours">%1$sd %2$sh</string>
     <string name="taskTimeHoursMinutes">%1$sh %2$sm</string>
     <string name="taskTimeLaneChecks">Checks</string>

@@ -7815,6 +7815,7 @@
 "taskTagsRemovedByFirstMate" = "Seu imediato tirou %1$@ desta tarefa.";
 "taskTagsRemovedByYou" = "Você tirou %1$@ desta tarefa.";
 "taskTagsTagRemoved" = "A etiqueta %1$@ foi removida deste projeto, então esta tarefa não a leva mais.";
+"taskTempProgramRunning" = "um programa está sendo executado a partir dela";
 "taskTimeDaysHours" = "%1$@ d %2$@ h";
 "taskTimeHoursMinutes" = "%1$@ h %2$@ min";
 "taskTimeLaneChecks" = "Verificações";

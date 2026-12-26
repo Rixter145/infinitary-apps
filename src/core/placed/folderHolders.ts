@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile, readlink } from "node:fs/promises";
 import type { ProgramOutcome } from "@shared/leftoverPrograms";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
@@ -113,23 +114,38 @@ function windowsHolders(
 }
 
 /**
- * Whether any program of this account, the app's own included, runs from or
- * works in one of the folders, asked before a delete or a move out of it:
- * Windows renames such a folder and deletes it in part. Unreadable counts as
- * running, since the folder can go later and a deleted file cannot come back.
+ * The folders any program of this account, the app's own included, runs from
+ * or works in, asked before a delete or a move out of them: Windows renames
+ * such a folder and deletes it in part. Unreadable counts as running, since a
+ * folder can go later and a deleted file cannot come back. One reading answers
+ * for every folder, since a purge or a sweep asks about many at once.
  */
-export async function programRunsFrom(folders: readonly string[]): Promise<boolean> {
-  if (hostPlatform() !== "win32") return false;
-  const prefixes = await prefixesOf(folders);
-  if (prefixes.length === 0) return false;
+export async function foldersPrograms(folders: readonly string[]): Promise<Set<string>> {
+  if (hostPlatform() !== "win32") return new Set();
+  const there = folders.filter((folder) => existsSync(folder));
+  if (there.length === 0) return new Set();
   const rows = await readProcesses();
-  if (!rows) return true;
-  const holders = windowsHolders(
-    rows.map((row) => row.pid),
-    prefixes,
-    [],
-  );
-  return holders === null || holders.size > 0;
+  const places =
+    rows &&
+    readWindowsPlaces(
+      rows.map((row) => row.pid),
+      { image: true },
+    );
+  if (!places) return new Set(there);
+  const held = [...places.values()]
+    .flatMap(({ folder, image }) => [folder, image])
+    .filter((name): name is string => name !== undefined);
+  const running = new Set<string>();
+  for (const folder of there) {
+    const prefixes = await prefixesOf([folder]);
+    if (held.some((name) => under(name, prefixes))) running.add(folder);
+  }
+  return running;
+}
+
+/** Whether a program runs from or works in any of these folders (`foldersPrograms`). */
+export async function programRunsFrom(folders: readonly string[]): Promise<boolean> {
+  return (await foldersPrograms(folders)).size > 0;
 }
 
 /** The app's own process, its ancestors and every program it started: never a leftover. */

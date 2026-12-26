@@ -143,6 +143,7 @@
   "taskTagsRemovedByFirstMate": "Tu primer oficial quitó {tags} de esta tarea.",
   "taskTagsRemovedByYou": "Quitaste {tags} de esta tarea.",
   "taskTagsTagRemoved": "La etiqueta {tag} se quitó de este proyecto, así que esta tarea ya no la lleva.",
+  "taskTempProgramRunning": "un programa se está ejecutando desde ella",
   "taskTimeDaysHours": "{days} d {hours} h",
   "taskTimeHoursMinutes": "{hours} h {minutes} min",
   "taskTimeLaneChecks": "Comprobaciones",

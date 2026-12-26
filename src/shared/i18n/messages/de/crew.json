@@ -29,6 +29,11 @@
     "one": "{count} wartet auf dich",
     "other": "{count} warten auf dich"
   },
+  "crewRunningCopiesKept": {
+    "plural": "count",
+    "one": "{count} Arbeitskopie bleibt erhalten, solange ein Programm daraus läuft, und wird beim nächsten Start erneut versucht: {names}",
+    "other": "{count} Arbeitskopien bleiben erhalten, solange Programme daraus laufen, und werden beim nächsten Start erneut versucht: {names}"
+  },
   "crewStateIdle": "Frei",
   "crewStateWorking": "Arbeitet",
   "crewSummaryAnotherTask": "eine andere Aufgabe",

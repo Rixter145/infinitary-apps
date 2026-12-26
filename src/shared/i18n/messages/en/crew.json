@@ -29,6 +29,11 @@
     "one": "{count} waiting on you",
     "other": "{count} waiting on you"
   },
+  "crewRunningCopiesKept": {
+    "plural": "count",
+    "one": "{count} working copy is kept while a program runs from it, and is tried again at the next start: {names}",
+    "other": "{count} working copies are kept while programs run from them, and are tried again at the next start: {names}"
+  },
   "crewStateIdle": "Idle",
   "crewStateWorking": "Working",
   "crewSummaryAnotherTask": "another task",

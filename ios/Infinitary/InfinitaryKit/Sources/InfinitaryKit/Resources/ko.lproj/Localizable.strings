@@ -7817,6 +7817,7 @@
 "taskTagsRemovedByFirstMate" = "일등항해사가 이 작업에서 %1$@ 태그를 뗐어요.";
 "taskTagsRemovedByYou" = "이 작업에서 %1$@ 태그를 뗐어요.";
 "taskTagsTagRemoved" = "%1$@ 태그가 이 프로젝트에서 제거되어 이 작업에는 더 이상 붙어 있지 않아요.";
+"taskTempProgramRunning" = "여기에서 프로그램이 실행 중입니다";
 "taskTimeDaysHours" = "%1$@일 %2$@시간";
 "taskTimeHoursMinutes" = "%1$@시간 %2$@분";
 "taskTimeLaneChecks" = "검사";

@@ -35,6 +35,13 @@
     "many": "{count} czeka na Ciebie",
     "other": "{count} czeka na Ciebie"
   },
+  "crewRunningCopiesKept": {
+    "plural": "count",
+    "one": "{count} kopia robocza jest zachowana, bo działa z niej program; próba zostanie powtórzona przy następnym uruchomieniu: {names}",
+    "few": "{count} kopie robocze są zachowane, bo działają z nich programy; próba zostanie powtórzona przy następnym uruchomieniu: {names}",
+    "many": "{count} kopii roboczych jest zachowanych, bo działają z nich programy; próba zostanie powtórzona przy następnym uruchomieniu: {names}",
+    "other": "{count} kopii roboczej jest zachowanej, bo działają z nich programy; próba zostanie powtórzona przy następnym uruchomieniu: {names}"
+  },
   "crewStateIdle": "Bezczynny",
   "crewStateWorking": "Pracuje",
   "crewSummaryAnotherTask": "inne zadanie",

@@ -11,7 +11,11 @@ const execFileAsync = promisify(execFile);
  * fallback. A folder a program runs from stays whole for a later pass.
  */
 export async function deleteTree(dir: string): Promise<void> {
-  if (await programRunsFrom([dir])) return;
+  if (!(await programRunsFrom([dir]))) await removeTree(dir);
+}
+
+/** The delete alone, for a caller that has asked about its folders already. */
+export async function removeTree(dir: string): Promise<void> {
   const command = atUtilityQos("rm", ["-rf", dir]);
   try {
     await execFileAsync(command.file, command.args);

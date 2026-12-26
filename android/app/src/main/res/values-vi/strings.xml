@@ -1772,6 +1772,9 @@
     <plurals name="crewQuietWaiting">
         <item quantity="other">%1$s đang chờ bạn</item>
     </plurals>
+    <plurals name="crewRunningCopiesKept">
+        <item quantity="other">%1$s bản sao làm việc được giữ lại khi có chương trình đang chạy từ đó và sẽ được thử lại ở lần khởi động sau: %2$s</item>
+    </plurals>
     <string name="crewStateIdle">Đang nghỉ</string>
     <string name="crewStateWorking">Đang làm</string>
     <string name="crewSummaryAnotherTask">một tác vụ khác</string>
@@ -8658,6 +8661,7 @@
     <string name="taskTagsRemovedByFirstMate">Thuyền phó của bạn đã gỡ nhãn %1$s khỏi tác vụ này.</string>
     <string name="taskTagsRemovedByYou">Bạn đã gỡ nhãn %1$s khỏi tác vụ này.</string>
     <string name="taskTagsTagRemoved">Nhãn %1$s đã bị gỡ khỏi dự án này, nên tác vụ này không còn mang nhãn đó nữa.</string>
+    <string name="taskTempProgramRunning">một chương trình đang chạy từ đó</string>
     <string name="taskTimeDaysHours">%1$s ngày %2$s giờ</string>
     <string name="taskTimeHoursMinutes">%1$s giờ %2$s phút</string>
     <string name="taskTimeLaneChecks">Các kiểm tra</string>
