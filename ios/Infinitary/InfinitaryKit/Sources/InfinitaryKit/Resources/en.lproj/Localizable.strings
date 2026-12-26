@@ -2128,6 +2128,8 @@
 "feedNoChecksEnded" = "Project %3$@ · requires pull request checks again: %2$@ ran on %1$@.";
 "feedNoChecksRecorded" = "Project %1$@ · runs no pull request checks, as the crewmate of %2$@ found. Its changes merge without waiting for checks.";
 "feedNoted" = "Noted: %1$@";
+"feedOutputNotStopped" = "Could not stop a background command: its output reached %1$@";
+"feedOutputStopped" = "Stopped a background command: its output reached %1$@";
 "feedPersonalized" = "First mate · personalized: %1$@";
 "feedProblem" = "Problem: %1$@";
 "feedProblemFirstMateTold" = "something went wrong - your first mate is told";

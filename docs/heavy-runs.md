@@ -315,6 +315,27 @@ The home reads it from the resource feed (`QuietRun`, `src/core/placed/quietRun.
 It names the computer, the run's hold, its declaration, how long it has been quiet and has run, and how many runs wait, and tells the crewmate to cancel the run with its own command if its program is stuck, or leave it if it is still working.
 It only informs: the line never ends, pauses or slows a run, and a run waiting on the network is told the same.
 
+## A command whose output runs away
+
+A crewmate's command may save at most 20 GB of output (`OUTPUT_LIMIT_BYTES`, `src/core/placed/outputLimit.ts`); past that the app stops it and tells its crewmate, since a full disk stops every task on the computer.
+
+- **A Pi crewmate's command** prints through the app (`JobManager`), which counts what it prints, keeps nothing past the limit and stops the command's whole process tree.
+  Its ordinary `job-exit` wake tells the crewmate, and the output's last line says the app stopped it and why.
+- **A Claude crewmate's command** writes its own file, `claude…/<folder>/<session>/tasks/<command>.output` in the task's temporary folder.
+  The client stops a command it still runs well before the limit, but not a program a finished command left running with `&`, which writes on with nobody watching.
+  Every five seconds the computer that runs the task reads the sizes of those files for its open tasks (`OutputWatch`, `src/core/placed/outputWatch.ts`), and at the limit it ends the task's programs that have the file open.
+
+It ends only programs of the task the file belongs to, never the app, the Claude client or a program above them.
+On a Mac or Linux those are the programs writing the file.
+Windows names the programs that have a file open but not which of them write, so there it ends each one that runs in one of the task's own command jobs, a `tail -f` on the same file included, and leaves out other programs, such as a virus scanner.
+A file is looked at again only once its size changed, so the crewmate can read it after the stop.
+
+The computer keeps each stop in its load reading for ten minutes (`outputStops`, `load-output-stops.md`), and the home tells the crewmate once per stop, across restarts, with an `output-stopped` wake (`OutputStopNotices`, `src/core/placed/outputStopNotices.ts`): the computer, the programs, the file and its size, and that the crewmate should read only the part it needs, delete the file, and run the command again so it writes less.
+The task gets one Activity line.
+When a program would not end, the wake and the line say so instead.
+The app never deletes the file while the task is open; it goes with the task's temporary folder at the close ([Task retention](task-retention.md), "A task's temporary folder").
+Output from an Antigravity or Cursor crewmate's own commands is not watched.
+
 ## A whole group's lifetime
 
 A reservation belongs to the whole process group, not the requesting HTTP connection, model turn or group leader.

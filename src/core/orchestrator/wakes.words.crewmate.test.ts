@@ -1093,6 +1093,40 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "Your program `powershell.exe -NoProfile -File hog.ps1` asked for more memory on Windows PC than the system allows your task's programs: together they use 9.57 GB, at the 9.60 GB memory ceiling that every task's programs share there. The system refused the request instead of letting it starve the app, so a program may now fail or end with an out-of-memory error. Your other programs and the app keep running. If a program is running away, end it; if the work needs this much memory, run less at once or wait for other programs to end, and say what you did in your next report. The app stopped nothing.",
     },
   ],
+  // Issue #55: a program a finished command left running wrote on past the client's own watch.
+  "output-stopped": [
+    {
+      name: "the app stopped a command at the output limit",
+      wake: {
+        facts: {
+          kind: "output-stopped",
+          label: "Lab VM",
+          output: "claude/890fd5588106615e/2b1c6f0e/tasks/bfd8vavuz.output",
+          programs: ["node.exe"],
+          bytes: 21_483_225_088,
+          limitBytes: 21_474_836_480,
+        },
+      },
+      words:
+        "Infinitary stopped a background command of yours on Lab VM: its saved output reached 20 GB, the most one command may save. It ended `node.exe`. Its output file is still there, 20 GB, in your temporary folder at `claude/890fd5588106615e/2b1c6f0e/tasks/bfd8vavuz.output`: read only the part you need, such as its last lines, then delete it to free the disk. If you still need the command, run it again so it writes less, and say what you did in your next report.",
+    },
+    {
+      name: "a program would not end",
+      wake: {
+        facts: {
+          kind: "output-stopped",
+          label: "This computer",
+          output: "claude/890fd5588106615e/2b1c6f0e/tasks/bfd8vavuz.output",
+          programs: ["node.exe", "tee.exe"],
+          bytes: 22_548_578_304,
+          limitBytes: 21_474_836_480,
+          left: 1,
+        },
+      },
+      words:
+        "Infinitary tried to stop a background command of yours on This computer, whose saved output reached 20 GB, the most one command may save, but 1 of its programs would not end and may still be writing. The programs that held it: `node.exe`, `tee.exe`. End what is left yourself now. Its output file is still there, 21 GB, in your temporary folder at `claude/890fd5588106615e/2b1c6f0e/tasks/bfd8vavuz.output`: read only the part you need, such as its last lines, then delete it to free the disk. If you still need the command, run it again so it writes less, and say what you did in your next report.",
+    },
+  ],
   "turn-resumed": [
     {
       name: "after an update on a named computer",

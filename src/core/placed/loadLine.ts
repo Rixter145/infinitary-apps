@@ -361,9 +361,10 @@ export class LoadLine {
       crewCeiling?: () => number | undefined;
       /**
        * What the system did to task programs at the ceiling, which the line's
-       * answers carry (`CrewMemory.reading`, `WindowsCrew.reading`).
+       * answers carry (`CrewMemory.reading`, `WindowsCrew.reading`), and `OutputWatch.reading`.
        */
       crew?: () => LoadSnapshot["crew"];
+      outputStops?: () => LoadSnapshot["outputStops"];
     },
   ) {
     try {
@@ -732,9 +733,9 @@ export class LoadLine {
     };
   }
 
-  private crewReading(): Pick<LoadSnapshot, "crew"> {
-    const crew = this.options.crew?.();
-    return crew ? { crew } : {};
+  private crewReading(): Pick<LoadSnapshot, "crew" | "outputStops"> {
+    const [crew, outputStops] = [this.options.crew?.(), this.options.outputStops?.()];
+    return { ...(crew ? { crew } : {}), ...(outputStops ? { outputStops } : {}) };
   }
 
   /** Stop observing only. Existing groups and their saved holds are untouched. */

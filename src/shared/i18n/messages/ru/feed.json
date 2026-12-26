@@ -139,6 +139,8 @@
   "feedNoChecksEnded": "Проект {name} · снова требует проверок пул-реквестов: проверка {check} выполнена для {change}.",
   "feedNoChecksRecorded": "Проект {name} · не запускает проверок пул-реквестов — это выяснил член экипажа задачи {task}. Его изменения сливаются без ожидания проверок.",
   "feedNoted": "Заметка: {text}",
+  "feedOutputNotStopped": "Не удалось остановить фоновую команду: её вывод достиг {size}",
+  "feedOutputStopped": "Фоновая команда остановлена: её вывод достиг {size}",
   "feedPersonalized": "Старпом · персонализация: {text}",
   "feedProblem": "Проблема: {problem}",
   "feedProblemFirstMateTold": "что-то пошло не так — ваш старпом в курсе",

@@ -574,6 +574,7 @@ export async function createServices(
     fseventsdWatched,
     keepsStable: (deviceId) => saidPolicies.of(deviceId)?.effective.updateChannel === "stable",
     tasks,
+    shellGroups,
     emit,
     broadcastEvent,
     // A computer's Codex and Grok lists are judged by this Mac's rail.
@@ -1395,6 +1396,7 @@ export async function createServices(
     notify: (wake) => notifyFirstmate(wake, "scheduled"),
     steer: (taskId, wake) => supervisor.steer.heavyRunQuiet(taskId, wake),
     steerMemory: (taskId, wake) => supervisor.steer.crewMemory(taskId, wake),
+    steerOutput: (taskId, wake) => supervisor.steer.outputStopped(taskId, wake),
     inbox,
     observeDaemon: observeFseventsd,
     workPosture: (record) => supervisor.postures.workPosture(record),

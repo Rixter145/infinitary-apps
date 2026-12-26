@@ -60,10 +60,12 @@ import {
 import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fseventsdReading";
 import { LoadLine } from "../placed/loadLine";
 import { placesDueOn, placesHeld, takesPlaces } from "../placed/movedPlaces";
+import { startOutputWatch } from "../placed/outputWatch";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { physicalComputerId } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
+import type { ShellGroups } from "../placed/shellGroups";
 import { WorkDevices } from "../placed/workDevices";
 import { hostPlatform, thisDeviceSystem } from "../platform";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
@@ -129,7 +131,7 @@ export type HomeDevices = {
    */
   work: WorkDevices;
   loadLine: LoadLine;
-  /** Stops the crew memory watch the line reads on Linux and Windows (`startCrewWatch`); the home calls it as it quits. */
+  /** Stops the watches the line reads, on the crew's memory (`startCrewWatch`) and saved output (`startOutputWatch`); the home calls it as it quits. */
   stopCrewWatch: () => void;
   computerResources: ComputerResources;
   computerLoads: ComputerLoads;
@@ -236,6 +238,8 @@ export async function startHomeDevices(options: {
   /** Whether an enabled runbook offers the file change service watch (`FSEVENTSD_WATCH_OFFER`). */
   fseventsdWatched?: () => boolean;
   tasks: TaskService;
+  /** The crewmates' shells' groups, which tell a task's programs on Windows (`OutputWatch`). */
+  shellGroups: Pick<ShellGroups, "of">;
   emit: CoreEventSink;
   broadcastEvent: (event: FmEvent) => void;
   /** The ids this Mac's rail protects for a provider: a computer's Codex and Grok lists are judged by it. */
@@ -276,10 +280,21 @@ export async function startHomeDevices(options: {
     isolated: standIns.isolatedResources === true,
     crewFile: join(paths.userData, "load", "crew-jobs.json"),
   });
+  const tempOf = (taskId: string) => join(paths.crewmatesDir, taskId, TEMP_DIR_NAME);
+  const outputWatch = startOutputWatch({
+    isolated: standIns.isolatedResources === true,
+    tasks: () =>
+      tasks
+        .listActive()
+        .filter((record) => !record.deviceId)
+        .map(({ id }) => ({ taskId: id, temp: tempOf(id) })),
+    groups: options.shellGroups,
+  });
   const loadLine = new LoadLine({
     stateFile: join(paths.userData, "load", "holds.json"),
     crewCeiling: crewWatch.ceiling,
     crew: crewWatch.crew,
+    outputStops: outputWatch.outputStops,
     overridden: loadOverridden,
     moving: (taskId) => movingOffLine(tasks, RUNS_ON_THIS_MAC).includes(taskId),
     // Waiting runs start by their task's priority, then join time (docs/heavy-runs.md).
@@ -327,7 +342,7 @@ export async function startHomeDevices(options: {
                 taskId: record.id,
                 key: record.key,
                 root,
-                temp: join(root, TEMP_DIR_NAME),
+                temp: tempOf(record.id),
                 evidence: join(root, "evidence"),
                 ...(record.worktreeDir && record.workspaceState === "present"
                   ? { work: record.worktreeDir }
@@ -861,7 +876,10 @@ export async function startHomeDevices(options: {
   return {
     work: workDevices,
     loadLine,
-    stopCrewWatch: crewWatch.stop,
+    stopCrewWatch: () => {
+      crewWatch.stop();
+      outputWatch.stop();
+    },
     computerResources,
     computerLoads,
     crewCaps: caps,

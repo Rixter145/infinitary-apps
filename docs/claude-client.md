@@ -35,6 +35,7 @@ The client keeps its own scratch, a folder per session with its background comma
 A crewmate's session names its task's temporary folder there (`SessionSpec.scratch`, set by `crewmateSessionSpec` at the home and by `SessionHost` on a computer that runs work), so the task's close removes the scratch with that folder (`docs/task-retention.md`, "A task's temporary folder").
 The variable reaches the commands the client runs too, so a Claude client a command starts keeps its scratch there as well.
 `claudeCrewScratch.integration.test.ts` holds it on the real client.
+The client itself stops a background command it still runs once its output nears 5 GB, but not a program a finished command left running with `&`; the app stops that one at 20 GB (`docs/heavy-runs.md`, "A command whose output runs away").
 
 ## Notes
 

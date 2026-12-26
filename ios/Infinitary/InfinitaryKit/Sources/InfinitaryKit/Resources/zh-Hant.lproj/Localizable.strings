@@ -2128,6 +2128,8 @@
 "feedNoChecksEnded" = "專案 %3$@ · 重新要求 pull request 檢查：%2$@ 在 %1$@ 上執行了。";
 "feedNoChecksRecorded" = "專案 %1$@ · 不執行 pull request 檢查，這是 %2$@ 的船員發現的。它的變更不等檢查就會合併。";
 "feedNoted" = "已記下：%1$@";
+"feedOutputNotStopped" = "無法停止一個背景命令：其輸出達到 %1$@";
+"feedOutputStopped" = "已停止一個背景命令：其輸出達到 %1$@";
 "feedPersonalized" = "大副 · 已個人化：%1$@";
 "feedProblem" = "問題：%1$@";
 "feedProblemFirstMateTold" = "出了點問題，已告知你的大副";

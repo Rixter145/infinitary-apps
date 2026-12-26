@@ -2596,6 +2596,8 @@
     <string name="feedNoChecksEnded">Proyecto %3$s · vuelve a exigir comprobaciones: %2$s se ejecutó en %1$s.</string>
     <string name="feedNoChecksRecorded">Proyecto %1$s · no ejecuta comprobaciones en las solicitudes de incorporación de cambios, según encontró el tripulante de %2$s. Sus cambios se fusionan sin esperar comprobaciones.</string>
     <string name="feedNoted">Anotado: %1$s</string>
+    <string name="feedOutputNotStopped">No se pudo detener un comando en segundo plano: su salida llegó a %1$s</string>
+    <string name="feedOutputStopped">Se detuvo un comando en segundo plano: su salida llegó a %1$s</string>
     <string name="feedPersonalized">Primer oficial · personalizó: %1$s</string>
     <string name="feedProblem">Problema: %1$s</string>
     <string name="feedProblemFirstMateTold">algo salió mal: tu primer oficial ya lo sabe</string>

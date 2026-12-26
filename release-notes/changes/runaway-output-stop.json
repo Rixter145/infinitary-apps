@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "runaway-output-stop",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "A crewmate's runaway command no longer fills your disk",
+      "body": "A command a crewmate left running could keep writing its output until the disk was full. Now Infinitary stops a command once its saved output reaches 20 GB. Its crewmate hears what was stopped and where the file is, and decides what to do. The task's Activity says so too.",
+      "noPicture": "The only thing to see is one more line of text in a task's Activity, drawn like the lines already there.",
+      "noDocsSite": "The docs site does not describe how much output a crewmate's command may save.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

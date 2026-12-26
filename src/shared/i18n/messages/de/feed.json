@@ -133,6 +133,8 @@
   "feedNoChecksEnded": "Projekt {name} · verlangt wieder Überprüfungen für Pull Requests: {check} lief auf {change}.",
   "feedNoChecksRecorded": "Projekt {name} · führt keine Überprüfungen für Pull Requests aus, wie das Crewmitglied von {task} feststellte. Seine Änderungen werden ohne Warten auf Überprüfungen zusammengeführt.",
   "feedNoted": "Notiert: {text}",
+  "feedOutputNotStopped": "Hintergrundbefehl ließ sich nicht stoppen: Seine Ausgabe erreichte {size}",
+  "feedOutputStopped": "Hintergrundbefehl gestoppt: Seine Ausgabe erreichte {size}",
   "feedPersonalized": "Erster Offizier · personalisiert: {text}",
   "feedProblem": "Problem: {problem}",
   "feedProblemFirstMateTold": "etwas ist schiefgelaufen – dein erster Offizier ist informiert",

@@ -139,6 +139,8 @@
   "feedNoChecksEnded": "Projekt {name} · znów wymaga kontroli pull requestów: kontrola {check} uruchomiła się na zmianie {change}.",
   "feedNoChecksRecorded": "Projekt {name} · nie uruchamia kontroli pull requestów, co ustalił członek załogi zadania {task}. Jego zmiany są scalane bez czekania na kontrole.",
   "feedNoted": "Odnotowano: {text}",
+  "feedOutputNotStopped": "Nie udało się zatrzymać polecenia w tle: jego dane wyjściowe osiągnęły {size}",
+  "feedOutputStopped": "Zatrzymano polecenie w tle: jego dane wyjściowe osiągnęły {size}",
   "feedPersonalized": "Pierwszy oficer · spersonalizowano: {text}",
   "feedProblem": "Problem: {problem}",
   "feedProblemFirstMateTold": "coś poszło nie tak – twój pierwszy oficer już wie",

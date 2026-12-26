@@ -130,6 +130,8 @@
   "feedNoChecksEnded": "项目 {name} · 重新要求拉取请求检查：{check} 在 {change} 上运行了。",
   "feedNoChecksRecorded": "项目 {name} · 不运行拉取请求检查，这是 {task} 的船员发现的。它的改动不等检查就会合并。",
   "feedNoted": "已记下：{text}",
+  "feedOutputNotStopped": "无法停止一个后台命令：其输出达到 {size}",
+  "feedOutputStopped": "已停止一个后台命令：其输出达到 {size}",
   "feedPersonalized": "大副 · 已个性化：{text}",
   "feedProblem": "问题：{problem}",
   "feedProblemFirstMateTold": "出了点问题——已告知你的大副",

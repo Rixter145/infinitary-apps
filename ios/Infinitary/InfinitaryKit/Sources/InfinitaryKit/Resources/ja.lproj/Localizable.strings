@@ -2128,6 +2128,8 @@
 "feedNoChecksEnded" = "プロジェクト %3$@ · プルリクエストのチェックを再び必須にしました：%1$@で%2$@が実行されました。";
 "feedNoChecksRecorded" = "プロジェクト %1$@ · %2$@の乗組員が確認したとおり、プルリクエストのチェックを実行しません。変更はチェックを待たずにマージされます。";
 "feedNoted" = "メモ：%1$@";
+"feedOutputNotStopped" = "バックグラウンドのコマンドを停止できませんでした：出力が %1$@ に到達";
+"feedOutputStopped" = "バックグラウンドのコマンドを停止：出力が %1$@ に到達";
 "feedPersonalized" = "一等航海士 · パーソナライズ：%1$@";
 "feedProblem" = "問題：%1$@";
 "feedProblemFirstMateTold" = "問題が発生しました - 一等航海士に伝えました";

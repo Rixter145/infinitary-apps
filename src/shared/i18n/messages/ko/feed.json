@@ -130,6 +130,8 @@
   "feedNoChecksEnded": "프로젝트 {name} · 끌어오기 요청 검사를 다시 요구해요: {change}에서 {check}가 실행됐어요.",
   "feedNoChecksRecorded": "프로젝트 {name} · {task}의 선원이 확인한 대로 끌어오기 요청 검사를 실행하지 않아요. 변경은 검사를 기다리지 않고 병합돼요.",
   "feedNoted": "기록함: {text}",
+  "feedOutputNotStopped": "백그라운드 명령을 중지하지 못함: 출력이 {size}에 도달",
+  "feedOutputStopped": "백그라운드 명령 중지: 출력이 {size}에 도달",
   "feedPersonalized": "일등항해사 · 맞춤 설정: {text}",
   "feedProblem": "문제: {problem}",
   "feedProblemFirstMateTold": "문제가 생겼어요. 일등항해사에게 알렸어요",

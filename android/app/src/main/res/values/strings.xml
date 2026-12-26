@@ -2503,6 +2503,8 @@
     <string name="feedNoChecksEnded">Project %3$s · requires pull request checks again: %2$s ran on %1$s.</string>
     <string name="feedNoChecksRecorded">Project %1$s · runs no pull request checks, as the crewmate of %2$s found. Its changes merge without waiting for checks.</string>
     <string name="feedNoted">Noted: %1$s</string>
+    <string name="feedOutputNotStopped">Could not stop a background command: its output reached %1$s</string>
+    <string name="feedOutputStopped">Stopped a background command: its output reached %1$s</string>
     <string name="feedPersonalized">First mate · personalized: %1$s</string>
     <string name="feedProblem">Problem: %1$s</string>
     <string name="feedProblemFirstMateTold">something went wrong - your first mate is told</string>

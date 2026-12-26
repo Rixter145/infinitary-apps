@@ -125,6 +125,7 @@ A cancellation or a terminal failure can remove the folder without a last chance
 
 Removal renames the folder into `worktree-trash/` and deletes it in the background, the same way leftover files go.
 A link is not followed.
+On Windows the rename is refused while a program has a file in the folder open, so a session folder still in use stays whole until that program ends.
 If the task folder cannot be verified, the temporary folder is itself a link, a volume is still mounted, or the rename fails, the folder stays, the timeline says why, and a later pass tries again.
 Each reason is said once: every pass after a start or a close tries each kept folder again, so it looks for that reason among the task's notes alone and never decodes the rest of its history (`TaskService.hasNoteWith`, INF-5047).
 The app never force-detaches a volume.

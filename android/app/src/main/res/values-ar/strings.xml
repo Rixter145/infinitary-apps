@@ -2875,6 +2875,8 @@
     <string name="feedNoChecksEnded">المشروع %3$s · يطلب فحوصات طلبات السحب من جديد: عمل %2$s على %1$s.</string>
     <string name="feedNoChecksRecorded">المشروع %1$s · لا يشغّل فحوصات طلبات السحب، كما وجد فرد طاقم %2$s. تُدمج تغييراته دون انتظار الفحوصات.</string>
     <string name="feedNoted">ملاحظة: %1$s</string>
+    <string name="feedOutputNotStopped">تعذّر إيقاف أمر في الخلفية: بلغ حجم مخرجاته %1$s</string>
+    <string name="feedOutputStopped">أُوقف أمر في الخلفية: بلغ حجم مخرجاته %1$s</string>
     <string name="feedPersonalized">نائب القبطان · خصّص: %1$s</string>
     <string name="feedProblem">مشكلة: %1$s</string>
     <string name="feedProblemFirstMateTold">حدث خطأ - أُبلغ نائب القبطان</string>
