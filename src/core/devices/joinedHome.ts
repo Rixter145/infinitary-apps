@@ -21,9 +21,7 @@ import {
   joinSize,
   type Layout,
   layoutSchema,
-  type PanelProjects,
   panelProjectsSchema,
-  type RailWidths,
   railWidthsSchema,
   splitSize,
   themeSchema,
@@ -530,8 +528,8 @@ export class JoinedHome {
       rmSync(join(this.dir, WASH_MOVED_FILE), { force: true });
       rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
       rmSync(join(this.dir, SMALLER_SIZE_FILE), { force: true });
-      rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
-      rmSync(join(this.dir, RAIL_WIDTHS_FILE), { force: true });
+      this.dropBeside(PANEL_PROJECTS_FILE);
+      this.dropBeside(RAIL_WIDTHS_FILE);
       rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });
       rmSync(join(this.dir, CREW_LABELS_MOVED_FILE), { force: true });
       rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
@@ -651,8 +649,8 @@ export class JoinedHome {
     try {
       const read = lookSchema.parse(JSON.parse(readFileSync(path, "utf8")));
       const { keyboard } = read;
-      const panelProjects = this.panelProjects();
-      const railWidths = this.railWidths();
+      const panelProjects = this.readBeside(PANEL_PROJECTS_FILE, panelProjectsFileSchema)?.panels;
+      const railWidths = this.readBeside(RAIL_WIDTHS_FILE, railWidthsFileSchema)?.widths;
       const layout = {
         ...read.layout,
         ...(panelProjects ? { panelProjects } : {}),
@@ -722,14 +720,13 @@ export class JoinedHome {
     this.markLabelsMoved();
     // A layout without them keeps the saved ones, as the home's own store does.
     if (panelProjects !== undefined) {
-      if (Object.keys(panelProjects).length === 0)
-        rmSync(join(this.dir, PANEL_PROJECTS_FILE), { force: true });
+      if (Object.keys(panelProjects).length === 0) this.dropBeside(PANEL_PROJECTS_FILE);
       else this.write(PANEL_PROJECTS_FILE, { version: 1, panels: panelProjects });
     }
     if (railWidths !== undefined) {
       if (Object.values(railWidths).some((share) => share !== undefined))
         this.write(RAIL_WIDTHS_FILE, { version: 1, widths: railWidths });
-      else rmSync(join(this.dir, RAIL_WIDTHS_FILE), { force: true });
+      else this.dropBeside(RAIL_WIDTHS_FILE);
     }
     if (colorTheme === undefined) rmSync(join(this.dir, COLOR_THEME_FILE), { force: true });
     else this.write(COLOR_THEME_FILE, { version: 1, theme: colorTheme, base: appearance.theme });
@@ -780,17 +777,6 @@ export class JoinedHome {
     try {
       this.write(WASH_MOVED_FILE, { version: 1 });
     } catch {}
-  }
-
-  /** The saved rail widths; a file that cannot be read is none. */
-  private railWidths(): RailWidths | null {
-    const path = join(this.dir, RAIL_WIDTHS_FILE);
-    if (!existsSync(path)) return null;
-    try {
-      return railWidthsFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).widths;
-    } catch {
-      return null;
-    }
   }
 
   /**
@@ -866,15 +852,19 @@ export class JoinedHome {
     }
   }
 
-  /** Each panel's projects as saved beside the look, or null when none are. */
-  private panelProjects(): PanelProjects | null {
-    const path = join(this.dir, PANEL_PROJECTS_FILE);
+  /** A part of the layout saved beside the look; none, or a file that cannot be read, is null. */
+  private readBeside<T>(file: string, schema: z.ZodType<T>): T | null {
+    const path = join(this.dir, file);
     if (!existsSync(path)) return null;
     try {
-      return panelProjectsFileSchema.parse(JSON.parse(readFileSync(path, "utf8"))).panels;
+      return schema.parse(JSON.parse(readFileSync(path, "utf8")));
     } catch {
       return null;
     }
+  }
+
+  private dropBeside(file: string): void {
+    rmSync(join(this.dir, file), { force: true });
   }
 
   /** The saved color theme when it was chosen on `base`, else null; one that cannot be read is none. */
