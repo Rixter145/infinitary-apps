@@ -195,9 +195,10 @@ export class CrewWatch {
    * (`leftoverBranches.ts`); only one that could not be deleted is named.
    */
   async reconcileFleetHygiene(): Promise<void> {
-    const kept: TaskRecord[] = [];
+    const kept: { title: string; dir: string }[] = [];
     for (const record of this.core.options.tasks.withPresentWorkspace()) {
-      if (record.kind !== "work" || !record.worktreeDir || record.workspaceState !== "present") {
+      const dir = record.worktreeDir;
+      if (record.kind !== "work" || !dir || record.workspaceState !== "present") {
         continue;
       }
       if (record.status !== "done" && record.status !== "dropped") continue;
@@ -205,20 +206,20 @@ export class CrewWatch {
         (await this.core.settling.closing.retireWorkspace(record.id, { noteKept: false })) ===
         "kept"
       )
-        kept.push(record);
+        kept.push({ title: record.title, dir });
     }
     const orphansKept = await this.retireOrphanWorktrees();
     // A copy a program runs from is kept for that reason, whatever its save did.
     const dirOf = (name: string) => join(this.core.options.paths.worktreesDir, name);
     const running = await foldersPrograms([
-      ...kept.map((record) => record.worktreeDir),
+      ...kept.map((copy) => copy.dir),
       ...orphansKept.map(dirOf),
     ]);
     const waiting = [
-      ...kept.filter((record) => running.has(record.worktreeDir)).map((r) => `"${r.title}"`),
+      ...kept.filter((copy) => running.has(copy.dir)).map((copy) => `"${copy.title}"`),
       ...orphansKept.filter((name) => running.has(dirOf(name))),
     ];
-    const unsaved = kept.filter((record) => !running.has(record.worktreeDir));
+    const unsaved = kept.filter((copy) => !running.has(copy.dir));
     const unsavedOrphans = orphansKept.filter((name) => !running.has(dirOf(name)));
     const branchesKept = await retireLeftoverBranches(this.core);
     const parts: string[] = [];
@@ -227,7 +228,7 @@ export class CrewWatch {
     }
     if (unsaved.length > 0) {
       parts.push(
-        `${unsaved.length} closed ${unsaved.length === 1 ? "task keeps its working copy because its work could not be saved first" : "tasks keep their working copies because their work could not be saved first"}: ${listSome(unsaved.map((record) => `"${record.title}"`))}`,
+        `${unsaved.length} closed ${unsaved.length === 1 ? "task keeps its working copy because its work could not be saved first" : "tasks keep their working copies because their work could not be saved first"}: ${listSome(unsaved.map((copy) => `"${copy.title}"`))}`,
       );
     }
     if (unsavedOrphans.length > 0) {
