@@ -112,6 +112,26 @@ function windowsHolders(
   return holders;
 }
 
+/**
+ * Whether any program of this account, the app's own included, runs from or
+ * works in one of the folders, asked before a delete or a move out of it:
+ * Windows renames such a folder and deletes it in part. Unreadable counts as
+ * running, since the folder can go later and a deleted file cannot come back.
+ */
+export async function programRunsFrom(folders: readonly string[]): Promise<boolean> {
+  if (hostPlatform() !== "win32") return false;
+  const prefixes = await prefixesOf(folders);
+  if (prefixes.length === 0) return false;
+  const rows = await readProcesses();
+  if (!rows) return true;
+  const holders = windowsHolders(
+    rows.map((row) => row.pid),
+    prefixes,
+    [],
+  );
+  return holders === null || holders.size > 0;
+}
+
 /** The app's own process, its ancestors and every program it started: never a leftover. */
 function ownFamily(
   rows: readonly ProcessReading[],

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fileSizeWords } from "@shared/attachments";
 import type { KeptFilesKeep } from "@shared/keptFiles";
 import type { AppPaths } from "../paths";
+import { programRunsFrom } from "../placed/folderHolders";
 import { lstat, mkdir, readdir, readFile, rename, rm } from "../plainFs";
 import type { TaskRetentionFields } from "../storage/taskRecords";
 import { type KeptWorkingFiles, keptTempNote } from "./keptWorkingFiles";
@@ -44,6 +45,8 @@ export type TempRemoval =
   | { status: "pending"; bytes: 0; reason: string };
 
 const ABSENT: TempRemoval = { status: "absent", bytes: 0 };
+
+const UNCERTAIN = "safe removal is uncertain";
 
 function pending(reason: string): TempRemoval {
   return { status: "pending", bytes: 0, reason };
@@ -193,6 +196,7 @@ export async function removeOwnedTempFolder(
   if (stat.dev !== root.dev || (await containsMount(temp, stat.dev))) {
     return pending("a volume is still mounted");
   }
+  if (await programRunsFrom([temp])) return pending(UNCERTAIN);
   const bytes = await sizeOf(temp);
   const aside = join(trashDir, `${taskId}-temp-${randomUUID().slice(0, 8)}`);
   const moved = keepApart
@@ -204,7 +208,7 @@ export async function removeOwnedTempFolder(
           () => true,
           () => false,
         );
-  if (!moved) return pending("safe removal is uncertain");
+  if (!moved) return pending(UNCERTAIN);
   await rm(marker, { force: true }).catch(() => undefined);
   if (keepApart) return { status: "kept", bytes };
   deleteInBackground(aside);

@@ -130,7 +130,14 @@ Each reason is said once: every pass after a start or a close tries each kept fo
 The app never force-detaches a volume.
 The week-long leftover pass also leaves a provisioned folder that still holds a volume, so it does not fall through to a recursive delete.
 Both passes walk and delete through `src/core/plainFs.ts`, so an app's `.asar` file, such as one under `node_modules/electron`, is the file it is: Electron's own file reads show it as a folder on a device of its own, which reads as a mounted volume and stops an in-process delete.
+The home's trash delete falls back to the same plain calls where the computer has no `rm` on its path, as a Windows PC may not.
 A successful removal notes the byte count; a pending removal does not claim the space is free.
+
+On Windows, a folder a program runs from or works in is neither moved nor deleted, the app's own program included (`programRunsFrom` in `src/core/placed/folderHolders.ts`).
+Windows would let the app rename such a folder and then delete it in part, so each route asks first: the temporary folder is kept with a timeline note, and the leftover files, the working copy, a purged task's folder and a work computer's task folder wait for a later attempt.
+The trash sweep passes over such a folder until a later start.
+A process list the app cannot read counts as a running program.
+Mac and Linux remove a program's files under it without stopping it, and this guard does not run there.
 
 On another computer the home asks `inf:session:clean-temp` only after that computer's conversation is closed, and only when it speaks protocol 7.1 or later.
 An acknowledged removal or an absent folder clears the task.

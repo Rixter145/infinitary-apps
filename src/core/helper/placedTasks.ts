@@ -34,7 +34,8 @@ import { placedSecretReceiptSchema } from "@shared/workSecrets";
 import { z } from "zod";
 import { writePiece } from "../files/pieces";
 import { KeyedTurns } from "../keyedTurns";
-import { rm } from "../plainFs";
+import { programRunsFrom } from "../placed/folderHolders";
+import { rmSync as plainRmSync, rm } from "../plainFs";
 import type { JobRowStore } from "../session/conversationRules";
 import { isStaging, removeStaging } from "../session/stagingFolders";
 import { AppendLog } from "../storage/appendLog";
@@ -44,6 +45,7 @@ import { KeptFilesStore } from "../tasks/keptFilesStore";
 import { APP_KEPT_PARTS, leftoverNames, removeTaskLeftovers } from "../tasks/taskLeftovers";
 import { provisionTaskTemp, removeOwnedTempFolder } from "../tasks/taskTemp";
 import { sha256Of } from "../workspace/bundles";
+import { deleteTree } from "../workspace/deleteTree";
 import { migrateConversations } from "./migrateConversations";
 import { type OutboxTransportFactory, OutboxWriter, outboxThread } from "./outboxWriter";
 
@@ -212,7 +214,7 @@ export class PlacedTasks {
     this.tasksDir = join(dataDir, "tasks");
     this.trashDir = join(dataDir, "worktree-trash");
     this.kept = new KeptFilesStore(join(dataDir, "kept-files"), this.trashDir, (dir) => {
-      void rm(dir, { recursive: true, force: true }).catch(() => undefined);
+      void deleteTree(dir).catch(() => undefined);
     });
     migrateConversations(dataDir);
   }
@@ -309,6 +311,11 @@ export class PlacedTasks {
     return [...this.knownTasks().open].sort();
   }
 
+  /** A program runs from the task's folder, so it cannot go yet. */
+  running(task: string): Promise<boolean> {
+    return programRunsFrom([this.folders(task).root]);
+  }
+
   has(task: string): boolean {
     return existsSync(this.folders(task).root);
   }
@@ -320,7 +327,7 @@ export class PlacedTasks {
    * (`SessionHost`, `inf:session:remove`).
    */
   remove(task: string): void {
-    rmSync(this.folders(task).root, { recursive: true, force: true });
+    plainRmSync(this.folders(task).root, { recursive: true, force: true });
     this.unsaved.delete(task);
     this.outboxFiles.delete(task);
     this.known?.open.delete(task);
@@ -340,7 +347,7 @@ export class PlacedTasks {
       this.folders(task).root,
       this.trashDir,
       task,
-      (dir) => deletes.push(rm(dir, { recursive: true, force: true })),
+      (dir) => deletes.push(deleteTree(dir)),
       keep ? (temp) => this.kept.keepTemp(task, temp, keep) : undefined,
     );
     await Promise.all(deletes);
@@ -370,7 +377,7 @@ export class PlacedTasks {
     }
     const deletes: Promise<void>[] = [];
     const result = await removeTaskLeftovers(root, this.trashDir, task, PLACED_KEPT_PARTS, (dir) =>
-      deletes.push(rm(dir, { recursive: true, force: true })),
+      deletes.push(deleteTree(dir)),
     );
     await Promise.all(deletes);
     return result;

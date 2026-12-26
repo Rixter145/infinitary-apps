@@ -1471,6 +1471,9 @@ export class SessionHost {
     // No folder is one removed already, or never made.
     if (tasks.has(held.task) && !held.state.closed)
       throw new Error("This task's conversation is not closed here yet.");
+    // Before anything is forgotten, so the home's next order finds the task as it was.
+    if (await tasks.running(held.task))
+      throw new Error("A program is running from this task's folder.");
     held.removed = true;
     held.outbox = [];
     held.unwritten = [];

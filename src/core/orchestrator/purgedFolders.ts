@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { programRunsFrom } from "../placed/folderHolders";
 import { rm } from "../plainFs";
 import type { SettingsStore } from "../storage/settingsStore";
 
@@ -51,7 +52,8 @@ export class PurgedFolderHolds {
  * still closing then has its folder removed as it stands and again once it
  * closes. Every other folder is tried, so one refusal never leaves the rest;
  * the answer is the refusals, in order. Each folder with a session stays in
- * `holds` until a removal after that session's close.
+ * `holds` until a removal after that session's close, and a refused folder
+ * stays held for the next start.
  */
 export async function removePurgedFolders(
   folders: readonly PurgedFolder[],
@@ -95,6 +97,7 @@ export async function removePurgedFolders(
       () => true,
       (caught: unknown) => {
         refusals.push(caught);
+        holds?.hold([folder.taskId]);
         return false;
       },
     );
@@ -132,7 +135,9 @@ export async function removeLeftPurgedFolders(
 }
 
 /** Through `plainFs`, so an `.asar` file a crewmate left in its folder is removed as the file it is. */
-function removeFolder(dir: string): Promise<void> {
+async function removeFolder(dir: string): Promise<void> {
+  if (await programRunsFrom([dir]))
+    throw new Error("A program is running from this task's folder.");
   return rm(dir, { recursive: true, force: true, maxRetries: REMOVAL_RETRIES });
 }
 

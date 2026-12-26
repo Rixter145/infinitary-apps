@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, rename, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import { contributionOriginMatches } from "@shared/contributions";
@@ -16,6 +16,8 @@ import { retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
 import { hostEnv } from "../hostEnv";
 import type { AppPaths } from "../paths";
+import { programRunsFrom } from "../placed/folderHolders";
+import { rm } from "../plainFs";
 import { projectFolderChanges } from "../projectFiles/readFolder";
 import { atUtilityQos } from "../utilityQos";
 import {
@@ -25,6 +27,7 @@ import {
   resolveCommit,
   reviewDiffBase,
 } from "./changeReading";
+import { deleteTree } from "./deleteTree";
 import { forgeAuthRequired } from "./forgeAuth";
 import {
   APP_GIT_EMAIL,
@@ -1478,6 +1481,9 @@ export class WorkspaceService {
     // directory: there is no worktree, and the fallback below would delete
     // that folder with everything in it (INF-585).
     if (!workspace.cwd || holds(workspace.cwd, workspace.repoDir)) return;
+    // Before anything is undone, so a later removal finds the copy as it was.
+    if (await programRunsFrom([workspace.cwd]))
+      throw new Error("A program is running from this working copy.");
     // Optional metadata cleanup must not prevent retirement when the project moved or vanished.
     await releaseTaskRemote(workspace.repoDir, workspace.branch).catch((error: unknown) => {
       console.warn("[workspace] task remote cleanup was unavailable:", gitFailure(error));
@@ -1624,16 +1630,6 @@ export class WorkspaceService {
         this.deletions.delete(deletion);
       });
     this.deletions.add(deletion);
-  }
-}
-
-/** `rm -rf` below the UI (../utilityQos.ts), with the in-process delete as the fallback. */
-async function deleteTree(dir: string): Promise<void> {
-  const command = atUtilityQos("rm", ["-rf", dir]);
-  try {
-    await execFileAsync(command.file, command.args);
-  } catch {
-    await rm(dir, { recursive: true, force: true });
   }
 }
 

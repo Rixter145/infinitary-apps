@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "windows-closed-task-folders-asar",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "On Windows, a closed task's folders are removed whole",
+      "body": "A folder holding an app's .asar file could stay on the disk after its task closed; it is now removed with the rest. A folder that a program is running from is left as it is and removed after the program ends.",
+      "noPicture": "Only files on disk change; no view does.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
