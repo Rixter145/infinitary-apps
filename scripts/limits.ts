@@ -1528,6 +1528,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the oldest events leave the reading; each was already told to its crewmate once",
     ),
   },
+  // The approved disk plan sets 20 GB (docs/heavy-runs.md, "A command whose output runs away").
+  "src/core/jobs/outputLimit.ts": {
+    OUTPUT_LIMIT_BYTES: record("the command is stopped and its crewmate is told to write less"),
+  },
+  "src/core/placed/outputWatch.ts": {
+    OUTPUT_STOPS_MAX: physical("the oldest stops leave the reading; each was already told"),
+    PROGRAMS_NAMED_MAX: physical("the wake names the first programs; all of them were ended"),
+  },
   "src/core/placed/windowsProcesses.ts": {
     PORT_READS_MAX: physical(
       "messages past it wait on the crew job's port for the next look, five seconds later",

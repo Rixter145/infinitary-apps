@@ -2278,6 +2278,8 @@
   {"said":{"m":"feedNoChecksEnded","a":{"change":"‹change›","check":"‹check›","name":"‹name›"}},"words":"Project ‹name› · requires pull request checks again: ‹check› ran on ‹change›."},
   {"said":{"m":"feedNoChecksRecorded","a":{"name":"‹name›","task":"‹task›"}},"words":"Project ‹name› · runs no pull request checks, as the crewmate of ‹task› found. Its changes merge without waiting for checks."},
   {"said":{"m":"feedNoted","a":{"text":"‹text›"}},"words":"Noted: ‹text›"},
+  {"said":{"m":"feedOutputNotStopped","a":{"size":"‹size›"}},"words":"Could not stop a background command: its output reached ‹size›"},
+  {"said":{"m":"feedOutputStopped","a":{"size":"‹size›"}},"words":"Stopped a background command: its output reached ‹size›"},
   {"said":{"m":"feedPersonalized","a":{"text":"‹text›"}},"words":"First mate · personalized: ‹text›"},
   {"said":{"m":"feedProblem","a":{"problem":"‹problem›"}},"words":"Problem: ‹problem›"},
   {"said":{"m":"feedProblemFirstMateTold"},"words":"something went wrong - your first mate is told"},

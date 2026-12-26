@@ -130,6 +130,8 @@
   "feedNoChecksEnded": "Dự án {name} · lại yêu cầu các kiểm tra cho pull request: {check} đã chạy trên {change}.",
   "feedNoChecksRecorded": "Dự án {name} · không chạy các kiểm tra cho pull request, như thủy thủ của {task} đã ghi nhận. Các thay đổi của dự án sẽ được gộp mà không chờ kiểm tra.",
   "feedNoted": "Đã ghi nhận: {text}",
+  "feedOutputNotStopped": "Không thể dừng một lệnh chạy nền: đầu ra của lệnh đạt {size}",
+  "feedOutputStopped": "Đã dừng một lệnh chạy nền: đầu ra của lệnh đạt {size}",
   "feedPersonalized": "Thuyền phó · đã cá nhân hóa: {text}",
   "feedProblem": "Sự cố: {problem}",
   "feedProblemFirstMateTold": "đã có lỗi xảy ra - thuyền phó của bạn đã được báo",

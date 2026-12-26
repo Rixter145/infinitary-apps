@@ -2689,6 +2689,8 @@
     <string name="feedNoChecksEnded">Проект %3$s · снова требует проверок пул-реквестов: проверка %2$s выполнена для %1$s.</string>
     <string name="feedNoChecksRecorded">Проект %1$s · не запускает проверок пул-реквестов — это выяснил член экипажа задачи %2$s. Его изменения сливаются без ожидания проверок.</string>
     <string name="feedNoted">Заметка: %1$s</string>
+    <string name="feedOutputNotStopped">Не удалось остановить фоновую команду: её вывод достиг %1$s</string>
+    <string name="feedOutputStopped">Фоновая команда остановлена: её вывод достиг %1$s</string>
     <string name="feedPersonalized">Старпом · персонализация: %1$s</string>
     <string name="feedProblem">Проблема: %1$s</string>
     <string name="feedProblemFirstMateTold">что-то пошло не так — ваш старпом в курсе</string>

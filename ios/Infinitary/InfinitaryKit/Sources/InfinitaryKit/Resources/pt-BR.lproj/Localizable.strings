@@ -2128,6 +2128,8 @@
 "feedNoChecksEnded" = "Projeto %3$@ · volta a exigir verificações: %2$@ rodou em %1$@.";
 "feedNoChecksRecorded" = "Projeto %1$@ · não roda verificações nas solicitações de pull, como o tripulante de %2$@ constatou. Suas alterações são mescladas sem esperar verificações.";
 "feedNoted" = "Anotado: %1$@";
+"feedOutputNotStopped" = "Não foi possível parar um comando em segundo plano: a saída chegou a %1$@";
+"feedOutputStopped" = "Comando em segundo plano parado: a saída chegou a %1$@";
 "feedPersonalized" = "Imediato · personalizou: %1$@";
 "feedProblem" = "Problema: %1$@";
 "feedProblemFirstMateTold" = "algo deu errado - seu imediato foi avisado";

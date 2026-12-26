@@ -95,6 +95,28 @@ export const crewMemoryEventSchema = z.object({
   agoMs: crewBytesSchema,
 });
 export type CrewMemoryEvent = z.infer<typeof crewMemoryEventSchema>;
+/**
+ * The app stopped a task's background command whose saved output reached the
+ * limit (`docs/heavy-runs.md`, "A command whose output runs away";
+ * `load-output-stops.md`).
+ */
+export const outputStopSchema = z.object({
+  /** Unique to this stop on the computer that made it, across its restarts. */
+  id: z.string().min(1).max(64),
+  taskId: z.string().min(1),
+  /** The output file, by its path inside the task's temporary folder. */
+  output: z.string().min(1).max(400),
+  /** The names of the programs that held it, without arguments. */
+  programs: z.array(z.string().max(64)).max(5),
+  /** The file's size once they ended, and the limit it reached. */
+  bytes: crewBytesSchema,
+  limitBytes: crewBytesSchema,
+  /** How many of them would not end; absent when all did. */
+  left: z.number().int().positive().optional(),
+  /** Milliseconds since that computer stopped it, on its own clock. */
+  agoMs: crewBytesSchema,
+});
+export type OutputStop = z.infer<typeof outputStopSchema>;
 export const loadSnapshotSchema = z.object({
   runs: z.array(loadRunSchema),
   /**
@@ -105,6 +127,11 @@ export const loadSnapshotSchema = z.object({
   crew: z
     .object({ ceilingBytes: crewBytesSchema, events: z.array(crewMemoryEventSchema).max(200) })
     .optional(),
+  /**
+   * The background commands the app stopped there in the last ten minutes for
+   * their output's size. Absent with none and from an older computer.
+   */
+  outputStops: z.array(outputStopSchema).max(50).optional(),
 });
 export type LoadSnapshot = z.infer<typeof loadSnapshotSchema>;
 /**

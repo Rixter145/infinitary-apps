@@ -2503,6 +2503,8 @@
     <string name="feedNoChecksEnded">Projekt %3$s · verlangt wieder Überprüfungen für Pull Requests: %2$s lief auf %1$s.</string>
     <string name="feedNoChecksRecorded">Projekt %1$s · führt keine Überprüfungen für Pull Requests aus, wie das Crewmitglied von %2$s feststellte. Seine Änderungen werden ohne Warten auf Überprüfungen zusammengeführt.</string>
     <string name="feedNoted">Notiert: %1$s</string>
+    <string name="feedOutputNotStopped">Hintergrundbefehl ließ sich nicht stoppen: Seine Ausgabe erreichte %1$s</string>
+    <string name="feedOutputStopped">Hintergrundbefehl gestoppt: Seine Ausgabe erreichte %1$s</string>
     <string name="feedPersonalized">Erster Offizier · personalisiert: %1$s</string>
     <string name="feedProblem">Problem: %1$s</string>
     <string name="feedProblemFirstMateTold">etwas ist schiefgelaufen – dein erster Offizier ist informiert</string>

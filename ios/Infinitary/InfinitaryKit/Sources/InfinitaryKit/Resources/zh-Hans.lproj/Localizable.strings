@@ -2128,6 +2128,8 @@
 "feedNoChecksEnded" = "项目 %3$@ · 重新要求拉取请求检查：%2$@ 在 %1$@ 上运行了。";
 "feedNoChecksRecorded" = "项目 %1$@ · 不运行拉取请求检查，这是 %2$@ 的船员发现的。它的改动不等检查就会合并。";
 "feedNoted" = "已记下：%1$@";
+"feedOutputNotStopped" = "无法停止一个后台命令：其输出达到 %1$@";
+"feedOutputStopped" = "已停止一个后台命令：其输出达到 %1$@";
 "feedPersonalized" = "大副 · 已个性化：%1$@";
 "feedProblem" = "问题：%1$@";
 "feedProblemFirstMateTold" = "出了点问题——已告知你的大副";

@@ -136,6 +136,8 @@
   "feedNoChecksEnded": "Proyecto {name} · vuelve a exigir comprobaciones: {check} se ejecutó en {change}.",
   "feedNoChecksRecorded": "Proyecto {name} · no ejecuta comprobaciones en las solicitudes de incorporación de cambios, según encontró el tripulante de {task}. Sus cambios se fusionan sin esperar comprobaciones.",
   "feedNoted": "Anotado: {text}",
+  "feedOutputNotStopped": "No se pudo detener un comando en segundo plano: su salida llegó a {size}",
+  "feedOutputStopped": "Se detuvo un comando en segundo plano: su salida llegó a {size}",
   "feedPersonalized": "Primer oficial · personalizó: {text}",
   "feedProblem": "Problema: {problem}",
   "feedProblemFirstMateTold": "algo salió mal: tu primer oficial ya lo sabe",

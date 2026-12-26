@@ -2410,6 +2410,8 @@
     <string name="feedNoChecksEnded">Dự án %3$s · lại yêu cầu các kiểm tra cho pull request: %2$s đã chạy trên %1$s.</string>
     <string name="feedNoChecksRecorded">Dự án %1$s · không chạy các kiểm tra cho pull request, như thủy thủ của %2$s đã ghi nhận. Các thay đổi của dự án sẽ được gộp mà không chờ kiểm tra.</string>
     <string name="feedNoted">Đã ghi nhận: %1$s</string>
+    <string name="feedOutputNotStopped">Không thể dừng một lệnh chạy nền: đầu ra của lệnh đạt %1$s</string>
+    <string name="feedOutputStopped">Đã dừng một lệnh chạy nền: đầu ra của lệnh đạt %1$s</string>
     <string name="feedPersonalized">Thuyền phó · đã cá nhân hóa: %1$s</string>
     <string name="feedProblem">Sự cố: %1$s</string>
     <string name="feedProblemFirstMateTold">đã có lỗi xảy ra - thuyền phó của bạn đã được báo</string>

@@ -90,6 +90,7 @@ import {
   requestFseventsdRestart,
 } from "../placed/fseventsdRestart";
 import { workLoadLine } from "../placed/loadLine";
+import { startOutputWatch } from "../placed/outputWatch";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
@@ -336,11 +337,20 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     isolated: isolatedResources === true,
     crewFile: join(dataDir, "load", "crew-jobs.json"),
   });
+  // The one PlacedTasks of this run, which the conversations write through,
+  // so the open tasks it keeps in memory see every close (docs/helper.md).
+  const placedTasks = new PlacedTasks(dataDir, worktreesDirOf(dataDir));
+  const outputWatch = startOutputWatch({
+    isolated: isolatedResources === true,
+    tasks: () => placedTasks.open().map((task) => placedTasks.sampledFolders(task)),
+    groups: shellGroups,
+  });
   const { line: loadLine, answer: answerLoad } = workLoadLine({
     stateFile: join(dataDir, "load", "holds.json"),
     crewRoom: () => crewCap?.room(),
     crewCeiling: crewWatch.ceiling,
     crew: crewWatch.crew,
+    outputStops: outputWatch.outputStops,
   });
   const crewCapSetting = new CrewCapFile(join(dataDir, "load", "crew-cap.json"));
   const crewPresence = hostPlatform() === "win32" ? options.crewPresence?.() : undefined;
@@ -356,9 +366,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     });
     crewCap.start();
   }
-  // The one PlacedTasks of this run, which the conversations write through,
-  // so the open tasks it keeps in memory see every close (docs/helper.md).
-  const placedTasks = new PlacedTasks(dataDir, worktreesDirOf(dataDir));
   // What this computer's finished tasks left (docs/leftover-programs.md,
   // "What a close leaves"), which the home lists and a cleanup look acts on.
   const leftBehind = leftBehindHere({
@@ -777,6 +784,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     loadLine.dispose();
     resources.dispose();
     crewWatch.stop();
+    outputWatch.stop();
     peers.stop();
     void options.tailscale?.close(remoteSignal?.aborted);
     if (!managed) updates.abort();

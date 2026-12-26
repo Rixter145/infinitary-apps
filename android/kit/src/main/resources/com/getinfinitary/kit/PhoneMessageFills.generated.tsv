@@ -2220,6 +2220,8 @@ feedMovedOnTier	key,tier
 feedNoChecksEnded	change,check,name	
 feedNoChecksRecorded	name,task	
 feedNoted	text	
+feedOutputNotStopped	size	
+feedOutputStopped	size	
 feedPersonalized	text	
 feedProblem	problem	
 feedProblemFirstMateTold		

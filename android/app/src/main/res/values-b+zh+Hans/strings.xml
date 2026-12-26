@@ -2410,6 +2410,8 @@
     <string name="feedNoChecksEnded">项目 %3$s · 重新要求拉取请求检查：%2$s 在 %1$s 上运行了。</string>
     <string name="feedNoChecksRecorded">项目 %1$s · 不运行拉取请求检查，这是 %2$s 的船员发现的。它的改动不等检查就会合并。</string>
     <string name="feedNoted">已记下：%1$s</string>
+    <string name="feedOutputNotStopped">无法停止一个后台命令：其输出达到 %1$s</string>
+    <string name="feedOutputStopped">已停止一个后台命令：其输出达到 %1$s</string>
     <string name="feedPersonalized">大副 · 已个性化：%1$s</string>
     <string name="feedProblem">问题：%1$s</string>
     <string name="feedProblemFirstMateTold">出了点问题——已告知你的大副</string>

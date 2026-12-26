@@ -18236,6 +18236,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const text = input2.text;
     return `Noted: ${text}`;
   }
+  function feedOutputNotStopped(input2) {
+    const translation = translated(currentLanguage())?.feedOutputNotStopped;
+    if (translation) return translation(input2);
+    const size = input2.size;
+    return `Could not stop a background command: its output reached ${size}`;
+  }
+  function feedOutputStopped(input2) {
+    const translation = translated(currentLanguage())?.feedOutputStopped;
+    if (translation) return translation(input2);
+    const size = input2.size;
+    return `Stopped a background command: its output reached ${size}`;
+  }
   function feedPersonalized(input2) {
     const translation = translated(currentLanguage())?.feedPersonalized;
     if (translation) return translation(input2);
@@ -48437,6 +48449,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedNoChecksEnded,
     feedNoChecksRecorded,
     feedNoted,
+    feedOutputNotStopped,
+    feedOutputStopped,
     feedPersonalized,
     feedProblem,
     feedProblemFirstMateTold,
@@ -55552,6 +55566,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedNoChecksEnded": ["change", "check", "name"],
     "feedNoChecksRecorded": ["name", "task"],
     "feedNoted": ["text"],
+    "feedOutputNotStopped": ["size"],
+    "feedOutputStopped": ["size"],
     "feedPersonalized": ["text"],
     "feedProblem": ["problem"],
     "feedProblemFirstMateTold": [],
@@ -77897,6 +77913,22 @@ ${startersHtml()}`;
     /** Milliseconds since that computer saw it, on its own clock. */
     agoMs: crewBytesSchema
   });
+  const outputStopSchema = object({
+    /** Unique to this stop on the computer that made it, across its restarts. */
+    id: string().min(1).max(64),
+    taskId: string().min(1),
+    /** The output file, by its path inside the task's temporary folder. */
+    output: string().min(1).max(400),
+    /** The names of the programs that held it, without arguments. */
+    programs: array(string().max(64)).max(5),
+    /** The file's size once they ended, and the limit it reached. */
+    bytes: crewBytesSchema,
+    limitBytes: crewBytesSchema,
+    /** How many of them would not end; absent when all did. */
+    left: number().int().positive().optional(),
+    /** Milliseconds since that computer stopped it, on its own clock. */
+    agoMs: crewBytesSchema
+  });
   const loadSnapshotSchema = object({
     runs: array(loadRunSchema),
     /**
@@ -77904,7 +77936,12 @@ ${startersHtml()}`;
      * the ceiling and what its kernel did there in the last ten minutes. Absent
      * elsewhere and from an older computer.
      */
-    crew: object({ ceilingBytes: crewBytesSchema, events: array(crewMemoryEventSchema).max(200) }).optional()
+    crew: object({ ceilingBytes: crewBytesSchema, events: array(crewMemoryEventSchema).max(200) }).optional(),
+    /**
+     * The background commands the app stopped there in the last ten minutes for
+     * their output's size. Absent with none and from an older computer.
+     */
+    outputStops: array(outputStopSchema).max(50).optional()
   });
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
     status: _enum(["fresh", "unknown"])

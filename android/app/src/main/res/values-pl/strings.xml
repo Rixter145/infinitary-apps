@@ -2689,6 +2689,8 @@
     <string name="feedNoChecksEnded">Projekt %3$s · znów wymaga kontroli pull requestów: kontrola %2$s uruchomiła się na zmianie %1$s.</string>
     <string name="feedNoChecksRecorded">Projekt %1$s · nie uruchamia kontroli pull requestów, co ustalił członek załogi zadania %2$s. Jego zmiany są scalane bez czekania na kontrole.</string>
     <string name="feedNoted">Odnotowano: %1$s</string>
+    <string name="feedOutputNotStopped">Nie udało się zatrzymać polecenia w tle: jego dane wyjściowe osiągnęły %1$s</string>
+    <string name="feedOutputStopped">Zatrzymano polecenie w tle: jego dane wyjściowe osiągnęły %1$s</string>
     <string name="feedPersonalized">Pierwszy oficer · spersonalizowano: %1$s</string>
     <string name="feedProblem">Problem: %1$s</string>
     <string name="feedProblemFirstMateTold">coś poszło nie tak – twój pierwszy oficer już wie</string>

@@ -2128,6 +2128,8 @@
 "feedNoChecksEnded" = "Projekt %3$@ · znów wymaga kontroli pull requestów: kontrola %2$@ uruchomiła się na zmianie %1$@.";
 "feedNoChecksRecorded" = "Projekt %1$@ · nie uruchamia kontroli pull requestów, co ustalił członek załogi zadania %2$@. Jego zmiany są scalane bez czekania na kontrole.";
 "feedNoted" = "Odnotowano: %1$@";
+"feedOutputNotStopped" = "Nie udało się zatrzymać polecenia w tle: jego dane wyjściowe osiągnęły %1$@";
+"feedOutputStopped" = "Zatrzymano polecenie w tle: jego dane wyjściowe osiągnęły %1$@";
 "feedPersonalized" = "Pierwszy oficer · spersonalizowano: %1$@";
 "feedProblem" = "Problem: %1$@";
 "feedProblemFirstMateTold" = "coś poszło nie tak – twój pierwszy oficer już wie";

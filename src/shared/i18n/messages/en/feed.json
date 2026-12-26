@@ -133,6 +133,8 @@
   "feedNoChecksEnded": "Project {name} · requires pull request checks again: {check} ran on {change}.",
   "feedNoChecksRecorded": "Project {name} · runs no pull request checks, as the crewmate of {task} found. Its changes merge without waiting for checks.",
   "feedNoted": "Noted: {text}",
+  "feedOutputNotStopped": "Could not stop a background command: its output reached {size}",
+  "feedOutputStopped": "Stopped a background command: its output reached {size}",
   "feedPersonalized": "First mate · personalized: {text}",
   "feedProblem": "Problem: {problem}",
   "feedProblemFirstMateTold": "something went wrong - your first mate is told",
