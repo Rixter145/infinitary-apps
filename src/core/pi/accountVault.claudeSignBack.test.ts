@@ -60,7 +60,8 @@ function world() {
     binding: (ref) => ({ via: "own-folder", configDir: ref.dir }),
   };
   /** A vault over the same saved accounts, as the next start of the app opens it. */
-  const open = () => AccountVault.create(paths, { backends: [backend] });
+  const open = (holdSeat?: (accountId: string) => Promise<() => void>) =>
+    AccountVault.create(paths, { backends: [backend], ...(holdSeat ? { holdSeat } : {}) });
   const vault = open();
   return {
     paths,
@@ -205,14 +206,30 @@ describe("signing a removed Claude account in again", () => {
   });
 
   // The rule: account changes under way at once each keep what the others saved.
-  it("remembers both accounts when two are disconnected at once", async () => {
+  it("saves both accounts when two are disconnected at once", async () => {
     const w = world();
     const work = await w.connect(WORK);
     const spare = await w.connect(SPARE);
     await Promise.all([w.vault.remove(work.id), w.vault.remove(spare.id)]);
 
-    expect((await w.connect(WORK)).id).toBe(work.id);
-    expect((await w.connect(SPARE)).id).toBe(spare.id);
+    const again = w.open();
+    expect((await w.connect(WORK, again)).id).toBe(work.id);
+    expect((await w.connect(SPARE, again)).id).toBe(spare.id);
+  });
+
+  // The bug: the first mate's seat came free while the signed-out account was
+  // still listed, so a waiting message could start on it.
+  it("frees the first mate's seat only once the account is gone", async () => {
+    const w = world();
+    const work = await w.connect(WORK);
+    const listed: string[][] = [];
+    const vault = w.open(async () => () => {
+      listed.push(vault.list(CLAUDE_PROVIDER_ID).map((row) => row.id));
+    });
+
+    await vault.remove(work.id);
+
+    expect(listed).toEqual([[]]);
   });
 
   it("leaves the crew pin off when it was cleared while the account was coming back", async () => {

@@ -29,13 +29,23 @@ type Choice = "pinned" | "firstMate";
 
 export class SignedOutClaudeAccounts {
   private readonly path: string;
-  /** The last change asked for: each one reads and writes the whole file, so they run in turn. */
-  private last: Promise<void> = Promise.resolve();
-  /** Choices ended whose turn has not come, oldest first: a return under way must not restore one. */
-  private readonly ending: Choice[] = [];
+  private accounts: SignedOutClaudeAccount[] = [];
+  /** The file is read once, ahead of the first change. */
+  readonly loaded: Promise<void>;
+  /** The last change asked for: each one writes the whole file, so they run in turn. */
+  private last: Promise<void>;
 
   constructor(accountsDir: string) {
     this.path = join(accountsDir, SIGNED_OUT_FILE);
+    this.loaded = this.read().then((accounts) => {
+      this.accounts = accounts;
+    });
+    this.last = this.loaded;
+  }
+
+  /** Whether this login may bring a removed account back (`revive`), once `loaded`. */
+  holds(login: string): boolean {
+    return this.accounts.some((entry) => entry.login === login);
   }
 
   /** Resolves once every change asked for so far has been tried. */
@@ -55,7 +65,6 @@ export class SignedOutClaudeAccounts {
     remove: () => void,
   ): Promise<void> {
     return this.inTurn(async () => {
-      const kept = await this.read();
       const { row, pinned, firstMate } = held();
       if (row) {
         const entry: SignedOutClaudeAccount = {
@@ -71,10 +80,11 @@ export class SignedOutClaudeAccounts {
           ...(pinned ? { pinned: true } : {}),
           ...(firstMate ? { firstMate: true } : {}),
         };
-        const others = kept.filter(
+        const others = this.accounts.filter(
           (other) => other.login !== login && other.settings.id !== row.id,
         );
-        await this.write([...others, entry]);
+        this.accounts = [...others, entry];
+        await this.write(this.accounts);
       }
       remove();
     });
@@ -101,8 +111,7 @@ export class SignedOutClaudeAccounts {
     },
   ): Promise<(AccountRecord & { wasFirstMate?: boolean }) | undefined> {
     return this.inTurn(async () => {
-      const all = await this.read();
-      const kept = all.find(
+      const kept = this.accounts.find(
         (entry) =>
           entry.login === login &&
           !vault.registry.accounts.some((account) => account.id === entry.settings.id),
@@ -118,23 +127,30 @@ export class SignedOutClaudeAccounts {
       }
       for (const map of vault.seen) moveKey(map, fresh.id, record.id);
       vault.registry.accounts.push(record);
-      if (kept.pinned && !this.ending.includes("pinned"))
-        vault.registry.pins[record.providerId] ??= record.id;
+      if (kept.pinned) vault.registry.pins[record.providerId] ??= record.id;
       vault.save();
-      await this.write(all.filter((entry) => entry.login !== login));
-      const wasFirstMate = kept.firstMate && !this.ending.includes("firstMate");
-      return { ...record, ...(wasFirstMate ? { wasFirstMate } : {}) };
+      const others = this.accounts.filter((entry) => entry !== kept);
+      await this.write(others);
+      // Dropped only now, so a choice made during the write still ends this one's.
+      this.accounts = others;
+      return { ...record, ...(kept.firstMate ? { wasFirstMate: true } : {}) };
     });
   }
 
-  /** Ends one remembered choice on every kept account: the person has chosen again since. */
+  /**
+   * Ends one remembered choice on every kept account: the person has chosen
+   * again since. At once, for a return already under way, and again in turn,
+   * for a removal still being saved.
+   */
   forgetChoice(choice: Choice): void {
-    this.ending.push(choice);
+    const end = () => {
+      const held = this.accounts.filter((entry) => entry[choice]);
+      for (const entry of held) delete entry[choice];
+      return held.length > 0;
+    };
+    const ended = end();
     void this.inTurn(async () => {
-      const kept = await this.read();
-      if (kept.some((entry) => entry[choice]))
-        await this.write(kept.map(({ [choice]: _chosenAgain, ...entry }) => entry));
-      this.ending.shift();
+      if (end() || ended) await this.write(this.accounts);
     });
   }
 

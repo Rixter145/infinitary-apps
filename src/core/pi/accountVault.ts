@@ -342,6 +342,7 @@ export class AccountVault {
       const dir = this.storeDir(providerId, id);
       mkdirSync(dir, { recursive: true, mode: 0o700 });
       const ref: AccountRef = { providerId, accountId: id, dir };
+      if (providerId === CLAUDE_PROVIDER_ID) await this.signedOut.loaded;
       await backend.login({
         ...ref,
         type,
@@ -364,8 +365,11 @@ export class AccountVault {
         lastConnectedAt: Date.now(),
         ...(login ? { login } : {}),
       };
+      // Asked first, so any other sign-in is saved, and lets the next one
+      // start, in the same step.
       const revived =
         login &&
+        this.signedOut.holds(login) &&
         (await this.signedOut.revive(login, record, {
           registry: this.registry,
           seen: [this.lastHealth, this.lastStatus, this.healthReadAt, this.statusReadAt],
@@ -590,45 +594,49 @@ export class AccountVault {
     const account = this.requireAccount(accountId);
     const backend = this.requireBackend(account.providerId);
     const release = await this.options.holdSeat?.(accountId);
-    let outcome: LogoutOutcome | undefined;
-    let login: string | undefined;
+    // Held until the account is gone: the release starts a waiting message at
+    // once, and it must not start on an account that is signed out but listed.
     try {
-      // Read before the logout takes the name away; a login already gone
-      // leaves the one the account was last seen on.
-      if (account.providerId === CLAUDE_PROVIDER_ID)
-        login =
-          (await backend.health(this.refFor(account)).catch(() => undefined))?.stamp?.login ??
-          this.loginSync(accountId);
-      outcome = await backend.logout(this.refFor(account));
-    } catch {
-      // Logout is best-effort; deletion is the guarantee.
+      let outcome: LogoutOutcome | undefined;
+      let login: string | undefined;
+      try {
+        // Read before the logout takes the name away; a login already gone
+        // leaves the one the account was last seen on.
+        if (account.providerId === CLAUDE_PROVIDER_ID)
+          login =
+            (await backend.health(this.refFor(account)).catch(() => undefined))?.stamp?.login ??
+            this.loginSync(accountId);
+        outcome = await backend.logout(this.refFor(account));
+      } catch {
+        // Logout is best-effort; deletion is the guarantee.
+      }
+      const codexHome = this.codexHomeDir(account.providerId, accountId);
+      if (this.options.signOutCodex && existsSync(codexHome))
+        await this.options.signOutCodex(codexHome).catch(() => undefined);
+      const isPinned = () => this.registry.pins[account.providerId] === accountId;
+      const forget = () => {
+        backend.forget?.(accountId);
+        this.lastStatus.delete(accountId);
+        this.statusReadAt.delete(accountId);
+        this.lastHealth.delete(accountId);
+        this.healthReadAt.delete(accountId);
+        this.removeStoreDir(account.providerId, accountId);
+        this.registry.accounts = this.registry.accounts.filter((entry) => entry.id !== accountId);
+        if (isPinned()) delete this.registry.pins[account.providerId];
+        this.saveRegistry();
+      };
+      if (login) {
+        const current = () => ({
+          row: this.registry.accounts.find((entry) => entry.id === accountId),
+          pinned: isPinned(),
+          firstMate: held.firstMate,
+        });
+        await this.signedOut.keep(login, current, forget);
+      } else forget();
+      return outcome;
     } finally {
       release?.();
     }
-    const codexHome = this.codexHomeDir(account.providerId, accountId);
-    if (this.options.signOutCodex && existsSync(codexHome))
-      await this.options.signOutCodex(codexHome).catch(() => undefined);
-    const isPinned = () => this.registry.pins[account.providerId] === accountId;
-    const forget = () => {
-      backend.forget?.(accountId);
-      this.lastStatus.delete(accountId);
-      this.statusReadAt.delete(accountId);
-      this.lastHealth.delete(accountId);
-      this.healthReadAt.delete(accountId);
-      this.removeStoreDir(account.providerId, accountId);
-      this.registry.accounts = this.registry.accounts.filter((entry) => entry.id !== accountId);
-      if (isPinned()) delete this.registry.pins[account.providerId];
-      this.saveRegistry();
-    };
-    if (login) {
-      const current = () => ({
-        row: this.registry.accounts.find((entry) => entry.id === accountId),
-        pinned: isPinned(),
-        firstMate: held.firstMate,
-      });
-      await this.signedOut.keep(login, current, forget);
-    } else forget();
-    return outcome;
   }
 
   /**
