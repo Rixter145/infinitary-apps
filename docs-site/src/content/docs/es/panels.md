@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "36cb9da5d82b7fde"
-  "#the-apps-own-panels":
-    "34f3e368de2569f9"
-  "#arrange-your-panels":
-    "4bda5ea6d9ff8bf1"
-  "#make-a-rail-wider-or-narrower":
-    "00f9fadcfd6efebd"
-  "#show-a-panel-only-in-some-projects":
-    "64037fac2732e70e"
-  "#remove-a-panel":
-    "2ff4bf3ec6a9225b"
-  "#use-the-keyboard":
-    "8f105bc859d03d84"
-  "#panels-your-first-mate-builds-for-you":
-    "ff78e25c6348225f"
-  "#files-a-panel-shows":
-    "6168c3b263e83377"
-  "#panels-from-your-projects":
-    "ea85538008423599"
-  "#turn-your-panels-off":
-    "8fe81eec21e4708d"
 title: Paneles
 description: Los paneles están a los lados izquierdo y derecho de la ventana y muestran tus tareas, la actividad de tu tripulación y cualquier otra cosa que pidas a tu primer oficial que construya.
 ---
@@ -65,7 +42,7 @@ Puedes mover cualquier panel a otro lugar de cualquiera de las dos barras.
   La lista muestra en orden los grupos superior e inferior de cada barra.
   Arrastra una fila para mover su panel, o usa su interruptor para ocultarlo o mostrarlo.
   **Restablecer los valores predeterminados** devuelve cada panel a donde empezó.
-  También devuelve las dos barras a su ancho habitual.
+  También devuelve ambas barras a su ancho habitual.
 - **Pidiéndolo.**
   Dile a tu primer oficial dónde quieres un panel, como «mueve Tareas a la barra izquierda».
 
@@ -76,16 +53,16 @@ Elige uno ahí para devolverlo a la barra.
 
 ## Ensanchar o estrechar una barra {#make-a-rail-wider-or-narrower}
 
-Arrastra el borde interior de una barra, el lado que da a tu conversación, para hacer esa barra más ancha o más estrecha.
+Arrastra el borde interior de una barra, el lado que da a tu conversación, para ensanchar o estrechar esa barra.
 Cada barra conserva su propio ancho.
-Una barra empieza con una quinta parte de la ventana y nunca baja de 300 píxeles.
-Deja de ensancharse mientras todavía quepa una tarjeta entre dos barras anchas, así que en una ventana pequeña las barras apenas se mueven.
-El ancho se guarda en cada computadora como una parte de la ventana, por lo que crece y se reduce con ella.
+Una barra empieza en un quinto de la ventana y nunca baja de 300 píxeles.
+Deja de ensancharse mientras todavía cabe una tarjeta entre dos barras anchas, así que en una ventana pequeña las barras apenas se mueven.
+El ancho se guarda en cada computadora como una parte de la ventana, así que crece y se reduce con la ventana.
 Haz doble clic en el borde para volver al ancho habitual.
 
-Con el teclado, llega al borde con Tab, o elige **Cambiar el ancho de la barra izquierda** o **Cambiar el ancho de la barra derecha** en Buscar comandos.
-Las flechas izquierda y derecha mueven el borde, Home y End saltan al ancho mínimo y al máximo, y Enter vuelve al ancho habitual.
-También puedes pedírselo a tu primer oficial, como «haz más ancha la barra derecha».
+Desde el teclado, llega al borde con Tab, o elige **Cambiar el ancho de la barra izquierda** o **Cambiar el ancho de la barra derecha** en la búsqueda de comandos.
+Las flechas izquierda y derecha mueven el borde, Home y End saltan al más estrecho y al más ancho, y Enter vuelve al ancho habitual.
+También puedes pedírselo a tu primer oficial, como «ensancha la barra derecha».
 
 ## Mostrar un panel solo en algunos proyectos {#show-a-panel-only-in-some-projects}
 
@@ -136,6 +113,9 @@ Puedes pedir un panel propio.
 Dile a tu primer oficial lo que debe mostrar, como «Hazme un panel que muestre el tiempo en Tokio».
 Un tripulante lo construye con las propias piezas de la app, así que se ve como el resto de Infinitary.
 
+Puede que alguien ya lo haya hecho: pide a tu primer oficial que busque entre los paneles que la gente comparte.
+La tarjeta de uno de ellos nombra la cuenta de GitHub de su autor y lo que lee el panel, y no se agrega nada hasta que pulsas **Agregar**.
+
 Cuando tu tripulación ha terminado tres tareas, aparece un recuadro vacío **Crea tu propio panel** en la parte superior de la barra izquierda.
 Haz clic en él para empezar el pedido en el cuadro de mensaje.
 Haz clic en su **Ocultar** para retirarlo para siempre.
@@ -159,6 +139,13 @@ Pasa las páginas y haz zoom en un PDF con las flechas y + o -, reproduce un vid
 El panel guarda su propia copia de cada archivo, hasta 2 GB, y suelta primero las más antiguas.
 Sus copias se van cuando quitas el panel.
 En tu iPhone o iPad, el archivo se abre en el visor de tu teléfono, como [los archivos de una tarjeta](/es/iphone-and-ipad/#open-a-cards-files).
+
+## Lo que un panel puede leer {#what-a-panel-can-read}
+
+Un panel lee solo lo que su tarjeta nombró cuando lo agregaste, como tus tareas o los tokens que usó cada tarea.
+Un panel también puede leer tus tarjetas y lo que elegiste en ellas, tus respuestas en las tarjetas, los hilos de tus tarjetas y tus mensajes a tu primer oficial.
+Su tarjeta nombra cada uno de estos antes de que elijas **Agregar**, y una versión más nueva que quiera uno vuelve a preguntar.
+Un panel nunca lee el texto completo de una tarjeta ni tus ajustes.
 
 ## Paneles de tus proyectos {#panels-from-your-projects}
 

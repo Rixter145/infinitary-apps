@@ -1,25 +1,6 @@
 ---
-source:
-  start:
-    "64e9fa406893708e"
-  "#the-sections":
-    "45afff75a2f3ec0c"
-  "#general":
-    "0b527c3fb40bd1dd"
-  "#appearance":
-    "367e82c76b1c368e"
-  "#fonts":
-    "1aabbfb466bd221d"
-  "#language":
-    "37425fed18206a47"
-  "#sound":
-    "ce8c318fad843683"
-  "#devices":
-    "335b43c23c6e100e"
-  "#runbooks":
-    "c087bb55ce4698c1"
 title: Cài đặt
-description: Mỗi mục của Cài đặt chứa gì, với Chung và Giao diện được giải thích tại đây và một liên kết cho các mục còn lại.
+description: Mỗi mục của Cài đặt chứa gì, với Chung, Giao diện và giới hạn bộ xử lý trong Thiết bị được giải thích tại đây và một liên kết cho các mục còn lại.
 ---
 
 Mở Cài đặt bằng ⌘, (Ctrl+, trên Linux và Windows), nút **Cài đặt** ở đầu cửa sổ, hoặc **Mở Cài đặt** trong tìm kiếm lệnh.
@@ -37,8 +18,8 @@ Các từ như hộp thư, chế độ tối hay chi tiêu tìm được cài đ
 <img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="Tìm lệnh sau khi gõ inbox: nhóm Cài đặt liệt kê Lệnh Infinitary, với mục của nó, Tích hợp, ở dòng bên dưới. Phía trên là một lệnh của cửa sổ có từ inbox." width="600" height="300" />
 <img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="Tìm lệnh sau khi gõ inbox: nhóm Cài đặt liệt kê Lệnh Infinitary, với mục của nó, Tích hợp, ở dòng bên dưới. Phía trên là một lệnh của cửa sổ có từ inbox." width="600" height="300" />
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Cài đặt mở ở mục Chung: các mục dọc bên trái, từ Chung đến Thiết bị với Quan sát bên dưới, và các hàng Khởi chạy khi đăng nhập, Hiện trên Dock, thông báo, Nhập giọng nói, Bảng của bạn, Giữ tệp làm việc của tác vụ đã đóng, Xóa sạch dữ liệu tác vụ và Đặt lại Infinitary. Ô Tìm một cài đặt nằm trên các mục, và hàng hành động của nhóm nằm dưới hàng thông báo." width="1280" height="866" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Cài đặt mở ở mục Chung: các mục dọc bên trái, từ Chung đến Thiết bị với Quan sát bên dưới, và các hàng Khởi chạy khi đăng nhập, Hiện trên Dock, thông báo, Nhập giọng nói, Bảng của bạn, Giữ tệp làm việc của tác vụ đã đóng, Xóa sạch dữ liệu tác vụ và Đặt lại Infinitary. Ô Tìm một cài đặt nằm trên các mục, và hàng hành động của nhóm nằm dưới hàng thông báo." width="1280" height="866" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Cài đặt mở ở mục Chung: các mục dọc bên trái chia thành ba nhóm, từ Chung đến Quan sát, bên trên là ô Tìm một cài đặt, và bên cạnh là các cài đặt của Chung trong những dòng ngắn." width="1280" height="920" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Cài đặt mở ở mục Chung: các mục dọc bên trái chia thành ba nhóm, từ Chung đến Quan sát, bên trên là ô Tìm một cài đặt, và bên cạnh là các cài đặt của Chung trong những dòng ngắn." width="1280" height="920" />
 
 ## Các mục {#the-sections}
 
@@ -55,17 +36,24 @@ Các từ như hộp thư, chế độ tối hay chi tiêu tìm được cài đ
 | **Tự động hóa** | Các yêu cầu chạy theo lịch hoặc khi có sự kiện xảy ra, và các công việc được giữ chạy | [Tự động hóa](/vi/automation/) |
 | **Tích hợp** | Đăng nhập GitHub, GitLab và Bitbucket của bạn, các dịch vụ bạn kết nối như Google, và những gì mỗi thứ được làm mà không cần hỏi bạn | [Tích hợp](/vi/integrations/) |
 | **Bí mật** | Các giá trị thủy thủ đoàn dùng nhưng không bao giờ nhìn thấy, và các trang bạn đã đăng nhập trong trình duyệt của một tác vụ | [Bí mật](/vi/secrets/) |
-| **Thiết bị** | Các máy tính và điện thoại khác của bạn, cách chúng tìm thấy máy tính nơi thuyền phó của bạn sống, và giới hạn bộ xử lý của máy Windows cho công việc của đội | [Bên dưới](#devices), [Các máy tính khác của bạn](/vi/your-other-computers/), [iPhone và iPad](/vi/iphone-and-ipad/) |
+| **Thiết bị** | Các máy tính và điện thoại khác của bạn, cách chúng tìm thấy máy tính nơi thuyền phó của bạn sống, và giới hạn bộ xử lý dành cho công việc thủy thủ đoàn trên một PC Windows | [Bên dưới](#devices), [Các máy tính khác của bạn](/vi/your-other-computers/), [iPhone và iPad](/vi/iphone-and-ipad/) |
+| **Cộng đồng** | Dự án trên GitHub, Discord và X | [Bên dưới](#community) |
 
 Trên một máy tính điều khiển thuyền phó từ nơi khác, Giao diện, Bàn phím và Bảng thuộc về máy tính đó, còn các mục khác thuộc về máy tính nơi thuyền phó của bạn sống.
 Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
 
 ## Chung {#general}
 
-- **Khởi chạy khi đăng nhập** mở Infinitary khi bạn đăng nhập vào máy tính.
+- **Khởi chạy khi đăng nhập** khởi chạy thuyền phó khi bạn đăng nhập vào máy tính nơi thuyền phó sống.
 - **Hiện trên Dock**, trên máy Mac, ẩn biểu tượng trên Dock khi tắt, còn cửa sổ vẫn giữ nguyên.
 - **Thông báo khi thuyền phó cần tôi** gửi một thông báo nhẹ nhàng cho các quyết định và báo cáo khi cửa sổ đang ở chế độ nền.
   Tùy chọn này chỉ áp dụng cho máy tính của bạn: điện thoại và máy tính bảng theo cài đặt thông báo của riêng chúng.
+  Ghi chú của chính Infinitary, như phần có gì mới sau khi cập nhật, không bao giờ gửi thông báo trên thiết bị nào khi xuất hiện; câu trả lời cho phản hồi của bạn bên dưới thì vẫn gửi.
+- **Hiện thông tin cá nhân** tắt ngay từ đầu, nên email, địa chỉ mạng và khóa hiện thành thanh xám, và bạn có thể chia sẻ, ghi hoặc phát trực tiếp màn hình mà không để lộ chúng.
+  Trỏ vào một thanh để xem nó ẩn gì, rồi bấm vào nó, hoặc nhấn Return trên nó, để hiện; Esc ẩn lại.
+  ⌥⌘S (Ctrl+Alt+S trên Linux và Windows) bật hoặc tắt công tắc.
+  Hình ảnh giữ nguyên như đã vẽ, và những gì thuyền phó và thủy thủ đoàn của bạn đọc không thay đổi.
+  Thông báo và các yêu cầu Touch ID, mật khẩu hay Windows Hello ghi [email đã ẩn] và những chữ tương tự thay vào đó.
 - **Hook** chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ, như nhau trên các mô hình Claude, Pi và Antigravity.
   Ban đầu mục này tắt; khi bật, nó liệt kê từng hook trong cài đặt người dùng Claude Code của bạn, trong cài đặt `.claude` của các dự án và những hook bạn thêm ở đó, kèm lệnh chính xác và các tệp mà hook chạy.
   Không hook nào chạy cho đến khi bạn nhấn **Bật** của nó, và một hook có thể dừng lệnh gọi hoặc đánh dấu kết quả của nó là thất bại.
@@ -110,17 +98,23 @@ Không có gì ở đó có thể thay đổi trong ứng dụng; xem [Quản l�
 
 - **Kích thước** làm chữ và mọi thứ xung quanh lớn hơn hoặc nhỏ hơn, ở mức 80, 90, 100, 110, 125 hoặc 150%.
 - **Kích thước thẻ mặc định** chọn cách thẻ mở ra: **Thường**, **Rộng**, **Đầy đủ** hoặc **Phóng to hết cỡ**.
-  Bạn vẫn có thể đổi kích thước từng thẻ.
+  Kéo một trong hai cạnh của thẻ để đổi kích thước: khi đó mọi thẻ mở ra với độ rộng ấy, và **Tùy chỉnh** xuất hiện ở đây, đang được chọn.
+  Độ rộng là một phần của khoảng trống giữa các bảng bên, nên nó rộng ra và thu lại cùng cửa sổ, và thẻ có bảng rộng hay hình lớn vẫn mở đủ rộng.
+  Nhấp đúp vào một cạnh, hoặc nhấn Enter trên cạnh đó, để quay về kích thước bạn đã chọn trước đó.
+  Ở chế độ **Phóng to hết cỡ**, việc kéo chỉ đổi kích thước thẻ đó.
+  Thẻ của một bảng, chẳng hạn bảng tác vụ, là ngoại lệ: nó giữ độ rộng riêng, tối đa bằng toàn bộ khoảng trống giữa các bảng bên, và nhấp đúp hoặc Enter trên cạnh của nó đưa về độ rộng mà bảng của nó yêu cầu.
 - **Giữ thẻ ở trạng thái phóng to** giữ mọi thẻ ở trạng thái phóng to sau khi bạn phóng to một thẻ, cho đến khi bạn thu nhỏ lại một thẻ.
 - **Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng** bật sẵn và hiển thị danh sách thẻ, thẻ và cuộc trò chuyện thành các cột trên cửa sổ rộng.
 - **Nhãn thủy thủ đoàn** chọn nội dung nhãn của mỗi thủy thủ trong hình động thủy thủ đoàn: **Mô hình**, **Mã tác vụ**, **Tiêu đề ngắn** (mặc định) gồm vài chữ gọi tên tác vụ, hoặc **Tắt**.
   Nhãn hiện khi một quỹ đạo có từ 12 thủy thủ trở xuống, và trỏ vào một thủy thủ vẫn mở phần tóm tắt của thủy thủ đó.
 - **Nhóm hình động thủy thủ đoàn** xếp thủy thủ đoàn trong hoạt ảnh **Theo máy tính**, mặc định, **Theo dự án**, thủy thủ đoàn của mỗi dự án ngồi cùng nhau dù máy tính nào đang chạy họ, hoặc **Không nhóm**, mọi thành viên ngồi quanh thuyền phó.
+  Các dự án có thủy thủ đang làm việc, hoặc có thủy thủ vừa dừng trong năm phút qua, lấp đầy trang đầu, được đánh dấu **Đang hoạt động**; các dự án còn lại bắt đầu ở trang tiếp theo, được đánh dấu **Hàng đợi**, nơi một dự án không có thủy thủ hiện tên của nó và số tác vụ.
   Nó chỉ áp dụng trên máy tính này, nên các máy tính và điện thoại khác của bạn giữ lựa chọn riêng.
   Nó hiện khi bạn có từ hai dự án trở lên hoặc một máy tính thứ hai chạy công việc, và tìm kiếm lệnh cùng thuyền phó cũng có thể đổi nó.
 - **Lớp phủ cửa sổ**, trên máy Mac, đặt mức màu chủ đề phủ lên nền mờ.
   Mặc định là 40%, giúp chữ vẫn dễ đọc trên một màn hình nền sáng.
 - **Chủ đề** là **Tối**, **Sáng**, hoặc một trong mười ba chủ đề mang tên người tạo, chẳng hạn **Dracula**, **Catppuccin Mocha** hoặc **Rosé Pine Dawn**.
+  Hàng này chỉ hiện một vài chủ đề; nhấn **Hiện cả 15 chủ đề** để xem những chủ đề còn lại.
   Một lựa chọn sẽ đổi màu cửa sổ, các thẻ và các bảng ngay lập tức, và các phím mũi tên di chuyển giữa các lựa chọn.
   Để tạo một chủ đề của riêng bạn, hãy mô tả nó cho thuyền phó, chẳng hạn “một màn hình dòng lệnh màu xanh lá kiểu cũ”: thuyền phó lưu chủ đề dưới **Của bạn** và áp dụng nó ngay, và Infinitary giữ mọi màu luôn dễ đọc.
   **Tự mô tả chủ đề riêng** bắt đầu tin nhắn đó, và **Gỡ bỏ** gỡ chủ đề của riêng bạn đang được dùng.
@@ -141,7 +135,7 @@ Mỗi mục cho phép chọn phông chữ riêng của Infinitary, **Phông ch�
 
 **Ngôn ngữ** đặt chữ Infinitary hiển thị, và ngôn ngữ thuyền phó và thủy thủ đoàn dùng để viết cho bạn.
 Tiếng Anh là mặc định.
-Các ngôn ngữ khác là tiếng Trung giản thể, tiếng Trung phồn thể, tiếng Nhật, tiếng Hàn, tiếng Tây Ban Nha, tiếng Pháp, tiếng Đức, tiếng Bồ Đào Nha theo cách viết ở Brazil, tiếng Việt, tiếng Ả Rập, tiếng Nga và tiếng Ba Lan, mỗi ngôn ngữ được gọi bằng chính tên của nó.
+Các ngôn ngữ khác là tiếng Trung giản thể, tiếng Trung phồn thể, tiếng Nhật, tiếng Hàn, tiếng Tây Ban Nha, tiếng Pháp, tiếng Đức, tiếng Bồ Đào Nha theo cách viết ở Brazil, tiếng Việt, tiếng Ả Rập, tiếng Nga, tiếng Ba Lan và tiếng Séc, mỗi ngôn ngữ được gọi bằng chính tên của nó.
 Một số phần của Infinitary vẫn hiện tiếng Anh.
 
 ### Âm thanh {#sound}
@@ -167,13 +161,13 @@ Tìm kiếm lệnh cũng có **Phát hoặc dừng nhạc nền** và **Chọn n
 
 ## Thiết bị {#devices}
 
-Dòng của máy Windows có **Giới hạn công việc của đội khi PC này đang được sử dụng**, giữ các chương trình của thủy thủ đoàn ở đó trong một phần bộ xử lý: 25, 50 hoặc 75 phần trăm.
-Bật ngay từ đầu, ở mức 50 phần trăm, và mỗi máy Windows giữ cài đặt riêng.
-Sử dụng PC nghĩa là có thao tác phím hoặc di chuyển chuột trong 2 phút gần nhất, khi PC đã mở khóa và màn hình đang bật.
-Khóa máy, để màn hình tắt, hoặc để yên 2 phút thì giới hạn được gỡ; nó quay lại ngay khi bạn nhấn phím hoặc di chuyển chuột.
-Người dùng khác trên máy tính này cũng được tính: khi bạn đang sử dụng, các đội của cả hai người dùng cùng nằm trong phần cho phép trên dòng của máy tính này.
-Các chương trình của thủy thủ đoàn chạy với độ ưu tiên dưới mức bình thường ở đó, dù giới hạn bật hay tắt.
-Trong tìm kiếm lệnh có **Giới hạn công việc của đội khi PC đang được sử dụng**, mở công tắc, và bạn có thể nhờ thuyền phó đặt nó.
+Hàng của một PC Windows có **Giới hạn công việc của đội khi PC này đang được sử dụng**, giữ các chương trình của thủy thủ đoàn trên máy đó trong một phần bộ xử lý khi bạn đang dùng máy: 25, 50 hoặc 75 phần trăm.
+Nó bật ngay từ đầu, ở mức 50 phần trăm, và mỗi PC Windows giữ mức riêng.
+Đang dùng PC nghĩa là có nhấn phím hoặc di chuột trong 2 phút qua, khi PC không khóa và màn hình đang bật.
+Khóa máy, để màn hình tắt hoặc rời máy 2 phút thì giới hạn được gỡ; nó trở lại ngay khi bạn nhấn một phím hoặc di chuột.
+Một người dùng khác trên máy tính này cũng tính theo việc bạn dùng máy: khi bạn đang dùng, thủy thủ đoàn của cả hai người dùng cộng lại vẫn nằm trong phần ghi trên hàng của máy tính này.
+Các chương trình của thủy thủ đoàn chạy ở mức ưu tiên dưới bình thường trên máy đó, dù giới hạn bật hay tắt.
+Tìm kiếm lệnh có **Giới hạn công việc của đội khi PC đang được sử dụng**, đưa bạn đến công tắc đó, và bạn có thể nhờ thuyền phó đặt nó.
 
 ## Quy trình {#runbooks}
 
@@ -187,3 +181,14 @@ Quy trình là hướng dẫn bằng văn bản mà thuyền phó và thủy th�
 
 [Những gì bạn có thể yêu cầu](/vi/what-you-can-ask-for/) cho thấy một số công việc mà các quy trình tích hợp sẵn hướng dẫn, chẳng hạn bài học và các dự án nhỏ để giải trí.
 Xem [Quy trình](/vi/runbooks/).
+
+## Cộng đồng {#community}
+
+Cộng đồng có những nơi mà người dùng Infinitary gặp nhau.
+Mỗi nút mở một trang trong trình duyệt của bạn.
+
+- **Infinitary trên GitHub** mở trang của dự án, nơi bạn có thể tự tặng sao.
+  Infinitary không bao giờ tặng sao thay bạn.
+  Nếu bạn đã đăng nhập GitHub trong Infinitary, ứng dụng hỏi GitHub, nhiều nhất một lần mỗi ngày, xem bạn đã tặng sao cho dự án chưa, và cho biết ở đây khi bạn đã tặng.
+- **Discord** mở lời mời vào Discord của dự án, dành cho câu hỏi và những gì mọi người xây dựng.
+- **X** mở tài khoản của dự án trên X, dành cho tin tức và bản phát hành mới.

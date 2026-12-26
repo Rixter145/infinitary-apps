@@ -1,25 +1,6 @@
 ---
-source:
-  start:
-    "64e9fa406893708e"
-  "#the-sections":
-    "45afff75a2f3ec0c"
-  "#general":
-    "0b527c3fb40bd1dd"
-  "#appearance":
-    "367e82c76b1c368e"
-  "#fonts":
-    "1aabbfb466bd221d"
-  "#language":
-    "37425fed18206a47"
-  "#sound":
-    "ce8c318fad843683"
-  "#devices":
-    "335b43c23c6e100e"
-  "#runbooks":
-    "c087bb55ce4698c1"
 title: Einstellungen
-description: Was jeder Bereich der Einstellungen enthält – Allgemein, Erscheinungsbild und die Prozessorgrenze unter Geräte hier erklärt, für den Rest ein Link.
+description: Was jeder Bereich der Einstellungen enthält – Allgemein, Erscheinungsbild und das Prozessorlimit unter Geräte hier erklärt, für den Rest ein Link.
 ---
 
 Öffne die Einstellungen mit ⌘, (Strg+, unter Linux und Windows), mit der Schaltfläche **Einstellungen** oben im Fenster oder mit **Einstellungen öffnen** in der Befehlssuche.
@@ -37,8 +18,8 @@ Wörter wie Posteingang, Design oder Ausgaben finden die Einstellung, auch wenn 
 <img class="picture-dark" src="/pictures/command-search-settings-dark.webp" alt="Die Befehlssuche nach der Eingabe von inbox: Eine Gruppe Einstellungen nennt den Infinitary-Befehl, darunter seinen Bereich Integrationen. Darüber steht ein Befehl des Fensters, dessen Wörter inbox enthalten." width="600" height="300" />
 <img class="picture-light" src="/pictures/command-search-settings-light.webp" alt="Die Befehlssuche nach der Eingabe von inbox: Eine Gruppe Einstellungen nennt den Infinitary-Befehl, darunter seinen Bereich Integrationen. Darüber steht ein Befehl des Fensters, dessen Wörter inbox enthalten." width="600" height="300" />
 
-<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Die Einstellungen sind auf „Allgemein“ geöffnet: links die Bereiche von „Allgemein“ bis „Geräte“, darunter „Beobachten“, daneben die Zeilen „Bei Anmeldung starten“, „Im Dock anzeigen“, Benachrichtigung, „Diktat“, „Deine Panels“, „Arbeitsdateien abgeschlossener Aufgaben behalten“, „Aufgabendaten endgültig löschen“ und „Infinitary zurücksetzen“. Über den Bereichen steht das Feld „Eine Einstellung finden“, und unter der Zeile für Benachrichtigungen steht die Zeile für die Aktionen der Crew." width="1280" height="866" />
-<img class="picture-light" src="/pictures/settings-light.webp" alt="Die Einstellungen sind auf „Allgemein“ geöffnet: links die Bereiche von „Allgemein“ bis „Geräte“, darunter „Beobachten“, daneben die Zeilen „Bei Anmeldung starten“, „Im Dock anzeigen“, Benachrichtigung, „Diktat“, „Deine Panels“, „Arbeitsdateien abgeschlossener Aufgaben behalten“, „Aufgabendaten endgültig löschen“ und „Infinitary zurücksetzen“. Über den Bereichen steht das Feld „Eine Einstellung finden“, und unter der Zeile für Benachrichtigungen steht die Zeile für die Aktionen der Crew." width="1280" height="866" />
+<img class="picture-dark" src="/pictures/settings-dark.webp" alt="Die Einstellungen sind auf „Allgemein“ geöffnet: links die Bereiche in drei Gruppen, von „Allgemein“ bis „Beobachten“, darüber das Feld „Eine Einstellung finden“, daneben die Einstellungen von „Allgemein“ in kurzen Zeilen." width="1280" height="920" />
+<img class="picture-light" src="/pictures/settings-light.webp" alt="Die Einstellungen sind auf „Allgemein“ geöffnet: links die Bereiche in drei Gruppen, von „Allgemein“ bis „Beobachten“, darüber das Feld „Eine Einstellung finden“, daneben die Einstellungen von „Allgemein“ in kurzen Zeilen." width="1280" height="920" />
 
 ## Die Bereiche {#the-sections}
 
@@ -55,17 +36,24 @@ Wörter wie Posteingang, Design oder Ausgaben finden die Einstellung, auch wenn 
 | **Automatisierung** | Nachrichten, die nach Zeitplan oder bei einem Ereignis laufen, und Jobs, die laufen bleiben | [Automatisierung](/de/automation/) |
 | **Integrationen** | Deine Anmeldungen bei GitHub, GitLab und Bitbucket, Dienste, die du verbindest, etwa Google, und was jeder ohne Rückfrage darf | [Integrationen](/de/integrations/) |
 | **Geheimnisse** | Werte, die deine Crew nutzt, aber nie sieht, und die Websites, bei denen du dich im Browser einer Aufgabe angemeldet hast | [Geheimnisse](/de/secrets/) |
-| **Geräte** | Deine anderen Computer und Telefone, wie sie den Computer finden, auf dem dein erster Offizier lebt und die Prozessorgrenze für die Arbeit der Crew auf einem Windows-PC | [Unten](#devices), [Deine anderen Computer](/de/your-other-computers/), [iPhone und iPad](/de/iphone-and-ipad/) |
+| **Geräte** | Deine anderen Computer und Telefone wie sie den Computer finden, auf dem dein erster Offizier lebt, und das Prozessorlimit eines Windows-PCs für die Arbeit der Crew | [Unten](#devices), [Deine anderen Computer](/de/your-other-computers/), [iPhone und iPad](/de/iphone-and-ipad/) |
+| **Community** | Das Projekt auf GitHub, Discord und X | [Unten](#community) |
 
 Auf einem Computer, der deinen ersten Offizier von anderswo steuert, gehören Erscheinungsbild, Tastatur und Panels zu diesem Computer, die anderen Bereiche zu dem Computer, auf dem dein erster Offizier lebt.
 Siehe [Deine anderen Computer](/de/your-other-computers/).
 
 ## Allgemein {#general}
 
-- **Bei Anmeldung starten** öffnet Infinitary, wenn du dich an deinem Computer anmeldest.
+- **Bei Anmeldung starten** startet deinen ersten Offizier, wenn du dich am Computer anmeldest, auf dem er lebt.
 - **Im Dock anzeigen** blendet auf einem Mac das Dock-Symbol aus, wenn es aus ist, während das Fenster bleibt.
 - **Benachrichtigen, wenn mein erster Offizier mich braucht** sendet eine leise Benachrichtigung bei Entscheidungen und Berichten, solange das Fenster im Hintergrund ist.
   Er gilt nur für deine Computer: Telefone und Tablets folgen ihren eigenen Mitteilungseinstellungen.
+  Infinitarys eigene Notizen, etwa „Neu in Infinitary“ nach einem Update, benachrichtigen beim Erscheinen auf keinem Gerät; eine Antwort auf deine Rückmeldung darunter schon.
+- **Persönliche Angaben zeigen** ist von Anfang an aus, also erscheinen E-Mail-Adressen, Netzwerkadressen und Schlüssel als graue Balken, und du kannst deinen Bildschirm teilen, aufnehmen oder streamen, ohne sie zu zeigen.
+  Zeig auf einen Balken, um zu sehen, was er verbirgt, und klick darauf oder drück darauf Return, um ihn zu zeigen; Esc verbirgt ihn wieder.
+  ⌥⌘S (Ctrl+Alt+S unter Linux und Windows) schaltet den Schalter ein oder aus.
+  Bilder bleiben, wie sie gezeichnet sind, und nichts, was dein erster Offizier und deine Crew lesen, ändert sich.
+  Mitteilungen und die Abfragen von Touch ID, Passwort oder Windows Hello schreiben an ihrer Stelle [verborgene E-Mail-Adresse] und Ähnliches.
 - **Hooks** führt deine eigenen Claude-Code-Hooks vor und nach jedem Aufruf eines Crewmitglieds aus, auf Claude-, Pi- und Antigravity-Modellen gleichermaßen.
   Anfangs ist es aus; eingeschaltet listet es jeden Hook aus deinen Claude-Code-Benutzereinstellungen, den `.claude`-Einstellungen deiner Projekte und denen, die du dort hinzufügst, mit seinem genauen Befehl und den Dateien, die er ausführt.
   Keiner läuft, bevor du sein **Einschalten** drückst, und ein Hook kann einen Aufruf stoppen oder sein Ergebnis als fehlgeschlagen werten.
@@ -78,6 +66,7 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
   Aus lässt die Taste und das Mikrofon anderen Apps.
   Siehe [Der erste Offizier](/de/the-first-mate/#talk-instead-of-typing).
 - **Deine Panels** nimmt jedes Panel weg, das dein erster Offizier für dich gebaut hat, und die, die du hinzugefügt hast, bis du es wieder einschaltest.
+  Solange es ausgeschaltet ist, kannst du über die Liste unter dem Schalter ein eigenes oder hinzugefügtes Panel entfernen, ohne die Panels wieder einzuschalten.
 - **Arbeitsdateien abgeschlossener Aufgaben behalten** legt fest, wie lange die Belege, der temporäre Ordner und die Entwürfe eines Crewmitglieds nach dem Abschluss seiner Aufgabe bleiben: **Eine Woche**, **30 Tage**, **90 Tage**, **Ein Jahr** oder **Bis ich sie entferne**.
   Eine längere Zeit verschiebt sie in einen Ordner für behaltene Arbeitsdateien, getrennt vom Verlauf der Aufgabe, und löscht sie, wenn die Zeit abläuft.
   **Ordner öffnen** zeigt sie, und **Entfernen** löscht sie nach einer Rückfrage alle; eine kürzere Zeit sagt, von wie vielen Aufgaben sie Dateien löscht, und fragt vorher.
@@ -105,29 +94,26 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
 Auf einem Computer, den deine Organisation verwaltet, zeigt Allgemein außerdem **Von deiner Organisation festgelegt**: was ihre Richtlinie ausschaltet und woher jede Einstellung kommt.
 Dort lässt sich in der App nichts ändern; siehe [Infinitary in deiner Organisation verwalten](/de/manage-in-your-organization/).
 
-Du kannst ein eigenes oder hinzugefügtes Panel direkt aus der Liste entfernen, ohne die Panels wieder einzuschalten, auch im abgesicherten Modus.
-Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in **Einstellungen → Allgemein**. Wähle neben dem Panel **Entfernen** und bestätige das Entfernen.
-
 ## Erscheinungsbild {#appearance}
 
 - **Größe** macht Text und alles um ihn herum größer oder kleiner, bei 80, 90, 100, 110, 125 oder 150 %.
 - **Standardgröße der Karten** legt fest, wie Karten sich öffnen: **Normal**, **Breit**, **Voll** oder **Maximiert**.
-  Ziehe an einem der beiden Ränder einer Karte, um ihre Größe zu ändern: Danach öffnet sich jede Karte in dieser Breite, und hier erscheint **Eigene**, ausgewählt.
-  Die Breite ist ein Anteil des Platzes zwischen den Seitenleisten, sie wächst und schrumpft also mit dem Fenster, und eine Karte mit einer breiten Tabelle oder einem großen Bild öffnet sich weiterhin breit genug.
-  Doppelklicke auf einen Rand oder drücke darauf Enter, um zur vorher gewählten Größe zurückzukehren.
-  Bei **Maximiert** ändert das Ziehen nur die Größe dieser einen Karte.
-  Die Karte eines Panels, etwa das Aufgabenboard, ist die Ausnahme: Sie behält eine eigene Breite, bis zum ganzen Platz zwischen den Seitenleisten, und ein Doppelklick oder Enter auf ihrem Rand stellt die Breite wieder her, die ihr Panel verlangt.
+  Zieh an einem der beiden Ränder einer Karte, um ihre Größe zu ändern: Dann öffnet sich jede Karte in dieser Breite, und **Eigene** erscheint hier als gewählt.
+  Die Breite ist ein Anteil am Platz zwischen den seitlichen Panels, sodass sie mit dem Fenster wächst und schrumpft, und eine Karte mit einer breiten Tabelle oder einem großen Bild öffnet sich trotzdem breit genug.
+  Doppelklick auf einen Rand oder drück darauf Enter, um zu der Größe zurückzukehren, die du vorher gewählt hattest.
+  Unter **Maximiert** ändert Ziehen nur diese Karte.
+  Die Karte eines Panels, etwa die Aufgabentafel, ist die Ausnahme: Sie behält eine eigene Breite, höchstens den ganzen Platz zwischen den seitlichen Panels, und Doppelklick oder Enter auf ihrem Rand stellt die Breite wieder her, die ihr Panel verlangt.
 - **Karten maximiert lassen** hält jede Karte maximiert, nachdem du eine maximiert hast, bis du eine wiederherstellst.
 - **Ansichten in breiten Fenstern nebeneinander zeigen** ist standardmäßig an und zeigt in einem breiten Fenster die Kartenliste, die Karte und die Unterhaltung als Spalten.
 - **Crew-Beschriftungen** wählt, was die Beschriftung jedes Crewmitglieds in der Crew-Animation zeigt: **Modell**, **Aufgabenkürzel**, **Kurztitel** (die Voreinstellung), ein paar Wörter, die seine Aufgabe nennen, oder **Aus**.
   Die Beschriftungen erscheinen, solange eine Umlaufbahn 12 Crewmitglieder oder weniger hat, und wenn du auf ein Crewmitglied zeigst, öffnet sich weiterhin seine Zusammenfassung.
 - **Crew-Animation gruppieren** setzt die Crew in der Crew-Animation **Nach Computer**, so ist es voreingestellt, **Nach Projekt**, jedes Projekt mit seiner Crew zusammen, egal welcher Computer sie ausführt, oder mit **Keine Gruppen** jedes Crewmitglied um deinen ersten Offizier.
-  Projekte, in denen gerade ein Crewmitglied arbeitet oder in den letzten fünf Minuten aufgehört hat, füllen die erste Seite mit der Bezeichnung **Aktiv**; die übrigen beginnen die nächste mit der Bezeichnung **Backlog**, wo ein Projekt ohne Crewmitglied seinen Namen und eine Anzahl seiner Aufgaben zeigt.
   Es gilt nur auf diesem Computer, deine anderen Computer und Telefone behalten ihre eigene Wahl.
   Es erscheint, sobald du zwei oder mehr Projekte oder einen zweiten Computer hast, der Arbeit ausführt, und auch die Befehlssuche und dein erster Offizier können es ändern.
 - **Fenstertönung** legt auf einem Mac fest, wie viel von der Farbe des Designs den unscharfen Hintergrund bedeckt.
   40 % ist die Standardeinstellung, damit Text auch über einem hellen Schreibtisch lesbar bleibt.
 - **Design** ist **Dunkel**, **Hell** oder eines von dreizehn Designs unter den Namen ihrer Macher, etwa **Dracula**, **Catppuccin Mocha** oder **Rosé Pine Dawn**.
+  Die Zeile zeigt ein paar davon; **Alle 15 Designs zeigen** blendet die übrigen ein.
   Deine Wahl färbt das Fenster, seine Karten und seine Panels sofort um, und die Pfeiltasten wechseln zwischen den Möglichkeiten.
   Für ein eigenes Design beschreibst du es deinem ersten Offizier, etwa „ein altes grünes Terminal“: Er speichert es unter **Deine** und wendet es sofort an, und Infinitary hält jede Farbe gut lesbar.
   **Eigenes beschreiben** beginnt diese Nachricht, und **Entfernen** löscht das eigene Design, das du gerade trägst.
@@ -148,7 +134,7 @@ Jede bietet die eigene Schrift von Infinitary, **Schrift dieses Computers** oder
 
 **Sprache** legt fest, in welchen Worten Infinitary erscheint und in welcher Sprache dein erster Offizier und deine Crew dir schreiben.
 Englisch ist die Standardsprache.
-Die anderen sind Vereinfachtes Chinesisch, Traditionelles Chinesisch, Japanisch, Koreanisch, Spanisch, Französisch, Deutsch, Portugiesisch, wie es in Brasilien geschrieben wird, Vietnamesisch, Arabisch, Russisch und Polnisch, jeweils in der eigenen Sprache benannt.
+Die anderen sind Vereinfachtes Chinesisch, Traditionelles Chinesisch, Japanisch, Koreanisch, Spanisch, Französisch, Deutsch, Portugiesisch, wie es in Brasilien geschrieben wird, Vietnamesisch, Arabisch, Russisch, Polnisch und Tschechisch, jeweils in der eigenen Sprache benannt.
 Einige Teile von Infinitary zeigen noch Englisch.
 
 ### Ton {#sound}
@@ -174,13 +160,13 @@ Auch die Befehlssuche hat **Ambient-Musik abspielen oder stoppen** und **Ambient
 
 ## Geräte {#devices}
 
-In der Zeile eines Windows-PCs steht **Arbeit der Crew begrenzen, während dieser PC benutzt wird**: Der Schalter hält die Programme deiner Crew dort auf einem Anteil seiner Prozessoren, während du ihn benutzt, nämlich 25, 50 oder 75 Prozent.
-Er ist von Anfang an eingeschaltet, mit 50 Prozent, und jeder Windows-PC hat seine eigene Einstellung.
-Den PC benutzen heißt: eine Taste oder Mausbewegung in den letzten 2 Minuten, während der PC entsperrt und sein Bildschirm an ist.
-Sperr ihn, lass seinen Bildschirm ausgehen oder lass ihn 2 Minuten in Ruhe, und die Grenze entfällt; sie kehrt zurück, sobald du eine Taste drückst oder die Maus bewegst.
-Ein anderer Benutzer auf diesem Computer richtet sich ebenfalls nach deiner Benutzung: Während du ihn benutzt, bleiben die Crews beider Benutzer zusammen innerhalb des Anteils in der Zeile dieses Computers.
-Die Programme deiner Crew laufen dort mit niedrigerer als normaler Priorität, ob die Grenze an oder aus ist.
-Die Befehlssuche hat **Arbeit der Crew begrenzen, während ein PC benutzt wird**, was dich zum Schalter bringt, und du kannst deinen ersten Offizier bitten, ihn einzustellen.
+Die Zeile eines Windows-PCs hat **Arbeit der Crew begrenzen, während dieser PC benutzt wird**, was die Programme deiner Crew dort auf einen Anteil seiner Prozessoren begrenzt, während du ihn benutzt: 25, 50 oder 75 Prozent.
+Es ist von Anfang an an, bei 50 Prozent, und jeder Windows-PC behält seine eigene Einstellung.
+Den PC zu benutzen heißt: ein Tastendruck oder eine Mausbewegung in den letzten 2 Minuten, bei entsperrtem PC und eingeschaltetem Bildschirm.
+Sperr ihn, lass seinen Bildschirm ausgehen oder lass ihn 2 Minuten in Ruhe, und die Begrenzung wird aufgehoben; sie gilt wieder, sobald du eine Taste drückst oder die Maus bewegst.
+Ein anderer Benutzer dieses Computers richtet sich auch nach deiner Nutzung: Solange du ihn benutzt, bleiben die Crews beider Benutzer zusammen innerhalb des Anteils in der Zeile dieses Computers.
+Die Programme deiner Crew laufen dort mit niedrigerer Priorität als normal, ob die Begrenzung an ist oder nicht.
+Die Befehlssuche hat **Arbeit der Crew begrenzen, während ein PC benutzt wird**, was dich zum Schalter bringt, und du kannst deinen ersten Offizier bitten, es einzustellen.
 
 ## Leitfäden {#runbooks}
 
@@ -194,3 +180,14 @@ Ein Leitfaden ist eine geschriebene Anleitung, der dein erster Offizier und dein
 
 [Worum du bitten kannst](/de/what-you-can-ask-for/) zeigt einige Arbeiten, die mitgelieferte Leitfäden anleiten, etwa Lektionen und kleine Projekte zum Spaß.
 Siehe [Leitfäden](/de/runbooks/).
+
+## Community {#community}
+
+Community enthält die Orte, an denen sich Menschen treffen, die Infinitary nutzen.
+Jede Schaltfläche öffnet eine Seite in deinem Browser.
+
+- **Infinitary auf GitHub** öffnet die Seite des Projekts, wo du den Stern selbst vergibst.
+  Infinitary vergibt nie einen Stern für dich.
+  Wenn du in Infinitary bei GitHub angemeldet bist, fragt es GitHub höchstens einmal am Tag, ob du das Projekt mit einem Stern markiert hast, und sagt es hier, sobald das so ist.
+- **Discord** öffnet eine Einladung zum Discord des Projekts, für Fragen und das, was andere bauen.
+- **X** öffnet das Konto des Projekts auf X, für Neuigkeiten und neue Versionen.

@@ -6463,149 +6463,148 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function translated(tag) {
     return loaded.get(tag);
   }
-  const NO_FILLS = {};
   function accountsAntigravityLinkFaq() {
     const translation = translated(currentLanguage())?.accountsAntigravityLinkFaq;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Google's FAQ`;
   }
   function accountsAntigravityLinkReply() {
     const translation = translated(currentLanguage())?.accountsAntigravityLinkReply;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Google's reply on issue 2065`;
   }
   function accountsAntigravityLinkTerms() {
     const translation = translated(currentLanguage())?.accountsAntigravityLinkTerms;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Google's terms`;
   }
   function accountsAntigravityNotNow() {
     const translation = translated(currentLanguage())?.accountsAntigravityNotNow;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Not now`;
   }
   function accountsAntigravitySignInGo() {
     const translation = translated(currentLanguage())?.accountsAntigravitySignInGo;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Sign in with Google`;
   }
   function accountsAntigravityWarningAllowed() {
     const translation = translated(currentLanguage())?.accountsAntigravityWarningAllowed;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Google's terms allow other apps to run Antigravity unchanged, for example as a subagent, which is how Infinitary uses it.`;
   }
   function accountsAntigravityWarningClaude() {
     const translation = translated(currentLanguage())?.accountsAntigravityWarningClaude;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Claude models your plan offers start in Not in use, so crewmates spend your plan's Claude allowance only after you place one in a level in Settings.`;
   }
   function accountsAntigravityWarningCrewOnly() {
     const translation = translated(currentLanguage())?.accountsAntigravityWarningCrewOnly;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Only crewmates run on Antigravity, each handed a whole task, as Google's reply on its issue tracker allows. Your first mate runs on another subscription.`;
   }
   function accountsAntigravityWarningFaq() {
     const translation = translated(currentLanguage())?.accountsAntigravityWarningFaq;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Google's FAQ says the same as its terms.`;
   }
   function accountsAntigravityWarningRuns(input) {
     const translation = translated(currentLanguage())?.accountsAntigravityWarningRuns;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const here = input.here;
     return `Crewmates run on the models your plan offers, Claude models included, through Antigravity on ${here} and your own Google sign-in.`;
   }
   function accountsAntigravityWarningSignIn() {
     const translation = translated(currentLanguage())?.accountsAntigravityWarningSignIn;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Infinitary uses the Google account Antigravity CLI is signed in to and saves no sign-in of its own, so it never sees your password or tokens.`;
   }
   function accountsAntigravityWarningSuspend() {
     const translation = translated(currentLanguage())?.accountsAntigravityWarningSuspend;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `If Google decides a use breaks its terms, it can suspend your Antigravity access, and you can appeal. Your Google account is not affected.`;
   }
   function accountsAntigravityWarningTitle() {
     const translation = translated(currentLanguage())?.accountsAntigravityWarningTitle;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Use your Google AI plan`;
   }
   function automationDaysEveryDay() {
     const translation = translated(currentLanguage())?.automationDaysEveryDay;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Every day`;
   }
   function automationDaysFridays() {
     const translation = translated(currentLanguage())?.automationDaysFridays;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Fridays`;
   }
   function automationDaysMondays() {
     const translation = translated(currentLanguage())?.automationDaysMondays;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Mondays`;
   }
   function automationDaysSaturdays() {
     const translation = translated(currentLanguage())?.automationDaysSaturdays;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Saturdays`;
   }
   function automationDaysSundays() {
     const translation = translated(currentLanguage())?.automationDaysSundays;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Sundays`;
   }
   function automationDaysThursdays() {
     const translation = translated(currentLanguage())?.automationDaysThursdays;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Thursdays`;
   }
   function automationDaysTuesdays() {
     const translation = translated(currentLanguage())?.automationDaysTuesdays;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Tuesdays`;
   }
   function automationDaysWednesdays() {
     const translation = translated(currentLanguage())?.automationDaysWednesdays;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Wednesdays`;
   }
   function automationDaysWeekdays() {
     const translation = translated(currentLanguage())?.automationDaysWeekdays;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Weekdays`;
   }
   function automationDaysWeekends() {
     const translation = translated(currentLanguage())?.automationDaysWeekends;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Weekends`;
   }
   function automationEventsSkipped() {
     const translation = translated(currentLanguage())?.automationEventsSkipped;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Events skipped`;
   }
   function automationLooksFailing(input) {
     const translation = translated(currentLanguage())?.automationLooksFailing;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const since = input.since;
     return `Every look for new events has failed since ${since}, so nothing new reaches your first mate. It runs again by itself once a look works.`;
   }
   function automationLooksFailingAnswer(input) {
     const translation = translated(currentLanguage())?.automationLooksFailingAnswer;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const reason = input.reason;
     return `The newest answer: ${reason}`;
   }
   function automationRunAlsoSkipped(input) {
     const translation = translated(currentLanguage())?.automationRunAlsoSkipped;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = input.count;
     return `${count} skipped`;
   }
   function automationRunSkipped(input) {
     const translation = translated(currentLanguage())?.automationRunSkipped;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     const date2 = input.date;
     switch (pluralCategory(input.count)) {
@@ -6617,68 +6616,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function automationRunSkippedState() {
     const translation = translated(currentLanguage())?.automationRunSkippedState;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Skipped`;
   }
   function automationScreenedNote() {
     const translation = translated(currentLanguage())?.automationScreenedNote;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Not sent to your first mate: the decision model read these events as plainly not meeting this automation's Only if condition.`;
   }
   function automationStateCompleted() {
     const translation = translated(currentLanguage())?.automationStateCompleted;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Done`;
   }
   function automationStateDraft() {
     const translation = translated(currentLanguage())?.automationStateDraft;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Draft`;
   }
   function automationStateEnabled() {
     const translation = translated(currentLanguage())?.automationStateEnabled;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Running`;
   }
   function automationStateFailing() {
     const translation = translated(currentLanguage())?.automationStateFailing;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Failing`;
   }
   function automationStatePaused() {
     const translation = translated(currentLanguage())?.automationStatePaused;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Paused`;
   }
   function automationWaitsFor() {
     const translation = translated(currentLanguage())?.automationWaitsFor;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Only if`;
   }
   function automationWaitsForNote() {
     const translation = translated(currentLanguage())?.automationWaitsForNote;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Your first mate acts only on events that meet this. While the event screen is on in Settings, an event that plainly does not meet this skips your first mate and is still listed in this automation's history.`;
   }
   function automationWhenDaily(input) {
     const translation = translated(currentLanguage())?.automationWhenDaily;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const times = input.times;
     return `Every day at ${times}`;
   }
   function automationWhenEventUnknown() {
     const translation = translated(currentLanguage())?.automationWhenEventUnknown;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `When something happens in an integration not connected now`;
   }
   function automationWhenEveryHour() {
     const translation = translated(currentLanguage())?.automationWhenEveryHour;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Every hour`;
   }
   function automationWhenEveryHours(input) {
     const translation = translated(currentLanguage())?.automationWhenEveryHours;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     switch (pluralCategory(input.count)) {
       case "one":
@@ -6689,7 +6688,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function automationWhenEveryMinutes(input) {
     const translation = translated(currentLanguage())?.automationWhenEveryMinutes;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     switch (pluralCategory(input.count)) {
       case "one":
@@ -6700,126 +6699,126 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function automationWhenOnce(input) {
     const translation = translated(currentLanguage())?.automationWhenOnce;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const date2 = input.date;
     return `Once, ${date2}`;
   }
   function automationWhenWeekly(input) {
     const translation = translated(currentLanguage())?.automationWhenWeekly;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const days = input.days;
     const times = input.times;
     return `${days} at ${times}`;
   }
   function devicesAwayRestarting() {
     const translation = translated(currentLanguage())?.devicesAwayRestarting;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `restarting`;
   }
   function devicesAwayUpdating() {
     const translation = translated(currentLanguage())?.devicesAwayUpdating;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `updating`;
   }
   function feedCareQuick() {
     const translation = translated(currentLanguage())?.feedCareQuick;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Quick`;
   }
   function feedCareReviewed() {
     const translation = translated(currentLanguage())?.feedCareReviewed;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Careful`;
   }
   function feedCareStandard() {
     const translation = translated(currentLanguage())?.feedCareStandard;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Default`;
   }
   function panelAllow() {
     const translation = translated(currentLanguage())?.panelAllow;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Allow`;
   }
   function placeAs(input) {
     const translation = translated(currentLanguage())?.placeAs;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const user = input.user;
     return `as ${user}`;
   }
   function placeOn(input) {
     const translation = translated(currentLanguage())?.placeOn;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const computer = input.computer;
     return `on ${computer}`;
   }
   function placeOnOther() {
     const translation = translated(currentLanguage())?.placeOnOther;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `on the other computer`;
   }
   function placeOther() {
     const translation = translated(currentLanguage())?.placeOther;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `The other computer`;
   }
   function placeRunningAs(input) {
     const translation = translated(currentLanguage())?.placeRunningAs;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const user = input.user;
     return `Running as ${user}`;
   }
   function projectFilesAfter() {
     const translation = translated(currentLanguage())?.projectFilesAfter;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `After`;
   }
   function projectFilesApply() {
     const translation = translated(currentLanguage())?.projectFilesApply;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Apply`;
   }
   function projectFilesBefore() {
     const translation = translated(currentLanguage())?.projectFilesBefore;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Before`;
   }
   function projectFilesPending(input) {
     const translation = translated(currentLanguage())?.projectFilesPending;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const commit = input.commit;
     return `The file changed at ${commit} in a change you did not merge. The automation runs the text you approved until you apply this change.`;
   }
   function projectFilesPendingRemoved(input) {
     const translation = translated(currentLanguage())?.projectFilesPendingRemoved;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const commit = input.commit;
     return `The files were removed at ${commit} in a change you did not merge. Apply deletes the automation.`;
   }
   function projectFilesSettingFrom(input) {
     const translation = translated(currentLanguage())?.projectFilesSettingFrom;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const commit = input.commit;
     const path = input.path;
     return `From ${path} at ${commit}. Change that file on the default branch to change this.`;
   }
   function projectFilesSetup(input) {
     const translation = translated(currentLanguage())?.projectFilesSetup;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const json2 = input.json;
     const md = input.md;
     return `This automation comes from the repository's files. To change its name, times or prompt, change ${json2} and ${md} on the default branch.`;
   }
   function projectFilesSource(input) {
     const translation = translated(currentLanguage())?.projectFilesSource;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const commit = input.commit;
     const file = input.file;
     return `From ${file} at ${commit}`;
   }
   function settingsAccountsCount(input) {
     const translation = translated(currentLanguage())?.settingsAccountsCount;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     switch (pluralCategory(input.count)) {
       case "one":
@@ -6830,7 +6829,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsAccountsWaiting(input) {
     const translation = translated(currentLanguage())?.settingsAccountsWaiting;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const accounts = input.accounts;
     const count = formatNumber(input.count);
     switch (pluralCategory(input.count)) {
@@ -6842,288 +6841,338 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsAutomationBack() {
     const translation = translated(currentLanguage())?.settingsAutomationBack;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Back`;
+  }
+  function settingsAutomationBroughtNote(input) {
+    const translation = translated(currentLanguage())?.settingsAutomationBroughtNote;
+    if (typeof translation === "function") return translation(input);
+    const runbook = input.runbook;
+    return `Comes with the ${runbook} runbook. To change or remove it, turn the runbook off in Settings, Runbooks.`;
   }
   function settingsAutomationCancelCleared() {
     const translation = translated(currentLanguage())?.settingsAutomationCancelCleared;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Your first mate's conversation was cleared before it read this.`;
   }
   function settingsAutomationCancelEdited() {
     const translation = translated(currentLanguage())?.settingsAutomationCancelEdited;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Taken back before your first mate read it, because the automation was changed.`;
   }
   function settingsAutomationCancelPaused() {
     const translation = translated(currentLanguage())?.settingsAutomationCancelPaused;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Taken back before your first mate read it, because the automation was paused.`;
   }
   function settingsAutomationCard(input) {
     const translation = translated(currentLanguage())?.settingsAutomationCard;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const title = input.title;
     return `Card: ${title}`;
   }
   function settingsAutomationClockHere() {
     const translation = translated(currentLanguage())?.settingsAutomationClockHere;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `This computer's clock`;
   }
   function settingsAutomationClockThere(input) {
     const translation = translated(currentLanguage())?.settingsAutomationClockThere;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const where = input.where;
     return `The clock on ${where}`;
   }
+  function settingsAutomationCost() {
+    const translation = translated(currentLanguage())?.settingsAutomationCost;
+    if (typeof translation === "string") return translation;
+    return `Cost`;
+  }
+  function settingsAutomationCostDay(input) {
+    const translation = translated(currentLanguage())?.settingsAutomationCostDay;
+    if (typeof translation === "function") return translation(input);
+    const count = formatNumber(input.count);
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `Runs about once a day. Each run is a first mate turn, even when nothing changed.`;
+      default:
+        return `Runs about ${count} times a day. Each run is a first mate turn, even when nothing changed.`;
+    }
+  }
+  function settingsAutomationCostOnce() {
+    const translation = translated(currentLanguage())?.settingsAutomationCostOnce;
+    if (typeof translation === "string") return translation;
+    return `Runs once, as one first mate turn.`;
+  }
+  function settingsAutomationCostWatch(input) {
+    const translation = translated(currentLanguage())?.settingsAutomationCostWatch;
+    if (typeof translation === "function") return translation(input);
+    const count = formatNumber(input.count);
+    const perHour = input.perHour;
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `Looks every minute at no cost to your plan. Each change is one first mate turn, at most ${perHour} an hour.`;
+      default:
+        return `Looks every ${count} minutes at no cost to your plan. Each change is one first mate turn, at most ${perHour} an hour.`;
+    }
+  }
+  function settingsAutomationCostWeek(input) {
+    const translation = translated(currentLanguage())?.settingsAutomationCostWeek;
+    if (typeof translation === "function") return translation(input);
+    const count = formatNumber(input.count);
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `Runs about once a week. Each run is a first mate turn, even when nothing changed.`;
+      default:
+        return `Runs about ${count} times a week. Each run is a first mate turn, even when nothing changed.`;
+    }
+  }
   function settingsAutomationDeliveryCancelled() {
     const translation = translated(currentLanguage())?.settingsAutomationDeliveryCancelled;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Cancelled`;
   }
   function settingsAutomationDeliveryHandled() {
     const translation = translated(currentLanguage())?.settingsAutomationDeliveryHandled;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Handled`;
   }
   function settingsAutomationDeliveryRetrying() {
     const translation = translated(currentLanguage())?.settingsAutomationDeliveryRetrying;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Retrying`;
   }
   function settingsAutomationDeliverySent() {
     const translation = translated(currentLanguage())?.settingsAutomationDeliverySent;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Sent`;
   }
   function settingsAutomationDeliveryWaiting() {
     const translation = translated(currentLanguage())?.settingsAutomationDeliveryWaiting;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Waiting`;
   }
   function settingsAutomationDraftNote() {
     const translation = translated(currentLanguage())?.settingsAutomationDraftNote;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `A draft never runs. Choose Turn on to check it and turn it on.`;
   }
   function settingsAutomationEnable() {
     const translation = translated(currentLanguage())?.settingsAutomationEnable;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Turn on…`;
   }
   function settingsAutomationEventsPreview() {
     const translation = translated(currentLanguage())?.settingsAutomationEventsPreview;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `- (a summary of each event that arrived)`;
   }
   function settingsAutomationFirstMateGets() {
     const translation = translated(currentLanguage())?.settingsAutomationFirstMateGets;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Your first mate gets`;
   }
   function settingsAutomationFri() {
     const translation = translated(currentLanguage())?.settingsAutomationFri;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Fri`;
   }
   function settingsAutomationHistory() {
     const translation = translated(currentLanguage())?.settingsAutomationHistory;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `History`;
   }
   function settingsAutomationInsertEvents() {
     const translation = translated(currentLanguage())?.settingsAutomationInsertEvents;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Events`;
   }
   function settingsAutomationInsertMissedRuns() {
     const translation = translated(currentLanguage())?.settingsAutomationInsertMissedRuns;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Missed runs`;
   }
   function settingsAutomationInsertScheduledTime() {
     const translation = translated(currentLanguage())?.settingsAutomationInsertScheduledTime;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Scheduled time`;
   }
   function settingsAutomationInsertTimeZone() {
     const translation = translated(currentLanguage())?.settingsAutomationInsertTimeZone;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Time zone`;
   }
   function settingsAutomationLedTo() {
     const translation = translated(currentLanguage())?.settingsAutomationLedTo;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Led to`;
   }
   function settingsAutomationLocalTimeNote() {
     const translation = translated(currentLanguage())?.settingsAutomationLocalTimeNote;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `This automation follows this computer's clock, so it moves when you travel. Pick a time zone to keep it fixed.`;
   }
   function settingsAutomationLocalTimeNoteThere(input) {
     const translation = translated(currentLanguage())?.settingsAutomationLocalTimeNoteThere;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const where = input.where;
     return `This automation follows the clock on ${where}, so it moves when that computer travels. Pick a time zone to keep it fixed.`;
   }
   function settingsAutomationMissedEvent() {
     const translation = translated(currentLanguage())?.settingsAutomationMissedEvent;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `If Infinitary is closed or the computer is asleep, what arrived meanwhile is sent once when it returns.`;
   }
   function settingsAutomationMissedEventThere(input) {
     const translation = translated(currentLanguage())?.settingsAutomationMissedEventThere;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const where = input.where;
     return `If Infinitary is closed on ${where} or the computer is asleep, what arrived meanwhile is sent once when it returns.`;
   }
   function settingsAutomationMissedOnce() {
     const translation = translated(currentLanguage())?.settingsAutomationMissedOnce;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `If Infinitary is closed at that time, it runs once Infinitary opens.`;
   }
   function settingsAutomationMissedOnceThere(input) {
     const translation = translated(currentLanguage())?.settingsAutomationMissedOnceThere;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const where = input.where;
     return `If Infinitary is closed on ${where} at that time, it runs once Infinitary opens.`;
   }
   function settingsAutomationMissedRepeats() {
     const translation = translated(currentLanguage())?.settingsAutomationMissedRepeats;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `If Infinitary is closed or the computer is asleep, the runs it missed happen once when it returns, with how many it missed.`;
   }
   function settingsAutomationMissedRepeatsThere(input) {
     const translation = translated(currentLanguage())?.settingsAutomationMissedRepeatsThere;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const where = input.where;
     return `If Infinitary is closed on ${where} or the computer is asleep, the runs it missed happen once when it returns, with how many it missed.`;
   }
   function settingsAutomationMissedTime() {
     const translation = translated(currentLanguage())?.settingsAutomationMissedTime;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `A missed time`;
   }
   function settingsAutomationMon() {
     const translation = translated(currentLanguage())?.settingsAutomationMon;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Mon`;
   }
   function settingsAutomationNextRuns() {
     const translation = translated(currentLanguage())?.settingsAutomationNextRuns;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Next runs`;
   }
   function settingsAutomationNoProject() {
     const translation = translated(currentLanguage())?.settingsAutomationNoProject;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `No project`;
   }
   function settingsAutomationNotSpecified() {
     const translation = translated(currentLanguage())?.settingsAutomationNotSpecified;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Not specified`;
   }
   function settingsAutomationNoteCancelled() {
     const translation = translated(currentLanguage())?.settingsAutomationNoteCancelled;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Taken back before your first mate read it.`;
   }
   function settingsAutomationNoteHandledAt(input) {
     const translation = translated(currentLanguage())?.settingsAutomationNoteHandledAt;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const time2 = input.time;
     return `Your first mate handled it at ${time2}.`;
   }
   function settingsAutomationNoteHandledOn(input) {
     const translation = translated(currentLanguage())?.settingsAutomationNoteHandledOn;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const date2 = input.date;
     return `Your first mate handled it on ${date2}.`;
   }
   function settingsAutomationNoteRetrying() {
     const translation = translated(currentLanguage())?.settingsAutomationNoteRetrying;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Your first mate could not take it yet. It is being tried again.`;
   }
   function settingsAutomationNoteWaiting() {
     const translation = translated(currentLanguage())?.settingsAutomationNoteWaiting;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Your first mate has not handled it yet.`;
   }
   function settingsAutomationNothingRun() {
     const translation = translated(currentLanguage())?.settingsAutomationNothingRun;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Nothing has run yet.`;
   }
   function settingsAutomationPassed() {
     const translation = translated(currentLanguage())?.settingsAutomationPassed;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `That time has already passed.`;
   }
   function settingsAutomationPastCard(input) {
     const translation = translated(currentLanguage())?.settingsAutomationPastCard;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const title = input.title;
     return `Past card: ${title}`;
   }
   function settingsAutomationPause() {
     const translation = translated(currentLanguage())?.settingsAutomationPause;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Pause`;
   }
   function settingsAutomationPauseAll() {
     const translation = translated(currentLanguage())?.settingsAutomationPauseAll;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Pause all`;
   }
   function settingsAutomationProject() {
     const translation = translated(currentLanguage())?.settingsAutomationProject;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Project`;
   }
   function settingsAutomationPrompt() {
     const translation = translated(currentLanguage())?.settingsAutomationPrompt;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Tell your first mate`;
   }
   function settingsAutomationPromptAsSent() {
     const translation = translated(currentLanguage())?.settingsAutomationPromptAsSent;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Prompt as sent`;
   }
   function settingsAutomationRemovedProject() {
     const translation = translated(currentLanguage())?.settingsAutomationRemovedProject;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `A removed project`;
   }
   function settingsAutomationResume() {
     const translation = translated(currentLanguage())?.settingsAutomationResume;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Resume`;
   }
   function settingsAutomationReviewSends() {
     const translation = translated(currentLanguage())?.settingsAutomationReviewSends;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `This prompt and its schedule details go to your AI subscription and stay in your first mate's conversation. Nothing else gets new access.`;
   }
   function settingsAutomationReviewSendsEvents() {
     const translation = translated(currentLanguage())?.settingsAutomationReviewSendsEvents;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `This prompt and a short summary of each event go to your AI subscription and stay in your first mate's conversation. Nothing else gets new access.`;
   }
   function settingsAutomationRunCatchingUp(input) {
     const translation = translated(currentLanguage())?.settingsAutomationRunCatchingUp;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const planned = input.planned;
     const sent = input.sent;
     return `Planned ${planned}, sent ${sent}, catching up after the app was closed`;
   }
   function settingsAutomationRunCatchingUpMissed(input) {
     const translation = translated(currentLanguage())?.settingsAutomationRunCatchingUpMissed;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     const planned = input.planned;
     const sent = input.sent;
@@ -7136,7 +7185,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsAutomationRunEvents(input) {
     const translation = translated(currentLanguage())?.settingsAutomationRunEvents;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     const sent = input.sent;
     switch (pluralCategory(input.count)) {
@@ -7148,24 +7197,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsAutomationRunPlanned(input) {
     const translation = translated(currentLanguage())?.settingsAutomationRunPlanned;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const planned = input.planned;
     const sent = input.sent;
     return `Planned ${planned}, sent ${sent}`;
   }
   function settingsAutomationRuns() {
     const translation = translated(currentLanguage())?.settingsAutomationRuns;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Runs`;
   }
   function settingsAutomationRunsEachTime() {
     const translation = translated(currentLanguage())?.settingsAutomationRunsEachTime;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Each time new events arrive.`;
   }
   function settingsAutomationRunsEachTimeLooks(input) {
     const translation = translated(currentLanguage())?.settingsAutomationRunsEachTimeLooks;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     switch (pluralCategory(input.count)) {
       case "one":
@@ -7176,124 +7225,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsAutomationSat() {
     const translation = translated(currentLanguage())?.settingsAutomationSat;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Sat`;
   }
   function settingsAutomationStoppedWhen() {
     const translation = translated(currentLanguage())?.settingsAutomationStoppedWhen;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Waiting for its integration to be picked again`;
   }
   function settingsAutomationSun() {
     const translation = translated(currentLanguage())?.settingsAutomationSun;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Sun`;
   }
   function settingsAutomationThu() {
     const translation = translated(currentLanguage())?.settingsAutomationThu;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Thu`;
+  }
+  function settingsAutomationTiedNote(input) {
+    const translation = translated(currentLanguage())?.settingsAutomationTiedNote;
+    if (typeof translation === "function") return translation(input);
+    const runbook = input.runbook;
+    return `Comes with the ${runbook} runbook. It goes when the runbook is turned off.`;
   }
   function settingsAutomationTimeZone() {
     const translation = translated(currentLanguage())?.settingsAutomationTimeZone;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Time zone`;
   }
   function settingsAutomationTue() {
     const translation = translated(currentLanguage())?.settingsAutomationTue;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Tue`;
   }
   function settingsAutomationTurnOn() {
     const translation = translated(currentLanguage())?.settingsAutomationTurnOn;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Turn on`;
   }
   function settingsAutomationTurnOnQuestion() {
     const translation = translated(currentLanguage())?.settingsAutomationTurnOnQuestion;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Turn on this automation?`;
   }
   function settingsAutomationUnreadable() {
     const translation = translated(currentLanguage())?.settingsAutomationUnreadable;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Your automations cannot be read right now.`;
   }
   function settingsAutomationUseOnWhen() {
     const translation = translated(currentLanguage())?.settingsAutomationUseOnWhen;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Waiting for its integration's Use on to list its project`;
   }
   function settingsAutomationVersion(input) {
     const translation = translated(currentLanguage())?.settingsAutomationVersion;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const version2 = input.version;
     return `version ${version2}`;
   }
   function settingsAutomationWed() {
     const translation = translated(currentLanguage())?.settingsAutomationWed;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Wed`;
   }
   function settingsAutomationWhatItSends() {
     const translation = translated(currentLanguage())?.settingsAutomationWhatItSends;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `What it sends`;
   }
   function settingsAutomationWhen() {
     const translation = translated(currentLanguage())?.settingsAutomationWhen;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `When`;
   }
   function settingsAutomationZoneNote() {
     const translation = translated(currentLanguage())?.settingsAutomationZoneNote;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Runs at this time in the zone you pick, wherever this computer is. Automation runs only while Infinitary is open and the computer is awake; a run missed meanwhile happens once when it returns.`;
   }
   function settingsAutomationZoneNoteThere(input) {
     const translation = translated(currentLanguage())?.settingsAutomationZoneNoteThere;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const where = input.where;
     return `Runs at this time in the zone you pick. Automation runs on ${where}, only while Infinitary is open there and it is awake; a run missed meanwhile happens once when it returns.`;
   }
   function settingsDevicesSignInsAsOf(input) {
     const translation = translated(currentLanguage())?.settingsDevicesSignInsAsOf;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const time2 = input.time;
     return `as of ${time2}`;
   }
   function settingsDevicesSignInsNone() {
     const translation = translated(currentLanguage())?.settingsDevicesSignInsNone;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `No sign-ins yet.`;
   }
   function settingsDevicesSignInsOwn(input) {
     const translation = translated(currentLanguage())?.settingsDevicesSignInsOwn;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const where = input.where;
     return `Its own sign-ins. A task that runs ${where} uses only these.`;
   }
   function settingsDevicesSignInsUnanswered(input) {
     const translation = translated(currentLanguage())?.settingsDevicesSignInsUnanswered;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const home = input.home;
     const who = input.who;
     return `${who} did not say what it is signed in to. It may need ${home}'s version of Infinitary.`;
   }
   function settingsGeneralCustomApi() {
     const translation = translated(currentLanguage())?.settingsGeneralCustomApi;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Custom API`;
   }
   function settingsPhoneAccountsThere(input) {
     const translation = translated(currentLanguage())?.settingsPhoneAccountsThere;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const home = input.home;
     return `Sign-ins stay on ${home}. Add, pause or remove an account there.`;
   }
   function settingsPhoneAutomationActive(input) {
     const translation = translated(currentLanguage())?.settingsPhoneAutomationActive;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     switch (pluralCategory(input.count)) {
       case "one":
@@ -7304,12 +7359,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsPhoneAutomationLead() {
     const translation = translated(currentLanguage())?.settingsPhoneAutomationLead;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Prompts your first mate gets on a schedule.`;
   }
   function settingsPhoneAutomationPaused(input) {
     const translation = translated(currentLanguage())?.settingsPhoneAutomationPaused;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const active = input.active;
     const count = formatNumber(input.count);
     switch (pluralCategory(input.count)) {
@@ -7321,51 +7376,51 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsPhoneAutomationUnreadable(input) {
     const translation = translated(currentLanguage())?.settingsPhoneAutomationUnreadable;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const summary = input.summary;
     return `${summary} · cannot be read`;
   }
   function settingsPhoneAutomationsThere(input) {
     const translation = translated(currentLanguage())?.settingsPhoneAutomationsThere;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const home = input.home;
     return `To make, change or delete an automation, open Settings → Automation on ${home}.`;
   }
   function settingsPhoneByFirstMate() {
     const translation = translated(currentLanguage())?.settingsPhoneByFirstMate;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Set up by your first mate`;
   }
   function settingsPhoneLastRan() {
     const translation = translated(currentLanguage())?.settingsPhoneLastRan;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Last ran`;
   }
   function settingsPhoneNextRun() {
     const translation = translated(currentLanguage())?.settingsPhoneNextRun;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Next run`;
   }
   function settingsPhoneNoAccounts() {
     const translation = translated(currentLanguage())?.settingsPhoneNoAccounts;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `No accounts yet.`;
   }
   function settingsPhoneNoAutomations(input) {
     const translation = translated(currentLanguage())?.settingsPhoneNoAutomations;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const home = input.home;
     return `No automations yet. Make one on ${home}, or tell your first mate what to run and when.`;
   }
   function settingsPhoneNoProjects(input) {
     const translation = translated(currentLanguage())?.settingsPhoneNoProjects;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const home = input.home;
     return `No projects yet. Add one in Settings → Projects on ${home}.`;
   }
   function settingsPhonePauseAllAsk(input) {
     const translation = translated(currentLanguage())?.settingsPhonePauseAllAsk;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     switch (pluralCategory(input.count)) {
       case "one":
@@ -7376,18 +7431,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsPhoneProjectsThere(input) {
     const translation = translated(currentLanguage())?.settingsPhoneProjectsThere;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const home = input.home;
     return `To add or remove a project, or change its folder, open Settings → Projects on ${home}.`;
   }
   function settingsPhoneRunbooksLead() {
     const translation = translated(currentLanguage())?.settingsPhoneRunbooksLead;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Guidance your first mate and crew follow. Turn one off to work without it.`;
   }
   function settingsPhoneRunbooksOff(input) {
     const translation = translated(currentLanguage())?.settingsPhoneRunbooksOff;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     const on = input.on;
     switch (pluralCategory(input.count)) {
@@ -7399,7 +7454,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsPhoneRunbooksOn(input) {
     const translation = translated(currentLanguage())?.settingsPhoneRunbooksOn;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     switch (pluralCategory(input.count)) {
       case "one":
@@ -7410,150 +7465,150 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsPhoneSave() {
     const translation = translated(currentLanguage())?.settingsPhoneSave;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Save`;
   }
   function settingsPhoneSignIn(input) {
     const translation = translated(currentLanguage())?.settingsPhoneSignIn;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const action = input.action;
     const where = input.where;
     return `${action} ${where}.`;
   }
   function settingsPhoneSignInAction() {
     const translation = translated(currentLanguage())?.settingsPhoneSignInAction;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Sign in`;
   }
   function settingsPhoneStoppedThere(input) {
     const translation = translated(currentLanguage())?.settingsPhoneStoppedThere;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const home = input.home;
     const reason = input.reason;
     return `${reason} Pick its integration again in Settings → Automation on ${home}.`;
   }
   function settingsPhoneTodayPartial() {
     const translation = translated(currentLanguage())?.settingsPhoneTodayPartial;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Today is partial`;
   }
   function settingsPhoneUsageThere(input) {
     const translation = translated(currentLanguage())?.settingsPhoneUsageThere;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const home = input.home;
     return `Recent tasks and each model's detail are in Settings → Usage on ${home}.`;
   }
   function settingsPhoneUseOnThere(input) {
     const translation = translated(currentLanguage())?.settingsPhoneUseOnThere;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const home = input.home;
     return `Its integration's Use on keeps this rule's project out, so it reads no events. Change Use on in Settings → Integrations on ${home}.`;
   }
   function settingsPolicyRefused(input) {
     const translation = translated(currentLanguage())?.settingsPolicyRefused;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const setting = input.setting;
     return `Set by your organization on this computer: ${setting}. It cannot be changed here.`;
   }
   function settingsPolicyRunbook(input) {
     const translation = translated(currentLanguage())?.settingsPolicyRunbook;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const name = input.name;
     return `the ${name} runbook`;
   }
   function settingsProjectsAccountsLine(input) {
     const translation = translated(currentLanguage())?.settingsProjectsAccountsLine;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const accounts = input.accounts;
     return `Accounts: ${accounts}`;
   }
   function settingsProjectsAccountsName(input) {
     const translation = translated(currentLanguage())?.settingsProjectsAccountsName;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const account = input.account;
     const provider = input.provider;
     return `${provider} ${account}`;
   }
   function settingsProjectsAccountsNone() {
     const translation = translated(currentLanguage())?.settingsProjectsAccountsNone;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `None. Its work waits until an account's Use on includes this project.`;
   }
   function settingsProjectsAccountsThere(input) {
     const translation = translated(currentLanguage())?.settingsProjectsAccountsThere;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const account = input.account;
     const where = input.where;
     return `${account} ${where}`;
   }
   function settingsProjectsAutonomyOff() {
     const translation = translated(currentLanguage())?.settingsProjectsAutonomyOff;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Finished work waits for your word.`;
   }
   function settingsProjectsAutonomyOn() {
     const translation = translated(currentLanguage())?.settingsProjectsAutonomyOn;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Work that passes the checks may merge without asking you.`;
   }
   function settingsProjectsAutonomyPersonal() {
     const translation = translated(currentLanguage())?.settingsProjectsAutonomyPersonal;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Builds in place. Work that passes the checks is written as soon as it is done.`;
   }
   function settingsProjectsBatchNoHost() {
     const translation = translated(currentLanguage())?.settingsProjectsBatchNoHost;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Batched pull requests are not offered here: Infinitary cannot open and merge a batch pull request where this project lives.`;
   }
   function settingsProjectsCare() {
     const translation = translated(currentLanguage())?.settingsProjectsCare;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Rigor`;
   }
   function settingsProjectsCareNone() {
     const translation = translated(currentLanguage())?.settingsProjectsCareNone;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `none`;
   }
   function settingsProjectsCarePersonal() {
     const translation = translated(currentLanguage())?.settingsProjectsCarePersonal;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Nothing here passes through a gate.`;
   }
   function settingsProjectsCostAmount() {
     const translation = translated(currentLanguage())?.settingsProjectsCostAmount;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Project cost limit in estimated dollars`;
   }
   function settingsProjectsCostDescription() {
     const translation = translated(currentLanguage())?.settingsProjectsCostDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Estimated dollars for each task and all its parts. Follow the app’s limit in Intelligence, set an amount, or choose no limit.`;
   }
   function settingsProjectsCostFollow() {
     const translation = translated(currentLanguage())?.settingsProjectsCostFollow;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Follow app`;
   }
   function settingsProjectsCostNone() {
     const translation = translated(currentLanguage())?.settingsProjectsCostNone;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `No limit`;
   }
   function settingsProjectsCostOwn() {
     const translation = translated(currentLanguage())?.settingsProjectsCostOwn;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Own amount`;
   }
   function settingsProjectsCostTitle() {
     const translation = translated(currentLanguage())?.settingsProjectsCostTitle;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Cost limit`;
   }
   function settingsProjectsCount(input) {
     const translation = translated(currentLanguage())?.settingsProjectsCount;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     switch (pluralCategory(input.count)) {
       case "one":
@@ -7564,87 +7619,87 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsProjectsDecisionCards() {
     const translation = translated(currentLanguage())?.settingsProjectsDecisionCards;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Decision cards`;
   }
   function settingsProjectsDecisionCardsAsk() {
     const translation = translated(currentLanguage())?.settingsProjectsDecisionCardsAsk;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Ask me`;
   }
   function settingsProjectsDecisionCardsAskDescription() {
     const translation = translated(currentLanguage())?.settingsProjectsDecisionCardsAskDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Every decision a crewmate asks waits for your pick.`;
   }
   function settingsProjectsDecisionCardsChoose() {
     const translation = translated(currentLanguage())?.settingsProjectsDecisionCardsChoose;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Decide automatically`;
   }
   function settingsProjectsDecisionCardsChooseDescription() {
     const translation = translated(currentLanguage())?.settingsProjectsDecisionCardsChooseDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `The app takes the crewmate's default and recommended answers at once, and a note shows each choice.`;
   }
   function settingsProjectsDecisionCardsConsents() {
     const translation = translated(currentLanguage())?.settingsProjectsDecisionCardsConsents;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Merging, secrets, spending, sign-ins and other consents always ask you.`;
   }
   function settingsProjectsDecisionCardsRecommend() {
     const translation = translated(currentLanguage())?.settingsProjectsDecisionCardsRecommend;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Recommend defaults`;
   }
   function settingsProjectsDecisionCardsRecommendDescription() {
     const translation = translated(currentLanguage())?.settingsProjectsDecisionCardsRecommendDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Each decision still waits for you, with the crewmate's default and recommended answers already picked, so one press accepts them.`;
   }
   function settingsProjectsDelivery() {
     const translation = translated(currentLanguage())?.settingsProjectsDelivery;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Offered as a pull request where the project lives, merged together with your other approved changes as one batch pull request, or merged locally with no pull request.`;
   }
   function settingsProjectsDeliveryNoBatch() {
     const translation = translated(currentLanguage())?.settingsProjectsDeliveryNoBatch;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Offered as a pull request where the project lives, or merged locally with no pull request.`;
   }
   function settingsProjectsDeliveryTitle() {
     const translation = translated(currentLanguage())?.settingsProjectsDeliveryTitle;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Where changes go`;
   }
   function settingsProjectsDisclosure() {
     const translation = translated(currentLanguage())?.settingsProjectsDisclosure;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Disclose AI assistance`;
   }
   function settingsProjectsDisclosureLine() {
     const translation = translated(currentLanguage())?.settingsProjectsDisclosureLine;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Disclosure line`;
   }
   function settingsProjectsDisclosureOff() {
     const translation = translated(currentLanguage())?.settingsProjectsDisclosureOff;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `When a crewmate reviews a pull request someone else opened on this project, its comment does not say AI helped write it.`;
   }
   function settingsProjectsDisclosureOn() {
     const translation = translated(currentLanguage())?.settingsProjectsDisclosureOn;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `When a crewmate reviews a pull request someone else opened on this project, its comment opens with this line.`;
   }
   function settingsProjectsNone() {
     const translation = translated(currentLanguage())?.settingsProjectsNone;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `No projects yet`;
   }
   function settingsProjectsRepositoryCount(input) {
     const translation = translated(currentLanguage())?.settingsProjectsRepositoryCount;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     switch (pluralCategory(input.count)) {
       case "one":
@@ -7655,414 +7710,434 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsProjectsRequireChecks() {
     const translation = translated(currentLanguage())?.settingsProjectsRequireChecks;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Require pull request checks`;
   }
   function settingsProjectsRequireChecksFound(input) {
     const translation = translated(currentLanguage())?.settingsProjectsRequireChecksFound;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const date2 = input.date;
     const task = input.task;
     return `Off since ${date2}, when the crewmate of ${task} found no checks.`;
   }
   function settingsProjectsRequireChecksOff() {
     const translation = translated(currentLanguage())?.settingsProjectsRequireChecksOff;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `This project runs no checks, so its changes merge without waiting for any. The first check that runs turns this back on.`;
   }
   function settingsProjectsRequireChecksOn() {
     const translation = translated(currentLanguage())?.settingsProjectsRequireChecksOn;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `A change merges only once its checks pass.`;
   }
   function settingsProjectsRequireChecksSince(input) {
     const translation = translated(currentLanguage())?.settingsProjectsRequireChecksSince;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const date2 = input.date;
     return `Off since ${date2}.`;
   }
   function settingsProjectsReviewGate() {
     const translation = translated(currentLanguage())?.settingsProjectsReviewGate;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Merges need a review`;
   }
   function settingsProjectsReviewGateOff() {
     const translation = translated(currentLanguage())?.settingsProjectsReviewGateOff;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `The crew opens its pull requests ready for review, so teammates see them at once.`;
   }
   function settingsProjectsReviewGateOn() {
     const translation = translated(currentLanguage())?.settingsProjectsReviewGateOn;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `The crew opens its pull requests as drafts. Your merge click sends one for review, and it merges once approved.`;
   }
   function settingsProjectsReviewGatePull(input) {
     const translation = translated(currentLanguage())?.settingsProjectsReviewGatePull;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const date2 = input.date;
     const task = input.task;
     return `On since ${date2}, when the pull request of ${task} needed a review.`;
   }
   function settingsProjectsReviewGateRules(input) {
     const translation = translated(currentLanguage())?.settingsProjectsReviewGateRules;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const date2 = input.date;
     return `On since ${date2}, from the default branch's rules.`;
   }
   function settingsProjectsRigorDescription() {
     const translation = translated(currentLanguage())?.settingsProjectsRigorDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `How thoroughly work here is checked.`;
   }
   function settingsProjectsRowCare(input) {
     const translation = translated(currentLanguage())?.settingsProjectsRowCare;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const care = input.care;
     return `${care} rigor`;
   }
   function settingsProjectsRowChooses() {
     const translation = translated(currentLanguage())?.settingsProjectsRowChooses;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `decides automatically`;
   }
   function settingsProjectsRowLinked() {
     const translation = translated(currentLanguage())?.settingsProjectsRowLinked;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `linked`;
   }
   function settingsProjectsRowNoChecks() {
     const translation = translated(currentLanguage())?.settingsProjectsRowNoChecks;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `no checks`;
   }
   function settingsProjectsRowPersonal() {
     const translation = translated(currentLanguage())?.settingsProjectsRowPersonal;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `builds in place`;
   }
   function settingsProjectsRowRecommends() {
     const translation = translated(currentLanguage())?.settingsProjectsRowRecommends;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `recommends defaults`;
   }
   function settingsProjectsRowRuns(input) {
     const translation = translated(currentLanguage())?.settingsProjectsRowRuns;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const where = input.where;
     return `runs ${where}`;
   }
   function settingsProjectsWorkspace() {
     const translation = translated(currentLanguage())?.settingsProjectsWorkspace;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Workspace`;
   }
   function settingsProjectsWorkspaceDescription() {
     const translation = translated(currentLanguage())?.settingsProjectsWorkspaceDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Builds in place: no working copy and no pull request.`;
   }
   function settingsRunbookArchitectureDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookArchitectureDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Map a project's parts, links and state machines, and see what a change moves on that map. Experimental.`;
   }
   function settingsRunbookArchitectureName() {
     const translation = translated(currentLanguage())?.settingsRunbookArchitectureName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Advanced architecture`;
   }
   function settingsRunbookBatchesDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookBatchesDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Merge your approved changes together as one batch pull request, so their checks run once. Turn it on to choose it for a project.`;
   }
   function settingsRunbookBatchesName() {
     const translation = translated(currentLanguage())?.settingsRunbookBatchesName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Batched pull requests`;
   }
   function settingsRunbookBringSecretsDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookBringSecretsDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `How a crewmate moves secrets from another tool, such as Automic Vault, a .env file or the macOS Keychain, into Secrets without any agent seeing a value. Read only during a move.`;
   }
   function settingsRunbookBringSecretsName() {
     const translation = translated(currentLanguage())?.settingsRunbookBringSecretsName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Moving secrets in`;
   }
   function settingsRunbookCareDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookCareDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `What each rigor level asks of a change: Quick, Default and Careful.`;
   }
   function settingsRunbookCareName() {
     const translation = translated(currentLanguage())?.settingsRunbookCareName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Rigor levels`;
   }
   function settingsRunbookCasualProjectsDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookCasualProjectsDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `How the first mate sets up small projects for fun or personal use.`;
   }
   function settingsRunbookCasualProjectsName() {
     const translation = translated(currentLanguage())?.settingsRunbookCasualProjectsName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Casual projects`;
+  }
+  function settingsRunbookCleanUiDescription() {
+    const translation = translated(currentLanguage())?.settingsRunbookCleanUiDescription;
+    if (typeof translation === "string") return translation;
+    return `What keeps a screen clean, for crewmates and reviewers whose work changes what a person sees. Projects without screens are served nothing.`;
+  }
+  function settingsRunbookCleanUiName() {
+    const translation = translated(currentLanguage())?.settingsRunbookCleanUiName;
+    if (typeof translation === "string") return translation;
+    return `Clean UI`;
   }
   function settingsRunbookComputerCleanupDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookComputerCleanupDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `A read-only look after permission, a card to choose which leftovers to stop or delete, and the watch on each Mac's file change service.`;
   }
   function settingsRunbookComputerCleanupName() {
     const translation = translated(currentLanguage())?.settingsRunbookComputerCleanupName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Computer cleanup`;
   }
   function settingsRunbookDeliveryDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookDeliveryDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `How crewmates judge checks, repairs and readiness to merge.`;
   }
   function settingsRunbookDeliveryName() {
     const translation = translated(currentLanguage())?.settingsRunbookDeliveryName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Delivery judgment`;
   }
   function settingsRunbookFeedbackDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookFeedbackDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Turns /feedback into an issue for Infinitary's maker that you review before it is published.`;
   }
   function settingsRunbookFeedbackName() {
     const translation = translated(currentLanguage())?.settingsRunbookFeedbackName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Feedback`;
   }
   function settingsRunbookFormalVerificationDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookFormalVerificationDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Check by machine, across many cases, each rule a change makes that must hold in every case. Experimental.`;
   }
   function settingsRunbookFormalVerificationName() {
     const translation = translated(currentLanguage())?.settingsRunbookFormalVerificationName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Formal verification`;
   }
   function settingsRunbookFromFirstmateDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookFromFirstmateDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `How a person's projects, queued work and standing preferences move from a kunchenguid/firstmate folder into Infinitary, with that folder left as it was. Read only during a move.`;
   }
   function settingsRunbookFromFirstmateName() {
     const translation = translated(currentLanguage())?.settingsRunbookFromFirstmateName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Moving from kunchenguid/firstmate`;
   }
   function settingsRunbookHeartbeatDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookHeartbeatDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `When work starts waiting with nothing to bring it up, or after 55 quiet minutes, your first mate looks it over, moves it on or asks you once.`;
   }
   function settingsRunbookHeartbeatName() {
     const translation = translated(currentLanguage())?.settingsRunbookHeartbeatName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Heartbeat`;
   }
   function settingsRunbookLessonsDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookLessonsDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Guidance and card parts for learning and practising.`;
   }
   function settingsRunbookLessonsName() {
     const translation = translated(currentLanguage())?.settingsRunbookLessonsName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Lessons`;
   }
   function settingsRunbookNamingDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookNamingDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Conventional names for commits, pull requests and work branches.`;
   }
   function settingsRunbookNamingName() {
     const translation = translated(currentLanguage())?.settingsRunbookNamingName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Commit and PR naming`;
   }
   function settingsRunbookOutsideWorkItemsDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookOutsideWorkItemsDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `When work answers an issue, ticket or request kept outside the app, a task of its own tells that item how the work ended, after your click.`;
   }
   function settingsRunbookOutsideWorkItemsName() {
     const translation = translated(currentLanguage())?.settingsRunbookOutsideWorkItemsName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Outside work items`;
   }
   function settingsRunbookProgramsDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookProgramsDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `How work a script can decide becomes a program: the first mate hands it to a crewmate, which writes and starts it.`;
   }
   function settingsRunbookProgramsName() {
     const translation = translated(currentLanguage())?.settingsRunbookProgramsName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Programs`;
   }
   function settingsRunbookPullCommentsDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookPullCommentsDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `A crewmate answers comments on its pull request until it merges: clear fixes by itself, unclear ones as a choice for you.`;
   }
   function settingsRunbookPullCommentsName() {
     const translation = translated(currentLanguage())?.settingsRunbookPullCommentsName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Pull request comments`;
+  }
+  function settingsRunbookSelfImprovementDescription() {
+    const translation = translated(currentLanguage())?.settingsRunbookSelfImprovementDescription;
+    if (typeof translation === "string") return translation;
+    return `Brings a weekly crew review that proposes changes to your setup, and a planning card where your first mate helps you choose reviews for each project.`;
+  }
+  function settingsRunbookSelfImprovementName() {
+    const translation = translated(currentLanguage())?.settingsRunbookSelfImprovementName;
+    if (typeof translation === "string") return translation;
+    return `Self-improvement`;
   }
   function settingsRunbookSequencesDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookSequencesDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `How the first mate approaches planning, building, fixing and research.`;
   }
   function settingsRunbookSequencesName() {
     const translation = translated(currentLanguage())?.settingsRunbookSequencesName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Common workflows`;
   }
   function settingsRunbookTestingDescription() {
     const translation = translated(currentLanguage())?.settingsRunbookTestingDescription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Testing guidance for planning and code changes on a project.`;
   }
   function settingsRunbookTestingName() {
     const translation = translated(currentLanguage())?.settingsRunbookTestingName;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Testing rules`;
   }
   function settingsRunbooksBlockedPolicy() {
     const translation = translated(currentLanguage())?.settingsRunbooksBlockedPolicy;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Not used: your organization does not allow the place this runbook was added from. A built-in runbook it replaced is used in its place.`;
   }
   function settingsRunbooksBuiltIn() {
     const translation = translated(currentLanguage())?.settingsRunbooksBuiltIn;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Built in`;
   }
   function settingsRunbooksFolderRemote(input) {
     const translation = translated(currentLanguage())?.settingsRunbooksFolderRemote;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const computer = input.computer;
     return `Your runbooks folder is on ${computer}. Open and view runbooks there.`;
   }
   function settingsRunbooksFromProjectNamed(input) {
     const translation = translated(currentLanguage())?.settingsRunbooksFromProjectNamed;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const project = input.project;
     return `From your projects: ${project}`;
   }
   function settingsRunbooksPersonalPolicy() {
     const translation = translated(currentLanguage())?.settingsRunbooksPersonalPolicy;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Not used: your organization turned off your own runbooks, your copies of built-in runbooks included. A built-in runbook your copy replaced is used in its place.`;
   }
   function settingsRunbooksProjectAsking() {
     const translation = translated(currentLanguage())?.settingsRunbooksProjectAsking;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Its add card is waiting for your answer.`;
   }
   function settingsRunbooksProjectAsksMore(input) {
     const translation = translated(currentLanguage())?.settingsRunbooksProjectAsksMore;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const commit = input.commit;
     return `Its panels at ${commit} ask to read or do more than you agreed to. The version you added serves until you allow them.`;
   }
   function settingsRunbooksProjectFileAdded(input) {
     const translation = translated(currentLanguage())?.settingsRunbooksProjectFileAdded;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const path = input.path;
     return `${path} added`;
   }
   function settingsRunbooksProjectFileChanged(input) {
     const translation = translated(currentLanguage())?.settingsRunbooksProjectFileChanged;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const path = input.path;
     return `${path} changed`;
   }
   function settingsRunbooksProjectFileRemoved(input) {
     const translation = translated(currentLanguage())?.settingsRunbooksProjectFileRemoved;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const path = input.path;
     return `${path} removed`;
   }
   function settingsRunbooksProjectFrom(input) {
     const translation = translated(currentLanguage())?.settingsRunbooksProjectFrom;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const commit = input.commit;
     const repository = input.repository;
     return `From ${repository} at ${commit}`;
   }
   function settingsRunbooksProjectPanels(input) {
     const translation = translated(currentLanguage())?.settingsRunbooksProjectPanels;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const panels = input.panels;
     return `It shows the panels ${panels} in this project while it is on.`;
   }
   function settingsRunbooksProjectPolicy() {
     const translation = translated(currentLanguage())?.settingsRunbooksProjectPolicy;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Not used: your organization turned off runbooks from your projects' own files.`;
   }
   function settingsRunbooksProjectRemoved(input) {
     const translation = translated(currentLanguage())?.settingsRunbooksProjectRemoved;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const commit = input.commit;
     return `Its folder was removed at ${commit} in a change you did not merge. Apply turns it off.`;
   }
   function settingsRunbooksProjectReplaces(input) {
     const translation = translated(currentLanguage())?.settingsRunbooksProjectReplaces;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const name = input.name;
     return `While it is on, ${name} is off for this project's tasks.`;
   }
   function settingsRunbooksProjectWaiting(input) {
     const translation = translated(currentLanguage())?.settingsRunbooksProjectWaiting;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const commit = input.commit;
     return `Its folder changed at ${commit} in a change you did not merge. The version you added serves until you apply this change.`;
   }
   function settingsRunbooksReplacedByPolicy(input) {
     const translation = translated(currentLanguage())?.settingsRunbooksReplacedByPolicy;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const name = input.name;
     return `Off: your organization keeps the ${name} runbook on in its place. It cannot be changed here.`;
   }
   function settingsRunbooksYours() {
     const translation = translated(currentLanguage())?.settingsRunbooksYours;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Yours`;
   }
   function settingsRunbooksYoursEmpty() {
     const translation = translated(currentLanguage())?.settingsRunbooksYoursEmpty;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Runbooks you add or make with the first mate appear here.`;
   }
   function settingsRunsOnAutomatically() {
     const translation = translated(currentLanguage())?.settingsRunsOnAutomatically;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `automatically`;
   }
   function settingsSpendModelNoPrice(input) {
     const translation = translated(currentLanguage())?.settingsSpendModelNoPrice;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const model = input.model;
     return `${model} has no price`;
   }
   function settingsSpendModelsNoPrice(input) {
     const translation = translated(currentLanguage())?.settingsSpendModelsNoPrice;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     switch (pluralCategory(input.count)) {
       case "one":
@@ -8073,13 +8148,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsSpendMonth(input) {
     const translation = translated(currentLanguage())?.settingsSpendMonth;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const amount = input.amount;
     return `About ${amount} this month, estimated`;
   }
   function settingsSpendNoCounts(input) {
     const translation = translated(currentLanguage())?.settingsSpendNoCounts;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     switch (pluralCategory(input.count)) {
       case "one":
@@ -8090,12 +8165,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsSpendNoEstimate() {
     const translation = translated(currentLanguage())?.settingsSpendNoEstimate;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `No estimate this month`;
   }
   function settingsSpendNoPrice(input) {
     const translation = translated(currentLanguage())?.settingsSpendNoPrice;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     switch (pluralCategory(input.count)) {
       case "one":
@@ -8106,302 +8181,314 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsSpendNothing() {
     const translation = translated(currentLanguage())?.settingsSpendNothing;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Nothing recorded this month`;
   }
   function settingsSubscriptionsAntigravityTerminalLogin() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsAntigravityTerminalLogin;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `the Antigravity sign-in your terminal uses`;
   }
   function settingsSubscriptionsApiKeySet(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsApiKeySet;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const apiKey = input.apiKey;
     return `${apiKey} set`;
   }
   function settingsSubscriptionsAsOfDays(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsAsOfDays;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const days = input.days;
     return `as of ${days}d ago`;
   }
   function settingsSubscriptionsAsOfHours(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsAsOfHours;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const hours = input.hours;
     return `as of ${hours}h ago`;
   }
   function settingsSubscriptionsAsOfJustNow() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsAsOfJustNow;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `as of just now`;
   }
   function settingsSubscriptionsAsOfMinutes(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsAsOfMinutes;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const minutes = input.minutes;
     return `as of ${minutes}m ago`;
   }
   function settingsSubscriptionsAsOfTime(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsAsOfTime;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const time2 = input.time;
     return `as of ${time2}`;
   }
   function settingsSubscriptionsClaudeFirstRun(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsClaudeFirstRun;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const here = input.here;
     return `Sign in with Claude on ${here}.`;
   }
   function settingsSubscriptionsClaudeOwnLogin() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsClaudeOwnLogin;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `signed in for Infinitary only`;
   }
   function settingsSubscriptionsClaudeTerminalLogin() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsClaudeTerminalLogin;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `the Claude sign-in your terminal uses`;
+  }
+  function settingsSubscriptionsComputerMarked(input) {
+    const translation = translated(currentLanguage())?.settingsSubscriptionsComputerMarked;
+    if (typeof translation === "function") return translation(input);
+    const computer = input.computer;
+    const why = input.why;
+    return `${computer}: ${why}`;
+  }
+  function settingsSubscriptionsComputers() {
+    const translation = translated(currentLanguage())?.settingsSubscriptionsComputers;
+    if (typeof translation === "string") return translation;
+    return `Computers`;
   }
   function settingsSubscriptionsCreditsClaudeAvailable() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsClaudeAvailable;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Extra usage on`;
   }
   function settingsSubscriptionsCreditsClaudeAvailableUsed(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsClaudeAvailableUsed;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const percent = input.percent;
     return `Extra usage on · ${percent}% of your monthly limit used`;
   }
   function settingsSubscriptionsCreditsClaudeInUse() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsClaudeInUse;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Answering on extra usage now`;
   }
   function settingsSubscriptionsCreditsClaudeInUseUsed(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsClaudeInUseUsed;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const percent = input.percent;
     return `Answering on extra usage now · ${percent}% of your monthly limit used`;
   }
   function settingsSubscriptionsCreditsClaudeOff() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsClaudeOff;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Extra usage off`;
   }
   function settingsSubscriptionsCreditsClaudeSpent() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsClaudeSpent;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Extra usage used up`;
   }
   function settingsSubscriptionsCreditsCodexAvailable() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsCodexAvailable;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Credits available`;
   }
   function settingsSubscriptionsCreditsCodexBalance(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsCodexBalance;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const balance = input.balance;
     return `Credits: ${balance} left`;
   }
   function settingsSubscriptionsCreditsCodexOff() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsCodexOff;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `No credits`;
   }
   function settingsSubscriptionsCreditsCodexSpent() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsCodexSpent;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Credit spending limit reached`;
   }
   function settingsSubscriptionsCreditsCodexUnlimited() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsCodexUnlimited;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Credits: no limit`;
   }
   function settingsSubscriptionsCreditsCopilotAvailable() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsCopilotAvailable;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Paid premium requests on`;
   }
   function settingsSubscriptionsCreditsCopilotOff() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsCopilotOff;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Paid premium requests off`;
   }
   function settingsSubscriptionsCreditsKeepsGoing() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsKeepsGoing;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `keeps going on credits`;
   }
   function settingsSubscriptionsCreditsRefusedHoldLabel() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsRefusedHoldLabel;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `needs credits`;
   }
   function settingsSubscriptionsCreditsRefusedHoldText() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsRefusedHoldText;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `This sign-in's credit balance is too low.`;
   }
   function settingsSubscriptionsCreditsWhere(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCreditsWhere;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const site = input.site;
     return `change it on ${site}`;
   }
   function settingsSubscriptionsCrewPreferredMarkTitle() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsCrewPreferredMarkTitle;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Crew work prefers this account`;
   }
   function settingsSubscriptionsDotNoReading(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsDotNoReading;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const signedIn = input.signedIn;
     return `${signedIn} · no allowance reading`;
   }
   function settingsSubscriptionsDotNotSignedInYet() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsDotNotSignedInYet;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `not signed in yet`;
   }
   function settingsSubscriptionsDotReading(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsDotReading;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const signedIn = input.signedIn;
     return `${signedIn} · reading…`;
   }
   function settingsSubscriptionsDotSignInAgain() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsDotSignInAgain;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `sign in again`;
   }
   function settingsSubscriptionsDotStale(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsDotStale;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const signedIn = input.signedIn;
     return `${signedIn} · last reading is stale`;
   }
   function settingsSubscriptionsEmptyIn(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsEmptyIn;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const duration2 = input.duration;
     return `empty in ${duration2}`;
   }
   function settingsSubscriptionsEmptyNotYet() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsEmptyNotYet;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `No allowance reading yet.`;
   }
   function settingsSubscriptionsEmptyNow() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsEmptyNow;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `empty now`;
   }
   function settingsSubscriptionsEmptySignInAgain() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsEmptySignInAgain;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Sign in again to see your allowance.`;
   }
   function settingsSubscriptionsEmptySlowDown() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsEmptySlowDown;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Your allowance can't be read right now - the provider asked us to slow down.`;
   }
   function settingsSubscriptionsEmptyUnread() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsEmptyUnread;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Your allowance couldn't be read just now.`;
   }
   function settingsSubscriptionsFirstmateAccountTag() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsFirstmateAccountTag;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `firstmate`;
   }
   function settingsSubscriptionsFirstmateAccountTagTitle() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsFirstmateAccountTagTitle;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Your first mate runs on this account`;
   }
   function settingsSubscriptionsKindSubscription() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsKindSubscription;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `subscription`;
   }
   function settingsSubscriptionsNoReader() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsNoReader;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Infinitary doesn't read the allowance for this provider.`;
   }
   function settingsSubscriptionsNoReaderKey(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsNoReaderKey;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const apiKey = input.apiKey;
     return `${apiKey} set · Infinitary doesn't read the allowance for this provider.`;
   }
   function settingsSubscriptionsNotActive() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsNotActive;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `not active`;
   }
   function settingsSubscriptionsNotReady() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsNotReady;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `not ready`;
   }
   function settingsSubscriptionsOnPace() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsOnPace;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `on pace`;
   }
   function settingsSubscriptionsOnPaceAll() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsOnPaceAll;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `on pace ✓`;
   }
   function settingsSubscriptionsOneAtATime() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsOneAtATime;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `one at a time`;
   }
   function settingsSubscriptionsOneAtATimeNoneActive() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsOneAtATimeNoneActive;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `one at a time · none active`;
   }
   function settingsSubscriptionsPaused() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsPaused;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `paused`;
   }
   function settingsSubscriptionsReaderLine() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsReaderLine;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `An allowance reader can measure it: choose Allowance reader in this row's menu.`;
   }
   function settingsSubscriptionsReading() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsReading;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `reading…`;
   }
   function settingsSubscriptionsRefusedHoldLabel() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsRefusedHoldLabel;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `refusing`;
   }
   function settingsSubscriptionsRefusedHoldText() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsRefusedHoldText;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `This sign-in is being refused.`;
   }
   function settingsSubscriptionsSavedResets(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsSavedResets;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     const site = input.site;
     switch (pluralCategory(input.count)) {
@@ -8413,51 +8500,51 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsSubscriptionsSentThrough(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsSentThrough;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const host = input.host;
     return `sent through ${host}`;
   }
   function settingsSubscriptionsSignInAgainState() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsSignInAgainState;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Sign in again.`;
   }
   function settingsSubscriptionsSignedIn() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsSignedIn;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `signed in`;
   }
   function settingsSubscriptionsSignedOutHoldLabel() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsSignedOutHoldLabel;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `on hold`;
   }
   function settingsSubscriptionsSignedOutHoldText() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsSignedOutHoldText;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Work is paused until you sign in again.`;
   }
   function settingsSubscriptionsStale() {
     const translation = translated(currentLanguage())?.settingsSubscriptionsStale;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `stale`;
   }
   function settingsSubscriptionsStopActive(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsStopActive;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const account = input.account;
     const provider = input.provider;
     return `${account}, the active ${provider} account`;
   }
   function settingsSubscriptionsStopNotActive(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsStopNotActive;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const account = input.account;
     return `${account}, not active`;
   }
   function settingsSubscriptionsUseOnCount(input) {
     const translation = translated(currentLanguage())?.settingsSubscriptionsUseOnCount;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = formatNumber(input.count);
     switch (pluralCategory(input.count)) {
       case "one":
@@ -8468,286 +8555,286 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function settingsUsageDailyHeading() {
     const translation = translated(currentLanguage())?.settingsUsageDailyHeading;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Daily usage`;
   }
   function settingsUsageEmptyLead() {
     const translation = translated(currentLanguage())?.settingsUsageEmptyLead;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Usage appears after the first mate or a crewmate finishes a model response.`;
   }
   function settingsUsageEmptyTitle() {
     const translation = translated(currentLanguage())?.settingsUsageEmptyTitle;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `No recorded activity`;
   }
   function settingsUsageKindChore() {
     const translation = translated(currentLanguage())?.settingsUsageKindChore;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Maintenance`;
   }
   function settingsUsageKindFix() {
     const translation = translated(currentLanguage())?.settingsUsageKindFix;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Fixes`;
   }
   function settingsUsageKindImplement() {
     const translation = translated(currentLanguage())?.settingsUsageKindImplement;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Implementation`;
   }
   function settingsUsageKindOperation() {
     const translation = translated(currentLanguage())?.settingsUsageKindOperation;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Operations`;
   }
   function settingsUsageKindOther() {
     const translation = translated(currentLanguage())?.settingsUsageKindOther;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Other task work`;
   }
   function settingsUsageKindPlan() {
     const translation = translated(currentLanguage())?.settingsUsageKindPlan;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Plans`;
   }
   function settingsUsageKindReproduce() {
     const translation = translated(currentLanguage())?.settingsUsageKindReproduce;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Issue reproduction`;
   }
   function settingsUsageKindResearch() {
     const translation = translated(currentLanguage())?.settingsUsageKindResearch;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Research`;
   }
   function settingsUsageKindRetrieval() {
     const translation = translated(currentLanguage())?.settingsUsageKindRetrieval;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Lookups and explanations`;
   }
   function settingsUsageKindReview() {
     const translation = translated(currentLanguage())?.settingsUsageKindReview;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Reviews`;
   }
   function settingsUsageMilestoneFinished(input) {
     const translation = translated(currentLanguage())?.settingsUsageMilestoneFinished;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = input.count;
     return `${count} tasks finished`;
   }
   function settingsUsageMilestoneFinishedOne() {
     const translation = translated(currentLanguage())?.settingsUsageMilestoneFinishedOne;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `1 task finished`;
   }
   function settingsUsageMilestoneFirst() {
     const translation = translated(currentLanguage())?.settingsUsageMilestoneFirst;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `First milestone at 1`;
   }
   function settingsUsageMilestoneNext(input) {
     const translation = translated(currentLanguage())?.settingsUsageMilestoneNext;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = input.count;
     return `Next milestone at ${count}`;
   }
   function settingsUsageMilestoneNone() {
     const translation = translated(currentLanguage())?.settingsUsageMilestoneNone;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `No tasks finished yet`;
   }
   function settingsUsageMilestoneNote() {
     const translation = translated(currentLanguage())?.settingsUsageMilestoneNote;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `All retained history. Progress comes from finished work, not more tokens.`;
   }
   function settingsUsageMilestoneReached(input) {
     const translation = translated(currentLanguage())?.settingsUsageMilestoneReached;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const count = input.count;
     return `Reached ${count}`;
   }
   function settingsUsageMilestoneTitle(input) {
     const translation = translated(currentLanguage())?.settingsUsageMilestoneTitle;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const finished = input.finished;
     const where = input.where;
     return `${finished} · ${where}`;
   }
   function settingsUsageModelLineRecorded(input) {
     const translation = translated(currentLanguage())?.settingsUsageModelLineRecorded;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const provider = input.provider;
     return `${provider} · Recorded model`;
   }
   function settingsUsageModelNotRecorded() {
     const translation = translated(currentLanguage())?.settingsUsageModelNotRecorded;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Model not recorded`;
   }
   function settingsUsageModelsTokens() {
     const translation = translated(currentLanguage())?.settingsUsageModelsTokens;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Tokens per model`;
   }
   function settingsUsageModelsUsd() {
     const translation = translated(currentLanguage())?.settingsUsageModelsUsd;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Estimated dollars per model`;
   }
   function settingsUsageNoActivity() {
     const translation = translated(currentLanguage())?.settingsUsageNoActivity;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `No activity`;
   }
   function settingsUsageNotAvailable() {
     const translation = translated(currentLanguage())?.settingsUsageNotAvailable;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Not available`;
   }
   function settingsUsageNothingRecorded() {
     const translation = translated(currentLanguage())?.settingsUsageNothingRecorded;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Nothing recorded yet`;
   }
   function settingsUsagePeriod30d() {
     const translation = translated(currentLanguage())?.settingsUsagePeriod30d;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Last 30 days`;
   }
   function settingsUsagePeriod7d() {
     const translation = translated(currentLanguage())?.settingsUsagePeriod7d;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Last 7 days`;
   }
   function settingsUsagePeriodAll() {
     const translation = translated(currentLanguage())?.settingsUsagePeriodAll;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `All recorded time`;
   }
   function settingsUsagePeriodRange(input) {
     const translation = translated(currentLanguage())?.settingsUsagePeriodRange;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const first = input.first;
     const last = input.last;
     return `${first}–${last} · Local dates`;
   }
   function settingsUsagePeriodSince(input) {
     const translation = translated(currentLanguage())?.settingsUsagePeriodSince;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const date2 = input.date;
     return `Since ${date2} · Local dates`;
   }
   function settingsUsagePriced(input) {
     const translation = translated(currentLanguage())?.settingsUsagePriced;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const priced = input.priced;
     const records = input.records;
     return `${priced} of ${records} records priced`;
   }
   function settingsUsageProjectUnavailable() {
     const translation = translated(currentLanguage())?.settingsUsageProjectUnavailable;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Project unavailable`;
   }
   function settingsUsageProviderNotRecorded() {
     const translation = translated(currentLanguage())?.settingsUsageProviderNotRecorded;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Provider not recorded`;
   }
   function settingsUsageReadoutEstimate() {
     const translation = translated(currentLanguage())?.settingsUsageReadoutEstimate;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Estimated value · USD`;
   }
   function settingsUsageReadoutFinished() {
     const translation = translated(currentLanguage())?.settingsUsageReadoutFinished;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Tasks finished`;
   }
   function settingsUsageReadoutFinishedNote() {
     const translation = translated(currentLanguage())?.settingsUsageReadoutFinishedNote;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `In this period and work`;
   }
   function settingsUsageReadoutKnownEstimate() {
     const translation = translated(currentLanguage())?.settingsUsageReadoutKnownEstimate;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Known estimate · USD`;
   }
   function settingsUsageReadoutModelsNote() {
     const translation = translated(currentLanguage())?.settingsUsageReadoutModelsNote;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Across the selected work`;
   }
   function settingsUsageReadoutModelsUsed() {
     const translation = translated(currentLanguage())?.settingsUsageReadoutModelsUsed;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Models used`;
   }
   function settingsUsageReadoutRecordedModels() {
     const translation = translated(currentLanguage())?.settingsUsageReadoutRecordedModels;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Recorded models`;
   }
   function settingsUsageReadoutTokens() {
     const translation = translated(currentLanguage())?.settingsUsageReadoutTokens;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Recorded tokens`;
   }
   function settingsUsageReadoutTokensComplete() {
     const translation = translated(currentLanguage())?.settingsUsageReadoutTokensComplete;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Input, output and cache`;
   }
   function settingsUsageReadoutTokensPartial() {
     const translation = translated(currentLanguage())?.settingsUsageReadoutTokensPartial;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Reported categories only`;
   }
   function settingsUsageScopeFirstmate() {
     const translation = translated(currentLanguage())?.settingsUsageScopeFirstmate;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `First mate`;
   }
   function settingsUsageScopeOther() {
     const translation = translated(currentLanguage())?.settingsUsageScopeOther;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Other work`;
   }
   function settingsUsageSummary(input) {
     const translation = translated(currentLanguage())?.settingsUsageSummary;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const period = input.period;
     const tokens = input.tokens;
     return `${tokens} tokens · ${period}`;
   }
   function settingsUsageTokensRecorded(input) {
     const translation = translated(currentLanguage())?.settingsUsageTokensRecorded;
-    if (translation) return translation(input);
+    if (typeof translation === "function") return translation(input);
     const tokens = input.tokens;
     return `${tokens} tokens recorded, no price`;
   }
   function settingsUsageUnitTokens() {
     const translation = translated(currentLanguage())?.settingsUsageUnitTokens;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Tokens`;
   }
   function settingsUsageUnitUsd() {
     const translation = translated(currentLanguage())?.settingsUsageUnitUsd;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Estimated $`;
   }
   function settingsUsageWhereHeading() {
     const translation = translated(currentLanguage())?.settingsUsageWhereHeading;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Where it went`;
   }
   function settingsUsageWhereLegend() {
     const translation = translated(currentLanguage())?.settingsUsageWhereLegend;
-    if (translation) return translation(NO_FILLS);
+    if (typeof translation === "string") return translation;
     return `Each subtotal includes the model calls made for its tasks.`;
   }
   const saidTimeSchema = strictObject({ time: number() });
@@ -8760,6 +8847,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     m: string(),
     a: record(string(), union([leafFillSchema, saidPartSchema])).optional()
   });
+  array(union([string(), saidSchema])).min(1);
   array(strictObject({ text: string(), said: saidSchema }));
   const rigorSchema = _enum(["quick", "standard", "reviewed"]);
   _enum(["pass", "findings", "blocked"]);
@@ -8906,6 +8994,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       rest: string().max(2e3).optional()
     }).optional()
   });
+  const fileNamePatternSchema = string().min(1).max(200).refine(
+    (pattern) => !pattern.includes("\\") && pattern.split("/").every((part) => part !== "" && part !== "." && part !== ".."),
+    // i18n-exempt: a runbook author's reason, which the listing check prints
+    "Name files by patterns such as *.css or res/**/*.xml, with no leading or doubled slash."
+  );
   const HEARTBEAT_WAKE = "heartbeat";
   const PULL_REQUEST_COMMENTS_WAKE = "pull-request-comments";
   const RUNBOOK_WAKES = [PULL_REQUEST_COMMENTS_WAKE, HEARTBEAT_WAKE];
@@ -8955,7 +9048,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** Whether the task is a side-effect task (`shape.side_effect`, docs/task-graph.md). */
     sideEffect: array(boolean()).optional(),
     /** Whether the task is an unsafe data reader (`shape.unsafe_data_reader`, docs/agents-reach.md). */
-    reader: array(boolean()).optional()
+    reader: array(boolean()).optional(),
+    /**
+     * Patterns of file names: the section reaches only a review, and only while
+     * the change it reads touches a match (docs/runbooks.md, "Reach by file names").
+     */
+    changes: array(fileNamePatternSchema).max(100).optional()
   });
   const runbookSectionSchema = strictObject({
     file: string(),
@@ -8990,6 +9088,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     skills: string().optional(),
     parts: string().optional(),
     projects: array(string()).optional(),
+    /**
+     * Patterns of file names: the crew sections and skills reach only a task
+     * whose project tracks a match, or is new (`projectHoldsFile`,
+     * docs/runbooks.md, "Reach by file names").
+     */
+    files: array(fileNamePatternSchema).max(100).optional(),
     replaces: string().optional(),
     /** Kept when reading or copying older manifests, never interpreted by the host. */
     naming: object({
@@ -9117,6 +9221,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     source: _enum(["builtin", "installed", "personal", "project"])
   });
+  const staySchema = number().int().positive();
   const placedTaskIdSchema = string().regex(/^[A-Za-z0-9_-]{1,64}$/);
   string().min(1).max(128);
   const commitSchema = string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/);
@@ -9352,11 +9457,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     failing: strictObject({ since: number(), reason: string() }).optional(),
     /**
-     * The runbook wake that brought the rule (docs/automation.md, "The
-     * heartbeat"): it comes and goes with that runbook's switch, and nobody
-     * edits or deletes it; Pause and Resume still work.
+     * Set on the Heartbeat runbook's rule alone, for a side older than the
+     * `automation-rule-runbook` change, which reads `runbook` in its place.
      */
     brought: literal("heartbeat").optional(),
+    /**
+     * The runbook the rule comes with (docs/automation.md, "Rules a runbook
+     * brings"), by the id it serves under and its name: it goes when that
+     * runbook stops serving. `brought`: the runbook's folder brings it, so
+     * nobody edits or deletes it; Pause and Resume still work. Otherwise the
+     * first mate tied a rule it made to the runbook. `builtin`: the runbook is
+     * the built-in itself, not a copy, so a side shows its name in the app's
+     * words as Settings, Runbooks does; `name` stays its manifest's English.
+     */
+    runbook: strictObject({
+      id: string(),
+      name: string(),
+      brought: boolean(),
+      builtin: literal(true).optional()
+    }).optional(),
     /**
      * The project file that declares the rule (docs/project-files.md): its
      * repository by id and name, the rule's two files, and the default-branch
@@ -9473,6 +9592,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   });
   strictObject({ rule: string().min(1) });
   strictObject({ dates: array(number()) });
+  strictObject({
+    projectId: string().min(1).optional()
+  });
+  strictObject({
+    lines: array(string()),
+    total: number().int().nonnegative()
+  });
   const SCHEDULE_DETAILS = [
     {
       id: "time",
@@ -9732,6 +9858,13 @@ ${events}` : prompt;
       ["temu komputerowi", "komputerowi {name}"],
       ["tym komputerze", "komputerze {name}"],
       ["tym komputerem", "komputerem {name}"]
+    ],
+    cs: [
+      ["tento počítač", "počítač {name}"],
+      ["tohoto počítače", "počítače {name}"],
+      ["tomuto počítači", "počítači {name}"],
+      ["tomto počítači", "počítači {name}"],
+      ["tímto počítačem", "počítačem {name}"]
     ]
   };
   const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -10063,14 +10196,35 @@ ${events}` : prompt;
   }
   const reasoningSchema = object({
     level: _enum(["off", "minimal", "low", "medium", "high", "xhigh", "max", "default"]),
-    lower: _enum(["quick", "capped"]).optional()
+    lower: _enum(["quick", "capped"]).optional(),
+    /**
+     * The session runs OpenAI's Persistent level: opened at Max, its crew
+     * requests sent as Persistent (docs/model-lists.md, "Persistent"). Only
+     * with `level` max, so a reader that knows no Persistent names Max.
+     */
+    persistent: literal(true).optional()
   });
+  object({
+    sent: _enum(["persistent", "max"]),
+    /** The time budget's end (epoch ms). */
+    until: number().int().nonnegative().optional(),
+    /** Why the request went at Max. */
+    reason: string().max(500).optional()
+  });
+  object({ until: number().int().nonnegative() }).nullable();
   const slotSchema = _enum(["premium", "high", "medium", "low"]);
   const slotMembershipSchema = union([slotSchema, array(slotSchema)]).transform((value) => Array.isArray(value) ? value : [value]);
   const reasoningChoiceSchema = _enum(["low", "medium", "high", "xhigh", "max"]);
+  _enum([...reasoningChoiceSchema.options, "persistent"]);
   const reasoningCapabilitiesSchema = object({
     levels: array(reasoningChoiceSchema),
-    fixed: _enum(["off", "default"]).optional()
+    fixed: _enum(["off", "default"]).optional(),
+    /**
+     * The account's own model list names OpenAI's Persistent level for this
+     * model (`supported_reasoning_levels`), read within the last day on some
+     * account; absent offers none.
+     */
+    persistent: literal(true).optional()
   });
   const reasoningOverridesSchema = record(
     string(),
@@ -10086,6 +10240,12 @@ ${events}` : prompt;
     reasoning: reasoningOverridesSchema.optional(),
     /** Per offering, shared by every account; absent means Standard. */
     speed: record(string(), crewSpeedSchema).optional(),
+    /**
+     * offering → the levels whose reasoning choice is Persistent. Each such
+     * level's `reasoning` choice is Max, so a version that knows no Persistent
+     * reads Max and drops this mark when it next saves.
+     */
+    persistent: record(string(), array(slotSchema)).optional(),
     /**
      * offering → when it arrived as announced news (epoch ms), for the board's
      * "new" mark. Saved, so a later catalog read or a restart keeps the mark
@@ -10127,6 +10287,8 @@ ${events}` : prompt;
       slotSchema,
       object({
         chosen: reasoningChoiceSchema.optional(),
+        /** The choice is Persistent; `chosen` is then Max, which a view that knows no Persistent shows. */
+        persistent: literal(true).optional(),
         effective: reasoningSchema.optional()
       })
     ).optional(),
@@ -10554,6 +10716,11 @@ ${events}` : prompt;
     name: string().trim().min(1).max(128).optional(),
     cost: customModelCostSchema.optional(),
     /**
+     * Who serves the model, as the usage report names its provider
+     * (`reportedProviderName`); like the name, never part of its check.
+     */
+    providerName: string().trim().min(1).max(64).optional(),
+    /**
      * What a connection file says the model reads. Absent (a typed line), the
      * check tries a picture; without `image`, it sends none and the model stays text-only.
      */
@@ -10789,8 +10956,7 @@ ${events}` : prompt;
     repoId: string()
   });
   function decisionCardsOf(value) {
-    const parsed = decisionCardsSchema.safeParse(value);
-    return parsed.success ? parsed.data : "ask";
+    return DECISION_CARDS.find((known) => known === value) ?? "ask";
   }
   const DECISION_CARDS_WORDS = {
     get title() {
@@ -10833,6 +10999,12 @@ ${events}` : prompt;
      * before it was kept, whose time is unknown.
      */
     admitted: number().optional(),
+    /**
+     * This version came back after the task's crewmate was told to rebuild an earlier one, so it
+     * goes behind the changes already waiting (docs/forge.md, "A change rebuilt while it waits").
+     * An older app ignores it and orders it by `at`.
+     */
+    rebuilt: literal(true).optional(),
     /** Its own pull request, where it has one; closed with a link once the batch merges. */
     number: number().int().positive().optional(),
     /**
@@ -10881,11 +11053,14 @@ ${events}` : prompt;
     /**
      * The open batch's version this change was rebuilt on while that batch
      * ran (docs/forge.md, "A change rebuilt on an open batch"), and the
-     * changes, by task and approved version, that version carries. It goes
-     * right behind those changes, carried as its own difference from `head`,
-     * never whole; once any of them is neither ahead of it at that version nor
-     * merged at it, that difference still goes while it combines, and the
-     * change is left out for its crewmate to rebuild only when it clashes.
+     * changes, by task and approved version, that version carries in commit
+     * order. It goes behind the other changes among them, carried as its own
+     * difference from `head`, never whole; once any of those is neither ahead
+     * of it at that version nor merged at it, that difference still goes while
+     * it combines, and the change is left out for its crewmate to rebuild when
+     * it clashes. This change's own earlier version may be among them: it never
+     * waits for that one, whose files in `head` go with it (`ownWork`,
+     * `src/core/batches/ownEarlier.ts`).
      */
     onBatch: object({
       head: string(),
@@ -11090,7 +11265,23 @@ ${events}` : prompt;
       since: number(),
       tries: number().int().positive().optional(),
       said: string().optional()
-    }).optional()
+    }).optional(),
+    /**
+     * Each version its branch carried while it stayed open - its own and its early runs'
+     * (`repairSet.fixes[].trial`) - that the record no longer names with the changes it was first
+     * saved with, and those changes: one the branch has left, and `head` itself once a change left
+     * `members` (`keptBatchVersions`, `src/core/batches/branchVersions.ts`). A change approved on
+     * one that did not carry it is read from it when its repair is declared after the batch is
+     * combined again (docs/delivery-rigor.md, "Repairs"). A new batch, on a branch of its own,
+     * starts without it, and the record keeps these versions as ended ones (`endedVersions`); an
+     * older app drops it on its next save.
+     */
+    earlier: array(
+      object({
+        head: string(),
+        members: array(object({ taskId: string(), head: string() }))
+      })
+    ).optional()
   });
   const batchReceiptSchema = object({
     taskId: string(),
@@ -11110,6 +11301,11 @@ ${events}` : prompt;
   const batchSendBackSchema = object({
     taskId: string(),
     head: string(),
+    /**
+     * The change's title as its batch held it, so a batch that closes once its changes were sent
+     * back still names them among the batches that ended. Absent from an older home.
+     */
+    title: string().optional(),
     reason: string(),
     at: number(),
     number: number().int().positive().optional(),
@@ -11193,12 +11389,20 @@ ${events}` : prompt;
     /**
      * Told while the change waited in line, on a practice version of the next
      * batch (docs/forge.md, "A change rebuilt while it waits"): `on` is the
-     * practice version just ahead of it, published at the ref `branch`, which
-     * is no branch of the project (`BatchRecord.practiced`), and `members`
-     * the changes it carries, the open batch's first. With no members, it was
-     * told to bring the change up to date with the default branch at `on`.
+     * practice version carrying every waiting change that fits, published at
+     * the ref `branch`, which is no branch of the project
+     * (`BatchRecord.practiced`), and `members` the changes it carries, the
+     * open batch's first. With no members, it was told to bring the change up
+     * to date with the default branch at `on`.
      */
     practice: literal(true).optional(),
+    /**
+     * The tasks among a practice tell's `members` whose own edits clash with the change's: the
+     * instruction ends only when one of these leaves or changes, since the rebuilt version goes as
+     * its own difference whatever becomes of the rest. Absent when no
+     * such clash was read, or on a tell saved before it was kept: every member holds it then. An older app ignores it and may tell the change once more.
+     */
+    settles: array(string()).optional(),
     /** Only a historical base for a repair already in flight; no outstanding instruction. */
     retired: literal(true).optional(),
     /** Only this kept approval, not a later click at the same version, declined its old rebuild. */
@@ -11223,6 +11427,59 @@ ${events}` : prompt;
      */
     merged: literal(true).optional()
   });
+  const batchCheckedSchema = object({
+    /** When the check finished (epoch ms). */
+    at: number(),
+    /** The open batch's or early run's version it was made on; null on the branch work goes into. */
+    onto: string().nullable(),
+    /** `onto` was held then. */
+    held: boolean(),
+    /** `onto` was a stale held batch's early run. */
+    trial: literal(true).optional(),
+    /** The branch work goes into, kept only while an entry clashes with it. */
+    branch: string().optional(),
+    entries: array(
+      object({
+        taskId: string(),
+        head: string(),
+        /**
+         * A `PracticeLineState`. Open here, since a record that fails to parse reads as no batch
+         * at all: a state a newer build saved is only an entry this one does not show.
+         */
+        state: string(),
+        ahead: string().optional()
+      })
+    )
+  });
+  const batchPushingSchema = object({
+    branch: string(),
+    origin: string().nullable(),
+    head: string(),
+    base: string(),
+    /** The version the branch had where the project lives, or null for a new branch. */
+    expected: string().nullable(),
+    /** When it was combined (epoch ms), which the project's batch gap counts from. */
+    at: number(),
+    /** The open batch combined again, rather than a new batch from the line. */
+    again: literal(true).optional(),
+    members: array(batchMemberSchema),
+    /** Each change the combine left out, with why, as `Combined.leftOut` (src/core/batches/combine.ts). */
+    leftOut: array(
+      object({
+        change: batchChangeSchema,
+        reason: string(),
+        ahead: string().optional(),
+        clash: literal(true).optional(),
+        stackFrom: string().optional(),
+        stackMain: object({ branch: string(), head: string() }).optional(),
+        stackLanded: literal(true).optional(),
+        alone: literal(true).optional(),
+        behind: literal(true).optional(),
+        stacked: literal(true).optional()
+      })
+    ),
+    waiting: array(batchChangeSchema).optional()
+  });
   const batchRecordShape = object({
     line: array(batchChangeSchema),
     open: openBatchSchema.optional(),
@@ -11236,6 +11493,19 @@ ${events}` : prompt;
      * batch while a declared fix is outstanding.
      */
     repairSet: batchRepairSetSchema.optional(),
+    /**
+     * What each held version the record still names carried, in commit order: one
+     * in `repairSet.held` or verified for a fix (`heldBase`, `fixes[].base`). A fix
+     * built on it takes its own earlier version's files from there, also once that
+     * batch ended (docs/forge.md, "A held batch"). `Batches.save` alone writes it;
+     * an older app drops it on its next save.
+     */
+    heldCarried: array(
+      object({
+        head: string(),
+        members: array(object({ taskId: string(), head: string() }))
+      })
+    ).optional(),
     /** Legacy read-only field mapped into `repairSet` on read. */
     fixes: array(string()).optional(),
     /** Every send-back of an open task's change, oldest first (`BatchSendBack`). */
@@ -11260,6 +11530,17 @@ ${events}` : prompt;
     paused: object({ at: number() }).optional(),
     /** The batches that ended within `FINISHED_BATCH_KEPT_MS`, oldest first. */
     finished: array(finishedBatchSchema).optional(),
+    /**
+     * Each version the branch of a batch that has ended carried, its own and its early runs'
+     * (`openBatchVersions`, `src/core/batches/branchVersions.ts`), the first ended first: `at` is
+     * when that batch merged, closed or moved to another branch, and each stays for
+     * `ENDED_VERSIONS_KEPT_MS` after it. `tasks` are those whose change it carried at a version
+     * that had not merged by then: it is never such a change's base, since that change's own files
+     * are already in it. A change approved on one is read from it when its repair is declared
+     * after that end (docs/delivery-rigor.md, "Repairs"). An older app drops the list on its next
+     * save.
+     */
+    endedVersions: array(object({ head: string(), at: number(), tasks: array(string()) })).optional(),
     /**
      * The last open batch version each task's crewmate was told to rebuild
      * its change on (docs/forge.md, "A change rebuilt on an open batch"), at
@@ -11287,7 +11568,10 @@ ${events}` : prompt;
      * practice version for a crewmate to rebuild on, until it deletes each
      * once no told rebuild names it.
      */
-    practiced: array(string()).optional()
+    practiced: array(string()).optional(),
+    /** The last finished check of the line, replaced by the next. An older app ignores it. */
+    checked: batchCheckedSchema.optional(),
+    pushing: batchPushingSchema.optional()
   });
   const batchRecordSchema = batchRecordShape;
   discriminatedUnion("action", [
@@ -11309,6 +11593,25 @@ ${events}` : prompt;
     object({ control: literal("resume") }),
     object({ control: literal("stop"), head: string().min(1) })
   ]);
+  const batchAskSchema = object({
+    control: _enum(["start-now", "pause", "resume"]),
+    /** When it was asked (epoch ms): a pause counts from it. */
+    at: number(),
+    /** The first mate asked, so it hears of a start that fails. */
+    wake: literal(true).optional()
+  });
+  const batchAsksSchema = object({
+    /** In the order they were asked. */
+    waiting: array(batchAskSchema),
+    /** The last Start now that started no batch, until a batch opens or a control is asked again. */
+    failed: object({
+      at: number(),
+      /** Why, in English, or as the host or git said it. */
+      reason: string(),
+      /** The app's own words for why, which a view says in the captain's language. */
+      said: saidSchema.optional()
+    }).optional()
+  });
   object({
     fix: boolean().optional(),
     sendBack: array(object({ task: string(), reason: string() })).optional(),
@@ -11329,6 +11632,13 @@ ${events}` : prompt;
     failed: number().int().nonnegative(),
     /** Checks that are queued or running. */
     running: number().int().nonnegative(),
+    /**
+     * Of `running`, the checks its CI has not started, waiting in its own
+     * queue (`@shared/checkSnapshot`'s `queued`), and since when the first of
+     * them waited. Absent with none, and from an older home.
+     */
+    queued: number().int().nonnegative().optional(),
+    queuedSince: number().optional(),
     /** The failed checks' names, as the host reads them. */
     failedNames: array(string())
   });
@@ -11355,6 +11665,10 @@ ${events}` : prompt;
          * as `head` and `stopped` below: a home from before batch controls sends none.
          */
         paused: number().nullable().optional(),
+        /** Since when a Start now waits for its batch to open; absent with none, and from an older home. */
+        starting: number().optional(),
+        /** The last Start now, when it started no batch, and why. */
+        startFailed: object({ at: number(), reason: string() }).optional(),
         /** Waiting-line practice ran against a verified snapshot of the currently held batch. */
         practiceOnHeld: boolean().optional(),
         /**
@@ -11362,6 +11676,11 @@ ${events}` : prompt;
          * which tells no rebuild until that commit is the batch's version.
          */
         practiceOnTrial: boolean().optional(),
+        /**
+         * When the check `line` reads from finished (epoch ms), while that is a saved result: no
+         * check of this app run has finished on the batch as it is now.
+         */
+        practiceAt: number().optional(),
         line: array(
           batchTaskSchema.extend({
             at: number(),
@@ -11384,7 +11703,11 @@ ${events}` : prompt;
              * Practice has no reading for it because the open batch ahead is stale with no early run
              * to count on: it waits for that batch's repair, or for it to combine again.
              */
-            practiceWaitsBatch: boolean().optional()
+            practiceWaitsBatch: boolean().optional(),
+            /** The branch work goes into, which this outside pull request clashes with. */
+            practiceClashesWith: string().optional(),
+            /** Its pushed branch is no longer at the approved version. */
+            practiceMoved: boolean().optional()
           })
         ),
         open: object({
@@ -11911,6 +12234,18 @@ ${events}` : prompt;
     startAtLogin: boolean(),
     showInDock: boolean()
   });
+  const minuteOfDaySchema = number().int().min(0).max(1439);
+  const workHoursWindowSchema = strictObject({
+    /** The weekdays it starts on, 0 for Sunday through 6 for Saturday, each once. */
+    days: array(number().int().min(0).max(6)).min(1).max(7).refine((days) => new Set(days).size === days.length, "Each weekday once."),
+    from: minuteOfDaySchema,
+    to: minuteOfDaySchema
+  });
+  const workHoursSchema = strictObject({
+    /** An IANA time zone, the person's own when the hours were set; the core checks it is one. */
+    zone: string().min(1).max(64),
+    windows: array(workHoursWindowSchema).min(1).max(14)
+  });
   const workSetupReasonSchema = _enum([
     "other-home",
     "other-entry",
@@ -11983,6 +12318,26 @@ ${events}` : prompt;
     outcome: _enum(["reached", "other-key", "no-answer", "not-an-address", "no-route"]),
     at: dialAddressSchema.optional()
   });
+  const START_STEPS = [
+    "launch",
+    "saved-data-check",
+    "pi-accounts",
+    "account-warm",
+    "shell-path",
+    "database-open",
+    "settings-runbooks",
+    "projects",
+    "forges",
+    "stores-quota",
+    "devices",
+    "personal-workspace",
+    "task-channel",
+    "crew-plugins",
+    "local-orchestrator",
+    "firstmate-wiring",
+    "door",
+    "connected"
+  ];
   const commandEndingSchema = _enum([
     "quit",
     "signal",
@@ -11995,11 +12350,19 @@ ${events}` : prompt;
   const commandNoticeSchema = strictObject({
     /**
      * `waiting` while its start entry is expected to start it again, or, on
-     * `not-answering`, while Start it here waits for that run to stop;
+     * `not-answering`, during startup or while Start it here waits for that run to stop;
      * `stopped` once Start it here is offered.
      */
     state: _enum(["waiting", "stopped"]),
     ending: commandEndingSchema,
+    start: strictObject({
+      step: _enum(START_STEPS),
+      elapsed: number().int().nonnegative(),
+      onStep: number().int().nonnegative(),
+      phase: _enum(["moving", "connecting", "stalled", "long", "unreachable"]),
+      restarts: number().int().nonnegative(),
+      repeat: literal(true).optional()
+    }).optional(),
     /**
      * Set when this window started the program itself (docs/run.md, "The
      * window starts it"): the person never ran a command, so the line speaks
@@ -12135,6 +12498,10 @@ ${events}` : prompt;
        * change), so Settings → General offers that row (docs/reset.md).
        */
       homeResets: literal(true).optional(),
+      /** Login, panel recovery and runbook files on the first mate's computer. */
+      homeSettings: literal(true).optional(),
+      /** The home checks the steps this computer can run over its own SSH. */
+      adminSteps: literal(true).optional(),
       /**
        * The first mate takes a whole set of pictures in one message (the
        * `message-picture-sets` contract change), so a message from this Mac may
@@ -12155,6 +12522,8 @@ ${events}` : prompt;
        * "Changing settings").
        */
       panelSettings: literal(true).optional(),
+      /** The first mate targets this window for a panel's dictation changes (`window-dictation`). */
+      windowDictation: literal(true).optional(),
       /**
        * The first mate takes >25 MB file references in one message (the
        * `message-file-references` contract change), so a computer that runs work
@@ -12188,7 +12557,8 @@ ${events}` : prompt;
        * (`card-annotations`), a note's place (`card-note-places`), a button
        * that carries the field (`choice-attachments`), the Crewmate tab's
        * files (`crewmate-tab-files`), the exact update seen
-       * (`card-current-update-seen`) and shared card drafts (`card-drafts`).
+       * (`card-current-update-seen`), shared card drafts (`card-drafts`) and
+       * the model menu on a card's review buttons (`review-model-menu`).
        */
       cardAnnotations: literal(true).optional(),
       notePlaces: literal(true).optional(),
@@ -12196,6 +12566,7 @@ ${events}` : prompt;
       crewmateFiles: literal(true).optional(),
       seenUpdates: literal(true).optional(),
       cardDrafts: literal(true).optional(),
+      reviewModelMenu: literal(true).optional(),
       heardAt: number().int().nonnegative().nullable(),
       caughtUp: number().int().nonnegative(),
       /**
@@ -12242,6 +12613,8 @@ ${events}` : prompt;
        * waits for an update there (docs/view.md, "A first mate on an older version").
        */
       devicesNeedUpdateThere: literal(true).optional(),
+      /** The home lists `move-from-a-view`: this window can offer the move, copy and keep-one controls. */
+      moveFromView: literal(true).optional(),
       /**
        * This computer dials the first mate at addresses it keeps, rather than
        * only through that computer's own SSH, so while it is out of reach
@@ -12435,6 +12808,12 @@ ${events}` : prompt;
      * kind the saved list keeps.
      */
     abilities: deviceAbilitiesSchema.optional(),
+    /**
+     * The hours it takes work the app places on its own (docs/devices.md,
+     * "Work hours"); absent is any time. A view that does not list
+     * `computer-work-hours` is sent the row without it.
+     */
+    workHours: workHoursSchema.optional(),
     /**
      * The macOS user a computer that runs work runs as, as it said when it
      * joined; absent for a view.
@@ -12651,7 +13030,13 @@ ${events}` : prompt;
      * it (`computer-awake.md`); absent before then, and on a computer without
      * the change.
      */
-    awake: awakeLineSchema.optional()
+    awake: awakeLineSchema.optional(),
+    /**
+     * Whether its System resource scheduler is on, the switch its row shows
+     * (`load-scheduler.md`); only on a computer that runs work, and absent from a
+     * home without the change.
+     */
+    scheduler: boolean().optional()
   });
   strictObject({
     moving: number().int().nonnegative(),
@@ -12741,7 +13126,11 @@ ${events}` : prompt;
     name: string().min(1).max(256),
     chosen: deviceNameSchema.optional(),
     /** Whether this computer stays awake while its crew works (`computer-awake.md`). */
-    awake: awakeLineSchema.optional()
+    awake: awakeLineSchema.optional(),
+    /** Whether the first mate's computer's System resource scheduler is on (`load-scheduler.md`). */
+    scheduler: boolean().optional(),
+    /** The hours this computer takes work the app places on its own (`computer-work-hours.md`); absent is any time. */
+    workHours: workHoursSchema.optional()
   });
   const directionChangeTextSchema = string().min(1).max(4e3);
   const crewCapShareSchema = union([literal(25), literal(50), literal(75)]);
@@ -12820,6 +13209,19 @@ ${events}` : prompt;
     /** Milliseconds since that computer saw it, on its own clock. */
     agoMs: crewBytesSchema
   });
+  const captureStopSchema = object({
+    /** Unique to this stop on the computer that made it, across its restarts. */
+    id: string().min(1).max(64),
+    /** Absent when that computer could not tell whose program it was. */
+    taskId: string().min(1).optional(),
+    /** A name in `CAPTURE_DEVICES`; any word is read, since a newer computer may know another device. */
+    device: string().min(1).max(40),
+    /** The program's file name, without its folder. */
+    program: string().max(200),
+    /** Milliseconds since that computer stopped it, on its own clock. */
+    agoMs: crewBytesSchema
+  });
+  const LOAD_STOP_CAUSES = ["disk-full", "not-writable", "unreadable", "other"];
   const loadSnapshotSchema = object({
     runs: array(loadRunSchema),
     /**
@@ -12827,7 +13229,21 @@ ${events}` : prompt;
      * the ceiling and what its kernel did there in the last ten minutes. Absent
      * elsewhere and from an older computer.
      */
-    crew: object({ ceilingBytes: crewBytesSchema, events: array(crewMemoryEventSchema).max(200) }).optional()
+    crew: object({ ceilingBytes: crewBytesSchema, events: array(crewMemoryEventSchema).max(200) }).optional(),
+    /** The programs this Mac's app stopped for opening a device in the last ten minutes; absent when none, and from an older computer. */
+    captureStops: array(captureStopSchema).max(50).optional(),
+    /**
+     * The computer's System resource scheduler is off, so its line admits every
+     * run at its claim (`load-scheduler.md`). Absent while it is on, and from an
+     * older computer, whose line is always on.
+     */
+    scheduler: literal("off").optional(),
+    /**
+     * The line refuses every claim because its saved holds could not be kept,
+     * and since when on that computer's wall clock (`load-line-stopped.md`). Absent
+     * while it keeps them, and from an older computer, whose stopped line answers nothing.
+     */
+    stopped: object({ cause: _enum(LOAD_STOP_CAUSES), since: number().int().nonnegative() }).optional()
   });
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
     status: _enum(["fresh", "unknown"])
@@ -12871,7 +13287,13 @@ ${events}` : prompt;
     /** From its first join to now: a claim taking the place keeps this wait. */
     waitedMs: wholeSchema,
     /** How much of its passing window it had used, absent when it was never first in line. */
-    windowUsedMs: wholeSchema.optional()
+    windowUsedMs: wholeSchema.optional(),
+    /**
+     * The task's stay on the computer the place goes to (`stay-numbers.md`),
+     * sent only to a computer that lists the change: a line holding a later
+     * stay of the task drops the place as an ended stay's.
+     */
+    stay: staySchema.optional()
   });
   const LOAD_ORDER = "inf:computer:load";
   loadSnapshotSchema.extend({
@@ -12886,7 +13308,13 @@ ${events}` : prompt;
      * The ids of the order's `places` this line holds or already gave to a
      * claim, so the home stops sending them; absent to an order without `places`.
      */
-    placed: array(string().uuid()).optional()
+    placed: array(string().uuid()).optional(),
+    /**
+     * The line holds a run or a place an app restart ended, which the home's
+     * update rule reads in a computer's first answer (`load-scheduler.md`);
+     * absent otherwise, and from an older computer, whose runs alone then decide.
+     */
+    holds: literal(true).optional()
   });
   ({
     [LOAD_ORDER]: {
@@ -12908,7 +13336,12 @@ ${events}` : prompt;
            * ended with the task on this computer (`load-moved-places.md`); sent,
            * empty or not, only to a computer that lists the change.
            */
-          places: array(loadPlaceSchema).optional()
+          places: array(loadPlaceSchema).optional(),
+          /**
+           * Whether that computer's System resource scheduler is on
+           * (`load-scheduler.md`); absent keeps its line on, as an older home sends.
+           */
+          scheduler: boolean().optional()
         })
       ])
     }
@@ -12956,9 +13389,15 @@ ${events}` : prompt;
     volumes: array(number().int().positive()),
     pauses: array(uuid()).max(32).optional()
   });
+  const diskNameSchema = string().min(1).max(255).regex(/^(?![A-Za-z]:|\.{1,2}$)[^\\/\0]+$/);
   const volume = object({
     id: number().int().positive(),
     location: location.optional(),
+    /** Only for a current startup or working-copy volume, never retained warning evidence. */
+    panelDisk: discriminatedUnion("kind", [
+      object({ kind: literal("startup") }),
+      object({ kind: literal("named"), name: diskNameSchema })
+    ]).optional(),
     volumeIdentity: string().regex(/^[a-f0-9]{64}$/).optional(),
     freeBytes: bytes$1,
     totalBytes: bytes$1.positive(),
@@ -13084,7 +13523,11 @@ ${events}` : prompt;
      * (`leftBehindSchema`), so the computer's list says when it is cleared.
      */
     keptInFile: literal(true).optional(),
-    /** The keeps a merged or answered close left running, which the home records (`KeptJobs`). */
+    /**
+     * The keeps a close left running, which the home records (`KeptJobs`):
+     * a merged or answered close's, or a still-open task's, as after a move
+     * off that computer.
+     */
     kept: array(taskKeepSchema.omit({ cwd: true, at: true })).optional(),
     /** How each keep's remove went at a discard, cancel or failure close, after the stops. */
     removed: array(stopOutcomeSchema).optional(),
@@ -13098,7 +13541,8 @@ ${events}` : prompt;
       startedAt: number().int().nonnegative().optional(),
       /**
        * What the close does with the task's keeps (`kept-jobs.md`): a merged or
-       * answered close keeps them running, any other runs their removes.
+       * answered close, or one of a task still open, as after a move off that
+       * computer, keeps them running; any other runs their removes.
        * Absent, as from a home without the change, they are removed.
        */
       keeps: _enum(["keep", "remove"]).optional()
@@ -13348,7 +13792,15 @@ ${events}` : prompt;
        * Absent when the reading has no figure. At most `totalBytes`
        * (`validMemoryUsedBytes`).
        */
-      memoryUsedBytes: bytes.optional()
+      memoryUsedBytes: bytes.optional(),
+      disks: array(
+        object({
+          startup: literal(true).optional(),
+          name: diskNameSchema,
+          freeBytes: bytes,
+          totalBytes: bytes.positive()
+        })
+      ).optional()
     }),
     object({
       status: literal("unknown"),
@@ -13580,6 +14032,8 @@ ${events}` : prompt;
     return cutOff;
   }
   const machineLoginOutcomeSchema = _enum(["signed-out", "kept", "not-signed-out"]);
+  const setupClient = _enum(["claude", "codex"]);
+  array(setupClient).max(2);
   const customFileWarningSchema = _enum([
     /** `apiKey`: the key is typed on each computer instead. */
     "key",
@@ -13661,6 +14115,14 @@ ${events}` : prompt;
   const forgeSignInViewSchema = object({
     /** The host name the sign-in is for, lower case ("github.com"). */
     host: string().min(1).max(253),
+    /**
+     * The sign-in's own key (`@shared/forgeAccounts`): the host's name for
+     * its first account, `<host>+<id>` for each further one. Absent from a
+     * home that keeps one sign-in per host.
+     */
+    key: string().min(1).max(300).optional(),
+    /** The host's permanent number for the account, which a renamed login keeps; absent where it named none. */
+    user: string().min(1).max(100).optional(),
     /** The person's word for the host ("GitHub", a GitHub Enterprise host's address). */
     name: string().min(1).max(64),
     /** Who the host says the person is; null until it has answered once. */
@@ -13668,6 +14130,11 @@ ${events}` : prompt;
     state: forgeSignInStateSchema,
     commitIdentity: connectionIdentityViewSchema.optional(),
     identityRevision: string().length(64).optional(),
+    /**
+     * The account's private commit address, which new commits carry when
+     * neither Commits as nor Git's settings name anyone (`forge-account-address`).
+     */
+    accountAddress: commitIdentitySchema.optional(),
     /** How many of the person's projects live on this host. */
     projects: number().int().nonnegative(),
     /** When the sign-in was made. */
@@ -13718,7 +14185,9 @@ ${events}` : prompt;
     cloneUrl: string(),
     url: string().nullable(),
     updatedAt: string().nullable(),
-    private: boolean()
+    private: boolean(),
+    /** Whether the sign-in that read it can push there, where the host says; Add project picks an account by it. */
+    canPush: boolean().optional()
   });
   object({
     projects: array(forgeProjectSchema),
@@ -13767,6 +14236,9 @@ ${events}` : prompt;
     }).strict()
   ]);
   const FORGE_HOST_NAME = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)*$/;
+  function isForgeHostName(host) {
+    return FORGE_HOST_NAME.test(host);
+  }
   const forgeChangeRowSchema = object({
     host: string().min(1).max(253),
     /** `owner/name`; a GitLab project's whole path, `group/subgroup/name`. */
@@ -13787,6 +14259,12 @@ ${events}` : prompt;
     reachable: boolean(),
     changes: array(forgeChangeRowSchema)
   }).strict();
+  const FURTHER_KEY = /^([^+@]+)\+([a-z0-9]{8,32})$/;
+  function isForgeSignInKey(key) {
+    if (isForgeHostName(key)) return true;
+    const further = FURTHER_KEY.exec(key);
+    return further !== null && isForgeHostName(further[1]);
+  }
   const savedResetResultSchema = object({
     outcome: _enum(["used", "nothing-to-reset", "none-left"]),
     left: number().int().nonnegative().optional()
@@ -13799,10 +14277,18 @@ ${events}` : prompt;
   const SIGN_IN_ANSWER_MAX_CHARS = 16384;
   const okSchema = object({ ok: literal(true) });
   const forgeHostSchema = string().min(1).max(253).regex(FORGE_HOST_NAME);
+  const forgeSignInTargetSchema = string().min(1).max(300).refine(isForgeSignInKey, "not a code-host sign-in");
   const computerForgesSchema = object({
     signIns: array(
       object({
         host: forgeHostSchema,
+        /**
+         * The sign-in's key there (`@shared/forgeAccounts`, `forge-accounts`):
+         * its host for the first account, absent from a computer before it.
+         */
+        key: string().min(1).max(300).optional(),
+        /** The host's permanent number for the account, which a project records. */
+        user: string().max(100).optional(),
         /** The person's word for the host ("GitHub"). */
         name: string().min(1).max(64),
         /** Who the host says it is signed in as; null until it has answered once. */
@@ -13810,6 +14296,8 @@ ${events}` : prompt;
         state: forgeSignInStateSchema,
         commitIdentity: connectionIdentityViewSchema.optional(),
         identityRevision: string().length(64).optional(),
+        /** The account's private commit address there (`forge-account-address`). */
+        accountAddress: commitIdentitySchema.optional(),
         /** When the sign-in was made there. */
         since: number().int().nonnegative(),
         /** Made through that computer's own GitHub CLI, which it asks for each sign-in. */
@@ -13857,6 +14345,12 @@ ${events}` : prompt;
      */
     servedSpeed: crewSpeedSchema.optional(),
     servedSpeedAt: number().int().nonnegative().optional(),
+    /**
+     * Until when the account's own list, as that computer read it, names
+     * OpenAI's Persistent reasoning level for the model (docs/model-lists.md,
+     * "Persistent"). An older computer sends none, so none is offered there.
+     */
+    persistentUntil: number().int().nonnegative().optional(),
     reasoningCapabilities: reasoningCapabilitiesSchema.optional(),
     provider: string().min(1).max(256),
     id: string().min(1).max(256),
@@ -13959,6 +14453,12 @@ ${events}` : prompt;
     })
   ]);
   ({
+    "inf:sign-ins:missing-clients": {
+      request: tuple([])
+    },
+    "inf:sign-ins:install-client": {
+      request: tuple([setupClient])
+    },
     "inf:sign-ins:list": {
       request: tuple([])
     },
@@ -14011,7 +14511,7 @@ ${events}` : prompt;
      * `inf:sign-ins:cancel` stops it.
      */
     "inf:sign-ins:forge": {
-      request: tuple([object({ signInId: signInIdSchema, host: forgeHostSchema })])
+      request: tuple([object({ signInId: signInIdSchema, host: forgeSignInTargetSchema })])
     },
     /**
      * Signs that computer in to a GitHub host through its own GitHub CLI's
@@ -14043,11 +14543,15 @@ ${events}` : prompt;
       request: tuple([forgeBrowserSignInSchema.extend({ signInId: signInIdSchema })])
     },
     "inf:sign-ins:commit-identity": {
-      request: tuple([forgeHostSchema, commitIdentitySchema.nullable(), string().length(64)])
+      request: tuple([
+        forgeSignInTargetSchema,
+        commitIdentitySchema.nullable(),
+        string().length(64)
+      ])
     },
     /** Signs that computer out where a project lives: its sign-in there is deleted. */
     "inf:sign-ins:forge-out": {
-      request: tuple([object({ host: forgeHostSchema })])
+      request: tuple([object({ host: forgeSignInTargetSchema })])
     },
     /**
      * A custom API connection typed at the home and kept on this computer,
@@ -14409,6 +14913,7 @@ ${events}` : prompt;
     "out-of-reach",
     "older-firstmate",
     "work-disabled",
+    "outside-hours",
     "bound-elsewhere",
     "platform-unknown",
     "system-incompatible",
@@ -14513,7 +15018,13 @@ ${events}` : prompt;
         computerId: string().nullable(),
         name: string().max(256),
         physicalComputerId: string().regex(/^[a-f0-9]{64}$/).nullable(),
+        /**
+         * Never `outside-hours`, which an older app's strict reason list
+         * cannot read: that refusal is `outsideHours` beside it.
+         */
         rejections: array(placementRejectionSchema).max(32),
+        /** It was outside the hours it takes work the app places (docs/devices.md, "Work hours"); absent otherwise. */
+        outsideHours: literal(true).optional(),
         /** The core's one reach reading when it was compared; absent for this Mac and on a historical row. Out of reach reads connecting while it was connecting. */
         reach: computerReachSchema.optional(),
         /** It was being updated when it was compared (`DeviceView.updating`); absent otherwise. */
@@ -14571,14 +15082,21 @@ ${events}` : prompt;
     listed: literal(true).optional(),
     card: string().min(1).optional(),
     joined: literal(true).optional(),
-    hours: object({ direction: directionChangeTextSchema.optional() }).optional()
+    hours: object({
+      direction: directionChangeTextSchema.optional(),
+      workHours: literal(true).optional()
+    }).optional(),
+    waited: number().int().nonnegative().optional()
   });
   object({
     watched: literal(true).optional(),
+    /** The captain's Start now placed it: its computer's own hours never keep it off until it closes or the app moves it. */
+    startNow: literal(true).optional(),
     moved: number().optional(),
     paused: object({
       on: string().min(1).nullable(),
       direction: directionChangeTextSchema.optional(),
+      workHours: literal(true).optional(),
       at: number()
     }).optional()
   });
@@ -14586,6 +15104,12 @@ ${events}` : prompt;
     on: string().min(1).nullable(),
     from: string().min(1),
     at: number()
+  });
+  object({
+    asked: number().optional(),
+    demand: loadDemandSchema.optional(),
+    landed: number().optional(),
+    stays: string().min(1).nullable().optional()
   });
   object({
     from: string().min(1),
@@ -14618,13 +15142,22 @@ ${events}` : prompt;
   const repoSetupKindSchema = _enum(["clone", "init", "adopt"]);
   const projectKeyChoiceSchema = string().trim().min(1).max(16);
   const projectJoinSchema = string().trim().min(1).max(16);
+  const folderComputerSchema = string().trim().min(1).max(64);
   discriminatedUnion("kind", [
     strictObject({
       kind: literal("clone"),
       origin: string().trim().min(1),
       name: string().optional(),
       key: projectKeyChoiceSchema.optional(),
-      project: projectJoinSchema.optional()
+      project: projectJoinSchema.optional(),
+      /**
+       * The host's number for the account it uses there, picked in Add
+       * project when the host holds several (`forge-accounts`); absent, the
+       * app picks the one that can open it.
+       */
+      forgeAccount: string().min(1).max(100).optional(),
+      /** The account the person chose under Account, used only when several could serve the project. */
+      accountChoice: string().min(1).max(100).optional()
     }),
     strictObject({
       kind: literal("init"),
@@ -14637,7 +15170,16 @@ ${events}` : prompt;
       path: string().trim().min(1),
       name: string().optional(),
       key: projectKeyChoiceSchema.optional(),
-      project: projectJoinSchema.optional()
+      project: projectJoinSchema.optional(),
+      /** The account the person chose under Account, used only when several could serve the project. */
+      accountChoice: string().min(1).max(100).optional(),
+      /**
+       * The device id of the computer that runs work the folder is on: the
+       * home copies it into the projects folder and the folder there stays as
+       * it is (docs/fleet.md, "A folder on another computer"). Absent, the
+       * folder is on the home and is added where it is.
+       */
+      computer: folderComputerSchema.optional()
     })
   ]);
   const repoKindSchema = _enum(["project", "personal"]);
@@ -14717,10 +15259,19 @@ ${events}` : prompt;
      * is brought up to date with, and is offered onto. Null clears it, and
      * an empty setting keeps the host's default branch.
      */
-    workingBranch: workingBranchSchema.nullable().optional()
+    workingBranch: workingBranchSchema.nullable().optional(),
+    /**
+     * The project page's Account, shown once its host holds two accounts
+     * (docs/forge.md, "Several accounts on one host"): the host's permanent
+     * number for the account the project uses there. Null takes it back to
+     * the host's only account, or its first. Sent with an address on another
+     * host, it is the person's Account choice instead: the Add project rule
+     * picks the account, and this decides only when that rule leaves several.
+     */
+    forgeAccount: string().min(1).max(100).nullable().optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
     // i18n-exempt: a tool answer served to the first mate
-    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, or several"
+    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
@@ -14754,6 +15305,12 @@ ${events}` : prompt;
     origin: string().nullable(),
     /** Where the project lives, read from `origin`; null = kept on this Mac. */
     host: repoHostSchema,
+    /**
+     * The host's permanent number for the code-host account the project
+     * uses for everything there (docs/forge.md, "Several accounts on one
+     * host"); absent while its host held one account, which it uses.
+     */
+    forgeAccount: string().min(1).max(100).optional(),
     contribution: contributionRouteSchema.optional(),
     /** A successful host inspection, including a direct route with no fork requirement. */
     contributionChecked: boolean().optional(),
@@ -14787,6 +15344,11 @@ ${events}` : prompt;
      * while there is either (docs/forge.md, "Batches of your own").
      */
     batch: batchRecordSchema.optional(),
+    /**
+     * Batch controls saved until a turn at the project's batches carries them out, and the last
+     * start that failed (docs/forge.md, "Batch controls").
+     */
+    batchAsks: batchAsksSchema.optional(),
     /**
      * The record that the project runs no pull request checks, while it has
      * one; absent, its changes' checks hold their merge (docs/forge.md, "A
@@ -14845,7 +15407,9 @@ ${events}` : prompt;
      * is instead of cloning a second copy (docs/fleet.md, "Adding a removed
      * project back").
      */
-    leftFolder: string().optional()
+    leftFolder: string().optional(),
+    /** The computer and folder a folder on another computer was copied from; the copy is `repo.path`. */
+    copiedFrom: object({ computer: string(), folder: string() }).optional()
   });
   discriminatedUnion("kind", [
     object({ kind: literal("card"), cardId: string().min(1) }),
@@ -14891,6 +15455,10 @@ ${events}` : prompt;
       name: settingsRunbookCasualProjectsName,
       description: settingsRunbookCasualProjectsDescription
     },
+    "clean-ui": {
+      name: settingsRunbookCleanUiName,
+      description: settingsRunbookCleanUiDescription
+    },
     "computer-cleanup": {
       name: settingsRunbookComputerCleanupName,
       description: settingsRunbookComputerCleanupDescription
@@ -14931,6 +15499,10 @@ ${events}` : prompt;
     "pull-comments": {
       name: settingsRunbookPullCommentsName,
       description: settingsRunbookPullCommentsDescription
+    },
+    "self-improvement": {
+      name: settingsRunbookSelfImprovementName,
+      description: settingsRunbookSelfImprovementDescription
     },
     sequences: {
       name: settingsRunbookSequencesName,
@@ -15144,6 +15716,8 @@ ${events}` : prompt;
     through: throughSchema.optional(),
     /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
     spoken: literal(true).optional(),
+    /** The call's turn it was spoken in (docs/live-voice.md, "Turns"); absent from an older core. */
+    callTurn: string().optional(),
     /** The message's id, which a take back names; absent from an older core. */
     askId: string().optional(),
     /**
@@ -15392,6 +15966,12 @@ ${events}` : prompt;
      * Older views ignore it and read no continuing work.
      */
     crashHeld: literal(true).optional(),
+    /**
+     * A plan's critique runs while its card waits off the stack for it
+     * (docs/delivery-rigor.md, "Critiquing a plan"), with the model it runs
+     * on once known. Beside the job posture, so older views read background work.
+     */
+    critique: object({ model: string().min(1).optional() }).optional(),
     /** Pending batch status on the offered version; older views keep their checks look. */
     batch: _enum(["waiting", "in-batch", "paused"]).optional(),
     /**
@@ -15475,6 +16055,19 @@ ${events}` : prompt;
      * read the split; absent when nothing said it. Claude's usage sets it.
      */
     cacheLifetime: _enum(CACHE_LIFETIMES).optional(),
+    /**
+     * The reasoning level the request ran at, as a card's model chip reads it
+     * (`replyEffort`): the level the provider adapter sent, `off` where it
+     * switched thinking off or the model has none, `default` where the model
+     * keeps its own. Absent where the session cannot tell; Pi and Claude sessions set it.
+     */
+    effort: reasoningSchema.shape.level.optional(),
+    /**
+     * The provider the usage report names for a custom connection's model
+     * (`reportedProviderName`): the name the person stated, else its protocol's.
+     * Absent for every other provider, which the report names by its own id.
+     */
+    providerName: string().max(64).optional(),
     /**
      * Each model that served the turn, with its own share, when the session
      * names them (Claude does: a turn can call several). The counts above are
@@ -15645,6 +16238,11 @@ ${events}` : prompt;
       actor: _enum(["captain", "firstmate"]).optional(),
       /** The panel the captain changed it in, by its title (docs/ui-plugins.md, "Changing settings"). */
       panel: string().optional(),
+      /**
+       * That title as a saved fact, for one of the app's own panels, so the line names
+       * the panel in its reader's language (docs/i18n.md, "Saved facts"); `panel` is its English.
+       */
+      panelSaid: saidPartSchema.optional(),
       repoId: string(),
       name: string(),
       delivery: repoDeliverySchema,
@@ -15680,6 +16278,15 @@ ${events}` : prompt;
       repoId: string()
     }),
     /**
+     * Your asks moved with no board push saying so (docs/task-board.md, "Your
+     * asks"): a release fact came in, or the home caught up after a burst of
+     * board moves. A board showing Your asks reads it again; no feed line.
+     */
+    object({
+      type: literal("task_asks"),
+      seq: number()
+    }),
+    /**
      * Which runbooks are on may have changed: a switch, a copy, an added or
      * removed runbook, or a built-in turned back on for an offer in use
      * (docs/runbooks.md, "Panels"). A window reads the runbooks again for the
@@ -15698,6 +16305,11 @@ ${events}` : prompt;
       actor: _enum(["captain", "firstmate"]).optional(),
       /** The panel the captain changed it in, by its title (docs/ui-plugins.md, "Changing settings"). */
       panel: string().optional(),
+      /**
+       * That title as a saved fact, for one of the app's own panels, so the line names
+       * the panel in its reader's language (docs/i18n.md, "Saved facts"); `panel` is its English.
+       */
+      panelSaid: saidPartSchema.optional(),
       repoId: string(),
       name: string(),
       runsOn: string().nullable(),
@@ -15750,6 +16362,8 @@ ${events}` : prompt;
       deviceId: string().optional(),
       text: string(),
       tone: _enum(["info", "warn"]),
+      /** The line as a saved fact, worded in each reader's language (docs/i18n.md, "Saved facts"); `text` is its English. */
+      said: saidSchema.optional(),
       /** How far the copy of Firstmate has gone there, while it is set up or found again. */
       copy: remoteLoginCopySchema.optional(),
       /**
@@ -15817,6 +16431,19 @@ ${events}` : prompt;
       deviceId: string(),
       name: string(),
       ability: deviceAbilitySchema,
+      on: boolean(),
+      changedOn: string().optional()
+    }),
+    /**
+     * The captain turned a computer's System resource scheduler on or off
+     * (docs/heavy-runs.md, "When the scheduler is off"). `deviceId` is absent
+     * for the first mate's own computer; `changedOn` names the computer whose
+     * window turned it, when that is not the first mate's own.
+     */
+    object({
+      type: literal("device_scheduler"),
+      deviceId: string().optional(),
+      name: string(),
       on: boolean(),
       changedOn: string().optional()
     }),
@@ -15911,6 +16538,11 @@ ${events}` : prompt;
       /** The panel the captain changed it in, by its title (docs/ui-plugins.md, "Changing settings"). */
       panel: string().optional(),
       /**
+       * That title as a saved fact, for one of the app's own panels, so the line names
+       * the panel in its reader's language (docs/i18n.md, "Saved facts"); `panel` is its English.
+       */
+      panelSaid: saidPartSchema.optional(),
+      /**
        * The whole line as a fact, its lead included (`doneSaid` on the
        * action), worded where it is shown (docs/i18n.md, "Saved facts");
        * `text` stays the action's English words without the lead.
@@ -15971,6 +16603,8 @@ ${events}` : prompt;
       through: throughSchema.optional(),
       /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
       spoken: literal(true).optional(),
+      /** The call's turn it was spoken in (docs/live-voice.md, "Turns"). Absent from an older core. */
+      callTurn: string().optional(),
       /** The message's id, which a take back names (src/shared/lastTurn.ts). Absent from an older core. */
       askId: string().optional(),
       /** When the core accepted the message, in ms since the epoch. Absent from an older core. */
@@ -16755,7 +17389,9 @@ ${events}` : prompt;
       account.allowanceReader && kind === "ok" && row?.measuredAt !== void 0 ? measuredAgeText(row.measuredAt, now).replaceAll(" ", " ") : void 0
     ].filter(Boolean).join(" · ") : [
       plan ?? kindCopy(account.kind),
-      identity,
+      // The row's name already says an identity it equals, such as a Claude
+      // account named by its email; a renamed account still shows it here.
+      identity === account.label ? void 0 : identity,
       // A row signed out names no login; its state says what to do instead.
       account.claudeLogin && account.connected ? CLAUDE_LOGIN_WORDS[account.claudeLogin]() : void 0,
       account.antigravityLogin && account.connected ? ANTIGRAVITY_LOGIN_WORDS[account.antigravityLogin]() : void 0,
@@ -16856,6 +17492,15 @@ ${events}` : prompt;
     }
     return view;
   }
+  function groupRowView(account, row, now, there) {
+    const terminalThere = there && (account.claudeLogin === "terminal" || account.antigravityLogin === "terminal");
+    const { claudeLogin: _terminal, antigravityLogin: _agyTerminal, ...withoutLogin } = account;
+    return ownFolderSignIn(rowView(terminalThere ? withoutLogin : account, row, now), account);
+  }
+  function computerTabWhy(rows, away) {
+    if (away !== null) return away;
+    return rows.some((row) => row.signIn) ? accountsSummary(rows) : null;
+  }
   function accountsSummary(rows) {
     const waiting = rows.filter((row) => row.signIn).length;
     const accounts = settingsAccountsCount({ count: rows.length });
@@ -16879,6 +17524,31 @@ ${events}` : prompt;
     if (!device.asOf) return away;
     const time2 = formatTime(device.asOf, { hour: "2-digit", minute: "2-digit" });
     return `${away} · ${settingsDevicesSignInsAsOf({ time: time2 })}`;
+  }
+  const ANSWER_CHANGED = "answer_changed";
+  const WATCH_WAIT_RUNS_AN_HOUR = 4;
+  function automationCostWords(spec, listened) {
+    if (spec.kind === "once") return settingsAutomationCostOnce();
+    if (spec.kind === "event") {
+      if (spec.event !== ANSWER_CHANGED || !listened) return null;
+      const every = Math.max(1, listened.every);
+      const looks = Math.max(1, Math.floor(60 / every));
+      const perHour = (spec.filter?.burst ?? "wait-15") === "every" ? looks : Math.min(WATCH_WAIT_RUNS_AN_HOUR, looks);
+      return settingsAutomationCostWatch({ count: every, perHour: formatNumber(perHour) });
+    }
+    if (spec.kind === "weekly") {
+      return settingsAutomationCostWeek({
+        count: spec.days.length * automationTimes(spec).length
+      });
+    }
+    if (spec.kind === "daily") {
+      return settingsAutomationCostDay({ count: automationTimes(spec).length });
+    }
+    if (spec.minutes <= 24 * 60) {
+      return settingsAutomationCostDay({ count: Math.round(24 * 60 / spec.minutes) });
+    }
+    const perWeek = Math.round(7 * 24 * 60 / spec.minutes);
+    return perWeek >= 1 ? settingsAutomationCostWeek({ count: perWeek }) : null;
   }
   function hereZone() {
     return Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -17008,6 +17678,17 @@ ${events}` : prompt;
       return settingsAutomationUseOnWhen();
     }
   };
+  function automationRunbookNote(runbook) {
+    const name = automationRunbookName(runbook);
+    return runbook.brought ? settingsAutomationBroughtNote({ runbook: name }) : settingsAutomationTiedNote({ runbook: name });
+  }
+  function automationRunbookName(runbook) {
+    return runbookName({
+      id: runbook.id,
+      name: runbook.name,
+      source: runbook.builtin ? "builtin" : "personal"
+    });
+  }
   function automationStoppedWhen(rule) {
     return rule.stoppedBy === "use-on" ? AUTOMATION_SHEET_WORDS.useOnWhen : AUTOMATION_SHEET_WORDS.stoppedWhen;
   }
@@ -17027,6 +17708,7 @@ ${events}` : prompt;
   }
   function reviewFacts(review, projects, where, { zoneNote: withZoneNote = false } = {}) {
     const { spec, listened } = review;
+    const cost = automationCostWords(spec, listened);
     const zone = automationZoneOf(spec);
     const next = review.dates.map((at) => automationDateWords(at, zone));
     const zoneFact = () => {
@@ -17042,17 +17724,21 @@ ${events}` : prompt;
     return [
       { term: settingsAutomationWhen(), value: automationWhenWords(spec, listened?.when) },
       ...spec.kind === "daily" || spec.kind === "weekly" ? [zoneFact()] : [],
-      ...spec.kind === "event" ? (listened?.filters ?? []).map((field) => ({
-        term: field.label,
-        value: spec.filter?.[field.name] || field.defaultValue || settingsAutomationNotSpecified()
-      })) : [],
+      ...spec.kind === "event" ? (listened?.filters ?? []).map((field) => {
+        const value = spec.filter?.[field.name] || field.defaultValue;
+        return {
+          term: field.label,
+          value: field.choices?.find((choice) => choice.value === value)?.label ?? value ?? settingsAutomationNotSpecified()
+        };
+      }) : [],
       ...spec.kind === "event" && spec.waitsFor ? [{ term: automationWaitsFor(), value: `${spec.waitsFor}. ${automationWaitsForNote()}` }] : [],
       { term: settingsAutomationProject(), value: ruleProjectWords(review.projectId, projects) },
-      spec.kind === "event" ? { term: settingsAutomationRuns(), value: eventRunsWords(listened?.every) } : {
+      spec.kind === "event" ? { term: settingsAutomationRuns(), value: cost ?? eventRunsWords(listened?.every) } : {
         term: spec.kind === "once" ? settingsAutomationRuns() : settingsAutomationNextRuns(),
         value: next.length === 0 ? settingsAutomationPassed() : next.join(" · "),
         ...next.length > 1 ? { lines: next } : {}
       },
+      ...spec.kind !== "event" && cost ? [{ term: settingsAutomationCost(), value: cost }] : [],
       { term: settingsAutomationFirstMateGets(), value: review.prompt, prompt: true },
       {
         term: settingsAutomationWhatItSends(),
@@ -17216,16 +17902,17 @@ ${events}` : prompt;
       return settingsProjectsReviewGate();
     },
     /**
-     * What the Merges need a review row says under its name: on, that the
-     * crew's pull requests open as drafts the merge click sends for review,
-     * and where the app found the rule when it found it; off, that they open
-     * ready for review.
+     * What Merges need a review does: on, that the crew's pull requests open
+     * as drafts the merge click sends for review; off, that they open ready
+     * for review.
      */
-    reviewGate: (record2) => {
-      if (record2?.state !== "on") return settingsProjectsReviewGateOff();
+    reviewGate: (record2) => record2?.state === "on" ? settingsProjectsReviewGateOn() : settingsProjectsReviewGateOff(),
+    /** Since when, and where the app found the rule, when it found it itself. */
+    reviewGateFound: (record2) => {
+      if (record2?.state !== "on") return void 0;
       const date2 = formatDate(record2.at, { month: "short", day: "numeric" });
-      const found = record2.from === "rules" ? settingsProjectsReviewGateRules({ date: date2 }) : record2.from === "pull" && record2.task ? settingsProjectsReviewGatePull({ date: date2, task: record2.task }) : void 0;
-      return found ? `${settingsProjectsReviewGateOn()} ${found}` : settingsProjectsReviewGateOn();
+      if (record2.from === "rules") return settingsProjectsReviewGateRules({ date: date2 });
+      return record2.from === "pull" && record2.task ? settingsProjectsReviewGatePull({ date: date2, task: record2.task }) : void 0;
     },
     /** The Disclose AI assistance row's name and its switch's (docs/forge.md, "Disclosing AI assistance"). */
     get disclosureTitle() {
@@ -17530,8 +18217,7 @@ ${events}` : prompt;
     }
   };
   function accountRow(account, quota, providerName, place, firstmate, now, spend, seat) {
-    const row = quota?.providers.find((entry) => entry.accountId === account.id);
-    const view = rowView(account, row, now);
+    const view = rowView(account, quotaRowOf(quota, account.id), now);
     const dimmed = saysNotActive(seat, view);
     if (dimmed) view.verdict = { text: settingsSubscriptionsNotActive(), tone: "neutral" };
     const provider = providerName(account.providerId);
@@ -17591,6 +18277,9 @@ ${events}` : prompt;
       } : {}
     };
   }
+  function quotaRowOf(quota, accountId) {
+    return quota?.providers.find((entry) => entry.accountId === accountId);
+  }
   function intelligencePage(input) {
     const { accounts, snapshot, providers, devices, home, now } = input;
     const nameIn = (list) => (id) => list.find((provider) => provider.id === id)?.name ?? providers.find((provider) => provider.id === id)?.name ?? catalogEntry(id)?.name ?? (isCustomApiProvider(id) ? settingsGeneralCustomApi() : id);
@@ -17608,10 +18297,22 @@ ${events}` : prompt;
         homeSeats.get(account.id)
       )
     );
+    const marked = (label, why) => why === null ? {} : { marked: settingsSubscriptionsComputerMarked({ computer: label, why }) };
     const groups = [
       {
         id: "home",
-        ...devices.length > 0 ? { label: home } : {},
+        ...devices.length > 0 ? {
+          label: home,
+          ...marked(
+            home,
+            computerTabWhy(
+              homeListed.map(
+                (account) => groupRowView(account, quotaRowOf(snapshot, account.id), now, false)
+              ),
+              null
+            )
+          )
+        } : {},
         ...homeRows.length === 0 ? { empty: PHONE_SETTINGS_WORDS.noAccounts } : {},
         rows: homeRows
       },
@@ -17635,11 +18336,18 @@ ${events}` : prompt;
             seats.get(account.id)
           )
         );
+        const why = computerTabWhy(
+          listed.map(
+            (account) => groupRowView(account, quotaRowOf(device.signIns?.quota, account.id), now, true)
+          ),
+          note
+        );
         return {
           id: device.deviceId,
           label: place.label,
           line: DEVICE_SIGN_INS_WORDS.own(place.where),
           ...note ? { note } : {},
+          ...marked(place.label, why),
           ...rows.length === 0 ? {
             empty: device.unanswered ? DEVICE_SIGN_INS_WORDS.unanswered(place.who, home) : DEVICE_SIGN_INS_WORDS.none
           } : {},
@@ -17651,6 +18359,7 @@ ${events}` : prompt;
     return {
       summary: accountsSummary(every.map((row) => ({ signIn: row.signIn !== void 0 }))),
       ...snapshot && snapshot.providers.length > 0 ? { asOf: PHONE_SETTINGS_WORDS.asOf(clockOf(snapshot.fetchedAt)) } : {},
+      ...groups.length > 1 ? { computers: settingsSubscriptionsComputers() } : {},
       groups,
       marks: [
         ...every.some((row) => row.marks.includes(CREW_PREFERRED_MARK)) ? [{ mark: CREW_PREFERRED_MARK, words: SUBSCRIPTIONS_WORDS.crewPreferredMarkTitle }] : [],
@@ -17773,6 +18482,7 @@ ${events}` : prompt;
           rule.stoppedBy === "use-on" ? PHONE_SETTINGS_WORDS.limitedThere(home) : PHONE_SETTINGS_WORDS.stoppedThere(rule.stopped, home)
         ] : [],
         ...rule.state === "draft" && !rule.stopped ? [AUTOMATION_SHEET_WORDS.draftNote] : [],
+        ...rule.runbook ? [automationRunbookNote(rule.runbook)] : [],
         // A rule from a repository's files names its file below instead.
         ...rule.captainRequested || rule.source ? [] : [PHONE_SETTINGS_WORDS.byFirstMate],
         ...fileNotes(rule)
@@ -17971,7 +18681,7 @@ ${events}` : prompt;
     const projects = ordered.map((repo) => {
       const group = groupOf.get(repo.id);
       const personal = repo.kind === "personal";
-      const computers = devices?.length || repo.kind === "project" && repo.origin ? devices ?? [] : null;
+      const computers = devices?.length || repo.kind === "project" ? devices ?? [] : null;
       const words = projectRowWords(repo, folder, computers ? runsOnWhere(repo, computers) : null);
       const cost = personal ? void 0 : costOf(repo.costLimit);
       const projectId = projectOf.get(repo.id);

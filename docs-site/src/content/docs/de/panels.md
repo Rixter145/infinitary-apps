@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "36cb9da5d82b7fde"
-  "#the-apps-own-panels":
-    "34f3e368de2569f9"
-  "#arrange-your-panels":
-    "4bda5ea6d9ff8bf1"
-  "#make-a-rail-wider-or-narrower":
-    "00f9fadcfd6efebd"
-  "#show-a-panel-only-in-some-projects":
-    "64037fac2732e70e"
-  "#remove-a-panel":
-    "2ff4bf3ec6a9225b"
-  "#use-the-keyboard":
-    "8f105bc859d03d84"
-  "#panels-your-first-mate-builds-for-you":
-    "ff78e25c6348225f"
-  "#files-a-panel-shows":
-    "6168c3b263e83377"
-  "#panels-from-your-projects":
-    "ea85538008423599"
-  "#turn-your-panels-off":
-    "8fe81eec21e4708d"
 title: Panels
 description: Panels sitzen links und rechts im Fenster und zeigen deine Aufgaben, die Aktivität deiner Crew und alles, was du deinen ersten Offizier bauen lässt.
 ---
@@ -65,7 +42,7 @@ Du kannst jedes Panel an eine andere Stelle auf einer der beiden Leisten verschi
   Die Liste zeigt die obere und die untere Gruppe jeder Leiste der Reihe nach.
   Zieh eine Zeile, um ihr Panel zu verschieben, oder blende es mit dem Schalter aus oder ein.
   **Auf Standard zurücksetzen** legt jedes Panel wieder an seinen Ausgangsplatz.
-  Es setzt auch beide Leisten auf ihre übliche Breite zurück.
+  Es stellt auch beide Leisten wieder auf ihre übliche Breite.
 - **Durch Bitten.**
   Sag deinem ersten Offizier, wohin ein Panel soll, zum Beispiel „Verschieb Aufgaben auf die linke Leiste“.
 
@@ -76,16 +53,16 @@ Wähl dort eines aus, um es zurück auf die Leiste zu holen.
 
 ## Eine Leiste breiter oder schmaler machen {#make-a-rail-wider-or-narrower}
 
-Zieh am inneren Rand einer Leiste, der Seite, die zu deiner Unterhaltung zeigt, um diese Leiste breiter oder schmaler zu machen.
+Zieh den inneren Rand einer Leiste, die Seite, die deiner Unterhaltung zugewandt ist, um diese Leiste breiter oder schmaler zu machen.
 Jede Leiste behält ihre eigene Breite.
-Eine Leiste beginnt mit einem Fünftel des Fensters und wird nie schmaler als 300 Pixel.
-Sie hört auf, breiter zu werden, solange zwischen zwei breiten Leisten noch eine Karte Platz hat, deshalb bewegen sich die Leisten in einem kleinen Fenster kaum.
-Die Breite wird auf jedem Computer als Anteil des Fensters gespeichert, sodass sie mit dem Fenster wächst und schrumpft.
-Doppelklick auf den Rand stellt die übliche Breite wieder her.
+Eine Leiste ist anfangs ein Fünftel des Fensters breit und wird nie schmaler als 300 Pixel.
+Sie hört auf, breiter zu werden, solange zwischen zwei breiten Leisten noch Platz für eine Karte ist, sodass sich die Leisten in einem kleinen Fenster kaum bewegen.
+Die Breite wird auf jedem Computer als Anteil am Fenster gespeichert, sodass sie mit dem Fenster wächst und schrumpft.
+Doppelklick auf den Rand, um zur üblichen Breite zurückzukehren.
 
-Mit der Tastatur erreichst du den Rand mit Tab, oder du wählst **Breite der linken Leiste ändern** oder **Breite der rechten Leiste ändern** in „Befehle suchen“.
-Die Pfeiltasten nach links und rechts verschieben den Rand, Home und End springen zur schmalsten und breitesten Stellung, und Enter stellt die übliche Breite wieder her.
-Du kannst auch deinen ersten Offizier bitten, zum Beispiel „Mach die rechte Leiste breiter“.
+Über die Tastatur erreichst du den Rand mit Tab, oder wähl **Breite der linken Leiste ändern** oder **Breite der rechten Leiste ändern** in der Befehlssuche.
+Die Pfeiltasten nach links und rechts verschieben den Rand, Home und End springen zur schmalsten und zur breitesten Einstellung, und Enter stellt die übliche Breite wieder her.
+Du kannst auch deinen ersten Offizier bitten, etwa „mach die rechte Leiste breiter“.
 
 ## Ein Panel nur in manchen Projekten zeigen {#show-a-panel-only-in-some-projects}
 
@@ -136,6 +113,9 @@ Du kannst ein eigenes Panel bestellen.
 Sag deinem ersten Offizier, was es zeigen soll, zum Beispiel „Bau mir ein Panel, das das Wetter in Tokio zeigt“.
 Ein Crewmitglied baut es aus den eigenen Bausteinen der App, sodass es aussieht wie der Rest von Infinitary.
 
+Vielleicht hat es schon jemand gebaut: Bitte deinen ersten Offizier, die Panels durchzusehen, die andere teilen.
+Die Karte für ein solches Panel nennt das GitHub-Konto des Autors und was das Panel liest, und nichts wird hinzugefügt, bevor du **Hinzufügen** drückst.
+
 Nachdem deine Crew drei Aufgaben abgeschlossen hat, erscheint oben auf der linken Leiste ein leerer Kasten **Eigenes Panel erstellen**.
 Klick darauf, um die Bitte im Nachrichtenfeld zu beginnen.
 Mit **Ausblenden** darin räumst du ihn für immer weg.
@@ -159,6 +139,13 @@ Blättere und zoome in einem PDF mit den Pfeiltasten und + oder -, spiel ein Vid
 Das Panel behält von jeder Datei eine eigene Kopie, bis zu 2 GB, und gibt die ältesten zuerst ab.
 Seine Kopien verschwinden, wenn du das Panel entfernst.
 Auf deinem iPhone oder iPad öffnet sich die Datei stattdessen in der Vorschau deines Telefons, wie [die Dateien einer Karte](/de/iphone-and-ipad/#open-a-cards-files).
+
+## Was ein Panel lesen kann {#what-a-panel-can-read}
+
+Ein Panel liest nur, was seine Karte beim Hinzufügen genannt hat, zum Beispiel deine Aufgaben oder die Tokens, die jede Aufgabe verbraucht hat.
+Ein Panel kann auch deine Karten und was du darauf gewählt hast lesen, deine Antworten auf Karten, den Verlauf unter deinen Karten und deine Nachrichten an deinen ersten Offizier.
+Seine Karte nennt jedes davon, bevor du **Hinzufügen** wählst, und eine neuere Version, die eines davon will, fragt erneut.
+Ein Panel liest nie den ganzen Text einer Karte oder deine Einstellungen.
 
 ## Panels aus deinen Projekten {#panels-from-your-projects}
 

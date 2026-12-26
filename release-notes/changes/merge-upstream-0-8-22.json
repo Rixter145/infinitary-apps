@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "merge-upstream-0-8-22",
+      "reason": "Merge upstream stable 0.8.22 into the fork and keep the fork's own features; the upstream changes carry their own release notes, and this merge adds no behavior of its own."
+    }
+  ]
+}

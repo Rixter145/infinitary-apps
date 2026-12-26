@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "36cb9da5d82b7fde"
-  "#the-apps-own-panels":
-    "34f3e368de2569f9"
-  "#arrange-your-panels":
-    "4bda5ea6d9ff8bf1"
-  "#make-a-rail-wider-or-narrower":
-    "00f9fadcfd6efebd"
-  "#show-a-panel-only-in-some-projects":
-    "64037fac2732e70e"
-  "#remove-a-panel":
-    "2ff4bf3ec6a9225b"
-  "#use-the-keyboard":
-    "8f105bc859d03d84"
-  "#panels-your-first-mate-builds-for-you":
-    "ff78e25c6348225f"
-  "#files-a-panel-shows":
-    "6168c3b263e83377"
-  "#panels-from-your-projects":
-    "ea85538008423599"
-  "#turn-your-panels-off":
-    "8fe81eec21e4708d"
 title: Painéis
 description: Os painéis ficam nos lados esquerdo e direito da janela e mostram suas tarefas, a atividade da sua tripulação e qualquer outra coisa que você peça ao seu imediato para criar.
 ---
@@ -65,7 +42,7 @@ Você pode mover qualquer painel para outro lugar em qualquer uma das barras lat
   A lista mostra em ordem os grupos de cima e de baixo de cada barra lateral.
   Arraste uma linha para mover o painel dela, ou use a chave dela para ocultá-lo ou mostrá-lo.
   **Redefinir para o padrão** devolve cada painel ao lugar onde começou.
-  Isso também devolve as duas barras laterais à largura habitual.
+  Também devolve as duas barras laterais à largura habitual.
 - **Pedindo.**
   Diga ao seu imediato onde você quer um painel, como “mova Tarefas para a barra lateral esquerda”.
 
@@ -76,16 +53,16 @@ Escolha um ali para trazê-lo de volta à barra lateral.
 
 ## Alargar ou estreitar uma barra lateral {#make-a-rail-wider-or-narrower}
 
-Arraste a borda interna de uma barra lateral, o lado voltado para a sua conversa, para deixar essa barra mais larga ou mais estreita.
-Cada barra lateral guarda a própria largura.
-Uma barra lateral começa com um quinto da janela e nunca fica abaixo de 300 pixels.
-Ela para de alargar enquanto ainda couber um cartão entre duas barras largas, por isso em uma janela pequena as barras quase não se movem.
-A largura é salva em cada computador como uma parte da janela, então ela cresce e diminui junto com a janela.
+Arraste a borda interna de uma barra lateral, o lado voltado para a sua conversa, para alargá-la ou estreitá-la.
+Cada barra lateral mantém a própria largura.
+Uma barra lateral começa com um quinto da janela e nunca fica com menos de 300 pixels.
+Ela para de alargar enquanto ainda há espaço para um cartão entre duas barras laterais largas, então em uma janela pequena elas quase não se movem.
+A largura é salva em cada computador como uma parte da janela, então ela aumenta e diminui junto com a janela.
 Clique duas vezes na borda para voltar à largura habitual.
 
-Pelo teclado, chegue à borda com Tab, ou escolha **Redimensionar a barra lateral esquerda** ou **Redimensionar a barra lateral direita** em Buscar comandos.
-As setas esquerda e direita movem a borda, Home e End vão para a largura mínima e a máxima, e Enter volta à largura habitual.
-Você também pode pedir ao seu imediato, como “deixe a barra lateral direita mais larga”.
+Pelo teclado, chegue à borda com Tab, ou escolha **Redimensionar a barra lateral esquerda** ou **Redimensionar a barra lateral direita** na busca de comandos.
+As setas para a esquerda e para a direita movem a borda, Home e End pulam para a menor e a maior largura, e Enter volta à largura habitual.
+Você também pode pedir ao seu imediato, como “alargue a barra lateral direita”.
 
 ## Mostrar um painel só em alguns projetos {#show-a-panel-only-in-some-projects}
 
@@ -136,6 +113,9 @@ Você pode pedir um painel só seu.
 Diga ao seu imediato o que ele deve mostrar, como “Crie um painel que mostre o tempo em Tóquio”.
 Um tripulante o cria com as próprias peças do app, então ele fica com a mesma cara do resto do Infinitary.
 
+Talvez alguém já tenha feito: peça ao seu imediato para procurar entre os painéis que as pessoas compartilham.
+O cartão de um deles diz a conta do GitHub do autor e o que o painel lê, e nada é adicionado até você pressionar **Adicionar**.
+
 Depois que sua tripulação termina três tarefas, uma caixa vazia **Crie seu próprio painel** aparece no alto da barra lateral esquerda.
 Clique nela para começar o pedido na caixa de mensagem.
 Clique em **Ocultar** nela para tirá-la de vez.
@@ -159,6 +139,13 @@ Passe as páginas e dê zoom em um PDF com as setas e + ou -, reproduza um víde
 O painel guarda sua própria cópia de cada arquivo, até 2 GB, e descarta as mais antigas primeiro.
 As cópias vão embora quando você remove o painel.
 No seu iPhone ou iPad, o arquivo abre no visualizador do seu celular, como [os arquivos de um cartão](/pt-br/iphone-and-ipad/#open-a-cards-files).
+
+## O que um painel pode ler {#what-a-panel-can-read}
+
+Um painel lê só o que o cartão dele nomeou quando você o adicionou, como suas tarefas ou os tokens que cada tarefa usou.
+Um painel também pode ler seus cartões e o que você escolheu neles, suas respostas nos cartões, as conversas dos seus cartões e suas mensagens ao seu imediato.
+O cartão dele nomeia cada um desses antes de você escolher **Adicionar**, e uma versão mais nova que queira um deles pergunta de novo.
+Um painel nunca lê o texto completo de um cartão nem suas configurações.
 
 ## Painéis dos seus projetos {#panels-from-your-projects}
 

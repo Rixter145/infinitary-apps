@@ -1,0 +1,267 @@
+{
+
+  "ar": {
+
+    "start": "42bbe39f0a6a2f1c",
+
+    "#the-sections": "e0ef83d2a6bda6fc",
+
+    "#general": "b8777c3903ae3668",
+
+    "#appearance": "af57c96b1f4c2180",
+
+    "#fonts": "1aabbfb466bd221d",
+
+    "#language": "f15e166776720f31",
+
+    "#sound": "ce8c318fad843683",
+
+    "#devices": "335b43c23c6e100e",
+
+    "#runbooks": "c087bb55ce4698c1",
+
+    "#community": "21d5841203019718"
+
+  },
+
+  "de": {
+
+    "start": "42bbe39f0a6a2f1c",
+
+    "#the-sections": "e0ef83d2a6bda6fc",
+
+    "#general": "b8777c3903ae3668",
+
+    "#appearance": "af57c96b1f4c2180",
+
+    "#fonts": "1aabbfb466bd221d",
+
+    "#language": "f15e166776720f31",
+
+    "#sound": "ce8c318fad843683",
+
+    "#devices": "335b43c23c6e100e",
+
+    "#runbooks": "c087bb55ce4698c1",
+
+    "#community": "21d5841203019718"
+
+  },
+
+  "es": {
+
+    "start": "42bbe39f0a6a2f1c",
+
+    "#the-sections": "e0ef83d2a6bda6fc",
+
+    "#general": "b8777c3903ae3668",
+
+    "#appearance": "af57c96b1f4c2180",
+
+    "#fonts": "1aabbfb466bd221d",
+
+    "#language": "f15e166776720f31",
+
+    "#sound": "ce8c318fad843683",
+
+    "#devices": "335b43c23c6e100e",
+
+    "#runbooks": "c087bb55ce4698c1",
+
+    "#community": "21d5841203019718"
+
+  },
+
+  "fr": {
+
+    "start": "42bbe39f0a6a2f1c",
+
+    "#the-sections": "e0ef83d2a6bda6fc",
+
+    "#general": "b8777c3903ae3668",
+
+    "#appearance": "af57c96b1f4c2180",
+
+    "#fonts": "1aabbfb466bd221d",
+
+    "#language": "f15e166776720f31",
+
+    "#sound": "ce8c318fad843683",
+
+    "#devices": "335b43c23c6e100e",
+
+    "#runbooks": "c087bb55ce4698c1",
+
+    "#community": "21d5841203019718"
+
+  },
+
+  "ja": {
+
+    "start": "42bbe39f0a6a2f1c",
+
+    "#the-sections": "e0ef83d2a6bda6fc",
+
+    "#general": "b8777c3903ae3668",
+
+    "#appearance": "af57c96b1f4c2180",
+
+    "#fonts": "1aabbfb466bd221d",
+
+    "#language": "f15e166776720f31",
+
+    "#sound": "ce8c318fad843683",
+
+    "#devices": "335b43c23c6e100e",
+
+    "#runbooks": "c087bb55ce4698c1",
+
+    "#community": "21d5841203019718"
+
+  },
+
+  "ko": {
+
+    "start": "42bbe39f0a6a2f1c",
+
+    "#the-sections": "e0ef83d2a6bda6fc",
+
+    "#general": "b8777c3903ae3668",
+
+    "#appearance": "af57c96b1f4c2180",
+
+    "#fonts": "1aabbfb466bd221d",
+
+    "#language": "f15e166776720f31",
+
+    "#sound": "ce8c318fad843683",
+
+    "#devices": "335b43c23c6e100e",
+
+    "#runbooks": "c087bb55ce4698c1",
+
+    "#community": "21d5841203019718"
+
+  },
+
+  "pt-br": {
+
+    "start": "42bbe39f0a6a2f1c",
+
+    "#the-sections": "e0ef83d2a6bda6fc",
+
+    "#general": "b8777c3903ae3668",
+
+    "#appearance": "af57c96b1f4c2180",
+
+    "#fonts": "1aabbfb466bd221d",
+
+    "#language": "f15e166776720f31",
+
+    "#sound": "ce8c318fad843683",
+
+    "#devices": "335b43c23c6e100e",
+
+    "#runbooks": "c087bb55ce4698c1",
+
+    "#community": "21d5841203019718"
+
+  },
+
+  "ru": {
+
+    "start": "42bbe39f0a6a2f1c",
+
+    "#the-sections": "e0ef83d2a6bda6fc",
+
+    "#general": "b8777c3903ae3668",
+
+    "#appearance": "af57c96b1f4c2180",
+
+    "#fonts": "1aabbfb466bd221d",
+
+    "#language": "f15e166776720f31",
+
+    "#sound": "ce8c318fad843683",
+
+    "#devices": "335b43c23c6e100e",
+
+    "#runbooks": "c087bb55ce4698c1",
+
+    "#community": "21d5841203019718"
+
+  },
+
+  "vi": {
+
+    "start": "42bbe39f0a6a2f1c",
+
+    "#the-sections": "e0ef83d2a6bda6fc",
+
+    "#general": "b8777c3903ae3668",
+
+    "#appearance": "af57c96b1f4c2180",
+
+    "#fonts": "1aabbfb466bd221d",
+
+    "#language": "f15e166776720f31",
+
+    "#sound": "ce8c318fad843683",
+
+    "#devices": "335b43c23c6e100e",
+
+    "#runbooks": "c087bb55ce4698c1",
+
+    "#community": "21d5841203019718"
+
+  },
+
+  "zh-hans": {
+
+    "start": "42bbe39f0a6a2f1c",
+
+    "#the-sections": "e0ef83d2a6bda6fc",
+
+    "#general": "b8777c3903ae3668",
+
+    "#appearance": "af57c96b1f4c2180",
+
+    "#fonts": "1aabbfb466bd221d",
+
+    "#language": "f15e166776720f31",
+
+    "#sound": "ce8c318fad843683",
+
+    "#devices": "335b43c23c6e100e",
+
+    "#runbooks": "c087bb55ce4698c1",
+
+    "#community": "21d5841203019718"
+
+  },
+
+  "zh-hant": {
+
+    "start": "42bbe39f0a6a2f1c",
+
+    "#the-sections": "e0ef83d2a6bda6fc",
+
+    "#general": "b8777c3903ae3668",
+
+    "#appearance": "af57c96b1f4c2180",
+
+    "#fonts": "1aabbfb466bd221d",
+
+    "#language": "f15e166776720f31",
+
+    "#sound": "ce8c318fad843683",
+
+    "#devices": "335b43c23c6e100e",
+
+    "#runbooks": "c087bb55ce4698c1",
+
+    "#community": "21d5841203019718"
+
+  }
+
+}

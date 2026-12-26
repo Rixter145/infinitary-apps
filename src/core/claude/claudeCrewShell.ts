@@ -1,6 +1,6 @@
 import { accessSync, constants, statSync } from "node:fs";
 import { delimiter, join } from "node:path";
-import { CREW_SHELL_PROGRAM } from "../axi/names";
+import { CREW_SHELL_PATH_ENV, CREW_SHELL_PROGRAM } from "../axi/names";
 import { hostPlatform } from "../platform";
 
 /**
@@ -29,6 +29,13 @@ import { hostPlatform } from "../platform";
  * opens the app's commands, which are shell scripts with no Windows ending,
  * as documents, so Windows asks the person which app to use and the command
  * never runs.
+ *
+ * Elsewhere the program also puts the client's search path back ahead of
+ * the command (`CREW_SHELL_PATH_ENV`): the command's shell runs the person's
+ * start-up files first, which may set another, and the client's shell
+ * snapshot that sets it again can lack that line, since the client stops
+ * writing the snapshot after 10 s when start-up files run slowly, as when
+ * many sessions start at once after the app restarts (INF-16408).
  */
 export function withCrewShell(
   env: NodeJS.ProcessEnv,
@@ -46,7 +53,12 @@ export function withCrewShell(
   if (windows) return { ...crew, CLAUDE_CODE_SHELL_PREFIX: program };
   const clientShell = crewClientShell(crew, runs);
   if (!clientShell) return crew;
-  return { ...crew, CLAUDE_CODE_SHELL: clientShell, CLAUDE_CODE_SHELL_PREFIX: program };
+  return {
+    ...crew,
+    CLAUDE_CODE_SHELL: clientShell,
+    CLAUDE_CODE_SHELL_PREFIX: program,
+    [CREW_SHELL_PATH_ENV]: env.PATH ?? "",
+  };
 }
 
 /** The shell the Claude client picks first for its commands, in its own order. */

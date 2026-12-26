@@ -1,0 +1,10 @@
+{
+  "activityLeftRailWidthReset": "levý panel zpět na výchozí šířku",
+  "activityLeftRailWidthSet": "levý panel nastaven na {percent} % okna",
+  "activityMadeAPicture": "Vytvořil obrázek",
+  "activityMadePicture": "Vytvořil obrázek: {path}",
+  "activityPanelLinesLabel": "Řádky aktivity",
+  "activityRightRailWidthReset": "pravý panel zpět na výchozí šířku",
+  "activityRightRailWidthSet": "pravý panel nastaven na {percent} % okna",
+  "activitySearchedWebWith": "Hledal na webu „{query}“ pomocí služby {source}"
+}

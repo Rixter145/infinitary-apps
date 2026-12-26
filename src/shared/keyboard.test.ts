@@ -124,6 +124,7 @@ describe("the command catalog", () => {
       // INF-1988: the approved Runbooks tab and folder are chosen by name.
       "settings.runbooks",
       "runbooks.open-folder",
+      "settings.community", // The approved Community tab, chosen by name.
       "settings.usage",
       "settings.automation",
       "settings.integrations",
@@ -184,6 +185,8 @@ describe("the command catalog", () => {
       "cards.choice-2",
       "cards.choice-3",
       "cards.choice-4",
+      // INF-17040's plan: the shown card's review button's model menu.
+      "cards.review-model",
       "regions.next",
       "regions.previous",
       "regions.left",
@@ -272,6 +275,7 @@ describe("the command catalog", () => {
       // INF-1988: the shell opens the approved Runbooks tab and folder.
       "settings.runbooks",
       "runbooks.open-folder",
+      "settings.community",
       "settings.usage",
       "settings.automation",
       "settings.integrations",
@@ -281,6 +285,7 @@ describe("the command catalog", () => {
       "automation.pause-all",
       "ambient.toggle",
       "ambient.style",
+      "private.toggle",
       "crew-grouping.computer",
       "crew-grouping.project",
       "crew-grouping.none",
