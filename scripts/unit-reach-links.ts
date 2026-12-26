@@ -310,7 +310,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   // changeChecks.ts drops the batch check's name from every reading these cases make.
   // Of the merge review tests split out of one file, only the contributor cases import it.
   {
-    owns: (path) => path === "src/shared/batches.ts",
+    owns: (path) => path === "src/shared/batches.ts" || path === "src/shared/batchHolds.ts",
     readers: [
       "src/core/orchestrator/mergeReviews.skipRules.test.ts",
       "src/core/orchestrator/mergeReviews.test.ts",

@@ -382,7 +382,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
   {
     // This journey hands the registry its batch record without naming the
     // record's type, so no import reaches it from the file that owns the shape.
-    paths: ["src/shared/batches.ts"],
+    paths: ["src/shared/batches.ts", "src/shared/batchHolds.ts"],
     specs: ["batch-panel-controls.spec.ts"],
     request: true,
   },
