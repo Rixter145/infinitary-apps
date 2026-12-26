@@ -6,6 +6,7 @@ import { hostEnv, SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV, withTaskShell 
 import type { TypedWake, WakeLane } from "../orchestrator/wakes";
 import { appendOverflow, capWithOverflow, overflowFilePath } from "../overflow";
 import { windowsBash } from "../pi/windowsBash";
+import { OUTPUT_LIMIT_BYTES, outputSizeWords } from "../placed/outputLimit";
 import { descendsFrom, type ProcessReading, readProcesses } from "../placed/processResources";
 import { processRoots } from "../placed/processRoots";
 import type { ShellGroups } from "../placed/shellGroups";
@@ -18,7 +19,6 @@ import { JobStore } from "../storage/jobStore";
 import { asTaskProgram } from "../taskPrograms";
 import { isExecutable } from "../userBin";
 import { atUtilityQos } from "../utilityQos";
-import { OUTPUT_LIMIT_BYTES, outputSizeWords } from "./outputLimit";
 
 /**
  * Background jobs for the event-driven bash tool (R2): a command that

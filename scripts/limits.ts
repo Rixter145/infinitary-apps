@@ -1529,7 +1529,7 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   // The approved disk plan sets 20 GB (docs/heavy-runs.md, "A command whose output runs away").
-  "src/core/jobs/outputLimit.ts": {
+  "src/core/placed/outputLimit.ts": {
     OUTPUT_LIMIT_BYTES: record("the command is stopped and its crewmate is told to write less"),
   },
   "src/core/placed/outputWatch.ts": {

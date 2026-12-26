@@ -317,7 +317,7 @@ It only informs: the line never ends, pauses or slows a run, and a run waiting o
 
 ## A command whose output runs away
 
-A crewmate's command may save at most 20 GB of output (`OUTPUT_LIMIT_BYTES`, `src/core/jobs/outputLimit.ts`); past that the app stops it and tells its crewmate, since a full disk stops every task on the computer.
+A crewmate's command may save at most 20 GB of output (`OUTPUT_LIMIT_BYTES`, `src/core/placed/outputLimit.ts`); past that the app stops it and tells its crewmate, since a full disk stops every task on the computer.
 
 - **A Pi crewmate's command** prints through the app (`JobManager`), which counts what it prints, keeps nothing past the limit and stops the command's whole process tree.
   Its ordinary `job-exit` wake tells the crewmate, and the output's last line says the app stopped it and why.

@@ -10,9 +10,9 @@
 import { LOAD_COMMAND } from "@shared/load";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { JOB_ID } from "../jobs/jobManager";
-import { outputSizeWords } from "../jobs/outputLimit";
 import { capWithOverflow } from "../overflow";
 import type { CrewMemoryFacts } from "../placed/crewMemoryNotices";
+import { outputSizeWords } from "../placed/outputLimit";
 import type { OutputStopFacts } from "../placed/outputStopNotices";
 import type { QuietRunFacts } from "../placed/quietRun";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";

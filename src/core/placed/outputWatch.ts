@@ -1,11 +1,11 @@
 import { lstat, readdir } from "node:fs/promises";
 import { basename, join, relative, sep } from "node:path";
 import type { OutputStop } from "@shared/load";
-import { OUTPUT_LIMIT_BYTES } from "../jobs/outputLimit";
 import { hostPlatform } from "../platform";
 import { eligibility } from "./diskBrake";
 import { readDiskOpenFiles } from "./diskOpenFiles";
 import { endHolder, type FolderHolder } from "./folderHolders";
+import { OUTPUT_LIMIT_BYTES } from "./outputLimit";
 import { type ProcessReading, readProcesses } from "./processResources";
 import type { ShellGroups } from "./shellGroups";
 import {
