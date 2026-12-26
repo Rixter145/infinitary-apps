@@ -39,6 +39,7 @@ describe("infinitary-env.d.ts", () => {
     const exported = [
       CONTRACTS_PATH,
       join(dirname(CONTRACTS_PATH), "knowledgeContracts.ts"),
+      join(dirname(CONTRACTS_PATH), "panelShownFiles.ts"),
     ].flatMap((path) => [
       ...readFileSync(path, "utf8").matchAll(/^export (type|interface) (\w+)/gm),
     ]);

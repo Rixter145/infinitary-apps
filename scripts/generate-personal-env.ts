@@ -14,7 +14,7 @@ import ts from "typescript";
  *
  * What is rendered: every exported type alias and interface of contracts.ts,
  * with its JSDoc, inside `declare module "@infinitary/contracts"`, each
- * sibling file it re-exports whole (`export type * from "./x"`) rendered the
+ * sibling file it re-exports whole (`export * from "./x"` or `export type * from "./x"`) rendered the
  * same way where that line stands, and the one other
  * module a panel imports from its own folder: a stylesheet, which the
  * compiler admits as text (docs/ui-plugins.md, "A panel's cards"). The
@@ -71,12 +71,12 @@ function contractBlocks(
   return file.statements.flatMap((statement): string[] => {
     if (
       ts.isExportDeclaration(statement) &&
-      statement.isTypeOnly &&
       !statement.exportClause &&
       statement.moduleSpecifier &&
       ts.isStringLiteral(statement.moduleSpecifier)
     ) {
       const specifier = statement.moduleSpecifier.text;
+      if (!specifier.startsWith("./")) return [];
       return contractBlocks(specifier, readSibling(specifier), readSibling);
     }
     if (!ts.isTypeAliasDeclaration(statement) && !ts.isInterfaceDeclaration(statement)) return [];
