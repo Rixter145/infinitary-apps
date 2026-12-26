@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -11,7 +11,7 @@ const quoted = (text) => `'${text.replaceAll("'", "''")}'`;
  * is back. No administrator rights: it runs while this user is signed in.
  * In that session node.exe would open a console window that, closed, ends the
  * run mid-delete, so a headless console hosts it. That host answers 0 whatever
- * node answered; the result list carries the run's problems.
+ * node answered, or when node never started, so `check` reads the result list.
  */
 function windowsScript({ name, at, command }) {
   const host = join(process.env.SystemRoot ?? "C:\\Windows", "System32", "conhost.exe");
@@ -84,4 +84,51 @@ export function schedule({ name, at, command, print }) {
   must("systemctl", ["--user", "daemon-reload"]);
   must("systemctl", ["--user", "enable", "--now", `${name}.timer`]);
   return `Enabled the user timer ${name}.timer, daily at ${at} Pacific. It runs while you are signed out only with lingering on (loginctl enable-linger).`;
+}
+
+/** When Task Scheduler last started the daily run, or null when it never has. */
+export function lastWindowsStart(name) {
+  if (process.platform !== "win32") {
+    throw new Error(`check reads Windows Task Scheduler; here, systemctl --user status ${name}`);
+  }
+  const script = [
+    "$ErrorActionPreference = 'Stop'",
+    `$task = Get-ScheduledTask -TaskPath '\\' -TaskName ${quoted(name)}`,
+    "$last = ($task | Get-ScheduledTaskInfo).LastRunTime",
+    "$started = if ($last) { $last.ToUniversalTime().ToString('o') } else { $null }",
+    "ConvertTo-Json -Compress @{ started = $started; running = $task.State -eq 'Running' }",
+  ].join("\n");
+  const done = spawnSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", script], {
+    encoding: "utf8",
+    timeout: 120_000,
+  });
+  if (done.status !== 0) {
+    throw new Error(`the scheduled task ${name} could not be read: ${(done.stderr || "").trim()}`);
+  }
+  const { started, running } = JSON.parse(done.stdout);
+  const at = started === null ? Number.NaN : Date.parse(started);
+  // Task Scheduler dates a task that never ran in 1999.
+  return at > Date.parse("2000-01-01") ? { at, running } : null;
+}
+
+// A start writes its list under the time it began, moments after Task Scheduler's own.
+const START_MS = 10 * 60_000;
+
+/** Why the daily run's last start is no success, one line each; none when it is. */
+export function startProblems(start, reportDir) {
+  if (!start) return ["the daily run has never started"];
+  if (start.running) return ["the daily run is still going"];
+  const began = new Date(start.at).toISOString();
+  const lists = readdirSync(reportDir)
+    .filter((name) => /^cleanup-.*\.json$/.test(name))
+    .sort()
+    .map((name) => JSON.parse(readFileSync(join(reportDir, name), "utf8")));
+  // Task Scheduler keeps whole seconds.
+  const list = lists.find(({ startedAt }) => {
+    const after = Date.parse(startedAt) - start.at;
+    return after > -1000 && after < START_MS;
+  });
+  if (!list) return [`the run started ${began} left no result list, so it failed`];
+  if (!list.finishedAt && list.problems.length === 0) return [`the run started ${began} failed`];
+  return list.problems;
 }

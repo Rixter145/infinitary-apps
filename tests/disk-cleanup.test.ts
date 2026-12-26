@@ -25,6 +25,7 @@ import { basename, dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { installRunning } from "../scripts/disk-cleanup/processes.mjs";
+import { startProblems } from "../scripts/disk-cleanup/schedule.mjs";
 import { cleanCaches } from "../scripts/disk-cleanup/tools.mjs";
 import { openDatabase } from "../src/core/storage/db";
 import { seedTask } from "../src/core/tasks/seedTask";
@@ -507,6 +508,97 @@ describe.skipIf(process.platform === "darwin")("a run that may only list", () =>
   });
 });
 
+// The follow-up ask: "folders are no longer judged twice".
+describe.skipIf(process.platform === "darwin")("a deleting run's one judgment of a folder", () => {
+  let machine: ReturnType<typeof computer>;
+  let copy: string;
+  let gitCalls: string;
+
+  beforeAll(() => {
+    machine = computer();
+    machine.task("behind", "cancelled");
+    copy = machine.clone(join(machine.worktrees, "behind"));
+    write(join(copy, "work.txt"));
+    git(copy, "add", ".");
+    git(copy, "commit", "--quiet", "-m", "work");
+    git(copy, "push", "--quiet", "origin", "HEAD:shared");
+    // Someone else's commit on top: the copy has not fetched the remote's tip.
+    git(machine.project, "fetch", "--quiet", "origin", "shared");
+    git(machine.project, "checkout", "--quiet", "--detach", "FETCH_HEAD");
+    git(machine.project, "commit", "--quiet", "--allow-empty", "-m", "more");
+    git(machine.project, "push", "--quiet", "origin", "HEAD:shared");
+    machine.save();
+    expect(machine.cli("approve").status).toBe(0);
+    const trace = join(machine.root, "git-trace.txt");
+    vi.stubEnv("GIT_TRACE", trace);
+    machine.run("--apply");
+    vi.unstubAllEnvs();
+    gitCalls = readFileSync(trace, "utf8");
+  });
+
+  afterAll(() => {
+    machine.db.close();
+    machine.kanban.close();
+  });
+
+  it("asks Git for the copy's changes once", () => {
+    expect(gitCalls.match(/git status --porcelain/g)).toHaveLength(1);
+  });
+
+  it("removes a copy whose saved commits sit below a newer commit on the remote", () => {
+    expect(existsSync(copy)).toBe(false);
+  });
+});
+
+// The follow-up asks: "schedule honours --limit-minutes" and "a Windows run
+// that ends without a result list is not read as success".
+describe.skipIf(process.platform === "darwin")("the daily run", () => {
+  let machine: ReturnType<typeof computer>;
+  let ran: number;
+  let reports: string;
+
+  beforeAll(() => {
+    machine = computer();
+    machine.save();
+    reports = machine.settings.reportDir;
+    ran = Date.now();
+    machine.run();
+  });
+
+  afterAll(() => {
+    machine.db.close();
+    machine.kanban.close();
+  });
+
+  it("is registered with the time limit it was given", () => {
+    const shown = machine.cli("schedule", "--print", "--limit-minutes", "45");
+    expect(shown.stdout).toMatch(/"--apply" "--limit-minutes" "45"/);
+  });
+
+  it("succeeded when its start left a finished list with no problem", () => {
+    expect(startProblems({ at: ran, running: false }, reports)).toEqual([]);
+  });
+
+  it("failed when its start left no list, whatever other runs left", () => {
+    for (const at of [ran + DAY, ran - DAY]) {
+      expect(startProblems({ at, running: false }, reports).join()).toMatch(/left no result list/);
+    }
+  });
+
+  it("is no success before it has started or while it is going", () => {
+    expect(startProblems(null, reports).join()).toMatch(/never started/);
+    expect(startProblems({ at: ran, running: true }, reports).join()).toMatch(/still going/);
+  });
+
+  it("carries the problems its list holds", () => {
+    const reportDir = join(machine.root, "unapproved-reports");
+    machine.save({ reportDir });
+    const at = Date.now();
+    machine.run("--apply");
+    expect(startProblems({ at, running: false }, reportDir).join()).toMatch(/no approval/);
+  });
+});
+
 describe.skipIf(process.platform === "darwin")("a Docker engine that does not answer", () => {
   let machine: ReturnType<typeof computer>;
 
@@ -719,6 +811,12 @@ describe("cache cleanup", () => {
     `${node} "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js" ci`,
     "C:\\Program Files\\nodejs\\node.exe C:\\tools\\pnpm\\bin\\pnpm.mjs install --frozen-lockfile",
     "node /usr/local/bin/pnpm --filter app add zod",
+    `${node} "C:\\Program Files\\nodejs\\node_modules\\npm\\bin\\npm-cli.js" clean-install`,
+    `${node} "C:\\Program Files\\nodejs\\node_modules\\corepack\\dist\\corepack.js" pnpm install`,
+    "node /usr/local/bin/corepack pnpm@9.1.0 install",
+    "node /usr/local/bin/corepack yarn",
+    "node /usr/local/bin/yarn",
+    "node /usr/local/bin/yarn.js --cwd app --frozen-lockfile",
     "uv.exe pip install torch",
     "python3 -m pip install requests",
     "uv.exe tool uvx some-server",
@@ -732,6 +830,10 @@ describe("cache cleanup", () => {
     'bash -c "sleep 60; npm install --silent"',
     'claude.exe --allowedTools "Bash(pnpm install *)"',
     "node /usr/local/bin/pnpm run build add",
+    "node /usr/local/bin/yarn dev",
+    "node /usr/local/bin/yarn --version",
+    "node /usr/local/bin/corepack enable yarn",
+    "node /usr/local/bin/corepack pnpm run build",
   ])("does not count a program that only names an install: %s", (command) => {
     expect(installRunning([row(command)])).toBe(false);
   });
