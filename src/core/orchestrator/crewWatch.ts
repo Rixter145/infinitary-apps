@@ -273,7 +273,11 @@ export class CrewWatch {
     const branchesKept = await retireLeftoverBranches(this.core);
     const parts: string[] = [];
     if (waiting.length > 0) {
-      parts.push(englishOf(said("crewRunningCopiesKept", { count: waiting.length, names: listSome(waiting) })));
+      parts.push(
+        englishOf(
+          said("crewRunningCopiesKept", { count: waiting.length, names: listSome(waiting) }),
+        ),
+      );
     }
     if (unsaved.length > 0) {
       parts.push(

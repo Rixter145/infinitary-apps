@@ -17,9 +17,9 @@ import { retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
 import { hostEnv } from "../hostEnv";
 import type { AppPaths } from "../paths";
-import { projectFolderChanges } from "../projectFiles/readFolder";
 import { foldersPrograms, programRunsFrom } from "../placed/folderHolders";
 import { rm } from "../plainFs";
+import { projectFolderChanges } from "../projectFiles/readFolder";
 import { atUtilityQos } from "../utilityQos";
 import {
   defaultBranchName,
@@ -28,6 +28,7 @@ import {
   resolveCommit,
   reviewDiffBase,
 } from "./changeReading";
+import { deleteTree, removeTree } from "./deleteTree";
 import { forgeAuthRequired } from "./forgeAuth";
 import {
   APP_GIT_EMAIL,
@@ -85,7 +86,6 @@ import {
   OLDER_SEEDED_REF,
   SEEDED_REF,
 } from "./workspaceRefs";
-import { deleteTree, removeTree } from "./deleteTree";
 import { isMatchingWorktree, worktreePlace } from "./worktreePlace";
 import {
   copyToTakeBack,
@@ -1628,7 +1628,8 @@ export class WorkspaceService {
     const sweep: Promise<void> = foldersPrograms(dirs)
       .then((running) => {
         for (const dir of dirs)
-          if (!running.has(dir)) this.deleteInBackground(dir, this.options.deleteTree ?? removeTree);
+          if (!running.has(dir))
+            this.deleteInBackground(dir, this.options.deleteTree ?? removeTree);
       })
       .catch(() => {})
       .finally(() => {

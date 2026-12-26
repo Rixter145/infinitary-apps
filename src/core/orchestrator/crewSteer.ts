@@ -262,23 +262,15 @@ export class CrewSteer {
    * record before they steer.
    */
   programEvent(taskId: string, wake: TypedWake): void {
-    this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(taskId, wake, {
-      actor: "supervisor",
-      via: "supervision",
-      decision: null,
-      cardId: null,
-    }).catch(() => {
-      console.warn("[crew] A program event's steer not delivered.");
-    });
+    this.steerSupervisorWake(taskId, wake);
   }
 
-  /**
-   * The app stopped a background command whose saved output reached the limit
-   * (docs/heavy-runs.md, "A command whose output runs away"): its crewmate
-   * hears once per stop, which `OutputStopNotices` records before it steers.
-   */
+  /** The app stopped a command for its output's size: its crewmate hears once per stop (docs/heavy-runs.md). */
   outputStopped(taskId: string, wake: TypedWake): void {
+    this.steerSupervisorWake(taskId, wake);
+  }
+
+  private steerSupervisorWake(taskId: string, wake: TypedWake): void {
     this.core.options.tasks.turns.endIdle(taskId);
     void this.steerInternal(taskId, wake, {
       actor: "supervisor",
@@ -286,7 +278,7 @@ export class CrewSteer {
       decision: null,
       cardId: null,
     }).catch(() => {
-      console.warn("[crew] A stopped command's steer not delivered.");
+      console.warn("[crew] A supervisor event's steer not delivered.");
     });
   }
 
