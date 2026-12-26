@@ -1616,6 +1616,7 @@ public enum PhoneMessages {
     public static func `crewQuietBacklog`(`count`: Int) -> String { PhoneWords.format("crewQuietBacklog", [`count`]) }
     public static func `crewQuietQueued`(`count`: Int) -> String { PhoneWords.format("crewQuietQueued", [`count`]) }
     public static func `crewQuietWaiting`(`count`: Int) -> String { PhoneWords.format("crewQuietWaiting", [`count`]) }
+    public static func `crewRunningCopiesKept`(`count`: Int, `names`: String) -> String { PhoneWords.format("crewRunningCopiesKept", [`count`, `names`]) }
     public static func `crewStateIdle`() -> String { PhoneWords.format("crewStateIdle", []) }
     public static func `crewStateWorking`() -> String { PhoneWords.format("crewStateWorking", []) }
     public static func `crewSummaryAnotherTask`() -> String { PhoneWords.format("crewSummaryAnotherTask", []) }
@@ -8100,6 +8101,7 @@ public enum PhoneMessages {
     public static func `taskTagsRemovedByFirstMate`(`tags`: String) -> String { PhoneWords.format("taskTagsRemovedByFirstMate", [`tags`]) }
     public static func `taskTagsRemovedByYou`(`tags`: String) -> String { PhoneWords.format("taskTagsRemovedByYou", [`tags`]) }
     public static func `taskTagsTagRemoved`(`tag`: String) -> String { PhoneWords.format("taskTagsTagRemoved", [`tag`]) }
+    public static func `taskTempProgramRunning`() -> String { PhoneWords.format("taskTempProgramRunning", []) }
     public static func `taskTimeDaysHours`(`days`: String, `hours`: String) -> String { PhoneWords.format("taskTimeDaysHours", [`days`, `hours`]) }
     public static func `taskTimeHoursMinutes`(`hours`: String, `minutes`: String) -> String { PhoneWords.format("taskTimeHoursMinutes", [`hours`, `minutes`]) }
     public static func `taskTimeLaneChecks`() -> String { PhoneWords.format("taskTimeLaneChecks", []) }
@@ -10122,6 +10124,7 @@ extension PhoneWords {
         "crewQuietBacklog": ["count"],
         "crewQuietQueued": ["count"],
         "crewQuietWaiting": ["count"],
+        "crewRunningCopiesKept": ["count", "names"],
         "crewStateIdle": [],
         "crewStateWorking": [],
         "crewSummaryAnotherTask": [],
@@ -16606,6 +16609,7 @@ extension PhoneWords {
         "taskTagsRemovedByFirstMate": ["tags"],
         "taskTagsRemovedByYou": ["tags"],
         "taskTagsTagRemoved": ["tag"],
+        "taskTempProgramRunning": [],
         "taskTimeDaysHours": ["days", "hours"],
         "taskTimeHoursMinutes": ["hours", "minutes"],
         "taskTimeLaneChecks": [],
@@ -17094,6 +17098,7 @@ extension PhoneWords {
         "crewQuietBacklog": "count",
         "crewQuietQueued": "count",
         "crewQuietWaiting": "count",
+        "crewRunningCopiesKept": "count",
         "crewmateCut": "count",
         "crewmateEarlier": "count",
         "crewmateMoreLines": "count",

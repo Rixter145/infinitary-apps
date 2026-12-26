@@ -1772,6 +1772,9 @@
     <plurals name="crewQuietWaiting">
         <item quantity="other">等你處理 %1$s 項</item>
     </plurals>
+    <plurals name="crewRunningCopiesKept">
+        <item quantity="other">%1$s 個工作複本因有程式正在從中執行而保留，下次啟動時重試：%2$s</item>
+    </plurals>
     <string name="crewStateIdle">閒置</string>
     <string name="crewStateWorking">工作中</string>
     <string name="crewSummaryAnotherTask">另一項任務</string>
@@ -8658,6 +8661,7 @@
     <string name="taskTagsRemovedByFirstMate">你的大副從這項任務上拿掉了 %1$s。</string>
     <string name="taskTagsRemovedByYou">你從這項任務上拿掉了 %1$s。</string>
     <string name="taskTagsTagRemoved">標籤 %1$s 已從這個專案移除，所以這項任務不再帶有它。</string>
+    <string name="taskTempProgramRunning">有程式正在從中執行</string>
     <string name="taskTimeDaysHours">%1$s天 %2$s小時</string>
     <string name="taskTimeHoursMinutes">%1$s小時 %2$s分</string>
     <string name="taskTimeLaneChecks">檢查</string>

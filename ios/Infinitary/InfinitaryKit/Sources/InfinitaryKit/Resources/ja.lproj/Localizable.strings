@@ -7815,6 +7815,7 @@
 "taskTagsRemovedByFirstMate" = "一等航海士がこのタスクから %1$@ を外しました。";
 "taskTagsRemovedByYou" = "あなたがこのタスクから %1$@ を外しました。";
 "taskTagsTagRemoved" = "タグ %1$@ はこのプロジェクトから削除されたため、このタスクにはもう付いていません。";
+"taskTempProgramRunning" = "そこからプログラムが実行されています";
 "taskTimeDaysHours" = "%1$@日 %2$@時間";
 "taskTimeHoursMinutes" = "%1$@時間 %2$@分";
 "taskTimeLaneChecks" = "チェック";

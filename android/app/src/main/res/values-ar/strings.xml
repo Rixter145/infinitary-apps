@@ -2167,6 +2167,14 @@
         <item quantity="many">%1$s بانتظارك</item>
         <item quantity="other">%1$s بانتظارك</item>
     </plurals>
+    <plurals name="crewRunningCopiesKept">
+        <item quantity="zero">نُسخ العمل المحتفظ بها لأن برنامجًا يعمل منها (%1$s)، وستُعاد المحاولة عند التشغيل التالي: %2$s</item>
+        <item quantity="one">نُسخ العمل المحتفظ بها لأن برنامجًا يعمل منها (%1$s)، وستُعاد المحاولة عند التشغيل التالي: %2$s</item>
+        <item quantity="two">نُسخ العمل المحتفظ بها لأن برنامجًا يعمل منها (%1$s)، وستُعاد المحاولة عند التشغيل التالي: %2$s</item>
+        <item quantity="few">نُسخ العمل المحتفظ بها لأن برنامجًا يعمل منها (%1$s)، وستُعاد المحاولة عند التشغيل التالي: %2$s</item>
+        <item quantity="many">نُسخ العمل المحتفظ بها لأن برنامجًا يعمل منها (%1$s)، وستُعاد المحاولة عند التشغيل التالي: %2$s</item>
+        <item quantity="other">نُسخ العمل المحتفظ بها لأن برنامجًا يعمل منها (%1$s)، وستُعاد المحاولة عند التشغيل التالي: %2$s</item>
+    </plurals>
     <string name="crewStateIdle">خامل</string>
     <string name="crewStateWorking">يعمل</string>
     <string name="crewSummaryAnotherTask">مهمة أخرى</string>
@@ -10058,6 +10066,7 @@
     <string name="taskTagsRemovedByFirstMate">أزال نائب القبطان %1$s عن هذه المهمة.</string>
     <string name="taskTagsRemovedByYou">أزلتَ %1$s عن هذه المهمة.</string>
     <string name="taskTagsTagRemoved">أُزيل الوسم %1$s من هذا المشروع، فلم تعد هذه المهمة تحمله.</string>
+    <string name="taskTempProgramRunning">يوجد برنامج يعمل منه</string>
     <string name="taskTimeDaysHours">%1$s ي %2$s س</string>
     <string name="taskTimeHoursMinutes">%1$s س %2$s د</string>
     <string name="taskTimeLaneChecks">الفحوصات</string>

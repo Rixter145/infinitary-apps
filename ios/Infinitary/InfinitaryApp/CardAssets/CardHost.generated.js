@@ -14625,6 +14625,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} waiting on you`;
     }
   }
+  function crewRunningCopiesKept(input2) {
+    const translation = translated(currentLanguage())?.crewRunningCopiesKept;
+    if (translation) return translation(input2);
+    const count = formatNumber(input2.count);
+    const names = input2.names;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} working copy is kept while a program runs from it, and is tried again at the next start: ${names}`;
+      default:
+        return `${count} working copies are kept while programs run from them, and are tried again at the next start: ${names}`;
+    }
+  }
   function crewStateIdle() {
     const translation = translated(currentLanguage())?.crewStateIdle;
     if (translation) return translation(NO_FILLS);
@@ -44095,6 +44107,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const tag = input2.tag;
     return `The tag ${tag} was removed from this project, so this task no longer carries it.`;
   }
+  function taskTempProgramRunning() {
+    const translation = translated(currentLanguage())?.taskTempProgramRunning;
+    if (translation) return translation(NO_FILLS);
+    return `a program is running from it`;
+  }
   function taskTimeDaysHours(input2) {
     const translation = translated(currentLanguage())?.taskTimeDaysHours;
     if (translation) return translation(input2);
@@ -47810,6 +47827,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewQuietBacklog,
     crewQuietQueued,
     crewQuietWaiting,
+    crewRunningCopiesKept,
     crewStateIdle,
     crewStateWorking,
     crewSummaryAnotherTask,
@@ -53066,6 +53084,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskTagsRemovedByFirstMate,
     taskTagsRemovedByYou,
     taskTagsTagRemoved,
+    taskTempProgramRunning,
     taskTimeDaysHours,
     taskTimeHoursMinutes,
     taskTimeLaneChecks,
@@ -54923,6 +54942,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewQuietBacklog": ["count"],
     "crewQuietQueued": ["count"],
     "crewQuietWaiting": ["count"],
+    "crewRunningCopiesKept": ["count", "names"],
     "crewStateIdle": [],
     "crewStateWorking": [],
     "crewSummaryAnotherTask": [],
@@ -60179,6 +60199,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskTagsRemovedByFirstMate": ["tags"],
     "taskTagsRemovedByYou": ["tags"],
     "taskTagsTagRemoved": ["tag"],
+    "taskTempProgramRunning": [],
     "taskTimeDaysHours": ["days", "hours"],
     "taskTimeHoursMinutes": ["hours", "minutes"],
     "taskTimeLaneChecks": [],

@@ -1109,6 +1109,20 @@
       <string>선장님을 기다림 %1$ld개</string>
     </dict>
   </dict>
+  <key>crewRunningCopiesKept</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>프로그램이 실행 중인 작업 복사본 %1$ld개는 보관되며 다음 시작 때 다시 시도합니다: %2$@</string>
+    </dict>
+  </dict>
   <key>crewmateCut</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

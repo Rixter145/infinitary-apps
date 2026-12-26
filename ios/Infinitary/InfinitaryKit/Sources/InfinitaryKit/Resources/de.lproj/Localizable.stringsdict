@@ -1267,6 +1267,22 @@
       <string>%1$ld warten auf dich</string>
     </dict>
   </dict>
+  <key>crewRunningCopiesKept</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Arbeitskopie bleibt erhalten, solange ein Programm daraus läuft, und wird beim nächsten Start erneut versucht: %2$@</string>
+      <key>other</key>
+      <string>%1$ld Arbeitskopien bleiben erhalten, solange Programme daraus laufen, und werden beim nächsten Start erneut versucht: %2$@</string>
+    </dict>
+  </dict>
   <key>crewmateCut</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

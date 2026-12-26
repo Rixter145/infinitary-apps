@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { foldersPrograms, programRunsFrom } from "../placed/folderHolders";
 import { rm } from "../plainFs";
 import type { SettingsStore } from "../storage/settingsStore";
 
@@ -51,7 +52,8 @@ export class PurgedFolderHolds {
  * still closing then has its folder removed as it stands and again once it
  * closes. Every other folder is tried, so one refusal never leaves the rest;
  * the answer is the refusals, in order. Each folder with a session stays in
- * `holds` until a removal after that session's close.
+ * `holds` until a removal after that session's close, and a refused folder
+ * stays held for the next start.
  */
 export async function removePurgedFolders(
   folders: readonly PurgedFolder[],
@@ -73,6 +75,7 @@ export async function removePurgedFolders(
   );
   await within([...closes, ...others], boundMs);
   const refusals: unknown[] = [];
+  const runs = askedOnce(folders.map((folder) => folder.dir));
   for (const folder of folders) {
     const close = folder.closed;
     if (close && !closed.has(folder)) {
@@ -91,10 +94,11 @@ export async function removePurgedFolders(
         });
       continue;
     }
-    const removed = await removeFolder(folder.dir).then(
+    const removed = await removeFolder(folder.dir, runs).then(
       () => true,
       (caught: unknown) => {
         refusals.push(caught);
+        holds?.hold([folder.taskId]);
         return false;
       },
     );
@@ -115,10 +119,11 @@ export async function removeLeftPurgedFolders(
   holds: PurgedFolderHolds,
   hasRecord: (taskId: string) => boolean,
 ): Promise<void> {
+  const runs = askedOnce(holds.held().map((taskId) => join(crewmatesDir, taskId)));
   for (const taskId of holds.held()) {
     if (!hasRecord(taskId)) {
       try {
-        await removeFolder(join(crewmatesDir, taskId));
+        await removeFolder(join(crewmatesDir, taskId), runs);
       } catch (caught) {
         console.warn(
           "[crew] a purged task's folder a quit left stays held for the next start:",
@@ -132,8 +137,21 @@ export async function removeLeftPurgedFolders(
 }
 
 /** Through `plainFs`, so an `.asar` file a crewmate left in its folder is removed as the file it is. */
-function removeFolder(dir: string): Promise<void> {
+async function removeFolder(
+  dir: string,
+  runs: (dir: string) => Promise<boolean> = (dir) => programRunsFrom([dir]),
+): Promise<void> {
+  if (await runs(dir)) throw new Error("A program is running from this task's folder.");
   return rm(dir, { recursive: true, force: true, maxRetries: REMOVAL_RETRIES });
+}
+
+/** One reading of the programs for a whole pass, taken at its first removal. */
+function askedOnce(dirs: readonly string[]): (dir: string) => Promise<boolean> {
+  let running: Promise<Set<string>> | undefined;
+  return async (dir) => {
+    running ??= foldersPrograms(dirs);
+    return (await running).has(dir);
+  };
 }
 
 function ended(close: Promise<void>): Promise<void> {

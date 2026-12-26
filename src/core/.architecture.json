@@ -1509,6 +1509,11 @@
     },
     {
       "from": "workspace",
+      "to": "placed",
+      "why": "asks whether a program runs from a folder before removing it"
+    },
+    {
+      "from": "workspace",
       "to": "storage",
       "why": "keeps projects and cost limits"
     },

@@ -11,6 +11,7 @@ import {
   type KeptFilesView,
   keptFilesOrders,
 } from "@shared/keptFiles";
+import { programRunsFrom } from "../placed/folderHolders";
 import { lstat } from "../plainFs";
 import {
   type KeptEntry,
@@ -110,6 +111,7 @@ export class KeptFilesStore {
     const removed: KeptFilesThere[] = [];
     for (const entry of ended) {
       const bytes = await this.removeOne(entry);
+      if (bytes === null) continue;
       removed.push({ ...answerOf(entry), bytes: bytes || entry.bytes });
     }
     return { tasks: this.list(), removed };
@@ -129,11 +131,16 @@ export class KeptFilesStore {
   private async dropRemoved(keep: KeptFilesKeep): Promise<void> {
     if (keep.keptBy === undefined) return;
     const earlier = readKeptIndex(this.dir).get(keep.key);
-    if (earlier && endedBy(earlier, null, keep.keptBy)) await this.removeOne(earlier);
+    if (!earlier || !endedBy(earlier, null, keep.keptBy)) return;
+    // Adding to files a Remove has ended would let the next pass take the new ones with them.
+    if ((await this.removeOne(earlier)) === null)
+      throw new Error("A program is running from this task's kept files.");
   }
 
-  private async removeOne(entry: KeptEntry): Promise<number> {
+  /** Null when a program runs from these files: they stay listed for a later pass. */
+  private async removeOne(entry: KeptEntry): Promise<number | null> {
     const name = keptFolderName(entry.key);
+    if (await programRunsFrom([join(this.dir, name)])) return null;
     const bytes = await trashParts(
       this.dir,
       (await lstat(join(this.dir, name)).catch(() => undefined)) ? [name] : [],

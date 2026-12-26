@@ -32,6 +32,12 @@
     "many": "{count} aguardando você",
     "other": "{count} aguardando você"
   },
+  "crewRunningCopiesKept": {
+    "plural": "count",
+    "one": "{count} cópia de trabalho é mantida enquanto um programa é executado a partir dela e será tentada de novo no próximo início: {names}",
+    "many": "{count} de cópias de trabalho são mantidas enquanto programas são executados a partir delas e serão tentadas de novo no próximo início: {names}",
+    "other": "{count} cópias de trabalho são mantidas enquanto programas são executados a partir delas e serão tentadas de novo no próximo início: {names}"
+  },
   "crewStateIdle": "Ocioso",
   "crewStateWorking": "Trabalhando",
   "crewSummaryAnotherTask": "outra tarefa",
