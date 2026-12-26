@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { fileSizeWords } from "@shared/attachments";
 import { type Said, said } from "@shared/i18n/said";
 import { CAPTAIN_WORDS_FILE, CAPTAIN_WORDS_NEXT_FILE } from "../paths";
+import { programRunsFrom } from "../placed/folderHolders";
 import { lstat, mkdir, readdir, rename, rm } from "../plainFs";
 import {
   OLDER_TEMP_MARKER_NAME,
@@ -51,7 +52,8 @@ export const NEVER_KEPT_PARTS: ReadonlySet<string> = new Set([
  * the parts the app keeps, and never a provisioned temporary folder that
  * still holds a volume, which the close-time pass retries so a recursive
  * delete or a move never enters the volume. Empty when the folder is
- * missing or is itself a link.
+ * missing or is itself a link. Throws while a program runs from one of them,
+ * so the caller keeps the task for a later pass.
  */
 export async function leftoverNames(
   folder: string,
@@ -62,6 +64,8 @@ export async function leftoverNames(
   const names = (await readdir(folder)).filter((name) => !keptParts.has(name)).sort();
   if (names.length === 0) return [];
   const tempUnsafe = names.includes(TEMP_DIR_NAME) && (await ownedTempUnsafe(folder));
+  if (await programRunsFrom(names.map((name) => join(folder, name))))
+    throw new Error("A program is running from this task's folder.");
   return names.filter(
     (name) =>
       !tempUnsafe ||

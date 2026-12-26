@@ -211,6 +211,8 @@
   "feedNotedMergeKeptEndedCaptain": "ملاحظة: انتهت موافقة القبطان المحفوظة على الدمج: {why}.",
   "feedNotedMergeKeptEndedDirection": "ملاحظة: انتهت موافقة التطبيق المحفوظة على الدمج وفق توجيه دائم: {why}.",
   "feedNotedMergeQueuedEndedToo": "ملاحظة: انتهت أيضًا موافقات الدمج المحفوظة لـ {names}: {why}.",
+  "feedOutputNotStopped": "تعذّر إيقاف أمر في الخلفية: بلغ حجم مخرجاته {size}",
+  "feedOutputStopped": "أُوقف أمر في الخلفية: بلغ حجم مخرجاته {size}",
   "feedPersonalized": "نائب القبطان · خصّص: {text}",
   "feedProblem": "مشكلة: {problem}",
   "feedProblemFirstMateTold": "حدث خطأ - أُبلغ نائب القبطان",

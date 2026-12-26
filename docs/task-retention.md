@@ -146,6 +146,7 @@ A cancellation or a terminal failure can remove the folder without a last chance
 
 Removal renames the folder into `worktree-trash/` and deletes it in the background, the same way leftover files go.
 A link is not followed.
+On Windows the rename is refused while a program has a file in the folder open, so a session folder still in use stays whole until that program ends.
 If the task folder cannot be verified, the temporary folder is itself a link, a volume is still mounted, or the rename fails, the folder stays, the timeline says why, and a later pass tries again.
 Each reason is said once, and compaction keeps its note ("What is bounded").
 Every pass after a start or a close tries each kept folder again.
@@ -153,7 +154,14 @@ So it looks for that reason among the task's notes alone and never decodes the r
 The app never force-detaches a volume.
 The week-long leftover pass also leaves a provisioned folder that still holds a volume, so it does not fall through to a recursive delete.
 Both passes walk and delete through `src/core/plainFs.ts`, so an app's `.asar` file, such as one under `node_modules/electron`, is the file it is: Electron's own file reads show it as a folder on a device of its own, which reads as a mounted volume and stops an in-process delete.
+The home's trash delete falls back to the same plain calls where the computer has no `rm` on its path, as a Windows PC may not.
 A successful removal notes the byte count; a pending removal does not claim the space is free.
+
+On Windows, a folder a program runs from or works in is neither moved nor deleted, the app's own program included (`programRunsFrom` in `src/core/placed/folderHolders.ts`).
+Windows would let the app rename such a folder and then delete it in part, so each route asks first: the temporary folder is kept with a timeline note, and the leftover files, the working copy, kept working files, a purged task's folder and a work computer's task folder wait for a later attempt.
+The trash sweep passes over such a folder until a later start.
+A process list the app cannot read counts as a running program.
+Mac and Linux remove a program's files under it without stopping it, and this guard does not run there.
 
 On another computer the home asks `inf:session:clean-temp` only after that computer's conversation is closed, and only when it speaks protocol 7.1 or later.
 An acknowledged removal or an absent folder clears the task.

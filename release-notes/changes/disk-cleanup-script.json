@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "disk-cleanup-script",
+      "reason": "Adds a script a person sets up by hand to clean finished agent leftovers from their own computer; no app behavior changes."
+    }
+  ]
+}

@@ -67,6 +67,7 @@ import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fse
 import { type ProgramMemory, readLargestPrograms } from "../placed/largestPrograms";
 import { LoadLine } from "../placed/loadLine";
 import { placesDueOn, placesHeld, takesPlaces } from "../placed/movedPlaces";
+import { startOutputWatch } from "../placed/outputWatch";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { physicalComputerId } from "../placed/placementFacts";
 import { readProcessPass, readReceiptProcess } from "../placed/processResources";
@@ -166,7 +167,7 @@ export type HomeDevices = {
     /** How many runs wait in a computer's line now, as `set` counts them. */
     waiting: (computerId: string | null) => number;
   };
-  /** Stops the crew memory watch the line reads on Linux and Windows (`startCrewWatch`); the home calls it as it quits. */
+  /** Stops the watches the line reads, on the crew's memory (`startCrewWatch`) and saved output (`startOutputWatch`); the home calls it as it quits. */
   stopCrewWatch: () => void;
   computerResources: ComputerResources;
   /** The programs holding the most memory on this computer, for the freeze recorder's memory record. */
@@ -358,12 +359,23 @@ export async function startHomeDevices(options: {
     : undefined;
   // Made once the list of computers is read, which the update rule reads (`SchedulerSwitches`).
   let schedulerSwitches: SchedulerSwitches | undefined;
+  const tempOf = (taskId: string) => join(paths.crewmatesDir, taskId, TEMP_DIR_NAME);
+  const outputWatch = startOutputWatch({
+    isolated: standIns.isolatedResources === true,
+    tasks: () =>
+      tasks
+        .listActive()
+        .filter((record) => !record.deviceId)
+        .map(({ id }) => ({ taskId: id, temp: tempOf(id) })),
+    groups: options.shellGroups,
+  });
   const loadLine = new LoadLine({
     stateFile: join(paths.userData, "load", "holds.json"),
     scheduler: () => schedulerSwitches?.isOn(null) ?? true,
     crewCeiling: crewWatch.ceiling,
     crew: crewWatch.crew,
     ...(captureWatch ? { captureStops: captureWatch.reading } : {}),
+    outputStops: outputWatch.outputStops,
     overridden: loadOverridden,
     ...homeLineLeaves(tasks),
     // Waiting runs start by their task's priority, then join time (docs/heavy-runs.md).
@@ -989,6 +1001,7 @@ export async function startHomeDevices(options: {
     stopCrewWatch: () => {
       crewWatch.stop();
       captureWatch?.stop();
+      outputWatch.stop();
     },
     computerResources,
     largestPrograms: () => readLargestPrograms(() => localResources.programTasks()),

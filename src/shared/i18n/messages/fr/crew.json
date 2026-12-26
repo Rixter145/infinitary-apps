@@ -32,6 +32,12 @@
     "many": "{count} en attente de vous",
     "other": "{count} en attente de vous"
   },
+  "crewRunningCopiesKept": {
+    "plural": "count",
+    "one": "{count} copie de travail est conservée tant qu’un programme s’exécute depuis elle, et sera réessayée au prochain démarrage : {names}",
+    "many": "{count} de copies de travail sont conservées tant que des programmes s’exécutent depuis elles, et seront réessayées au prochain démarrage : {names}",
+    "other": "{count} copies de travail sont conservées tant que des programmes s’exécutent depuis elles, et seront réessayées au prochain démarrage : {names}"
+  },
   "crewStateIdle": "Au repos",
   "crewStateWorking": "Au travail",
   "crewSummaryAnotherTask": "une autre tâche",

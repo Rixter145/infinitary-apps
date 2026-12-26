@@ -2105,6 +2105,11 @@
         <item quantity="many">%1$s en attente de vous</item>
         <item quantity="other">%1$s en attente de vous</item>
     </plurals>
+    <plurals name="crewRunningCopiesKept">
+        <item quantity="one">%1$s copie de travail est conservée tant qu’un programme s’exécute depuis elle, et sera réessayée au prochain démarrage : %2$s</item>
+        <item quantity="many">%1$s de copies de travail sont conservées tant que des programmes s’exécutent depuis elles, et seront réessayées au prochain démarrage : %2$s</item>
+        <item quantity="other">%1$s copies de travail sont conservées tant que des programmes s’exécutent depuis elles, et seront réessayées au prochain démarrage : %2$s</item>
+    </plurals>
     <string name="crewStateIdle">Au repos</string>
     <string name="crewStateWorking">Au travail</string>
     <string name="crewSummaryAnotherTask">une autre tâche</string>
@@ -2918,6 +2923,8 @@
     <string name="feedNotedMergeKeptEndedCaptain">Noté : L’approbation de fusion conservée du capitaine a pris fin : %1$s.</string>
     <string name="feedNotedMergeKeptEndedDirection">Noté : L’approbation de fusion conservée de l’app, en vertu d’une consigne, a pris fin : %1$s.</string>
     <string name="feedNotedMergeQueuedEndedToo">Noté : Les approbations de fusion conservées de %1$s ont aussi pris fin : %2$s.</string>
+    <string name="feedOutputNotStopped">Impossible d’arrêter une commande en arrière-plan : sa sortie a atteint %1$s</string>
+    <string name="feedOutputStopped">Commande en arrière-plan arrêtée : sa sortie a atteint %1$s</string>
     <string name="feedPersonalized">Second · personnalisé : %1$s</string>
     <string name="feedProblem">Problème : %1$s</string>
     <string name="feedProblemFirstMateTold">un problème est survenu – votre second est prévenu</string>
@@ -11075,6 +11082,7 @@
     <string name="taskTagsRemovedByFirstMate">Votre second a retiré %1$s de cette tâche.</string>
     <string name="taskTagsRemovedByYou">Vous avez retiré %1$s de cette tâche.</string>
     <string name="taskTagsTagRemoved">L’étiquette %1$s a été retirée de ce projet, donc cette tâche ne la porte plus.</string>
+    <string name="taskTempProgramRunning">un programme s’exécute depuis ce dossier</string>
     <string name="taskTimeDaysHours">%1$s j %2$s h</string>
     <string name="taskTimeHoursMinutes">%1$s h %2$s min</string>
     <string name="taskTimeLaneChecks">Vérifications</string>

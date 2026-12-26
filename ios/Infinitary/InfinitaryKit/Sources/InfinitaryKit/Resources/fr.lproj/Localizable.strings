@@ -2410,6 +2410,8 @@
 "feedNotedMergeKeptEndedCaptain" = "Noté : L’approbation de fusion conservée du capitaine a pris fin : %1$@.";
 "feedNotedMergeKeptEndedDirection" = "Noté : L’approbation de fusion conservée de l’app, en vertu d’une consigne, a pris fin : %1$@.";
 "feedNotedMergeQueuedEndedToo" = "Noté : Les approbations de fusion conservées de %1$@ ont aussi pris fin : %2$@.";
+"feedOutputNotStopped" = "Impossible d’arrêter une commande en arrière-plan : sa sortie a atteint %1$@";
+"feedOutputStopped" = "Commande en arrière-plan arrêtée : sa sortie a atteint %1$@";
 "feedPersonalized" = "Second · personnalisé : %1$@";
 "feedProblem" = "Problème : %1$@";
 "feedProblemFirstMateTold" = "un problème est survenu – votre second est prévenu";
@@ -9352,6 +9354,7 @@
 "taskTagsRemovedByFirstMate" = "Votre second a retiré %1$@ de cette tâche.";
 "taskTagsRemovedByYou" = "Vous avez retiré %1$@ de cette tâche.";
 "taskTagsTagRemoved" = "L’étiquette %1$@ a été retirée de ce projet, donc cette tâche ne la porte plus.";
+"taskTempProgramRunning" = "un programme s’exécute depuis ce dossier";
 "taskTimeDaysHours" = "%1$@ j %2$@ h";
 "taskTimeHoursMinutes" = "%1$@ h %2$@ min";
 "taskTimeLaneChecks" = "Vérifications";

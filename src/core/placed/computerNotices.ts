@@ -22,6 +22,8 @@ import { type DiskComputerSample, DiskWarning } from "./diskWarning";
 import { finishedTask, LineBlocked, leftBehindReader } from "./leftBehindNotices";
 import { LineStoppedNotice } from "./lineStoppedNotice";
 import { type LineReach, LineWait } from "./lineWait";
+import { outputSizeWords } from "./outputLimit";
+import { type OutputStopFacts, OutputStopNotices } from "./outputStopNotices";
 import { recordedPressureLeftovers, resolveClearedLeftovers } from "./pressureLeftovers";
 import { QuietRun } from "./quietRun";
 import { ResourcePressure } from "./resourcePressure";
@@ -64,6 +66,8 @@ export function attachComputerNotices(
     steer: (taskId: string, wake: TypedWake) => unknown;
     /** Tells a task's crewmate its program was held or stopped (`CrewMemoryNotices`, `CaptureStopNotices`). */
     steerProgram?: (taskId: string, wake: TypedWake) => unknown;
+    /** Tells a task's crewmate the app stopped a command for its output's size (`OutputStopNotices`). */
+    steerOutput?: (taskId: string, wake: TypedWake) => unknown;
     inbox: Pick<InboxStore, "wokenNames" | "recordOnce" | "woken">;
     broadcast: (event: FmEvent) => void;
     observeDaemon?: (view: ComputerResourcesView) => void;
@@ -232,6 +236,18 @@ export function attachComputerNotices(
     general: (line) => options.broadcast({ type: "firstmate_note", ...line, tone: "warn" }),
     steer: steerProgram,
   });
+  const steerOutput = options.steerOutput;
+  const outputStops = steerOutput
+    ? new OutputStopNotices({
+        open: (id) => {
+          const status = tasks.get(id)?.status;
+          return status === "open" || status === "active";
+        },
+        recordOnce: (taskId, once) => inbox.recordOnce(taskId, once),
+        activity: (taskId, facts) => outputStopActivity(tasks, taskId, facts),
+        steer: steerOutput,
+      })
+    : undefined;
   const observe = (view: ComputerResourcesView): void => {
     const home = view.computers.find(({ computerId }) => computerId === null);
     const homeHasDaemon = home?.reading.status === "fresh" && home.reading.observation.fseventsd;
@@ -274,6 +290,7 @@ export function attachComputerNotices(
     quietRun.observe(view);
     crewMemory?.observe(view);
     captureStops.observe(view);
+    outputStops?.observe(view);
     diskWarning.observe(view);
     lineStopped.observe(view);
     for (const { computerId, label, reading } of view.computers)
@@ -296,6 +313,19 @@ const LINE_STOPPED_WORDS = {
   unreadable: "feedLoadLineStoppedUnreadable",
   other: "feedLoadLineStoppedOther",
 } as const satisfies Record<LoadStopCause, string>;
+/** Writes the one Activity line for a command stopped for its output's size. */
+function outputStopActivity(
+  tasks: Pick<TaskService, "note">,
+  taskId: string,
+  facts: OutputStopFacts,
+): void {
+  const line = saidLine(
+    said(facts.left === undefined ? "feedOutputStopped" : "feedOutputNotStopped", {
+      size: outputSizeWords(facts.limitBytes),
+    }),
+  );
+  tasks.note(taskId, line.text, { news: true, feed: true, data: { ...line, feedLine: true } });
+}
 
 /** Writes a crew memory event's one Activity line on its task. */
 export function crewMemoryActivity(

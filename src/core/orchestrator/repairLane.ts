@@ -115,6 +115,7 @@ export const OWN_WORK_ROWS: ReadonlySet<WakeFacts["kind"]> = new Set<WakeFacts["
   "heavy-run-quiet",
   "crew-memory",
   "capture-stopped",
+  "output-stopped",
   "check-back-ask",
   "check-back-bound",
   "timed-wait-over",

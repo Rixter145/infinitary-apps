@@ -17,6 +17,10 @@
   "crewQuietBacklog": "{count} trong hàng đợi",
   "crewQuietQueued": "{count} đang xếp hàng",
   "crewQuietWaiting": "{count} đang chờ bạn",
+  "crewRunningCopiesKept": {
+    "plural": "count",
+    "other": "{count} bản sao làm việc được giữ lại khi có chương trình đang chạy từ đó và sẽ được thử lại ở lần khởi động sau: {names}"
+  },
   "crewStateIdle": "Đang nghỉ",
   "crewStateWorking": "Đang làm",
   "crewSummaryAnotherTask": "một tác vụ khác",

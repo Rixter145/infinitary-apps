@@ -6,6 +6,7 @@ import { hostEnv, SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV, withTaskShell 
 import type { TypedWake, WakeLane } from "../orchestrator/wakes";
 import { appendOverflow, capWithOverflow, JOB_OUTPUT_TAG, overflowFilePath } from "../overflow";
 import { windowsBash } from "../pi/windowsBash";
+import { OUTPUT_LIMIT_BYTES, outputSizeWords } from "../placed/outputLimit";
 import { descendsFrom, type ProcessReading, readProcesses } from "../placed/processResources";
 import { processRoots } from "../placed/processRoots";
 import type { ShellGroups } from "../placed/shellGroups";
@@ -130,12 +131,25 @@ type RunningJob = {
   windows: boolean;
   /** On Windows, the shell's birth `WindowsJobs.lead` answered: the shell leads a job of its own. */
   led?: string;
-  output: { text: string; truncated: boolean; overflowFile?: string };
+  output: JobOutput;
+  /** Its programs ended and its output closed. */
+  closed: boolean;
   /**
    * Who ended it. Its task's end (`owner`) or the app's quit: the exit is
    * not news. Its owner's stop by id (`asked`): the exit is told, as stopped.
+   * Its output reached the limit (`output`): the exit is told, and its tail says why.
    */
-  stoppedBy?: "owner" | "quit" | "asked";
+  stoppedBy?: "owner" | "quit" | "asked" | "output";
+};
+
+/** What a command printed: its tail, how much it printed, and where the rest was saved. */
+type JobOutput = {
+  text: string;
+  truncated: boolean;
+  bytes: number;
+  overflowFile?: string;
+  /** The limit it reached: nothing it prints after that is kept. */
+  overLimit?: number;
 };
 
 export type JobManagerOptions = {
@@ -184,6 +198,8 @@ export type JobManagerOptions = {
   shellGroups?: Pick<ShellGroups, "add">;
   /** This computer's process table (tests); absent reads it (`readProcesses`). */
   processes?: () => Promise<ProcessReading[] | null>;
+  /** The output one command may print before it is stopped (tests); absent is `OUTPUT_LIMIT_BYTES`. */
+  outputLimitBytes?: number;
 };
 
 /**
@@ -357,12 +373,17 @@ export class JobManager {
       child,
       windows,
       ...(led === undefined ? {} : { led }),
-      output: { text: "", truncated: false },
+      output: { text: "", truncated: false, bytes: 0 },
+      closed: false,
     };
+    const limitBytes = this.options.outputLimitBytes ?? OUTPUT_LIMIT_BYTES;
     const append = (chunk: Buffer) => {
       // Nobody hears an ended owner's command, and a purge has removed the
       // overflow files: its last output would write one again.
       if (job.stoppedBy === "owner") return;
+      // A command being stopped may print on until it ends; saving that would pass the limit.
+      if (job.output.overLimit !== undefined) return;
+      job.output.bytes += chunk.length;
       job.output.text += chunk.toString("utf8");
       if (job.output.text.length > OUTPUT_CAP) {
         // The live buffer only ever holds the tail (memory, not information,
@@ -378,6 +399,15 @@ export class JobManager {
         appendOverflow(job.output.overflowFile, job.output.text.slice(0, evicted));
         job.output.text = kept;
         job.output.truncated = true;
+      }
+      if (job.output.bytes >= limitBytes) {
+        job.output.overLimit = limitBytes;
+        void this.stopJob(job, "output").finally(() => {
+          // A program that left the job's groups can still hold the pipe, which
+          // would keep the job from closing and its crewmate from hearing.
+          child.stdout?.destroy();
+          child.stderr?.destroy();
+        });
       }
     };
     child.stdout?.on("data", append);
@@ -404,6 +434,7 @@ export class JobManager {
       });
       child.on("close", (code, signal) => {
         exited = true;
+        job.closed = true;
         this.limited.delete(shellId);
         if (timer) clearTimeout(timer);
         this.jobs.delete(id);
@@ -514,13 +545,19 @@ export class JobManager {
   async stopOwned(ownerId: string, jobId: string): Promise<JobStop | undefined> {
     const job = this.jobs.get(jobId);
     if (!job || job.ownerId !== ownerId) return undefined;
+    return this.stopJob(job, "asked");
+  }
+
+  /** The stop itself, for its owner's ask or its output's size; undefined when the job closed first. */
+  private async stopJob(job: RunningJob, why: "asked" | "output"): Promise<JobStop | undefined> {
+    const jobId = job.id;
     if (job.stoppedBy) return { jobId, already: true, groups: 0 };
     const reading = await this.readJob(job);
     // While the table was read another stop may have begun, which this one
     // reports as already stopped, or the job may have exited by itself.
     if (job.stoppedBy) return { jobId, already: true, groups: 0 };
-    if (this.jobs.get(jobId) !== job) return undefined;
-    job.stoppedBy = "asked";
+    if (job.closed) return undefined;
+    job.stoppedBy = why;
     const groups = reading?.below ?? [];
     const found = reading?.found;
     killGroup(job, "SIGTERM");
@@ -534,7 +571,7 @@ export class JobManager {
     );
     if (!job.windows && !waited.done) {
       signal = "KILL";
-      if (this.jobs.get(jobId) === job) killGroup(job, "SIGKILL");
+      if (!job.closed) killGroup(job, "SIGKILL");
       await this.killLeft(groups);
       waited = await this.waitEnded(job, found, JOB_STOP_KILL_MS);
     }
@@ -617,7 +654,7 @@ export class JobManager {
         const rows = await (this.options.processes ?? readProcesses)();
         if (rows) left = stillRunning(found, rows);
         if (left?.length === 0) return { done: true, left };
-      } else if (this.jobs.get(job.id) !== job) return { done: true };
+      } else if (job.closed) return { done: true };
       if (Date.now() >= until) return { done: false, ...(left ? { left } : {}) };
       await new Promise((resolve) => setTimeout(resolve, JOB_STOP_POLL_MS).unref?.());
     }
@@ -767,8 +804,13 @@ export function killGroup(
   }
 }
 
-function renderOutput(output: { text: string; truncated: boolean; overflowFile?: string }): string {
-  const text = output.text.trimEnd();
+function renderOutput(output: JobOutput): string {
+  const printed = output.text.trimEnd();
+  // i18n-exempt: the command's output, served to the crewmate's model, which stays English
+  const text =
+    output.overLimit === undefined
+      ? printed
+      : `${printed}\n[Infinitary stopped this command: its output reached ${outputSizeWords(output.overLimit)}, the most one command may save. If you still need it, run it again so it prints less${output.overflowFile ? ", and delete the output file once you have read what you need" : ""}.]`;
   return output.truncated
     ? `[earlier output truncated; full output: ${output.overflowFile}]\n${text}`
     : text;

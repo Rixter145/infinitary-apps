@@ -52,6 +52,14 @@ const ERROR_INSUFFICIENT_BUFFER = 122;
 /** One `MIB_TCPROW_OWNER_PID`: state, local address and port, remote address and port, owner. */
 const TCP_ROW_BYTES = 24;
 
+/** `CreateFileW`: attributes only, shared with every other opener, a file that exists. */
+const FILE_READ_ATTRIBUTES = 0x80;
+const FILE_SHARE_ALL = 0x7;
+const OPEN_EXISTING = 3;
+const INVALID_HANDLE = -1;
+/** `FileProcessIdsUsingFileInformation`, whose list starts after a count padded to 8 bytes. */
+const FILE_PROCESS_IDS_USING_FILE = 47;
+
 const PROCESS_TERMINATE = 0x0001;
 const PROCESS_VM_READ = 0x0010;
 const PROCESS_DUP_HANDLE = 0x0040;
@@ -347,6 +355,23 @@ export type SavedCrewTask = CrewTask & { pid: number; started: string };
 
 type Handle = unknown;
 type Native = {
+  openFile: (
+    path: string,
+    access: number,
+    share: number,
+    security: null,
+    disposition: number,
+    flags: number,
+    template: null,
+  ) => number | bigint;
+  queryFile: (
+    file: number | bigint,
+    status: Buffer,
+    buffer: Buffer,
+    size: number,
+    kind: number,
+  ) => number;
+  closeFile: (file: number | bigint) => number;
   querySystem: (kind: number, buffer: Buffer, size: number, needed: number[]) => number;
   tcpTable: (
     buffer: Buffer | null,
@@ -417,6 +442,17 @@ function system(): Native {
   const kernel32 = koffi.load("kernel32.dll");
   const iphlpapi = koffi.load("iphlpapi.dll");
   native = {
+    // A failed open answers INVALID_HANDLE_VALUE (-1), so a file is typed as a number.
+    // i18n-exempt: a native function signature, never shown to a person.
+    openFile: kernel32.func(
+      "intptr_t __stdcall CreateFileW(const char16_t *path, uint32_t access, uint32_t share, void *security, uint32_t disposition, uint32_t flags, void *template)",
+    ),
+    // i18n-exempt: a native function signature, never shown to a person.
+    queryFile: ntdll.func(
+      "int32_t __stdcall NtQueryInformationFile(intptr_t file, _Out_ void *status, _Out_ void *buffer, uint32_t size, int32_t kind)",
+    ),
+    // i18n-exempt: a native function signature, never shown to a person.
+    closeFile: kernel32.func("int32_t __stdcall CloseHandle(intptr_t file)"),
     querySystem: ntdll.func(
       "int32_t __stdcall NtQuerySystemInformation(int32_t kind, _Out_ void *buffer, uint32_t size, _Out_ uint32_t *needed)",
     ),
@@ -637,6 +673,41 @@ export function readWindowsPlaces(
     if (read && (read.folder || read.image)) places.set(pid, read);
   }
   return places;
+}
+
+/**
+ * The programs with this file open, by number, whether they read or write it,
+ * or null when Windows would not say. Asking for attributes alone does not
+ * list the app itself. Nothing in the file is read.
+ */
+export function readWindowsFileUsers(path: string): number[] | null {
+  try {
+    const { openFile, queryFile, closeFile } = system();
+    const file = openFile(path, FILE_READ_ATTRIBUTES, FILE_SHARE_ALL, null, OPEN_EXISTING, 0, null);
+    if (Number(file) === INVALID_HANDLE) return null;
+    try {
+      for (let room = 64; room <= 64 * 1024; room *= 4) {
+        const buffer = Buffer.alloc(8 + room * 8);
+        const status = queryFile(
+          file,
+          Buffer.alloc(16),
+          buffer,
+          buffer.length,
+          FILE_PROCESS_IDS_USING_FILE,
+        );
+        if (status === STATUS_INFO_LENGTH_MISMATCH) continue;
+        if (status !== 0) return null;
+        return Array.from({ length: buffer.readUInt32LE(0) }, (_, index) =>
+          Number(buffer.readBigUInt64LE(8 + index * 8)),
+        );
+      }
+      return null;
+    } finally {
+      closeFile(file);
+    }
+  } catch {
+    return null;
+  }
 }
 
 /** A program's file name, as its holder's name (`node.exe`). */

@@ -191,6 +191,8 @@
   "feedNotedMergeKeptEndedCaptain": "已記下：船長保留的合併核准已結束：{why}。",
   "feedNotedMergeKeptEndedDirection": "已記下：應用程式依長期指引保留的合併核准已結束：{why}。",
   "feedNotedMergeQueuedEndedToo": "已記下：{names} 保留的合併核准也已結束：{why}。",
+  "feedOutputNotStopped": "無法停止一個背景命令：其輸出達到 {size}",
+  "feedOutputStopped": "已停止一個背景命令：其輸出達到 {size}",
   "feedPersonalized": "大副 · 已個人化：{text}",
   "feedProblem": "問題：{problem}",
   "feedProblemFirstMateTold": "出了點問題，已告知你的大副",

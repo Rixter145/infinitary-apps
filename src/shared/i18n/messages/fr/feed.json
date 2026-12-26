@@ -199,6 +199,8 @@
   "feedNotedMergeKeptEndedCaptain": "Noté : L’approbation de fusion conservée du capitaine a pris fin : {why}.",
   "feedNotedMergeKeptEndedDirection": "Noté : L’approbation de fusion conservée de l’app, en vertu d’une consigne, a pris fin : {why}.",
   "feedNotedMergeQueuedEndedToo": "Noté : Les approbations de fusion conservées de {names} ont aussi pris fin : {why}.",
+  "feedOutputNotStopped": "Impossible d’arrêter une commande en arrière-plan : sa sortie a atteint {size}",
+  "feedOutputStopped": "Commande en arrière-plan arrêtée : sa sortie a atteint {size}",
   "feedPersonalized": "Second · personnalisé : {text}",
   "feedProblem": "Problème : {problem}",
   "feedProblemFirstMateTold": "un problème est survenu – votre second est prévenu",

@@ -203,6 +203,8 @@
   "feedNotedMergeKeptEndedCaptain": "Odnotowano: Twoje zachowane zatwierdzenie scalenia przestało obowiązywać: {why}.",
   "feedNotedMergeKeptEndedDirection": "Odnotowano: Zachowane zatwierdzenie scalenia przez aplikację zgodnie ze stałą wytyczną przestało obowiązywać: {why}.",
   "feedNotedMergeQueuedEndedToo": "Odnotowano: Zachowane zatwierdzenia scalenia {names} również przestały obowiązywać: {why}.",
+  "feedOutputNotStopped": "Nie udało się zatrzymać polecenia w tle: jego dane wyjściowe osiągnęły {size}",
+  "feedOutputStopped": "Zatrzymano polecenie w tle: jego dane wyjściowe osiągnęły {size}",
   "feedPersonalized": "Pierwszy oficer · spersonalizowano: {text}",
   "feedProblem": "Problem: {problem}",
   "feedProblemFirstMateTold": "coś poszło nie tak – twój pierwszy oficer już wie",

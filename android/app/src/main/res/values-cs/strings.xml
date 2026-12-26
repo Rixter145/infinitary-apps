@@ -2192,6 +2192,12 @@
         <item quantity="many">%1$s čeká na vás</item>
         <item quantity="other">%1$s čeká na vás</item>
     </plurals>
+    <plurals name="crewRunningCopiesKept">
+        <item quantity="one">%1$s pracovní kopie zůstává, dokud z ní běží program, a příště při spuštění se zkusí znovu: %2$s</item>
+        <item quantity="few">%1$s pracovní kopie zůstávají, dokud z nich běží programy, a příště při spuštění se zkusí znovu: %2$s</item>
+        <item quantity="many">%1$s pracovní kopie zůstávají, dokud z nich běží programy, a příště při spuštění se zkusí znovu: %2$s</item>
+        <item quantity="other">%1$s pracovních kopií zůstává, dokud z nich běží programy, a příště při spuštění se zkusí znovu: %2$s</item>
+    </plurals>
     <string name="crewStateIdle">Nečinný</string>
     <string name="crewStateWorking">Pracuje</string>
     <string name="crewSummaryAnotherTask">jiný úkol</string>
@@ -3019,6 +3025,8 @@
     <string name="feedNotedMergeKeptEndedCaptain">Poznamenáno: Zachované schválení sloučení od kapitána skončilo: %1$s.</string>
     <string name="feedNotedMergeKeptEndedDirection">Poznamenáno: Zachované schválení sloučení od aplikace podle trvalé zásady skončilo: %1$s.</string>
     <string name="feedNotedMergeQueuedEndedToo">Poznamenáno: Skončila i zachovaná schválení sloučení pro %1$s: %2$s.</string>
+    <string name="feedOutputNotStopped">Příkaz se nepodařilo zastavit: jeho výstup dosáhl %1$s</string>
+    <string name="feedOutputStopped">Zastavili jsme příkaz na pozadí: jeho výstup dosáhl %1$s</string>
     <string name="feedPersonalized">První důstojník · přizpůsobeno: %1$s</string>
     <string name="feedProblem">Problém: %1$s</string>
     <string name="feedProblemFirstMateTold">něco se pokazilo – váš první důstojník o tom ví</string>
@@ -11419,6 +11427,7 @@
     <string name="taskTagsRemovedByFirstMate">Váš první důstojník odebral tomuto úkolu štítky: %1$s.</string>
     <string name="taskTagsRemovedByYou">Vámi odebrané štítky tohoto úkolu: %1$s.</string>
     <string name="taskTagsTagRemoved">Štítek %1$s byl z tohoto projektu odebrán, takže ho tento úkol už nemá.</string>
+    <string name="taskTempProgramRunning">z něj běží program</string>
     <string name="taskTimeDaysHours">%1$s d %2$s h</string>
     <string name="taskTimeHoursMinutes">%1$s h %2$s min</string>
     <string name="taskTimeLaneChecks">Kontroly</string>

@@ -2192,6 +2192,12 @@
         <item quantity="many">%1$s ждут вас</item>
         <item quantity="other">%1$s ждут вас</item>
     </plurals>
+    <plurals name="crewRunningCopiesKept">
+        <item quantity="one">Рабочие копии, из которых запущены программы, сохранены (%1$s); повторная попытка будет при следующем запуске: %2$s</item>
+        <item quantity="few">Рабочие копии, из которых запущены программы, сохранены (%1$s); повторная попытка будет при следующем запуске: %2$s</item>
+        <item quantity="many">Рабочие копии, из которых запущены программы, сохранены (%1$s); повторная попытка будет при следующем запуске: %2$s</item>
+        <item quantity="other">Рабочие копии, из которых запущены программы, сохранены (%1$s); повторная попытка будет при следующем запуске: %2$s</item>
+    </plurals>
     <string name="crewStateIdle">Свободен</string>
     <string name="crewStateWorking">Работает</string>
     <string name="crewSummaryAnotherTask">другой задачи</string>
@@ -3019,6 +3025,8 @@
     <string name="feedNotedMergeKeptEndedCaptain">Заметка: Сохранённое одобрение слияния от капитана больше не действует: %1$s.</string>
     <string name="feedNotedMergeKeptEndedDirection">Заметка: Сохранённое одобрение слияния от приложения по постоянному указанию больше не действует: %1$s.</string>
     <string name="feedNotedMergeQueuedEndedToo">Заметка: Сохранённые одобрения слияния %1$s тоже больше не действуют: %2$s.</string>
+    <string name="feedOutputNotStopped">Не удалось остановить фоновую команду: её вывод достиг %1$s</string>
+    <string name="feedOutputStopped">Фоновая команда остановлена: её вывод достиг %1$s</string>
     <string name="feedPersonalized">Старпом · персонализация: %1$s</string>
     <string name="feedProblem">Проблема: %1$s</string>
     <string name="feedProblemFirstMateTold">что-то пошло не так — ваш старпом в курсе</string>
@@ -11419,6 +11427,7 @@
     <string name="taskTagsRemovedByFirstMate">Ваш старпом снял с этой задачи метки: %1$s.</string>
     <string name="taskTagsRemovedByYou">Вы сняли с этой задачи метки: %1$s.</string>
     <string name="taskTagsTagRemoved">Метка %1$s удалена из этого проекта, поэтому эта задача её больше не носит.</string>
+    <string name="taskTempProgramRunning">из неё запущена программа</string>
     <string name="taskTimeDaysHours">%1$s д %2$s ч</string>
     <string name="taskTimeHoursMinutes">%1$s ч %2$s мин</string>
     <string name="taskTimeLaneChecks">Проверки</string>

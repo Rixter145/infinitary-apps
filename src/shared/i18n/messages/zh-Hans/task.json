@@ -228,6 +228,7 @@
   "taskTagsRemovedByFirstMate": "你的大副从这个任务上去掉了 {tags}。",
   "taskTagsRemovedByYou": "你从这个任务上去掉了 {tags}。",
   "taskTagsTagRemoved": "标签 {tag} 已从这个项目移除，所以这个任务不再带有它。",
+  "taskTempProgramRunning": "有程序正在从中运行",
   "taskTimeDaysHours": "{days}天 {hours}小时",
   "taskTimeHoursMinutes": "{hours}小时 {minutes}分",
   "taskTimeLaneChecks": "检查",

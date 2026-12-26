@@ -195,6 +195,8 @@
   "feedNotedMergeKeptEndedCaptain": "Noted: The captain's kept merge approval ended: {why}.",
   "feedNotedMergeKeptEndedDirection": "Noted: The app under a standing direction's kept merge approval ended: {why}.",
   "feedNotedMergeQueuedEndedToo": "Noted: The kept merge approvals of {names} ended too: {why}.",
+  "feedOutputNotStopped": "Could not stop a background command: its output reached {size}",
+  "feedOutputStopped": "Stopped a background command: its output reached {size}",
   "feedPersonalized": "First mate · personalized: {text}",
   "feedProblem": "Problem: {problem}",
   "feedProblemFirstMateTold": "something went wrong - your first mate is told",

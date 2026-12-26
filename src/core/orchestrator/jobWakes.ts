@@ -15,6 +15,8 @@ import { JOB_ID } from "../jobs/jobManager";
 import { capWithOverflow } from "../overflow";
 import type { CaptureStopFacts } from "../placed/captureStopNotices";
 import type { CrewMemoryFacts } from "../placed/crewMemoryNotices";
+import { outputSizeWords } from "../placed/outputLimit";
+import type { OutputStopFacts } from "../placed/outputStopNotices";
 import type { QuietRunFacts } from "../placed/quietRun";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import type { KindWords, TypedWake, WakeFacts, WakeLane, WakeTask } from "./wakes";
@@ -31,6 +33,8 @@ export type JobFacts =
    */
   | CrewMemoryFacts
   | CaptureStopFacts
+  /** The app stopped the crewmate's background command, whose saved output reached the limit. */
+  | OutputStopFacts
   | {
       /** A background job ran past its bound and no longer counts as the task moving. */
       kind: "job-bound";
@@ -415,6 +419,7 @@ export const JOB_WORDS: KindWords<JobFacts> = {
   "heavy-run-quiet": (facts) => renderQuietRun(facts),
   "crew-memory": (facts) => renderCrewMemory(facts),
   "capture-stopped": (facts) => renderCaptureStop(facts),
+  "output-stopped": (facts) => renderOutputStopped(facts),
 };
 
 /** A check-back's steer under a captain gate: what still waits on them, and that this time asks them nothing. */
@@ -425,6 +430,24 @@ function captainCardWords(card: { title?: string }): string {
     : "The task still waits on the captain";
   // i18n-exempt: a wake served to the crewmate's model, never shown to a person
   return `${waits}: this wake is your own check-back, not their answer, and asks nothing of them, so put no new question to them about what still waits.`;
+}
+
+/** The command the app stopped for its output's size, its file, and what is left to do about it. */
+function renderOutputStopped(facts: OutputStopFacts): string {
+  const names = facts.programs.map((name) => `\`${name}\``).join(", ");
+  const limit = outputSizeWords(facts.limitBytes);
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  const file = `Its output file is still there, ${outputSizeWords(facts.bytes)}, in your temporary folder at \`${facts.output}\`: read only the part you need, such as its last lines, then delete it to free the disk.`;
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  const next =
+    "If you still need the command, run it again so it writes less, and say what you did in your next report.";
+  if (facts.left === undefined)
+    // i18n-exempt: a wake served to the crewmate, never shown to a person
+    return `Infinitary stopped a background command of yours on ${facts.label}: its saved output reached ${limit}, the most one command may save. It ended ${names}. ${file} ${next}`;
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  const which = facts.left === 1 ? "1 of its programs" : `${facts.left} of its programs`;
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
+  return `Infinitary tried to stop a background command of yours on ${facts.label}, whose saved output reached ${limit}, the most one command may save, but ${which} would not end and may still be writing. The programs that held it: ${names}. End what is left yourself now. ${file} ${next}`;
 }
 
 const gigabytes = (bytes: number) => `${(bytes / 1024 ** 3).toFixed(2)} GB`;

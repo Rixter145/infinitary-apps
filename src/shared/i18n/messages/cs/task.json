@@ -279,6 +279,7 @@
   "taskTagsRemovedByFirstMate": "Váš první důstojník odebral tomuto úkolu štítky: {tags}.",
   "taskTagsRemovedByYou": "Vámi odebrané štítky tohoto úkolu: {tags}.",
   "taskTagsTagRemoved": "Štítek {tag} byl z tohoto projektu odebrán, takže ho tento úkol už nemá.",
+  "taskTempProgramRunning": "z něj běží program",
   "taskTimeDaysHours": "{days} d {hours} h",
   "taskTimeHoursMinutes": "{hours} h {minutes} min",
   "taskTimeLaneChecks": "Kontroly",

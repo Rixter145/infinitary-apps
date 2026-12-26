@@ -2410,6 +2410,8 @@
 "feedNotedMergeKeptEndedCaptain" = "ملاحظة: انتهت موافقة القبطان المحفوظة على الدمج: %1$@.";
 "feedNotedMergeKeptEndedDirection" = "ملاحظة: انتهت موافقة التطبيق المحفوظة على الدمج وفق توجيه دائم: %1$@.";
 "feedNotedMergeQueuedEndedToo" = "ملاحظة: انتهت أيضًا موافقات الدمج المحفوظة لـ %1$@: %2$@.";
+"feedOutputNotStopped" = "تعذّر إيقاف أمر في الخلفية: بلغ حجم مخرجاته %1$@";
+"feedOutputStopped" = "أُوقف أمر في الخلفية: بلغ حجم مخرجاته %1$@";
 "feedPersonalized" = "نائب القبطان · خصّص: %1$@";
 "feedProblem" = "مشكلة: %1$@";
 "feedProblemFirstMateTold" = "حدث خطأ - أُبلغ نائب القبطان";
@@ -9352,6 +9354,7 @@
 "taskTagsRemovedByFirstMate" = "أزال نائب القبطان %1$@ عن هذه المهمة.";
 "taskTagsRemovedByYou" = "أزلتَ %1$@ عن هذه المهمة.";
 "taskTagsTagRemoved" = "أُزيل الوسم %1$@ من هذا المشروع، فلم تعد هذه المهمة تحمله.";
+"taskTempProgramRunning" = "يوجد برنامج يعمل منه";
 "taskTimeDaysHours" = "%1$@ ي %2$@ س";
 "taskTimeHoursMinutes" = "%1$@ س %2$@ د";
 "taskTimeLaneChecks" = "الفحوصات";

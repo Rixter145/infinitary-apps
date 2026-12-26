@@ -203,6 +203,8 @@
   "feedNotedMergeKeptEndedCaptain": "Заметка: Сохранённое одобрение слияния от капитана больше не действует: {why}.",
   "feedNotedMergeKeptEndedDirection": "Заметка: Сохранённое одобрение слияния от приложения по постоянному указанию больше не действует: {why}.",
   "feedNotedMergeQueuedEndedToo": "Заметка: Сохранённые одобрения слияния {names} тоже больше не действуют: {why}.",
+  "feedOutputNotStopped": "Не удалось остановить фоновую команду: её вывод достиг {size}",
+  "feedOutputStopped": "Фоновая команда остановлена: её вывод достиг {size}",
   "feedPersonalized": "Старпом · персонализация: {text}",
   "feedProblem": "Проблема: {problem}",
   "feedProblemFirstMateTold": "что-то пошло не так — ваш старпом в курсе",

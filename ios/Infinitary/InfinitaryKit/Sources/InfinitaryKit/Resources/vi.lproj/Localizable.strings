@@ -2413,6 +2413,8 @@
 "feedNotedMergeKeptEndedCaptain" = "Đã ghi nhận: Phê duyệt gộp được giữ lại của thuyền trưởng đã kết thúc: %1$@.";
 "feedNotedMergeKeptEndedDirection" = "Đã ghi nhận: Phê duyệt gộp được giữ lại mà ứng dụng cấp theo một chỉ dẫn cố định đã kết thúc: %1$@.";
 "feedNotedMergeQueuedEndedToo" = "Đã ghi nhận: Các phê duyệt gộp được giữ lại của %1$@ cũng đã kết thúc: %2$@.";
+"feedOutputNotStopped" = "Không thể dừng một lệnh chạy nền: đầu ra của lệnh đạt %1$@";
+"feedOutputStopped" = "Đã dừng một lệnh chạy nền: đầu ra của lệnh đạt %1$@";
 "feedPersonalized" = "Thuyền phó · đã cá nhân hóa: %1$@";
 "feedProblem" = "Sự cố: %1$@";
 "feedProblemFirstMateTold" = "đã có lỗi xảy ra - thuyền phó của bạn đã được báo";
@@ -9355,6 +9357,7 @@
 "taskTagsRemovedByFirstMate" = "Thuyền phó của bạn đã gỡ nhãn %1$@ khỏi tác vụ này.";
 "taskTagsRemovedByYou" = "Bạn đã gỡ nhãn %1$@ khỏi tác vụ này.";
 "taskTagsTagRemoved" = "Nhãn %1$@ đã bị gỡ khỏi dự án này, nên tác vụ này không còn mang nhãn đó nữa.";
+"taskTempProgramRunning" = "một chương trình đang chạy từ đó";
 "taskTimeDaysHours" = "%1$@ ngày %2$@ giờ";
 "taskTimeHoursMinutes" = "%1$@ giờ %2$@ phút";
 "taskTimeLaneChecks" = "Các kiểm tra";

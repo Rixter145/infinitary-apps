@@ -274,6 +274,23 @@ export class CrewSteer {
   }
 
   /**
+   * The app stopped a background command whose saved output reached the limit
+   * (docs/heavy-runs.md, "A command whose output runs away"): its crewmate
+   * hears once per stop, which `OutputStopNotices` records before it steers.
+   */
+  outputStopped(taskId: string, wake: TypedWake): void {
+    this.core.options.tasks.turns.endIdle(taskId);
+    void this.steerInternal(taskId, wake, {
+      actor: "supervisor",
+      via: "supervision",
+      decision: null,
+      cardId: null,
+    }).catch(() => {
+      console.warn("[crew] A stopped command's steer not delivered.");
+    });
+  }
+
+  /**
    * A bring from another tool ended (docs/secrets.md, "Bringing secrets from
    * another tool"): its task's crewmate hears once, names, references and
    * outcomes, never a value.

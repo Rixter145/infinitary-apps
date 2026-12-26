@@ -191,6 +191,8 @@
   "feedNotedMergeKeptEndedCaptain": "メモ：あなたの保留中のマージ承認は終了しました：{why}。",
   "feedNotedMergeKeptEndedDirection": "メモ：方針に基づくアプリの保留中のマージ承認は終了しました：{why}。",
   "feedNotedMergeQueuedEndedToo": "メモ：{names} の保留中のマージ承認も終了しました：{why}。",
+  "feedOutputNotStopped": "バックグラウンドのコマンドを停止できませんでした：出力が {size} に到達",
+  "feedOutputStopped": "バックグラウンドのコマンドを停止：出力が {size} に到達",
   "feedPersonalized": "一等航海士 · パーソナライズ：{text}",
   "feedProblem": "問題：{problem}",
   "feedProblemFirstMateTold": "問題が発生しました - 一等航海士に伝えました",

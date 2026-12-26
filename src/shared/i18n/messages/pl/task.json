@@ -279,6 +279,7 @@
   "taskTagsRemovedByFirstMate": "Twój pierwszy oficer zdjął z tego zadania etykiety: {tags}.",
   "taskTagsRemovedByYou": "Etykiety zdjęte przez ciebie z tego zadania: {tags}.",
   "taskTagsTagRemoved": "Etykietę {tag} usunięto z tego projektu, więc to zadanie już jej nie ma.",
+  "taskTempProgramRunning": "działa z niego program",
   "taskTimeDaysHours": "{days} d {hours} godz.",
   "taskTimeHoursMinutes": "{hours} godz. {minutes} min",
   "taskTimeLaneChecks": "Kontrole",

@@ -123,6 +123,7 @@ export const LEDGER: Ledger = {
     ],
     "src/core/orchestrator/crewWatch.ts": [
       stands("link", "a quiet turn on another computer asks that computer first, and its alert goes once that computer answers", 1),
+      stands("owns", "the start-up pass asks this computer about programs only for working copies it holds itself, never for a folder on another computer", 1),
     ],
     "src/core/orchestrator/doneClose.ts": [
       stands("owns", "a close reads the working copy on the computer the task's record names, wherever it holds one", 1),

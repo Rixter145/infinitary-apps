@@ -199,6 +199,8 @@
   "feedNotedMergeKeptEndedCaptain": "Anotado: A aprovação de mesclagem guardada do capitão terminou: {why}.",
   "feedNotedMergeKeptEndedDirection": "Anotado: A aprovação de mesclagem guardada do app, sob uma diretriz permanente, terminou: {why}.",
   "feedNotedMergeQueuedEndedToo": "Anotado: As aprovações de mesclagem guardadas para {names} também terminaram: {why}.",
+  "feedOutputNotStopped": "Não foi possível parar um comando em segundo plano: a saída chegou a {size}",
+  "feedOutputStopped": "Comando em segundo plano parado: a saída chegou a {size}",
   "feedPersonalized": "Imediato · personalizou: {text}",
   "feedProblem": "Problema: {problem}",
   "feedProblemFirstMateTold": "algo deu errado - seu imediato foi avisado",

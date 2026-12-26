@@ -2105,6 +2105,11 @@
         <item quantity="many">%1$s esperándote</item>
         <item quantity="other">%1$s esperándote</item>
     </plurals>
+    <plurals name="crewRunningCopiesKept">
+        <item quantity="one">%1$s copia de trabajo se conserva mientras un programa se ejecuta desde ella; se volverá a intentar en el próximo inicio: %2$s</item>
+        <item quantity="many">%1$s de copias de trabajo se conservan mientras hay programas que se ejecutan desde ellas; se volverá a intentar en el próximo inicio: %2$s</item>
+        <item quantity="other">%1$s copias de trabajo se conservan mientras hay programas que se ejecutan desde ellas; se volverá a intentar en el próximo inicio: %2$s</item>
+    </plurals>
     <string name="crewStateIdle">En reposo</string>
     <string name="crewStateWorking">Trabajando</string>
     <string name="crewSummaryAnotherTask">otra tarea</string>
@@ -2918,6 +2923,8 @@
     <string name="feedNotedMergeKeptEndedCaptain">Anotado: La aprobación de fusión pendiente del capitán terminó: %1$s.</string>
     <string name="feedNotedMergeKeptEndedDirection">Anotado: La aprobación de fusión pendiente que dio la app según una directriz permanente terminó: %1$s.</string>
     <string name="feedNotedMergeQueuedEndedToo">Anotado: Las aprobaciones de fusión pendientes de %1$s también terminaron: %2$s.</string>
+    <string name="feedOutputNotStopped">No se pudo detener un comando en segundo plano: su salida llegó a %1$s</string>
+    <string name="feedOutputStopped">Se detuvo un comando en segundo plano: su salida llegó a %1$s</string>
     <string name="feedPersonalized">Primer oficial · personalizó: %1$s</string>
     <string name="feedProblem">Problema: %1$s</string>
     <string name="feedProblemFirstMateTold">algo salió mal: tu primer oficial ya lo sabe</string>
@@ -11075,6 +11082,7 @@
     <string name="taskTagsRemovedByFirstMate">Tu primer oficial quitó %1$s de esta tarea.</string>
     <string name="taskTagsRemovedByYou">Quitaste %1$s de esta tarea.</string>
     <string name="taskTagsTagRemoved">La etiqueta %1$s se quitó de este proyecto, así que esta tarea ya no la lleva.</string>
+    <string name="taskTempProgramRunning">un programa se está ejecutando desde ella</string>
     <string name="taskTimeDaysHours">%1$s d %2$s h</string>
     <string name="taskTimeHoursMinutes">%1$s h %2$s min</string>
     <string name="taskTimeLaneChecks">Comprobaciones</string>

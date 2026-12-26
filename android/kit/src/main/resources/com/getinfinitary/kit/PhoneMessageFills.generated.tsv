@@ -1753,6 +1753,7 @@ crewProjectGroups
 crewQuietBacklog	count	count
 crewQuietQueued	count	count
 crewQuietWaiting	count	count
+crewRunningCopiesKept	count,names	count
 crewStateIdle		
 crewStateWorking		
 crewSummaryAnotherTask		
@@ -2510,6 +2511,8 @@ feedNotedMergeKeptEndedApp	why
 feedNotedMergeKeptEndedCaptain	why	
 feedNotedMergeKeptEndedDirection	why	
 feedNotedMergeQueuedEndedToo	names,why	
+feedOutputNotStopped	size	
+feedOutputStopped	size	
 feedPersonalized	text	
 feedProblem	problem	
 feedProblemFirstMateTold		
@@ -9695,6 +9698,7 @@ taskTagsRemovedByDecision	tags
 taskTagsRemovedByFirstMate	tags	
 taskTagsRemovedByYou	tags	
 taskTagsTagRemoved	tag	
+taskTempProgramRunning		
 taskTimeDaysHours	days,hours	
 taskTimeHoursMinutes	hours,minutes	
 taskTimeLaneChecks		

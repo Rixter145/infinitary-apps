@@ -13222,6 +13222,22 @@ ${events}` : prompt;
     agoMs: crewBytesSchema
   });
   const LOAD_STOP_CAUSES = ["disk-full", "not-writable", "unreadable", "other"];
+  const outputStopSchema = object({
+    /** Unique to this stop on the computer that made it, across its restarts. */
+    id: string().min(1).max(64),
+    taskId: string().min(1),
+    /** The output file, by its path inside the task's temporary folder. */
+    output: string().min(1).max(400),
+    /** The names of the programs that held it, without arguments. */
+    programs: array(string().max(64)).max(5),
+    /** The file's size once they ended, and the limit it reached. */
+    bytes: crewBytesSchema,
+    limitBytes: crewBytesSchema,
+    /** How many of them would not end; absent when all did. */
+    left: number().int().positive().optional(),
+    /** Milliseconds since that computer stopped it, on its own clock. */
+    agoMs: crewBytesSchema
+  });
   const loadSnapshotSchema = object({
     runs: array(loadRunSchema),
     /**
@@ -13243,7 +13259,12 @@ ${events}` : prompt;
      * and since when on that computer's wall clock (`load-line-stopped.md`). Absent
      * while it keeps them, and from an older computer, whose stopped line answers nothing.
      */
-    stopped: object({ cause: _enum(LOAD_STOP_CAUSES), since: number().int().nonnegative() }).optional()
+    stopped: object({ cause: _enum(LOAD_STOP_CAUSES), since: number().int().nonnegative() }).optional(),
+    /**
+     * The background commands the app stopped there in the last ten minutes for
+     * their output's size. Absent with none and from an older computer.
+     */
+    outputStops: array(outputStopSchema).max(50).optional()
   });
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
     status: _enum(["fresh", "unknown"])

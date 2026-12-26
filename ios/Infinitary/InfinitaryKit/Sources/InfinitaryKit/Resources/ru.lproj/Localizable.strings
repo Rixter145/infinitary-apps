@@ -2410,6 +2410,8 @@
 "feedNotedMergeKeptEndedCaptain" = "Заметка: Сохранённое одобрение слияния от капитана больше не действует: %1$@.";
 "feedNotedMergeKeptEndedDirection" = "Заметка: Сохранённое одобрение слияния от приложения по постоянному указанию больше не действует: %1$@.";
 "feedNotedMergeQueuedEndedToo" = "Заметка: Сохранённые одобрения слияния %1$@ тоже больше не действуют: %2$@.";
+"feedOutputNotStopped" = "Не удалось остановить фоновую команду: её вывод достиг %1$@";
+"feedOutputStopped" = "Фоновая команда остановлена: её вывод достиг %1$@";
 "feedPersonalized" = "Старпом · персонализация: %1$@";
 "feedProblem" = "Проблема: %1$@";
 "feedProblemFirstMateTold" = "что-то пошло не так — ваш старпом в курсе";
@@ -9352,6 +9354,7 @@
 "taskTagsRemovedByFirstMate" = "Ваш старпом снял с этой задачи метки: %1$@.";
 "taskTagsRemovedByYou" = "Вы сняли с этой задачи метки: %1$@.";
 "taskTagsTagRemoved" = "Метка %1$@ удалена из этого проекта, поэтому эта задача её больше не носит.";
+"taskTempProgramRunning" = "из неё запущена программа";
 "taskTimeDaysHours" = "%1$@ д %2$@ ч";
 "taskTimeHoursMinutes" = "%1$@ ч %2$@ мин";
 "taskTimeLaneChecks" = "Проверки";

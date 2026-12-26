@@ -228,6 +228,7 @@
   "taskTagsRemovedByFirstMate": "일등항해사가 이 작업에서 {tags} 태그를 뗐어요.",
   "taskTagsRemovedByYou": "이 작업에서 {tags} 태그를 뗐어요.",
   "taskTagsTagRemoved": "{tag} 태그가 이 프로젝트에서 제거되어 이 작업에는 더 이상 붙어 있지 않아요.",
+  "taskTempProgramRunning": "여기에서 프로그램이 실행 중입니다",
   "taskTimeDaysHours": "{days}일 {hours}시간",
   "taskTimeHoursMinutes": "{hours}시간 {minutes}분",
   "taskTimeLaneChecks": "검사",

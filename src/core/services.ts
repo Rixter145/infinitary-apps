@@ -1318,6 +1318,7 @@ async function buildServices(
     notify: (wake) => notifyFirstmate(wake, "scheduled"),
     steer: (taskId, wake) => supervisor.steer.heavyRunQuiet(taskId, wake),
     steerProgram: (taskId, wake) => supervisor.steer.programEvent(taskId, wake),
+    steerOutput: (taskId, wake) => supervisor.steer.outputStopped(taskId, wake),
     inbox,
     observeDaemon: observeFseventsd,
     workPosture: (record) => supervisor.postures.workPosture(record),

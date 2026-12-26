@@ -15609,6 +15609,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} waiting on you`;
     }
   }
+  function crewRunningCopiesKept(input2) {
+    const translation = translated(currentLanguage())?.crewRunningCopiesKept;
+    if (typeof translation === "function") return translation(input2);
+    const count = formatNumber(input2.count);
+    const names = input2.names;
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} working copy is kept while a program runs from it, and is tried again at the next start: ${names}`;
+      default:
+        return `${count} working copies are kept while programs run from them, and are tried again at the next start: ${names}`;
+    }
+  }
   function crewStateIdle() {
     const translation = translated(currentLanguage())?.crewStateIdle;
     if (typeof translation === "string") return translation;
@@ -20093,6 +20105,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const names = input2.names;
     const why = input2.why;
     return `Noted: The kept merge approvals of ${names} ended too: ${why}.`;
+  }
+  function feedOutputNotStopped(input2) {
+    const translation = translated(currentLanguage())?.feedOutputNotStopped;
+    if (typeof translation === "function") return translation(input2);
+    const size = input2.size;
+    return `Could not stop a background command: its output reached ${size}`;
+  }
+  function feedOutputStopped(input2) {
+    const translation = translated(currentLanguage())?.feedOutputStopped;
+    if (typeof translation === "function") return translation(input2);
+    const size = input2.size;
+    return `Stopped a background command: its output reached ${size}`;
   }
   function feedPersonalized(input2) {
     const translation = translated(currentLanguage())?.feedPersonalized;
@@ -53719,6 +53743,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const tag = input2.tag;
     return `The tag ${tag} was removed from this project, so this task no longer carries it.`;
   }
+  function taskTempProgramRunning() {
+    const translation = translated(currentLanguage())?.taskTempProgramRunning;
+    if (typeof translation === "string") return translation;
+    return `a program is running from it`;
+  }
   function taskTimeDaysHours(input2) {
     const translation = translated(currentLanguage())?.taskTimeDaysHours;
     if (typeof translation === "function") return translation(input2);
@@ -57726,6 +57755,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewQuietBacklog,
     crewQuietQueued,
     crewQuietWaiting,
+    crewRunningCopiesKept,
     crewStateIdle,
     crewStateWorking,
     crewSummaryAnotherTask,
@@ -58483,6 +58513,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedNotedMergeKeptEndedCaptain,
     feedNotedMergeKeptEndedDirection,
     feedNotedMergeQueuedEndedToo,
+    feedOutputNotStopped,
+    feedOutputStopped,
     feedPersonalized,
     feedProblem,
     feedProblemFirstMateTold,
@@ -64436,6 +64468,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskTagsRemovedByFirstMate,
     taskTagsRemovedByYou,
     taskTagsTagRemoved,
+    taskTempProgramRunning,
     taskTimeDaysHours,
     taskTimeHoursMinutes,
     taskTimeLaneChecks,
@@ -66445,6 +66478,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewQuietBacklog": ["count"],
     "crewQuietQueued": ["count"],
     "crewQuietWaiting": ["count"],
+    "crewRunningCopiesKept": ["count", "names"],
     "crewStateIdle": [],
     "crewStateWorking": [],
     "crewSummaryAnotherTask": [],
@@ -67202,6 +67236,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedNotedMergeKeptEndedCaptain": ["why"],
     "feedNotedMergeKeptEndedDirection": ["why"],
     "feedNotedMergeQueuedEndedToo": ["names", "why"],
+    "feedOutputNotStopped": ["size"],
+    "feedOutputStopped": ["size"],
     "feedPersonalized": ["text"],
     "feedProblem": ["problem"],
     "feedProblemFirstMateTold": [],
@@ -73155,6 +73191,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskTagsRemovedByFirstMate": ["tags"],
     "taskTagsRemovedByYou": ["tags"],
     "taskTagsTagRemoved": ["tag"],
+    "taskTempProgramRunning": [],
     "taskTimeDaysHours": ["days", "hours"],
     "taskTimeHoursMinutes": ["hours", "minutes"],
     "taskTimeLaneChecks": [],
@@ -86975,6 +87012,22 @@ ${FRAME_KEYBOARD_SCRIPT}
     agoMs: crewBytesSchema
   });
   const LOAD_STOP_CAUSES = ["disk-full", "not-writable", "unreadable", "other"];
+  const outputStopSchema = object({
+    /** Unique to this stop on the computer that made it, across its restarts. */
+    id: string().min(1).max(64),
+    taskId: string().min(1),
+    /** The output file, by its path inside the task's temporary folder. */
+    output: string().min(1).max(400),
+    /** The names of the programs that held it, without arguments. */
+    programs: array(string().max(64)).max(5),
+    /** The file's size once they ended, and the limit it reached. */
+    bytes: crewBytesSchema,
+    limitBytes: crewBytesSchema,
+    /** How many of them would not end; absent when all did. */
+    left: number().int().positive().optional(),
+    /** Milliseconds since that computer stopped it, on its own clock. */
+    agoMs: crewBytesSchema
+  });
   const loadSnapshotSchema = object({
     runs: array(loadRunSchema),
     /**
@@ -86996,7 +87049,12 @@ ${FRAME_KEYBOARD_SCRIPT}
      * and since when on that computer's wall clock (`load-line-stopped.md`). Absent
      * while it keeps them, and from an older computer, whose stopped line answers nothing.
      */
-    stopped: object({ cause: _enum(LOAD_STOP_CAUSES), since: number().int().nonnegative() }).optional()
+    stopped: object({ cause: _enum(LOAD_STOP_CAUSES), since: number().int().nonnegative() }).optional(),
+    /**
+     * The background commands the app stopped there in the last ten minutes for
+     * their output's size. Absent with none and from an older computer.
+     */
+    outputStops: array(outputStopSchema).max(50).optional()
   });
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
     status: _enum(["fresh", "unknown"])

@@ -2410,6 +2410,8 @@
 "feedNotedMergeKeptEndedCaptain" = "Noted: The captain's kept merge approval ended: %1$@.";
 "feedNotedMergeKeptEndedDirection" = "Noted: The app under a standing direction's kept merge approval ended: %1$@.";
 "feedNotedMergeQueuedEndedToo" = "Noted: The kept merge approvals of %1$@ ended too: %2$@.";
+"feedOutputNotStopped" = "Could not stop a background command: its output reached %1$@";
+"feedOutputStopped" = "Stopped a background command: its output reached %1$@";
 "feedPersonalized" = "First mate · personalized: %1$@";
 "feedProblem" = "Problem: %1$@";
 "feedProblemFirstMateTold" = "something went wrong - your first mate is told";
@@ -9352,6 +9354,7 @@
 "taskTagsRemovedByFirstMate" = "Your first mate took %1$@ off this task.";
 "taskTagsRemovedByYou" = "You took %1$@ off this task.";
 "taskTagsTagRemoved" = "The tag %1$@ was removed from this project, so this task no longer carries it.";
+"taskTempProgramRunning" = "a program is running from it";
 "taskTimeDaysHours" = "%1$@d %2$@h";
 "taskTimeHoursMinutes" = "%1$@h %2$@m";
 "taskTimeLaneChecks" = "Checks";

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "disk-cleanup-gaps",
+      "reason": "Fixes the disk cleanup script a person sets up by hand; no app behavior changes."
+    }
+  ]
+}

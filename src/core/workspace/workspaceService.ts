@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, rename, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import { contributionOriginMatches } from "@shared/contributions";
@@ -18,6 +18,8 @@ import { homeCopies } from "../computers/homeCopies";
 import { hostEnv } from "../hostEnv";
 import type { AppPaths } from "../paths";
 import { projectFolderChanges } from "../projectFiles/readFolder";
+import { foldersPrograms, programRunsFrom } from "../placed/folderHolders";
+import { rm } from "../plainFs";
 import { atUtilityQos } from "../utilityQos";
 import {
   defaultBranchName,
@@ -83,6 +85,7 @@ import {
   OLDER_SEEDED_REF,
   SEEDED_REF,
 } from "./workspaceRefs";
+import { deleteTree, removeTree } from "./deleteTree";
 import { isMatchingWorktree, worktreePlace } from "./worktreePlace";
 import {
   copyToTakeBack,
@@ -794,7 +797,10 @@ export class WorkspaceService {
       return { taskId, cwd, branch, repoDir: repo };
     }
     const leftover = place.place === "take" ? place.source : null;
-    if (place.place === "clear") await rm(cwd, { recursive: true, force: true });
+    if (place.place === "clear") {
+      await refuseRunningCopy(cwd);
+      await rm(cwd, { recursive: true, force: true });
+    }
     const existing = await branchExists(repo, branch);
     if (existing && !mayExist)
       throw new Error(`The branch ${branch} is taken. Give this task another branch name.`);
@@ -1518,6 +1524,8 @@ export class WorkspaceService {
     // directory: there is no worktree, and the fallback below would delete
     // that folder with everything in it (INF-585).
     if (!workspace.cwd || holds(workspace.cwd, workspace.repoDir)) return;
+    // Before anything is undone, so a later removal finds the copy as it was.
+    await refuseRunningCopy(workspace.cwd);
     // Optional metadata cleanup must not prevent retirement when the project moved or vanished.
     await releaseTaskRemote(workspace.repoDir, workspace.branch).catch((error: unknown) => {
       console.warn("[workspace] task remote cleanup was unavailable:", gitFailure(error));
@@ -1615,11 +1623,23 @@ export class WorkspaceService {
     } catch {
       return;
     }
-    for (const entry of entries) this.deleteInBackground(join(this.paths.worktreeTrashDir, entry));
+    const dirs = entries.map((entry) => join(this.paths.worktreeTrashDir, entry));
+    // Asked once for the whole trash; a folder a program runs from waits for the next start.
+    const sweep: Promise<void> = foldersPrograms(dirs)
+      .then((running) => {
+        for (const dir of dirs)
+          if (!running.has(dir)) this.deleteInBackground(dir, this.options.deleteTree ?? removeTree);
+      })
+      .catch(() => {})
+      .finally(() => {
+        this.deletions.delete(sweep);
+      });
+    this.deletions.add(sweep);
   }
 
   async deletionsSettled(): Promise<void> {
-    await Promise.all([...this.deletions]);
+    // A sweep starts its deletions once it has asked, so wait until none is added.
+    while (this.deletions.size > 0) await Promise.all([...this.deletions]);
   }
 
   private async moveToTrash(cwd: string): Promise<string | null> {
@@ -1643,6 +1663,7 @@ export class WorkspaceService {
   /** Out of its path in one rename, deleted in the background; in place when the rename fails. */
   private async discardDir(dir: string): Promise<void> {
     if (!existsSync(dir)) return;
+    await refuseRunningCopy(dir);
     const target = join(
       this.paths.worktreeTrashDir,
       `${basename(dir)}-${randomUUID().slice(0, 8)}`,
@@ -1661,8 +1682,8 @@ export class WorkspaceService {
    * quit leaves behind is swept at the next boot. A closed task's leftover
    * files take this way too (`../tasks/closedTaskFiles.ts`).
    */
-  deleteInBackground(dir: string): void {
-    const deletion: Promise<void> = (this.options.deleteTree ?? deleteTree)(dir)
+  deleteInBackground(dir: string, remove = this.options.deleteTree ?? deleteTree): void {
+    const deletion: Promise<void> = remove(dir)
       // A tree left behind is swept at the next boot.
       .catch(() => {})
       .finally(() => {
@@ -1672,14 +1693,9 @@ export class WorkspaceService {
   }
 }
 
-/** `rm -rf` below the UI (../utilityQos.ts), with the in-process delete as the fallback. */
-async function deleteTree(dir: string): Promise<void> {
-  const command = atUtilityQos("rm", ["-rf", dir]);
-  try {
-    await execFileAsync(command.file, command.args);
-  } catch {
-    await rm(dir, { recursive: true, force: true });
-  }
+/** Before a working copy is moved or deleted (`programRunsFrom`). */
+async function refuseRunningCopy(dir: string): Promise<void> {
+  if (await programRunsFrom([dir])) throw new Error("A program is running from this working copy.");
 }
 
 /** What `rehearseMovingWorktree` reads: a refusal, a branch tip to read where `head` is, or nothing that refuses. */

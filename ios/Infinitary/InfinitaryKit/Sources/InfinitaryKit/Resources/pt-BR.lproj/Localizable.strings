@@ -2410,6 +2410,8 @@
 "feedNotedMergeKeptEndedCaptain" = "Anotado: A aprovação de mesclagem guardada do capitão terminou: %1$@.";
 "feedNotedMergeKeptEndedDirection" = "Anotado: A aprovação de mesclagem guardada do app, sob uma diretriz permanente, terminou: %1$@.";
 "feedNotedMergeQueuedEndedToo" = "Anotado: As aprovações de mesclagem guardadas para %1$@ também terminaram: %2$@.";
+"feedOutputNotStopped" = "Não foi possível parar um comando em segundo plano: a saída chegou a %1$@";
+"feedOutputStopped" = "Comando em segundo plano parado: a saída chegou a %1$@";
 "feedPersonalized" = "Imediato · personalizou: %1$@";
 "feedProblem" = "Problema: %1$@";
 "feedProblemFirstMateTold" = "algo deu errado - seu imediato foi avisado";
@@ -9352,6 +9354,7 @@
 "taskTagsRemovedByFirstMate" = "Seu imediato tirou %1$@ desta tarefa.";
 "taskTagsRemovedByYou" = "Você tirou %1$@ desta tarefa.";
 "taskTagsTagRemoved" = "A etiqueta %1$@ foi removida deste projeto, então esta tarefa não a leva mais.";
+"taskTempProgramRunning" = "um programa está sendo executado a partir dela";
 "taskTimeDaysHours" = "%1$@ d %2$@ h";
 "taskTimeHoursMinutes" = "%1$@ h %2$@ min";
 "taskTimeLaneChecks" = "Verificações";

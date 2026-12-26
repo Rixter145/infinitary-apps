@@ -1931,6 +1931,9 @@
     <plurals name="crewQuietWaiting">
         <item quantity="other">あなた待ち %1$s 件</item>
     </plurals>
+    <plurals name="crewRunningCopiesKept">
+        <item quantity="other">プログラムが実行中の作業コピー %1$s 件は保持され、次回の起動時に再試行されます: %2$s</item>
+    </plurals>
     <string name="crewStateIdle">待機中</string>
     <string name="crewStateWorking">作業中</string>
     <string name="crewSummaryAnotherTask">別のタスク</string>
@@ -2716,6 +2719,8 @@
     <string name="feedNotedMergeKeptEndedCaptain">メモ：あなたの保留中のマージ承認は終了しました：%1$s。</string>
     <string name="feedNotedMergeKeptEndedDirection">メモ：方針に基づくアプリの保留中のマージ承認は終了しました：%1$s。</string>
     <string name="feedNotedMergeQueuedEndedToo">メモ：%1$s の保留中のマージ承認も終了しました：%2$s。</string>
+    <string name="feedOutputNotStopped">バックグラウンドのコマンドを停止できませんでした：出力が %1$s に到達</string>
+    <string name="feedOutputStopped">バックグラウンドのコマンドを停止：出力が %1$s に到達</string>
     <string name="feedPersonalized">一等航海士 · パーソナライズ：%1$s</string>
     <string name="feedProblem">問題：%1$s</string>
     <string name="feedProblemFirstMateTold">問題が発生しました - 一等航海士に伝えました</string>
@@ -10387,6 +10392,7 @@
     <string name="taskTagsRemovedByFirstMate">一等航海士がこのタスクから %1$s を外しました。</string>
     <string name="taskTagsRemovedByYou">あなたがこのタスクから %1$s を外しました。</string>
     <string name="taskTagsTagRemoved">タグ %1$s はこのプロジェクトから削除されたため、このタスクにはもう付いていません。</string>
+    <string name="taskTempProgramRunning">そこからプログラムが実行されています</string>
     <string name="taskTimeDaysHours">%1$s日 %2$s時間</string>
     <string name="taskTimeHoursMinutes">%1$s時間 %2$s分</string>
     <string name="taskTimeLaneChecks">チェック</string>

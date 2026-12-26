@@ -228,6 +228,7 @@
   "taskTagsRemovedByFirstMate": "一等航海士がこのタスクから {tags} を外しました。",
   "taskTagsRemovedByYou": "あなたがこのタスクから {tags} を外しました。",
   "taskTagsTagRemoved": "タグ {tag} はこのプロジェクトから削除されたため、このタスクにはもう付いていません。",
+  "taskTempProgramRunning": "そこからプログラムが実行されています",
   "taskTimeDaysHours": "{days}日 {hours}時間",
   "taskTimeHoursMinutes": "{hours}時間 {minutes}分",
   "taskTimeLaneChecks": "チェック",

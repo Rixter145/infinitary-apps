@@ -2018,6 +2018,10 @@
         <item quantity="one">%1$s wartet auf dich</item>
         <item quantity="other">%1$s warten auf dich</item>
     </plurals>
+    <plurals name="crewRunningCopiesKept">
+        <item quantity="one">%1$s Arbeitskopie bleibt erhalten, solange ein Programm daraus läuft, und wird beim nächsten Start erneut versucht: %2$s</item>
+        <item quantity="other">%1$s Arbeitskopien bleiben erhalten, solange Programme daraus laufen, und werden beim nächsten Start erneut versucht: %2$s</item>
+    </plurals>
     <string name="crewStateIdle">Frei</string>
     <string name="crewStateWorking">Arbeitet</string>
     <string name="crewSummaryAnotherTask">eine andere Aufgabe</string>
@@ -2817,6 +2821,8 @@
     <string name="feedNotedMergeKeptEndedCaptain">Notiert: Die vorgemerkte Bestätigung des Kapitäns zum Zusammenführen ist beendet: %1$s.</string>
     <string name="feedNotedMergeKeptEndedDirection">Notiert: Die vorgemerkte Bestätigung zum Zusammenführen, die die App gemäß einer dauerhaften Vorgabe erteilt hat, ist beendet: %1$s.</string>
     <string name="feedNotedMergeQueuedEndedToo">Notiert: Die vorgemerkten Bestätigungen zum Zusammenführen von %1$s sind ebenfalls beendet: %2$s.</string>
+    <string name="feedOutputNotStopped">Hintergrundbefehl ließ sich nicht stoppen: Seine Ausgabe erreichte %1$s</string>
+    <string name="feedOutputStopped">Hintergrundbefehl gestoppt: Seine Ausgabe erreichte %1$s</string>
     <string name="feedPersonalized">Erster Offizier · personalisiert: %1$s</string>
     <string name="feedProblem">Problem: %1$s</string>
     <string name="feedProblemFirstMateTold">etwas ist schiefgelaufen – dein erster Offizier ist informiert</string>
@@ -10731,6 +10737,7 @@
     <string name="taskTagsRemovedByFirstMate">Dein erster Offizier hat %1$s von dieser Aufgabe entfernt.</string>
     <string name="taskTagsRemovedByYou">Du hast %1$s von dieser Aufgabe entfernt.</string>
     <string name="taskTagsTagRemoved">Das Tag %1$s wurde aus diesem Projekt entfernt, darum trägt diese Aufgabe es nicht mehr.</string>
+    <string name="taskTempProgramRunning">ein Programm läuft daraus</string>
     <string name="taskTimeDaysHours">%1$s T %2$s Std</string>
     <string name="taskTimeHoursMinutes">%1$s Std %2$s Min</string>
     <string name="taskTimeLaneChecks">Überprüfungen</string>

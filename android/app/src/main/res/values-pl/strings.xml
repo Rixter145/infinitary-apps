@@ -2192,6 +2192,12 @@
         <item quantity="many">%1$s czeka na Ciebie</item>
         <item quantity="other">%1$s czeka na Ciebie</item>
     </plurals>
+    <plurals name="crewRunningCopiesKept">
+        <item quantity="one">%1$s kopia robocza jest zachowana, bo działa z niej program; próba zostanie powtórzona przy następnym uruchomieniu: %2$s</item>
+        <item quantity="few">%1$s kopie robocze są zachowane, bo działają z nich programy; próba zostanie powtórzona przy następnym uruchomieniu: %2$s</item>
+        <item quantity="many">%1$s kopii roboczych jest zachowanych, bo działają z nich programy; próba zostanie powtórzona przy następnym uruchomieniu: %2$s</item>
+        <item quantity="other">%1$s kopii roboczej jest zachowanej, bo działają z nich programy; próba zostanie powtórzona przy następnym uruchomieniu: %2$s</item>
+    </plurals>
     <string name="crewStateIdle">Bezczynny</string>
     <string name="crewStateWorking">Pracuje</string>
     <string name="crewSummaryAnotherTask">inne zadanie</string>
@@ -3019,6 +3025,8 @@
     <string name="feedNotedMergeKeptEndedCaptain">Odnotowano: Twoje zachowane zatwierdzenie scalenia przestało obowiązywać: %1$s.</string>
     <string name="feedNotedMergeKeptEndedDirection">Odnotowano: Zachowane zatwierdzenie scalenia przez aplikację zgodnie ze stałą wytyczną przestało obowiązywać: %1$s.</string>
     <string name="feedNotedMergeQueuedEndedToo">Odnotowano: Zachowane zatwierdzenia scalenia %1$s również przestały obowiązywać: %2$s.</string>
+    <string name="feedOutputNotStopped">Nie udało się zatrzymać polecenia w tle: jego dane wyjściowe osiągnęły %1$s</string>
+    <string name="feedOutputStopped">Zatrzymano polecenie w tle: jego dane wyjściowe osiągnęły %1$s</string>
     <string name="feedPersonalized">Pierwszy oficer · spersonalizowano: %1$s</string>
     <string name="feedProblem">Problem: %1$s</string>
     <string name="feedProblemFirstMateTold">coś poszło nie tak – twój pierwszy oficer już wie</string>
@@ -11419,6 +11427,7 @@
     <string name="taskTagsRemovedByFirstMate">Twój pierwszy oficer zdjął z tego zadania etykiety: %1$s.</string>
     <string name="taskTagsRemovedByYou">Etykiety zdjęte przez ciebie z tego zadania: %1$s.</string>
     <string name="taskTagsTagRemoved">Etykietę %1$s usunięto z tego projektu, więc to zadanie już jej nie ma.</string>
+    <string name="taskTempProgramRunning">działa z niego program</string>
     <string name="taskTimeDaysHours">%1$s d %2$s godz.</string>
     <string name="taskTimeHoursMinutes">%1$s godz. %2$s min</string>
     <string name="taskTimeLaneChecks">Kontrole</string>

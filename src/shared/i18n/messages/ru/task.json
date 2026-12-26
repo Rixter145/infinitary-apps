@@ -279,6 +279,7 @@
   "taskTagsRemovedByFirstMate": "Ваш старпом снял с этой задачи метки: {tags}.",
   "taskTagsRemovedByYou": "Вы сняли с этой задачи метки: {tags}.",
   "taskTagsTagRemoved": "Метка {tag} удалена из этого проекта, поэтому эта задача её больше не носит.",
+  "taskTempProgramRunning": "из неё запущена программа",
   "taskTimeDaysHours": "{days} д {hours} ч",
   "taskTimeHoursMinutes": "{hours} ч {minutes} мин",
   "taskTimeLaneChecks": "Проверки",

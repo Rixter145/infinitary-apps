@@ -191,6 +191,8 @@
   "feedNotedMergeKeptEndedCaptain": "Đã ghi nhận: Phê duyệt gộp được giữ lại của thuyền trưởng đã kết thúc: {why}.",
   "feedNotedMergeKeptEndedDirection": "Đã ghi nhận: Phê duyệt gộp được giữ lại mà ứng dụng cấp theo một chỉ dẫn cố định đã kết thúc: {why}.",
   "feedNotedMergeQueuedEndedToo": "Đã ghi nhận: Các phê duyệt gộp được giữ lại của {names} cũng đã kết thúc: {why}.",
+  "feedOutputNotStopped": "Không thể dừng một lệnh chạy nền: đầu ra của lệnh đạt {size}",
+  "feedOutputStopped": "Đã dừng một lệnh chạy nền: đầu ra của lệnh đạt {size}",
   "feedPersonalized": "Thuyền phó · đã cá nhân hóa: {text}",
   "feedProblem": "Sự cố: {problem}",
   "feedProblemFirstMateTold": "đã có lỗi xảy ra - thuyền phó của bạn đã được báo",

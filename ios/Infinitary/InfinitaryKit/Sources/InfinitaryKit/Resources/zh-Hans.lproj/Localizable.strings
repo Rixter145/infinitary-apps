@@ -2410,6 +2410,8 @@
 "feedNotedMergeKeptEndedCaptain" = "已记下：船长保留的合并批准已结束：%1$@。";
 "feedNotedMergeKeptEndedDirection" = "已记下：应用依据长期指引保留的合并批准已结束：%1$@。";
 "feedNotedMergeQueuedEndedToo" = "已记下：%1$@ 保留的合并批准也已结束：%2$@。";
+"feedOutputNotStopped" = "无法停止一个后台命令：其输出达到 %1$@";
+"feedOutputStopped" = "已停止一个后台命令：其输出达到 %1$@";
 "feedPersonalized" = "大副 · 已个性化：%1$@";
 "feedProblem" = "问题：%1$@";
 "feedProblemFirstMateTold" = "出了点问题——已告知你的大副";
@@ -9352,6 +9354,7 @@
 "taskTagsRemovedByFirstMate" = "你的大副从这个任务上去掉了 %1$@。";
 "taskTagsRemovedByYou" = "你从这个任务上去掉了 %1$@。";
 "taskTagsTagRemoved" = "标签 %1$@ 已从这个项目移除，所以这个任务不再带有它。";
+"taskTempProgramRunning" = "有程序正在从中运行";
 "taskTimeDaysHours" = "%1$@天 %2$@小时";
 "taskTimeHoursMinutes" = "%1$@小时 %2$@分";
 "taskTimeLaneChecks" = "检查";

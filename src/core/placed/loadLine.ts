@@ -370,11 +370,12 @@ export class LoadLine {
       crewRoom?: () => number | undefined;
       /**
        * What the system did to task programs at the ceiling, which the line's
-       * answers carry (`CrewMemory.reading`, `WindowsCrew.reading`).
+       * answers carry (`CrewMemory.reading`, `WindowsCrew.reading`), and `OutputWatch.reading`.
        */
       crew?: () => LoadSnapshot["crew"];
       /** The programs a Mac's app stopped for opening a device (`CaptureWatch.reading`), which its answers carry. */
       captureStops?: () => LoadSnapshot["captureStops"];
+      outputStops?: () => LoadSnapshot["outputStops"];
     },
   ) {
     const folder = dirname(options.stateFile);
@@ -804,10 +805,15 @@ export class LoadLine {
     };
   }
 
-  private crewReading(): Pick<LoadSnapshot, "crew" | "captureStops"> {
+  private crewReading(): Pick<LoadSnapshot, "crew" | "captureStops" | "outputStops"> {
     const crew = this.options.crew?.();
     const captureStops = this.options.captureStops?.();
-    return { ...(crew ? { crew } : {}), ...(captureStops?.length ? { captureStops } : {}) };
+    const outputStops = this.options.outputStops?.();
+    return {
+      ...(crew ? { crew } : {}),
+      ...(captureStops?.length ? { captureStops } : {}),
+      ...(outputStops?.length ? { outputStops } : {}),
+    };
   }
 
   /** Stop observing only. Existing groups and their saved holds are untouched. */

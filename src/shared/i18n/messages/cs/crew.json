@@ -35,6 +35,13 @@
     "many": "{count} čeká na vás",
     "other": "{count} čeká na vás"
   },
+  "crewRunningCopiesKept": {
+    "plural": "count",
+    "one": "{count} pracovní kopie zůstává, dokud z ní běží program, a příště při spuštění se zkusí znovu: {names}",
+    "few": "{count} pracovní kopie zůstávají, dokud z nich běží programy, a příště při spuštění se zkusí znovu: {names}",
+    "many": "{count} pracovní kopie zůstávají, dokud z nich běží programy, a příště při spuštění se zkusí znovu: {names}",
+    "other": "{count} pracovních kopií zůstává, dokud z nich běží programy, a příště při spuštění se zkusí znovu: {names}"
+  },
   "crewStateIdle": "Nečinný",
   "crewStateWorking": "Pracuje",
   "crewSummaryAnotherTask": "jiný úkol",

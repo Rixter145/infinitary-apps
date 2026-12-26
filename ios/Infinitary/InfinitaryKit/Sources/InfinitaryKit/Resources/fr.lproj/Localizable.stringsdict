@@ -1569,6 +1569,24 @@
       <string>%1$ld en attente de vous</string>
     </dict>
   </dict>
+  <key>crewRunningCopiesKept</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld copie de travail est conservée tant qu’un programme s’exécute depuis elle, et sera réessayée au prochain démarrage : %2$@</string>
+      <key>many</key>
+      <string>%1$ld de copies de travail sont conservées tant que des programmes s’exécutent depuis elles, et seront réessayées au prochain démarrage : %2$@</string>
+      <key>other</key>
+      <string>%1$ld copies de travail sont conservées tant que des programmes s’exécutent depuis elles, et seront réessayées au prochain démarrage : %2$@</string>
+    </dict>
+  </dict>
   <key>crewmateCut</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

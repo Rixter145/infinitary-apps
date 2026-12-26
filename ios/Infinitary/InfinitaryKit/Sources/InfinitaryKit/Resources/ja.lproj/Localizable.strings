@@ -2410,6 +2410,8 @@
 "feedNotedMergeKeptEndedCaptain" = "メモ：あなたの保留中のマージ承認は終了しました：%1$@。";
 "feedNotedMergeKeptEndedDirection" = "メモ：方針に基づくアプリの保留中のマージ承認は終了しました：%1$@。";
 "feedNotedMergeQueuedEndedToo" = "メモ：%1$@ の保留中のマージ承認も終了しました：%2$@。";
+"feedOutputNotStopped" = "バックグラウンドのコマンドを停止できませんでした：出力が %1$@ に到達";
+"feedOutputStopped" = "バックグラウンドのコマンドを停止：出力が %1$@ に到達";
 "feedPersonalized" = "一等航海士 · パーソナライズ：%1$@";
 "feedProblem" = "問題：%1$@";
 "feedProblemFirstMateTold" = "問題が発生しました - 一等航海士に伝えました";
@@ -9352,6 +9354,7 @@
 "taskTagsRemovedByFirstMate" = "一等航海士がこのタスクから %1$@ を外しました。";
 "taskTagsRemovedByYou" = "あなたがこのタスクから %1$@ を外しました。";
 "taskTagsTagRemoved" = "タグ %1$@ はこのプロジェクトから削除されたため、このタスクにはもう付いていません。";
+"taskTempProgramRunning" = "そこからプログラムが実行されています";
 "taskTimeDaysHours" = "%1$@日 %2$@時間";
 "taskTimeHoursMinutes" = "%1$@時間 %2$@分";
 "taskTimeLaneChecks" = "チェック";

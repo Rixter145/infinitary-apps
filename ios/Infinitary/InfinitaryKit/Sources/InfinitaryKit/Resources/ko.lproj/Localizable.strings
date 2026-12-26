@@ -2410,6 +2410,8 @@
 "feedNotedMergeKeptEndedCaptain" = "기록함: 보관된 선장님의 병합 승인이 끝났어요: %1$@.";
 "feedNotedMergeKeptEndedDirection" = "기록함: 지침에 따른 보관된 앱의 병합 승인이 끝났어요: %1$@.";
 "feedNotedMergeQueuedEndedToo" = "기록함: %1$@의 보관된 병합 승인도 끝났어요: %2$@.";
+"feedOutputNotStopped" = "백그라운드 명령을 중지하지 못함: 출력이 %1$@에 도달";
+"feedOutputStopped" = "백그라운드 명령 중지: 출력이 %1$@에 도달";
 "feedPersonalized" = "일등항해사 · 맞춤 설정: %1$@";
 "feedProblem" = "문제: %1$@";
 "feedProblemFirstMateTold" = "문제가 생겼어요. 일등항해사에게 알렸어요";
@@ -9354,6 +9356,7 @@
 "taskTagsRemovedByFirstMate" = "일등항해사가 이 작업에서 %1$@ 태그를 뗐어요.";
 "taskTagsRemovedByYou" = "이 작업에서 %1$@ 태그를 뗐어요.";
 "taskTagsTagRemoved" = "%1$@ 태그가 이 프로젝트에서 제거되어 이 작업에는 더 이상 붙어 있지 않아요.";
+"taskTempProgramRunning" = "여기에서 프로그램이 실행 중입니다";
 "taskTimeDaysHours" = "%1$@일 %2$@시간";
 "taskTimeHoursMinutes" = "%1$@시간 %2$@분";
 "taskTimeLaneChecks" = "검사";

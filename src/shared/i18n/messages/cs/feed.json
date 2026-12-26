@@ -203,6 +203,8 @@
   "feedNotedMergeKeptEndedCaptain": "Poznamenáno: Zachované schválení sloučení od kapitána skončilo: {why}.",
   "feedNotedMergeKeptEndedDirection": "Poznamenáno: Zachované schválení sloučení od aplikace podle trvalé zásady skončilo: {why}.",
   "feedNotedMergeQueuedEndedToo": "Poznamenáno: Skončila i zachovaná schválení sloučení pro {names}: {why}.",
+  "feedOutputNotStopped": "Příkaz se nepodařilo zastavit: jeho výstup dosáhl {size}",
+  "feedOutputStopped": "Zastavili jsme příkaz na pozadí: jeho výstup dosáhl {size}",
   "feedPersonalized": "První důstojník · přizpůsobeno: {text}",
   "feedProblem": "Problém: {problem}",
   "feedProblemFirstMateTold": "něco se pokazilo – váš první důstojník o tom ví",

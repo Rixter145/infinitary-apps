@@ -199,6 +199,8 @@
   "feedNotedMergeKeptEndedCaptain": "Anotado: La aprobación de fusión pendiente del capitán terminó: {why}.",
   "feedNotedMergeKeptEndedDirection": "Anotado: La aprobación de fusión pendiente que dio la app según una directriz permanente terminó: {why}.",
   "feedNotedMergeQueuedEndedToo": "Anotado: Las aprobaciones de fusión pendientes de {names} también terminaron: {why}.",
+  "feedOutputNotStopped": "No se pudo detener un comando en segundo plano: su salida llegó a {size}",
+  "feedOutputStopped": "Se detuvo un comando en segundo plano: su salida llegó a {size}",
   "feedPersonalized": "Primer oficial · personalizó: {text}",
   "feedProblem": "Problema: {problem}",
   "feedProblemFirstMateTold": "algo salió mal: tu primer oficial ya lo sabe",

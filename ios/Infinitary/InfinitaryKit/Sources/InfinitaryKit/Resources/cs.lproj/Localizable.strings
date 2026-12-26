@@ -2410,6 +2410,8 @@
 "feedNotedMergeKeptEndedCaptain" = "Poznamenáno: Zachované schválení sloučení od kapitána skončilo: %1$@.";
 "feedNotedMergeKeptEndedDirection" = "Poznamenáno: Zachované schválení sloučení od aplikace podle trvalé zásady skončilo: %1$@.";
 "feedNotedMergeQueuedEndedToo" = "Poznamenáno: Skončila i zachovaná schválení sloučení pro %1$@: %2$@.";
+"feedOutputNotStopped" = "Příkaz se nepodařilo zastavit: jeho výstup dosáhl %1$@";
+"feedOutputStopped" = "Zastavili jsme příkaz na pozadí: jeho výstup dosáhl %1$@";
 "feedPersonalized" = "První důstojník · přizpůsobeno: %1$@";
 "feedProblem" = "Problém: %1$@";
 "feedProblemFirstMateTold" = "něco se pokazilo – váš první důstojník o tom ví";
@@ -9352,6 +9354,7 @@
 "taskTagsRemovedByFirstMate" = "Váš první důstojník odebral tomuto úkolu štítky: %1$@.";
 "taskTagsRemovedByYou" = "Vámi odebrané štítky tohoto úkolu: %1$@.";
 "taskTagsTagRemoved" = "Štítek %1$@ byl z tohoto projektu odebrán, takže ho tento úkol už nemá.";
+"taskTempProgramRunning" = "z něj běží program";
 "taskTimeDaysHours" = "%1$@ d %2$@ h";
 "taskTimeHoursMinutes" = "%1$@ h %2$@ min";
 "taskTimeLaneChecks" = "Kontroly";

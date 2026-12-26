@@ -245,6 +245,7 @@
   "taskTagsRemovedByFirstMate": "Your first mate took {tags} off this task.",
   "taskTagsRemovedByYou": "You took {tags} off this task.",
   "taskTagsTagRemoved": "The tag {tag} was removed from this project, so this task no longer carries it.",
+  "taskTempProgramRunning": "a program is running from it",
   "taskTimeDaysHours": "{days}d {hours}h",
   "taskTimeHoursMinutes": "{hours}h {minutes}m",
   "taskTimeLaneChecks": "Checks",

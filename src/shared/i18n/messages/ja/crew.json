@@ -26,6 +26,10 @@
     "plural": "count",
     "other": "あなた待ち {count} 件"
   },
+  "crewRunningCopiesKept": {
+    "plural": "count",
+    "other": "プログラムが実行中の作業コピー {count} 件は保持され、次回の起動時に再試行されます: {names}"
+  },
   "crewStateIdle": "待機中",
   "crewStateWorking": "作業中",
   "crewSummaryAnotherTask": "別のタスク",

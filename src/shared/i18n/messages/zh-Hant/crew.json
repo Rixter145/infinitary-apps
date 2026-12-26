@@ -26,6 +26,10 @@
     "plural": "count",
     "other": "等你處理 {count} 項"
   },
+  "crewRunningCopiesKept": {
+    "plural": "count",
+    "other": "{count} 個工作複本因有程式正在從中執行而保留，下次啟動時重試：{names}"
+  },
   "crewStateIdle": "閒置",
   "crewStateWorking": "工作中",
   "crewSummaryAnotherTask": "另一項任務",

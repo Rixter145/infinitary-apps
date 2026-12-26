@@ -2410,6 +2410,8 @@
 "feedNotedMergeKeptEndedCaptain" = "Odnotowano: Twoje zachowane zatwierdzenie scalenia przestało obowiązywać: %1$@.";
 "feedNotedMergeKeptEndedDirection" = "Odnotowano: Zachowane zatwierdzenie scalenia przez aplikację zgodnie ze stałą wytyczną przestało obowiązywać: %1$@.";
 "feedNotedMergeQueuedEndedToo" = "Odnotowano: Zachowane zatwierdzenia scalenia %1$@ również przestały obowiązywać: %2$@.";
+"feedOutputNotStopped" = "Nie udało się zatrzymać polecenia w tle: jego dane wyjściowe osiągnęły %1$@";
+"feedOutputStopped" = "Zatrzymano polecenie w tle: jego dane wyjściowe osiągnęły %1$@";
 "feedPersonalized" = "Pierwszy oficer · spersonalizowano: %1$@";
 "feedProblem" = "Problem: %1$@";
 "feedProblemFirstMateTold" = "coś poszło nie tak – twój pierwszy oficer już wie";
@@ -9352,6 +9354,7 @@
 "taskTagsRemovedByFirstMate" = "Twój pierwszy oficer zdjął z tego zadania etykiety: %1$@.";
 "taskTagsRemovedByYou" = "Etykiety zdjęte przez ciebie z tego zadania: %1$@.";
 "taskTagsTagRemoved" = "Etykietę %1$@ usunięto z tego projektu, więc to zadanie już jej nie ma.";
+"taskTempProgramRunning" = "działa z niego program";
 "taskTimeDaysHours" = "%1$@ d %2$@ godz.";
 "taskTimeHoursMinutes" = "%1$@ godz. %2$@ min";
 "taskTimeLaneChecks" = "Kontrole";

@@ -2,10 +2,11 @@ import { randomUUID } from "node:crypto";
 import { lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileSizeWords } from "@shared/attachments";
-import { said } from "@shared/i18n/said";
+import { englishOf, said } from "@shared/i18n/said";
 import type { KeptFilesKeep } from "@shared/keptFiles";
 import { removeCrewSignIns } from "../antigravity/antigravityHomes";
 import { type AppPaths, crewmateSessionsDir } from "../paths";
+import { programRunsFrom } from "../placed/folderHolders";
 import { lstat, mkdir, readdir, readFile, rename, rm } from "../plainFs";
 import type { TaskRetentionFields } from "../storage/taskRecords";
 import { type KeptWorkingFiles, keptTempNote } from "./keptWorkingFiles";
@@ -195,6 +196,7 @@ export async function removeOwnedTempFolder(
   if (stat.dev !== root.dev || (await containsMount(temp, stat.dev))) {
     return pending("a volume is still mounted");
   }
+  if (await programRunsFrom([temp])) return pending(englishOf(said("taskTempProgramRunning")));
   const bytes = await sizeOf(temp);
   const aside = join(trashDir, `${taskId}-temp-${randomUUID().slice(0, 8)}`);
   const moved = keepApart
