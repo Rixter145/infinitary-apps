@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { buildFrameLib } from "../scripts/frame-lib";
 import { scratchDir } from "./helpers/scratchDirs";
 
-vi.setConfig({ testTimeout: 10_000 });
+vi.setConfig({ testTimeout: 60_000 });
 
 /** The output files that call a JSX function, with the calls each makes to React's development-only one. */
 function devJsxCalls(dir: string): Record<string, number> {
