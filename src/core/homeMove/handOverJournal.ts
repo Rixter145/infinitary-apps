@@ -1,10 +1,13 @@
 import {
   appendFileSync,
+  closeSync,
   constants,
   copyFileSync,
   cpSync,
   existsSync,
+  ftruncateSync,
   mkdirSync,
+  openSync,
   readdirSync,
   readFileSync,
   renameSync,
@@ -13,6 +16,7 @@ import {
   statSync,
   truncateSync,
   writeFileSync,
+  writeSync,
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { z } from "zod";
@@ -118,6 +122,27 @@ export class HandOverJournal {
     this.folder(dirname(path));
     this.note(step);
     writeFileSync(path, text, { mode: step.mode ?? 0o600 });
+  }
+
+  /**
+   * Rewrites a file that exists, truncating and writing through one handle.
+   * A full rewrite (`writeFileSync`) of a hidden file is refused on Windows
+   * with EPERM; opening it read-write and truncating is not. A missing file
+   * is written as `write` writes it.
+   */
+  rewrite(path: string, text: string | Uint8Array): void {
+    if (!existsSync(path)) {
+      this.write(path, text);
+      return;
+    }
+    this.note(this.before(path));
+    const fd = openSync(path, "r+");
+    try {
+      ftruncateSync(fd, 0);
+      writeSync(fd, text);
+    } finally {
+      closeSync(fd);
+    }
   }
 
   /** Keeps what `path` holds now for the undo, before another program, such as git, writes it. */

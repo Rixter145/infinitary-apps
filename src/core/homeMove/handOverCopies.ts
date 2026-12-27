@@ -214,7 +214,7 @@ async function relink(
   });
   journal.write(join(own, "gitdir"), `${join(copy, ".git")}\n`);
   journal.write(join(own, "commondir"), "../..\n");
-  journal.write(join(copy, ".git"), `gitdir: ${own}\n`);
+  journal.rewrite(join(copy, ".git"), `gitdir: ${own}\n`);
   const after = await readCopy(copy);
   if (!same(before, after)) throw new Error("it did not read the same after the re-link");
 }
