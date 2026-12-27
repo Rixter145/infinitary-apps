@@ -34,21 +34,21 @@ function offerScheduler(on: boolean) {
   return { card, button };
 }
 
-it("turns the scheduler on by the captain's press, and by neither a card's script nor a call", async () => {
-  const { card, button } = offerScheduler(true);
+it("turns the scheduler off by the captain's press, and by neither a card's script nor a call", async () => {
+  const { card, button } = offerScheduler(false);
   const { cardActions } = core.services.supervisor;
   for (const source of ["frame", "voice"] as const)
     expect(() => cardActions.act(card.id, button.id, source)).toThrow();
-  expect(isOn()).toBe(false);
+  expect(isOn()).toBe(true);
 
   cardActions.act(card.id, button.id);
   const lines = async () =>
     (await core.dispatch("inf:feed:recent", [])).filter((line) =>
       line.text.includes("System resource scheduler"),
     );
-  // The switch reads on before its file is saved, and the line comes only after that.
+  // The switch reads off before its file is saved, and the line comes only after that.
   await expect.poll(async () => (await lines()).length).toBe(1);
-  expect(isOn()).toBe(true);
+  expect(isOn()).toBe(false);
 });
 
 it("changes nothing when an earlier change in line made the press's facts untrue", async () => {

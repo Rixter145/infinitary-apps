@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { SCHEDULER_FILE, SchedulerSwitches } from "./schedulerSwitches";
 
-// The captain's ask (INF-16387's approved plan): "make that off by default, and give a
-// per-machine setting to turn it on". Their update answer, off-unless-busy: "Off at the update,
-// except a computer whose line holds runs then".
+// The fork's rule (docs/fork-checks.md): the heavy-run line stays switched on by default, and only
+// the captain's own click turns a computer's line off. A first answer from a computer never turns
+// it off, so an update from a home whose file has no setting keeps every line on.
 
 const open = (
   folder: string,
@@ -19,10 +19,30 @@ const open = (
   });
 
 describe("the System resource scheduler switches", () => {
-  it("reads off everywhere on a fresh install, where no line holds a run", async () => {
+  it("reads on everywhere on a fresh install, where no line holds a run", async () => {
     const switches = await open(scratchDir("scheduler-fresh-"));
-    expect(switches.isOn(null)).toBe(false);
-    expect(switches.isOn("mini")).toBe(false);
+    expect(switches.isOn(null)).toBe(true);
+    expect(switches.isOn("mini")).toBe(true);
+  });
+
+  it("a computer never set is on", async () => {
+    const switches = await open(scratchDir("scheduler-never-set-"), { computers: ["mini"] });
+    expect([switches.isOn(null), switches.isOn("mini"), switches.isOn("other")]).toEqual([
+      true,
+      true,
+      true,
+    ]);
+  });
+
+  it("the update from a file without the setting is on", async () => {
+    const folder = scratchDir("scheduler-no-setting-");
+    mkdirSync(join(folder, "load"), { recursive: true });
+    writeFileSync(
+      join(folder, "load", SCHEDULER_FILE),
+      JSON.stringify({ version: 1, on: { other: false }, undecided: [] }),
+    );
+    const switches = await open(folder);
+    expect([switches.isOn(null), switches.isOn("mini")]).toEqual([true, true]);
   });
 
   it("keeps the home's own line on at the update when it holds a run, recorded as set", async () => {
@@ -32,23 +52,37 @@ describe("the System resource scheduler switches", () => {
     expect((await open(folder, { homeBusy: false })).isOn(null)).toBe(true);
   });
 
-  it("decides an existing work computer by its first line answer, and only that one", async () => {
+  it("hears the first line answer of an existing work computer once, and an empty answer leaves its line on", async () => {
     const folder = scratchDir("scheduler-computers-");
     const switches = await open(folder, { computers: ["busy", "idle"] });
-    // Until it answers, its line stays as it was.
+    expect(switches.undecided("idle")).toBe(true);
     expect(switches.isOn("busy")).toBe(true);
     expect(switches.isOn("idle")).toBe(true);
     expect(switches.heard("busy", true)).toBe(true);
+    // A first answer that lists no run never turns the line off.
     expect(switches.heard("idle", false)).toBe(true);
     expect(switches.heard("idle", true)).toBe(false);
-    expect([switches.isOn("busy"), switches.isOn("idle")]).toEqual([true, false]);
+    expect([switches.isOn("busy"), switches.isOn("idle")]).toEqual([true, true]);
     await switches.written();
     const again = await open(folder);
     expect([again.isOn("busy"), again.isOn("idle"), again.undecided("busy")]).toEqual([
       true,
-      false,
+      true,
       false,
     ]);
+    expect(JSON.parse(readFileSync(join(folder, "load", SCHEDULER_FILE), "utf8")).on.idle).not.toBe(
+      false,
+    );
+  });
+
+  it("keeps an explicit off across a restart and a later answer", async () => {
+    const folder = scratchDir("scheduler-explicit-off-");
+    const switches = await open(folder, { computers: ["mini"] });
+    expect(await switches.set("mini", false)).toBe(true);
+    expect(switches.heard("mini", true)).toBe(false);
+    await switches.written();
+    const again = await open(folder);
+    expect([again.isOn("mini"), again.undecided("mini")]).toEqual([false, false]);
   });
 
   it("keeps the captain's click across a restart, and a click decides an undecided computer", async () => {
@@ -64,7 +98,9 @@ describe("the System resource scheduler switches", () => {
 
   it("grants the load command on an older computer only while its switch is on", async () => {
     const switches = await open(scratchDir("scheduler-grant-"));
-    // An older computer never hears the switch, so its line stays on there: off, its tasks get no load command.
+    // An older computer never hears the switch; its line is on by default, so its tasks get the command.
+    expect(switches.grantsLoad("old", false)).toBe(true);
+    await switches.set("old", false);
     expect(switches.grantsLoad("old", false)).toBe(false);
     await switches.set("old", true);
     expect(switches.grantsLoad("old", false)).toBe(true);
@@ -116,13 +152,13 @@ describe("the System resource scheduler switches", () => {
     const allow = refusingWrites(folder);
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
-      await expect(switches.set(null, true)).rejects.toThrow();
-      expect(switches.isOn(null)).toBe(false);
+      await expect(switches.set(null, false)).rejects.toThrow();
+      expect(switches.isOn(null)).toBe(true);
     } finally {
       warn.mockRestore();
       allow();
     }
-    expect(await switches.set(null, true)).toBe(true);
-    expect((await open(folder)).isOn(null)).toBe(true);
+    expect(await switches.set(null, false)).toBe(true);
+    expect((await open(folder)).isOn(null)).toBe(false);
   });
 });

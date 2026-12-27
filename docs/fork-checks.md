@@ -37,7 +37,8 @@ Run the ones your change touches:
 | The change touches | Run |
 | --- | --- |
 | A merge of a newer release | `pnpm exec vitest run tests/fork-panel-sign-ins.test.ts`: a panel's Claude headings stay each account's sign-in email, never "Account 1/2/3". A release that rewrites `stampPanelAccountLabels`, `panelSignInNames` or `panelNamed` is resolved to keep the emails, then this test passes. |
-| A merge of a newer release | `pnpm exec vitest run src/core/placed/loadLineOrder.test.ts`: a run still passes a first run in line wherever that run's whole booking fits beside it (`heavy-runs.md`, "Capacity and pressure"). The heavy-run line also stays switched on: a release that adds a switch that turns the line off by default is resolved to keep it on. |
+| A merge of a newer release | `pnpm exec vitest run src/core/placed/loadLineOrder.test.ts`: a run still passes a first run in line wherever that run's whole booking fits beside it (`heavy-runs.md`, "Capacity and pressure"). |
+| A merge of a newer release | `pnpm exec vitest run src/core/placed/schedulerSwitches.test.ts src/core/placed/loadLineScheduler.test.ts`: the heavy-run line stays switched on by default (`heavy-runs.md`, "When the scheduler is off"), and an empty first answer from a computer leaves its line on. A release that adds a switch that turns the line off by default is resolved to keep it on. |
 | The renderer | `pnpm test --project browser` |
 | The prompt, the first mate agent, card lint or cards (`replay-harness.md`) | `pnpm replay:gate` |
 | The docs site | `pnpm --dir docs-site check` and `pnpm --dir docs-site test` |

@@ -10,8 +10,9 @@ import { pressKey } from "./windowKeys";
  * INF-16396, from INF-16387's approved plan and the captain's words "make that
  * off by default, and give a per-machine setting to turn it on. call it
  * "system resource scheduler"": the first mate's computer's row in Settings ->
- * Devices holds the switch in its While it works group, off on a fresh
- * install; Space turns it on, Activity says so, and it stays on after a restart.
+ * Devices holds the switch in its While it works group, on by default on a
+ * fresh install (the fork keeps it on, docs/fork-checks.md); Space turns it
+ * off, Activity says so, and it stays off after a restart.
  */
 
 const group = (page: Page) => page.locator('[data-device-while="this"]');
@@ -29,23 +30,23 @@ test.describe("the System resource scheduler on this computer's row", () => {
     launched = undefined;
   });
 
-  test("is off on a fresh install, turns on from the keyboard, says so in Activity and stays on", async () => {
+  test("is on by default on a fresh install, turns off from the keyboard, says so in Activity and stays off", async () => {
     const userDataDir = scratchDir("infinitary-e2e-scheduler-");
     launched = await launchApp({ userDataDir, withMockProvider: true });
     const { page } = launched;
     const name = await ownName(page);
 
-    await test.step("the row shows the switch off, with its line, under While it works", async () => {
+    await test.step("the row shows the switch on, with its line, under While it works", async () => {
       await openDevices(page);
       await expect(group(page).locator("legend")).toHaveText(m.settingsDevicesWhileItWorks());
       await expect(group(page)).toContainText(m.settingsDevicesSchedulerLine({ device: name }));
-      await expect(toggle(page)).toHaveAttribute("aria-checked", "false");
+      await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
     });
 
-    await test.step("Space on the focused switch turns it on, and Activity says so", async () => {
+    await test.step("Space on the focused switch turns it off, and Activity says so", async () => {
       await pressKey(toggle(page), "Space");
-      await expect(toggle(page)).toHaveAttribute("aria-checked", "true");
-      const line = englishOf(said("feedComputerSchedulerOn", { name, where: "" }));
+      await expect(toggle(page)).toHaveAttribute("aria-checked", "false");
+      const line = englishOf(said("feedComputerSchedulerOff", { name, where: "" }));
       await expect
         .poll(async () =>
           (await page.evaluate(() => window.infinitary.feed.recent())).map((each) => each.text),
@@ -53,11 +54,11 @@ test.describe("the System resource scheduler on this computer's row", () => {
         .toContain(line);
     });
 
-    await test.step("it stays on after the app restarts", async () => {
+    await test.step("it stays off after the app restarts", async () => {
       await launched?.close();
       launched = await launchApp({ userDataDir, withMockProvider: true });
       await openDevices(launched.page);
-      await expect(toggle(launched.page)).toHaveAttribute("aria-checked", "true");
+      await expect(toggle(launched.page)).toHaveAttribute("aria-checked", "false");
     });
   });
 });

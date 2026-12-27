@@ -230,12 +230,12 @@ A Linux computer whose desktop offers no way to hold off sleep, and that has no 
 
 ## Let heavy runs wait their turn
 
-Your crew's heavy runs, such as installs, builds and test suites, start at once on every computer unless you turn on that computer's **System resource scheduler**.
-Turn it on in Settings → **Devices**, under **While it works** on that computer's row, and its heavy runs wait their turn so it keeps enough processors and memory.
-The task record then shows a run waiting its turn, and it starts by itself once there is room.
-Turning it off while runs wait asks first and says how many start at once.
+Your crew's heavy runs, such as installs, builds and test suites, wait their turn on every computer, so each keeps enough processors and memory.
+To let a computer start them at once, turn off its **System resource scheduler** in Settings → **Devices**, under **While it works** on that computer's row.
+The task record shows a run waiting its turn, and it starts by itself once there is room.
+Turning the scheduler off while runs wait asks first and says how many start at once.
 Runs already going keep going either way.
-After the update that added it, a computer whose crew had runs waiting or running kept it on; the others start with it off.
+The scheduler starts on for every computer, including after an update.
 
 When another computer can take that work now, it does not wait for hours.
 After a run has waited 30 minutes, the app moves its task to a computer that takes work, is inside its hours, runs no heavy run and has room for it, unless you chose or kept the task's computer or your directions say otherwise.

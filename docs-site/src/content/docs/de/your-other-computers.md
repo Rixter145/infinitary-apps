@@ -230,12 +230,12 @@ Ein Linux-Computer, dessen Desktop keine Möglichkeit bietet, den Ruhezustand au
 
 ## Aufwendige Läufe warten lassen, bis sie an der Reihe sind {#let-heavy-runs-wait-their-turn}
 
-Die aufwendigen Läufe deiner Crew, etwa Installationen, Builds und Testsuiten, starten auf jedem Computer sofort, außer du schaltest den **Systemressourcen-Planer** dieses Computers ein.
-Schalte ihn unter Einstellungen → **Geräte** ein, unter **Während er arbeitet** in der Zeile dieses Computers, dann warten seine aufwendigen Läufe, bis sie an der Reihe sind, damit er genug Prozessoren und Arbeitsspeicher behält.
-Der Aufgabeneintrag zeigt dann einen Lauf, der auf seine Reihe wartet, und er startet von selbst, sobald Platz ist.
-Wenn du ihn ausschaltest, während Läufe warten, wirst du zuerst gefragt und erfährst, wie viele sofort starten.
+Die aufwendigen Läufe deiner Crew, etwa Installationen, Builds und Testsuiten, warten auf jedem Computer ihre Reihe, damit er genug Prozessoren und Arbeitsspeicher behält.
+Um einen Computer sie sofort starten zu lassen, schalte seinen **Systemressourcen-Planer** unter Einstellungen → **Geräte** aus, unter **Während er arbeitet** in der Zeile dieses Computers.
+Der Aufgabeneintrag zeigt einen Lauf, der auf seine Reihe wartet, und er startet von selbst, sobald Platz ist.
+Wenn du den Planer ausschaltest, während Läufe warten, wirst du zuerst gefragt und erfährst, wie viele sofort starten.
 Läufe, die schon laufen, laufen in beiden Fällen weiter.
-Nach dem Update, das ihn eingeführt hat, blieb er auf jedem Computer an, dessen Crew Läufe wartend oder laufend hatte; die anderen beginnen mit ausgeschaltetem Planer.
+Der Planer ist auf jedem Computer an, auch nach einem Update.
 
 Kann ein anderer Computer diese Arbeit jetzt übernehmen, wartet sie nicht stundenlang.
 Wenn ein Lauf 30 Minuten gewartet hat, verschiebt die App seine Aufgabe auf einen Computer, der Arbeit übernimmt, innerhalb seiner Zeiten ist, keinen aufwendigen Lauf ausführt und Platz dafür hat, außer du hast den Computer der Aufgabe gewählt oder behalten oder deine Vorgaben sagen etwas anderes.

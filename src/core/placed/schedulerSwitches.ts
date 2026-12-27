@@ -14,7 +14,7 @@ const schedulerFileSchema = z.strictObject({
   on: z.record(z.string().min(1), z.boolean()),
   /**
    * Computers that ran work before this version, whose line this home has not
-   * read yet: each keeps its line on until its first answer decides.
+   * read yet: each keeps its line on, and its first answer is heard once.
    */
   undecided: z.array(z.string().min(1)),
 });
@@ -23,14 +23,13 @@ type SchedulerFile = z.infer<typeof schedulerFileSchema>;
 /**
  * The System resource scheduler switch of each computer that runs work
  * (docs/heavy-runs.md, "When the scheduler is off"), kept on the first mate's
- * computer and set only by the captain's click. Off when never set.
+ * computer and set only by the captain's click. On when never set: only the
+ * captain's own click to off turns a line off.
  *
- * The update rule (the captain's off-unless-busy answer): the first open
- * without the file is this version's first, so the home's own switch stays on,
- * recorded, when its line holds a run then, and every computer that already
- * ran work keeps its line until the first line answer this home hears from it
- * decides the same way. A fresh install has no runs and no computers, so
- * everything reads off.
+ * The update rule: the first open without the file is this version's first.
+ * Every computer keeps its line on, and the home's own switch is recorded on
+ * when its line holds a run then. A first line answer from a computer that
+ * already ran work is heard once and never turns its line off.
  *
  * Every change holds in memory at once, so the line reads it on its next
  * claim; the file follows through `written`, one write at a time, each
@@ -82,7 +81,7 @@ export class SchedulerSwitches {
   isOn(computerId: string | null): boolean {
     const id = computerId ?? SCHEDULER_HOME;
     if (this.unreadable || this.file.undecided.includes(id)) return true;
-    return this.file.on[id] === true;
+    return this.file.on[id] !== false;
   }
 
   /** Whether the computer's switch is still waiting for its first line answer (update rule). */
@@ -91,9 +90,9 @@ export class SchedulerSwitches {
   }
 
   /**
-   * The first line answer from a computer that ran work before this version:
-   * its switch stays on, recorded, when that line lists a run, and reads off
-   * otherwise. Later answers change nothing.
+   * The first line answer from a computer that ran work before this version.
+   * It never writes off: a line that lists no run stays on, and only a run
+   * makes the record say on. Later answers change nothing.
    */
   heard(computerId: string, holdsRun: boolean): boolean {
     if (!this.undecided(computerId)) return false;

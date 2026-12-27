@@ -127,7 +127,7 @@ describe("the update rule on the first mate's computer", () => {
       computers: () => [],
     });
 
-  it("keeps the switch on when the saved line holds a run an app restart ended, and off when it holds none", async () => {
+  it("keeps the switch on when the saved line holds a run an app restart ended, and on too when it holds none", async () => {
     const { line, claim, rows, clock, folder } = setup({ on: true });
     line.observe(busy, rows(), clock.now);
     expect((await claim("A", 4, 8 * gib)).state).toBe("waiting");
@@ -135,7 +135,7 @@ describe("the update rule on the first mate's computer", () => {
     expect(existsSync(join(folder, "holds.json"))).toBe(true);
     expect((await firstOpen(folder)).isOn(null)).toBe(true);
 
-    expect((await firstOpen(scratchDir("scheduler-idle-home-"))).isOn(null)).toBe(false);
+    expect((await firstOpen(scratchDir("scheduler-idle-home-"))).isOn(null)).toBe(true);
   });
 
   it("keeps the switch on when the line holds only a place an app restart ended", async () => {
