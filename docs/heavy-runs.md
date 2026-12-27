@@ -844,7 +844,6 @@ The iPhone and iPad app retains its existing surface and ignores these optional 
 
 `src/core/placed/loadLine.integration.test.ts` runs real native wrappers through the task channel with a recorded ordinary-use Mac reading and explicitly supplied pressure states.
 It exercises queue order, a fitting run passing a blocked first in line during its window, the room the first in line prints, the minutes a waiting wrapper prints, the warning a waiting wrapper with a large ask prints, a run too big for its computer refused at once, unchanged streams and exit status, pressure admission, unknown and stale readings, interrupted claim commands retaining their identity and hold, revoked waiters, surviving descendants, restart restoration, failed state writes, nested demands, an outer hold kept through a process-table reading older than its admission so its nested run rides it, recorded overrides, and an urgent run that joined later starting first with its wrapper naming its priority while no less urgent run passes it.
-`src/core/axi/channel.test.ts` checks the launcher's transport-timeout classification and that an interrupted non-load action remains terminal rather than gaining retry permission.
 `src/core/placed/loadWrapper.integration.test.ts` runs the real wrapper and native supervisor behind a stand-in launcher:
 the caller's error output and descriptors kept run after run,
 the program starting only once the outer wrapper took the started signal,
