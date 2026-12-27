@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { accessSync, constants, readFileSync } from "node:fs";
 import type { Socket } from "node:net";
 import { availableParallelism, totalmem } from "node:os";
-import { delimiter, dirname, join, resolve } from "node:path";
+import { delimiter, dirname, join, posix, resolve } from "node:path";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { emptyCapacity } from "../src/core/placed/resourceCapacity.ts";
@@ -205,7 +205,7 @@ export function cgroupMemoryLimitBytes(read: (path: string) => string | undefine
   let lowest: number | undefined;
   for (let depth = 0; depth <= parts.length; depth++) {
     // "max" where a group sets no limit, and no file at the root.
-    const limit = Number(read(join("/sys/fs/cgroup", ...parts.slice(0, depth), "memory.max"))?.trim());
+    const limit = Number(read(posix.join("/sys/fs/cgroup", ...parts.slice(0, depth), "memory.max"))?.trim());
     if (Number.isFinite(limit) && limit > 0) lowest = Math.min(lowest ?? limit, limit);
   }
   return lowest;
