@@ -230,12 +230,12 @@ Một máy tính Linux có màn hình nền không cho cách nào để ngăn ng
 
 ## Để các lượt chạy nặng chờ đến lượt {#let-heavy-runs-wait-their-turn}
 
-Các lượt chạy nặng của thủy thủ đoàn, như cài đặt, build và bộ kiểm thử, bắt đầu ngay trên mọi máy tính trừ khi bạn bật **Bộ điều phối tài nguyên hệ thống** của máy đó.
-Bật nó trong Cài đặt → **Thiết bị**, dưới **Khi đang làm việc** trên hàng của máy đó, và các lượt chạy nặng của máy sẽ chờ đến lượt để máy còn đủ bộ xử lý và bộ nhớ.
-Khi đó hồ sơ tác vụ cho thấy lượt chạy đang chờ đến lượt, và nó tự bắt đầu khi có chỗ.
-Tắt nó khi có lượt chạy đang chờ sẽ hỏi trước và cho biết bao nhiêu lượt bắt đầu ngay.
+Các lượt chạy nặng của thủy thủ đoàn, như cài đặt, build và bộ kiểm thử, chờ đến lượt trên mọi máy tính, để mỗi máy còn đủ bộ xử lý và bộ nhớ.
+Để một máy tính bắt đầu chúng ngay, hãy tắt **Bộ điều phối tài nguyên hệ thống** của máy đó trong Cài đặt → **Thiết bị**, dưới **Khi đang làm việc** trên hàng của máy đó.
+Hồ sơ tác vụ cho thấy một lượt chạy đang chờ đến lượt, và nó tự bắt đầu khi có chỗ.
+Tắt bộ điều phối khi có lượt chạy đang chờ sẽ hỏi trước và cho biết bao nhiêu lượt bắt đầu ngay.
 Các lượt chạy đang diễn ra vẫn tiếp tục trong cả hai trường hợp.
-Sau bản cập nhật bổ sung nó, máy tính nào có thủy thủ đoàn đang có lượt chạy chờ hoặc đang chạy thì vẫn giữ nó bật; các máy còn lại bắt đầu với nó tắt.
+Bộ điều phối bật sẵn trên mọi máy tính, kể cả sau khi cập nhật.
 
 Khi một máy tính khác có thể nhận công việc đó ngay, nó không phải chờ hàng giờ.
 Sau khi một lượt chạy đã chờ 30 phút, ứng dụng chuyển tác vụ của nó sang một máy tính nhận công việc, đang trong khung giờ của mình, không có lượt chạy nặng nào và còn chỗ cho nó, trừ khi bạn đã chọn hoặc giữ máy tính của tác vụ hay chỉ dẫn của bạn nói khác.

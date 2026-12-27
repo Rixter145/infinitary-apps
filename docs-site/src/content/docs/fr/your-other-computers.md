@@ -230,12 +230,12 @@ Un ordinateur Linux dont le bureau n’offre aucun moyen d’empêcher la veille
 
 ## Laisser les exécutions lourdes attendre leur tour {#let-heavy-runs-wait-their-turn}
 
-Les exécutions lourdes de votre équipage, comme les installations, les compilations et les suites de tests, démarrent aussitôt sur chaque ordinateur, sauf si vous activez le **Planificateur de ressources système** de cet ordinateur.
-Activez-le dans Réglages → **Appareils**, sous **Pendant qu’il travaille** sur la ligne de cet ordinateur, et ses exécutions lourdes attendent leur tour pour qu’il garde assez de processeurs et de mémoire.
-La fiche de la tâche montre alors une exécution qui attend son tour, et elle démarre d’elle-même dès qu’il y a de la place.
+Les exécutions lourdes de votre équipage, comme les installations, les compilations et les suites de tests, attendent leur tour sur chaque ordinateur, pour qu'il garde assez de processeurs et de mémoire.
+Pour qu'un ordinateur les démarre tout de suite, désactivez son **Planificateur de ressources système** dans Réglages → **Appareils**, sous **Pendant qu’il travaille** sur la ligne de cet ordinateur.
+La fiche de la tâche montre une exécution qui attend son tour, et elle démarre d’elle-même dès qu’il y a de la place.
 Le désactiver pendant que des exécutions attendent demande d’abord confirmation et indique combien démarrent aussitôt.
 Les exécutions déjà en cours continuent dans les deux cas.
-Après la mise à jour qui l’a ajouté, un ordinateur dont l’équipage avait des exécutions en attente ou en cours l’a gardé activé ; les autres commencent avec lui désactivé.
+Le planificateur démarre activé sur chaque ordinateur, y compris après une mise à jour.
 
 Quand un autre ordinateur peut prendre ce travail maintenant, il n’attend pas des heures.
 Quand une exécution attend depuis 30 minutes, l’app déplace sa tâche vers un ordinateur qui prend du travail, est dans ses horaires, n’a aucune exécution lourde et a de la place pour elle, sauf si vous avez choisi ou gardé l’ordinateur de la tâche ou si vos consignes disent autre chose.

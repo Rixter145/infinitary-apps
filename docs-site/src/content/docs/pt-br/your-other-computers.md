@@ -230,12 +230,12 @@ Um computador Linux cuja área de trabalho não oferece um modo de impedir o son
 
 ## Deixe as execuções pesadas esperarem a vez {#let-heavy-runs-wait-their-turn}
 
-As execuções pesadas da sua tripulação, como instalações, builds e suítes de testes, começam na hora em todo computador, a menos que você ative o **Agendador de recursos do sistema** desse computador.
-Ative-o em Ajustes → **Dispositivos**, em **Enquanto trabalha** na linha desse computador, e as execuções pesadas dele esperam a vez delas para que ele mantenha processadores e memória suficientes.
-O registro da tarefa então mostra uma execução que aguarda a vez, e ela começa sozinha assim que houver espaço.
+As execuções pesadas da sua tripulação, como instalações, builds e suítes de testes, esperam a vez em todo computador, para que cada um mantenha processadores e memória suficientes.
+Para deixar um computador iniciá-las de imediato, desative o **Agendador de recursos do sistema** dele em Ajustes → **Dispositivos**, em **Enquanto trabalha** na linha desse computador.
+O registro da tarefa mostra uma execução aguardando a vez, e ela começa sozinha assim que houver espaço.
 Desativá-lo enquanto há execuções esperando pede confirmação primeiro e diz quantas começam na hora.
 As execuções já em andamento continuam de qualquer forma.
-Depois da atualização que o trouxe, um computador cuja tripulação tinha execuções esperando ou rodando o manteve ativado; os outros começam com ele desativado.
+O agendador começa ativado em todo computador, inclusive depois de uma atualização.
 
 Quando outro computador pode pegar esse trabalho agora, ele não espera por horas.
 Quando uma execução já esperou 30 minutos, o app passa a tarefa dela para um computador que aceita trabalho, está dentro do seu horário, não tem nenhuma execução pesada e tem espaço para ela, a menos que você tenha escolhido ou mantido o computador da tarefa ou que suas diretrizes digam outra coisa.

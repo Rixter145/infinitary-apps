@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -7,6 +7,18 @@ import { SCHEDULER_FILE, SchedulerSwitches } from "./schedulerSwitches";
 // The fork's rule (docs/fork-checks.md): the heavy-run line stays switched on by default, and only
 // the captain's own click turns a computer's line off. A first answer from a computer never turns
 // it off, so an update from a home whose file has no setting keeps every line on.
+
+// A refused write, on every platform: POSIX permission bits do not stop a write on Windows, so the
+// write itself is refused while `refuse.on` is set.
+const refuse = vi.hoisted(() => ({ on: false }));
+vi.mock("node:fs/promises", async (original) => {
+  const real = await original<typeof import("node:fs/promises")>();
+  return {
+    ...real,
+    writeFile: (...args: Parameters<typeof real.writeFile>) =>
+      refuse.on ? Promise.reject(new Error("the disk refused the write")) : real.writeFile(...args),
+  };
+});
 
 const open = (
   folder: string,
@@ -125,38 +137,31 @@ describe("the System resource scheduler switches", () => {
   });
 
   // A disk or permission fault on the first mate's computer: its `load` folder refuses writes.
-  const refusingWrites = (folder: string) => {
-    const load = join(folder, "load");
-    mkdirSync(load, { recursive: true });
-    chmodSync(load, 0o500);
-    return () => chmodSync(load, 0o700);
-  };
-
   it("opens with the switches in memory when its first write fails, so the first mate's computer still starts", async () => {
     const folder = scratchDir("scheduler-first-write-");
-    const allow = refusingWrites(folder);
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    refuse.on = true;
     try {
       const switches = await open(folder, { homeBusy: true });
       expect(switches.isOn(null)).toBe(true);
       expect(warn).toHaveBeenCalled();
     } finally {
+      refuse.on = false;
       warn.mockRestore();
-      allow();
     }
   });
 
   it("puts a click back as it was when its write fails, and says so", async () => {
     const folder = scratchDir("scheduler-set-fails-");
     const switches = await open(folder);
-    const allow = refusingWrites(folder);
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    refuse.on = true;
     try {
       await expect(switches.set(null, false)).rejects.toThrow();
       expect(switches.isOn(null)).toBe(true);
     } finally {
+      refuse.on = false;
       warn.mockRestore();
-      allow();
     }
     expect(await switches.set(null, false)).toBe(true);
     expect((await open(folder)).isOn(null)).toBe(false);

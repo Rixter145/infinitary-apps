@@ -230,12 +230,12 @@ Una computadora Linux cuyo escritorio no ofrece una forma de evitar la suspensi�
 
 ## Deja que las ejecuciones pesadas esperen su turno {#let-heavy-runs-wait-their-turn}
 
-Las ejecuciones pesadas de tu tripulación, como instalaciones, compilaciones y conjuntos de pruebas, empiezan de inmediato en cada computadora salvo que actives el **Programador de recursos del sistema** de esa computadora.
-Actívalo en Configuración → **Dispositivos**, en **Mientras trabaja** de la fila de esa computadora, y sus ejecuciones pesadas esperan su turno para que conserve suficientes procesadores y memoria.
-El registro de la tarea muestra entonces una ejecución que espera su turno, y empieza sola en cuanto hay lugar.
+Las ejecuciones pesadas de tu tripulación, como instalaciones, compilaciones y conjuntos de pruebas, esperan su turno en cada computadora, para que cada una conserve suficientes procesadores y memoria.
+Para dejar que una computadora las inicie de inmediato, desactiva su **Programador de recursos del sistema** en Configuración → **Dispositivos**, en **Mientras trabaja** de la fila de esa computadora.
+El registro de la tarea muestra una ejecución que espera su turno, y empieza sola en cuanto hay lugar.
 Desactivarlo mientras hay ejecuciones en espera pregunta primero y dice cuántas empiezan de inmediato.
 Las ejecuciones que ya están en marcha siguen en marcha en ambos casos.
-Tras la actualización que lo añadió, una computadora cuya tripulación tenía ejecuciones en espera o en marcha lo mantuvo activado; las demás empiezan con él desactivado.
+El programador empieza activado en cada computadora, incluso después de una actualización.
 
 Cuando otra computadora puede tomar ese trabajo ahora, no espera durante horas.
 Cuando una ejecución lleva 30 minutos esperando, la app pasa su tarea a una computadora que acepta trabajo, está dentro de su horario, no tiene ninguna ejecución pesada y tiene espacio para ella, salvo que hayas elegido o mantenido la computadora de la tarea o que tus directrices digan otra cosa.
