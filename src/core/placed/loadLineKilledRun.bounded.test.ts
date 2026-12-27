@@ -199,7 +199,7 @@ describe("a started run the app's end killed", () => {
     }
   }, 60_000);
 
-  it("rejoins first in line with its passing window spent, so no smaller run passes it", async () => {
+  it("rejoins first in line with its passing window spent; a run beside its whole booking passes it, one that does not waits", async () => {
     const w = world();
     // 80 percent of 9.5 idle processors is 7.6 to give: beside R's 4, C's 2 fit and A's 6 do not.
     const room = { ...reading, cpu: { logicalCpus: 14, idleFraction: 9.5 / 14 } };
@@ -215,10 +215,19 @@ describe("a started run the app's end killed", () => {
     await w.ask("R", { cpu: 4, memoryBytes: 1024 ** 3 });
     await w.ask("A", large);
     await w.ask("C", { cpu: 2, memoryBytes: 1024 ** 3 });
+    // C fits beside A's whole booking (2 + 6 within the computer's 11.2 processors), so it starts; A keeps its place.
     expect(w.line().snapshot().runs).toMatchObject([
       { taskId: "R", state: "running" },
       { taskId: "A", state: "waiting", ahead: 0, ageMs: w.clock.wall - joined },
-      { taskId: "C", state: "waiting", ahead: 1 },
+      { taskId: "C", state: "running", ahead: 0 },
+    ]);
+    // D does not fit beside A (2 + 6 + 6 is over 11.2 processors), so it waits behind A once the window is spent.
+    await w.ask("D", { cpu: 6, memoryBytes: 1024 ** 3 });
+    expect(w.line().snapshot().runs).toMatchObject([
+      { taskId: "R", state: "running" },
+      { taskId: "A", state: "waiting", ahead: 0 },
+      { taskId: "C", state: "running" },
+      { taskId: "D", state: "waiting", ahead: 1 },
     ]);
   });
 
