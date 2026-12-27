@@ -135,7 +135,11 @@ Turning it off happens at once while nothing waits there; while runs wait, the h
 Escape or Keep it on gives focus back to the switch, which is a Tab stop answering Space like every switch.
 Activity says each change, naming the window it was changed on when that was another computer's (`device_scheduler`).
 The phone apps show no list of computers, so they show no switch.
-`tests/browser/devices-tab-scheduler.test.tsx` covers the group, Space on the switch and the question by keys; `tests/e2e/system-resource-scheduler.spec.ts` covers the switch on by default on a fresh launch, off by keys with its Activity line, and off again after a relaunch.
+`tests/browser/devices-tab-scheduler.test.tsx` covers the group,
+Space on the switch and the question by keys;
+`tests/e2e/system-resource-scheduler.spec.ts` covers the switch on by default on a fresh launch,
+off by keys with its Activity line,
+and off again after a relaunch.
 
 ### Staying awake while it works
 
@@ -650,7 +654,17 @@ A sent copy says Starting only after its last count, whenever that Mac prints th
 ### Infinitary for another system
 
 A computer gets this app's own copy when it runs the same system and chip: a Mac home sends its universal bundle to any Mac, as it always has, and a Linux home that runs from an AppImage sends that file to Linux on its own chip (`FarBuilds`, `src/core/devices/farBuilds.ts`).
-Any other computer gets the copy of Infinitary published for its system at this computer's own version, or for a build of its own at the release it carries (`docs/alpha.md`, "Builds of its own"), from that version's release on the public tap (`PublishedBuilds`, `src/core/devices/publishedBuilds.ts`; `docs/alpha.md`, "Builds by system and chip"): a Mac the universal zip, Linux on x64 or ARM64 the AppImage, and Ubuntu 24.04 and 26.04 the deb (above, "The Ubuntu package").
+Any other computer gets the copy of Infinitary published for its system at this computer's own version,
+or for a build of its own at the release it carries (`docs/alpha.md`,
+"Builds of its own"),
+from that version's release on the public tap (`PublishedBuilds`,
+`src/core/devices/publishedBuilds.ts`;
+`docs/alpha.md`,
+"Builds by system and chip"):
+a Mac the universal zip,
+Linux on x64 or ARM64 the AppImage,
+and Ubuntu 24.04 and 26.04 the deb (above,
+"The Ubuntu package").
 Its SHA-256 is the one the tap's builds file names for this version, written after the release fetched every file back; a version the file no longer names, once a newer one is published, is checked against the `.sha256` its release publishes beside the file.
 The feed says "Getting Infinitary for Studio's system from its published release, and checking it." while it is got, and the row still reads "Preparing Infinitary for Studio…".
 Bytes that do not match are refused as `build-unverified` and kept nowhere; a tap that cannot be reached, or a version with no such build, is `no-build`.
@@ -1182,7 +1196,12 @@ A note shown in `--warn` names each server whose program it does not have, with 
 The room counts what the move writes (`spaceShort`, `src/core/homeMove/space.ts`), the record's sizes summed with no list kept and no file opened, by a walk that gives the turn back after every 8 ms of work (`walkRecordInTurns`, `WALK_SLICE_MS`), so the sheet never holds up the core or the pings that keep a computer that runs work connected.
 One walk answers every read of the list for 60 seconds after it ends, and a read while it runs waits for it: the sheet's read and the read again inside `start` walk the record once.
 The sheet waits for the whole list, saying Checking, about a second for every 100,000 files of the record.
-The sheet reads the list again whenever that computer's row says it connected again, came into reach or out of it, or names another version, so a gap that has passed, such as a moment out of reach, never keeps Move now off.
+The sheet reads the list again whenever that computer's row says it connected again,
+came into reach or out of it,
+or names another version,
+so a gap that has passed,
+such as a moment out of reach,
+never keeps Move now off.
 The record arrives once: each file waits in `home-arriving/` and is renamed into the data folder, copied only across disks.
 Each project is counted at the size git gives its objects, packed and loose, within 10 seconds or as nothing, and counts twice, since its bundle stands beside its clone until the arrival ends.
 The database counts once more, for its rewrite in place, and 20 GB stays free after the move (`MOVE_RESERVE_BYTES`), which also covers the started tasks that move first, whose size is unknown until they are packed.

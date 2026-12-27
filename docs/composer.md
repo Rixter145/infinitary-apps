@@ -254,7 +254,12 @@ A round is one thing the captain did and what came back: a message and the reply
   centered and outlined in `--accent` for a moment.
   It is the stage's third view, beside the list and the stack (INF-10197's approved plan; [`docs/renderer.md`](renderer.md), "The center views"), never an entry of the stack: the pager counts cards only and paging never lands on it.
   The window holds it in memory only (`conversation` in the stack slice, `stack.ts`, `ConversationCard.tsx`), so a restart opens none, and opening and reading it tell the first mate nothing.
-  It is 720 px wide until a dragged card size is saved (`docs/card-authoring.md` "Card width"), carries a quiet Conversation heading and two views, Everything and Cards, and no kind chip, buttons or reply row; the shared minus or Esc closes it and the view it stood over shows again.
+  It is 720 px wide until a dragged card size is saved (`docs/card-authoring.md` "Card width"),
+  carries a quiet Conversation heading and two views,
+  Everything and Cards,
+  and no kind chip,
+  buttons or reply row;
+  the shared minus or Esc closes it and the view it stood over shows again.
   While it is shown the lines above the input are not drawn,
   but for a call's live turn beside the Cards view,
   which holds no words,

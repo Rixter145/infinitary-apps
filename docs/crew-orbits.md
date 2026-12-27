@@ -251,9 +251,18 @@ The rule is `groupPlanOf` and `groupOf` in `character/crew/crewGroups.ts`, pure 
 - With No grouping, every other crewmate sits on the first mate's ring, which has no name (the captain: "everything grouped under the default first mate cluster"); no board is needed, and the rest of this list is By project's.
 - The built-in projects, Scratch and the app's own workspace (`builtInProject`: no repository, or a `personal` one), always sit with the first mate (the captain: "the default built-in projects should always stay with first mate").
 - So does the middle project: the only active project (below) of the person's own, else the window's focused project, else none.
-- A project of the person's own is active while one of its crewmates on a computer in reach is working (a turn, a job or checks running), and for five minutes of the stage clock after the last one stops (`ACTIVE_HOLD_MS`), so it does not hop pages between turns; every other one with live tasks is backlog.
+- A project of the person's own is active while one of its crewmates on a computer in reach is working (a turn,
+  a job or checks running),
+  and for five minutes of the stage clock after the last one stops (`ACTIVE_HOLD_MS`),
+  so it does not hop pages between turns;
+  every other one with live tasks is backlog.
   A window that just opened has no history, so an idle project starts in the backlog.
-- A project with live tasks and no crew has a group of its own: its name over one count of those tasks, the backlog ones, else the queued ones, else the ones waiting on you (`quietWorkOf`, by the Tasks panel's groups).
+- A project with live tasks and no crew has a group of its own:
+  its name over one count of those tasks,
+  the backlog ones,
+  else the queued ones,
+  else the ones waiting on you (`quietWorkOf`,
+  by the Tasks panel's groups).
   A project with no live task has none, and neither does an archived or built-in one.
 - A starting crewmate takes its project's group from its first frame: its start's change (`task_changed`'s `projectId`) names its project ahead of the board, which is pushed after it, and the stage prefers the change's word (`ComputerOrbits.setProject`).
 - A crewmate whose project nothing names yet, as when an older core's change carries no project and its spawn arrives before its board row, keeps its computer's group until the row arrives; the others keep theirs.
@@ -275,7 +284,23 @@ A project group whose last crewmate is leaving stays on the stage until its fall
 With one group of the person's own, or No grouping, and nothing away, everyone sits on the first mate's ring and the stage is the single-computer one.
 Until the board names any project, as before the first board or with an older home, By project stays grouped by computer.
 By project, while a crewmate's summary is open, the light falls on its computer's crew across every group (the captain's answer: "Its computer's crew, across every group"; `restedLight` with the stage's `computerOf`), in place of its project's.
-`crewGroups.test.ts` holds the rule and the stage: one project across two computers in one group, an away computer's frozen group, a starting crewmate seated in its project's group from its start's change, a crewmate whose project is not named yet and its late placement, one the board stops naming as it closes in a project group or on the first mate's ring, a stage of one group, a program drawn once, a leaving group's fall home, switching off, the rest light, the active and backlog order, a crewless group's count and the five-minute hold, No grouping's single unnamed ring beside an away computer's group, and a seeded check of No grouping's rule over generated rosters on the real stage; `computers.test.ts` holds the page break, and `tests/e2e/computer-clusters.spec.ts` drives a backlog-only project to the second page.
+`crewGroups.test.ts` holds the rule and the stage:
+one project across two computers in one group,
+an away computer's frozen group,
+a starting crewmate seated in its project's group from its start's change,
+a crewmate whose project is not named yet and its late placement,
+one the board stops naming as it closes in a project group or on the first mate's ring,
+a stage of one group,
+a program drawn once,
+a leaving group's fall home,
+switching off,
+the rest light,
+the active and backlog order,
+a crewless group's count and the five-minute hold,
+No grouping's single unnamed ring beside an away computer's group,
+and a seeded check of No grouping's rule over generated rosters on the real stage;
+`computers.test.ts` holds the page break,
+and `tests/e2e/computer-clusters.spec.ts` drives a backlog-only project to the second page.
 
 ## Visible seats
 

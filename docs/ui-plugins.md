@@ -426,10 +426,25 @@ A card's `maxHeight` keeps its top clear of the 52px top bar at the shortest win
 Seventeen in v1: `v_version_v1`, `v_tasks_v1`, `v_task_events_v1`, `v_usage_v1`, `v_feed_v1`, `v_quota_windows_v1`, `v_routing_v1`, `v_placements_v1`, `v_projects_v1`, `v_repos_v1`, `v_task_time_v1`, `v_task_links_v1`, `v_task_tags_v1`, `v_cards_v1`, `v_card_answers_v1`, `v_card_threads_v1`, `v_captain_messages_v1`.
 Not published: card bodies, memories, settings, the inbox, the first mate's own side of the conversation, jobs, schedules - and no view carries an account id or a path.
 Settings reach a panel through the typed read `settings.current` instead, never a view: each action catalog line with a panel value, cut to that value (`PANEL_SETTINGS`, `src/shared/panelSettings.ts`; primitives/live-reads.md).
-The honesty the typed reads carried lives in the columns (B4 b): a count nobody recorded stays null, `v_quota_windows_v1` carries `status`, `stale`, `measured_at` and a nullable `percent_remaining`, the first mate's own usage is keyed `FIRSTMATE`, and an account is named as `quota.snapshot` names it to a panel, from the latest quota reading's `panelAccountLabel`: its label, or for a Claude account its sign-in email (`docs/personal-panels.md`, "The app's own data: the reads a panel declares").
+The honesty the typed reads carried lives in the columns (B4 b):
+a count nobody recorded stays null,
+`v_quota_windows_v1` carries `status`,
+`stale`,
+`measured_at` and a nullable `percent_remaining`,
+the first mate's own usage is keyed `FIRSTMATE`,
+and an account is named as `quota.snapshot` names it to a panel,
+from the latest quota reading's `panelAccountLabel`:
+its label,
+or for a Claude account its sign-in email (`docs/personal-panels.md`,
+"The app's own data:
+the reads a panel declares").
 `v_usage_v1` also names the accounts of computers that run work, from the same reading's `panelComputerAccounts`.
 `v_feed_v1`'s lines are authored by the feed's own function (`taskFeedLine`, registered as the SQL functions `fm_feed_text` / `fm_feed_kind` on every connection that reads the views), so it says what `feed.recent` says (`views.test.ts` compares them), save one thing.
-A line in `v_feed_v1` or `v_task_events_v1` that names a Claude account by its sign-in email names it as `v_quota_windows_v1` does, by that email, through the SQL function `fm_panel_names` and the latest quota reading's `panelSignInNames` (`docs/personal-panels.md`, "The app's own data: the reads a panel declares").
+A line in `v_feed_v1` or `v_task_events_v1` that names a Claude account by its sign-in email names it as `v_quota_windows_v1` does,
+by that email,
+through the SQL function `fm_panel_names` and the latest quota reading's `panelSignInNames` (`docs/personal-panels.md`,
+"The app's own data:
+the reads a panel declares").
 `feed.recent` and `tasks.detail` do the same for every frame that is not the app's own, the captain's and added panels and every card on the desktop and the phone, through the read's `panel` grant.
 Migration 42 created them; every later migration drops them first and re-creates them last, and every open reconciles them against `views.ts`, so an edit there reaches an existing database.
 
@@ -837,7 +852,12 @@ The one change is the board's title row: the app draws Tasks and Hide for every 
 
 Knowledge, `src/panels/knowledge/`, is an app panel folder available in every build when Knowledge has something to show (`docs/knowledge.md`, "The browser"), and Automation, `src/panels/automation/`, one that exists only while a saved automation rule or a kept job does (`docs/automation.md`, "The Automation panel").
 Each entry in `APP_PANEL_FOLDERS` names the gate it waits on (`gate: "knowledge"`, open while the build keeps knowledge and has some to show; `gate: "automation"`, open while `automation.list` holds a rule or `automation.kept` a job), and nothing about them is special beyond that: the built-in plugin registers the ungated folders before the first render as before, and once the captain's own panels have their places the window registers each folder whose gate is open as one more first-party plugin of its own gate, `firstmate-gated-<gate>` (`registerGatedPanels`, `startGatedPanels`, `gatedPluginId`), with its own reads as that plugin's grant, so one gate coming or going never remounts another's panel.
-For Knowledge the window asks `inf:knowledge:enabled`, again after each `knowledge_changed`, each project that comes or goes, each return of its link to the first mate (`linkReturns`) and each time it reads everything again (`onResync`); for Automation it follows the `automation.list` and `automation.kept` reads, and an `unavailable` answer leaves the gate as it was.
+For Knowledge the window asks `inf:knowledge:enabled`,
+again after each `knowledge_changed`,
+each project that comes or goes,
+each return of its link to the first mate (`linkReturns`) and each time it reads everything again (`onResync`);
+for Automation it follows the `automation.list` and `automation.kept` reads,
+and an `unavailable` answer leaves the gate as it was.
 It takes a folder - its panel, cards and command - away when its gate shuts.
 Registered after the captain's own panels, a gated folder takes no suggested key from a panel added before it and takes its place on its rail however many panels the rail already holds; where its gate is shut - or, for Knowledge, on a view of a first mate too old to answer its question (`devicesNeedUpdateThere`) - it registers no panel, card or command.
 A home window asks Knowledge's question again on each resync, and every window asks it again each time its link comes back: a welcome after a drop (`thisMac`'s `linkBack`, which a view counts even when a short drop kept it in reach) or a view's first mate coming back in reach (`linkCameBack`, `src/renderer/src/devices/viewWords.ts`), since an ask made before the first mate answers or while it is away is refused.

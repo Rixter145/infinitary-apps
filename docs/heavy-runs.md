@@ -168,7 +168,9 @@ Windows starts no supervisor and sends no receipt; the line takes a run's launch
 ## When the scheduler is off
 
 Each computer that runs work has a switch, System resource scheduler, on its row in Settings → Devices ([Devices](devices.md), "While it works"), and the line waits runs their turn only while it is on.
-It is on unless someone turned it off: a computer's line waits its runs their turn by default, and only a person's own click turns it off (`docs/fork-checks.md` keeps this default across upstream releases).
+It is on unless someone turned it off:
+a computer's line waits its runs their turn by default,
+and only a person's own click turns it off (`docs/fork-checks.md` keeps this default across upstream releases).
 The first mate's computer keeps every computer's switch, its own included, in `load/scheduler.json` beside its saved holds (`SchedulerSwitches`, `src/core/placed/schedulerSwitches.ts`), and sends a work computer's in each `inf:computer:load` order as `scheduler`; a work computer whose home sends none keeps its line on.
 With it off, the line admits every claim at its first claim, journals the admission with the basis `scheduler-off`, and runs no capacity, pressure, disk-floor or too-big check, so no run waits, no claim is refused as too big and no large-ask warning comes; the line's answer and a task's read say `scheduler: "off"`.
 A run still keeps its id, its cancel, its peak line, its release entry and its kept record, so the task's Timeline still counts it as Checks, and a quiet run's or a waiting run's wake never comes, since none waits.
@@ -180,7 +182,9 @@ Neither ever stops, pauses or re-queues a running run.
 A crewmate is served the line's instruction (`CREWMATE_LOAD_LINE`) and the load wrapper's words in the secrets line only where the switch is on, read when its conversation starts; the load command stays in every shell, so a background job keeps its cancel line, and its bare help says when that computer's scheduler is off.
 A work computer whose Infinitary does not read the switch (`load-scheduler.md`) keeps its line on, so while its switch reads off the home grants its tasks no load command.
 
-The first mate's computer records its own switch on at its first open of a version that has the switch, when its saved holds or restart places hold a run (`LoadLine.holdsRun`), and every work computer's line stays on.
+The first mate's computer records its own switch on at its first open of a version that has the switch,
+when its saved holds or restart places hold a run (`LoadLine.holdsRun`),
+and every work computer's line stays on.
 A work computer's first answer to the home's load order, which says `holds` when that line holds a run or a restart place, is heard once and never turns its line off.
 Until that answer is heard, the home sends that computer no `scheduler`, so its line stays on.
 A computer added later starts on.
@@ -231,10 +235,20 @@ Priority orders only waiting runs: a running run is never stopped, paused or put
 The saved holds keep their shape and their arrival order; the order by priority and holding is worked out on each pass and never saved.
 The first in line is the most urgent waiting run whose task holds the least, and of those the one that joined first, and it alone has the no-admitted-run exception below.
 While the run first in line does not fit, a later run that fits the measured room beside the running runs may start ahead of it in two ways.
-The first is the passing window (INF-9271, the captain's 5 minutes): during the first `PASSING_WINDOW_MS` (5 minutes) after that run became first in line, a run of the same priority passes it on the measured room alone.
-A less urgent run does not pass this way (INF-10591, the captain's "only runs of its own priority pass it, for 5 minutes as now"), and neither does a run whose task holds more than the first in line's task, counting the runs that pass starts (INF-11418).
+The first is the passing window (INF-9271,
+the captain's 5 minutes):
+during the first `PASSING_WINDOW_MS` (5 minutes) after that run became first in line,
+a run of the same priority passes it on the measured room alone.
+A less urgent run does not pass this way (INF-10591,
+the captain's "only runs of its own priority pass it,
+for 5 minutes as now"),
+and neither does a run whose task holds more than the first in line's task,
+counting the runs that pass starts (INF-11418).
 The second has no time limit and no rule on priority or holding: the run passes where the first in line's whole declaration still fits beside it and every running run that passed (planning issue 48).
-Those runs, the candidate and the first in line's declaration stay together within the total room, which is the measured room plus what the running runs hold, each the larger of its declaration and its use.
+Those runs,
+the candidate and the first in line's declaration stay together within the total room,
+which is the measured room plus what the running runs hold,
+each the larger of its declaration and its use.
 Their declared processors, with the candidate's and the first in line's, stay within 80 percent of all processors.
 A running run passed the first in line when it started while that run was first and waiting.
 This is kept in memory, so after a restart every running run counts as one that passed.
@@ -431,20 +445,40 @@ It only informs: the line never ends, pauses or slows a run, and a run waiting o
 
 ## A command whose output runs away
 
-A crewmate's command may save at most 20 GB of output (`OUTPUT_LIMIT_BYTES`, `src/core/placed/outputLimit.ts`); past that the app stops it and tells its crewmate, since a full disk stops every task on the computer.
+A crewmate's command may save at most 20 GB of output (`OUTPUT_LIMIT_BYTES`,
+`src/core/placed/outputLimit.ts`);
+past that the app stops it and tells its crewmate,
+since a full disk stops every task on the computer.
 
 - **A Pi crewmate's command** prints through the app (`JobManager`), which counts what it prints, keeps nothing past the limit and stops the command's whole process tree.
   Its ordinary `job-exit` wake tells the crewmate, and the output's last line says the app stopped it and why.
 - **A Claude crewmate's command** writes its own file, `claude…/<folder>/<session>/tasks/<command>.output` in the task's temporary folder.
   The client stops a command it still runs well before the limit, but not a program a finished command left running with `&`, which writes on with nobody watching.
-  Every five seconds the computer that runs the task reads the sizes of those files for its open tasks (`OutputWatch`, `src/core/placed/outputWatch.ts`), and at the limit it ends the task's programs that have the file open.
+  Every five seconds the computer that runs the task reads the sizes of those files for its open tasks (`OutputWatch`,
+  `src/core/placed/outputWatch.ts`),
+  and at the limit it ends the task's programs that have the file open.
 
 It ends only programs of the task the file belongs to, never the app, the Claude client or a program above them.
 On a Mac or Linux those are the programs writing the file.
-Windows names the programs that have a file open but not which of them write, so there it ends each one that runs in one of the task's own command jobs, a `tail -f` on the same file included, and leaves out other programs, such as a virus scanner.
+Windows names the programs that have a file open but not which of them write,
+so there it ends each one that runs in one of the task's own command jobs,
+a `tail -f` on the same file included,
+and leaves out other programs,
+such as a virus scanner.
 A file is looked at again only once its size changed, so the crewmate can read it after the stop.
 
-The computer keeps each stop in its load reading for ten minutes (`outputStops`, `load-output-stops.md`), and the home tells the crewmate once per stop, across restarts, with an `output-stopped` wake (`OutputStopNotices`, `src/core/placed/outputStopNotices.ts`): the computer, the programs, the file and its size, and that the crewmate should read only the part it needs, delete the file, and run the command again so it writes less.
+The computer keeps each stop in its load reading for ten minutes (`outputStops`,
+`load-output-stops.md`),
+and the home tells the crewmate once per stop,
+across restarts,
+with an `output-stopped` wake (`OutputStopNotices`,
+`src/core/placed/outputStopNotices.ts`):
+the computer,
+the programs,
+the file and its size,
+and that the crewmate should read only the part it needs,
+delete the file,
+and run the command again so it writes less.
 The task gets one Activity line.
 When a program would not end, the wake and the line say so instead.
 The app never deletes the file while the task is open; it goes with the task's temporary folder at the close ([Task retention](task-retention.md), "A task's temporary folder").
@@ -743,13 +777,23 @@ A failed or slow read, or a `MemTotal` not below installed memory (a WSL 1 distr
 
 ## While you use a Windows PC
 
-Every crew program on a Windows computer sits in one crew job (`src/core/placed/windowsCrewJob.ts`): each shell the app runs a command in, each Claude crewmate's command and each heavy run joins it before the job its own group leads, which nests inside it.
+Every crew program on a Windows computer sits in one crew job (`src/core/placed/windowsCrewJob.ts`):
+each shell the app runs a command in,
+each Claude crewmate's command and each heavy run joins it before the job its own group leads,
+which nests inside it.
 The crew job runs its programs at below-normal priority at all times, as a Mac clamps the same work to utility priority (`src/core/utilityQos.ts`).
-While the person is using the computer, the crew job also carries a hard processor cap: its programs together get at most the chosen share of all processors, however many are idle (`src/core/placed/crewCap.ts`).
+While the person is using the computer,
+the crew job also carries a hard processor cap:
+its programs together get at most the chosen share of all processors,
+however many are idle (`src/core/placed/crewCap.ts`).
 Using it means a key or mouse move in the last 2 minutes, with the computer unlocked, its screen on, no screen saver and no other person's session in front.
 The cap is read every second and at once on a lock, unlock or screen change; where the app cannot watch presence, it never caps.
 The share is 25, 50 or 75 percent and starts on at 50; the switch and share are each Windows computer's own, on its row in Settings > Devices.
-While the cap holds, the load line offers no more processors than the share less what crew programs already use, averaged over the last few seconds; a run first in line with nothing admitted still starts, and the cap holds it.
+While the cap holds,
+the load line offers no more processors than the share less what crew programs already use,
+averaged over the last few seconds;
+a run first in line with nothing admitted still starts,
+and the cap holds it.
 
 A Windows job takes its place among a program's other jobs from its first member, so the crew job's first member is a program started detached that ends at once.
 Where Windows refuses to make the crew job, the app does not try again until it restarts, and crew programs run at normal priority with no cap.
@@ -771,7 +815,21 @@ With the limit off on the first mate's computer, the other user's crew is held t
 
 Beside its saved holds the line appends one JSON line per event to `load/journal.jsonl`, with the wall-clock time, task id, hold and declaration.
 Each line about a run whose task priority is not normal names it (`priority`).
-It records a run joining the line and how many runs wait ahead of it, each admission with the capacity it compared against and its basis (measured capacity, installed memory for a lone run, or a recorded override) and, for a run that passed the first in line, that run's hold, with `passing: beside` when it passed because it fits beside that run's whole declaration and not by the window, a blocked front with that capacity and its passing window (`window` while it runs, `closed` after `PASSING_WINDOW_MS`) or a null capacity and the pressure level, an admission that lapsed uncollected, a program that exited with its leftovers' resident memory and its peak so far, each release and why, a running run's release with its peak (`peakBytes` and `readings`, or `readings: 0` when no reading measured it), and each refused claim and its words.
+It records a run joining the line and how many runs wait ahead of it,
+each admission with the capacity it compared against and its basis (measured capacity,
+installed memory for a lone run,
+or a recorded override) and,
+for a run that passed the first in line,
+that run's hold,
+with `passing: beside` when it passed because it fits beside that run's whole declaration and not by the window,
+a blocked front with that capacity and its passing window (`window` while it runs,
+`closed` after `PASSING_WINDOW_MS`) or a null capacity and the pressure level,
+an admission that lapsed uncollected,
+a program that exited with its leftovers' resident memory and its peak so far,
+each release and why,
+a running run's release with its peak (`peakBytes` and `readings`,
+or `readings: 0` when no reading measured it),
+and each refused claim and its words.
 A running run's exit and release entries add `countedSinceRestart: true` when the app restarted while it ran: its peak and readings then count only the readings since, so `readings: 0` there means the restart came after its last reading, not that nothing ever measured it.
 A blocked front is written when the front, its reason or its passing rule changes, not on every two-second pass.
 A run the disk holds is written once when its hold begins, with its disk's free bytes (`diskFreeBytes`).
@@ -823,7 +881,10 @@ The join time is placed on the first mate's own clock from the owner's age and h
 A waiting run its disk holds says it waits for disk space and how many GB that disk has free, in place of its other reason ("The line holds new runs on a low disk").
 The run first in line, when it waits for room, says how many processors and how much memory are free, from the room the line last compared it with (`free` on the run); the waiting wrapper prints the same room to the crewmate.
 A waiting run whose ask is more than half of what this computer gives one run with nothing else running (80 percent of its processors, or installed memory less the margin) gets a warning in its claim answer, which the waiting wrapper prints to the crewmate (`large` on the claim answer, worded by `loadLargeWords` in `src/core/placed/loadWords.ts`, INF-10863).
-Such a run starts only when the line is nearly empty, and once its passing window ends a run behind it starts only where its whole declaration still fits beside that run, so the warning names its ask against that room and tells the crewmate it may cancel the run and ask again for less, at the end of the line.
+Such a run starts only when the line is nearly empty,
+and once its passing window ends a run behind it starts only where its whole declaration still fits beside that run,
+so the warning names its ask against that room and tells the crewmate it may cancel the run and ask again for less,
+at the end of the line.
 It is a warning, not a cap: only the crewmate knows whether its program can use fewer workers, and the line admits the run as before.
 Running shows the same declaration with its admitted state; it never calls that declaration measured use.
 A running run whose program ended while processes it left live on says so and how many are left (`processesLeft`) in place of Running.
@@ -843,7 +904,24 @@ The iPhone and iPad app retains its existing surface and ignores these optional 
 ## Checks
 
 `src/core/placed/loadLine.integration.test.ts` runs real native wrappers through the task channel with a recorded ordinary-use Mac reading and explicitly supplied pressure states.
-It exercises queue order, a fitting run passing a blocked first in line during its window, the room the first in line prints, the minutes a waiting wrapper prints, the warning a waiting wrapper with a large ask prints, a run too big for its computer refused at once, unchanged streams and exit status, pressure admission, unknown and stale readings, interrupted claim commands retaining their identity and hold, revoked waiters, surviving descendants, restart restoration, failed state writes, nested demands, an outer hold kept through a process-table reading older than its admission so its nested run rides it, recorded overrides, and an urgent run that joined later starting first with its wrapper naming its priority while no less urgent run passes it.
+It exercises queue order,
+a fitting run passing a blocked first in line during its window,
+the room the first in line prints,
+the minutes a waiting wrapper prints,
+the warning a waiting wrapper with a large ask prints,
+a run too big for its computer refused at once,
+unchanged streams and exit status,
+pressure admission,
+unknown and stale readings,
+interrupted claim commands retaining their identity and hold,
+revoked waiters,
+surviving descendants,
+restart restoration,
+failed state writes,
+nested demands,
+an outer hold kept through a process-table reading older than its admission so its nested run rides it,
+recorded overrides,
+and an urgent run that joined later starting first with its wrapper naming its priority while no less urgent run passes it.
 `src/core/placed/loadWrapper.integration.test.ts` runs the real wrapper and native supervisor behind a stand-in launcher:
 the caller's error output and descriptors kept run after run,
 the program starting only once the outer wrapper took the started signal,
@@ -888,7 +966,13 @@ and that no such hold sends a quiet-run notice or credits its task with another 
 `src/core/placed/loadLineScheduler.bounded.test.ts` checks on the real line, in every sequence of 4 events among a new run's claim, every waiting wrapper claiming again, turning the scheduler off or on, a running run ending and a reading under critical pressure, that each running run keeps running and that while it is off every run that claimed is running.
 `src/core/placed/loadLineScheduler.integration.test.ts` runs the real wrapper through the task channel on a computer under critical pressure whose scheduler is off: a second run starts beside a held first one with its peak line and no wait, and a third is cancelled running by its id.
 `tests/e2e/system-resource-scheduler.spec.ts` turns the switch off by keys in Settings -> Devices on a fresh launch where it reads on, finds its Activity line, and reads it off again after a relaunch.
-`src/core/placed/schedulerSwitches.test.ts` covers the switches the home keeps: on for a computer never set, from a fresh install or a file without its setting, the update rule for each work computer by its first answer (an empty answer leaves it on), a click kept across a restart, the load command granted on an older computer only while its switch is on, and an unreadable file keeping every line on and turning nothing.
+`src/core/placed/schedulerSwitches.test.ts` covers the switches the home keeps:
+on for a computer never set,
+from a fresh install or a file without its setting,
+the update rule for each work computer by its first answer (an empty answer leaves it on),
+a click kept across a restart,
+the load command granted on an older computer only while its switch is on,
+and an unreadable file keeping every line on and turning nothing.
 `src/core/placed/computerLoads.test.ts` covers the priorities the home sends a computer, those of its placed tasks not at normal, the order sent again when one changes, a low task's first run there never passing a normal first in line, no new window after a restart once the home's order arrives, a priority written to the task record reordering the home's own line at once, and a work computer's line ranking by them while an order without them keeps arrival order, and the scheduler switch the order carries, absent until the computer's first answer decides it, starting a claim there at once.
 `src/core/placed/uncollectedAdmissions.test.ts` covers an admission no claim collected: it lapses at two minutes and the run behind it starts, and it rejoins in its place on its wrapper's verified claim; it checks every order of five events (a reading, a timer pass, a verified claim, a claim on an unreadable table, two minutes passing and a restart) on the real line against three rules: a run its wrapper may have been told to start stays running, an uncollected admission stops counting at a pass two minutes after it, and a lapsed run waits until its wrapper's verified claim.
 `src/core/placed/loadCancel.test.ts` checks on the real line that only a run's own task can cancel or list it, every asking task against every hold, and that a cancelled waiting run keeps no place and its wrapper cannot join again, in every order of the sampler's pass and a held claim; it also covers the kill after the grace, a group that outlives the kill, a run that ends while its cancel reads the table, a reused process number, which is never signalled, and a bounded check that a cancel signals a group only while a process in it lives and the run leaves, in every leader and group state up to two other processes, with Mac and Linux signal answers, and a Mac refusal over another user's living process still refusing.
@@ -914,8 +998,14 @@ which its task can cancel,
 and on Windows one from a Claude crewmate's shell.
 `src/core/placed/loadCancel.windows.integration.test.ts` runs only on Windows, in the Windows check's tests job: a run of a native program and one of a Git Bash script running two `sleep`s, each through the real launcher under Git Bash, task channel and line, cancelled by its id as a crewmate cancels it, exits 143 with one ended line before its peak line and the script's later work never runs, and a Git Bash script that ends on its own keeps its status with no ended line.
 `src/core/placed/windowsJobRestart.integration.test.ts` runs only on Windows, in the Windows check's tests job: a separate Node program leads a run's job through the real `WindowsJobs` as the line does and exits, and the job is reopened by its name while its program runs, and after its leader ended leaving a program it started once that Node program had exited.
-`src/core/placed/crewCap.test.ts` covers when the computer counts as in use, the cap going on and off with it, and the room it leaves the line; `src/core/placed/loadLine.test.ts` covers the line admitting against that room.
-`src/core/placed/windowsCrewJob.integration.test.ts` runs only on Windows: it holds busy programs under a real job's cap, lets them rise once it clears, and reads the below-normal priority of a program whose own job nests inside.
+`src/core/placed/crewCap.test.ts` covers when the computer counts as in use,
+the cap going on and off with it,
+and the room it leaves the line;
+`src/core/placed/loadLine.test.ts` covers the line admitting against that room.
+`src/core/placed/windowsCrewJob.integration.test.ts` runs only on Windows:
+it holds busy programs under a real job's cap,
+lets them rise once it clears,
+and reads the below-normal priority of a program whose own job nests inside.
 This project's own local phone gate and journey runs declare their runs through this command (`docs/testing.md`, "A local heavy run's place").
 
 ## History
@@ -923,5 +1013,9 @@ This project's own local phone gate and journey runs declare their runs through 
 December 2026: until then, only the passing window let a run pass a first in line that did not fit, and after it nothing passed until that run started.
 Booked memory then sat unused while runs that fit beside the first one waited, so the second way of passing was added (planning issue 48).
 
-December 2026: upstream 0.8.22 turned the System resource scheduler off on a fresh install and on every computer whose line held nothing at the update, and kept it on, recorded as set, on one that held a run.
+December 2026:
+upstream 0.8.22 turned the System resource scheduler off on a fresh install and on every computer whose line held nothing at the update,
+and kept it on,
+recorded as set,
+on one that held a run.
 The fork keeps the line on by default instead, so a computer's line waits its runs unless a person turns it off, and a first answer from a computer is heard once without turning its line off.

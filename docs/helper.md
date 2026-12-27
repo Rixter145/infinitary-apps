@@ -326,9 +326,25 @@ It runs `<app> work run --background` as that user in their signed-in session (`
 It needs no administrator.").
 It starts at their sign-in, and the join runs it at once (`schtasks /Run`).
 Task Scheduler's own restart on failure does not start a program that ended again, so the task also repeats every minute with no end (`WORK_TASK_AGAIN`), and Task Scheduler starts nothing while its run still goes (`IgnoreNew`): a run that crashed, or ended with 75 for an update, starts again within a minute, and only while that user is signed in, since its session is the task's only one.
-The task starts the program through `cmd.exe` from the app's own folder (`WorkingDirectory`), with its output and errors written to `work-task.log` in the data folder, the last launch's only (`WORK_TASK_LOG`), so a start that fails shows why.
-A start Task Scheduler holds Queued that never becomes a run blocks every later minute (`IgnoreNew`): when the connection's probe sees the task loaded and no run holding the folder for two beats, it ends that instance and starts the task once (`mend`, `agentProbe`); if that restart is stuck too, it starts the run directly from the task's own command line once (`startTaskDirectly`, with the same `cmd.exe` log redirect), and a stuck stretch after that reads failed.
-Nothing on Windows signals the run, so a stop is asked by writing `run-stop.json` in the data folder, which the run reads once a second (`requestRunStop`, `watchRunStop`): taking the task away deletes it (`schtasks /Delete`) and then asks the run to stop, and a pause turns the task off before it asks, so its next minute starts nothing.
+The task starts the program through `cmd.exe` from the app's own folder (`WorkingDirectory`),
+with its output and errors written to `work-task.log` in the data folder,
+the last launch's only (`WORK_TASK_LOG`),
+so a start that fails shows why.
+A start Task Scheduler holds Queued that never becomes a run blocks every later minute (`IgnoreNew`):
+when the connection's probe sees the task loaded and no run holding the folder for two beats,
+it ends that instance and starts the task once (`mend`,
+`agentProbe`);
+if that restart is stuck too,
+it starts the run directly from the task's own command line once (`startTaskDirectly`,
+with the same `cmd.exe` log redirect),
+and a stuck stretch after that reads failed.
+Nothing on Windows signals the run,
+so a stop is asked by writing `run-stop.json` in the data folder,
+which the run reads once a second (`requestRunStop`,
+`watchRunStop`):
+taking the task away deletes it (`schtasks /Delete`) and then asks the run to stop,
+and a pause turns the task off before it asks,
+so its next minute starts nothing.
 Whether it runs is whether Task Scheduler still holds the task (`schtasks /Query`).
 The repeat starts the run whatever the folder holds, where launchd starts it only while `home.json` is there and systemd only while its condition holds, so a run that finds no home joined and no removal to finish takes the task away itself (`stopUnjoinedTask`), as after a removal whose `schtasks /Delete` failed.
 Before the work mode does anything, it gives its data folder the owner-only access list the window gives its own (`keepDataFolderPrivate`, `docs/windows-private-files.md`), and refuses a folder that cannot be kept private, and it uses the Git for Windows the window chose, whose `git.exe` it finds and whose Git Bash runs a crewmate's commands and a task's stops (`configureWindowsGit`, `docs/windows.md`, "Git for Windows").
@@ -537,8 +553,12 @@ Otherwise:
    Since launchd answers the bootout before the run it ends has exited, and refuses a bootstrap of that label until it has (`Bootstrap failed: 5: Input/output error`), a refused bootstrap is asked again once `launchctl print` no longer finds the label, asking every half second for at most 30 seconds (`reloadAgentCommand`, `src/core/helper/serviceLifecycle.ts`).
    Should that not happen, the agent starts the copy from the next login; every later update replaces the kept copy, and the installed app is left as it is.
    A home that sends an app the agent's label is not for changes nothing, and the order is refused.
-   A joined Linux package worker that has FUSE 2, has a running systemd user service with `systemd-run`, and passes `unshare -Ur true` run through that service manager (`userNamespaceAllowed`) also keeps its first copy from its home (`keepPackageCopy`).
-   The probe never runs in the worker itself: the package's AppArmor profile gives its run and every child of it a user namespace, which the AppImage the manager starts does not have on Ubuntu 24.04 and later.
+   A joined Linux package worker that has FUSE 2,
+   has a running systemd user service with `systemd-run`,
+   and passes `unshare -Ur true` run through that service manager (`userNamespaceAllowed`) also keeps its first copy from its home (`keepPackageCopy`).
+   The probe never runs in the worker itself:
+   the package's AppArmor profile gives its run and every child of it a user namespace,
+   which the AppImage the manager starts does not have on Ubuntu 24.04 and later.
    It sets aside its unit and `installed.json` and keeps the AppImage in `app/`.
    It arms a transient user watcher before it rewrites the unit; the unit checks the sandbox again before running the AppImage, and systemd reads the new unit without stopping the current run.
    The switch reserves the trial’s claim until systemd has read the unit, so the watcher cannot restore while the installer still writes.
@@ -588,7 +608,14 @@ The password is never logged, written to a file or sent anywhere else, and one o
 ### Restarted by its home
 
 From `work-restart` on, the run answers its home's restart order, `fm:firstmate:restart` (`docs/devices.md`, "Restarting"): it answers `{ restarts }`, whether a background is set up here, then ends as `restarted`, as an update ends it, with nothing copied or changed here, and the work mode exits 75 ("try again") so its service manager starts it again.
-On Windows the run does not wait for Task Scheduler, whose minute trigger was seen only queuing the task and never launching it: once it has let the folder go it starts its successor itself, a detached `<app> work run --background` that takes `running.lock` at once (`startSuccessor`, `src/core/helper/cli.ts`; `startDetached`, `src/core/helper/windowsTask.ts`), and a start the task makes beside it finds the folder held and ends.
+On Windows the run does not wait for Task Scheduler,
+whose minute trigger was seen only queuing the task and never launching it:
+once it has let the folder go it starts its successor itself,
+a detached `<app> work run --background` that takes `running.lock` at once (`startSuccessor`,
+`src/core/helper/cli.ts`;
+`startDetached`,
+`src/core/helper/windowsTask.ts`),
+and a start the task makes beside it finds the folder held and ends.
 With no background here it answers `{ restarts: false }` and goes on, since nothing would start it again, and the home reads that as a restart that failed.
 Asked while an update, a download or a source build runs here, it answers `{ busy }` and nothing ends.
 

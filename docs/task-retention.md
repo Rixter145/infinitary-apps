@@ -158,7 +158,13 @@ The home's trash delete falls back to the same plain calls where the computer ha
 A successful removal notes the byte count; a pending removal does not claim the space is free.
 
 On Windows, a folder a program runs from or works in is neither moved nor deleted, the app's own program included (`programRunsFrom` in `src/core/placed/folderHolders.ts`).
-Windows would let the app rename such a folder and then delete it in part, so each route asks first: the temporary folder is kept with a timeline note, and the leftover files, the working copy, kept working files, a purged task's folder and a work computer's task folder wait for a later attempt.
+Windows would let the app rename such a folder and then delete it in part,
+so each route asks first:
+the temporary folder is kept with a timeline note,
+and the leftover files,
+the working copy,
+kept working files,
+a purged task's folder and a work computer's task folder wait for a later attempt.
 The trash sweep passes over such a folder until a later start.
 A process list the app cannot read counts as a running program.
 Mac and Linux remove a program's files under it without stopping it, and this guard does not run there.
