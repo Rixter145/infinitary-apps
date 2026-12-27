@@ -991,7 +991,7 @@ describe("the pull request's direct-reader round", () => {
   });
 });
 
-// The captain's correction on INO-153: on Windows a proved file kept its backslashes, so no edited file counted as proved.
+// On Windows a proved file kept its backslashes, so no edited file counted as proved.
 describe("a Windows test file that ran with a passing case", () => {
   it("counts as proved under its repository path with forward slashes", () => {
     const ran = [{ name: "C:\\repo\\src\\a.test.ts", assertionResults: [{ status: "passed" }] }];

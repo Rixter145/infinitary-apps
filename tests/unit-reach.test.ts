@@ -1477,7 +1477,7 @@ describe("every Vitest file", () => {
   });
 });
 
-// The captain's correction on INO-153: on Windows a project file's name kept its backslashes, so the reach graph never matched it.
+// On Windows a project file's name kept its backslashes, so the reach graph never matched it.
 describe("a project file's name on Windows", () => {
   it("is the repository path with forward slashes, as the reach graph names it", () => {
     expect(repoFileName("C:\\repo", "C:\\repo\\src\\lib", "a.ts", win32.join)).toBe("src/lib/a.ts");
