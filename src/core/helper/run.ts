@@ -808,7 +808,6 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     crewCap?.dispose();
     moveReach.close();
     loadLine.dispose();
-    resources.dispose();
     const lineJournal = loadLine.journalLog.written();
     crewWatch.stop();
     captureWatch?.stop();

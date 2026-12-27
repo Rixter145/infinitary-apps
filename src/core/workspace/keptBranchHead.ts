@@ -4,9 +4,10 @@ import { join, resolve } from "node:path";
 
 /**
  * How long an answer stands while the repository's own files stay as they
- * were. Git also answers from what those files do not hold, such as the
- * person's global or included config (a `url.insteadOf`, say), so an
- * unchanged repository is still asked again this often.
+ * were. The read is asked again this often; the project-files reader under it
+ * asks git only when a ref or origin's `HEAD` moved (`projectFilesHeads.ts`), so
+ * a change git answers from what those files do not hold, such as the person's
+ * global or included config (a `url.insteadOf`, say), shows only then.
  */
 export const KEPT_HEAD_MS = 10 * 60_000;
 

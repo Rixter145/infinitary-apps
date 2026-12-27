@@ -126,7 +126,7 @@ An older Infinitary reads a link with `can` as damaged, since its link reader re
 ### While it works
 
 Under What it can do, the row of every computer that runs work - this computer, another computer and running as another user - has a group "While it works": its awake line ("Staying awake while it works") and its System resource scheduler switch.
-The switch turns that computer's heavy-run line on, and is off unless someone turned it on (`docs/heavy-runs.md`, "When the scheduler is off").
+The switch turns that computer's heavy-run line on or off, and is on unless someone turned it off (`docs/heavy-runs.md`, "When the scheduler is off").
 Its line reads "Your crew's heavy runs wait their turn so Mac mini keeps enough processors and memory."
 It is set from any window that controls the first mate, through `inf:devices:set-scheduler`, and the first mate's computer keeps it; the device view carries it as `scheduler`, and this computer's row reads its own from `inf:devices:own-name`.
 Asked for it, the first mate puts up a card whose press turns it, with the same question about waiting runs (`device-scheduler`).
@@ -135,7 +135,7 @@ Turning it off happens at once while nothing waits there; while runs wait, the h
 Escape or Keep it on gives focus back to the switch, which is a Tab stop answering Space like every switch.
 Activity says each change, naming the window it was changed on when that was another computer's (`device_scheduler`).
 The phone apps show no list of computers, so they show no switch.
-`tests/browser/devices-tab-scheduler.test.tsx` covers the group, Space on the switch and the question by keys; `tests/e2e/system-resource-scheduler.spec.ts` covers the switch off on a fresh launch, on by keys with its Activity line, and on again after a relaunch.
+`tests/browser/devices-tab-scheduler.test.tsx` covers the group, Space on the switch and the question by keys; `tests/e2e/system-resource-scheduler.spec.ts` covers the switch on by default on a fresh launch, off by keys with its Activity line, and off again after a relaunch.
 
 ### Staying awake while it works
 

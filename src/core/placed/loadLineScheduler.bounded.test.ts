@@ -7,7 +7,7 @@ import { LoadLine } from "./loadLine";
 import { type ProcessReading, processesFromPs } from "./processResources";
 
 // The captain's ask (INF-16387's approved plan, part scheduler-switch): the heavy-run line is a
-// per-computer switch, System resource scheduler, off by default. The plan's rule: with the
+// per-computer switch, System resource scheduler, on by default. The plan's rule: with the
 // scheduler off no run waits past its next claim, and turning it on or off never stops, pauses
 // or re-queues a running run.
 //

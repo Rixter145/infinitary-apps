@@ -1,6 +1,6 @@
 # The scheduler gates the load words
 
-Many people found the heavy-run line confusing while it was on by default, so the captain chose to make it a per-computer switch named System resource scheduler, off by default (docs/heavy-runs.md, "When the scheduler is off").
+The heavy-run line is a per-computer switch named System resource scheduler, on by default (docs/heavy-runs.md, "When the scheduler is off").
 A crewmate's served words now follow that switch on the computer its task runs on, read when its conversation starts.
 
 - `CREWMATE_LOAD_LINE` in `src/core/pi/piResources.ts` is served only where the switch is on, as before only where the task's computer supports the load command.

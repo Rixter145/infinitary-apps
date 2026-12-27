@@ -4,10 +4,11 @@ import type { Held } from "./loadRunCalls";
  * How long a run that fits may start ahead of a bigger run first in line,
  * counted from when that run became first (INF-9271, the captain's 5 minutes).
  * A run whose booking fits beside the first run's whole booking passes it with no
- * time limit (the fork's rule, loadLine.ts). Past the window, only a run of the first run's own priority whose
- * task holds no more passes it (INF-10591, the captain's "only runs of its own
- * priority pass it"; INF-11418); a first run that a run ranking before it put
- * back, more urgent or of a task holding less, keeps the window time it used.
+ * time limit, on measured room (the fork's rule, loadLine.ts). Inside the window, a
+ * run of the first run's own priority whose task holds no more passes it on measured
+ * room too (INF-10591, the captain's "only runs of its own priority pass it"; INF-11418);
+ * past the window only the whole-booking case passes. A first run that a run ranking
+ * before it put back, more urgent or of a task holding less, keeps the window time it used.
  * In memory only: a restart never restarts a window.
  */
 export const PASSING_WINDOW_MS = 5 * 60_000;

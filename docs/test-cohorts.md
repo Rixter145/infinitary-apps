@@ -608,7 +608,6 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/orchestrator/firstmateAgent.turns.test.ts` | real git, at the run's own priority | 5 s default |
 | `tests/ensure-electron-installed.test.ts` | node, a shell, electron-builder's own argument reader and Electron download against a local stand-in for GitHub's release server | 5 s default, 20 s on the package steps (Linux fastest 3.2 s for the slowest) |
 | `tests/electron-builder-tools.test.ts` | bash, tar, electron-builder's own tool downloader against a loopback stand-in | 5 s default |
-| `tests/pnpm-action.test.ts` | bash, tar, and twice the project's own pnpm against a loopback stand-in for npm's registry | 5 s default, 20 s on the case that runs pnpm (Mac fastest 3.3 s) |
 | `tests/pnpm-exec.test.ts` | Biome, ESLint and Vitest each started by Node to print its version | 5 s default (Windows slowest case under 2 s) |
 | `tests/pnpm-action.test.ts` | bash, tar, and twice the project's own pnpm against a loopback stand-in for npm's registry | 5 s default, 25 s on the case that runs pnpm (Linux fastest 4.3 s) |
 | `tests/demo-encoder-action.test.ts` | bash and node running the action's steps on two runners' folders, with a stand-in FFmpeg build | 5 s default |
