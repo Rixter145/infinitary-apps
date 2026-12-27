@@ -21,11 +21,12 @@ import {
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
+import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { installRunning } from "../scripts/disk-cleanup/processes.mjs";
-import { startProblems } from "../scripts/disk-cleanup/schedule.mjs";
+import { busySkips, compileLauncher, startProblems } from "../scripts/disk-cleanup/schedule.mjs";
 import { cleanCaches } from "../scripts/disk-cleanup/tools.mjs";
 import { openDatabase } from "../src/core/storage/db";
 import { seedTask } from "../src/core/tasks/seedTask";
@@ -40,6 +41,10 @@ const SCRIPT = join(import.meta.dirname, "..", "scripts", "disk-cleanup.mjs");
 const DAY = 24 * 60 * 60 * 1000;
 // A synchronous child blocks the event loop, so Vitest's own timeouts cannot end it.
 const BOUNDED = { timeout: 150_000, killSignal: "SIGKILL" } as const;
+
+// What uv 0.14.0 printed on Windows while another uv command held its cache.
+const UV_BUSY =
+  "Cache is currently in-use, waiting for other uv processes to finish (use `--force` to override)\nerror: Timeout (30s) when waiting for lock on `C:/cache` at `cache\\.lock`, is another uv process running?";
 
 type Row = { path: string; reason?: string; doubtful?: boolean };
 type Result = {
@@ -599,6 +604,69 @@ describe.skipIf(process.platform === "darwin")("the daily run", () => {
     machine.run("--apply");
     expect(startProblems({ at, running: false }, reportDir).join()).toMatch(/no approval/);
   });
+
+  // Seen on Windows: the task stayed "Queued", so nothing ran.
+  it("says so when Windows queued the run and never started it", () => {
+    const start = { at: ran + DAY, running: false, queued: true };
+    expect(startProblems(start, reports).join()).toMatch(/queued .* never started/);
+  });
+
+  // The ask: free space before and after each run, and a busy cache told apart
+  // from a failure by the report, the check and the exit status.
+  it("records each drive's free space, and ends a run with a busy cache as 75", () => {
+    const reportDir = join(machine.root, "busy-reports");
+    const busy = `process.stderr.write(${JSON.stringify(UV_BUSY)}); process.exit(2)`;
+    machine.save({ reportDir, caches: [{ tool: "uv", command: [process.execPath, "-e", busy] }] });
+    machine.cli("approve");
+    const at = Date.now();
+    const done = machine.cli("run", "--apply");
+    expect(done.status).toBe(75);
+    expect(done.stdout).toMatch(/Busy, the next run tries again: uv cache prune/);
+
+    const [name = ""] = readdirSync(reportDir).filter((file) => file.startsWith("cleanup-"));
+    const list = JSON.parse(readFileSync(join(reportDir, name), "utf8"));
+    const drive = process.platform === "win32" ? `${reportDir.slice(0, 1).toUpperCase()}:\\` : "/";
+    expect(list.freeBytes.before[drive]).toBeGreaterThan(0);
+    expect(list.freeBytes.after[drive]).toBeGreaterThan(0);
+    expect(list.problems).toEqual([]);
+
+    const start = { at, running: false };
+    expect(startProblems(start, reportDir)).toEqual([]);
+    expect(busySkips(start, reportDir).join()).toMatch(/busy.*uv cache prune/);
+  });
+
+  // The ask: a run that died must not leave a lock that stops the next one.
+  it("runs past a lock whose process id another program now has", () => {
+    const reportDir = join(machine.root, "stale-lock-reports");
+    machine.save({ reportDir });
+    // This test's own process: alive, and no cleanup run.
+    write(join(reportDir, "running.lock"), String(process.pid));
+    expect(machine.cli("run").stderr).not.toMatch(/already going/);
+    expect(existsSync(join(reportDir, "running.lock"))).toBe(false);
+  });
+
+  it("still refuses a second run while the first one lives", () => {
+    const reportDir = join(machine.root, "live-lock-reports");
+    machine.save({ reportDir });
+    const first = spawn(process.execPath, ["-e", "setTimeout(() => {}, 120000)", "disk-cleanup"]);
+    try {
+      write(join(reportDir, "running.lock"), String(first.pid));
+      expect(machine.cli("run").stderr).toMatch(/already going/);
+    } finally {
+      first.kill();
+    }
+  });
+
+  // The scheduled task reads this program's exit status as the run's result.
+  it.runIf(process.platform === "win32")("answers with the run's own exit status", () => {
+    const launcher = join(machine.root, "hidden-run.exe");
+    const build = ["$ErrorActionPreference = 'Stop'", ...compileLauncher(launcher)].join("\n");
+    execFileSync("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", build], BOUNDED);
+    const script = join(machine.root, "a folder", "exits.cjs");
+    write(script, "process.exit(Number(process.argv[2]))\n");
+    const done = spawnSync(launcher, [process.execPath, script, "75"], BOUNDED);
+    expect(done.status).toBe(75);
+  });
 });
 
 describe.skipIf(process.platform === "darwin")("a Docker engine that does not answer", () => {
@@ -802,6 +870,34 @@ describe("cache cleanup", () => {
     const file = marker();
     cleanCaches([tool(file)], { deleting: true, processes: () => [] });
     expect(readFileSync(file, "utf8")).toBe("cache prune");
+  });
+
+  const fake = (name: string, script: string) => ({
+    tool: name,
+    command: [process.execPath, "-e", script],
+  });
+  const prune = (cache: ReturnType<typeof fake>) =>
+    cleanCaches([cache], { deleting: true, processes: () => [] })[0];
+
+  // pnpm failed from a scheduled task's System32: it writes into the current folder.
+  it("starts the tool in the home folder, wherever the run started", () => {
+    const file = marker();
+    prune(fake("pnpm", `require("node:fs").writeFileSync(${JSON.stringify(file)}, process.cwd())`));
+    expect(realpathSync.native(readFileSync(file, "utf8"))).toBe(realpathSync.native(homedir()));
+  });
+
+  it("skips a cache uv holds locked, and waits for it only briefly", () => {
+    const file = marker();
+    const script = `require("node:fs").writeFileSync(${JSON.stringify(file)}, process.env.UV_LOCK_TIMEOUT); process.stderr.write(${JSON.stringify(UV_BUSY)}); process.exit(2)`;
+    expect(prune(fake("uv", script))?.outcome).toBe("skipped");
+    expect(readFileSync(file, "utf8")).toBe("30");
+  });
+
+  // What pnpm printed, on stdout, from C:\Windows\System32.
+  it("fails a prune with what the tool said on stdout", () => {
+    const said = "[EPERM] EPERM: operation not permitted, open 'C:\\Windows\\System32\\_tmp_1'";
+    const failed = prune(fake("pnpm", `console.log(${JSON.stringify(said)}); process.exit(1)`));
+    expect([failed?.outcome, failed?.detail?.includes(said)]).toEqual(["failed", true]);
   });
 
   const row = (command: string, pid = 10, parent = 1) => ({ pid, parent, command, paths: [] });

@@ -11,14 +11,19 @@
  *   node disk-cleanup.mjs check --settings <file>          Windows: did its last start succeed
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, statfsSync, writeFileSync } from "node:fs";
 import { hostname } from "node:os";
-import { isAbsolute, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { isAlive, runningProcesses } from "./disk-cleanup/processes.mjs";
 import { readRecords } from "./disk-cleanup/records.mjs";
-import { lastWindowsStart, schedule, startProblems } from "./disk-cleanup/schedule.mjs";
+import {
+  busySkips,
+  lastWindowsStart,
+  schedule,
+  startProblems,
+} from "./disk-cleanup/schedule.mjs";
 import { judge, listFolder, remove } from "./disk-cleanup/sweep.mjs";
 import {
   boundFolders,
@@ -30,6 +35,9 @@ import {
 } from "./disk-cleanup/tools.mjs";
 
 const HOLDS = ["task-temp", "task-copies", "hermes-copies", "other"];
+
+/** A run or check whose only shortfall is a busy cache, which the next run tries again. */
+const BUSY_EXIT = 75;
 
 /** A settings file that says anything this cannot read is refused whole. */
 export function readSettings(file) {
@@ -88,13 +96,58 @@ export function isApproved(settingsFile, settings) {
   }
 }
 
+/**
+ * Whether the process a lock names is still a cleanup run. A run that died
+ * leaves its lock, and Windows soon gives its process id to another program.
+ */
+function holdsLock(pid) {
+  if (!isAlive(pid)) return false;
+  try {
+    return runningProcesses().some((row) => row.pid === pid && /disk-cleanup/.test(row.command));
+  } catch {
+    // Unreadable, as on macOS: take the live process for the run.
+    return true;
+  }
+}
+
+/**
+ * Each drive's free bytes: every drive letter on Windows, each mounted device
+ * on Linux. A drive that cannot be read, such as an empty reader, is left out.
+ */
+function freeSpace() {
+  let drives = [];
+  if (process.platform === "win32") {
+    drives = [..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((letter) => `${letter}:\\`);
+  } else if (process.platform === "linux") {
+    const devices = new Map();
+    for (const line of readFileSync("/proc/mounts", "utf8").split("\n")) {
+      const [device, point, type] = line.split(" ");
+      // squashfs mounts are read-only package images, always full.
+      if (device.startsWith("/dev/") && type !== "squashfs" && !devices.has(device)) {
+        devices.set(device, point);
+      }
+    }
+    drives = [...devices.values()];
+  }
+  const free = {};
+  for (const drive of drives) {
+    try {
+      const { bavail, bsize } = statfsSync(drive);
+      free[drive] = bavail * bsize;
+    } catch {
+      // Not there.
+    }
+  }
+  return free;
+}
+
 function takeLock(dir) {
   const file = join(dir, "running.lock");
   try {
     writeFileSync(file, String(process.pid), { flag: "wx" });
   } catch (error) {
     if (error.code !== "EEXIST") throw error;
-    if (isAlive(Number(readFileSync(file, "utf8")))) throw new Error("a run is already going");
+    if (holdsLock(Number(readFileSync(file, "utf8")))) throw new Error("a run is already going");
     writeFileSync(file, String(process.pid));
   }
   return () => rmSync(file, { force: true });
@@ -221,6 +274,7 @@ export function run(settingsFile, { apply, minutes }) {
     kept: [],
     caches: [],
     docker: [],
+    freeBytes: { before: freeSpace(), after: null },
   };
   const file = join(settings.reportDir, `cleanup-${result.startedAt.replaceAll(":", "-")}.json`);
   try {
@@ -231,20 +285,30 @@ export function run(settingsFile, { apply, minutes }) {
     result.problems.push(`the run failed: ${error.message}`);
     throw error;
   } finally {
+    result.freeBytes.after = freeSpace();
     writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`);
     release();
   }
   return { result, file };
 }
 
+const gigabytes = (count) => `${(count / 1e9).toFixed(2)} GB`;
+
 function summary({ result, file }) {
-  const bytes = (rows) =>
-    `${(rows.reduce((sum, row) => sum + row.bytes, 0) / 1e9).toFixed(2)} GB`;
+  const bytes = (rows) => gigabytes(rows.reduce((sum, row) => sum + row.bytes, 0));
+  const { before, after } = result.freeBytes;
   return [
     result.mode === "delete"
       ? `Removed ${result.removed.length} folders, ${bytes(result.removed)}.`
       : `Listed only: ${result.wouldRemove.length} folders would go, ${bytes(result.wouldRemove)}.`,
     `Kept ${result.kept.length}, ${result.kept.filter((row) => row.doubtful).length} of them for you to judge.`,
+    ...Object.keys(before).map(
+      (drive) =>
+        `Free on ${drive} ${gigabytes(before[drive])} before, ${gigabytes(after[drive] ?? 0)} after.`,
+    ),
+    ...result.caches
+      .filter((cache) => cache.outcome === "skipped")
+      .map((cache) => `Busy, the next run tries again: ${cache.what}, ${cache.detail}`),
     ...result.problems.map((problem) => `Problem: ${problem}`),
     `The list: ${file}`,
   ].join("\n");
@@ -281,9 +345,13 @@ function main(argv) {
     return 0;
   }
   if (verb === "check") {
-    const problems = startProblems(lastWindowsStart(values.name), settings.reportDir);
-    console.log(problems.join("\n") || "The daily run's last start finished with no problem.");
-    return problems.length > 0 ? 1 : 0;
+    const start = lastWindowsStart(values.name);
+    const problems = startProblems(start, settings.reportDir);
+    const skipped = busySkips(start, settings.reportDir);
+    const lines = [...problems, ...skipped];
+    console.log(lines.join("\n") || "The daily run's last start finished with no problem.");
+    if (problems.length > 0) return 1;
+    return skipped.length > 0 ? BUSY_EXIT : 0;
   }
   const minutes = Number(values["limit-minutes"]);
   if (!(minutes >= 0)) throw new Error("--limit-minutes must be a number");
@@ -299,12 +367,15 @@ function main(argv) {
       "--limit-minutes",
       String(minutes),
     ];
-    console.log(schedule({ name: values.name, at: values.at, command, print: values.print }));
+    const launcher = join(dirname(command[1]), "disk-cleanup", "hidden-run.exe");
+    const registration = { name: values.name, at: values.at, command, launcher };
+    console.log(schedule({ ...registration, print: values.print }));
     return 0;
   }
   const done = run(settingsFile, { apply: values.apply, minutes });
   console.log(summary(done));
-  return done.result.problems.length > 0 ? 1 : 0;
+  if (done.result.problems.length > 0) return 1;
+  return done.result.caches.some((cache) => cache.outcome === "skipped") ? BUSY_EXIT : 0;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
