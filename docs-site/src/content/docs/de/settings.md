@@ -36,7 +36,7 @@ Wörter wie Posteingang, Design oder Ausgaben finden die Einstellung, auch wenn 
 | **Automatisierung** | Nachrichten, die nach Zeitplan oder bei einem Ereignis laufen, und Jobs, die laufen bleiben | [Automatisierung](/de/automation/) |
 | **Integrationen** | Deine Anmeldungen bei GitHub, GitLab und Bitbucket, Dienste, die du verbindest, etwa Google, und was jeder ohne Rückfrage darf | [Integrationen](/de/integrations/) |
 | **Geheimnisse** | Werte, die deine Crew nutzt, aber nie sieht, und die Websites, bei denen du dich im Browser einer Aufgabe angemeldet hast | [Geheimnisse](/de/secrets/) |
-| **Geräte** | Deine anderen Computer und Telefone wie sie den Computer finden, auf dem dein erster Offizier lebt, und das Prozessorlimit eines Windows-PCs für die Arbeit der Crew | [Unten](#devices), [Deine anderen Computer](/de/your-other-computers/), [iPhone und iPad](/de/iphone-and-ipad/) |
+| **Geräte** | Deine anderen Computer und Telefone, wie sie den Computer finden, auf dem dein erster Offizier lebt, und das Prozessorlimit eines Windows-PCs für die Arbeit der Crew | [Unten](#devices), [Deine anderen Computer](/de/your-other-computers/), [iPhone und iPad](/de/iphone-and-ipad/) |
 | **Community** | Das Projekt auf GitHub, Discord und X | [Unten](#community) |
 
 Auf einem Computer, der deinen ersten Offizier von anderswo steuert, gehören Erscheinungsbild, Tastatur und Panels zu diesem Computer, die anderen Bereiche zu dem Computer, auf dem dein erster Offizier lebt.
@@ -108,6 +108,7 @@ Dort lässt sich in der App nichts ändern; siehe [Infinitary in deiner Organisa
 - **Crew-Beschriftungen** wählt, was die Beschriftung jedes Crewmitglieds in der Crew-Animation zeigt: **Modell**, **Aufgabenkürzel**, **Kurztitel** (die Voreinstellung), ein paar Wörter, die seine Aufgabe nennen, oder **Aus**.
   Die Beschriftungen erscheinen, solange eine Umlaufbahn 12 Crewmitglieder oder weniger hat, und wenn du auf ein Crewmitglied zeigst, öffnet sich weiterhin seine Zusammenfassung.
 - **Crew-Animation gruppieren** setzt die Crew in der Crew-Animation **Nach Computer**, so ist es voreingestellt, **Nach Projekt**, jedes Projekt mit seiner Crew zusammen, egal welcher Computer sie ausführt, oder mit **Keine Gruppen** jedes Crewmitglied um deinen ersten Offizier.
+  Projekte, in denen gerade ein Crewmitglied arbeitet oder in den letzten fünf Minuten aufgehört hat, füllen die erste Seite mit der Bezeichnung **Aktiv**; die übrigen beginnen die nächste mit der Bezeichnung **Backlog**, wo ein Projekt ohne Crewmitglied seinen Namen und eine Anzahl seiner Aufgaben zeigt.
   Es gilt nur auf diesem Computer, deine anderen Computer und Telefone behalten ihre eigene Wahl.
   Es erscheint, sobald du zwei oder mehr Projekte oder einen zweiten Computer hast, der Arbeit ausführt, und auch die Befehlssuche und dein erster Offizier können es ändern.
 - **Fenstertönung** legt auf einem Mac fest, wie viel von der Farbe des Designs den unscharfen Hintergrund bedeckt.
