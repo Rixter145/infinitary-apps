@@ -31,7 +31,12 @@ vi.mock("node:fs", async (importOriginal) => {
       });
     return real.writeFileSync(path, data, options);
   };
-  return { ...real, default: { ...real, appendFileSync, writeFileSync }, appendFileSync, writeFileSync };
+  return {
+    ...real,
+    default: { ...real, appendFileSync, writeFileSync },
+    appendFileSync,
+    writeFileSync,
+  };
 });
 
 /**
@@ -72,7 +77,9 @@ describe("the hand-over's undo", () => {
     journal.rewrite(link, "gitdir: /new/worktrees/copy\n");
     // The undo writes the old text back; a full rewrite of the hidden link is refused.
     refused.paths.add(link);
-    onTestFinished(() => refused.paths.delete(link));
+    onTestFinished(() => {
+      refused.paths.delete(link);
+    });
 
     journal.undoSince(mark, (line) => {
       throw new Error(line);
