@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { homedir } from "node:os";
 import { isWithin, overlaps } from "./paths.mjs";
 import { installRunning, isAlive } from "./processes.mjs";
 import { ownerReason } from "./records.mjs";
@@ -10,6 +11,11 @@ export const CACHE_TOOLS = {
   npm: ["cache", "verify"],
 };
 
+// uv holds its cache lock for as long as any uv command runs, and waits for it
+// 300 seconds by default. Its message is the only sign: the status is that of any error.
+const UV_BUSY = /Timeout \(\d+s\) when waiting for lock/;
+const UV_LOCK_SECONDS = "30";
+
 function run(bin, args) {
   // npm and pnpm are command scripts on Windows, which only its shell starts.
   const [file, ...first] =
@@ -18,9 +24,17 @@ function run(bin, args) {
     encoding: "utf8",
     timeout: 30 * 60_000,
     maxBuffer: 64 * 1024 * 1024,
+    // pnpm writes a probe file in the current folder to choose its store, and a
+    // scheduled task starts in System32, where that is refused.
+    cwd: homedir(),
+    env: { UV_LOCK_TIMEOUT: UV_LOCK_SECONDS, ...process.env },
   });
   if (done.status !== 0) {
-    const why = (done.stderr || done.error?.message || `exit ${done.status}`).trim();
+    // pnpm prints its errors to stdout.
+    const why =
+      `${done.stdout ?? ""}${done.stderr ?? ""}`.trim() ||
+      done.error?.message ||
+      `exit ${done.status}`;
     throw new Error(`${[...bin, ...args].join(" ")}: ${why}`);
   }
   return `${done.stdout}${done.stderr}`.trim();
@@ -37,7 +51,10 @@ export function cleanCaches(caches, { deleting, processes }) {
       }
       return { what, outcome: "ran", detail: run(command, args).slice(-2000) };
     } catch (error) {
-      return { what, outcome: "failed", detail: error.message };
+      if (tool === "uv" && UV_BUSY.test(error.message)) {
+        return { what, outcome: "skipped", detail: "another uv process is using the cache" };
+      }
+      return { what, outcome: "failed", detail: error.message.slice(-2000) };
     }
   });
 }

@@ -18,7 +18,14 @@ node disk-cleanup.mjs check --settings <file>          # Windows: did its last s
 Every run writes a dated list, `cleanup-<time>.json`, in the settings' `reportDir`.
 It names each folder removed, each that would go, and each kept with the reason.
 A kept row marked `doubtful` is one no rule will ever clear, so a person judges it.
-The command ends with status 1 when the run has a problem to report.
+The command ends with status 1 when the run has a problem to report, and 75 when its only shortfall is a busy cache.
+
+The list and the printed summary give each drive's free bytes before and after the run.
+On Windows that is every drive letter that answers; on Linux, every mounted device.
+Other programs write to the same drives during a run, so the difference is not the run's own gain.
+
+A second run on the same `reportDir` is refused while one is going.
+A lock left by a run that died is taken over, also when another program now has its process id.
 
 A run stops starting on folders after 120 minutes, or `--limit-minutes <n>`, which `schedule` also takes for the daily run.
 It keeps and lists the folders it had not reached, leaves the caches, and reports this as a problem.
@@ -113,6 +120,10 @@ Its branch stays.
 
 Each cache is pruned by its own tool: `uv cache prune`, `pnpm store prune` or `npm cache verify`.
 A run skips them while a package install is running.
+It also skips `uv cache prune` when another `uv` command still holds the cache after 30 seconds, or after `UV_LOCK_TIMEOUT` when that is set.
+A skipped cache is left for the next run, and is never forced.
+The summary and `check` name it, and the run ends with status 75.
+Each tool starts in the home folder, because `pnpm` writes a probe file in the folder it starts in.
 The installer itself counts, also when Corepack starts it, not a shell or a queue still waiting to start one.
 `yarn` with no command is an install.
 `npx`, `uvx`, `exec`, `dlx` and `create` count only until they have started the program they fetch.
@@ -136,8 +147,16 @@ It records the Node and script paths it was started with, so run it again after 
 
 - **Windows**: a Task Scheduler task that starts as soon as the computer is back after a missed time.
   It reads the time on the computer's own clock, and runs while that user is signed in.
-  It opens no window, and the task's last result reads 0 even when the run failed or never got going, so never read it as success.
-  `check` compares the task's last start with the result lists instead, for the same `--name`.
-  It ends with status 1 and says why when that start left no list, did not finish, is still going or had a problem.
+  `schedule` compiles a small launcher, `disk-cleanup/hidden-run.exe`, with the .NET that Windows carries, and the task starts it.
+  It opens no window, and the task's last result is the run's exit status: 0, 75 for a busy cache, or 1.
+  A task that Windows never started keeps an older result, so 0 alone does not show that today's run happened.
+  `check` compares the task's last start with the result lists, for the same `--name`.
+  It ends with status 1 and says why when that start left no list, did not finish, is still going or had a problem, and with 75 when a cache was busy.
+  When the task reads `Queued` and other scheduled tasks on the computer do too, Windows' scheduler is stuck; restart the computer.
 - **Linux**: a systemd user timer with `Persistent=true`, on Pacific time.
   It runs while the user is signed out only with lingering on (`loginctl enable-linger`).
+
+## History
+
+- 2026-12-27: the Windows task started the run through `conhost --headless`, which answered 0 whatever the run answered.
+  The launcher replaced it so that the task's result can tell success, a busy cache and a failure apart.
