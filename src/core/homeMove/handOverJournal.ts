@@ -130,7 +130,7 @@ export class HandOverJournal {
    * with EPERM; opening it read-write and truncating is not. A missing file
    * is written as `write` writes it.
    */
-  rewrite(path: string, text: string | Uint8Array): void {
+  rewrite(path: string, text: string): void {
     if (!existsSync(path)) {
       this.write(path, text);
       return;
