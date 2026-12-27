@@ -923,4 +923,5 @@ This project's own local phone gate and journey runs declare their runs through 
 December 2026: until then, only the passing window let a run pass a first in line that did not fit, and after it nothing passed until that run started.
 Booked memory then sat unused while runs that fit beside the first one waited, so the second way of passing was added (planning issue 48).
 
-December 2026: upstream 0.8.22 turned the System resource scheduler off on a fresh install and on every computer whose line held nothing at the update, and kept it on, recorded as set, on one that held a run. The fork keeps the line on by default instead, so a computer's line waits its runs unless a person turns it off, and a first answer from a computer is heard once without turning its line off.
+December 2026: upstream 0.8.22 turned the System resource scheduler off on a fresh install and on every computer whose line held nothing at the update, and kept it on, recorded as set, on one that held a run.
+The fork keeps the line on by default instead, so a computer's line waits its runs unless a person turns it off, and a first answer from a computer is heard once without turning its line off.
