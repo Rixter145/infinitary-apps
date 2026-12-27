@@ -465,7 +465,12 @@ The main process's own commands, the size keys, are never refused by the page.
 - `allowance.budget`, Set a spending budget, opens Subscriptions with the spending budget sheet on the first pay-per-use account of the first mate's computer that has a budget, else the first that takes one, with focus on its amount, as the row's Spending budget item and a custom connection's Budget button do (`docs/quota.md`, "A spending budget"); with no such account it opens Subscriptions on its rows.
 - `models.check`, Check for new models, reads the model list of every account of this Mac's whose row offers Check for new models, as that item does, and opens Subscriptions so each row says how its check ended (`docs/model-lists.md`, "Checking one account now").
 - `devices.try-again`, Try again to reach your computers, opens Settings at Devices and tries this Mac's own SSH connection once more to every Mac it stopped trying (`docs/devices.md`, "Through the home's SSH").
-- `devices.crew-cap`, Limit crew work while a PC is in use, opens Settings at Devices with focus on the processor limit's switch of the first Windows computer, selecting that computer when it is not the home, where Space turns it on or off and Tab reaches the share (`docs/heavy-runs.md`, "While you use a Windows PC").
+- `devices.crew-cap`,
+  Limit crew work while a PC is in use,
+  opens Settings at Devices with focus on the processor limit's switch of the first Windows computer,
+  selecting that computer when it is not the home,
+  where Space turns it on or off and Tab reaches the share (`docs/heavy-runs.md`,
+  "While you use a Windows PC").
   With no Windows computer it opens Devices and moves nothing.
 - `project-focus.open`, Focus on a project, opens the top bar's project pill into its row with focus on the checked pill, where the arrows, Home and End move and Enter picks (`docs/project-focus.md`); it refuses in Settings and while there is only one project.
 - `project-focus.clear`, Show all projects, lets the window's project focus go; it refuses while every project is shown.

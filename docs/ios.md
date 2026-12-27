@@ -780,7 +780,12 @@ Under a home without `crew-grouping`, the scene groups by computer.
 By project or with No grouping, the crew scene seats each crewmate in the group the desktop's rule picks (`PhoneCrewGroups`, a port of `crewGroups.ts`), and `PhoneCrewGroupsTests` replays that rule's own readings (`PhoneCrewGroups.generated.json`, from `scripts/generate-phone-scene.ts`).
 With No grouping, every crewmate in reach sits on the first mate's ring, which has no name, and an away computer's crew keep that computer's group.
 By project, the first mate's ring takes the middle project's name while its crew sit there, and otherwise has no name and no name button, as on the desktop.
-The middle project is the only active project of the person's own, else the phone's own project focus ("The project filter" below), as the window's focus on the desktop; a summary's light falls on its computer's crew, while the focus alone still lights its project, as on the desktop.
+The middle project is the only active project of the person's own,
+else the phone's own project focus ("The project filter" below),
+as the window's focus on the desktop;
+a summary's light falls on its computer's crew,
+while the focus alone still lights its project,
+as on the desktop.
 The phone has no pages: it pans across active groups first, then backlog ones, and a project with only tasks keeps its name and count where a ring would be (`PhoneCrewGroups.QuietLine`).
 A project stays active five minutes after its last crewmate stops (`PhoneCrewGroups.Holds`), and the scene reads again when that runs out.
 

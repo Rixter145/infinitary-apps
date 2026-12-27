@@ -52,7 +52,12 @@ On a Windows PC, with Node installed:
 node scripts/fork-windows-installer.ts
 ```
 
-It installs the dependencies, builds the app, packages the installer at the fork's own version (`alpha.md`, "Builds of its own"), checks that the packaged native addon loads, and prints the installer's path and SHA-256.
+It installs the dependencies,
+builds the app,
+packages the installer at the fork's own version (`alpha.md`,
+"Builds of its own"),
+checks that the packaged native addon loads,
+and prints the installer's path and SHA-256.
 It empties `dist/` first.
 The version counts commits since the newest release tag, so the clone needs its history and tags.
 The installer is unsigned; a fork release publishes it ("A fork release" below).
@@ -61,7 +66,10 @@ The installer is unsigned; a fork release publishes it ("A fork release" below).
 
 Each stable Infinitary release reaches this fork's Windows copies as a fork release, which they offer through Update and restart (`alpha.md`, "Builds of its own").
 Alphas start no fork release.
-A daily rule in `.infinitary/rules/upstream-stable-release.json` watches upstream for a newer stable release and files one merge task per release, whose plan ends with the release step below; the rule's text runs only once the captain's merge of it counts as theirs (`docs/project-files.md`, "Which text runs").
+A daily rule in `.infinitary/rules/upstream-stable-release.json` watches upstream for a newer stable release and files one merge task per release,
+whose plan ends with the release step below;
+the rule's text runs only once the captain's merge of it counts as theirs (`docs/project-files.md`,
+"Which text runs").
 
 1. A newer stable release is merged into the fork, with the check in "Before a merge" above.
 2. Once that merge is on main, on a Windows PC with Windows Sandbox turned on, from a clean checkout of main:

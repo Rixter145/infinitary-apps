@@ -97,7 +97,8 @@ It reads at start, once a minute when the default branch moved, and before each 
 A read that fetches nothing first reads, with no git, the files the git folder keeps those refs in and the identity of its `packed-refs`, and keeps the last commit while they are unchanged (`ProjectFilesHeads`), since the whole read takes five to eight gits and on Linux each git start holds the main thread 10 to 30 ms.
 Once one changed, it lists the refs the default branch's commit is read from in one git, reads origin's `HEAD` from its file in the git folder, and keeps the last commit while both are unchanged, as when git packs its refs and no ref moves.
 A default branch the checked-out branch decides is read whole each time, and so is one in a repository whose refs git keeps in a reftable unless origin's `HEAD` names a branch origin has; a reftable folder's read always lists its refs in one git; a change to the repository's remotes alone, with no ref moving, is read at the next read that fetches first or finds a ref moved.
-The minute's look asks git where the default branch is only when the repository's own files that decide it changed (`src/core/workspace/keptBranchHead.ts`); a head the checked-out branch decides is read in full at each look.
+The minute's look asks git where the default branch is only when the repository's own files that decide it changed (`src/core/workspace/keptBranchHead.ts`);
+a head the checked-out branch decides is read in full at each look.
 A change git reads from elsewhere, such as the person's global config, shows at the next fetch or ref move (`src/core/workspace/projectFilesHeads.ts`).
 A read runs in the background and never holds up the Scheduler's tick: a due file rule waits for a read of its repository that fetched first since it came due (`SchedulerOptions.fileRuleReady`), then runs, with what it last applied when the fetch failed.
 A repository whose folder or default branch cannot be read changes nothing: its rules keep what they last applied.
@@ -261,4 +262,7 @@ The scope, rigor and working branch the first mate reads for a repository are th
 - 2026-12-27, the captain's correction on INO-149: the default-branch look was said to ask git at least every ten minutes for what git reads from elsewhere.
   It does not: git is asked only when a ref moved or the checked-out branch decides the head.
   Replaced by the sentences above.
-  The replaced sentence read: "The minute's look asks git where the default branch is only when the repository's own files that decide it changed (`src/core/workspace/keptBranchHead.ts`), and at least every ten minutes for what git reads from elsewhere, such as the person's global config."
+  The replaced sentence read:
+  "The minute's look asks git where the default branch is only when the repository's own files that decide it changed (`src/core/workspace/keptBranchHead.ts`),
+  and at least every ten minutes for what git reads from elsewhere,
+  such as the person's global config."
