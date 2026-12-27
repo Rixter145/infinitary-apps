@@ -259,7 +259,7 @@ The scope, rigor and working branch the first mate reads for a repository are th
 
 ## History
 
-- 2026-12-27, the captain's correction on INO-149: the default-branch look was said to ask git at least every ten minutes for what git reads from elsewhere.
+- 2026-12-27, a correction: the default-branch look was described as asking git at least every ten minutes for what git reads from elsewhere.
   It does not: git is asked only when a ref moved or the checked-out branch decides the head.
   Replaced by the sentences above.
   The replaced sentence read:
