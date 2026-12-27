@@ -44,6 +44,19 @@ function importPathEnds(root: string): Map<string, string[]> {
 
 const projectModulesByRoot = new Map<string, string[]>();
 
+/**
+ * A file under `root` as the repository names it: forward slashes, on Windows too. Windows joins with backslashes,
+ * and a list that keeps them never matches the forward-slash paths the reach graph and git use.
+ */
+export function repoFileName(
+  root: string,
+  parentPath: string,
+  name: string,
+  joinPath: (...parts: string[]) => string = join,
+): string {
+  return joinPath(parentPath, name).slice(root.length + 1).replaceAll("\\", "/");
+}
+
 /** Every project module that is not a test, found once per process. */
 function projectModules(root: string): string[] {
   let found = projectModulesByRoot.get(root);
@@ -53,7 +66,7 @@ function projectModules(root: string): string[] {
       .flatMap((dir) =>
         readdirSync(join(root, dir), { recursive: true, withFileTypes: true })
           .filter((entry) => entry.isFile())
-          .map((entry) => join(entry.parentPath, entry.name).slice(root.length + 1))
+          .map((entry) => repoFileName(root, entry.parentPath, entry.name))
           .filter(
             (file) =>
               CODE_FILE.test(file) && !VITEST_FILE.test(file) && !file.includes("node_modules/"),
@@ -324,7 +337,7 @@ function resolverFor(root: string, missing: readonly string[]): Resolver {
   const deleted = new Set(missing);
   const host: ts.ModuleResolutionHost = {
     ...ts.sys,
-    fileExists: (file) => deleted.has(file.slice(root.length + 1)) || ts.sys.fileExists(file),
+    fileExists: (file) => deleted.has(file.slice(root.length + 1).replaceAll("\\", "/")) || ts.sys.fileExists(file),
     // TypeScript resolves `paths` without a `baseUrl` from here; left to the process's own folder, a chooser started
     // outside `root` resolves every alias import to another copy and silently drops the tests behind it.
     getCurrentDirectory: () => root,

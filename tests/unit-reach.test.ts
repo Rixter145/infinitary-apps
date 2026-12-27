@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative, resolve } from "node:path";
+import { join, relative, resolve, win32 } from "node:path";
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
 import { afterAll, describe, expect, it } from "vitest";
@@ -16,7 +16,7 @@ import {
 } from "../scripts/read-ledger.ts";
 import { REACH_TIMINGS_FILE, SHARD_TIMINGS_FILE } from "../scripts/shard-balance.ts";
 import { unitFiles } from "../scripts/unit-files.ts";
-import { directUnitReach, TWO_HOP_IMPORTER_CAP } from "../scripts/unit-reach.ts";
+import { directUnitReach, repoFileName, TWO_HOP_IMPORTER_CAP } from "../scripts/unit-reach.ts";
 import { PNPM_LOCKFILE } from "../scripts/unit-reach-links.ts";
 import { selectLinuxReach } from "../scripts/unit-repeats.ts";
 
@@ -1474,5 +1474,12 @@ describe("every Vitest file", () => {
     } finally {
       rmSync(fixture, { recursive: true, force: true });
     }
+  });
+});
+
+// The captain's correction on INO-153: on Windows a project file's name kept its backslashes, so the reach graph never matched it.
+describe("a project file's name on Windows", () => {
+  it("is the repository path with forward slashes, as the reach graph names it", () => {
+    expect(repoFileName("C:\\repo", "C:\\repo\\src\\lib", "a.ts", win32.join)).toBe("src/lib/a.ts");
   });
 });

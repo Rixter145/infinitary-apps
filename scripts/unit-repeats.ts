@@ -454,6 +454,22 @@ export function runLinuxReach(
 }
 
 /**
+ * The repository paths of the files Vitest ran with a passing case. Windows answers `relative` with backslashes, so
+ * each path takes forward slashes, as the selected files do; `rel` is injectable for that test.
+ */
+export function provedFiles(
+  ran: readonly { name: string; assertionResults?: { status: string }[] }[],
+  root: string,
+  rel: (from: string, to: string) => string = relative,
+): Set<string> {
+  return new Set(
+    ran
+      .filter(({ assertionResults }) => assertionResults?.some((test) => test.status === "passed"))
+      .map(({ name }) => rel(root, name).replaceAll("\\", "/")),
+  );
+}
+
+/**
  * The edited files' three rounds on Linux: fresh Vitest runs, never a retry, ending at the first failed or
  * interrupted round. A file with no passing case proved nothing here, so it is named, and fails the step unless a
  * list says why and so keeps its local rounds (`linuxCannotProve`).
@@ -473,11 +489,7 @@ export function runEditedRounds(
       return status;
     }
     if (round > 1) continue;
-    const proved = new Set(
-      ran
-        .filter(({ assertionResults }) => assertionResults?.some((test) => test.status === "passed"))
-        .map(({ name }) => relative(root, name)),
-    );
+    const proved = provedFiles(ran, root);
     const skipped = files.filter((file) => !proved.has(file));
     const unlisted = skipped.filter((file) => linuxCannotProve(file) === undefined);
     if (skipped.length > 0)

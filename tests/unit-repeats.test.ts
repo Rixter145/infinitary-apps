@@ -1,5 +1,5 @@
 import { cpSync, existsSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, resolve, win32 } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { PROBE_FILES } from "../scripts/affected-probes.ts";
 import {
@@ -34,6 +34,7 @@ import {
   runEditedRounds,
   runLinuxReach,
   runLocalUnits,
+  provedFiles,
   runRepetitions,
   selectLinuxReach,
   selectLocalUnits,
@@ -987,5 +988,13 @@ describe("the pull request's direct-reader round", () => {
       expect(started).toEqual(Array.from({ length: parts.length }, (_, at) => at + 1));
       expect(laterParts(narrow)).toBe("");
     });
+  });
+});
+
+// The captain's correction on INO-153: on Windows a proved file kept its backslashes, so no edited file counted as proved.
+describe("a Windows test file that ran with a passing case", () => {
+  it("counts as proved under its repository path with forward slashes", () => {
+    const ran = [{ name: "C:\\repo\\src\\a.test.ts", assertionResults: [{ status: "passed" }] }];
+    expect([...provedFiles(ran, "C:\\repo", win32.relative)]).toEqual(["src/a.test.ts"]);
   });
 });
