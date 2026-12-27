@@ -136,13 +136,7 @@ export class HandOverJournal {
       return;
     }
     this.note(this.before(path));
-    const fd = openSync(path, "r+");
-    try {
-      ftruncateSync(fd, 0);
-      writeSync(fd, text);
-    } finally {
-      closeSync(fd);
-    }
+    rewriteInPlace(path, Buffer.from(text));
   }
 
   /** Keeps what `path` holds now for the undo, before another program, such as git, writes it. */
@@ -199,6 +193,22 @@ export class HandOverJournal {
   made(path: string): void {
     if (existsSync(path)) throw new Error(`${path} is already there.`);
     this.note({ kind: "made", path });
+  }
+}
+
+/**
+ * Truncates and writes an existing file through one read-write handle. A full
+ * rewrite (`writeFileSync`) of a hidden file is refused on Windows with EPERM,
+ * for the forward hand-over and for its undo alike, which would leave the
+ * link pointing at a folder the undo removes.
+ */
+function rewriteInPlace(path: string, bytes: Buffer): void {
+  const fd = openSync(path, "r+");
+  try {
+    ftruncateSync(fd, 0);
+    writeSync(fd, bytes);
+  } finally {
+    closeSync(fd);
   }
 }
 
@@ -269,9 +279,9 @@ function takeBackStep(step: HandOverStep, made: string, aside: string): void {
     if (step.before === null) rmSync(step.path, { force: true });
     else {
       mkdirSync(dirname(step.path), { recursive: true, mode: 0o700 });
-      writeFileSync(step.path, Buffer.from(step.before, "base64"), {
-        mode: step.mode ?? 0o600,
-      });
+      const bytes = Buffer.from(step.before, "base64");
+      if (existsSync(step.path)) rewriteInPlace(step.path, bytes);
+      else writeFileSync(step.path, bytes, { mode: step.mode ?? 0o600 });
     }
   } else if (step.kind === "made") rmSync(step.path, { recursive: true, force: true });
   else if (step.kind === "kept") {

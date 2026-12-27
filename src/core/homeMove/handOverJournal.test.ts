@@ -13,6 +13,8 @@ import { HandOverJournal, HandOverStepLog, undoHandOver } from "./handOverJourna
 
 /** The next append to the step log writes half its line and fails, as on a full disk. */
 const fullDisk = vi.hoisted(() => ({ next: false }));
+/** Paths a full rewrite is refused on, as Windows refuses a hidden file (EPERM). */
+const refused = vi.hoisted(() => ({ paths: new Set<string>() }));
 vi.mock("node:fs", async (importOriginal) => {
   const real = await importOriginal<typeof import("node:fs")>();
   const appendFileSync: typeof real.appendFileSync = (path, data, options) => {
@@ -22,7 +24,14 @@ vi.mock("node:fs", async (importOriginal) => {
     real.appendFileSync(path, text.slice(0, text.length / 2), options);
     throw Object.assign(new Error("ENOSPC: no space left on device, write"), { code: "ENOSPC" });
   };
-  return { ...real, default: { ...real, appendFileSync }, appendFileSync };
+  const writeFileSync: typeof real.writeFileSync = (path, data, options) => {
+    if (refused.paths.has(String(path)))
+      throw Object.assign(new Error(`EPERM: operation not permitted, open ${String(path)}`), {
+        code: "EPERM",
+      });
+    return real.writeFileSync(path, data, options);
+  };
+  return { ...real, default: { ...real, appendFileSync, writeFileSync }, appendFileSync, writeFileSync };
 });
 
 /**
@@ -50,6 +59,25 @@ describe("the hand-over's undo", () => {
     expect(readFileSync(from, "utf8")).toBe('{"accounts":["svc-codex"]}\n');
     expect(existsSync(to)).toBe(false);
     expect(readFileSync(join(aside, `${renamed}-registry.json`), "utf8")).toBe('{"accounts":[]}\n');
+  });
+
+  it("puts a rewritten link back in place when a full rewrite of it is refused, as a hidden file is on Windows", () => {
+    const root = scratchDir("infinitary-hand-over-journal-");
+    const link = join(root, "copy", ".git");
+    mkdirSync(join(root, "copy"), { recursive: true });
+    writeFileSync(link, "gitdir: /old/worktrees/copy\n");
+    const aside = join(root, "aside");
+    const journal = new HandOverJournal([], () => {}, aside);
+    const mark = journal.mark();
+    journal.rewrite(link, "gitdir: /new/worktrees/copy\n");
+    // The undo writes the old text back; a full rewrite of the hidden link is refused.
+    refused.paths.add(link);
+    onTestFinished(() => refused.paths.delete(link));
+
+    journal.undoSince(mark, (line) => {
+      throw new Error(line);
+    });
+    expect(readFileSync(link, "utf8")).toBe("gitdir: /old/worktrees/copy\n");
   });
 
   it("numbers what it keeps aside by the step's place in the whole journal, for a piece undone alone", () => {
