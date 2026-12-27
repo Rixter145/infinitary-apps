@@ -112,7 +112,9 @@ describe("the catalog trail's generic tail", () => {
     await core?.services.workspace.poolSettled();
     await core?.services.workspace.deletionsSettled();
     await catalogRefreshesSettled();
-    rmSync(userDataDir, { recursive: true, force: true });
+    // Windows can hold firstmate.db for a moment after dispose; retry briefly, then
+    // let the removal throw, so a folder that stays locked fails this suite.
+    rmSync(userDataDir, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
     delete process.env.INFINITARY_QUOTA_FIXTURE_DIR;
   });
 
