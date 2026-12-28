@@ -201,7 +201,7 @@ class Repo {
       });
     } catch (error) {
       const stderr = (error as { stderr?: Buffer | string }).stderr?.toString().trim();
-      throw new Refusal([`git ${args.join(" ")} failed: ${stderr ?? String(error)}`]);
+      throw new Refusal([`git ${args.join(" ")} failed: ${stderr || String(error)}`]);
     }
   }
 
