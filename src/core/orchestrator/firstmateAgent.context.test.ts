@@ -804,7 +804,9 @@ describe("INF-1712: a context carries what changed, and a fold's context brings 
       );
       const { projects } = context.project_scopes as { projects: { repo_id: string }[] };
       for (const { repo_id } of projects) text = text.replaceAll(repo_id, "the-repo");
-      text = text.replaceAll(dirname(String(context.self_source)), "the-home");
+      // The text is JSON, so a Windows path's backslashes sit escaped in it.
+      const home = JSON.stringify(dirname(String(context.self_source))).slice(1, -1);
+      text = text.replaceAll(home, "the-home");
       return JSON.parse(text) as Record<string, unknown>;
     };
     const after = saved(folded);

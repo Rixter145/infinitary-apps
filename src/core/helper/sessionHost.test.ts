@@ -798,14 +798,15 @@ describe("a conversation held on a computer that runs work", () => {
       },
     ]);
     const cwd = realpathSync(at.dataDir);
-    const script = join(cwd, "upload.sh");
-    writeFileSync(script, 'curl -H "Authorization: Bearer $KEY" https://example.com/upload\n');
+    // Windows has no /bin/sh, so the use runs this script through the running Node program.
+    const script = join(cwd, "upload.js");
+    writeFileSync(script, "process.exit(0);\n");
     expect(
       await granted[0]?.inject({
         id: "upload-1",
         reason: "Upload the built site",
         cwd,
-        argv: ["/bin/sh", script],
+        argv: [process.execPath, script],
         env: { KEY: "deploy-key" },
       }),
     ).toMatchObject({ request: "use-1", state: "waiting" });
