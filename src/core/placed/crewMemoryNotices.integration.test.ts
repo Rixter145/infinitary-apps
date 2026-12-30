@@ -1,5 +1,5 @@
+import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import type { CrewMemoryEvent } from "@shared/load";
-import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import type { ComputerResourcesView, ResourceObservation } from "@shared/resources";
 import { expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
@@ -66,7 +66,8 @@ function attach(h: ReturnType<typeof home>) {
       work: { ask: async () => undefined, inReach: () => false, takesCurrentWork: () => false },
       notify: () => null,
       steer: () => undefined,
-      steerMemory: (taskId, wake) => steered.push({ taskId, wake }),
+      steerProgram: (taskId, wake) => steered.push({ taskId, wake }),
+      steerOverAsk: () => undefined,
       broadcast: () => {},
     },
   );

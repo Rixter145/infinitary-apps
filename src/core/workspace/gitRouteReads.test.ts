@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { configureGitRoute, GIT_KEY_ENV, hostEnv } from "../hostEnv";
+import { configureBundledGit, configureGitRoute, GIT_KEY_ENV, hostEnv } from "../hostEnv";
 import { git } from "./git";
+import { HOOKS_OFF } from "./gitHooksOff";
 
 // Integration fence: imports the git runner. Git is stood in for at its
 // process boundary, so no child is launched.
@@ -51,11 +52,34 @@ const ROUTE_SETTINGS = [
 
 afterEach(() => {
   configureGitRoute(undefined);
+  configureBundledGit(undefined);
   started.mockReset();
+  vi.unstubAllGlobals();
 });
+
+// #2226: Git LFS on Windows takes /dev/null for a folder in the project and
+// writes its hook scripts there. gitLfsHooksOff.integration.test.ts exercises
+// real Git LFS; these cases cover all three platform settings on any host.
+const HOOKS_PATHS = { win32: "NUL", darwin: "/dev/null", linux: "/dev/null" };
+
+it.each(Object.entries(HOOKS_PATHS))(
+  "turns hooks off on %s with that system's own null device",
+  async (platform, nowhere) => {
+    vi.stubGlobal("process", Object.create(process, { platform: { value: platform } }));
+    await git("/repo", ["status"]);
+    const [env] = started.mock.calls.at(-1) as [NodeJS.ProcessEnv];
+    expect(env.GIT_CONFIG_PARAMETERS).toContain(`'core.hooksPath=${nowhere}'`);
+  },
+);
 
 it("reads the route's hosts once for each start of the app's own git, which still goes through the route", async () => {
   const reads = countedRoute();
+  configureBundledGit({
+    dir: "/app/git",
+    binary: "/app/git/bin/git",
+    env: {},
+    shimDir: "/app/bin",
+  });
   await git("/repo", ["status"]);
   await git("/repo", ["log", "-1"]);
   expect(reads.resetHosts).toBe(2);
@@ -64,9 +88,15 @@ it("reads the route's hosts once for each start of the app's own git, which stil
     ["github.com", "gitlab.com"],
   ]);
   expect(started).toHaveBeenCalledTimes(2);
+  const hooksPath = HOOKS_PATHS[process.platform === "win32" ? "win32" : "linux"];
   for (const [env] of started.mock.calls as [NodeJS.ProcessEnv][]) {
     expect(env.GIT_CONFIG_PARAMETERS).toBe(
-      ["'commit.gpgsign=false'", "'core.hooksPath=/dev/null'", ...ROUTE_SETTINGS].join(" "),
+      [
+        "'commit.gpgsign=false'",
+        `'core.hooksPath=${hooksPath}'`,
+        ...HOOKS_OFF,
+        ...ROUTE_SETTINGS,
+      ].join(" "),
     );
     expect(env).toMatchObject({
       GIT_TERMINAL_PROMPT: "0",

@@ -20,7 +20,7 @@ import {
   gunzipSync,
   inflateSync,
 } from "node:zlib";
-import { GIT_KEY_USER, GitKeys, type KeyOwner } from "./keys";
+import { type CreatedBranches, GIT_KEY_USER, GitKeys, type KeyOwner } from "./keys";
 import { holdsSignIn, type IssuedLink, rewriteBatchReply, signInForms } from "./lfs";
 import {
   advertisedHead,
@@ -57,7 +57,8 @@ import { type PushRights, pushVerdicts, type RepositoryFacts } from "./refRule";
  * reply leaves holding the sign-in, and no log line or error names it.
  */
 
-export type GitSignIn = { user: string; token: string };
+/** A sign-in the endpoint sends with; `key` names it (`@shared/forgeAccounts`) when one of several on its host. */
+export type GitSignIn = { user: string; token: string; key?: string };
 
 export type GitEndpointOptions = {
   /** The app's own folder for the keys; emptied at open and close. */
@@ -71,7 +72,11 @@ export type GitEndpointOptions = {
    * this host; never "the host's only sign-in" (INF-14553 gives a task one
    * of several).
    */
-  signInFor: (owner: KeyOwner, host: string) => Promise<GitSignIn | undefined>;
+  /**
+   * The sign-in that serves this owner's request for this repository
+   * (`signInServing`): its project's account alone, or none.
+   */
+  signInFor: (owner: KeyOwner, host: string, repository: string) => Promise<GitSignIn | undefined>;
   /** The branches a task owns anywhere on a host: its recorded branch and the ones it declared through the app. */
   ownedBranches: (taskId: string) => readonly string[] | Promise<readonly string[]>;
   /** The working branches of the app's projects in this repository, which only a merge moves. */
@@ -81,8 +86,8 @@ export type GitEndpointOptions = {
   ) => readonly string[] | Promise<readonly string[]>;
   /** A refusal or failure, for the code-host health log; never holds the sign-in. */
   log: (line: string) => void;
-  /** The host turned the sign-in away. */
-  onRejected?: (host: string) => void;
+  /** The host turned the sign-in away: its key, else the host's own sign-in. */
+  onRejected?: (key: string) => void;
   /** Where a host's requests go: `https://<host>` unless a test names its own. */
   upstream?: (host: string) => { origin: string; ca?: string };
 };
@@ -102,6 +107,11 @@ const LINK_PREFIX = ".infinitary-lfs/";
 // i18n-exempt: git's own replies and the health log, read by crewmates and in English
 const FETCH_ONLY_LFS =
   "This key fetches only: it uploads no Git LFS objects and makes or removes no locks.";
+
+/** A key that uploads no Git LFS object and makes or removes no lock. */
+function pushesNoObjects(owner: KeyOwner): boolean {
+  return owner.kind === "fetch" || owner.kind === "cleanup";
+}
 
 /** Headers that belong to one connection and never cross the endpoint. */
 const HOP = new Set([
@@ -227,11 +237,18 @@ async function readWhole(stream: NodeJS.ReadableStream, max: number): Promise<Bu
 
 type Created = Record<string, Record<string, string[]>>;
 
+/**
+ * The branches one task created through an endpoint, by repository: what a
+ * move carries to the endpoint where the task lands (`createdBy`,
+ * `carryCreated`), and what a closed task's stops may delete (`takeCreated`).
+ */
+export type { CreatedBranches };
+
 export class GitEndpoint {
   private readonly keys: GitKeys;
   private readonly links = new Map<
     string,
-    IssuedLink & { owner: KeyOwner; host: string; expires: number }
+    IssuedLink & { owner: KeyOwner; host: string; repository: string; expires: number }
   >();
   private readonly heads = new Map<
     string,
@@ -302,13 +319,70 @@ export class GitEndpoint {
     return this.keys.operation(refs, operation);
   }
 
-  /** The task closed: its key opens nothing, and the branches it created here are forgotten. */
+  /**
+   * A key for one stop a closed task left, which may only delete `branches`
+   * (`GitKeys.cleanup`); `done` closes it and answers the refs it was refused.
+   */
+  cleanupKey(
+    taskId: string,
+    branches: CreatedBranches,
+    lifetimeMs: number,
+  ): { file: string; done: () => string[] } {
+    return this.keys.cleanup(taskId, branches, lifetimeMs);
+  }
+
+  /**
+   * The task closed: its key opens nothing. The branches it created here
+   * stay until its close's sweep takes them for its stops (`takeCreated`),
+   * since the record closes before the sweep runs.
+   */
   revoke(taskId: string): void {
     this.keys.revoke(taskId);
+  }
+
+  /** The task's record is gone: its key opens nothing, and the branches it created here are forgotten. */
+  forget(taskId: string): void {
+    this.keys.revoke(taskId);
+    this.takeCreated(taskId);
+  }
+
+  /** The branches the task created here, forgotten as they are answered: a closed task's sweep stamps them on its stops. */
+  takeCreated(taskId: string): CreatedBranches {
+    const taken = this.createdBy(taskId);
     if (this.created[taskId]) {
       delete this.created[taskId];
       this.writeCreated();
     }
+    return taken;
+  }
+
+  /** The branches the task created through this endpoint, for a move to carry. */
+  createdBy(taskId: string): CreatedBranches {
+    return Object.fromEntries(
+      Object.entries(this.created[taskId] ?? {}).map(([repo, branches]) => [repo, [...branches]]),
+    );
+  }
+
+  /**
+   * The branches the task created through another computer's endpoint
+   * before it moved here: its pushes here may move them as if made here.
+   * The push rule still refuses a default or working branch among them.
+   */
+  carryCreated(taskId: string, carried: CreatedBranches): void {
+    const task = this.created[taskId] ?? {};
+    let added = false;
+    for (const [repo, branches] of Object.entries(carried)) {
+      const kept = new Set(task[repo] ?? []);
+      for (const branch of branches)
+        if (typeof branch === "string" && branch && !kept.has(branch)) {
+          kept.add(branch);
+          added = true;
+        }
+      if (kept.size > 0) task[repo] = [...kept];
+    }
+    if (!added) return;
+    this.created[taskId] = task;
+    this.writeCreated();
   }
 
   close(): void {
@@ -457,13 +531,18 @@ export class GitEndpoint {
       await this.link(route.id, owner, host, request, response);
       return;
     }
-    const signIn = await this.options.signInFor(owner, host);
+    const signIn = await this.options.signInFor(owner, host, route.repository);
     if (!signIn) {
       request.resume();
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
       this.options.log(`git endpoint: no sign-in serves ${host} now`);
+      // A refused sign-in, as git reads one, so the task waits for the
+      // account its project uses (`forgeAuthRequired`); never another one.
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
-      this.refuse(response, 503, `Infinitary has no sign-in to ${host} that serves this task.`);
+      this.refuse(response, 401, `Infinitary has no sign-in to ${host} that serves this project.`, {
+        // i18n-exempt: an HTTP header value
+        "www-authenticate": 'Basic realm="Infinitary"',
+      });
       return;
     }
     const target = `/${match[2]}${url.search}`;
@@ -479,19 +558,25 @@ export class GitEndpoint {
         await this.forward(host, signIn, target, request, response, {});
         return;
       case "lfs-batch": {
-        // A key that only fetches asks only for downloads: an upload's links
-        // may lead off the host, where the endpoint never sees them used.
-        const body = owner.kind === "fetch" ? await this.downloadOnly(request) : undefined;
+        // A key that only fetches, or a closed task's stop's, asks only for
+        // downloads: an upload's links may lead off the host, where the
+        // endpoint never sees them used.
+        const body = pushesNoObjects(owner) ? await this.downloadOnly(request) : undefined;
         if (typeof body === "string") {
           // i18n-exempt: git's own replies and the health log, read by crewmates and in English
           this.refuse(response, 403, body);
           return;
         }
-        await this.forward(host, signIn, target, request, response, { reply: "lfs", owner, body });
+        await this.forward(host, signIn, target, request, response, {
+          reply: "lfs",
+          owner,
+          repository: route.repository,
+          body,
+        });
         return;
       }
       case "lfs-locks":
-        if (owner.kind === "fetch" && request.method !== "GET") {
+        if (pushesNoObjects(owner) && request.method !== "GET") {
           request.resume();
           // i18n-exempt: git's own replies and the health log, read by crewmates and in English
           this.refuse(response, 403, FETCH_ONLY_LFS);
@@ -616,11 +701,11 @@ export class GitEndpoint {
     return out;
   }
 
-  private rejectedBy(host: string, reply: IncomingMessage): void {
+  private rejectedBy(host: string, reply: IncomingMessage, signIn: GitSignIn): void {
     if (reply.statusCode === 401) {
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
       this.options.log(`git endpoint: ${host} turned the sign-in away`);
-      this.options.onRejected?.(host);
+      this.options.onRejected?.(signIn.key ?? host);
     }
   }
 
@@ -630,7 +715,13 @@ export class GitEndpoint {
     target: string,
     request: IncomingMessage,
     response: ServerResponse,
-    how: { reply?: "advertisement" | "lfs"; owner?: KeyOwner; body?: Buffer },
+    how: {
+      reply?: "advertisement" | "lfs";
+      owner?: KeyOwner;
+      /** The repository an issued link's later request is served for, with `owner`. */
+      repository?: string;
+      body?: Buffer;
+    },
   ): Promise<void> {
     const forms = signInForms(signIn.user, signIn.token);
     const { request: outgoing, reply } = this.send(
@@ -642,7 +733,7 @@ export class GitEndpoint {
     if (how.body) outgoing.end(how.body);
     else await pipeline(request, outgoing);
     const answer = await reply;
-    this.rejectedBy(host, answer);
+    this.rejectedBy(host, answer, signIn);
     const headers = this.replyHeaders(host, answer, forms);
     if (typeof headers === "string") {
       answer.resume();
@@ -696,7 +787,7 @@ export class GitEndpoint {
           ),
           // The links name the host as the endpoint reaches it, which a test's stand-in replaces.
           new URL(this.upstreamOf(host).origin).host,
-          (link) => this.issue(link, how.owner as KeyOwner, host),
+          (link) => this.issue(link, how.owner as KeyOwner, host, how.repository ?? ""),
           { Authorization: request.headers.authorization ?? "" },
         );
         text = JSON.stringify(reply);
@@ -733,11 +824,11 @@ export class GitEndpoint {
     await pipeline(answer, response);
   }
 
-  private issue(link: IssuedLink, owner: KeyOwner, host: string): string {
+  private issue(link: IssuedLink, owner: KeyOwner, host: string, repository: string): string {
     const now = Date.now();
     for (const [id, kept] of this.links) if (kept.expires <= now) this.links.delete(id);
     const id = randomBytes(16).toString("hex");
-    this.links.set(id, { ...link, owner, host, expires: now + LINK_TTL_MS });
+    this.links.set(id, { ...link, owner, host, repository, expires: now + LINK_TTL_MS });
     return `${this.address}/forge/${host}/${LINK_PREFIX}${id}`;
   }
 
@@ -766,7 +857,7 @@ export class GitEndpoint {
       return;
     }
     const hasAuth = Object.keys(kept.header).some((name) => name.toLowerCase() === "authorization");
-    const signIn = hasAuth ? undefined : await this.options.signInFor(owner, host);
+    const signIn = hasAuth ? undefined : await this.options.signInFor(owner, host, kept.repository);
     const forms = signIn ? signInForms(signIn.user, signIn.token) : [];
     const headers = this.outgoingHeaders(request.headers, signIn, kept.header);
     const href = new URL(kept.href);
@@ -795,6 +886,11 @@ export class GitEndpoint {
   private async rightsOf(owner: KeyOwner, host: string, repository: string): Promise<PushRights> {
     if (owner.kind === "fetch") return { kind: "fetch" };
     if (owner.kind === "app") return { kind: "app", refs: owner.refs };
+    if (owner.kind === "cleanup")
+      return {
+        kind: "cleanup",
+        created: new Set(owner.branches[repositoryKey(host, repository)] ?? []),
+      };
     return {
       kind: "task",
       owned: new Set(await this.options.ownedBranches(owner.taskId)),
@@ -902,7 +998,9 @@ export class GitEndpoint {
         ? `task ${owner.taskId}`
         : owner.kind === "app"
           ? `the app's ${owner.operation}`
-          : "a key that only fetches";
+          : owner.kind === "cleanup"
+            ? `a stop task ${owner.taskId} left`
+            : "a key that only fetches";
     const read = await this.opening(request);
     if (typeof read === "string") {
       request.resume();
@@ -922,13 +1020,15 @@ export class GitEndpoint {
       : { kind: "fetch" };
     const facts: RepositoryFacts = {
       defaultBranch:
-        rights.kind === "task" && opening.commands.length > 0
+        (rights.kind === "task" || rights.kind === "cleanup") && opening.commands.length > 0
           ? await this.defaultBranch(host, signIn, repository)
           : "",
       workingBranches: working ?? new Set(),
     };
     const verdicts = pushVerdicts(opening.commands, rights, facts);
     if (verdicts.some((verdict) => !verdict.allowed)) {
+      if (owner.kind === "cleanup")
+        owner.refused.push(...verdicts.filter((v) => !v.allowed).map((v) => v.ref));
       // Git expects its whole request read before the answer.
       for (;;) if ((await rest.next()).done) break;
       // i18n-exempt: git's own replies and the health log, read by crewmates and in English
@@ -972,7 +1072,7 @@ export class GitEndpoint {
     })();
     sent.catch(() => outgoing.destroy());
     const answer = await reply;
-    this.rejectedBy(host, answer);
+    this.rejectedBy(host, answer, signIn);
     const headers = this.replyHeaders(host, answer, forms);
     if (typeof headers === "string") {
       answer.resume();

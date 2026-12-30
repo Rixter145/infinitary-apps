@@ -14,6 +14,7 @@ import {
   cardRevisionSchema,
 } from "@shared/cards";
 import { isFeedbackRequest } from "@shared/feedback";
+import { type Said, saidSchema } from "@shared/i18n/said";
 import { z } from "zod";
 import { throughNow } from "../askedFromTheCommand";
 import type { MessageFile } from "../overflow";
@@ -61,6 +62,8 @@ export class CardThreadStore {
     clarification?: true;
     /** The correlated response this line carries (`InboxStore.submitResponse`). */
     responseId?: string;
+    /** The fact `text`, in English, was worded from (docs/i18n.md, "Saved facts"). */
+    said?: Said;
   }): CardMessage {
     const at = input.at ?? Date.now();
     const original = input.who === "captain" && input.captainText !== undefined;
@@ -72,8 +75,8 @@ export class CardThreadStore {
     const result = this.db
       .prepare(
         `INSERT INTO card_messages
-          (card_id, who, text, at, revision_json, contributor_json, answers_message, clarification, response_id, notes_json, through${original ? ", captain_text" : ""}${kept ? ", attachments_json" : ""}${files ? ", files_json" : ""})
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${original ? ", ?" : ""}${kept ? ", ?" : ""}${files ? ", ?" : ""})`,
+          (card_id, who, text, at, revision_json, contributor_json, answers_message, clarification, response_id, notes_json, through, said_json${original ? ", captain_text" : ""}${kept ? ", attachments_json" : ""}${files ? ", files_json" : ""})
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?${original ? ", ?" : ""}${kept ? ", ?" : ""}${files ? ", ?" : ""})`,
       )
       .run(
         input.cardId,
@@ -87,6 +90,7 @@ export class CardThreadStore {
         input.responseId ?? null,
         input.notes?.length ? JSON.stringify(cardNotesSchema.parse(input.notes)) : null,
         through ?? null,
+        input.said ? JSON.stringify(saidSchema.parse(input.said)) : null,
         ...(original ? [input.captainText] : []),
         ...(kept ? [JSON.stringify(z.array(attachmentRefSchema).parse(kept))] : []),
         ...(files ? [JSON.stringify(sentFilesOf(files))] : []),
@@ -104,6 +108,7 @@ export class CardThreadStore {
       ...(input.answersMessage !== undefined ? { answersMessage: input.answersMessage } : {}),
       ...(input.clarification ? { clarification: true as const } : {}),
       ...(through ? { through } : {}),
+      ...(input.said ? { said: input.said } : {}),
       ...(kept ? { sent: sentPicturesOf({ kind: "card-message", id }, kept) } : {}),
     };
     return withWords(message, original ? input.captainText : undefined, files);
@@ -266,6 +271,18 @@ export class CardThreadStore {
          WHERE m.card_id IN (SELECT id FROM cards WHERE task_id = ?) AND m.id <= ? ORDER BY m.id`,
     ).all(taskId, upTo) as MessageRow[];
     return rows.map(messageOf);
+  }
+
+  /** Whether the captain had replied by `by` on any card of a task's own, open or closed. */
+  captainRepliedOn(taskId: string, by: number): boolean {
+    return (
+      prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown to a person
+        `SELECT 1 FROM cards c CROSS JOIN card_messages m ON m.card_id = c.id
+         WHERE c.task_id = ? AND m.who = 'captain' AND m.at <= ? LIMIT 1`,
+      ).get(taskId, by) !== undefined
+    );
   }
 
   /** One thread line by its id; undefined once its card is gone. */

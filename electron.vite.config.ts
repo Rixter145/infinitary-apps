@@ -3,12 +3,19 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 import type { Plugin } from "vite";
 import { asciiSourcePlugin } from "./scripts/ascii-source";
-import { buildFseventsdRestartHelper, buildLoadSupervisor } from "./scripts/build-load-supervisor";
+import {
+  buildFolderWatchHelper,
+  buildFseventsdRestartHelper,
+  buildGraphicsUseHelper,
+  buildLoadSupervisor,
+  buildTaskKeeper,
+} from "./scripts/build-load-supervisor";
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
 import { frameLibPlugin } from "./scripts/frame-lib";
 import { writeCompiledMessages } from "./scripts/generate-messages";
 import { minifyMainPlugin } from "./scripts/minify-main";
 import { pageBundleFencePlugin } from "./scripts/page-bundle-fence";
+import { webBridgePlugin } from "./scripts/web-bridge";
 import { contractChangeFiles } from "./src/core/connection/contractChanges";
 import { contractRevisionFiles } from "./src/core/prompts/contractVersion";
 import { PRODUCTION_CSP } from "./src/shared/csp";
@@ -18,7 +25,7 @@ import { PRODUCTION_CSP } from "./src/shared/csp";
 writeCompiledMessages(__dirname);
 
 /**
- * Injects the section 4 CSP as a meta fallback into the built index.html.
+ * Injects the section 4 CSP as a meta fallback into each built page.
  * Build-only: the dev server gets its (HMR-tolerant) policy via
  * onHeadersReceived in main, and a meta here would override it.
  */
@@ -86,11 +93,13 @@ export default defineConfig({
           // a runaway statement is stopped by killing it (src/core/sql/).
           sqlProcess: resolve(__dirname, "src/core/sql/sqlProcess.ts"),
           diskVolumeProcess: resolve(__dirname, "src/core/placed/diskVolumeProcess.ts"),
+          // Folder reads macOS may hold, apart so the app can quit (src/core/workspace/folderReads.ts).
+          folderReadProcess: resolve(__dirname, "src/core/workspace/folderReadProcess.ts"),
           recordProcess: resolve(__dirname, "src/core/recordReads/recordProcess.ts"),
           // The voice helper, a utility process that holds the Whisper model
           // (src/main/voice/voiceHelper.ts, docs/architecture.md section 8).
           voiceHelper: resolve(__dirname, "src/main/voice/voiceHelperEntry.ts"),
-          // The process that runs one task command, also a utility process:
+          // The process task commands run in, also a utility process:
           // axi-sdk-js writes process.exitCode (src/core/axi/axiProcess.ts).
           axiProcess: resolve(__dirname, "src/core/axi/axiProcess.ts"),
           programProcess: resolve(__dirname, "src/core/program/programProcess.ts"),
@@ -98,6 +107,13 @@ export default defineConfig({
           // The process one file the files command copies is set aside in, so
           // its handle's close never drops the app's own locks (src/core/files/).
           setAsideProcess: resolve(__dirname, "src/core/files/setAsideProcess.ts"),
+          // The process that holds a task browser's connections to this
+          // computer's own servers, so stopping one by its port never stops
+          // the app (src/core/browser/).
+          localDialProcess: resolve(__dirname, "src/core/browser/localDialProcess.ts"),
+          // The guard that wakes a server the system paused, which only a
+          // process outside it can (src/core/silence/).
+          silenceGuardProcess: resolve(__dirname, "src/core/silence/guardProcess.ts"),
         },
       },
     },
@@ -118,6 +134,9 @@ export default defineConfig({
         buildStart: () => {
           buildLoadSupervisor();
           buildFseventsdRestartHelper();
+          buildFolderWatchHelper();
+          buildGraphicsUseHelper();
+          buildTaskKeeper();
         },
       },
       bundledPackagesPlugin(__dirname),
@@ -167,7 +186,11 @@ export default defineConfig({
       // only a built window shows this.
       assetsInlineLimit: 0,
       rollupOptions: {
-        input: resolve(__dirname, "src/renderer/index.html"),
+        input: {
+          index: resolve(__dirname, "src/renderer/index.html"),
+          // The hidden page a shared panel's pictures are drawn in (src/main/panelPreviewWindow.ts).
+          "panel-preview": resolve(__dirname, "src/renderer/panel-preview.html"),
+        },
       },
     },
     resolve: {
@@ -193,6 +216,8 @@ export default defineConfig({
         resolve(__dirname, "src/shared/ipc.ts"),
         `${resolve(__dirname, "src/shared/channels")}/`,
       ]),
+      // The browser door's page entry, built on its own into out/web (scripts/web-bridge.ts).
+      webBridgePlugin(__dirname, resolve(__dirname, "out/web")),
     ],
   },
 });

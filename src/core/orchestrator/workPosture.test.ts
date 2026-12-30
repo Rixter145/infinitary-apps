@@ -87,10 +87,16 @@ describe("host-derived work posture", () => {
           hold,
         })),
       ).toEqual({ state: "active", reason: "turn" });
-      // A quota-reset gate holds without a cut-off standing: no hold to name.
+      // Only an open task waits for allowance. A started task needs a current account hold.
       fixture.tasks.placement.setGate("t", { kind: "quota-reset", ref: "scope" });
       expect(
         deriveWorkPosture(fixture.tasks.get("t") ?? fixture.record, () => ({ ...base, hold })),
+      ).toEqual({ state: "idle", reason: "inactive" });
+      expect(
+        deriveWorkPosture(fixture.tasks.get("t") ?? fixture.record, () => ({
+          ...base,
+          accountHeld: true,
+        })),
       ).toEqual({ state: "paused", reason: "access" });
     } finally {
       fixture.db.close();
@@ -382,7 +388,7 @@ describe("the wait facts of background work", () => {
         projectedFact: (_record: unknown, _key: symbol, read: () => unknown) => read(),
         graph: { flagsOf: () => ({ blocked: false }) },
       },
-      inbox: { stuck: () => false, outage: () => ({ failures: 0 }) },
+      inbox: { holds: { stuck: () => false, outage: () => ({ failures: 0 }) } },
       hasRunningJobs: () => host.running === true,
       oldestRunningJob: () =>
         host.running ? { jobId: "j1", command: "pnpm test", startedAt: hostStart } : undefined,
@@ -494,7 +500,7 @@ describe("a held model group's wait words", () => {
         projectedFact: (_record: unknown, _key: symbol, read: () => unknown) => read(),
         graph: { flagsOf: () => ({ blocked: false }) },
       },
-      inbox: { stuck: () => false, outage: () => ({ failures: 0 }) },
+      inbox: { holds: { stuck: () => false, outage: () => ({ failures: 0 }) } },
       serveability: { providerName: () => "Antigravity" },
     } as unknown as CrewSupervisorOptions;
     return new WorkPostures(options, {

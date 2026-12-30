@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "78e6646d23bafc62"
-  "#when-a-new-version-is-out":
-    "d311cf916f598c83"
-  "#a-mac-copy-from-the-downloads-page":
-    "fd5b2b314d8b1410"
-  "#a-mac-copy-from-homebrew":
-    "c6ad36d0920072a7"
-  "#linux":
-    "e0ce30057f1435ea"
-  "#windows":
-    "87eab9a58ad7fddf"
-  "#stable-or-alpha":
-    "0f0cd436ad84740e"
-  "#your-other-computers-and-your-phone":
-    "e3ab4e6eccfaba41"
-  "#remove-infinitary":
-    "6659f0c5d2ba7679"
-  "#what-deletes-your-saved-work":
-    "349e8a9a01aed78c"
-  "#reset-infinitary":
-    "bf371e77913486ab"
 title: Infinitary 업데이트와 제거
 description: 설치 방식마다 새 안정 버전을 받는 방법과, 저장된 작업을 남겨 둔 채 Infinitary를 제거하는 방법이에요.
 ---
@@ -89,6 +66,9 @@ Homebrew는 앱을 바꾸는 동안 Infinitary를 종료하므로, 끝나면 Inf
   AppImage가 있는 폴더를 바꿀 수 있어야 해요.
 - **Arch, Omarchy, NixOS**는 각자의 패키지 관리자로 업데이트해요.
   안내에 명령과 함께 **명령 복사**가 보여요. 터미널에서 실행하세요.
+  NixOS에서는 내 Nix 프로필에 있는 사본일 때만 명령을 보여줘요.
+  Nix 구성이 설치한 사본이면 구성에서 레시피를 바꾸고 다시 빌드하라고 알려줘요. 그런 다음 Infinitary를 다시 여세요.
+  NixOS에서의 단계는 [업데이트하기](/ko/a-computer-with-no-screen/#update-it)에 있어요.
 
 설치를 마치지 못하면 아무것도 바뀌지 않고 선원들의 작업은 계속 진행돼요.
 그러면 안내에 같은 버전을 직접 설치하는 명령이 보여요.

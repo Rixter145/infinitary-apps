@@ -111,6 +111,23 @@ describe("the approval card that asks the person's question", () => {
     );
   });
 
+  // INF-18978 offers virtual machines beside containers, and the card names which one the run starts in.
+  it.each([
+    [{ name: "Docker" }, "The task’s own Docker container"],
+    [{ name: "Tart (macOS)", guest: true }, "The task’s own Tart (macOS) virtual machine"],
+  ] as const)("says a run inside %o starts in: %s", (inside, says) => {
+    if (ask.run.kind !== "program") throw new Error("not a program");
+    const body = secretApprovalBody(
+      request,
+      { ...ask, run: { ...ask.run, inside } },
+      request.secrets,
+    );
+    expect(rows(body, SECRET_APPROVAL_CARD_WORDS.listRequest)).toContainEqual([
+      "Runs inside",
+      says,
+    ]);
+  });
+
   it("shows a command the way a shell reads it, in single quotes without backslashes", () => {
     const run = (argv: string[]) =>
       runWords({ kind: "program", program: "/bin/sh", argv: ["sh", ...argv], cwd: "/workspace" });
@@ -223,16 +240,10 @@ describe("the approval card that asks the person's question", () => {
       [SECRETS_WORDS.once, words.once],
       [SECRETS_WORDS.always, words.always],
     ]);
-    const forTask = secretApprovalBody(
-      request,
-      { ...ask, runner: "/usr/bin/python3" },
-      request.secrets,
-      undefined,
-      true,
-    );
+    const forTask = secretApprovalBody(request, ask, request.secrets, undefined, true);
     expect(rows(forTask, SECRET_APPROVAL_CARD_WORDS.listAllows)).toEqual([
       [SECRETS_WORDS.once, words.once],
-      [SECRETS_WORDS.task, words.task("python3", true)],
+      [SECRETS_WORDS.task, words.task(true)],
       [SECRETS_WORDS.always, words.always],
     ]);
     // A window that offers fewer allows (a phone, another Mac) hides the lasting lines.

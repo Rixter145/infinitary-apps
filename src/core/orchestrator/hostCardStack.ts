@@ -19,6 +19,7 @@ import {
   firstmatePauseCardId,
   firstmatePicturesCard,
   firstmateQuietCard,
+  firstmateRefusedCard,
   forgeSignInCard,
   hostCard,
   signInAgainCard,
@@ -199,12 +200,12 @@ export class HostCardStack {
   }
 
   /**
-   * The Firstmate's own quiet card (P4 extension): informational only - the
-   * orchestrator is steer-only, so there is no interrupt to offer. A later
-   * escalation may re-raise over a dismissed one.
+   * The Firstmate's own quiet card (P4 extension): Interrupt on it
+   * ends the turn `turnId` names. A later escalation may re-raise over a
+   * dismissed one.
    */
-  addFirstmateQuietCard(body: string): void {
-    this.put({ ...firstmateQuietCard(body), createdAt: this.host.now() });
+  addFirstmateQuietCard(body: string, turnId?: string): void {
+    this.put({ ...firstmateQuietCard(body, turnId), createdAt: this.host.now() });
   }
 
   /** Activity resumed or the turn ended: the quiet question answered itself. */
@@ -219,9 +220,18 @@ export class HostCardStack {
    * than stacking copies.
    */
   addFirstmateFailureCard(body: string): void {
+    this.putFailureCard(firstmateFailureCard(body));
+  }
+
+  /** The failure card once its lane is stuck at its provider (`firstmateRefusedCard`), in the same place. */
+  addFirstmateRefusedCard(input: Parameters<typeof firstmateRefusedCard>[0]): void {
+    this.putFailureCard(firstmateRefusedCard(input));
+  }
+
+  private putFailureCard(card: ReturnType<typeof firstmateFailureCard>): void {
     const existing = this.cards.get(FIRSTMATE_FAILURE_CARD_ID);
     this.put(
-      { ...firstmateFailureCard(body), createdAt: existing?.createdAt ?? this.host.now() },
+      { ...card, createdAt: existing?.createdAt ?? this.host.now() },
       { revise: existing !== undefined },
     );
   }

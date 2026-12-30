@@ -3,6 +3,7 @@ import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { settingFrom } from "@shared/envSettings";
 import { branchComparePage, forgePlace, GITHUB_COM, isGitHubEnterpriseCloud } from "@shared/forge";
 import { notSignedInText } from "@shared/forges";
+import { pullAuthor, withAuthor } from "@shared/mergeReview";
 import type { PullReviewer } from "@shared/pullReview";
 import { requestAbort } from "../../../session/requestLimit";
 import {
@@ -14,16 +15,17 @@ import {
   nextPagePath,
   parseApiRequest,
 } from "../../api";
+import { FirstReads } from "../../firstReads";
 import {
   type Forge,
   ForgeAllowanceSpent,
   ForgeBaseMoved,
+  ForgeBranchMissing,
   type ForgeChange,
   type ForgeChecks,
   type ForgeComment,
   ForgeError,
   type ForgeLocation,
-  ForgeMergeUnconfirmed,
   ForgeMovedError,
   type ForgeProject,
   type ForgePull,
@@ -36,23 +38,29 @@ import {
   isFullCommitId,
   isSignInForgeFailure,
   type MergeAnswer,
+  type ProjectReading,
   SEND_DRAFT_OPERATION,
   type TeamQueueLeftovers,
+  unconfirmedMerge,
   type WhichChange,
   whichOf,
 } from "../../forge";
 import { waysUnderRules } from "../../mergeWays";
+import { answerOfResponse } from "./answers";
 import { GitHubAttachments, githubStoryDestination } from "./attachments";
 import { GitHubChecks } from "./checkReads";
 import { CODEOWNERS_PATHS, codeOwnersFor, parseCodeOwners } from "./codeOwners";
 import { readCommitFiles, readOwnComments, readPullComments } from "./comments";
 import { GitHubContributions } from "./contributions";
 import { GitHubDownloads } from "./downloads";
-import { failureOf, retryAfterAt } from "./failures";
+import { answerFailureOf, failureOf, graphqlDataOf, unansweredFailureOf } from "./failures";
 import { EXPLAINED_OPEN_REFUSALS, readOpenRefusalFacts } from "./openRefusal";
+import { readProjectAccess } from "./projectAccess";
 import { checksReadRecord } from "./recordChecks";
 import { GitHubReleaseUploads, githubUploadOrigin } from "./releaseUploads";
 import { REVIEW_QUERY, reviewOfAnswer } from "./reviews";
+import { GitHubRunCalls } from "./runCalls";
+import { GitHubWatchFacts, GitHubWatchReads } from "./watchReads";
 import { GitHubWorkflows } from "./workflows";
 
 /**
@@ -137,6 +145,10 @@ export type GitHubForgeOptions = {
   fetch?: typeof fetch;
   /** The wait between reads of an asynchronous merge's result; a test's stand-in skips it. */
   sleep?: (ms: number) => Promise<void>;
+  /** What the batched watch reads keep of each run's attempt; absent, this client keeps its own. */
+  watchFacts?: GitHubWatchFacts;
+  /** When the app first read each pull request version; absent, this client keeps its own. */
+  firstReads?: FirstReads;
 };
 
 const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
@@ -163,10 +175,11 @@ type PullStateJson = PullJson & {
   mergeable?: boolean | null;
   mergeable_state?: string;
   maintainer_can_modify?: boolean;
-  user?: { login?: string } | null;
+  user?: { login?: string; id?: number } | null;
 };
 
 type AsyncMergeJson = {
+  unconfirmed?: MergeAnswer["unconfirmed"];
   status?: string;
   details?: { uuid?: string; message?: string; sha?: string };
 };
@@ -207,6 +220,9 @@ export class GitHubForge implements Forge {
   private readonly fetcher: typeof fetch;
   private readonly downloads: GitHubDownloads;
   private readonly uploads: GitHubReleaseUploads;
+  private readonly watchFacts: GitHubWatchFacts;
+  private readonly runCalls: GitHubRunCalls;
+  private readonly firstReads: FirstReads;
 
   constructor(
     readonly location: ForgeLocation,
@@ -220,12 +236,16 @@ export class GitHubForge implements Forge {
       cursorParams: GITHUB_CURSOR_PARAMS,
       route: (method, raw, bodyBytes) => parseApiRequest(method, raw, this.apiProject(), bodyBytes),
       nextPath: (link, from) => nextPagePath(link, this.base, this.apiProject(), from),
-      call: (method, path, body) => this.apiCall(method, path, body),
+      call: (method, path, body) =>
+        this.runCalls.through(method, path, () => this.apiCall(method, path, body)),
       releaseUpload: (raw, filename) => this.uploads.releaseUploadRoute(raw, filename),
       upload: (route, file) => this.uploads.uploadRelease(route, file),
+      repositoryById: (id) => this.repositoryById(id),
     };
     this.base = (options.apiBaseUrl ?? GITHUB_API_URL).replace(/\/+$/, "");
     this.fetcher = options.fetch ?? fetch;
+    this.watchFacts = options.watchFacts ?? new GitHubWatchFacts();
+    this.firstReads = options.firstReads ?? new FirstReads();
     const wire = {
       base: this.base,
       place: this.place,
@@ -265,13 +285,23 @@ export class GitHubForge implements Forge {
           if (answer === undefined) options.onSignInRejected?.();
           return answer?.status === 200 ? "permission" : "sign-in";
         },
+        readAttachment: (url, maxBytes) =>
+          this.downloads.attachmentBytes(url, maxBytes, this.uploads.standIn()),
       });
     }
+    this.runCalls = new GitHubRunCalls(this.watchFacts, {
+      host: this.host ?? GITHUB_COM,
+      project: () => this.apiProject(),
+      signIn: () => (this as Forge).signInStamp?.(),
+      reads: () => this.watchReads,
+    });
     this.workflows = new GitHubWorkflows(
       () => this.repoPath(),
       (path) => this.request("GET", path),
       (path, maxBytes) => this.downloads.downloadBytes(path, maxBytes),
       (path, size) => this.downloads.archiveRanges(path, size),
+      () => this.defaultBranch(),
+      this.runCalls,
     );
   }
 
@@ -378,6 +408,7 @@ export class GitHubForge implements Forge {
         html_url?: string;
         updated_at?: string;
         private?: boolean;
+        permissions?: { push?: boolean };
       };
       return {
         fullName: repo.full_name,
@@ -385,6 +416,7 @@ export class GitHubForge implements Forge {
         url: repo.html_url ?? null,
         updatedAt: repo.updated_at ?? null,
         private: repo.private === true,
+        ...(typeof repo.permissions?.push === "boolean" ? { canPush: repo.permissions.push } : {}),
       };
     } catch (caught) {
       if (caught instanceof ForgeError && caught.failure === "not-found") return null;
@@ -392,10 +424,33 @@ export class GitHubForge implements Forge {
     }
   }
 
+  /** What GitHub says of this sign-in and the project, naming an organization that stops it. */
+  projectAccess(): Promise<ProjectReading> {
+    const { owner, name } = this.location;
+    if (!owner || !name) return Promise.resolve({ reads: "unknown" });
+    return readProjectAccess({
+      host: this.host ?? GITHUB_COM,
+      owner,
+      name,
+      get: (path) => this.apiCall("GET", path),
+    });
+  }
+
   async defaultBranch(): Promise<string> {
     const repo = (await this.request("GET", this.repoPath())) as { default_branch?: string };
     if (!repo.default_branch) throw new ForgeError("not-found", "GitHub named no default branch");
     return repo.default_branch;
+  }
+
+  private async repositoryById(id: string) {
+    const repo = (await this.request("GET", `/repositories/${encodeURIComponent(id)}`)) as {
+      full_name?: string;
+      default_branch?: string;
+    };
+    const [owner, name] = repo.full_name?.split("/") ?? [];
+    if (!owner || !name || !repo.default_branch)
+      throw new ForgeError("not-found", "GitHub named no repository or no default branch");
+    return { owner, name, defaultBranch: repo.default_branch };
   }
 
   async openChange(input: {
@@ -458,11 +513,69 @@ export class GitHubForge implements Forge {
         `${this.owner()}/${this.location.name}`,
       read: (path) => this.request("GET", path),
       pages: (path, itemsOf) => this.pages(path, itemsOf),
+      firstRead: (version, now) =>
+        this.firstReads.of(`${this.host ?? GITHUB_COM}${this.repoPath()}#${version}`, now),
     });
   }
 
   checks(change: ForgeChange, movedPast?: string) {
     return this.checkReads(change).read(change, movedPast);
+  }
+
+  private get watchReads(): GitHubWatchReads {
+    return new GitHubWatchReads({
+      page: this.runCalls.page(),
+      owner: this.owner(),
+      name: this.location.name as string,
+      facts: this.watchFacts,
+      graphql: (query) => this.graphql(query),
+      run: (id) => this.workflows.run(id),
+      runsAt: async (sha) =>
+        (await this.request(
+          "GET",
+          `${this.repoPath()}/actions/runs?head_sha=${encodeURIComponent(sha)}&per_page=100`,
+        )) as Awaited<ReturnType<ConstructorParameters<typeof GitHubWatchReads>[0]["runsAt"]>>,
+      checks: (change, facts) => this.checkReads(change).read(change, undefined, facts),
+    });
+  }
+
+  async watchedRuns(ids: readonly number[]) {
+    return this.watchReads.runs(ids);
+  }
+
+  async watchedChecks(versions: readonly string[]) {
+    return this.watchReads.versions(versions);
+  }
+
+  /** A GraphQL query's data, whatever items in it GitHub refused; a refusal of the whole query throws. */
+  private async graphql(query: string): Promise<unknown> {
+    let headers = new Headers();
+    const answer = await this.request(
+      "POST",
+      "/graphql",
+      { query },
+      API_VERSION,
+      undefined,
+      githubGraphqlUrl(this.base),
+      (_status, observed) => {
+        headers = observed;
+      },
+    );
+    return graphqlDataOf(answer, headers, this.place);
+  }
+
+  async runsRunning(): Promise<{ id: number; head: string }[]> {
+    const read = (await this.request(
+      "GET",
+      `${this.repoPath()}/actions/runs?status=in_progress&per_page=100`,
+    )) as { workflow_runs?: { id?: unknown; head_sha?: unknown }[] } | null;
+    if (!Array.isArray(read?.workflow_runs))
+      throw new ForgeError("transient", `${this.place} did not list the project's runs.`);
+    return read.workflow_runs.flatMap((run) =>
+      typeof run.id === "number" && typeof run.head_sha === "string"
+        ? [{ id: run.id, head: run.head_sha }]
+        : [],
+    );
   }
 
   async cancelChecks(change: ForgeChange): Promise<void> {
@@ -498,15 +611,10 @@ export class GitHubForge implements Forge {
   }
 
   private async readBranchHead(branch: string, project: string): Promise<string> {
-    const answer = await this.apiCall(
-      "GET",
-      `${project}/git/ref/heads/${encodeURIComponent(branch)}`,
-    );
-    if (answer.status !== 200)
-      throw new ForgeError(
-        "refused",
-        "The story's branch has not been confirmed on GitHub. Push the reviewed version first.",
-      );
+    const path = `${project}/git/ref/heads/${encodeURIComponent(branch)}`;
+    const answer = await this.apiCall("GET", path);
+    if (answer.status === 404) throw new ForgeBranchMissing(this.place);
+    if (answer.status !== 200) throw answerFailureOf(answer, "GET", path, this.place);
     const value = JSON.parse(answer.body) as { object?: { type?: string; sha?: string } };
     if (value.object?.type !== "commit" || !/^[0-9a-f]{40,64}$/.test(value.object.sha ?? ""))
       throw new ForgeError("refused", "GitHub did not confirm the branch's code version.");
@@ -707,6 +815,7 @@ export class GitHubForge implements Forge {
             { ordinary: true },
           )
         : first;
+    if (reading?.unconfirmed) return { unconfirmed: reading.unconfirmed };
     if (reading?.status === "merged")
       return reading.details?.sha ? { sha: reading.details.sha } : {};
     if (reading?.status === "enqueued") return { queued: true };
@@ -721,7 +830,7 @@ export class GitHubForge implements Forge {
     // else and the merge is never sent again at this version. Its id is kept, so a later read
     // asks GitHub how it ended (`mergeTaskFailed`).
     const uuid = reading?.details?.uuid;
-    throw new ForgeMergeUnconfirmed(
+    return unconfirmedMerge(
       // i18n-exempt: served to the crewmate in the merge answer, stays English
       `${this.place} had not finished merging ${this.label(change)} when the app stopped reading`,
       uuid ? mergeTaskOf(number, uuid) : undefined,
@@ -730,7 +839,7 @@ export class GitHubForge implements Forge {
 
   /**
    * GitHub's word on a background merge it took and had not confirmed, read
-   * by the reference its unconfirmed merge kept (`ForgeMergeUnconfirmed.mergeTask`,
+   * by the reference its unconfirmed merge kept (`MergeAnswer.unconfirmed.mergeTask`,
    * `<N>/<id>`): its result's own words when it failed, as the merge would
    * have answered them had the result been read in time, so nothing went in.
    * Undefined while it runs and once it merged or went into the merge queue.
@@ -873,13 +982,13 @@ export class GitHubForge implements Forge {
         if (caught instanceof ForgeError && caught.failure === "not-found") break;
         // So does a read GitHub failed, such as its server error: the merge it took may still
         // land, so it is never sent again at this version (#1941). A sign-in or a spent
-        // allowance keeps its own kind, so the caller still waits for it.
+        // rate limit refusal keeps its own kind, so the caller still waits for it.
         if (
           caught instanceof ForgeError &&
           caught.failure === "transient" &&
           !(caught instanceof ForgeAllowanceSpent)
         )
-          throw new ForgeMergeUnconfirmed(
+          return unconfirmedMerge(
             // i18n-exempt: served to the crewmate in the merge answer, stays English
             `${this.place} took the merge and its result could not be read: ${caught.message}`,
             mergeTaskOf(number, uuid),
@@ -1047,6 +1156,7 @@ export class GitHubForge implements Forge {
       ...(options?.description ? { description: pull.body ?? "" } : {}),
       ...(headRepo ? { headRepo } : {}),
       ...(pull.head.repo?.id !== undefined ? { headRepoId: pull.head.repo.id } : {}),
+      ...withAuthor(pullAuthor(pull.user?.id, pull.user?.login)),
       readiness,
       ...(review ? { review } : {}),
       mergeable: pull.mergeable ?? null,
@@ -1283,6 +1393,7 @@ export class GitHubForge implements Forge {
       commit_title: change.squashSubject ?? change.title ?? "",
       commit_message: change.squashMessage ?? change.body ?? "",
     });
+    if (reading?.unconfirmed) return { status: "unknown", message: reading.unconfirmed.message };
     const message = reading?.details?.message ?? "";
     if (reading?.status === "merged") {
       return reading.details?.sha
@@ -1539,26 +1650,7 @@ export class GitHubForge implements Forge {
         "GitHub answered with a redirect, which the gateway does not follow.",
       );
     }
-    const remaining = response.headers.get("x-ratelimit-remaining");
-    const reset = Number(response.headers.get("x-ratelimit-reset"));
-    const now = Date.now();
-    const retryAt = retryAfterAt(response.headers.get("retry-after"), now);
-    const retryAfter = retryAt === undefined ? 0 : Math.ceil((retryAt - now) / 1000);
-    const answerOf = (body: string): ForgeApiResponse => ({
-      status: response.status,
-      requestId: response.headers.get("x-github-request-id"),
-      rateLimit:
-        remaining === null
-          ? null
-          : {
-              remaining: Number(remaining),
-              resetAt:
-                Number.isFinite(reset) && reset > 0 ? new Date(reset * 1000).toISOString() : null,
-            },
-      retryAfterSeconds: retryAfter > 0 ? retryAfter : null,
-      link: response.headers.get("link"),
-      body,
-    });
+    const answerOf = answerOfResponse(response);
     return answerOf(new TextDecoder().decode(await gatewayAnswerBytes(response, answerOf)));
   }
 
@@ -1590,7 +1682,7 @@ export class GitHubForge implements Forge {
     version = API_VERSION,
     beforeSend?: () => void,
     url = `${this.base}${path}`,
-    observedStatus?: (status: number) => void,
+    observedStatus?: (status: number, headers: Headers) => void,
   ): Promise<unknown> {
     const token = await this.options.token();
     if (!token) {
@@ -1611,10 +1703,11 @@ export class GitHubForge implements Forge {
         ...requestAbort(),
       });
     } catch (caught) {
-      const message = caught instanceof Error ? caught.message : String(caught);
-      throw new ForgeError("transient", `could not reach ${this.place}: ${message}`);
+      throw unansweredFailureOf(caught, this.place);
+    } finally {
+      this.runCalls.wrote(method, path);
     }
-    observedStatus?.(response.status);
+    observedStatus?.(response.status, response.headers);
     const text = await response.text();
     if (response.status === 401) this.options.onSignInRejected?.();
     if (!response.ok) throw failureOf(response, method, path, text);

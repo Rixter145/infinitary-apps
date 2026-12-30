@@ -14,6 +14,19 @@ vi.mock("../cards/cardTask", () => ({
   cardTaskOf: (card: { id: string }) => cardTasks.get(card.id),
 }));
 
+/** The window's project focus, and each task's project as the board reads it. */
+const focus = vi.hoisted(() => ({
+  on: null as string | null,
+  taskProjects: new Map<string, string>(),
+}));
+vi.mock("./projectFocus", async (importOriginal) => {
+  const { holdsBack } = await import("@shared/projectFocus");
+  return {
+    ...(await importOriginal<typeof import("./projectFocus")>()),
+    focusHoldsBack: (card: { taskId?: string }) => holdsBack(card, focus.on, focus.taskProjects),
+  };
+});
+
 function card(id: string, overrides: Partial<Card> = {}): Card {
   return {
     id,
@@ -88,6 +101,25 @@ describe("why a window command cannot run now", () => {
     }
   });
 
+  // INF-19801's approved plan: while something is unsent, an ended card shows Send my answers
+  // on the first choice key beside Close on the second; with nothing unsent it shows Close alone.
+  it("takes a second choice on an ended card only while its Send my answers shows", () => {
+    const ended = card("a", {
+      ended: { by: "crewmate", at: 2, line: "Its crewmate ended this card." },
+      noteDone: {
+        label: "Close",
+        restWords: "Close · nothing on it waits on you",
+        closesTask: false,
+      },
+    });
+    const state = { ...HOME, cards: [ended] };
+    const unsent = { ...CLEAR, answersToSend: true };
+    expect(commandRefusal("cards.choice-1", state, CLEAR)).toBeNull();
+    expect(commandRefusal("cards.choice-2", state, CLEAR)).toBe(m.refuseThisCardHasNoSuchChoice());
+    expect(commandRefusal("cards.choice-2", state, unsent)).toBeNull();
+    expect(commandRefusal("cards.choice-3", state, unsent)).toBe(m.refuseThisCardHasNoSuchChoice());
+  });
+
   // INF-7928, approved part 2: the selection does not take per-card commands before it arrives.
   it("refuses commands on the arriving card but keeps stack navigation available", () => {
     const arriving = { ...CLEAR, cardArriving: true };
@@ -116,6 +148,7 @@ describe("why a window command cannot run now", () => {
       "cards.find-next",
       "cards.find-previous",
       "cards.find-or-task",
+      "cards.show-section",
       "cards.cursor",
       "cards.select-words",
       "focus.card-reply",
@@ -187,6 +220,7 @@ describe("why a window command cannot run now", () => {
       "settings.usage",
       "usage.unit",
       "settings.integrations",
+      "settings.community",
       "settings.panels",
       "settings.automation",
       "automation.pause-all",
@@ -703,6 +737,24 @@ describe("why a window command cannot run now", () => {
     );
   });
 
+  // INF-17658's plan: Allow, Not now and Stop work from the keyboard, and Stop wherever the window is.
+  it("allows and refuses a camera or microphone only while the shown card asks, and stops one from Settings too", () => {
+    const asks = { ...CLEAR, captureAllow: true, captureNotNow: true };
+    for (const id of ["cards.capture-allow", "cards.capture-not-now"] as const) {
+      expect(commandRefusal(id, HOME, asks), id).toBeNull();
+      expect(commandRefusal(id, HOME, CLEAR), id).toBe("No card asks for the camera or microphone");
+      expect(commandRefusal(id, { ...HOME, view: "settings" }, asks), id).not.toBeNull();
+    }
+    expect(commandRefusal("cards.capture-stop", HOME, CLEAR)).toBe(
+      "No card has the camera or microphone on",
+    );
+    for (const view of ["home", "settings"] as const)
+      expect(
+        commandRefusal("cards.capture-stop", { ...HOME, view }, { ...CLEAR, captureOn: true }),
+        view,
+      ).toBeNull();
+  });
+
   it("keeps the cards' commands to the home screen, where the cards are", () => {
     const settings = { ...HOME, view: "settings" as const };
     expect(commandRefusal("cards.minimize", settings, CLEAR)).toBe("Settings is open");
@@ -720,15 +772,12 @@ describe("why a window command cannot run now", () => {
   // INF-4002: one key both ways - every card aside, or on an empty stage every card put aside back.
   it("puts every card aside from a shown card, brings them back on an empty stage, and says when neither can be", () => {
     expect(commandRefusal("cards.minimize-all", HOME, CLEAR)).toBeNull();
+    // Drawn put aside is enough, the first mate's answer still on its way: the same key brings it back.
     const emptied = { ...HOME, cards: [card("a", { minimized: true })] };
     expect(commandRefusal("cards.minimize-all", emptied, CLEAR)).toBeNull();
     expect(commandRefusal("cards.minimize-all", { ...HOME, cards: [] }, CLEAR)).toBe(
       "No card is shown or put aside",
     );
-    // A card this window is putting aside right now is not yet one to bring back.
-    expect(
-      commandRefusal("cards.minimize-all", { ...emptied, goingAsideCardIds: ["a"] }, CLEAR),
-    ).toBe("No card is shown or put aside");
     expect(commandRefusal("cards.minimize-all", { ...HOME, view: "settings" }, CLEAR)).toBe(
       "Settings is open",
     );
@@ -749,6 +798,35 @@ describe("why a window command cannot run now", () => {
     expect(commandRefusal("cards.minimize-all", { ...HOME, thisMac: closed }, CLEAR)).toBe(
       "Changes are off until Mac mini is back",
     );
+  });
+
+  // Issue #1690: focused on a project with none put aside, the refusal said no
+  // card was put aside at all while the focus held cards put aside in other
+  // projects back. It names how many stay put aside there.
+  it("names how many cards the project focus leaves put aside in other projects", () => {
+    focus.on = "p-lab";
+    focus.taskProjects = new Map([
+      ["t-inf", "p-inf"],
+      ["t-web", "p-web"],
+      ["t-lab", "p-lab"],
+    ]);
+    try {
+      const aside = (id: string, taskId: string) =>
+        card(id, { author: "crewmate", taskId, minimized: true });
+      const elsewhere = [aside("inf-1", "t-inf"), aside("inf-2", "t-inf"), aside("web-1", "t-web")];
+      expect(commandRefusal("cards.minimize-all", { ...HOME, cards: elsewhere }, CLEAR)).toBe(
+        "No card in this project is put aside; 3 are put aside in other projects",
+      );
+      expect(
+        commandRefusal("cards.minimize-all", { ...HOME, cards: [aside("web-1", "t-web")] }, CLEAR),
+      ).toBe("No card in this project is put aside; 1 is put aside in another project");
+      // A card of the focused project put aside is one the key brings back.
+      const withLab = [...elsewhere, aside("lab-1", "t-lab")];
+      expect(commandRefusal("cards.minimize-all", { ...HOME, cards: withLab }, CLEAR)).toBeNull();
+    } finally {
+      focus.on = null;
+      focus.taskProjects = new Map();
+    }
   });
 
   it("moves between the window's parts from home or Settings, but not during a recording", () => {
@@ -785,6 +863,21 @@ describe("why a window command cannot run now", () => {
     expect(commandRefusal("focus.main-message", { ...HOME, recording: true }, CLEAR)).toBe(
       "A recording is running",
     );
+  });
+});
+
+// The approved plan: the first mate's stop is in command search too, and says
+// so when there is nothing to stop (docs/composer.md, "Interrupting your first mate").
+describe("why Interrupt your first mate cannot run now", () => {
+  const refusal = (state: Partial<RefusalState>) =>
+    commandRefusal("firstmate.interrupt", { ...HOME, ...state }, CLEAR);
+
+  it("runs while a turn runs, before its button shows too", () => {
+    expect(refusal({ firstmateTurn: { id: "turn-1", offered: false } })).toBeNull();
+  });
+
+  it("says the first mate is not working when no turn runs", () => {
+    expect(refusal({ firstmateTurn: null })).toBe("Your first mate is not working");
   });
 });
 

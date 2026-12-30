@@ -15,13 +15,18 @@ export function homeProjectWorkspace(
   tasks: () => TaskService,
   repos: () => RepoRegistry,
 ) {
-  return homeCopyKeeper(paths, knownHosts, (repoDir, taskId) =>
-    branchWorkGoesInto(
-      taskId ? tasks().get(taskId) : undefined,
-      repos()
-        .list()
-        .find((repo) => resolve(repo.path) === resolve(repoDir)),
-    ),
+  return homeCopyKeeper(
+    paths,
+    knownHosts,
+    (repoDir, taskId) =>
+      branchWorkGoesInto(
+        taskId ? tasks().get(taskId) : undefined,
+        repos()
+          .list()
+          .find((repo) => resolve(repo.path) === resolve(repoDir)),
+      ),
+    // Settled before the start makes its copy (`TaskPlacement.settleRunsIn`).
+    (taskId) => Boolean(tasks().get(taskId)?.runsIn),
   );
 }
 
@@ -47,7 +52,8 @@ export function attachHomeProjectGit(
 ) {
   // What a task's push may move (docs/forge.md, "Crew git through the app"):
   // its recorded branch and each branch it named through the app by
-  // opening a change from it; a closed task's key opens nothing.
+  // opening a change from it; a closed task's key opens nothing, and the
+  // branches it created wait for its close's stops (`takeCreated`).
   gitRoute.attach({
     ownedBranches: (taskId) => {
       const task = tasks.get(taskId);
@@ -65,9 +71,25 @@ export function attachHomeProjectGit(
             ? [repo.workingBranch]
             : [],
         ),
+    // A task's project, its fork included, else the project at this
+    // repository: its requests use that project's account alone.
+    accountFor: (owner, forgeHost, repository) => {
+      const of = (repo: { forgeAccount?: string | undefined }) =>
+        repo.forgeAccount ? { account: repo.forgeAccount } : {};
+      const repoId =
+        owner.kind === "task" || owner.kind === "cleanup"
+          ? tasks.get(owner.taskId)?.repoId
+          : undefined;
+      const own = repoId ? repos.get(repoId) : undefined;
+      if (own?.host?.name === forgeHost) return of(own);
+      const named = repos
+        .list()
+        .find((repo) => isRepository(repo.origin ?? undefined, forgeHost, repository));
+      return named ? of(named) : repos.cloningAccount(forgeHost, repository);
+    },
   });
   tasks.onChange((change) => {
-    for (const taskId of change.removed) gitRoute.endpoint.revoke(taskId);
+    for (const taskId of change.removed) gitRoute.endpoint.forget(taskId);
     for (const taskId of change.taskIds) {
       const status = tasks.get(taskId)?.status;
       if (status === "done" || status === "dropped") gitRoute.endpoint.revoke(taskId);

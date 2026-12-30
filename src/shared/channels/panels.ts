@@ -10,11 +10,9 @@ import { PANEL_KEPT_FILE_ID } from "../personal/keptFiles";
 import {
   panelIntegrationsRequestSchema,
   panelIntegrationsResponseSchema,
-  personalIdSchema,
   personalInvokeOptionsSchema,
   personalInvokeResultSchema,
   personalSnapshotSchema,
-  personalStoreRequestSchema,
   personalStoreResponseSchema,
 } from "../personal/manifest";
 import { panelMountsSchema } from "../personal/mounts";
@@ -25,9 +23,10 @@ import {
   panelLibrarySchema,
 } from "../personal/panelFiles";
 import { offPanelSchema, panelRemoveAnswerSchema } from "../personal/panelRemoval";
+import { personalIdSchema, personalStoreRequestSchema } from "../personal/storeRequest";
+import { actionNameSchema } from "../plugins/actionName";
 import { mediatedFetchCallSchema, mediatedFetchResultSchema } from "../plugins/fetch";
 import { frameMountAnswerSchema, frameMountRequestSchema } from "../plugins/frameDocument";
-import { actionNameSchema } from "../plugins/manifest";
 import { sqlAnswerSchema, sqlRequestSchema } from "../sql";
 import { type ChannelDeclaration, okSchema } from "./common";
 
@@ -194,6 +193,17 @@ export const panelChannels = {
   // looks into each failing read not asked about before. False when nothing
   // was told: nothing is failing, or every failing read was asked already.
   "inf:plugins:ask-firstmate": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([personalIdSchema]),
+    response: z.boolean(),
+  },
+  // The captain's first press in a panel's page, as the window that drew it
+  // counts the captain's gestures in a frame (docs/live-prototype-security.md,
+  // "Sound"): kept, so its pages may start sound from their next load on.
+  // False for a panel not served now or one pressed in before.
+  "inf:plugins:pressed": {
     effect: "change",
     surface: "core",
     reach: "views",

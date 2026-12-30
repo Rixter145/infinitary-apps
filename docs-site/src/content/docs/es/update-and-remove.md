@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "78e6646d23bafc62"
-  "#when-a-new-version-is-out":
-    "d311cf916f598c83"
-  "#a-mac-copy-from-the-downloads-page":
-    "fd5b2b314d8b1410"
-  "#a-mac-copy-from-homebrew":
-    "c6ad36d0920072a7"
-  "#linux":
-    "e0ce30057f1435ea"
-  "#windows":
-    "87eab9a58ad7fddf"
-  "#stable-or-alpha":
-    "0f0cd436ad84740e"
-  "#your-other-computers-and-your-phone":
-    "e3ab4e6eccfaba41"
-  "#remove-infinitary":
-    "6659f0c5d2ba7679"
-  "#what-deletes-your-saved-work":
-    "349e8a9a01aed78c"
-  "#reset-infinitary":
-    "bf371e77913486ab"
 title: Actualizar y quitar Infinitary
 description: Cómo recibe cada tipo de instalación una nueva versión estable, y cómo quitar Infinitary conservando tu trabajo guardado.
 ---
@@ -89,6 +66,9 @@ Homebrew cierra Infinitary mientras lo reemplaza, así que vuelve a abrir Infini
   Necesita poder cambiar la carpeta en la que está la AppImage.
 - **Arch, Omarchy y NixOS** se actualizan a través de su propio gestor de paquetes.
   El aviso muestra el comando, con **Copiar comando**; ejecútalo en una terminal.
+  En NixOS solo muestra uno para una copia en tu propio perfil de Nix.
+  Para una copia que instala tu configuración de Nix, te dice que reemplaces ahí la receta y reconstruyas; después, abre Infinitary de nuevo.
+  [Actualizarlo](/es/a-computer-with-no-screen/#update-it) tiene los pasos para NixOS.
 
 Si la instalación no puede terminar, no cambia nada y el trabajo de tu tripulación sigue adelante.
 El aviso muestra entonces un comando que instala la misma versión a mano.

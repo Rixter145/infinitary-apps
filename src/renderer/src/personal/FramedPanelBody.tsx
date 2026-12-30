@@ -7,8 +7,8 @@ import {
 } from "@shared/personal/manifest";
 import type { PanelBodySaid, PanelFrameConfig, PanelModule } from "@shared/plugins/frameDocument";
 import type { BuiltinFramePanel } from "@shared/plugins/frameLib";
+import { frameReads } from "@shared/plugins/frameReads";
 import type { SidePanelSize } from "@shared/plugins/manifest";
-import { frameReads } from "@shared/reads";
 import type React from "react";
 import {
   type ComponentType,
@@ -23,7 +23,7 @@ import { pressesSoFar } from "../app/presses";
 import { useShellStore } from "../app/store";
 import type { PanelCardBodyProps, PanelSource } from "../plugins/contributions";
 import { FrameMount, PANEL_UNRESPONSIVE_LINE } from "../plugins/frames/FrameMount";
-import { focusFrame } from "../plugins/frames/frameFocus";
+import { focusFrame, whenFrameHeld } from "../plugins/frames/frameFocus";
 import type { LiveRead } from "../plugins/frames/frameSubscriptions";
 import { framePanelActions } from "../plugins/panelActions";
 import { onPanelAsk, onPanelFocus } from "../plugins/panelCards";
@@ -115,6 +115,11 @@ export type FramedPanelContent = {
   /** The version a crewmate is building, drawn out of sight ("Built apart"). */
   draft?: true;
   /**
+   * The captain has pressed in its page before: its pages may start sound
+   * with no press of their own (docs/live-prototype-security.md, "Sound").
+   */
+  pressed?: true;
+  /**
    * A newer version of a project's panel asks to read or do more
    * (docs/project-files.md, "Panels"): the window draws why, and Allow.
    */
@@ -177,12 +182,15 @@ function moduleOf(
   return { source, id, version, ...(draft ? { draft: true as const } : {}), ...viewed };
 }
 
-/** A call into the panel's background work, which the host runs where that work runs. */
-/** The frame inside `holder`, found when asked: the mount renders it after this does. */
+/**
+ * The frame on screen inside `holder`, for focus the window gives it, found when
+ * asked: the mount renders it after this does, and a newer page comes after it.
+ */
 function useFrameOf(holder: React.RefObject<HTMLDivElement | null>) {
   return useMemo(() => () => holder.current?.querySelector("iframe") ?? null, [holder]);
 }
 
+/** A call into the panel's background work, which the host runs where that work runs. */
 function serverCall(id: string, draft: boolean) {
   return async (action: string, input: unknown): Promise<unknown> => {
     const { plugins } = window.infinitary;
@@ -203,11 +211,7 @@ function integrationsCall(id: string, draft: boolean) {
 }
 
 /** What one page of the panel may ask the host, declared from what it was granted. */
-function usePage(
-  content: FramedPanelContent,
-  frame: () => HTMLIFrameElement | null,
-  card?: string,
-) {
+function usePage(content: FramedPanelContent, card?: string) {
   const { id, title, moves, decides } = content;
   const own = content.code.source === "builtin";
   const personal = content.code.source === "personal";
@@ -224,7 +228,6 @@ function usePage(
         : undefined;
     return framePanelActions({
       panel: { id, title, own },
-      frame,
       ...(card === undefined ? {} : { card }),
       reads: reads ? reads.split(",") : [],
       moves,
@@ -234,27 +237,16 @@ function usePage(
       // The captain's own panel shows a kept file from its rail page and its cards;
       // a draft is never pressed.
       ...(server && personal && !draft
-        ? { showFile: (fileId: string) => showPanelFile(id, fileId, frame()) }
+        ? {
+            showFile: (fileId: string, frame: HTMLIFrameElement | null) =>
+              showPanelFile(id, fileId, frame),
+          }
         : {}),
       ...(own ? {} : { integrations: integrationsCall(id, draft) }),
       ...(onBody ? { onBody } : {}),
       ...(draft ? { draft: { id: personalDraftPanelId(id) } } : {}),
     });
-  }, [
-    id,
-    title,
-    own,
-    personal,
-    draft,
-    server,
-    version,
-    frame,
-    card,
-    reads,
-    moves,
-    changes,
-    decides,
-  ]);
+  }, [id, title, own, personal, draft, server, version, card, reads, moves, changes, decides]);
 }
 
 /**
@@ -327,7 +319,7 @@ export function FramedPanelBody({ content }: { content: FramedPanelContent }) {
   );
   const holder = useRef<HTMLDivElement>(null);
   const frame = useFrameOf(holder);
-  const page = usePage(content, frame);
+  const page = usePage(content);
   const [born, setBorn] = useState(false);
   const [asks, setAsks] = useState<AskCounts>({ counts: {}, via: {}, typed: {} });
   const [focus, setFocus] = useState(0);
@@ -387,6 +379,7 @@ export function FramedPanelBody({ content }: { content: FramedPanelContent }) {
     focusFrame(frame());
     setFocus((n) => n + 1);
   }, [born, frame]);
+  const pressed = usePressed(content);
   const view = usePanelView(content.reads.includes("tasks.board"));
   // A draft is never collapsed: there is nothing of the captain's to fold.
   const collapsed = usePanelCollapsed(id) && !draft;
@@ -424,10 +417,11 @@ export function FramedPanelBody({ content }: { content: FramedPanelContent }) {
           reads: grants.reads,
           grant: grants.grant,
           actions: page.actions,
-          onAction: (actionId, value) => page.onAction(actionId, value),
+          onAction: (actionId, value, _box, made) => page.onAction(actionId, value, made),
           store,
           state,
           onBorn: () => setBorn(true),
+          ...(pressed.onPressed ? { onPressed: pressed.onPressed } : {}),
           ...(draft ? {} : { onEnd: (reads: LiveRead[]) => noteEndedReads(id, reads, id) }),
           onUnresponsive: () => {
             notePanelStopped(drawn);
@@ -444,9 +438,49 @@ export function FramedPanelBody({ content }: { content: FramedPanelContent }) {
         layout={size === "fill" ? "fill" : "auto"}
         minAutoHeight={0}
         maxAutoHeight={FRAME_PANEL_MAX_AUTO_HEIGHT}
+        soundHandedDown={pressed.handedDown}
+        // A draft is photographed as soon as a page of it has drawn, which must be its newest.
+        {...(draft ? {} : { keepsPage: id })}
       />
     </div>
   );
+}
+
+/**
+ * The captain's press in a panel's page on its rail, kept by the core so
+ * the panel's later pages, after a reload or a restart, may start sound
+ * with no press of their own (docs/live-prototype-security.md, "Sound").
+ * A press counts only while the frame holds the window's focus, as every
+ * gesture of a frame's does, since the frame's own script can say it
+ * pressed. The app's own panels and a draft keep the press rule on every
+ * load, and so does a panel's card.
+ */
+function usePressed(content: FramedPanelContent): {
+  handedDown: boolean;
+  onPressed?: (frame?: HTMLIFrameElement | null) => void;
+} {
+  const { id } = content;
+  const kept = content.pressed === true;
+  const counts = content.code.source !== "builtin" && content.draft !== true;
+  const sent = useRef(false);
+  const onPressed = useMemo(
+    () =>
+      counts && !kept
+        ? (frame?: HTMLIFrameElement | null) =>
+            whenFrameHeld(
+              () => frame ?? null,
+              () => {
+                if (sent.current) return;
+                sent.current = true;
+                void window.infinitary.plugins.personal.pressed(id).catch(() => {
+                  sent.current = false;
+                });
+              },
+            )
+        : undefined,
+    [counts, kept, id],
+  );
+  return { handedDown: counts && kept, ...(onPressed ? { onPressed } : {}) };
 }
 
 /**
@@ -504,9 +538,7 @@ function FramedCard({
     }),
     [id, version, source, cardView, cardId, grants, moves, settings, server],
   );
-  const holder = useRef<HTMLDivElement>(null);
-  const frame = useFrameOf(holder);
-  const page = usePage(content, frame, cardId);
+  const page = usePage(content, cardId);
   // The frame's name is the card's title as it opened: a new name would be a new document.
   const [title] = useState(card.title);
   // Its data, revision and kept place ride view state: the runtime hands the
@@ -520,7 +552,6 @@ function FramedCard({
   const fill = card.height === "fill";
   return (
     <div
-      ref={holder}
       data-panel-card-page=""
       data-framed-panel={id}
       data-personal-panel={source === "personal" ? id : undefined}
@@ -536,7 +567,7 @@ function FramedCard({
           reads: grants.reads,
           grant: grants.grant,
           actions: page.actions,
-          onAction: (actionId, value) => page.onAction(actionId, value),
+          onAction: (actionId, value, _box, made) => page.onAction(actionId, value, made),
           store: { extensionId: id },
           state,
           onEscape,
@@ -548,6 +579,7 @@ function FramedCard({
         layout={fill ? "fill" : "auto"}
         minAutoHeight={0}
         maxAutoHeight={Number.POSITIVE_INFINITY}
+        keepsPage={`${id}:${cardId}`}
         onDrawn={onDrawn}
         onMountError={onDrawn}
       />

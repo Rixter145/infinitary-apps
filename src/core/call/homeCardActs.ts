@@ -1,7 +1,10 @@
+import { emptyDraft } from "@shared/cardDrafts";
 import { cardClickHolds } from "../orchestrator/automaticChoice";
 import type { CardDrafts } from "../orchestrator/cardDrafts";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { TaskService } from "../tasks/taskService";
+import { homeCallCards } from "./callCards";
+import type { CallsOptions } from "./calls";
 import type { VoiceCardHost } from "./voiceCardActs";
 
 /** Why a press or reply did not go, in the words the core refused it with. */
@@ -24,7 +27,9 @@ export function homeVoiceCardHost(input: {
   const { supervisor, drafts, tasks } = input;
   return {
     card: (cardId) => supervisor.cards.shown(cardId),
-    draft: (cardId) => drafts.of(cardId),
+    // An ended card's draft is the captain's alone (docs/card-authoring.md, "What you
+    // left on a card that ended"), and the voice's note goes to its provider.
+    draft: (cardId) => (supervisor.cards.has(cardId) ? drafts.of(cardId) : emptyDraft(cardId)),
     changeDraft: (cardId, change) => drafts.change(cardId, change),
     holds: (card) =>
       cardClickHolds(card.taskId ? tasks.get(card.taskId)?.delivery : undefined, card),
@@ -60,5 +65,21 @@ export function homeVoiceCardHost(input: {
         return refusalOf(error);
       }
     },
+  };
+}
+
+/** What a call reads and does with the home's cards: the cards its voice can bring up and the card in front. */
+export function homeCallCardDoors(
+  input: Parameters<typeof homeVoiceCardHost>[0],
+): Required<Pick<CallsOptions, "cards" | "cardActs">> {
+  const { supervisor, tasks } = input;
+  return {
+    cards: homeCallCards({
+      places: () => supervisor.cards.places(),
+      // Read from the open cards, with no database read: an ended card is not among them, so the voice names none.
+      card: (cardId) => supervisor.cards.get(cardId),
+      task: (taskId) => tasks.get(taskId),
+    }),
+    cardActs: homeVoiceCardHost(input),
   };
 }

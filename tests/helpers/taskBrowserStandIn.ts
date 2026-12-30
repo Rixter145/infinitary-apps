@@ -1,4 +1,7 @@
 import { join } from "node:path";
+import { englishOf } from "@shared/i18n/said";
+import type { TaskBrowserField } from "@shared/taskBrowser";
+import { onTestFinished } from "vitest";
 import { taskBrowserLimit } from "../../src/core/browser/browserLimit";
 import type { ConnectionGuardOptions } from "../../src/core/browser/connectionGuard";
 import type { BrowserNode } from "../../src/core/browser/outline";
@@ -305,6 +308,17 @@ export class FakePage implements HostBrowserPage {
       this.watcher = undefined;
     };
   };
+  /** The sharp still a resting page gives, or nothing as on Linux and Windows. */
+  stillAnswer: string | undefined;
+  /** How many stills it was asked for. */
+  stills = 0;
+  still = async () => {
+    this.stills += 1;
+    return this.stillAnswer;
+  };
+  /** The field that has its focus. */
+  focused: TaskBrowserField | null = null;
+  field = async () => this.focused;
   input = async (input: HostBrowserInput, options?: { carry?: boolean }) => {
     this.effects.push(`input ${input.kind} ${"type" in input ? input.type : ""}`.trim());
     this.carried.push(options?.carry === true);
@@ -380,6 +394,8 @@ export function harness(
     now?: () => number;
     workingCopy?: string;
     chooseFiles?: HostTaskBrowser["chooseFiles"];
+    /** How the host opens an app link the captain allowed; a host that cannot when absent. */
+    openApp?: HostTaskBrowser["openApp"];
     serve?: TaskBrowsersOptions["serve"];
     privateSites?: TaskBrowsersOptions["privateSites"];
     /** Set when the host should open no page, as one that cannot start a browser. */
@@ -398,6 +414,8 @@ export function harness(
     keptPages?: TaskBrowsersOptions["kept"];
     /** What a loopback port answers; unknown, and so nothing, when absent. */
     probe?: TaskBrowsersOptions["probe"];
+    /** The loopback of a task's container; every task is in a working copy when absent. */
+    inside?: TaskBrowsersOptions["inside"];
     /** This run's name, so a test can start the browsers again after a restart. */
     session?: string;
     /** The pages' saved starts; none, so `--start` is refused, when absent. */
@@ -408,8 +426,14 @@ export function harness(
     audit?: TaskBrowsersOptions["audit"];
     /** Whether anything takes the audit events now; always when absent. */
     auditing?: TaskBrowsersOptions["auditing"];
+    /** The browsers' own clock in place of the one above, for a test about how long a wait is. */
+    timer?: TaskBrowsersOptions["timer"];
   } = {},
 ) {
+  const { signIns } = options;
+  // The list writes the sites its pages showed after their loads began: past the
+  // file's end, that would make its removed scratch folder again.
+  if (signIns) onTestFinished(async () => void (await signIns.shownSites()));
   const pages: FakePage[] = [];
   const notes: string[] = [];
   const changes: string[] = [];
@@ -431,9 +455,11 @@ export function harness(
   const kept: {
     cookies: FakeJar;
     store: FakeStore;
+    /** What sites stored inside other sites' pages: the storing origin, then the page's. */
+    embedded: [string, string][];
     /** Set to hold Remove all's emptying, as a real profile takes time, or to make it fail. */
     emptying?: () => Promise<void>;
-  } = { cookies: new FakeJar(), store: new FakeStore() };
+  } = { cookies: new FakeJar(), store: new FakeStore(), embedded: [] };
   const host: HostTaskBrowser = {
     open: async (input) => {
       unsignedAtOpen.push(guards.some((guard) => guard.unsigned.some((window) => window.open)));
@@ -446,15 +472,21 @@ export function harness(
       return page;
     },
     ...(options.chooseFiles ? { chooseFiles: options.chooseFiles } : {}),
+    ...(options.openApp ? { openApp: options.openApp } : {}),
     kept: {
-      forget: async (pick, origins) => {
+      forget: async (pick, origins, shownIn) => {
         await kept.cookies.remove(pick(kept.cookies.cookies));
         for (const origin of origins) kept.store.origins.delete(origin);
+        // As Chrome does, which clears what a site kept in a page only for a page it is told of.
+        kept.embedded = kept.embedded.filter(
+          ([origin, page]) => !(origins.includes(origin) && shownIn.includes(page)),
+        );
       },
       forgetAll: async () => {
         await kept.emptying?.();
         await kept.cookies.remove([...kept.cookies.cookies]);
         kept.store.origins.clear();
+        kept.embedded = [];
       },
     },
   };
@@ -462,7 +494,8 @@ export function harness(
     host,
     ...(options.workingCopy ? { workingCopy: () => options.workingCopy } : {}),
     evidenceDir: (taskId) => join(evidence, taskId),
-    note: (taskId, text) => notes.push(`${taskId}: ${text}`),
+    note: (taskId, line) =>
+      notes.push(`${taskId}: ${typeof line === "string" ? line : englishOf(line)}`),
     onChange: (taskId) => {
       changes.push(taskId);
       options.onChange?.(taskId);
@@ -472,6 +505,7 @@ export function harness(
     onSlotFree: (taskId, wake) => slotFree.push({ taskId, free: wake }),
     // A unit test never reaches a real port: unknown changes nothing.
     probe: options.probe ?? (async () => "unknown"),
+    ...(options.inside ? { inside: options.inside } : {}),
     ...(options.keptPages ? { kept: options.keptPages } : {}),
     ...(options.starts ? { starts: options.starts } : {}),
     ...(options.session ? { session: options.session } : {}),
@@ -513,17 +547,19 @@ export function harness(
         },
       };
     },
-    timer: (ms, fn) => {
-      if (ms <= 1_000) {
-        queueMicrotask(fn);
-        return () => undefined;
-      }
-      const entry = { ms, fn, cancelled: false };
-      pending.push(entry);
-      return () => {
-        entry.cancelled = true;
-      };
-    },
+    timer:
+      options.timer ??
+      ((ms, fn) => {
+        if (ms <= 1_000) {
+          queueMicrotask(fn);
+          return () => undefined;
+        }
+        const entry = { ms, fn, cancelled: false };
+        pending.push(entry);
+        return () => {
+          entry.cancelled = true;
+        };
+      }),
   });
   const fire = (ms: number): void => {
     for (const entry of pending.splice(0)) {

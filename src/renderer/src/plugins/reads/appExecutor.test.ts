@@ -1,8 +1,8 @@
 import type { Card } from "@shared/cards";
 import type { FeedLine } from "@shared/feed";
 import { macBookResourcesView } from "@shared/macBookResourceReading";
+import { panelComputerResources } from "@shared/panelResources";
 import type { QuotaSnapshotView } from "@shared/quota";
-import { panelComputerResources } from "@shared/resources";
 import type {
   ProjectView,
   TaskBoard,
@@ -226,6 +226,36 @@ describe("the task record's Cards row", () => {
     } finally {
       setCurrentLanguage("en");
     }
+  });
+});
+
+// Intent: INF-17558 - "The task record's Runs on row also says 'This computer' in English in its
+// label." A window that controls the first mate reads that computer's name there instead.
+describe("the task record's Runs on row", () => {
+  it("says this computer in the window's language, and any other computer by its name", async () => {
+    fakeWindow();
+    const { setCurrentLanguage } = await import("@shared/i18n/current");
+    await (await import("@shared/i18n/load")).loadLanguage("de");
+    const { firstmateReadApi } = await import("./appExecutor");
+    const api = firstmateReadApi();
+    const labelOf = (label: string) => {
+      const raw = {
+        id: "t",
+        status: "completed",
+        activityLog: [],
+        cards: [],
+        runsOn: { label, source: "task" },
+      } as unknown as TaskDetail;
+      return (api.present?.("tasks.detail", raw) as TaskDetail | undefined)?.runsOn;
+    };
+    try {
+      setCurrentLanguage("de");
+      expect(labelOf("This computer")).toEqual({ label: "Dieser Computer", source: "task" });
+      expect(labelOf("Mac mini")).toEqual({ label: "Mac mini", source: "task" });
+    } finally {
+      setCurrentLanguage("en");
+    }
+    expect(labelOf("This computer")).toEqual({ label: "This computer", source: "task" });
   });
 });
 

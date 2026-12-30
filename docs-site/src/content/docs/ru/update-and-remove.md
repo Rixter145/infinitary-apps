@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "78e6646d23bafc62"
-  "#when-a-new-version-is-out":
-    "d311cf916f598c83"
-  "#a-mac-copy-from-the-downloads-page":
-    "fd5b2b314d8b1410"
-  "#a-mac-copy-from-homebrew":
-    "c6ad36d0920072a7"
-  "#linux":
-    "e0ce30057f1435ea"
-  "#windows":
-    "87eab9a58ad7fddf"
-  "#stable-or-alpha":
-    "0f0cd436ad84740e"
-  "#your-other-computers-and-your-phone":
-    "e3ab4e6eccfaba41"
-  "#remove-infinitary":
-    "6659f0c5d2ba7679"
-  "#what-deletes-your-saved-work":
-    "349e8a9a01aed78c"
-  "#reset-infinitary":
-    "bf371e77913486ab"
 title: Обновление и удаление Infinitary
 description: Как получить новую стабильную версию при любом способе установки и как удалить Infinitary, не потеряв сохранённую работу.
 ---
@@ -89,6 +66,9 @@ brew update && brew upgrade --cask infinitary-labs/tap/infinitary
   Для этого приложению нужно иметь право изменять папку, в которой лежит AppImage.
 - **Arch, Omarchy и NixOS** обновляются через собственный менеджер пакетов.
   Уведомление показывает команду и кнопку **Скопировать команду**; выполните эту команду в терминале.
+  В NixOS команда показывается только для копии в вашем собственном профиле Nix.
+  Для копии, которую устанавливает ваша конфигурация Nix, уведомление предлагает заменить в ней рецепт и пересобрать её; затем откройте Infinitary снова.
+  Шаги для NixOS — в разделе [Обновление](/ru/a-computer-with-no-screen/#update-it).
 
 Если установку не удаётся завершить, ничего не меняется, а работа вашего экипажа продолжается.
 Тогда уведомление показывает команду, которая устанавливает ту же версию вручную.

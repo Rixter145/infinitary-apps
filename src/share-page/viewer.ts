@@ -1,5 +1,5 @@
+import { SHARED_NAME_MAX } from "@shared/share/noteLimits";
 import { base64url } from "@shared/share/sealing";
-import { SHARED_NAME_MAX } from "@shared/share/sharedCard";
 
 /**
  * What this browser keeps for shared links (docs/card-links.md, "One vote per browser"): a random key per link, which
@@ -27,10 +27,16 @@ function store(key: string, value: string | undefined): void {
   }
 }
 
+/** The key this browser kept for one link; undefined before its first visit or when what it kept is not a key. */
+export function keptViewerKey(link: string): string | undefined {
+  const kept = stored(VIEWER_PREFIX + link);
+  return kept && /^[A-Za-z0-9_-]{43}$/.test(kept) ? kept : undefined;
+}
+
 /** This browser's key for one link, made on its first visit. */
 export function viewerKey(link: string): string {
-  const kept = stored(VIEWER_PREFIX + link);
-  if (kept && /^[A-Za-z0-9_-]{43}$/.test(kept)) return kept;
+  const kept = keptViewerKey(link);
+  if (kept) return kept;
   const made = base64url(crypto.getRandomValues(new Uint8Array(32)));
   store(VIEWER_PREFIX + link, made);
   return made;

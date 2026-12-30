@@ -8,8 +8,10 @@ import { isZeroOid, type RefCommand } from "./pktLine";
  *   (`refs/heads/`), never the repository's default branch or a project's
  *   working branch, and only one its task owns: its recorded branch, a
  *   branch it declared through the app, or one it created through the
- *   endpoint in this repository; a branch that does not exist yet may be
- *   created.
+ *   endpoint in this repository, here or on the computer it moved from;
+ *   a branch that does not exist yet may be created.
+ * - A stop a closed task left may only delete branches that task created,
+ *   never the default or a working branch.
  * - A key that only fetches pushes nothing.
  * - The app's own git pushes the refs its one operation names.
  * - A push moves nothing unless every ref it names may move: each refused
@@ -23,10 +25,15 @@ export type PushRights =
       kind: "task";
       /** Branch names the task owns anywhere on this host: recorded and declared. */
       owned: ReadonlySet<string>;
-      /** Branch names the task created through the endpoint in this repository. */
+      /** Branch names the task created in this repository, through this endpoint or one a move carried them from. */
       createdHere: ReadonlySet<string>;
     }
   | { kind: "app"; refs: ReadonlySet<string> | "any" }
+  | {
+      kind: "cleanup";
+      /** Branch names the closed task created in this repository. */
+      created: ReadonlySet<string>;
+    }
   | { kind: "fetch" };
 
 export type RepositoryFacts = {
@@ -71,6 +78,15 @@ function refusalOf(
     return `refused: ${branch} is the default branch; changes reach it through the merge card`;
   if (repo.workingBranches.has(branch))
     return `refused: ${branch} is a working branch; changes reach it through the merge card`;
+  if (rights.kind === "cleanup") {
+    if (!isZeroOid(command.new) || isZeroOid(command.old))
+      // i18n-exempt: git's report for a refused ref, read by crewmates and in English
+      return "refused: a closed task's stop only deletes branches";
+    return rights.created.has(branch)
+      ? undefined
+      : // i18n-exempt: git's report for a refused ref, read by crewmates and in English
+        `refused: the closed task did not create ${branch}, so its stop may not delete it`;
+  }
   if (rights.owned.has(branch) || rights.createdHere.has(branch)) return undefined;
   if (isZeroOid(command.old) && !isZeroOid(command.new)) return undefined;
   return `refused: this task did not create or declare ${branch}; push a new branch, or open your change from it through the app first`;

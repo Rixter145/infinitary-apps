@@ -1,8 +1,5 @@
-import {
-  INSTALLED_PLUGIN_PREFIX,
-  PERSONAL_PLUGIN_PREFIX,
-  type PersonalExtensionView,
-} from "@shared/personal/manifest";
+import type { PersonalExtensionView } from "@shared/personal/manifest";
+import { INSTALLED_PLUGIN_PREFIX, PERSONAL_PLUGIN_PREFIX } from "@shared/personal/storeRequest";
 import type { FramedPanelContent } from "./FramedPanelBody";
 
 /**
@@ -36,5 +33,7 @@ export function framedCodeOf(view: PersonalExtensionView): FramedPanelContent | 
     ...(view.asksMore && view.project ? { asksMore: { project: view.project.name } } : {}),
     // Its reads that keep failing: the core counts only the captain's own panels.
     ...(!installed && view.failing?.length ? { failing: view.failing } : {}),
+    // The captain has pressed in its page before, so its pages may start sound.
+    ...(view.pressed ? { pressed: true as const } : {}),
   };
 }

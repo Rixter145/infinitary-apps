@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "78e6646d23bafc62"
-  "#when-a-new-version-is-out":
-    "d311cf916f598c83"
-  "#a-mac-copy-from-the-downloads-page":
-    "fd5b2b314d8b1410"
-  "#a-mac-copy-from-homebrew":
-    "c6ad36d0920072a7"
-  "#linux":
-    "e0ce30057f1435ea"
-  "#windows":
-    "87eab9a58ad7fddf"
-  "#stable-or-alpha":
-    "0f0cd436ad84740e"
-  "#your-other-computers-and-your-phone":
-    "e3ab4e6eccfaba41"
-  "#remove-infinitary":
-    "6659f0c5d2ba7679"
-  "#what-deletes-your-saved-work":
-    "349e8a9a01aed78c"
-  "#reset-infinitary":
-    "bf371e77913486ab"
 title: 更新與移除 Infinitary
 description: 每種安裝方式如何取得新的穩定版，以及如何移除 Infinitary 並保留你保存的工作。
 ---
@@ -89,6 +66,9 @@ Homebrew 替換 Infinitary 時會先結束它，所以完成後請再打開 Infi
   它需要能更動 AppImage 所在的資料夾。
 - **Arch、Omarchy 和 NixOS** 透過它們自己的套件管理工具更新。
   通知會顯示指令，並附上 **複製指令**；請在終端機裡執行它。
+  在 NixOS 上，只有位於你自己的 Nix 設定檔（profile）中的副本才會顯示指令。
+  對於由你的 Nix 設定安裝的副本，通知會提示你在設定中替換配方並重新建置；之後請重新打開 Infinitary。
+  NixOS 的步驟見[更新](/zh-hant/a-computer-with-no-screen/#update-it)。
 
 如果安裝沒辦法完成，什麼都不會改變，船員的工作也會照常進行。
 這時通知會顯示一個能手動安裝同一版本的指令。

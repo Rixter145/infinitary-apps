@@ -1,27 +1,4 @@
 ---
-source:
-  start:
-    "78e6646d23bafc62"
-  "#when-a-new-version-is-out":
-    "d311cf916f598c83"
-  "#a-mac-copy-from-the-downloads-page":
-    "fd5b2b314d8b1410"
-  "#a-mac-copy-from-homebrew":
-    "c6ad36d0920072a7"
-  "#linux":
-    "e0ce30057f1435ea"
-  "#windows":
-    "87eab9a58ad7fddf"
-  "#stable-or-alpha":
-    "0f0cd436ad84740e"
-  "#your-other-computers-and-your-phone":
-    "e3ab4e6eccfaba41"
-  "#remove-infinitary":
-    "6659f0c5d2ba7679"
-  "#what-deletes-your-saved-work":
-    "349e8a9a01aed78c"
-  "#reset-infinitary":
-    "bf371e77913486ab"
 title: Infinitary のアップデートと削除
 description: インストール方法ごとに新しい安定版を入手する方法と、保存した作業を残したまま Infinitary を削除する方法です。
 ---
@@ -89,6 +66,9 @@ Homebrew は置き換えの間 Infinitary を終了させるので、終わっ�
   AppImage があるフォルダーを変更できる必要があります。
 - **Arch、Omarchy、NixOS** は、それぞれのパッケージマネージャーでアップデートします。
   お知らせにはコマンドと **コマンドをコピー** が表示されるので、ターミナルで実行します。
+  NixOS では、自分の Nix プロファイルにあるコピーの場合だけコマンドを表示します。
+  Nix の構成からインストールしたコピーの場合は、構成内のレシピを置き換えて再ビルドするよう案内します。そのあと Infinitary を開き直します。
+  NixOS での手順は[アップデートする](/ja/a-computer-with-no-screen/#update-it)にあります。
 
 インストールを完了できなかった場合は何も変わらず、乗組員の作業もそのまま続きます。
 その場合、お知らせには同じバージョンを手動でインストールするコマンドが表示されます。

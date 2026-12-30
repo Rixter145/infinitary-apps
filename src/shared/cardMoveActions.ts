@@ -1,19 +1,24 @@
 import { z } from "zod";
 import type { ActionLine } from "./actionLine";
-import { type CardPlaces, cardPlaceLabel, shownToCaptain } from "./cardPlace";
+import { type CardPlace, type CardPlaces, cardPlaceLabel, shownToCaptain } from "./cardPlace";
 
 const cardIdSchema = z.strictObject({ cardId: z.string().trim().min(1).max(128) });
+
+const endedAside = (place: CardPlace) => place.place === "aside" && place.ended === true;
 
 /**
  * What the first mate reads of the stack for a move, before and after it:
  * each open card the captain cannot see, by its place, so a card it moved
  * reads where it landed and the put-aside ones it may bring back are named.
+ * An ended card put aside is left out: it stands there only for what the
+ * captain entered and has not sent, which no agent may learn of
+ * (docs/card-authoring.md, "What you left on a card that ended").
  */
 function offStack(current: unknown): Record<string, unknown> {
   const read = current as CardPlaces | null;
   return {
     off_stack: (read?.places ?? []).flatMap(({ id, place }) =>
-      shownToCaptain(place) ? [] : [{ id, place: cardPlaceLabel(place) }],
+      shownToCaptain(place) || endedAside(place) ? [] : [{ id, place: cardPlaceLabel(place) }],
     ),
   };
 }
@@ -32,7 +37,7 @@ export const cardMoveLines = {
     change: "inf:cards:show",
     current: "inf:cards:places",
     value: cardIdSchema,
-    line: "Bring a card forward when the captain asks to show or revisit it: an open card comes to the front of their stack, from aside too, and a row of an automation card brings that card. A card waiting for a merge or its author's answer stays off the stack until then; a closed card comes back read-only. current lists each open card off the stack by its place: aside, waiting, or inside <automation card> (<its place>). To bring every card back when asked, bring forward each card whose place is aside. Read cardId from open cards or resolution.card.id in tasks by key. It makes no new card and runs nothing.",
+    line: "Bring a card forward when the captain asks to show or revisit it: an open card comes to the front of their stack, from aside too, and a row of an automation card brings that card. A card waiting for a merge or its author's answer stays off the stack until then; a closed card comes back read-only. current lists each open card off the stack by its place: aside, waiting, or inside <automation card> (<its place>). To bring every card back when asked, bring forward each card whose place is aside. Read cardId from open cards, open_work search or resolution.card.id in tasks by key. It makes no new card and runs nothing.",
     alwaysTrail: true,
     toRequest: (v) => [v.cardId],
     readValue: offStack,

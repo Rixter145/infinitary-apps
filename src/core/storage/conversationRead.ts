@@ -10,6 +10,7 @@ import {
   type ConversationRound,
   newerRound,
 } from "@shared/conversation";
+import { INTERRUPT_FIRSTMATE_OP } from "@shared/hostOps";
 import { THROUGH_THE_COMMAND, THROUGH_THE_VOICE } from "@shared/through";
 import { z } from "zod";
 import { parseDeliveryFacts } from "../orchestrator/answerDelivery";
@@ -70,7 +71,7 @@ const cardProject = (id: string) =>
 
 // i18n-exempt: SQL, never shown to a person
 const ASKS = `SELECT * FROM (
-  SELECT 'a:' || printf('%019d', rowid) AS key, rowid AS seq, id AS ask_id, at, text, images_json, reply, delivery_facts, through, spoken, typed_card_id, typed_line, captain_text,
+  SELECT 'a:' || printf('%019d', rowid) AS key, rowid AS seq, id AS ask_id, at, text, images_json, reply, delivery_facts, through, spoken, call_turn, typed_card_id, typed_line, captain_text,
     taken_back_at, (SELECT o.text FROM captain_asks AS o WHERE o.id = q.correction_of) AS replaced,
     (SELECT o.delivery_facts FROM captain_asks AS o WHERE o.id = q.correction_of) AS replaced_facts,
     (SELECT o.images_json FROM captain_asks AS o WHERE o.id = q.correction_of) AS replaced_files,
@@ -123,6 +124,7 @@ type AskRow = Keyed & {
   delivery_facts: string | null;
   through: string | null;
   spoken: number | null;
+  call_turn: string | null;
   typed_card_id: string | null;
   typed_line: number | null;
   captain_text: string | null;
@@ -168,8 +170,9 @@ export function readConversation(
   };
   const rounds: ConversationRound[] = [];
   let before: ConversationCursor | undefined = request.before;
-  // A round whose card is gone, or a press of a button the card never
-  // declared, draws nothing: read on until the page is full or nothing is left.
+  // A round whose card is gone, a press of a button the card never declared or
+  // one that only interrupts draws nothing: read on until the page is full or
+  // nothing is left.
   for (;;) {
     const { pending, more } = nextPage(db, before, request.projectId, limit - rounds.length);
     for (const item of pending) {
@@ -227,6 +230,7 @@ function roundOf(
       messageFiles: askFiles(row.images_json),
     });
     const reply = replyOf(row.reply);
+    const waits = reply?.interrupted ? { askId: row.ask_id } : {};
     const sent = sentPicturesOf({ kind: "ask", id: row.ask_id }, askPictures(row.images_json));
     const files = askFiles(row.images_json).length
       ? withFiles(
@@ -244,6 +248,7 @@ function roundOf(
         you,
         answer: answerOf(db, row.typed_card_id, row.typed_line),
         reply,
+        ...waits,
         ...(sent ? { sent } : {}),
         ...files,
       };
@@ -254,8 +259,10 @@ function roundOf(
       kind: "message",
       you,
       reply,
+      ...waits,
       ...(row.through === THROUGH_THE_COMMAND ? { through: THROUGH_THE_COMMAND } : {}),
       ...(row.spoken === 1 ? { spoken: true as const } : {}),
+      ...(row.call_turn ? { callTurn: row.call_turn } : {}),
       ...(row.taken_back_at !== null ? { takenBack: true as const } : {}),
       // A spoken request that finished the one it replaced is no edit: it shows alone.
       ...(row.replaced !== null && row.spoken !== 1
@@ -299,6 +306,9 @@ function roundOf(
     choicePictures(item.row.payload_json),
   );
   const files = choiceFiles(item.row.payload_json);
+  // A round here would push the message that waits for Try again out of the
+  // strip, which an interrupt from the message box leaves in place.
+  if (onlyInterrupts(item.row.payload_json)) return undefined;
   return {
     id,
     at,
@@ -344,6 +354,20 @@ function pressedByVoice(payload: string): boolean {
   try {
     const parsed = JSON.parse(payload) as { input?: { kind?: unknown } };
     return parsed.input?.kind === "voice";
+  } catch {
+    return false;
+  }
+}
+
+/** Whether the press was the quiet card's Interrupt and sent nothing from the card's field. */
+function onlyInterrupts(payload: string): boolean {
+  try {
+    const { effect, answers, carried } = JSON.parse(payload) as {
+      effect?: { op?: unknown } | null;
+      answers?: unknown;
+      carried?: unknown;
+    };
+    return effect?.op === INTERRUPT_FIRSTMATE_OP && !answers && !carried;
   } catch {
     return false;
   }
