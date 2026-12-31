@@ -378,7 +378,7 @@ function railColumn(rail: HTMLElement, side: RailSide): { left: number; right: n
 
 function emptyRailZones(rail: HTMLElement, side: RailSide): { area: Box; top: Box; bottom: Box } {
   const box = rail.getBoundingClientRect();
-  const width = tokenPx(rail, "var(--rail-width)");
+  const width = tokenPx(rail, "var(--rail-own-width)");
   const header = tokenPx(rail, "var(--rail-header-height)");
   const left = side === "left" ? box.left : box.right - width;
   const area = { left, right: left + width, top: box.top, bottom: box.bottom };
