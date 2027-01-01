@@ -150,11 +150,14 @@ test("a rail's edge sets that rail's width, which follows the window until reset
   drag("pointerup", x - 100);
   await expect.poll(() => saved()?.right).toBeCloseTo(500 / 1920, 3);
 
-  // A rail with no panels takes a drop anywhere in its own width: 450 px from the window's edge is
-  // inside 500 and outside the usual 384.
+  // A rail that shows no panel takes a drop anywhere in its own width: 450 px from the window's
+  // edge is inside 500 and outside the usual 384.
   one<HTMLElement>('[data-side-panel="activity"] [aria-expanded]')?.focus();
   await userEvent.keyboard("{Alt>}{ArrowLeft}{/Alt}");
-  await expect.poll(() => rail("right").querySelector("[data-side-panel]")).toBeNull();
+  // With no tasks, the Tasks panel takes itself off the rail and stays in the page, hidden.
+  await expect
+    .poll(() => rail("right").querySelector("[data-side-panel]:not([hidden])"))
+    .toBeNull();
   // An empty rail has no edge to drag or reach by key, and gets it back with a panel.
   await expect.poll(() => rightEdge().checkVisibility()).toBe(false);
   const header = one<HTMLElement>('[data-side-panel="activity"] header') as HTMLElement;
