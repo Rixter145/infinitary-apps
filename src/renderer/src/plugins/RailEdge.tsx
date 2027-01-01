@@ -10,6 +10,7 @@ import {
 } from "react";
 import { EDGE_KEY_STEP } from "../app/stage/CardEdges";
 import { focusWithRing } from "../design/focus";
+import { RAIL_CONTENTS_SELECTOR } from "./railRoom";
 import { railStore, useRailLayout } from "./railStore";
 import { clampRailWidth, RAIL_MIN_WIDTH, railMaxWidth, railWidthOf } from "./railWidth";
 
@@ -37,7 +38,7 @@ function useRailShows(side: RailSide): boolean {
     const read = () => {
       for (const child of rail.children)
         observer.observe(child, { attributes: true, attributeFilter: ["hidden"] });
-      setShows(rail.querySelector(SHOWN_ON_RAIL) !== null);
+      setShows(rail.querySelector(RAIL_CONTENTS_SELECTOR) !== null);
     };
     const observer = new MutationObserver(read);
     observer.observe(rail, { childList: true });
@@ -46,8 +47,6 @@ function useRailShows(side: RailSide): boolean {
   }, [side]);
   return shows;
 }
-const SHOWN_ON_RAIL =
-  ":scope > :is([data-side-panel], [data-create-panel-slot], [data-rail-more]):not([hidden])";
 
 /** A rail's edge while it is on screen: its rail shows something, and no card or thread holds the rails aside. */
 export function shownRailEdge(side: RailSide): HTMLElement | null {
