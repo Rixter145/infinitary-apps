@@ -150,28 +150,28 @@ test("a rail's edge sets that rail's width, which follows the window until reset
   drag("pointerup", x - 100);
   await expect.poll(() => saved()?.right).toBeCloseTo(500 / 1920, 3);
 
-  // A rail with no panels keeps its width: a held panel's outlines there are 500 px less 12 px each side.
+  // A rail with no panels takes a drop anywhere in its own width: 450 px from the window's edge is
+  // inside 500 and outside the usual 384.
   one<HTMLElement>('[data-side-panel="activity"] [aria-expanded]')?.focus();
   await userEvent.keyboard("{Alt>}{ArrowLeft}{/Alt}");
   await expect.poll(() => rail("right").querySelector("[data-side-panel]")).toBeNull();
   const header = one<HTMLElement>('[data-side-panel="activity"] header') as HTMLElement;
   const held = header.getBoundingClientRect();
-  const carry = (type: string, dx: number) =>
+  const carry = (type: string, clientX: number) =>
     header.dispatchEvent(
       new PointerEvent(type, {
         bubbles: true,
         button: 0,
         pointerId: 1,
-        clientX: held.x + 4 + dx,
+        clientX,
         clientY: held.y + 4,
       }),
     );
-  carry("pointerdown", 0);
-  carry("pointermove", 20);
-  const outlines = [
-    ...document.querySelectorAll<HTMLElement>("[data-panel-drop-zone]:not([data-lit])"),
-  ];
-  expect(outlines.map((outline) => outline.style.width)).toEqual(["476px", "476px"]);
-  carry("pointercancel", 20);
+  carry("pointerdown", held.x + 4);
+  carry("pointermove", 1920 - 450);
+  carry("pointerup", 1920 - 450);
+  await expect
+    .poll(() => rail("right").querySelector('[data-side-panel="activity"]'))
+    .not.toBeNull();
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });
