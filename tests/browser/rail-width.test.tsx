@@ -155,6 +155,8 @@ test("a rail's edge sets that rail's width, which follows the window until reset
   one<HTMLElement>('[data-side-panel="activity"] [aria-expanded]')?.focus();
   await userEvent.keyboard("{Alt>}{ArrowLeft}{/Alt}");
   await expect.poll(() => rail("right").querySelector("[data-side-panel]")).toBeNull();
+  // An empty rail has no edge to drag or reach by key, and gets it back with a panel.
+  await expect.poll(() => rightEdge().checkVisibility()).toBe(false);
   const header = one<HTMLElement>('[data-side-panel="activity"] header') as HTMLElement;
   const held = header.getBoundingClientRect();
   const carry = (type: string, clientX: number) =>
@@ -173,5 +175,6 @@ test("a rail's edge sets that rail's width, which follows the window until reset
   await expect
     .poll(() => rail("right").querySelector('[data-side-panel="activity"]'))
     .not.toBeNull();
+  await expect.poll(() => rightEdge().checkVisibility()).toBe(true);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

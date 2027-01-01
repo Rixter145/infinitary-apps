@@ -434,22 +434,7 @@ html[data-rails-folded-for-settings] [data-rail="right"] {
 [data-rail-edge]:is(:hover, :focus, [data-rail-edge-held])::after {
   opacity: 1;
 }
-/* No panel on a rail is no edge to drag, and rails out of sight take theirs along. */
-html:not(
-  :has(
-    [data-rail="left"]
-      > :is([data-side-panel], [data-create-panel-slot], [data-rail-more]):not([hidden])
-  )
-) [data-rail-edge="left"],
-html:not(
-    :has(
-      [data-rail="right"]
-        > :is([data-side-panel], [data-create-panel-slot], [data-rail-more]):not([hidden])
-    )
-  )
-  [data-rail-edge="right"] {
-  display: none;
-}
+/* Rails out of sight take their edges along. */
 html:is([data-rails-folded], [data-card-maximized]) [data-rail-edge] {
   visibility: hidden;
 }

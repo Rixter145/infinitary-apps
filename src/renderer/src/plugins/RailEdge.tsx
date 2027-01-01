@@ -1,6 +1,13 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { RailSide } from "@shared/plugins/manifest";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { EDGE_KEY_STEP } from "../app/stage/CardEdges";
 import { focusWithRing } from "../design/focus";
 import { railStore, useRailLayout } from "./railStore";
@@ -15,6 +22,32 @@ function subscribeResize(listener: () => void): () => void {
 }
 const readWidth = () => window.innerWidth;
 const staticWidth = () => 1_440;
+
+/**
+ * Whether a rail shows anything, by the rule that gives an empty rail no width
+ * (design/styles.css): a child that is not hidden. Read from the rail's own
+ * element, since each panel decides for itself whether it is drawn, and only
+ * its direct children are watched, so nothing a panel's body does is heard.
+ */
+function useRailShows(side: RailSide): boolean {
+  const [shows, setShows] = useState(false);
+  useLayoutEffect(() => {
+    const rail = document.querySelector<HTMLElement>(`[data-rail="${side}"]`);
+    if (!rail) return;
+    const read = () => {
+      for (const child of rail.children)
+        observer.observe(child, { attributes: true, attributeFilter: ["hidden"] });
+      setShows(rail.querySelector(SHOWN_ON_RAIL) !== null);
+    };
+    const observer = new MutationObserver(read);
+    observer.observe(rail, { childList: true });
+    read();
+    return () => observer.disconnect();
+  }, [side]);
+  return shows;
+}
+const SHOWN_ON_RAIL =
+  ":scope > :is([data-side-panel], [data-create-panel-slot], [data-rail-more]):not([hidden])";
 
 /** A rail's edge while it is on screen: its rail shows something, and no card or thread holds the rails aside. */
 export function shownRailEdge(side: RailSide): HTMLElement | null {
@@ -33,8 +66,8 @@ export const focusRightRailEdge = () => focusRailEdge("right");
 /**
  * A rail's inner edge: the window splitter that sets that rail's width by
  * drag or by key (design skill Panel.prompt.md, "Rail width"). It stands
- * beside the rail, not in it, so an empty rail's element stays empty; the
- * stylesheet hides it while its rail shows nothing. A drag draws the width
+ * beside the rail, not in it, so an empty rail's element stays empty, and is
+ * hidden while its rail shows nothing. A drag draws the width
  * under the hand and saves it on release; a double click, or Enter, puts the
  * rail back to its default width.
  */
@@ -42,6 +75,7 @@ export function RailEdge({ side }: { side: RailSide }) {
   const windowWidth = useSyncExternalStore(subscribeResize, readWidth, staticWidth);
   const saved = useRailLayout().railWidths?.[side];
   const [dragged, setDragged] = useState<number | null>(null);
+  const shows = useRailShows(side);
   const held = useRef<{ pointer: number; x: number; from: number; to: number; moved: boolean }>(
     null,
   );
@@ -84,6 +118,7 @@ export function RailEdge({ side }: { side: RailSide }) {
         aria-valuemax={railMaxWidth(windowWidth)}
         aria-valuenow={width}
         tabIndex={0}
+        hidden={!shows}
         data-rail-edge={side}
         data-rail-edge-held={dragged === null ? undefined : ""}
         onPointerDown={(event) => {
